@@ -1,6 +1,6 @@
 // Things that live on the islands: wisps, motes, braziers, brambles, gloomlings, the heartstone, the keeper.
 import * as THREE from 'three';
-import { P, groundAt, colliders, POND } from './world.js';
+import { P, groundAt, colliders, POND, HUSH_TIERS } from './world.js';
 import { patchLit, patchTree } from './shaders.js';
 import { burst, spawn, glowSprite, GLOW } from './fx.js';
 import { sfx } from './audio.js';
@@ -88,6 +88,7 @@ export class Brazier {
     if (this.lit) return; this.lit = true; this.coal.material.color.set(0xffc76a); this.beacon.material.color.set(0xffb050); this.beacon.material.opacity = 0.22;
     if (!quiet) { sfx('brazier'); burst(this.top, { n: 50, color: 0xffb060, speed: 8, life: 1.2, size: 0.5, up: 3 }); G.onBrazier(this); } else this.grow = 1;
   }
+  snuff() { if (!this.lit) return; this.lit = false; this.grow = 0; this.coal.material.color.set(0x1d1b26); this.flame.scale.setScalar(0.01); this.halo.scale.setScalar(0.01); this.beacon.material.color.set(0xbfc8e6); this.beacon.material.opacity = 0.1; burst(this.top, { n: 20, color: 0x8a8a9a, speed: 3, life: 0.8, size: 0.5, up: 2 }); }
   update(dt, G) {
     if (!this.lit) return; this.t += dt; this.grow = Math.min(1, this.grow + dt * 0.45);
     const f = 1 + Math.sin(this.t * 13) * 0.12 + Math.sin(this.t * 7.3) * 0.1;
@@ -119,6 +120,7 @@ export class Spring {
     if (!quiet) { sfx('brazier'); burst(this.top, { n: 60, color: 0x8fd0ff, speed: 9, life: 1.2, size: 0.5, up: 5, gravity: 14 }); G.onSpring(this); } else this.grow = 1;
     return true;
   }
+  snuff() { if (!this.lit) return; this.lit = false; this.grow = 0; this.pool.material.color.set(0x23222e); this.halo.scale.setScalar(0.01); this.beacon.material.color.set(0xbfc8e6); this.beacon.material.opacity = 0.1; burst(this.top, { n: 20, color: 0x8a8a9a, speed: 3, life: 0.8, size: 0.5, up: 2 }); }
   update(dt, G) {
     if (!this.lit) return; this.t += dt; this.grow = Math.min(1, this.grow + dt * 0.45);
     this.halo.scale.setScalar(9 + Math.sin(this.t * 3) * 0.8);
@@ -129,18 +131,18 @@ export class Spring {
 
 // ---------- seed pods: water them and they become bouncy leaf pads ----------
 export class SeedPod {
-  constructor(pos, height, scene) {
-    this.pos = pos.clone(); this.h = height; this.grown = false; this.t = 0; this.scene = scene; this.plat = null;
-    this.bulb = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5a3a, flatShading: true }))); this.bulb.scale.set(1, 1.3, 1); this.bulb.position.copy(pos).y += 0.5; this.bulb.castShadow = true; scene.add(this.bulb);
+  constructor(pos, height, scene, bounce = 17) { // bounce 17 throws you about 4.7 up; the big pads on Hushpeak use 24 (about 9.3)
+    this.bounce = bounce; this.big = bounce > 20; this.pos = pos.clone(); this.h = height; this.grown = false; this.t = 0; this.scene = scene; this.plat = null;
+    this.bulb = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5a3a, flatShading: true }))); this.bulb.scale.set(1, 1.3, 1).multiplyScalar(this.big ? 1.5 : 1); this.bulb.position.copy(pos).y += 0.5; this.bulb.castShadow = true; scene.add(this.bulb);
     this.tip = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 5), patchLit(new THREE.MeshLambertMaterial({ color: 0x6fbf5a }))); this.tip.position.copy(pos).y += 1.4; scene.add(this.tip);
   }
   grow(G) {
     if (this.grown) return false; this.grown = true; this.bulb.visible = false; this.tip.visible = false; sfx('windmill');
     const stalkG = new THREE.CylinderGeometry(0.22, 0.34, 1, 6); stalkG.translate(0, 0.5, 0);
     this.stalk = new THREE.Mesh(stalkG, patchLit(new THREE.MeshLambertMaterial({ color: 0x4f9a4a }))); this.stalk.position.copy(this.pos); this.stalk.castShadow = true; this.scene.add(this.stalk);
-    this.pad = new THREE.Group(); const leaf = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.3, 0.32, 9), patchLit(new THREE.MeshLambertMaterial({ color: 0x7ed957, flatShading: true }))); leaf.position.y = -0.16; leaf.castShadow = true; leaf.receiveShadow = true; this.pad.add(leaf);
+    this.pad = new THREE.Group(); const leaf = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.3, 0.32, 9), patchLit(new THREE.MeshLambertMaterial({ color: 0x7ed957, flatShading: true }))); leaf.position.y = -0.16; leaf.castShadow = true; leaf.receiveShadow = true; this.pad.add(leaf); if (this.big) { leaf.material.color.set(0x57d9b0); leaf.scale.set(1.25, 1, 1.25); }
     const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.06, 9), patchLit(new THREE.MeshLambertMaterial({ color: 0xff9ec4 }))); dot.position.y = 0.02; this.pad.add(dot); this.scene.add(this.pad);
-    this.plat = { x: this.pos.x, z: this.pos.z, r: 1.75, top: this.pos.y, bottom: this.pos.y - 0.4, solid: true, bounce: 17, bounceT: 0 }; G.platforms.push(this.plat);
+    this.plat = { x: this.pos.x, z: this.pos.z, r: this.big ? 2.2 : 1.75, top: this.pos.y, bottom: this.pos.y - 0.4, solid: true, bounce: this.bounce, bounceT: 0 }; G.platforms.push(this.plat);
     burst(this.pos, { n: 24, color: 0x9be87a, speed: 5, life: 0.7, size: 0.4, up: 3 });
     return true;
   }
@@ -310,6 +312,63 @@ export class Gloomwing extends Gloomling {
   damage(n, from, G, knock, heavy) { const r = super.damage(n, from, G, knock, heavy); if (!this.dead) this.stun = Math.max(this.stun, 1.2); return r; }
 }
 
+// The Hush: the thing that swallowed the light. It cannot be hurt while it hides in its own dark.
+// Light all four lamps around the arena and it falls, open to attack, until it rises and snuffs them again.
+const orbGeo = new THREE.SphereGeometry(0.5, 8, 6), ringGeo = new THREE.TorusGeometry(1, 0.035, 5, 48);
+export class Hush extends Gloomling {
+  constructor(pos, scene) { super(pos, scene, 'hush'); this.scene = scene; this.base = pos.clone(); this.maxHp = this.hp = 12; this.state = 'sleep'; this.timer = 0; this.cycle = 0; this.took = 0; this.orbT = 2; this.ringT = 5; this.orbs = []; this.rings = []; this.pos.y = pos.y + 6.5; this.boss = true; this.obj.position.copy(this.pos); }
+  build(g) {
+    this.body = new THREE.Mesh(new THREE.SphereGeometry(2.6, 18, 12), new THREE.MeshLambertMaterial({ color: 0x120d1c, emissive: 0x150c28 })); this.body.castShadow = true; g.add(this.body);
+    this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 1), new THREE.MeshBasicMaterial({ color: 0xffd27a })); this.core.visible = false; g.add(this.core);
+    const em = new THREE.MeshBasicMaterial({ color: 0xf2ecff }); this.eyes = []; for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 6), em); e.position.set(s * 0.95, 0.55, 2.3); g.add(e); this.eyes.push(e); }
+    this.shroud = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW.tex, color: 0x000000, transparent: true, opacity: 0.8, depthWrite: false })); this.shroud.scale.setScalar(15); g.add(this.shroud);
+    this.shards = []; const sm = new THREE.MeshLambertMaterial({ color: 0x241a38, emissive: 0x1a0f30, flatShading: true }); for (let i = 0; i < 8; i++) { const sh = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), sm); sh.scale.y = 2; g.add(sh); this.shards.push(sh); }
+  }
+  freeze() {} die() {} // it shrugs off everything but damage while exposed
+  damage(n, from, G) {
+    if (this.dead) return false;
+    if (this.state !== 'exposed') { this.hitT = 0.1; sfx('clang'); burst(v3.copy(this.pos), { n: 8, color: 0x9a86d0, speed: 5, life: 0.3, size: 0.35 }); G.hintOnce('hush', 'The Hush hides in its own dark. Light all four lamps around it: fire for the braziers, water for the springs.', 10); return false; }
+    const d = Math.min(n, 2); this.hp -= d; this.took += d; this.hitT = 0.2; sfx('hit'); burst(v3.copy(this.pos), { n: 18, color: 0xffd27a, speed: 7, life: 0.6, size: 0.5 }); G.shake(0.25);
+    if (this.hp <= 0) { this.dead = true; G.onHushDefeated(this); } else if (this.took >= 4) this.timer = Math.min(this.timer, 0.4); // it will not sit still for more than four
+    return true;
+  }
+  reset(G) { if (this.dead) return; this.state = 'sleep'; this.hp = this.maxHp; this.cycle = 0; this.clear(); for (const l of G.arenaLamps) l.snuff(); }
+  clear() { for (const o of this.orbs) this.scene.remove(o.mesh); for (const r of this.rings) this.scene.remove(r.mesh); this.orbs = []; this.rings = []; }
+  ringOut() { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x8a5cf0 })); m.rotation.x = Math.PI / 2; m.position.set(this.base.x, this.base.y + 0.35, this.base.z); this.scene.add(m); this.rings.push({ mesh: m, r: 1.5, hit: false }); sfx('terra'); }
+  update(dt, G) {
+    if (this.dead) return; this.t += dt; this.hitT -= dt; const pl = G.player, p = this.pos, b = this.base;
+    p.x = b.x; p.z = b.z; this.vel.set(0, 0, 0); this.air = false; this.soak = 0;
+    const dx = pl.pos.x - b.x, dz = pl.pos.z - b.z, pd = Math.hypot(dx, dz), onArena = pd < 17 && Math.abs(pl.pos.y - b.y) < 9;
+    if (this.state === 'sleep') { p.y += (b.y + 6.5 - p.y) * Math.min(1, dt * 2); if (onArena && !G.peace) { this.state = 'shroud'; this.orbT = 2.5; this.ringT = 6; G.onHushWakes(); } }
+    else if (this.state === 'shroud') {
+      p.y += (b.y + 6.5 + Math.sin(this.t * 1.3) * 0.5 - p.y) * Math.min(1, dt * 2);
+      if ((this.orbT -= dt) <= 0 && onArena) { this.orbT = Math.max(1.3, 2.8 - this.cycle * 0.5); const m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: 0x2a1650 })); m.add(glowSprite(0x8a5cf0, 3, 0.7)); this.scene.add(m);
+        const from = p.clone(), to = new THREE.Vector3(pl.pos.x + pl.vel.x * 0.5, pl.pos.y + 1, pl.pos.z + pl.vel.z * 0.5); this.orbs.push({ mesh: m, pos: from, vel: to.sub(from).normalize().multiplyScalar(11 + this.cycle * 2), life: 4 }); sfx('tide'); }
+      if ((this.ringT -= dt) <= 0) { this.ringT = Math.max(4, 7 - this.cycle); this.ringOut(); }
+      if (G.arenaLamps.every((l) => l.lit)) { this.state = 'exposed'; this.timer = 7.5; this.took = 0; sfx('brazier'); G.shake(0.5); ui_banner(G, 'its dark is broken', 'Now!', 'Hit the Hush with everything'); }
+    } else if (this.state === 'exposed') {
+      p.y += (b.y + 2.2 - p.y) * Math.min(1, dt * 4); this.timer -= dt;
+      if (this.timer <= 0) { this.state = 'shroud'; this.cycle++; this.orbT = 1.5; this.ringT = 3; for (const l of G.arenaLamps) l.snuff(); this.ringOut(); G.onHushRises(this); }
+    }
+    const exposed = this.state === 'exposed'; this.core.visible = exposed; this.body.visible = !exposed || this.hitT > 0; this.shroud.material.opacity += ((exposed ? 0 : 0.8) - this.shroud.material.opacity) * Math.min(1, dt * 4);
+    this.core.rotation.y += dt * 2; this.core.scale.setScalar(0.7 + 0.5 * this.hp / this.maxHp + Math.sin(this.t * 9) * 0.05); this.eyes.forEach((e) => { e.visible = !exposed; });
+    this.shards.forEach((s, i) => { const a = this.t * (exposed ? 0.3 : 1.1) + i * 0.785, r = exposed ? 5.5 : 3.6; s.position.set(Math.cos(a) * r, Math.sin(a * 1.6 + i) * 1.2 - (exposed ? 1.5 : 0), Math.sin(a) * r); s.rotation.set(a, a * 1.3, 0); });
+    this.obj.position.copy(p); this.obj.rotation.y = Math.atan2(dx, dz); this.body.material.emissive.setHex(this.hitT > 0 ? 0x8a6ad0 : 0x150c28);
+    // its attacks
+    for (let i = this.orbs.length - 1; i >= 0; i--) {
+      const o = this.orbs[i]; o.life -= dt; o.pos.addScaledVector(o.vel, dt); o.mesh.position.copy(o.pos); if (Math.random() < dt * 30) spawn(o.pos, { x: 0, y: 0.5, z: 0 }, { color: 0x8a5cf0, life: 0.4, size: 0.4 });
+      const hitP = !G.peace && o.pos.distanceTo(v3.set(pl.pos.x, pl.pos.y + 1, pl.pos.z)) < 1.35; if (hitP) pl.hurt(o.pos, G);
+      if (hitP || o.life <= 0 || o.pos.y < groundAt(o.pos.x, o.pos.z, o.pos.y + 2) + 0.2) { burst(o.pos, { n: 14, color: 0x8a5cf0, speed: 5, life: 0.5, size: 0.45 }); this.scene.remove(o.mesh); this.orbs.splice(i, 1); }
+    }
+    for (let i = this.rings.length - 1; i >= 0; i--) { // a wave along the ground: jump it
+      const r = this.rings[i]; r.r += (8 + this.cycle) * dt; r.mesh.scale.set(r.r, r.r, 6);
+      if (!G.peace && !r.hit && Math.abs(pd - r.r) < 0.8 && pl.pos.y < b.y + 1.1 && Math.abs(pl.pos.y - b.y) < 3) { r.hit = true; pl.hurt(b, G); }
+      if (r.r > 17.5) { this.scene.remove(r.mesh); this.rings.splice(i, 1); }
+    }
+  }
+}
+const ui_banner = (G, a, b, c) => G.banner(a, b, c);
+
 // ---------- the heartstone ----------
 export class Heart {
   constructor(pos, scene, scale = 1) {
@@ -363,11 +422,23 @@ export function populate(G, assets, rand) {
   G.brambles.push(new Bramble(P('mist', -20.6, 25.2, 0.3), s, rand, 1)); // one sits right on the spring
   G.seeds = [new SeedPod(P('mist', 11.5, -24), 0.6, s), new SeedPod(P('mist', 14.6, -24.6), 3.6, s), new SeedPod(P('mist', 17.6, -25.2), 6.4, s), new SeedPod(P('mist', -9, 9), 5.5, s)];
   G.heart2 = new Heart(P('mist', 0, 0), s, 0.6);
+  // Hushpeak: bounce pads lead up the tiers; the arena on top holds four lamps, the last heartstone and the Hush
+  const T = HUSH_TIERS, toward = (a, b, d) => { const dx = b.lx - a.lx, dz = b.lz - a.lz, l = Math.hypot(dx, dz); return [dx / l * d, dz / l * d]; };
+  { const [ox, oz] = toward(T[0], { lx: -9, lz: 1 }, 8.3); G.seeds.push(new SeedPod(P('hush', T[0].lx + ox, T[0].lz + oz), 0.5, s, 24)); }
+  for (let k = 0; k < 4; k++) { const [ox, oz] = toward(T[k], k < 3 ? T[k + 1] : { lx: 0, lz: 0 }, k < 3 ? 5.4 : 5.0); G.seeds.push(new SeedPod(P(T[k].id, ox, oz), 0.5, s, 24)); }
+  G.arenaLamps = [new Brazier(10, P('arena', 0, -10.5), s), new Spring(11, P('arena', 10.5, 0), s), new Brazier(12, P('arena', 0, 10.5), s), new Spring(13, P('arena', -10.5, 0), s)]; G.arenaLamps.forEach((l) => { l.arena = true; });
+  G.fires = G.braziers.concat(G.arenaLamps.filter((l) => l.light)); G.wells = G.springs.concat(G.arenaLamps.filter((l) => l.wake)); // everything fire can light, everything water can wake
+  G.heart3 = new Heart(P('arena', 0, 0), s, 0.7);
+  G.hush = new Hush(P('arena', 0, 0), s);
   G.keeper = new Keeper(assets.keeper, P('home', -1.5, -0.5), s);
   G.gloomlings = [[-6, 22], [10, 12], [-12, 6], [14, -8], [-16, -22], [6, -24], [-6, -36], [-1, -44], [-9, -42], [30, -18], [-36, 10], [28, 30]].map(([x, z]) => new Gloomling(P('main', x, z), s))
     .concat([[-12, 25], [-30, -14], [-6, -33], [31, 10], [0, -11], [9, 9], [-28, 22]].map(([x, z]) => new Gloomling(P('mist', x, z), s, 'mist')))
     .concat([[10, 33], [26, -10]].map(([x, z]) => new Gloomshell(P('mist', x, z), s, 'mist')))
-    .concat([[-12, -6], [6, 12], [18, -30]].map(([x, z]) => new Gloomwing(P('mist', x, z), s, 'mist')));
+    .concat([[-12, -6], [6, 12], [18, -30]].map(([x, z]) => new Gloomwing(P('mist', x, z), s, 'mist')))
+    .concat([[-22, 16], [14, -22], [20, 14], [-8, -24]].map(([x, z]) => new Gloomling(P('hush', x, z), s, 'hush')))
+    .concat([[-12, 10], [10, 24]].map(([x, z]) => new Gloomshell(P('hush', x, z), s, 'hush')))
+    .concat([P('h2', 0, 0), P('h3', 0, 0), P('hush', 22, -8)].map((q) => new Gloomwing(q, s, 'hush')));
+  G.gloomlings.push(G.hush);
 
   // motes: trails that lead the eye toward the next interesting thing
   const m = G.motes, line = (a, b, n) => { for (let i = 0; i < n; i++) m.add(a.clone().lerp(b, n === 1 ? 0 : i / (n - 1))); };
@@ -394,4 +465,9 @@ export function populate(G, assets, rand) {
   arc(Q(11.5, -24, 3), P('ledge', -4, 0, 2), 7, 3); ring(P('ledge', 0, 0, 1.3), 3.6, 8);
   arc(Q(-9, 9, 7), P('mist', 0, 0, 3), 5, 2);
   for (const [x, z] of [[30, 24], [36, -4], [-34, -22], [10, 38], [-14, -38], [38, 16], [-36, 18]]) m.add(Q(x, z));
+  // Hushpeak motes: a trail from the dock, then arcs from each pad to the next tier
+  line(P('hush', -30, 0, 1.1), P('hush', -16, -2, 1.1), 5);
+  arc(G.seeds[4].pos.clone().setY(G.seeds[4].pos.y + 5), P('h1', 0, 0, 2), 4, 2.5);
+  for (let k = 0; k < 4; k++) arc(G.seeds[5 + k].pos.clone().setY(G.seeds[5 + k].pos.y + 5), k < 3 ? P(T[k + 1].id, 0, 0, 2) : P('arena', T[3].lx * 0.55, T[3].lz * 0.55, 2), 4, 2.5);
+  for (const [x, z] of [[24, 6], [-6, 26], [16, -20], [-20, -22], [28, -14]]) m.add(P('hush', x, z, 1.1));
 }

@@ -40,11 +40,11 @@ node padtest.js
 node shot.js out.png "fresh=1&autostart=1&give=1&awake=1&tp=4,3,10&yaw=0.9&q=2" 5000
 ```
 
-- `playtest.js` plays both islands through a scripted input hook and prints PASS/FAIL (39 checks, all passing at handoff). It needs Playwright with Chromium. Enemies wander randomly, so a combat check can occasionally fail on one run and pass on the next; rerun before assuming a regression. `G.peace = true` is a test-only switch that makes gloomlings ignore the player.
+- `playtest.js` plays both islands through a scripted input hook and prints PASS/FAIL (44 checks, all passing at handoff; it plays the whole game from the first step to the ending). It needs Playwright with Chromium. Enemies wander randomly, so a combat check can occasionally fail on one run and pass on the next; rerun before assuming a regression. `G.peace = true` is a test-only switch that makes gloomlings ignore the player.
 - `padtest.js` fakes a standard gamepad and checks the real input path.
 - `shot.js` takes a screenshot. Headless Chromium uses software rendering (about 3 fps), which is fine for pictures and useless for judging performance.
 
-URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the title, `give=1` the first three wisps (`give=2` all four), `awake=1` Emberfall woken and lighthouse lit (`awake=2` Mistmere too), `cp=home|main|mist` starting checkpoint, `up=1` all workshop upgrades, `tp=x,y,z`, `yaw=`, `pitch=`, `q=0|1|2` quality, `sim=1` freeze the real loop so only `window.__sim(frames, {axes, held, press})` advances the game, `nodyn=1` no automatic resolution drop. `window.__G` is the game object and `window.__cam` the camera.
+URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the title, `give=1` the first three wisps (`give=2` all four), `awake=1` Emberfall woken and lighthouse lit (`awake=2` Mistmere too, `awake=3` the ending reached), `cp=home|main|mist|hush|arena` starting checkpoint, `up=1` all workshop upgrades, `tp=x,y,z`, `yaw=`, `pitch=`, `q=0|1|2` quality, `sim=1` freeze the real loop so only `window.__sim(frames, {axes, held, press})` advances the game, `nodyn=1` no automatic resolution drop. `window.__G` is the game object and `window.__cam` the camera.
 
 ## Code map (`src/`)
 
@@ -65,9 +65,11 @@ Things worth knowing before changing them:
 
 - **Coordinates.** Each island has a centre and local coordinates (x east, z south). `P('main', lx, lz, up)` gives a world point on the ground. Level layout uses these everywhere.
 - **Ground.** `groundAt(x, z, yRef)` returns the highest surface not far above `yRef`, so islets can float over other islands. Islands are treated as solid for a few units below their surface so nothing falls through at low frame rates.
-- **Colour effect.** Any built-in material must go through `patchLit()` (or `patchTree()` for a model) or it will stay coloured while the world is grey. The player and glowing things are deliberately not patched. `U.uLit` holds 8 spheres of colour and all 8 are in use: slot 0 player, 1 to 3 the lamps of the island the player is on (braziers or springs, see `G.lamps()`), 4 lighthouse, 5 Emberfall's heart, 6 firewhirl, 7 Mistmere's heart. A third island needs either `MAX_LIT` raised or the two heart slots shared by distance. `uGlobal` is no longer used by the game (it stays 0).
+- **Colour effect.** Any built-in material must go through `patchLit()` (or `patchTree()` for a model) or it will stay coloured while the world is grey. The player and glowing things are deliberately not patched. `U.uLit` holds 10 spheres of colour (`MAX_LIT`): slot 0 player, 1 to 4 the lamps of the place the player is in (braziers, springs or the arena's four, see `G.lamps()`), 5 lighthouse, 6 Emberfall's heart, 7 firewhirl, 8 Mistmere's heart, 9 Hushpeak's heart. `uGlobal` stays 0 until the ending, when it ramps to 1 and the whole world, far islands included, turns to colour.
 - **Awake is local.** Each woken heartstone keeps a sphere of colour (`WAVE` in `main.js`). Sky, fog, sun and music warm up when the player is inside one and cool again outside, via `G.warm`.
 - **Platforms.** Anything walkable that is not terrain is an object in `G.platforms` (`x, z, r, top, bottom, solid`, optional `vx/vz/vy`, `bounce`, `ice`). Pillars, skystones, ice, bloom leaves, leaf pads and the ferry stone all use it. They are jump-through from below.
+- **The finale.** Hushpeak is the `hush` base island, four tier islets (`HUSH_TIERS` in `world.js`) and the `arena` on a spire. The boss is `Hush` in `entities.js`, a `Gloomling` subclass with states sleep, shroud and exposed; it calls `G.onHushWakes/onHushRises/onHushDefeated` in `main.js`. Its four lamps are ordinary `Brazier`/`Spring` objects flagged `arena` (`G.arenaLamps`); `G.fires` and `G.wells` are the lists the spells use so that arena lamps count. Defeat starts the `hush` cutscene, which sets `state.heart3`, ramps `uGlobal` and opens the ending panel (`showEnding`). A full respawn resets the fight.
+- **Small islets are thin.** `groundAt` treats big islands as solid for 4 units below the surface (so nothing falls through), but islets with radius under 10 only for 1.2, so spells and jumps underneath them are not caught.
 - **Enemies** are `Gloomling` and its subclasses `Gloomshell` (armoured; `blocks()` turns hits away until it lands on its back after being thrown) and `Gloomwing` (flies; its own `update`). Spells only rely on the shared fields and on `damage(n, from, G, knock, heavy)`, `freeze()` and `die()`, so a new variant needs no spell changes.
 - **Upgrades** live in `UPGRADES` in `main.js` and `state.up`; `applyUpgrades()` turns them into `G.magnet`, `G.cdRate` and `player.canDouble`. The workshop reuses the pause menu (`ui.openPause(items, title, showControls)`).
 - **Home growth** is `growHome()` in `main.js`: props and Pip are added when a heartstone's flag is set, at load or at the end of the wake cutscene.
@@ -80,6 +82,7 @@ Things worth knowing before changing them:
 
 - **Never run on a real Xbox or any real GPU.** Performance, controller feel and audio start are untested on hardware. First thing to check on the console: does it hold a steady frame rate at Medium, and does the B button dodge or does Edge treat it as "back"? (LT also dodges for that reason.)
 - **Sound may not start from a controller press** in some browsers, because they want a click or key press first. The code retries on every input event. If the Xbox stays silent, add a visible "press A" step that Edge counts as a click.
+- **The boss is untuned.** 12 health, at most 4 damage per exposure, 7.5 seconds exposed, orbs every 2.8 to 1.3 seconds, a ground ring every 7 to 4 seconds. Nobody has fought it with a controller yet. A health bar shows at the top during the fight.
 - **Enemy difficulty is untuned.** Twelve plain gloomlings on Emberfall; seven plain, two gloomshells and three gloomwings on Mistmere. Speeds, the gloomwing's dive and upgrade prices are first guesses.
 - **The workshop's "not enough motes" message** appears as a HUD hint behind the dimmed menu, so it is easy to miss.
 - **Performance with two islands is unmeasured.** Grass is one mesh per island and is hidden beyond about 120 units from the island's edge; trees, rocks and enemies on the far island are always drawn and updated.
@@ -92,7 +95,7 @@ Things worth knowing before changing them:
 ## What to build next (suggested order)
 
 1. **Feel pass on real hardware**: tune `player.js` constants, camera speeds and gloomling numbers with the owner playing.
-2. **Third island** (the far silhouettes still promise more). Ideas that add rules rather than content: a Dusk wisp (shadow: pass through thin walls, turn invisible to gloomlings, but it dims your light), or a Spark wisp (lightning: chains between wet things, powers old machines).
+2. **More to do after the ending.** The story is complete, so new content is optional: a fourth island with a new wisp (ideas that add rules: Dusk, shadow that passes thin walls and hides you from gloomlings but dims your light; or Spark, lightning that chains between wet things), time trials up Hushpeak, or hidden heart blossoms on each island.
 3. **Make frozen gloomlings useful**: pushable, standable ice blocks for puzzles.
 4. **Home grows**: rescued villagers move to Lantern Rest and open a garden, a shop that spends motes, and wisp upgrades.
 5. **More creature variety** and a guardian encounter per island that is solved with combos rather than damage.

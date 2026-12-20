@@ -74,3 +74,8 @@ html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; col
 
 #fade { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .5s; }
 #err { position: fixed; left: 2vw; right: 2vw; bottom: 2vh; background: #400; color: #fcc; font: 14px monospace; padding: 10px; white-space: pre-wrap; z-index: 99; }
+
+#boss { position: absolute; top: 7vh; left: 50%; transform: translateX(-50%); width: 46vh; text-align: center; }
+#boss-name { font-family: Georgia, serif; font-size: 2.4vh; letter-spacing: .3em; text-transform: uppercase; margin-bottom: .6vh; }
+#boss-bar { height: 1.4vh; border-radius: 1vh; background: rgba(10,14,28,.6); border: .2vh solid rgba(255,255,255,.5); overflow: hidden; }
+#boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #8a5cf0, #ffd27a); transition: width .3s; }

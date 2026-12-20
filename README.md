@@ -7,14 +7,17 @@ The light has gone out of a world of floating islands, and the colour went with 
 ![The sleeping isle, with colour following the player](docs/screenshots/asleep.png)
 ![Emberfall awake](docs/screenshots/awake-hill.png)
 ![Mistmere awake, with its lake refilled](docs/screenshots/mistmere-awake.png)
+![The Hush in its arena](docs/screenshots/hush.png)
+![Dawn, seen from the top of Hushpeak](docs/screenshots/dawn.png)
 
 ## What is playable now
 
-Two islands and a home, roughly 30 to 45 minutes:
+A complete game with a beginning, three islands and an ending, roughly an hour:
 
 - **Lantern Rest**: the home islet, with Sable the keeper and a dark lighthouse.
 - **Emberfall**: the first island. Light its three braziers, then wake its heartstone and watch colour flood back.
 - **Mistmere**: the second island, reached by a flying ferry stone once Emberfall is awake and the lighthouse is lit. Its lake is dry. Wake its three springs and the lake refills.
+- **Hushpeak**: the last island. Bounce up a spiral of floating tiers to the arena at the top and face the Hush, the thing that swallowed the light. It cannot be hurt until all four lamps around it are lit (two with fire, two with water); then it falls and you can strike. Beat it and dawn breaks over every island.
 - **Four wisps**: Ember (fire), Gale (wind and gliding), Terra (stone), Tide (water).
 - **Six combined spells**, one for every pair of wisps:
 

@@ -114,11 +114,11 @@ const { chromium } = require('playwright');
   check('lake has filled and the player wades in it', r.wading && r.wade[1] > 2 && r.wade[1] < 4, JSON.stringify(r));
   await ev(() => { __cam.yaw = -1.57; __cam.pitch = 0.3; __sim(20); }); await shot('m3-lake');
   // the two tougher gloomlings, and freezing
-  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomshell' && !x.dead); T.solo(g); __G.state.slot1 = 'ember'; __G.state.slot2 = 'terra'; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const hpA = g.hp; T.tp(g.pos.x + 4.5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const fl = g.flipped > 0; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); T.unsolo(); return { hpA, fl, hpB: g.hp }; });
+  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomshell' && !x.dead); T.solo(g); __G.peace = false; __G.player.iframes = 999; __G.state.slot1 = 'ember'; __G.state.slot2 = 'terra'; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const hpA = g.hp; T.tp(g.pos.x + 4.5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const fl = g.flipped > 0; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); T.unsolo(); return { hpA, fl, hpB: g.hp }; });
   check('armoured gloomshell shrugs off fire until a pillar flips it', r.hpA === 3 && r.fl && r.hpB < 3, JSON.stringify(r));
-  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomwing' && !x.dead); T.solo(g); __G.state.slot1 = 'ember'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y, g.pos.z); const up = g.pos.y - __G.player.pos.y; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const down = g.stun > 0 && !g.air; for (let i = 0; i < 5 && !g.dead; i++) { T.tp(g.pos.x + 5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(30); } const dead = g.dead; T.unsolo(); return { up, down, dead }; });
+  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomwing' && !x.dead); T.solo(g); __G.player.iframes = 999; __G.state.slot1 = 'ember'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y, g.pos.z); const up = g.pos.y - __G.player.pos.y; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const down = g.stun > 0 && !g.air; for (let i = 0; i < 5 && !g.dead; i++) { T.tp(g.pos.x + 5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(30); } const dead = g.dead; T.unsolo(); return { up, down, dead }; });
   check('gust knocks a gloomwing out of the sky, fire finishes it', r.up > 2 && r.down && r.dead, JSON.stringify(r));
-  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomling' && x.isle === 'mist' && !x.dead); T.solo(g); __G.state.slot1 = 'tide'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(60); const soaked = g.soak > 0; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(40); const frozen = g.frozen > 0; __G.state.slot1 = 'ember'; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const dead = g.dead; T.unsolo(); return { soaked, frozen, dead }; });
+  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomling' && x.isle === 'mist' && !x.dead); T.solo(g); __G.player.iframes = 999; __G.state.slot1 = 'tide'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(60); const soaked = g.soak > 0; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(40); const frozen = g.frozen > 0; __G.state.slot1 = 'ember'; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const dead = g.dead; T.unsolo(); __G.peace = true; __G.player.iframes = 0; return { soaked, frozen, dead }; });
   check('water then wind freezes a gloomling; one hit shatters it', r.soaked && r.frozen && r.dead, JSON.stringify(r));
   r = await ev(() => { const h = __G.heart2.pos; T.tp(h.x + 2.2, h.y + 1, h.z + 1); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(620); return { pr, h2: __G.state.heart2, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && g.isle === 'mist').length }; });
   check('Mistmere wakes', r.h2 && !r.cut && r.alive === 0, JSON.stringify(r));
@@ -138,6 +138,47 @@ const { chromium } = require('playwright');
   // Pip's workshop and the double jump
   r = await ev(() => { __G.state.motes = 200; const k = __G.pip.pos; T.tp(k.x - 2.2, k.y + 1, k.z - 2.2); __sim(10); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); let n = 0; while (!document.getElementById('dialogue').classList.contains('hidden') && n < 40) { __sim(20); __sim(1, { press: ['confirm'] }); n++; } const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; for (let i = 0; i < 4; i++) __sim(1, { press: ['down'] }); __sim(1, { press: ['confirm'] }); __sim(1, { press: ['back'] }); __sim(5); const y0 = __G.player.pos.y; __sim(1, { press: ['jump'], held: ['jump'] }); __sim(22, { held: ['jump'] }); __sim(1, { press: ['jump'], held: ['jump'] }); let mx = 0; for (let i = 0; i < 30; i++) { __sim(1, { held: ['jump'] }); mx = Math.max(mx, __G.player.pos.y - y0); } return { pr, open, title, motes: __G.state.motes, dbl: __G.player.canDouble, mx }; });
   check('Pip sells the double jump for 60 motes', r.open && r.motes === 140 && r.dbl && r.mx > 4.5, JSON.stringify(r));
+
+  // ---------- Hushpeak and the ending ----------
+  r = await ev(() => { const fs = __G.ferryStone; T.tp(fs.x - 4, fs.top + 1, fs.z); __sim(10); __sim(1, { press: ['interact'] }); const title = document.getElementById('pause-title').textContent; __sim(1, { press: ['down'] }); __sim(1, { press: ['confirm'] }); __sim(1150); return { title, cp: __G.state.checkpoint, at: fs.at, pos: T.pos() }; });
+  check('ferry menu takes the player to Hushpeak', r.title === 'Where to?' && r.cp === 'hush' && r.at === 'hush', JSON.stringify(r));
+  await ev(() => { T.runTo(125, -190, 300); __cam.yaw = -1.57; __cam.pitch = -0.12; __sim(40); }); await shot('h1-arrive');
+  r = await ev(() => {
+    __G.peace = true; __G.state.slot1 = 'tide'; __G.state.slot2 = 'gale'; const pl = __G.player, sd = __G.seeds.slice(4), out = [];
+    const targets = ['h1', 'h2', 'h3', 'h4', 'arena'].map((id, k) => { const q = id === 'arena' ? __G.heart3.pos : __G.seeds[5 + k].pos; return id === 'arena' ? { x: sd[4].pos.x + (q.x - sd[4].pos.x) * 0.42, z: sd[4].pos.z + (q.z - sd[4].pos.z) * 0.42, y: q.y } : { x: q.x, z: q.z, y: q.y }; });
+    T.tp(sd[0].pos.x - 6, sd[0].pos.y + 1, sd[0].pos.z);
+    for (let k = 0; k < 5; k++) {
+      const pad = sd[k], tg = targets[k]; T.face(pad.pos.x, pad.pos.z); __sim(1, { press: ['spell1'] }); __sim(70); if (!pad.grown) { out.push('pad ' + k + ' did not grow'); break; }
+      let bounced = false, ok = false;
+      for (let i = 0; i < 700; i++) {
+        if (pad.plat.bounceT > 0.3) bounced = true; const t = bounced ? tg : pad.pos, dx = t.x - pl.pos.x, dz = t.z - pl.pos.z, d = Math.hypot(dx, dz);
+        __cam.yaw = Math.atan2(dx, dz) - Math.PI; __sim(1, { axes: { moveY: -Math.min(1, d / 2.2) } });
+        if (bounced && pl.grounded && pl.pos.y > tg.y - 1.2) { ok = true; break; }
+      }
+      out.push(ok ? 'up ' + (k + 1) : 'stuck at ' + k + ' ' + JSON.stringify(T.pos())); if (!ok) break;
+      if (k < 4) { const nx = sd[k + 1]; for (let i = 0; i < 300 && Math.hypot(nx.pos.x - pl.pos.x, nx.pos.z - pl.pos.z) > 4.2; i++) { __cam.yaw = Math.atan2(nx.pos.x - pl.pos.x, nx.pos.z - pl.pos.z) - Math.PI; __sim(1, { axes: { moveY: -0.6 } }); } __sim(10); }
+    }
+    __sim(30); return { out, pos: T.pos(), cp: __G.state.checkpoint };
+  });
+  check('five big pads carry the player up the tiers to the arena', r.out.length === 5 && r.out[4] === 'up 5' && r.cp === 'arena', JSON.stringify(r));
+  r = await ev(() => { __G.peace = false; __sim(200); const h = __G.hush; const woke = h.state; let sawOrb = false, sawRing = false; for (let i = 0; i < 480; i++) { __G.player.iframes = 2; __sim(1); if (h.orbs.length) sawOrb = true; if (h.rings.length) sawRing = true; } __G.state.slot1 = 'ember'; __G.state.slot2 = 'tide'; T.face(h.pos.x, h.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); return { woke, sawOrb, sawRing, hp: h.hp }; });
+  check('the Hush wakes, attacks, and cannot be hurt while shrouded', r.woke === 'shroud' && r.sawOrb && r.sawRing && r.hp === 12, JSON.stringify(r));
+  await ev(() => { __cam.yaw = 3.14; __cam.pitch = 0.3; __sim(10); }); await shot('h2-boss');
+  r = await ev(() => {
+    const h = __G.hush, pl = __G.player, log = [];
+    for (let cyc = 0; cyc < 5 && !h.dead; cyc++) {
+      for (const g of __G.gloomlings) if (g.add && !g.dead) g.die(__G, false);
+      for (const l of __G.arenaLamps) { pl.iframes = 9; T.tp(l.pos.x * 0.6 + h.base.x * 0.4, l.pos.y + 1, l.pos.z * 0.6 + h.base.z * 0.4); T.face(l.pos.x, l.pos.z); __sim(1, { press: [l.light ? 'spell1' : 'spell2'] }); __sim(50); }
+      log.push(h.state); if (h.state !== 'exposed') break;
+      for (let i = 0; i < 6 && h.state === 'exposed' && !h.dead; i++) { pl.iframes = 9; T.tp(h.base.x, h.base.y + 1, h.base.z + 9); T.face(h.pos.x, h.pos.z); __sim(1, { press: ['spell1'] }); __sim(28); }
+      log.push(h.hp); for (let i = 0; i < 90; i++) { pl.iframes = 9; __sim(1); }
+    }
+    return { log, dead: h.dead };
+  });
+  check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
+  await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
   // pause menu
   r = await ev(() => { __sim(1, { press: ['pause'] }); const open = !document.getElementById('pause').classList.contains('hidden'); __sim(1, { press: ['pause'] }); return { open, closed: document.getElementById('pause').classList.contains('hidden') }; });
