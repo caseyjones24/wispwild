@@ -140,15 +140,16 @@ export class Chime {
 
 // An updraft: a column of rising air that carries you up while you are inside it.
 export class Vent {
-  constructor(pos, height, scene, always = true) {
-    this.pos = pos.clone(); this.h = height; this.always = always; this.timer = 0; this.on = always;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.35, 6, 14), patchLit(new THREE.MeshLambertMaterial({ color: 0x8c8794 }))); ring.rotation.x = Math.PI / 2; ring.position.copy(pos).y += 0.2; ring.receiveShadow = true; scene.add(ring);
+  constructor(pos, height, scene, always = true, hot = false) {
+    this.pos = pos.clone(); this.h = height; this.always = always; this.timer = 0; this.on = always; this.hot = hot; // a hot vent: heat rising off Cinderglass
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.35, 6, 14), patchLit(new THREE.MeshLambertMaterial({ color: hot ? 0x3a3440 : 0x8c8794 })));
+    if (hot) { const core = new THREE.Mesh(new THREE.CircleGeometry(2, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 0.55, 0.18) })); core.position.copy(pos).y += 0.12; scene.add(core); } ring.rotation.x = Math.PI / 2; ring.position.copy(pos).y += 0.2; ring.receiveShadow = true; scene.add(ring);
   }
   update(dt, G) {
     if (!this.always) { this.timer = Math.max(0, this.timer - dt); this.on = this.timer > 0; }
     const p = this.pos, pl = G.player, near = Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z) < 70;
     if (!this.on) { if (near && Math.random() < dt * 3) spawn(v3.set(p.x + (Math.random() - 0.5) * 3, p.y + 0.3, p.z + (Math.random() - 0.5) * 3), { x: 0, y: 0.8, z: 0 }, { color: 0x9aa4b8, life: 0.8, size: 0.2 }); return; }
-    if (near) for (let k = 0; k < 2; k++) { const a = Math.random() * 6.283, r = Math.random() * 2.2; spawn(v3.set(p.x + Math.cos(a) * r, p.y + Math.random() * this.h, p.z + Math.sin(a) * r), { x: -Math.sin(a) * 1.5, y: 9 + Math.random() * 5, z: Math.cos(a) * 1.5 }, { color: 0xdffaff, life: 0.7, size: 0.32, drag: 0.3 }); }
+    if (near) for (let k = 0; k < 2; k++) { const a = Math.random() * 6.283, r = Math.random() * 2.2; spawn(v3.set(p.x + Math.cos(a) * r, p.y + Math.random() * this.h, p.z + Math.sin(a) * r), { x: -Math.sin(a) * 1.5, y: 9 + Math.random() * 5, z: Math.cos(a) * 1.5 }, { color: this.hot ? (Math.random() < 0.5 ? 0xff9a4a : 0xffd08a) : 0xdffaff, life: 0.7, size: 0.32, drag: 0.3 }); }
     if (Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z) < 2.9 && pl.pos.y > p.y - 1 && pl.pos.y < p.y + this.h) { pl.lift = Math.max(pl.lift, 14); if (pl.grounded) { pl.vel.y = 9; pl.grounded = false; pl.standingOn = null; } pl.launched = true; }
   }
 }
@@ -325,14 +326,14 @@ export class Gloomling {
     if (this.dead) return; this.timers(dt); const p = this.pos, pl = G.player;
     if (!this.fall(dt, G)) {
       const dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz); let mx = 0, mz = 0, sp = 0;
-      const lightPush = G.lightPushAt(p.x, p.z);
+      const lightPush = this.fearless ? null : G.lightPushAt(p.x, p.z);
       if (this.stun > 0) sp = 0;
       else if (lightPush) { mx = lightPush.x; mz = lightPush.z; sp = 5; }                                  // light drives them out
-      else if (!G.peace && d < 16 && Math.abs(pl.pos.y - p.y) < 6 && !G.inLight(pl.pos.x, pl.pos.z, 1.5)) { mx = dx / d; mz = dz / d; sp = this.speed; }
+      else if (!G.peace && d < 16 && Math.abs(pl.pos.y - p.y) < 6 && (this.fearless || !G.inLight(pl.pos.x, pl.pos.z, 1.5))) { mx = dx / d; mz = dz / d; sp = this.speed; }
       else { this.wander += (Math.random() - 0.5) * dt * 3; const hx = this.home.x - p.x, hz = this.home.z - p.z, hd = Math.hypot(hx, hz); if (hd > 6) { mx = hx / hd; mz = hz / hd; } else { mx = Math.cos(this.wander); mz = Math.sin(this.wander); } sp = 1.3; }
       if (this.soak > 0) { sp *= 0.4; if (Math.random() < dt * 8) spawn(v3.set(p.x, p.y + 1.2, p.z), { x: 0, y: -1, z: 0 }, { color: 0x8fd0ff, life: 0.5, size: 0.25, gravity: 8 }); } // soaked gloomlings are slow
       const nx = p.x + mx * sp * dt, nz = p.z + mz * sp * dt;
-      if (groundAt(nx, nz, p.y + 1.5) > -1e8 && !(sp < 5 && G.inLight(nx, nz, 0))) { p.x = nx; p.z = nz; } // never walk off the edge or into light
+      if (groundAt(nx, nz, p.y + 1.5) > -1e8 && !(sp < 5 && !this.fearless && G.inLight(nx, nz, 0)) && !(this.avoid && this.avoid(nx, nz))) { p.x = nx; p.z = nz; } // never walk off the edge or into light
       p.y = groundAt(p.x, p.z, p.y + 1.5);
       if (sp > 0) this.obj.rotation.y = Math.atan2(mx, mz);
       if (!G.peace && this.stun <= 0 && d < (this.reach ?? 1.45) && Math.abs(pl.pos.y - p.y) < 1.7) pl.hurt(p, G);
@@ -546,11 +547,11 @@ export function populate(G, assets, rand) {
   G.heart4 = new Heart(P('gale', 0, 0), s, 0.8);
   // Wind roads: a vent on every islet (asleep until the road opens), a pennant, and one wayfarer's cache per road
   G.roadVents = []; G.caches = [];
-  { const wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5434, flatShading: true })), band = patchLit(new THREE.MeshLambertMaterial({ color: 0xc9a34a, flatShading: true })), FLAG = { mist: 0x6aa8ff, gale: 0xbff4ff, dusk: 0xb59cff, hush: 0xff9ec4 };
+  { const wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5434, flatShading: true })), band = patchLit(new THREE.MeshLambertMaterial({ color: 0xc9a34a, flatShading: true })), FLAG = { mist: 0x6aa8ff, gale: 0xbff4ff, dusk: 0xb59cff, hush: 0xff9ec4, cspout: 0xff8a3a, craft: 0xffd090, chollow: 0xff5a3a };
     for (const r of ROADS) {
       r.islets.forEach((isl, k) => {
         const nx = (r.islets[k + 1] || r.islets[k - 1]), dx = (nx.cx - isl.cx) * (r.islets[k + 1] ? 1 : -1), dz = (nx.cz - isl.cz) * (r.islets[k + 1] ? 1 : -1), l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l;
-        const vx = isl.cx + ux * 1.6, vz = isl.cz + uz * 1.6, v = new Vent(new THREE.Vector3(vx, groundAt(vx, vz, isl.cy + 5), vz), 16, s, false); v.road = r; G.roadVents.push(v); G.vents.push(v);
+        const vx = isl.cx + ux * 1.6, vz = isl.cz + uz * 1.6, v = new Vent(new THREE.Vector3(vx, groundAt(vx, vz, isl.cy + 5), vz), 16, s, false, r.from === 'cinder'); v.road = r; G.roadVents.push(v); G.vents.push(v);
         const px = isl.cx - uz * 3.4, pz = isl.cz + ux * 3.4, py = groundAt(px, pz, isl.cy + 5), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.4, 5), wood); pole.position.set(px, py + 1.7, pz); pole.castShadow = true; s.add(pole);
         const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.7), patchLit(new THREE.MeshLambertMaterial({ color: FLAG[r.to], side: THREE.DoubleSide }))); flag.position.set(px + ux * 0.65, py + 3, pz + uz * 0.65); flag.rotation.y = Math.atan2(-uz, ux); s.add(flag);
         if (k === Math.floor(r.islets.length / 2)) {

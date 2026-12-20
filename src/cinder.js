@@ -3,7 +3,8 @@
 // for a while; fire melts it again. Three ash vents choke the sky: cool a vent's throat with water, then plug it with a
 // stone pillar (Terra) while it is cool. With all three plugged, the Glass Heart can wake.
 import * as THREE from 'three';
-import { P, groundAt, colliders, ISLANDS } from './world.js';
+import { P, groundAt, colliders, ISLANDS, CINDER_ISLES } from './world.js';
+import { lavaAt } from './cisles.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite, GLOW } from './fx.js';
 import { sfx } from './audio.js';
@@ -38,15 +39,16 @@ export class Cinder {
       return false;
     };
     const d = 1.6, rows = [];
-    for (let wz = -this.isl.R * S; wz <= this.isl.R * S; wz += d * 0.866) { const row = Math.round(wz / (d * 0.866)); for (let wx = -this.isl.R * S + (row & 1 ? d / 2 : 0); wx <= this.isl.R * S; wx += d) {
-      const lx = wx / S, lz = wz / S; if (!inLava(lx, lz)) continue; const x = this.isl.cx + wx, z = this.isl.cz + wz, y = groundAt(x, z, this.isl.cy + 20); if (y === -Infinity) continue;
-      rows.push({ x, z, y, cool: 0, rot: (Math.abs(Math.sin(x * 12.9 + z * 78.2)) * 6) }); } }
+    for (const id of CINDER_ISLES) { const I = ISLANDS.find((i) => i.id === id), IS = I.S || 1, test = id === 'cinder' ? (wx, wz) => inLava(wx / IS, wz / IS) : (wx, wz) => lavaAt(id, wx, wz); // every isle of this world has lava
+      for (let wz = -I.R * IS; wz <= I.R * IS; wz += d * 0.866) { const row = Math.round(wz / (d * 0.866)); for (let wx = -I.R * IS + (row & 1 ? d / 2 : 0); wx <= I.R * IS; wx += d) {
+        if (!test(wx, wz)) continue; const x = I.cx + wx, z = I.cz + wz, y = groundAt(x, z, I.cy + 20); if (y === -Infinity) continue;
+        rows.push({ x, z, y, cool: 0, isle: id, rot: (Math.abs(Math.sin(x * 12.9 + z * 78.2)) * 6) }); } } }
     const geo = new THREE.CylinderGeometry(0.94, 0.94, 1, 6); geo.translate(0, 0.5, 0);
     this.tex = lavaTexture(); const mat = new THREE.MeshBasicMaterial({ map: this.tex, color: 0xffffff, fog: true });
-    this.lava = new THREE.InstancedMesh(geo, mat, rows.length); this.lava.userData.level = 'cinder'; this.lava.frustumCulled = false;
+    this.lava = new THREE.InstancedMesh(geo, mat, rows.length); this.lava.userData.global = true; // spans every isle of the world; other worlds never see it, the fog is too thick this.lava.frustumCulled = false;
     rows.forEach((c, i) => { c.i = i; this.cells.push(c); const k = `${Math.floor(c.x / 2)},${Math.floor(c.z / 2)}`; (this.grid.get(k) || this.grid.set(k, []).get(k)).push(c); this.setCell(c); });
     this.lava.instanceMatrix.needsUpdate = true; this.lava.instanceColor.needsUpdate = true; s.add(this.lava);
-    this.lavaGlow = []; for (let i = 0; i < rows.length; i += 9) { const g = glowSprite(0xff6a20, 7, 0.35); g.position.set(rows[i].x, rows[i].y + 0.6, rows[i].z); g.userData.level = 'cinder'; s.add(g); this.lavaGlow.push(g); }
+    this.lavaGlow = []; for (let i = 0; i < rows.length; i += 9) { const g = glowSprite(0xff6a20, 7, 0.35); g.position.set(rows[i].x, rows[i].y + 0.6, rows[i].z); g.userData.level = rows[i].isle; s.add(g); this.lavaGlow.push(g); }
 
     // ----- the three ash vents -----
     const basalt = patchLit(new THREE.MeshLambertMaterial({ color: 0x3a3440, flatShading: true }));
@@ -123,13 +125,16 @@ export class Cinder {
 
   update(dt) {
     const G = this.G, pl = G.player; this.tex.offset.x += dt * 0.03; this.tex.offset.y += dt * 0.017; this.heart.update(dt, G);
-    if (G.level !== 'cinder') return;
+    if (!CINDER_ISLES.includes(G.level)) return;
     // cooled lava creeps back
     let dirty = false; for (const c of this.cells) if (c.cool > 0) { c.cool -= dt; if (c.cool <= 0) c.cool = 0; if (c.cool < 3) { this.setCell(c); dirty = true; } }
     if (dirty) { this.lava.instanceMatrix.needsUpdate = true; this.lava.instanceColor.needsUpdate = true; }
     // hot lava burns
-    const under = this.cellsNear(pl.pos.x, pl.pos.z, 0.7).filter((c) => c.cool <= 0 && pl.pos.y - c.y < SCORCH && pl.pos.y - c.y > -1);
-    if (under.length && pl.iframes <= 0 && !pl.frozen) { const back = pl.vel.lengthSq() > 1 ? v3.copy(pl.pos).addScaledVector(pl.vel.clone().setY(0).normalize(), 1) : v3.set(under[0].x, pl.pos.y, under[0].z); if (pl.hurt(back, G)) { sfx('burn'); G.hintOnce('lava-burn', 'Lava burns, even a little above it. Cool a way across with water, or find a way over.', 9); } }
+    // (standing on something, a raft or a frozen column, keeps you clear of it)
+    const near = this.cellsNear(pl.pos.x, pl.pos.z, 2.6), shield = pl.standingOn || G.platforms.some((q) => q.solid && q.top > -1e3 && pl.pos.y >= q.top - 0.3 && Math.hypot(q.x - pl.pos.x, q.z - pl.pos.z) < q.r), under = shield ? [] : near.filter((c) => c.cool <= 0 && Math.hypot(c.x - pl.pos.x, c.z - pl.pos.z) < 0.7 && pl.pos.y - c.y < SCORCH && pl.pos.y - c.y > -1);
+    if (pl.grounded && !pl.standingOn && !near.length) (this.safe ??= pl.pos.clone()).copy(pl.pos); // the last spot well clear of any lava, hot or cooled
+    if (under.length && pl.iframes <= 0 && !pl.frozen) { if (pl.hurt(v3.set(under[0].x, pl.pos.y, under[0].z), G)) { sfx('burn'); G.hintOnce('lava-burn', 'Lava burns, even a little above it. Cool a way across with water, or find a way over.', 9);
+      if (this.safe && pl.hp > 0) { pl.teleport(this.safe.clone()); pl.iframes = 1.2; G.ui.flash(0.45, '#ff7a30'); G.snapCamera(); } } } // the lava throws you back to solid ground
     // vents: ash rises while they are hot; a stone pillar plugs one while it is cool
     for (const v of this.vents) {
       if (v.capped) continue; v.quench = Math.max(0, v.quench - dt); const hot = v.quench <= 0;

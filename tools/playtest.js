@@ -214,7 +214,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -301,7 +301,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 21, JSON.stringify(r));
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 24, JSON.stringify(r));
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -315,6 +315,23 @@ const { chromium } = require('playwright');
     out.vents = s.cinder.vents.join(''); const h = C.heart.pos, m0 = s.motes; T.tp(h.x + 4, h.y + 0.5, h.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); out.heart = !!s.heart6; out.motes = s.motes - m0;
     s.slot1 = sl[0]; s.slot2 = sl[1]; sail('wisp'); out.home = G.level === 'home' && s.checkpoint === 'home'; G.peace = true; return out; });
   check('sky-ship: Sable reveals it, sail to Cinderglass, cool the lava, seal three vents, wake the Glass Heart, sail home', r.ship && r.there && r.crossed && r.vents === '111' && r.heart && r.motes >= 40 && r.home, JSON.stringify(r));
+  // Cinderglass's other isles: freeze three fountain runs and stoke the forges, sail a raft to each glass bell, douse the ember nests; wake all three hearts
+  r = await ev(() => { const G = __G, V = G.voyage, CI = G.cisles, pl = G.player, s = G.state, out = {}; G.peace = true; const sl = [s.slot1, s.slot2];
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== 2; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200);
+    const hop = (x, z) => { for (let i = 0; i < 90; i++) { T.face(x, z); const d = Math.hypot(pl.pos.x - x, pl.pos.z - z); __sim(1, { axes: { moveY: d > 0.5 ? -1 : 0 }, held: ['jump'], press: i === 0 ? ['jump'] : [] }); if (i > 10 && pl.grounded) break; } __sim(5); };
+    const wake = (id) => { const hp = CI.hearts[id].pos; T.tp(hp.x + 4, hp.y + 0.5, hp.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); };
+    s.slot1 = 'tide'; s.slot2 = 'gale';
+    for (let run = 0; run < 3; run++) { const sp = CI.spouts.filter((q) => q.run === run), d0 = sp[0].pos, dx = (sp[1].pos.x - d0.x) / 3.6, dz = (sp[1].pos.z - d0.z) / 3.6; T.tp(d0.x - dx * 5.2, d0.y + 1, d0.z - dz * 5.2); __sim(20);
+      for (let n = 0; n < 2000 && sp.some((q) => !q.frozen); n++) { const q = sp.find((q) => !q.frozen && CI.leap(q, G.time) > 0.6); if (!q) { __sim(1); continue; } T.face(q.pos.x, q.pos.z); G.spells.cd.tide = 0; __sim(1, { press: ['spell1'] }); __sim(45); }
+      for (const q of sp) hop(q.pos.x, q.pos.z); const f = CI.forges[run]; hop(f.pos.x, f.pos.z); __sim(5); __sim(1, { press: ['interact'] }); __sim(10); }
+    out.forges = s.cisles.forge.join(''); wake('cspout');
+    for (const b of CI.bells) { const bx = b.pos.x, bz = b.pos.z, raft = CI.rafts.slice().sort((a, c) => Math.hypot(a.p.x - bx, a.p.z - bz) - Math.hypot(c.p.x - bx, c.p.z - bz))[0]; T.tp(raft.p.x, raft.p.top + 1, raft.p.z); __sim(20);
+      for (let n = 0; n < 25 && !b.rung; n++) { T.face(bx, bz); G.spells.cd.gale = 0; __sim(1, { press: ['spell2'] }); __sim(40); } }
+    out.bells = s.cisles.bells.join(''); wake('craft');
+    for (const n of CI.nests) { T.tp(n.pos.x + 7, n.pos.y + 1, n.pos.z + 3); __sim(10); for (let k = 0; k < 8 && !n.out; k++) { T.face(n.pos.x, n.pos.z); G.spells.cd.tide = 0; __sim(1, { press: ['spell1'] }); __sim(45); } }
+    out.nests = s.cisles.nests.join(''); const hp0 = s.maxHp; wake('chollow');
+    out.hearts = [s.heart6, s.heart7, s.heart8, s.heart9].map(Boolean).join(); out.moreHp = s.maxHp - hp0; s.slot1 = sl[0]; s.slot2 = sl[1]; return out; });
+  check('Cinderglass isles: three fountain runs climbed to the forges, a raft sailed to every bell, the ember nests doused; the whole world wakes', r.forges === '111' && r.bells === '111' && r.nests === '111' && r.hearts === 'true,true,true,true' && r.moreHp === 1, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

@@ -18,6 +18,9 @@ const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 export const SC = 1.6;
 const MAIN = { x: 0, y: 2, z: -(18.2 + 19.4 + 50.4 * SC) }; // the bridge from Lantern Rest keeps its length
 export const CINDER = { x: 3200, y: 6, z: 0 }; // another world: far beyond the fog, reached only by sky-ship
+// Cinderglass's other isles, each reached from the landing isle by a road of heat vents
+export const CSPOUT = { x: 2965, y: 10, z: -30 }, CRAFT = { x: 3440, y: 4, z: -40 }, CHOLLOW = { x: 3215, y: 16, z: -262 };
+export const CINDER_ISLES = ['cinder', 'cspout', 'craft', 'chollow'];
 const MIST = { x: 210, y: 4, z: 10 }, HUSH = { x: 205, y: 0, z: -255 }, GALE = { x: -195, y: 8, z: 40 }, DUSK = { x: 10, y: -4, z: 215 };
 // Galecrest's three floating crests, each holding a chime. Reached by riding updraft vents and gliding.
 // lx, lz are world offsets from Galecrest's centre: each crest keeps its distance from the vent that reaches it.
@@ -65,29 +68,41 @@ export const ISLANDS = [
   { id: 'cinder', S: SC, cx: CINDER.x, cy: CINDER.y, cz: CINDER.z, R: 44, depth: 34, seed: 61, wob: 0.1, grass: 0, pal: 'cinder',
     h: (x, z) => (fbm(x * 0.06 + 11, z * 0.06 + 5) - 0.5) * 2.4 + 3 * sstep(13, 6, Math.hypot(x, z)) + 9 * g(x + 30, z + 22, 7) + 6 * g(x - 33, z + 18, 6) + 2.5 * g(x - 18, z - 26, 8),
     paths: [[[0, 44], [0, 30], [2, 18], [0, 8]], [[0, 8], [-14, -6], [-26, -14]], [[0, 8], [14, -6], [26, -14]], [[0, 8], [0, -20], [0, -32]]] },
+  // Spoutfield: rough basalt where lava fountains leap; three tall forge mesas stand in their pools
+  { id: 'cspout', S: SC, cx: CSPOUT.x, cy: CSPOUT.y, cz: CSPOUT.z, R: 38, depth: 30, seed: 62, wob: 0.1, grass: 0, pal: 'cinder',
+    h: (x, z) => (fbm(x * 0.07 + 21, z * 0.07 + 2) - 0.5) * 2.2 + 1.6 * sstep(9, 4, Math.hypot(x + 4, z)) + 5 * g(x + 30, z - 18, 6) + 3 * g(x - 4, z + 32, 7),
+    paths: [[[38, 0], [26, 2], [12, 0], [-4, 0]], [[12, 0], [8, -12]], [[-4, 0], [-14, 8]], [[12, 0], [14, 12]]] },
+  // Pumice Drift: a ring of shore round a lake of lava; rafts of pumice drift on it
+  { id: 'craft', S: SC, cx: CRAFT.x, cy: CRAFT.y, cz: CRAFT.z, R: 42, depth: 30, seed: 63, wob: 0.09, grass: 0, pal: 'cinder', lakeR: 22,
+    h: (x, z) => { const d = Math.hypot(x, z); return (fbm(x * 0.06 + 31, z * 0.06 + 7) - 0.5) * 2 * sstep(19, 25, d) - 4.5 * sstep(24, 20, d) + 3 * g(x - 26, z + 24, 7) + 2.5 * g(x + 4, z - 33, 6); },
+    paths: [[[-42, 0], [-32, 2], [-26, 0]], [[-26, 0], [-20, -16], [-6, -27], [0, -30]], [[-26, 0], [-22, 14], [-10, 26]]] },
+  // Cinder Hollow: a basin under ridges where fire creatures nest
+  { id: 'chollow', S: SC, cx: CHOLLOW.x, cy: CHOLLOW.y, cz: CHOLLOW.z, R: 38, depth: 30, seed: 64, wob: 0.1, grass: 0, pal: 'cinder',
+    h: (x, z) => { const d = Math.hypot(x, z); return (fbm(x * 0.07 + 41, z * 0.07 + 9) - 0.5) * 2.4 + 5 * sstep(20, 32, d) * (0.6 + 0.4 * Math.sin(Math.atan2(z, x) * 3)) + 1.4 * sstep(7, 3, d); },
+    paths: [[[0, 38], [2, 26], [0, 12], [0, 4]], [[0, 12], [-16, 6], [-22, -8]], [[0, 12], [16, 4], [22, -10]], [[0, 4], [0, -22]]] },
   { id: 'ledge', cx: MIST.x + 14.6 * SC + 12.4, cy: MIST.y + 12.6, cz: MIST.z - 24.6 * SC - 0.4, R: 6.5, depth: 7, seed: 8, wob: 0.1, grass: 1, h: (x, z) => 0.5 * g(x, z, 3), paths: [] },
 ];
 // ----- wind roads: chains of small islets, each with an updraft vent, linking two isles beside the ferry's way -----
 // Every vent lifts you high enough to glide to the next islet; the end islets sit low enough to glide to from the isle's edge.
 export const ROADS = [];
-for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['home', 'dusk', 1], ['mist', 'hush', 1]]) {
+for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['home', 'dusk', 1], ['mist', 'hush', 1], ['cinder', 'cspout', 1], ['cinder', 'craft', -1], ['cinder', 'chollow', 1]]) {
   const A = ISLANDS.find((i) => i.id === from), D = ISLANDS.find((i) => i.id === to), dx = D.cx - A.cx, dz = D.cz - A.cz, L0 = Math.hypot(dx, dz), ux = dx / L0, uz = dz / L0, vx = -uz * side, vz = ux * side;
   const a = A.R * (A.S || 1) + 2, L = L0 - D.R * (D.S || 1) - 2 - a, n = Math.max(2, Math.ceil((L - 44) / 38) + 1), road = { from, to, islets: [] };
   for (let k = 0; k < n; k++) {
     const t = a + 22 + (L - 44) * k / (n - 1), off = 12 + (k % 2) * 7, y = A.cy - 7 + (D.cy - A.cy) * k / (n - 1) + (k > 0 && k < n - 1 ? 2 : 0);
-    const isl = { id: `road-${to}-${k}`, cx: A.cx + ux * t + vx * off, cy: y, cz: A.cz + uz * t + vz * off, R: 5.2, depth: 6, seed: 40 + ROADS.length * 10 + k, wob: 0.12, grass: 1, h: (x, z) => 0.35 * g(x, z, 3), paths: [], road: to };
+    const isl = { id: `road-${to}-${k}`, cx: A.cx + ux * t + vx * off, cy: y, cz: A.cz + uz * t + vz * off, R: 5.2, depth: 6, seed: 40 + ROADS.length * 10 + k, wob: 0.12, grass: 1, h: (x, z) => 0.35 * g(x, z, 3), paths: [], road: to, ...(from === 'cinder' ? { grass: 0, pal: 'cinder' } : {}) };
     ISLANDS.push(isl); road.islets.push(isl);
   }
   ROADS.push(road);
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { cinder: 'cinder', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
 export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
-export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', ...ROADS.map((r) => 'road-' + r.to)];
+export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', ...ROADS.map((r) => 'road-' + r.to)];
 export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
   const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
   return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);
