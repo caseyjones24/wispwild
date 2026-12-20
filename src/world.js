@@ -13,7 +13,9 @@ const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 
 // ---------- island definitions (local coords: x east, z south; centre at cx,cz; ground at cy + h) ----------
 const MAIN = { x: 0, y: 2, z: -88 };
-const MIST = { x: 172, y: 4, z: 6 }, HUSH = { x: 150, y: 0, z: -190 };
+const MIST = { x: 172, y: 4, z: 6 }, HUSH = { x: 150, y: 0, z: -190 }, GALE = { x: -150, y: 8, z: 30 }, DUSK = { x: 10, y: -4, z: 170 };
+// Galecrest's three floating crests, each holding a chime. Reached by riding updraft vents and gliding.
+export const CRESTS = [{ id: 'gc1', lx: -14, lz: -18, y: 10, R: 6.5 }, { id: 'gc2', lx: 16, lz: -20, y: 18, R: 6 }, { id: 'gc3', lx: 8, lz: 24, y: 27, R: 6 }];
 // Hushpeak: a base isle, four floating tiers spiralling up around a dark spire, and an arena on top.
 export const HUSH_TIERS = [200, 160, 120, 80].map((deg, k) => ({ id: 'h' + (k + 1), lx: Math.cos(deg * Math.PI / 180) * 23, lz: Math.sin(deg * Math.PI / 180) * 23, y: 6.5 * (k + 1), R: k ? 6.5 : 7 }));
 export const ARENA_Y = 32;
@@ -44,9 +46,28 @@ export const ISLANDS = [
     h: (x, z) => (fbm(x * 0.06 + 50, z * 0.06 + 9) - 0.5) * 1.6 + 1.4 * sstep(10, 5, Math.hypot(x, z)), paths: [[[-34, 0], [-24, 0], [-15, -2]]] },
   ...HUSH_TIERS.map((t, k) => ({ id: t.id, cx: HUSH.x + t.lx, cy: HUSH.y + t.y, cz: HUSH.z + t.lz, R: t.R, depth: 6, seed: 30 + k, wob: 0.09, grass: 1, h: (x, z) => 0.4 * g(x, z, 3), paths: [] })),
   { id: 'arena', cx: HUSH.x, cy: HUSH.y + ARENA_Y, cz: HUSH.z, R: 15, depth: 9, seed: 15, wob: 0.04, grass: 1, h: (x, z) => (fbm(x * 0.2, z * 0.2) - 0.5) * 0.3, paths: [] },
+  { id: 'gale', cx: GALE.x, cy: GALE.y, cz: GALE.z, R: 40, depth: 30, seed: 16, wob: 0.09, grass: 1,
+    h: (x, z) => (fbm(x * 0.05 + 70, z * 0.05 + 4) - 0.5) * 2.6 + 4.5 * g(x + 24, z - 14, 11) + 2 * sstep(11, 7, Math.hypot(x, z)),
+    paths: [[[40, 0], [26, 0], [10, 0]], [[10, 0], [-4, -6], [-7, -9]], [[10, 0], [14, 9], [15, 15]], [[14, 9], [24, 8]]] },
+  ...CRESTS.map((c, k) => ({ id: c.id, cx: GALE.x + c.lx, cy: GALE.y + c.y, cz: GALE.z + c.lz, R: c.R, depth: 6, seed: 40 + k, wob: 0.09, grass: 1, h: (x, z) => 0.4 * g(x, z, 3), paths: [] })),
+  { id: 'dusk', cx: DUSK.x, cy: DUSK.y, cz: DUSK.z, R: 42, depth: 28, seed: 17, wob: 0.09, grass: 1,
+    h: (x, z) => (fbm(x * 0.06 + 90, z * 0.06 + 2) - 0.5) * 1.8 + 2.6 * g(x, z - 33, 8),
+    paths: [[[0, -42], [0, -31], [0, -19], [0, -6]], [[0, -19], [-10, -12], [-18, -9], [-26, -6]], [[0, -19], [9, -10], [17, -4], [26, 2]], [[0, -6], [-4, 14], [2, 24], [0, 33]]] },
   { id: 'ledge', cx: MIST.x + 27, cy: MIST.y + 12.6, cz: MIST.z - 25, R: 6.5, depth: 7, seed: 8, wob: 0.1, grass: 1, h: (x, z) => 0.5 * g(x, z, 3), paths: [] },
 ];
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
+// Which checkpoint region each island belongs to.
+const REGION = { home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+// The region of the island surface directly under a point (null over open sky). Uses the same rules as groundAt.
+export function regionAt(x, z, yRef = 1e9) {
+  let best = -Infinity, id = null;
+  for (const isl of ISLANDS) {
+    const lx = x - isl.cx, lz = z - isl.cz, r2 = lx * lx + lz * lz;
+    if (r2 > isl.R * isl.R * 1.5 || Math.sqrt(r2) > edgeR(isl, Math.atan2(lz, lx))) continue;
+    const y = isl.cy + localH(isl, lx, lz); if (y <= yRef + 0.7 + (isl.R < 10 ? 1.2 : 4) && y > best) { best = y; id = isl.id; }
+  }
+  return id && REGION[id];
+}
 
 function edgeR(isl, ang) { const s = isl.seed * 1.7; return isl.R * (1 + isl.wob * Math.sin(3 * ang + s) + isl.wob * 0.6 * Math.sin(5 * ang + s * 2.3) + isl.wob * 0.4 * Math.sin(9 * ang + s * 4.1)); }
 function localH(isl, lx, lz) {
@@ -226,7 +247,7 @@ export function buildWorld(scene, assets, quality) {
   for (const f of far) scene.add(buildIsland(f));
   for (let i = 0; i < 14; i++) { // drifting rock crumbs
     const a = R() * 6.28, d = 70 + R() * 170, cxx = Math.cos(a) * d, czz = -88 + Math.sin(a) * d;
-    if (Math.hypot(cxx - MIST.x, czz - MIST.z) < 80 || Math.hypot(cxx - HUSH.x, czz - HUSH.z) < 62 || (cxx > 10 && cxx < 135 && Math.abs(czz) < 25) || (cxx > 40 && cxx < 130 && Math.abs(czz + 95 - (cxx - 66) * -1.55) < 26)) { R(); R(); R(); continue; } // keep Mistmere and the ferry lane clear
+    if (Math.hypot(cxx - MIST.x, czz - MIST.z) < 80 || Math.hypot(cxx - HUSH.x, czz - HUSH.z) < 62 || Math.hypot(cxx - GALE.x, czz - GALE.z) < 75 || Math.hypot(cxx - DUSK.x, czz - DUSK.z) < 75 || (cxx < 10 && cxx > -115 && Math.abs(czz - 12) < 26) || (Math.abs(cxx - 18) < 26 && czz > 5 && czz < 130) || (cxx > 10 && cxx < 135 && Math.abs(czz) < 25) || (cxx > 40 && cxx < 130 && Math.abs(czz + 95 - (cxx - 66) * -1.55) < 26)) { R(); R(); R(); continue; } // keep Mistmere and the ferry lane clear
     scene.add(buildIsland({ id: 'crumb' + i, cx: Math.cos(a) * d, cy: -10 + R() * 50, cz: -88 + Math.sin(a) * d, R: 2 + R() * 5, depth: 4 + R() * 7, seed: 20 + i, wob: 0.14, grass: 1, paths: [], h: () => 0 }));
   }
 
@@ -236,6 +257,8 @@ export function buildWorld(scene, assets, quality) {
   const keepClear = [ // [island, lx, lz, radius] spots that must stay open
     ['home', 0, 0, 30], ['main', 0, 0, 12], ['main', 6, 34, 6], ['main', 22, -30, 9], ['main', -26, -8, 13], ['main', POND.lx, POND.lz, 12], ['main', -4, -40, 9], ['main', 14, 26, 9], ['main', -14, 30, 7], ['main', 0, 46, 8], ['perch', 0, 0, 4], ['crown', 0, 0, 3.5],
     ['mist', 0, 0, 22], ['mist', -41, 0, 8], ['mist', -24, 5, 6], ['mist', 4, 28, 7], ['mist', 24, -22, 11], ['mist', 14, -27, 6], ['mist', -20, 26, 8], ['ledge', 0, 0, 3.5],
+    ['gale', 0, 0, 11], ['gale', 36, 0, 8], ['gale', -7, -9, 5], ['gale', 15, 15, 5], ['gale', 24, 8, 7], ...CRESTS.map((c) => ['gale', c.lx, c.lz, 8]),
+    ['dusk', 0, 4, 9], ['dusk', 0, -38, 8], ['dusk', -26, -6, 7], ['dusk', 26, 2, 10], ['dusk', 0, 33, 8],
     ['hush', 0, 0, 10], ['hush', -30, 0, 8], ['hush', -15, -3, 5], ...HUSH_TIERS.map((t) => ['hush', t.lx, t.lz, 8.5]),
   ];
   const clear = (id, lx, lz) => keepClear.some((k) => k[0] === id && Math.hypot(lx - k[1], lz - k[2]) < k[3]);
@@ -251,7 +274,7 @@ export function buildWorld(scene, assets, quality) {
       n++;
     }
   }
-  scatterTrees('main', 80, 0.12, 0.95); scatterTrees('mist', 46, 0.48, 0.95); scatterTrees('hush', 22, 0.35, 0.95);
+  scatterTrees('main', 80, 0.12, 0.95); scatterTrees('mist', 46, 0.48, 0.95); scatterTrees('hush', 22, 0.35, 0.95); scatterTrees('gale', 26, 0.3, 0.95); scatterTrees('dusk', 60, 0.15, 0.96);
   // hand-placed trees
   for (const [id, lx, lz, s] of [['home', 9, 3, 5.5], ['home', -11, 7, 6.2], ['home', 10, -9, 5], ['perch', 4, -3, 5], ['crown', -3, 2.5, 4.5], ['main', -8, 44, 5.8], ['main', 9, 45, 5.4], ['ledge', 3.2, 2.5, 4.4], ['mist', -38, 8, 5.6], ['mist', -37, -9, 5.2]]) {
     const p = P(id, lx, lz, -0.15); treeSpots[(lx > 0) ? 'a' : 'b'].push(M(p, s, lx)); colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + s, cr: s * 0.27 });
@@ -260,14 +283,14 @@ export function buildWorld(scene, assets, quality) {
     const isl = byId[id];
     for (let n = 0, tries = 0; n < count && tries < count * 20; tries++) {
       const a = R() * 6.28, r = Math.sqrt(R()) * isl.R * 0.93, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
-      if (r > edgeR(isl, a) - 1.5 || distToPaths(isl, lx, lz) < 2 || (id === 'main' && Math.hypot(lx, lz) < 9) || (id === 'mist' && Math.hypot(lx, lz) < 5) || (id === 'hush' && Math.hypot(lx, lz) < 9)) continue;
+      if (r > edgeR(isl, a) - 1.5 || distToPaths(isl, lx, lz) < 2 || (id === 'main' && Math.hypot(lx, lz) < 9) || (id === 'mist' && Math.hypot(lx, lz) < 5) || (id === 'hush' && Math.hypot(lx, lz) < 9) || ((id === 'gale' || id === 'dusk') && Math.hypot(lx, lz - (id === 'dusk' ? 4 : 0)) < 7)) continue;
       const big = R() < 0.22, s = big ? 9 + R() * 9 : 3 + R() * 4, p = P(id, lx, lz, -0.1);
       rockSpots[Math.floor(R() * 5)].push(M(p, s, R() * 6.28, big ? 1.6 : 1.2));
       if (big) colliders.push({ x: p.x, z: p.z, r: s * 0.13, top: p.y + s * 0.11 });
       n++;
     }
   }
-  scatterRocks('main', 70); scatterRocks('home', 10); scatterRocks('perch', 5); scatterRocks('crown', 3); scatterRocks('mist', 46); scatterRocks('ledge', 3); scatterRocks('hush', 30);
+  scatterRocks('main', 70); scatterRocks('home', 10); scatterRocks('perch', 5); scatterRocks('crown', 3); scatterRocks('mist', 46); scatterRocks('ledge', 3); scatterRocks('hush', 30); scatterRocks('gale', 34); scatterRocks('dusk', 44);
   // the stone circle in the north
   for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + 0.4, p = P('main', -4 + Math.cos(a) * 6.5, -40 + Math.sin(a) * 6.5, -0.2); rockSpots[i % 5].push(M(p, 14, a, 2.6)); colliders.push({ x: p.x, z: p.z, r: 1.5, top: p.y + 3 }); }
   instanced(scene, assets.tree_single_A, treeSpots.a); instanced(scene, assets.tree_single_B, treeSpots.b);
@@ -311,14 +334,15 @@ export function buildWorld(scene, assets, quality) {
 
   // ----- ferry jetties (home east side, Mistmere west side) -----
   const jwood = patchLit(new THREE.MeshLambertMaterial({ color: 0x9a6b42 }));
-  for (const [ja, jb] of [[P('home', 17.6, 0.5), P('home', 17.6, 0.5).add(new THREE.Vector3(7.5, 0, 0))], [P('mist', -42.5, 0), P('mist', -42.5, 0).add(new THREE.Vector3(-7.5, 0, 0))], [P('hush', -32.5, 0), P('hush', -32.5, 0).add(new THREE.Vector3(-7.5, 0, 0))]]) {
-    jb.y = ja.y; ramps.push({ a: ja, b: jb, w: 1.7 });
-    const n = 12, jm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.16, 3.2), jwood, n);
+  world.docks = {};
+  for (const [id, lx, lz, ox, oz] of [['home', 17.6, 0.5, 1, 0], ['mist', -42.5, 0, -1, 0], ['hush', -32.5, 0, -1, 0], ['gale', 38.2, 0, 1, 0], ['dusk', 0, -40.5, 0, -1]]) {
+    const ja = P(id, lx, lz), out = new THREE.Vector3(ox, 0, oz), jb = ja.clone().addScaledVector(out, 7.5); ramps.push({ a: ja, b: jb, w: 1.7 });
+    const n = 12, jm = new THREE.InstancedMesh(new THREE.BoxGeometry(ox ? 0.5 : 3.2, 0.16, ox ? 3.2 : 0.5), jwood, n);
     for (let i = 0; i < n; i++) jm.setMatrixAt(i, new THREE.Matrix4().setPosition(ja.clone().lerp(jb, (i + 0.5) / n).setY(ja.y - 0.08)));
     jm.castShadow = true; jm.receiveShadow = true; scene.add(jm);
-    for (const t of [0.5, 1]) for (const sg of [-1, 1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 2.2, 6), jwood); post.position.copy(ja).lerp(jb, t); post.position.z += sg * 1.6; post.position.y += 0.4; scene.add(post); }
+    for (const t of [0.5, 1]) for (const sg of [-1, 1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 2.2, 6), jwood); post.position.copy(ja).lerp(jb, t); post.position.x += oz * sg * 1.6; post.position.z += ox * sg * 1.6; post.position.y += 0.4; scene.add(post); }
+    world.docks[id] = { pos: ja.clone().addScaledVector(out, 6), out }; // where the player stands, and which way the ferry stone sits
   }
-  world.docks = { home: P('home', 17.6, 0.5).add(new THREE.Vector3(6, 0, 0)), mist: P('mist', -42.5, 0).add(new THREE.Vector3(-6, 0, 0)), hush: P('hush', -32.5, 0).add(new THREE.Vector3(-6, 0, 0)) };
 
   // ----- Hushpeak's spire: a dark column holding the arena up -----
   const spH = ARENA_Y - 2, spire = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 6.2, spH, 9, 6), patchLit(new THREE.MeshLambertMaterial({ color: 0x4a4358, flatShading: true })));
@@ -381,7 +405,7 @@ export function buildWorld(scene, assets, quality) {
 }
 
 export function updateWorld(dt, t, pos) {
-  for (const c of world.decoClouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 400) c.position.x = -400; c.visible = Math.hypot(c.position.x, c.position.z + 50) > 125 && Math.hypot(c.position.x - MIST.x, c.position.z - MIST.z) > 100 && Math.hypot(c.position.x - HUSH.x, c.position.z - HUSH.z) > 85; }
+  for (const c of world.decoClouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 400) c.position.x = -400; c.visible = Math.hypot(c.position.x, c.position.z + 50) > 125 && Math.hypot(c.position.x - MIST.x, c.position.z - MIST.z) > 100 && Math.hypot(c.position.x - HUSH.x, c.position.z - HUSH.z) > 85 && Math.hypot(c.position.x - GALE.x, c.position.z - GALE.z) > 95 && Math.hypot(c.position.x - DUSK.x, c.position.z - DUSK.z) > 95; }
   for (const gm of world.grassMeshes) gm.visible = Math.hypot(pos.x - gm.userData.x, pos.z - gm.userData.z) < gm.userData.R + 120;
   world.lake.visible = LAKE.level > -8; world.lake.position.y = MIST.y + LAKE.level;
   if (world.beams.visible) { if (world.beamLock) world.beams.rotation.y += Math.atan2(Math.sin(-world.beams.rotation.y), Math.cos(-world.beams.rotation.y)) * Math.min(1, dt); else world.beams.rotation.y += dt * 0.5; } // once it finds the next isle, the beam holds still, pointing east

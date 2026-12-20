@@ -62,12 +62,12 @@ export function makeSky(sunDir) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      uGlobal: U.uGlobal, uTime: U.uTime, uSun: { value: sunDir.clone().normalize() },
+      uGlobal: U.uGlobal, uTime: U.uTime, uDim: { value: 1 }, uSun: { value: sunDir.clone().normalize() },
       aTop: { value: SKY.asleepTop }, aHor: { value: SKY.asleepHor }, bTop: { value: SKY.awakeTop }, bHor: { value: SKY.awakeHor },
     },
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position,1.0); gl_Position = p.xyww; }`,
     fragmentShader: /* glsl */`
-      uniform float uGlobal, uTime; uniform vec3 uSun, aTop, aHor, bTop, bHor; varying vec3 vDir;
+      uniform float uGlobal, uTime, uDim; uniform vec3 uSun, aTop, aHor, bTop, bHor; varying vec3 vDir;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       void main(){
         vec3 d = normalize(vDir);
@@ -84,7 +84,7 @@ export function makeSky(sunDir) {
         vec2 sp = floor(d.xz / max(d.y, 0.05) * 60.0);
         float st = step(0.9965, hash(sp)) * smoothstep(0.1, 0.5, d.y) * (0.5 + 0.5 * sin(uTime * 2.0 + hash(sp + 3.0) * 20.0));
         c += vec3(st) * (1.0 - uGlobal) * 0.7;
-        gl_FragColor = vec4(c, 1.0);
+        gl_FragColor = vec4(c * uDim, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -98,11 +98,11 @@ export function makeSky(sunDir) {
 export function makeCloudSea() {
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
-    uniforms: { uGlobal: U.uGlobal, uTime: U.uTime, aCol: { value: new THREE.Color(0x8792ad) }, bCol: { value: new THREE.Color(0xfff0dc) },
+    uniforms: { uGlobal: U.uGlobal, uTime: U.uTime, uDim: { value: 1 }, aCol: { value: new THREE.Color(0x8792ad) }, bCol: { value: new THREE.Color(0xfff0dc) },
       aSh: { value: new THREE.Color(0x3a4563) }, bSh: { value: new THREE.Color(0xe8a98c) } },
     vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */`
-      uniform float uGlobal, uTime; uniform vec3 aCol, bCol, aSh, bSh; varying vec3 vW;
+      uniform float uGlobal, uTime, uDim; uniform vec3 aCol, bCol, aSh, bSh; varying vec3 vW;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
         return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
@@ -114,7 +114,7 @@ export function makeCloudSea() {
         vec3 c = mix(mix(aSh, bSh, uGlobal), mix(aCol, bCol, uGlobal), puff);
         float dist = length(vW.xz - cameraPosition.xz);
         float a = mix(0.82, 1.0, puff) * (1.0 - smoothstep(500.0, 900.0, dist));
-        gl_FragColor = vec4(c, a);
+        gl_FragColor = vec4(c * uDim, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

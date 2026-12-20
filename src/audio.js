@@ -39,7 +39,7 @@ const PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 const hz = (semi) => 261.63 * Math.pow(2, semi / 12);
 let moteChain = 0, moteT = 0;
 
-export function sfx(name, a = 0) {
+export function sfx(name, a = 1) {
   if (!ctx || ctx.state !== 'running') return;
   const t = ctx.currentTime;
   switch (name) {
@@ -68,6 +68,9 @@ export function sfx(name, a = 0) {
     case 'ice': [24, 31, 36, 43].forEach((n, i) => tone(hz(n), t + i * 0.04, 0.5, 'sine', 0.09, sfxGain, null, 0.8)); noise(t, 0.4, 5000, 2500, 0.08, 3); break;
     case 'clang': tone(900, t, 0.18, 'square', 0.07, sfxGain, 600, 0.4); tone(1350, t, 0.12, 'triangle', 0.08, sfxGain, null, 0.4); break;
     case 'buy': [12, 19, 24].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.5, 'triangle', 0.14, sfxGain, null, 0.5)); break;
+    case 'chime': [24, 31, 28, 36].forEach((n, i) => tone(hz(n), t + i * 0.13, 2.2, 'sine', 0.16, sfxGain, null, 1)); break;
+    case 'twinkle': { const v = Math.max(0.01, Math.min(1, a)) * 0.09; tone(hz(36 + Math.floor(Math.random() * 5) * 2), t, 0.35, 'sine', v, sfxGain, null, 0.8); tone(hz(43), t + 0.09, 0.3, 'sine', v * 0.7, sfxGain, null, 0.8); break; }
+    case 'spark': [24, 28, 31, 36, 40].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.9, 'triangle', 0.13, sfxGain, null, 0.9)); break;
     case 'fall': tone(500, t, 0.7, 'sine', 0.14, sfxGain, 110, 0.4); break;
   }
 }

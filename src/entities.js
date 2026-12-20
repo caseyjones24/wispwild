@@ -1,6 +1,6 @@
 // Things that live on the islands: wisps, motes, braziers, brambles, gloomlings, the heartstone, the keeper.
 import * as THREE from 'three';
-import { P, groundAt, colliders, POND, HUSH_TIERS } from './world.js';
+import { P, groundAt, colliders, POND, HUSH_TIERS, CRESTS, placeProp } from './world.js';
 import { patchLit, patchTree } from './shaders.js';
 import { burst, spawn, glowSprite, GLOW } from './fx.js';
 import { sfx } from './audio.js';
@@ -52,7 +52,7 @@ export class Wisp {
 }
 
 // ---------- motes (collectable light) ----------
-const MOTE_CAP = 220;
+const MOTE_CAP = 420;
 export class Motes {
   constructor(scene) {
     this.pos = new Float32Array(MOTE_CAP * 3).fill(-9999); this.base = []; this.alive = new Uint8Array(MOTE_CAP); this.count = 0; this.vy = new Float32Array(MOTE_CAP); this.fixedCount = 0;
@@ -96,6 +96,7 @@ export class Brazier {
     if (this.lit) return; this.lit = true; this.coal.material.color.set(0xffc76a); this.beacon.material.color.set(0xffb050); this.beacon.material.opacity = 0.22;
     if (!quiet) { sfx('brazier'); burst(this.top, { n: 50, color: 0xffb060, speed: 8, life: 1.2, size: 0.5, up: 3 }); G.onBrazier(this); } else this.grow = 1;
   }
+  kindle(G, q) { this.light(G, q); }
   snuff() { if (!this.lit) return; this.lit = false; this.grow = 0; this.coal.material.color.set(0x1d1b26); this.flame.scale.setScalar(0.01); this.halo.scale.setScalar(0.01); this.beacon.material.color.set(0xbfc8e6); this.beacon.material.opacity = 0.1; burst(this.top, { n: 20, color: 0x8a8a9a, speed: 3, life: 0.8, size: 0.5, up: 2 }); }
   update(dt, G) {
     if (!this.lit) return; this.t += dt; this.grow = Math.min(1, this.grow + dt * 0.45);
@@ -104,6 +105,90 @@ export class Brazier {
     if (Math.random() < dt * 26) spawn(v3.set(this.top.x + (Math.random() - 0.5) * 0.9, this.top.y, this.top.z + (Math.random() - 0.5) * 0.9), { x: (Math.random() - 0.5) * 0.5, y: 2.2 + Math.random() * 2, z: (Math.random() - 0.5) * 0.5 }, { color: Math.random() < 0.5 ? 0xffa23c : 0xffe08a, life: 0.9, size: 0.45, drag: 0.6 });
   }
   get radius() { return this.lit ? 17 * (1 - Math.pow(1 - this.grow, 3)) : 0; }
+}
+
+// ---------- chimes (Galecrest's lamps: ring them with wind) ----------
+export class Chime {
+  constructor(id, pos, scene) {
+    this.id = id; this.pos = pos.clone(); this.lit = false; this.t = 0; this.grow = 0;
+    const g = new THREE.Group(); g.position.copy(pos); const wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a5f3c }));
+    for (const sx of [-1.1, 1.1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 4.4, 6), wood); post.position.set(sx, 2.2, 0); post.castShadow = true; g.add(post); }
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(3, 0.28, 0.34), wood); beam.position.y = 4.3; beam.castShadow = true; g.add(beam);
+    this.bellMat = new THREE.MeshStandardMaterial({ color: 0x8f7a4a, emissive: 0x000000, roughness: 0.4, metalness: 0.3, flatShading: true }); patchLit(this.bellMat);
+    this.bell = new THREE.Group(); this.bell.position.y = 4.1; const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.85, 1.3, 9), this.bellMat); body.position.y = -1.1; body.castShadow = true; this.bell.add(body);
+    const clap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 5), this.bellMat); clap.position.y = -1.85; this.bell.add(clap); g.add(this.bell);
+    this.halo = glowSprite(0xbff4ff, 0.01, 0.4); this.halo.position.y = 3; g.add(this.halo);
+    this.beacon = beacon(0xbfc8e6); this.beacon.position.y = 4.6; g.add(this.beacon);
+    scene.add(g); this.obj = g; this.top = pos.clone().setY(pos.y + 2.9);
+  }
+  // A gust of wind rings a chime.
+  ring(G, quiet = false) {
+    if (this.lit) return false; this.lit = true; this.bellMat.color.set(0xffd98a); this.bellMat.emissive.set(0x6a4a10); this.beacon.material.color.set(0xbff4ff); this.beacon.material.opacity = 0.22;
+    if (!quiet) { sfx('chime'); burst(this.top, { n: 50, color: 0xdffaff, speed: 8, life: 1.2, size: 0.45, up: 2 }); G.onLamp(this); } else this.grow = 1;
+    return true;
+  }
+  kindle(G, q) { return this.ring(G, q); }
+  update(dt, G) {
+    this.t += dt; this.bell.rotation.z = this.lit ? Math.sin(this.t * 3.2) * 0.32 : Math.sin(this.t * 0.8) * 0.04;
+    if (!this.lit) return; this.grow = Math.min(1, this.grow + dt * 0.45); this.halo.scale.setScalar(9 + Math.sin(this.t * 3) * 0.8);
+    if (Math.random() < dt * 5) spawn(v3.set(this.top.x + (Math.random() - 0.5), this.top.y, this.top.z + (Math.random() - 0.5)), { x: (Math.random() - 0.5) * 2, y: 1.5, z: (Math.random() - 0.5) * 2 }, { color: 0xdffaff, life: 1.4, size: 0.3, drag: 0.4 });
+  }
+  get radius() { return this.lit ? 17 * (1 - Math.pow(1 - this.grow, 3)) : 0; }
+}
+
+// An updraft: a column of rising air that carries you up while you are inside it.
+export class Vent {
+  constructor(pos, height, scene, always = true) {
+    this.pos = pos.clone(); this.h = height; this.always = always; this.timer = 0; this.on = always;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.35, 6, 14), patchLit(new THREE.MeshLambertMaterial({ color: 0x8c8794 }))); ring.rotation.x = Math.PI / 2; ring.position.copy(pos).y += 0.2; ring.receiveShadow = true; scene.add(ring);
+  }
+  update(dt, G) {
+    if (!this.always) { this.timer = Math.max(0, this.timer - dt); this.on = this.timer > 0; }
+    const p = this.pos, pl = G.player, near = Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z) < 70;
+    if (!this.on) { if (near && Math.random() < dt * 3) spawn(v3.set(p.x + (Math.random() - 0.5) * 3, p.y + 0.3, p.z + (Math.random() - 0.5) * 3), { x: 0, y: 0.8, z: 0 }, { color: 0x9aa4b8, life: 0.8, size: 0.2 }); return; }
+    if (near) for (let k = 0; k < 2; k++) { const a = Math.random() * 6.283, r = Math.random() * 2.2; spawn(v3.set(p.x + Math.cos(a) * r, p.y + Math.random() * this.h, p.z + Math.sin(a) * r), { x: -Math.sin(a) * 1.5, y: 9 + Math.random() * 5, z: Math.cos(a) * 1.5 }, { color: 0xdffaff, life: 0.7, size: 0.32, drag: 0.3 }); }
+    if (Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z) < 2.9 && pl.pos.y > p.y - 1 && pl.pos.y < p.y + this.h) { pl.lift = Math.max(pl.lift, 14); if (pl.grounded) { pl.vel.y = 9; pl.grounded = false; pl.standingOn = null; } pl.launched = true; }
+  }
+}
+
+// A lantern on Duskmoor: lit with fire, but it burns down again after half a minute.
+export class Lantern {
+  constructor(id, pos, scene) {
+    this.id = id; this.minor = true; this.pos = pos.clone(); this.lit = false; this.life = 0; this.grow = 0; this.t = Math.random() * 9;
+    const g = new THREE.Group(); g.position.copy(pos); const iron = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a4658 }));
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 2.6, 6), iron); post.position.y = 1.3; post.castShadow = true; g.add(post);
+    this.glass = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.75, 0.6), new THREE.MeshBasicMaterial({ color: 0x1d1b26 })); this.glass.position.y = 2.9; g.add(this.glass);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.4, 4), iron); cap.position.y = 3.45; cap.rotation.y = Math.PI / 4; g.add(cap);
+    this.halo = glowSprite(0xffb050, 0.01, 0.55); this.halo.position.y = 2.9; g.add(this.halo);
+    scene.add(g); this.obj = g; this.top = pos.clone().setY(pos.y + 2.9); colliders.push({ x: pos.x, z: pos.z, r: 0.35, top: pos.y + 3.4 });
+  }
+  light(G, quiet = false) { const was = this.lit; this.lit = true; this.life = 34; this.glass.material.color.set(0xffd27a); if (!was && !quiet) { sfx('pop'); burst(this.top, { n: 16, color: 0xffb060, speed: 4, life: 0.6, size: 0.4 }); G.hintOnce('lantern', 'Lanterns burn down after a while. Light the next one before the dark closes in.', 8); } }
+  kindle(G, q) { this.light(G, q); }
+  snuff() { this.lit = false; this.grow = 0; this.glass.material.color.set(0x1d1b26); this.halo.scale.setScalar(0.01); }
+  update(dt) {
+    if (!this.lit) return; this.t += dt; this.life -= dt; this.grow = Math.min(1, this.grow + dt * 1.2);
+    const low = this.life < 7, f = low ? 0.55 + 0.45 * Math.abs(Math.sin(this.t * 9)) : 1; this.halo.scale.setScalar((6 + Math.sin(this.t * 4) * 0.4) * f); this.glass.material.color.setHex(low && f < 0.75 ? 0xb07a3a : 0xffd27a);
+    if (this.life <= 0) this.snuff();
+  }
+  get radius() { return this.lit ? 10.5 * this.grow * (this.life < 4 ? 0.5 + this.life / 8 : 1) : 0; }
+}
+
+// A sparkling: a lost baby wisp hidden somewhere awkward. Touch it to take it home.
+function sparkTexture() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 30, 2, 32, 32, 28); gr.addColorStop(0, '#fff'); gr.addColorStop(0.5, '#ffd0ea'); gr.addColorStop(1, 'rgba(255,200,230,0)'); x.fillStyle = gr; x.beginPath(); x.arc(32, 32, 29, 0, 7); x.fill(); x.fillStyle = '#3a2a40'; for (const ex of [24, 40]) { x.beginPath(); x.arc(ex, 31, 3.4, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+let sparkTex = null;
+export class Sparkling {
+  constructor(id, isle, pos, scene) {
+    this.id = id; this.isle = isle; this.pos = pos.clone(); this.taken = false; this.t = Math.random() * 9; this.tw = Math.random() * 2;
+    this.obj = new THREE.Group(); this.obj.position.copy(pos); this.obj.add(glowSprite(0xffb8e0, 2.2, 0.8));
+    const face = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex || (sparkTex = sparkTexture()), transparent: true, depthWrite: false, fog: false })); face.scale.setScalar(0.5); face.renderOrder = 21; this.obj.add(face); scene.add(this.obj);
+  }
+  take() { this.taken = true; this.obj.visible = false; }
+  update(dt, G) {
+    if (this.taken) return; this.t += dt; const p = this.obj.position; p.y = this.pos.y + Math.sin(this.t * 2.1) * 0.25; p.x = this.pos.x + Math.sin(this.t * 0.9) * 0.3;
+    const pl = G.player.pos, d = Math.hypot(pl.x - p.x, pl.y + 1 - p.y, pl.z - p.z);
+    if (d < 1.9) { G.onSpark(this); return; }
+    if (d < 22) { if (Math.random() < dt * 6) spawn(p, { x: (Math.random() - 0.5), y: 0.8, z: (Math.random() - 0.5) }, { color: 0xffc8e6, life: 0.8, size: 0.2 }); if ((this.tw -= dt) <= 0) { this.tw = 1.2 + d * 0.12; sfx('twinkle', 1 - d / 22); } } // it calls out softly when you are near
+  }
 }
 
 // ---------- springs (Mistmere's braziers: wake them with water) ----------
@@ -128,6 +213,7 @@ export class Spring {
     if (!quiet) { sfx('brazier'); burst(this.top, { n: 60, color: 0x8fd0ff, speed: 9, life: 1.2, size: 0.5, up: 5, gravity: 14 }); G.onSpring(this); } else this.grow = 1;
     return true;
   }
+  kindle(G, q) { return this.wake(G, q); }
   snuff() { if (!this.lit) return; this.lit = false; this.grow = 0; this.pool.material.color.set(0x23222e); this.halo.scale.setScalar(0.01); this.beacon.material.color.set(0xbfc8e6); this.beacon.material.opacity = 0.1; burst(this.top, { n: 20, color: 0x8a8a9a, speed: 3, life: 0.8, size: 0.5, up: 2 }); }
   update(dt, G) {
     if (!this.lit) return; this.t += dt; this.grow = Math.min(1, this.grow + dt * 0.45);
@@ -435,7 +521,20 @@ export function populate(G, assets, rand) {
   { const [ox, oz] = toward(T[0], { lx: -9, lz: 1 }, 8.3); G.seeds.push(new SeedPod(P('hush', T[0].lx + ox, T[0].lz + oz), 0.5, s, 24)); }
   for (let k = 0; k < 4; k++) { const [ox, oz] = toward(T[k], k < 3 ? T[k + 1] : { lx: 0, lz: 0 }, k < 3 ? 5.4 : 5.0); G.seeds.push(new SeedPod(P(T[k].id, ox, oz), 0.5, s, 24)); }
   G.arenaLamps = [new Brazier(10, P('arena', 0, -10.5), s), new Spring(11, P('arena', 10.5, 0), s), new Brazier(12, P('arena', 0, 10.5), s), new Spring(13, P('arena', -10.5, 0), s)]; G.arenaLamps.forEach((l) => { l.arena = true; });
-  G.fires = G.braziers.concat(G.arenaLamps.filter((l) => l.light)); G.wells = G.springs.concat(G.arenaLamps.filter((l) => l.wake)); // everything fire can light, everything water can wake
+  // Galecrest: three chimes on floating crests, reached by updraft vents; one vent is driven by a windmill
+  G.chimes = CRESTS.map((c, i) => new Chime(i, P(c.id, 0, 0), s));
+  G.vents = [new Vent(P('gale', -7, -9), 14, s), new Vent(P('gc1', 2.5, 0.5), 17, s), new Vent(P('gale', 15, 15), 33, s, false)];
+  { const mp = P('gale', 24, 8), obj = placeProp(s, assets.building_windmill_blue, 'gale', 24, 8, 6, -0.9, 2.4), blades = []; obj.traverse((o) => { if (/fan/i.test(o.name)) blades.push(o); }); G.mills = [{ x: mp.x, z: mp.z, y: mp.y, obj, blades, spin: 0, vent: G.vents[2] }]; }
+  G.heart4 = new Heart(P('gale', 0, 0), s, 0.8);
+  // Duskmoor: three pyres deep in the dark, and a trail of lanterns that burn down
+  G.pyres = [new Brazier(0, P('dusk', -26, -6), s), new Brazier(1, P('dusk', 26, 2), s), new Brazier(2, P('dusk', 0, 33), s)];
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(P('dusk', 26 + Math.cos(a) * 4.4, 2 + Math.sin(a) * 4.4), s, rand, 2)); }
+  G.lanterns = [[0, -31], [0, -19], [-10, -12], [-18, -9], [9, -10], [17, -4], [0, -6], [-4, 14], [2, 24], [-30, 14], [30, -16], [-14, 30], [18, 24]].map(([x, z], i) => new Lantern(i, P('dusk', x, z), s));
+  G.heart5 = new Heart(P('dusk', 0, 4), s, 0.8);
+  G.braziers.forEach((l) => { l.isle = 'main'; }); G.springs.forEach((l) => { l.isle = 'mist'; }); G.chimes.forEach((l) => { l.isle = 'gale'; }); G.pyres.forEach((l) => { l.isle = 'dusk'; });
+  // everything fire can light, everything water can wake, and every lamp there is
+  G.fires = G.braziers.concat(G.pyres, G.lanterns, G.arenaLamps.filter((l) => l.light)); G.wells = G.springs.concat(G.arenaLamps.filter((l) => l.wake));
+  G.allLamps = G.braziers.concat(G.springs, G.chimes, G.pyres, G.lanterns, G.arenaLamps);
   G.heart3 = new Heart(P('arena', 0, 0), s, 0.7);
   G.hush = new Hush(P('arena', 0, 0), s);
   G.keeper = new Keeper(assets.keeper, P('home', -1.5, -0.5), s);
@@ -446,6 +545,11 @@ export function populate(G, assets, rand) {
     .concat([[-22, 16], [14, -22], [20, 14], [-8, -24]].map(([x, z]) => new Gloomling(P('hush', x, z), s, 'hush')))
     .concat([[-12, 10], [10, 24]].map(([x, z]) => new Gloomshell(P('hush', x, z), s, 'hush')))
     .concat([P('h2', 0, 0), P('h3', 0, 0), P('hush', 22, -8)].map((q) => new Gloomwing(q, s, 'hush')));
+  G.gloomlings = G.gloomlings
+    .concat([[20, -8], [-18, 12], [4, 26]].map(([x, z]) => new Gloomling(P('gale', x, z), s, 'gale')), [new Gloomshell(P('gale', -24, 16), s, 'gale')])
+    .concat([P('gc1', -3, 2), P('gc2', 0, 3), P('gale', 2, -24), P('gale', 20, 22)].map((q) => new Gloomwing(q, s, 'gale')))
+    .concat([[-8, -26], [10, -24], [-20, 2], [22, 12], [-10, 20], [12, 30], [-30, -16], [32, 14], [0, 16]].map(([x, z]) => new Gloomling(P('dusk', x, z), s, 'dusk')))
+    .concat([[-22, -12], [6, 28]].map(([x, z]) => new Gloomshell(P('dusk', x, z), s, 'dusk')), [[-16, 18], [20, -20]].map(([x, z]) => new Gloomwing(P('dusk', x, z), s, 'dusk')));
   G.gloomlings.push(G.hush);
 
   // motes: trails that lead the eye toward the next interesting thing
@@ -478,4 +582,23 @@ export function populate(G, assets, rand) {
   arc(G.seeds[4].pos.clone().setY(G.seeds[4].pos.y + 5), P('h1', 0, 0, 2), 4, 2.5);
   for (let k = 0; k < 4; k++) arc(G.seeds[5 + k].pos.clone().setY(G.seeds[5 + k].pos.y + 5), k < 3 ? P(T[k + 1].id, 0, 0, 2) : P('arena', T[3].lx * 0.55, T[3].lz * 0.55, 2), 4, 2.5);
   for (const [x, z] of [[24, 6], [-6, 26], [16, -20], [-20, -22], [28, -14]]) m.add(P('hush', x, z, 1.1));
+  // Galecrest and Duskmoor motes (always appended after older ones, so saves keep their collected motes)
+  line(P('gale', 36, 0, 1.1), P('gale', 12, 0, 1.1), 6);
+  for (const [v, n] of [[G.vents[0], 5], [G.vents[1], 5], [G.vents[2], 8]]) for (let i = 0; i < n; i++) m.add(v3.set(v.pos.x, v.pos.y + 3 + i * (v.h - 3) / n, v.pos.z)); // up each column of air
+  arc(P('gc1', 4, 0, 14), P('gc2', -4, 0, 3), 7, 1); CRESTS.forEach((c) => ring(P(c.id, 0, 0, 1.3), 3.6, 5));
+  for (const [x, z] of [[-28, -6], [-22, 24], [30, -18], [26, 24], [-6, 30], [-32, 10]]) m.add(P('gale', x, z, 1.1));
+  G.lanterns.forEach((l) => m.add(l.pos.clone().setY(l.pos.y + 1.2))); G.pyres.forEach((b) => ring(b.pos.clone().setY(b.pos.y + 1.3), 3.4, 5));
+  for (const [x, z] of [[-34, -4], [36, 4], [-20, 28], [24, 30], [8, 38], [-36, 20], [14, -34]]) m.add(P('dusk', x, z, 1.1));
+  // Sparklings: 46 lost baby wisps. Each sits somewhere that takes a spell, a combination or a risk to reach.
+  const off = (id, dx, dz, up) => { const q = P(id, 0, 0); return new THREE.Vector3(q.x + dx, q.y + up, q.z + dz); };
+  const SP = {
+    home: [off('home', -2.4, -3.4, 15.6), off('home', 0, -28, -2.6), off('home', 41, 10, 2.5), P('home', -10.8, -6.2, 1.2), P('home', 7, -5, 4.6), P('home', 2, 4, 17)],
+    main: [P('perch', -4, 3, 1.2), P('main', -14, 30, 10.5), P('main', 2.5, -40, 5), P('main', 24, 12, 8.5), P('step2', 0, 0, 1.3), off('perch', -15, 1, 2.5), P('main', -26, -8, 10), P('main', 18.5, 31.5, 1.2)],
+    mist: [P('ledge', 3.4, -3, 1.2), P('mist', 0, 0, 7.5), off('mist', 10, -8, 0.7), P('mist', 39, 15, 1.2), P('mist', 17.6, -25.2, 15.5), off('mist', 2, 51, 2), P('mist', -20, 26, 8.5), P('mist', 29, -27, 1.2)],
+    gale: [P('gc2', 3.5, -3, 1.2), off('gale', -7, -9, 17), P('gale', 24, 8, 9), off('gale', 2, -19, 21), P('gc3', -3.4, 2, 1.2), off('gale', -49, 4, 2), P('gale', -31, 11, 1.2), P('gale', 0, 0, 8.5)],
+    dusk: [P('dusk', -35, 12, 1.2), P('dusk', 35, -13, 1.2), P('dusk', -13, 33, 1.2), P('dusk', 21, 27, 1.2), P('dusk', 0, 33, 9.5), P('dusk', 6, -36, 7.5), P('dusk', -36, -12, 1.2), off('dusk', 4, 50, 2)],
+    hush: [P('h2', 3, -3.5, 1.2), P('h4', -3, 3.5, 1.2), P('hush', -24, -9, 1.2), P('arena', 0, 0, 11), P('hush', 30, 2, 1.2), off('hush', 42, -6, 2.5), P('hush', 14, -24, 9), P('arena', 9, 9, 1.2)],
+  };
+  SP.mist[2].y = G.MIST_Y - 0.85 + 1.0; // just above the lake's surface once it has filled: wade out to it
+  G.sparks = []; for (const isle of Object.keys(SP)) SP[isle].forEach((q, i) => G.sparks.push(new Sparkling(isle + i, isle, q, s)));
 }
