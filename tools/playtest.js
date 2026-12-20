@@ -16,6 +16,7 @@ const { chromium } = require('playwright');
     face: (x, z) => { const q = __G.player.pos; __G.player.yaw = Math.atan2(x - q.x, z - q.z); __cam.yaw = __G.player.yaw - Math.PI; },
     runTo: (x, z, max = 600, held = []) => { for (let i = 0; i < max; i++) { const q = __G.player.pos; if (Math.hypot(x - q.x, z - q.z) < 1) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 }, held }); } return false; },
   }; });
+  await ev(() => { __G.peace = true; }); // test-only: gloomlings ignore the player except in the combat checks
   // 1 movement + jump
   let r = await ev(() => { const y0 = __G.player.pos.y; __sim(1, { press: ['jump'], held: ['jump'] }); let mx = 0; for (let i = 0; i < 80; i++) { __sim(1, { held: ['jump'] }); mx = Math.max(mx, __G.player.pos.y - y0); } return { mx, grounded: __G.player.grounded }; });
   check('jump height ~3', r.mx > 2.5 && r.mx < 3.6 && r.grounded, JSON.stringify(r));
@@ -38,7 +39,7 @@ const { chromium } = require('playwright');
   check('ember lights brazier 1', r.lit, JSON.stringify(r));
   await ev(() => __sim(240)); await shot('s2-brazier');
   // gloomling: hurts player, flees light, dies to 2 bolts
-  r = await ev(() => { const g = __G.gloomlings[2]; T.tp(g.pos.x + 1, g.pos.y + 0.5, g.pos.z); const hp0 = __G.player.hp; __sim(40); const hp1 = __G.player.hp; __G.player.hp = 3; __G.player.iframes = 9; T.tp(g.pos.x + 7, g.pos.y + 0.5, g.pos.z); for (let i = 0; i < 4 && !g.dead; i++) { T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); } return { hp0, hp1, dead: g.dead, motes: __G.state.motes }; });
+  r = await ev(() => { __G.peace = false; const g = __G.gloomlings[2]; T.tp(g.pos.x + 1, g.pos.y + 0.5, g.pos.z); const hp0 = __G.player.hp; __sim(40); const hp1 = __G.player.hp; __G.player.hp = 3; __G.player.iframes = 9; T.tp(g.pos.x + 7, g.pos.y + 0.5, g.pos.z); for (let i = 0; i < 4 && !g.dead; i++) { T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); } __G.peace = true; return { hp0, hp1, dead: g.dead, motes: __G.state.motes }; });
   check('gloomling hurts, then dies to ember', r.hp1 < r.hp0 && r.dead, JSON.stringify(r));
   // brambles + brazier 2
   r = await ev(() => { [3, 5, 9].forEach((i) => __G.gloomlings[i].die(__G, false)); const b = __G.braziers[1]; T.tp(b.pos.x, b.pos.y + 1.5, b.pos.z + 12); T.face(b.pos.x, b.pos.z); __sim(1, { press: ['spell1'] }); __sim(420); const burnt = __G.brambles.filter((x) => x.state === 2).length; T.face(b.pos.x, b.pos.z); __sim(1, { press: ['spell1'] }); __sim(80); return { burnt, lit: b.lit }; });
@@ -63,7 +64,7 @@ const { chromium } = require('playwright');
   check('firewhirl lifts player high', r.mx > 9, JSON.stringify(r));
   r = await ev(() => { __sim(300); __G.state.slot1 = 'gale'; __G.state.slot2 = 'terra'; T.tp(3, 2, 12); __sim(30); __G.player.yaw = 0; const a = T.pos(); __sim(1, { press: ['combo'] }); __sim(240); const b = T.pos(); return { a, b, on: !!__G.player.standingOn }; });
   check('skystone carries player', r.on && Math.hypot(r.b[0] - r.a[0], r.b[2] - r.a[2]) > 20 && r.b[1] - r.a[1] > 6, JSON.stringify(r));
-  r = await ev(() => { __sim(400); __G.state.slot1 = 'ember'; __G.state.slot2 = 'terra'; const g = __G.gloomlings.find((x) => !x.dead); T.tp(g.pos.x, g.pos.y + 1, g.pos.z + 9); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['combo'] }); __sim(120); return { dead: g.dead, m: __G.spells.meteors.length }; });
+  r = await ev(() => { __sim(400); __G.state.slot1 = 'ember'; __G.state.slot2 = 'terra'; __G.peace = false; const g = __G.gloomlings.find((x) => !x.dead); T.tp(g.pos.x, g.pos.y + 1, g.pos.z + 9); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['combo'] }); __sim(120); __G.peace = true; return { dead: g.dead, m: __G.spells.meteors.length }; });
   check('meteor kills gloomling', r.dead, JSON.stringify(r));
   // fall off -> respawn
   r = await ev(() => { __sim(300); T.tp(0, 3, -60); __sim(30); const hp = __G.player.hp; T.tp(80, 5, -88); __sim(260); return { hp, hp2: __G.player.hp, pos: T.pos() }; });
@@ -83,11 +84,12 @@ const { chromium } = require('playwright');
   r = await ev(() => { const fs = __G.ferryStone; T.tp(fs.x - 4, fs.top + 1, fs.z); __sim(10); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(300); const mid = T.pos(); __sim(420); return { pr, mid, end: T.pos(), cp: __G.state.checkpoint, at: fs.at, ferry: !!__G.ferry }; });
   check('ferry carries player to Mistmere', r.cp === 'mist' && r.at === 'mist' && !r.ferry && r.end[0] > 115 && r.mid[1] > 3, JSON.stringify(r));
   await ev(() => { T.runTo(134, 6, 400); __cam.yaw = -1.3; __cam.pitch = 0.2; __sim(60); }); await shot('m1-arrive');
-  r = await ev(() => { __G.gloomlings.forEach((g) => { if (g.isle === 'mist') g.home.y += 0; }); const w = __G.wisps.tide.obj.position; T.tp(w.x + 1, w.y, w.z + 1); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); return __G.state.wisps; });
+  // G.peace is a test-only switch: gloomlings ignore the player, so non-combat checks are not disturbed
+  r = await ev(() => { const w = __G.wisps.tide.obj.position; T.tp(w.x + 1, w.y, w.z + 1); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); return __G.state.wisps; });
   check('befriend tide', r.includes('tide'), JSON.stringify(r));
-  r = await ev(() => { __G.gloomlings.filter((g) => g.isle === 'mist').slice(0, 6).forEach((g) => g.die(__G, false)); __G.state.slot1 = 'tide'; __G.state.slot2 = 'ember'; const sp = __G.springs[0]; T.tp(sp.pos.x - 9, sp.pos.y + 1, sp.pos.z); T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(120); return { lit: sp.lit, n: __G.state.springs }; });
+  r = await ev(() => { __G.state.slot1 = 'tide'; __G.state.slot2 = 'ember'; const sp = __G.springs[0]; T.tp(sp.pos.x - 9, sp.pos.y + 1, sp.pos.z); T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(120); return { lit: sp.lit, n: __G.state.springs }; });
   check('tide wakes spring 1', r.lit, JSON.stringify(r));
-  r = await ev(() => { const sd = __G.seeds; T.tp(sd[0].pos.x - 7, sd[0].pos.y + 1, sd[0].pos.z + 1); for (let i = 0; i < 3; i++) { T.face(sd[i].pos.x, sd[i].pos.z); __sim(1, { press: ['spell1'] }); __sim(90); } return sd.slice(0, 3).map((x) => x.grown); });
+  r = await ev(() => { const sd = __G.seeds; T.tp(sd[0].pos.x - 7, sd[0].pos.y + 1, sd[0].pos.z + 1); for (let i = 0; i < 3; i++) { T.tp(sd[i].pos.x - 6, sd[i].pos.y + 1, sd[i].pos.z + 1); T.face(sd[i].pos.x, sd[i].pos.z); __sim(1, { press: ['spell1'] }); __sim(90); } T.tp(sd[0].pos.x - 7, sd[0].pos.y + 1, sd[0].pos.z + 1); return sd.slice(0, 3).map((x) => x.grown); });
   check('water grows the three seed pads', r.every(Boolean), JSON.stringify(r));
   await ev(() => { __cam.yaw = -1.9; __cam.pitch = 0.15; __sim(30); }); await shot('m2-pads');
   r = await ev(() => {
@@ -111,6 +113,7 @@ const { chromium } = require('playwright');
   r = await ev(() => { const h = __G.heart2.pos; T.tp(h.x + 2.2, h.y + 1, h.z + 1); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(620); return { pr, h2: __G.state.heart2, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && g.isle === 'mist').length }; });
   check('Mistmere wakes', r.h2 && !r.cut && r.alive === 0, JSON.stringify(r));
   await ev(() => { const h = __G.heart2.pos; T.tp(h.x - 24, h.y + 4, h.z + 6); __cam.yaw = -1.3; __cam.pitch = 0.22; __sim(120); }); await shot('m4-awake');
+  await ev(() => { __G.peace = false; });
   // the three Tide combinations
   r = await ev(() => { __G.state.slot1 = 'ember'; __G.state.slot2 = 'tide'; T.tp(140, 8, 8); __sim(40); const y0 = __G.player.pos.y; __sim(1, { press: ['combo'] }); let mx = 0; for (let i = 0; i < 120; i++) { __sim(1); mx = Math.max(mx, __G.player.pos.y - y0); } return mx; });
   check('geyser launches the player ~11 up', r > 9.5 && r < 13, String(r));

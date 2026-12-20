@@ -200,14 +200,14 @@ export class Gloomling {
       const dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz); let mx = 0, mz = 0, sp = 0;
       const lightPush = G.lightPushAt(p.x, p.z);
       if (lightPush) { mx = lightPush.x; mz = lightPush.z; sp = 5; }                                  // light drives them out
-      else if (d < 16 && Math.abs(pl.pos.y - p.y) < 6 && !G.inLight(pl.pos.x, pl.pos.z, 1.5)) { mx = dx / d; mz = dz / d; sp = 4.6; }
+      else if (!G.peace && d < 16 && Math.abs(pl.pos.y - p.y) < 6 && !G.inLight(pl.pos.x, pl.pos.z, 1.5)) { mx = dx / d; mz = dz / d; sp = 4.6; }
       else { this.wander += (Math.random() - 0.5) * dt * 3; const hx = this.home.x - p.x, hz = this.home.z - p.z, hd = Math.hypot(hx, hz); if (hd > 6) { mx = hx / hd; mz = hz / hd; } else { mx = Math.cos(this.wander); mz = Math.sin(this.wander); } sp = 1.3; }
       if (this.soak > 0) { sp *= 0.4; if (Math.random() < dt * 8) spawn(v3.set(p.x, p.y + 1.2, p.z), { x: 0, y: -1, z: 0 }, { color: 0x8fd0ff, life: 0.5, size: 0.25, gravity: 8 }); } // soaked gloomlings are slow
       const nx = p.x + mx * sp * dt, nz = p.z + mz * sp * dt;
       if (groundAt(nx, nz, p.y + 1.5) > -1e8 && !(sp < 5 && G.inLight(nx, nz, 0))) { p.x = nx; p.z = nz; } // never walk off the edge or into light
       p.y = groundAt(p.x, p.z, p.y + 1.5);
       if (sp > 0) this.obj.rotation.y = Math.atan2(mx, mz);
-      if (d < 1.45 && Math.abs(pl.pos.y - p.y) < 1.7) pl.hurt(p, G);
+      if (!G.peace && d < 1.45 && Math.abs(pl.pos.y - p.y) < 1.7) pl.hurt(p, G);
     }
     const hop = this.air ? 0 : Math.abs(Math.sin(this.t * 6)) * 0.45, sq = 1 + Math.sin(this.t * 12) * 0.08;
     this.obj.position.set(p.x, p.y + hop, p.z); this.body.scale.set(1 / sq, sq * (this.hitT > 0 ? 0.6 : 1), 1 / sq);

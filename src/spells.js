@@ -222,7 +222,7 @@ export class Spells {
       for (let k = 0; k < 3; k++) spawn(m.pos, { x: (Math.random() - 0.5) * 3, y: 1 + Math.random() * 3, z: (Math.random() - 0.5) * 3 }, { color: k ? 0xff7a2a : 0xffd070, life: 0.6, size: 0.7 });
       this.fireAt(m.pos, 0.9, 0);
       let boom = m.life <= 0 || m.pos.y < -30;
-      for (const g of G.gloomlings) if (!g.dead && !m.hit.has(g) && g.pos.distanceTo(m.pos) < 3) { m.hit.add(g); g.damage(3, m.pos, G, 14); }
+      for (const g of G.gloomlings) if (!g.dead && !m.hit.has(g) && Math.hypot(g.pos.x - m.pos.x, g.pos.z - m.pos.z) < 2.7 && Math.abs(g.pos.y + 0.8 - m.pos.y) < 4) { m.hit.add(g); g.damage(3, m.pos, G, 14); } // generous in height: it should not sail over a foe on lower ground
       if (boom) { burst(m.pos, { n: 60, color: 0xff8a2a, speed: 11, life: 0.9, size: 0.9 }); burst(m.pos, { n: 30, color: 0xffe08a, speed: 6, life: 0.6, size: 0.6 }); this.fireAt(m.pos, 5, 3); sfx('terra'); G.shake(0.6); rumble(1, 1, 300); G.scene.remove(m.mesh); this.meteors.splice(i, 1); }
     }
   }
