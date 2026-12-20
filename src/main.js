@@ -17,6 +17,7 @@ import { Player } from './player.js';
 import { populate, Motes, Keeper, Gloomling, Gloomwing } from './entities.js';
 import { Spells, COOLDOWN, comboKey } from './spells.js';
 import { Quests, BLOSSOMS_PER_HEART } from './quests.js';
+import { Home } from './home.js';
 
 const params = new URLSearchParams(location.search);
 const SAVE_KEY = 'wispwild-save-v1', QUALITY_KEY = 'wispwild-quality';
@@ -217,7 +218,8 @@ const UPGRADES = [
   { id: 'heart', name: 'Stout heart', desc: 'one more heart', cost: 50 },
   { id: 'feather', name: 'Feather step', desc: 'jump a second time in mid-air', cost: 60 },
 ];
-function applyUpgrades() { const u = G.state.up; G.magnet = u.magnet ? 9.5 : 4.6; G.cdRate = u.swift ? 1.4 : 1; G.comboRate = u.bond ? 1.7 : 1; G.player.canDouble = !!u.feather; }
+function applyUpgrades() { const u = G.state.up; G.magnet = u.magnet ? 9.5 : 4.6; G.cdRate = u.swift ? 1.4 : 1; G.comboRate = u.bond ? 1.7 : 1; G.player.canDouble = !!u.feather; if (G.home) G.home.apply(); }
+G.applyUpgrades = () => applyUpgrades();
 G.openShop = () => openShop(); // exposed for tools/shot.js
 function openShop() {
   const s = G.state;
@@ -294,7 +296,7 @@ function findInteract() {
   if (G.pip && G.pip.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Visit Pip's workshop`, act: () => { if (s.seen.pip) return openShop(); s.seen.pip = 1; ui.say('Pip, the tinker', ['Oh! A customer. I walked here the moment the colour came back to Emberfall.', 'I make things out of light. You bring the motes, I do the tinkering. Have a look.'], openShop); } };
   if (G.keeper.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Talk to Sable`, act: () => { const [lines, done] = keeperLines(); ui.say('Sable, keeper of the lantern', lines, done); } };
   for (const id of ORDER) { const h = G.heartOf[id]; if (id !== 'hush' && h.ready && !s[ISLE[id].flag] && h.pos.distanceTo(pl) < (id === 'main' ? 8 : 6)) return { html: `<span class="btn x">X</span> Wake the heartstone`, act: () => wakeHeart(id) }; }
-  { const q = G.quests.interact(pl); if (q) return q; }
+  { const q = G.quests.interact(pl) || G.home.interact(pl); if (q) return q; }
   const fs = G.ferryStone;
   if (!G.ferry && Math.hypot(pl.x - fs.x, pl.z - fs.z) < 6.5 && Math.abs(pl.y - fs.top) < 3) {
     if (fs.at !== 'home') return { html: `<span class="btn x">X</span> Ride the ferry stone home`, act: () => startFerry('home') };
@@ -406,7 +408,7 @@ function update(dt) {
     // the dark of Duskmoor wears you down unless you stand in lamp light (your own wisps are not enough here)
     if (G.region === 'dusk' && !s.heart5 && !G.cut && !G.ferry && !ui.dialogueActive()) {
       const wh = G.spells.whirls[0], safe = G.inLight(pl.pos.x, pl.pos.z, -1.5) || (wh && Math.hypot(wh.pos.x - pl.pos.x, wh.pos.z - pl.pos.z) < 8) || G.peace;
-      G.darkT = safe ? Math.max(0, G.darkT - dt * 2.5) : G.darkT + dt;
+      G.darkT = safe ? Math.max(0, G.darkT - dt * 2.5) : G.darkT + dt * (G.darkRate || 1);
       if (G.darkT > 3.4) { G.darkT = 0.9; pl.hp -= 1; sfx('hurt'); rumble(0.7, 0.4, 250); ui.flash(0.4, '#140a26'); G.hintOnce('dark', 'The dark of Duskmoor wears you down. Stay inside the glow of a lantern or a pyre.', 8); }
     } else G.darkT = 0;
     ui.dark(G.darkT / 3.4);
@@ -417,7 +419,7 @@ function update(dt) {
   for (const k in G.wisps) G.wisps[k].update(dt, G);
   G.motes.update(dt, G); for (const b of G.braziers) b.update(dt, G); for (const b of G.brambles) b.update(dt, G); for (const g of G.gloomlings) g.update(dt, G);
   for (const b of G.springs) b.update(dt, G); for (const b of G.seeds) b.update(dt, G); for (const b of G.chimes) b.update(dt, G); for (const b of G.vents) b.update(dt, G); for (const b of G.pyres) b.update(dt, G); for (const b of G.lanterns) b.update(dt, G); for (const b of G.sparks) b.update(dt, G); G.heart4.update(dt, G); G.heart5.update(dt, G); for (const b of G.arenaLamps) b.update(dt, G); G.heart3.update(dt, G);
-  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
+  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); G.home.update(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
   updateFx(dt); updateLook(dt); updateCamera(dt); U.uPlayer.value.copy(pl.pos);
   ui.update(dt, input); ui.hearts(pl.hp, pl.maxHp); ui.boss(G.hush.dead || G.hush.state === 'sleep' ? null : G.hush.hp / G.hush.maxHp);
@@ -434,6 +436,7 @@ function openPause() {
     { label: () => 'Resume', act: () => ui.closePause() },
     { label: () => 'Sparklings found: ' + ['home', ...ORDER].map((id) => `${id === 'home' ? 'Lantern Rest' : ISLE[id].name} ${G.sparks.filter((q) => q.isle === id && q.taken).length}/${G.sparks.filter((q) => q.isle === id).length}`).join(' &nbsp;&middot;&nbsp; '), act: () => {} },
     { label: () => `Heart blossoms: ${G.quests.count()} / ${G.quests.all.length} &nbsp;(${BLOSSOMS_PER_HEART - G.quests.count() % BLOSSOMS_PER_HEART} more for a heart) &nbsp;&middot;&nbsp; ` + ORDER.map((id) => { const [a, b] = G.quests.countOn(id); return `${ISLE[id].name} ${a}/${b}`; }).join(' &nbsp;&middot;&nbsp; '), act: () => {} },
+    { label: () => G.home.journal(), act: () => {} },
     { label: () => `Picture quality: ${QNAMES[quality]} &nbsp;(change and reload)`, act: () => { localStorage.setItem(QUALITY_KEY, (quality + 1) % 3); save(); location.reload(); } },
     { label: () => sure ? 'Press again to erase your save' : 'Start a new game', act: () => { if (!sure) { sure = true; return; } localStorage.removeItem(SAVE_KEY); location.reload(); } },
   ]);
@@ -472,6 +475,7 @@ async function boot() {
   populate(G, assets, rng(99));
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
   G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.quests.restore();
+  G.home = new Home(G);
   // restore saved progress
   const s = G.state; slotWisps(); G.player.maxHp = s.maxHp; G.player.hp = s.maxHp;
   for (const i in s.motesTaken) G.motes.kill(+i);
@@ -485,7 +489,7 @@ async function boot() {
   for (const id of ORDER) if (s[ISLE[id].flag]) { const h = G.heartOf[id]; h.awake = true; h.wave = WAVE[id]; for (const g of G.gloomlings) if (g.isle === id) { g.dead = true; g.obj.visible = false; } }
   makeFerry(world.docks[s.checkpoint] ? s.checkpoint : s.checkpoint === 'arena' ? 'hush' : 'home'); G.region = s.checkpoint;
   s.up = s.up || {}; if (params.get('up')) for (const u of UPGRADES) s.up[u.id] = 1;
-  applyUpgrades(); growHome(false);
+  G.home.restore(); applyUpgrades(); growHome(false);
   if (s.lighthouse) applyLighthouse(true);
   if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }
   ui.motes(s.motes);

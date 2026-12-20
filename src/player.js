@@ -68,7 +68,7 @@ export class Player {
     this.dodgeT -= dt;
 
     // --- horizontal movement ---
-    const maxSp = (this.gliding ? GLIDE_SPEED : RUN) * (this.wading ? 0.6 : 1);
+    const maxSp = (this.gliding ? GLIDE_SPEED : RUN * (G.runMul || 1)) * (this.wading ? 0.6 : 1);
     if (this.dodgeT <= 0) {
       const acc = this.grounded ? 70 : (this.gliding ? 30 : 26);
       const tx = wx * mag * maxSp, tz = wz * mag * maxSp;
