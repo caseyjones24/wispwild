@@ -12,11 +12,13 @@ The light has gone out of a world of floating islands, and the colour went with 
 
 ## What is playable now
 
-A complete game with a beginning, three islands and an ending, roughly an hour:
+A complete game with a beginning, five islands and an ending, plus side content that easily doubles it:
 
 - **Lantern Rest**: the home islet, with Sable the keeper and a dark lighthouse.
 - **Emberfall**: the first island. Light its three braziers, then wake its heartstone and watch colour flood back.
 - **Mistmere**: the second island, reached by a flying ferry stone once Emberfall is awake and the lighthouse is lit. Its lake is dry. Wake its three springs and the lake refills.
+- **Galecrest**: a windy island. Its three chimes sit on floating crests, reached by riding columns of rising air. One column only blows while a windmill spins, so you gust the windmill and hurry.
+- **Duskmoor**: an island in thick dark that wears you down unless you stay in lamp light. Its old lanterns burn out after half a minute, so you move from light to light to reach its three pyres.
 - **Hushpeak**: the last island. Bounce up a spiral of floating tiers to the arena at the top and face the Hush, the thing that swallowed the light. It cannot be hurt until all four lamps around it are lit (two with fire, two with water); then it falls and you can strike. Beat it and dawn breaks over every island.
 - **Four wisps**: Ember (fire), Gale (wind and gliding), Terra (stone), Tide (water).
 - **Six combined spells**, one for every pair of wisps:
@@ -33,6 +35,10 @@ A complete game with a beginning, three islands and an ending, roughly an hour:
 - **Three kinds of gloomling**: the plain ones, armoured gloomshells that must be thrown into the air and flipped before spells hurt them, and flying gloomwings that swoop until a gust knocks them down. All of them fear light.
 - **Elements combine on enemies too**: a soaked gloomling takes extra damage, and wind freezes it solid so that one more hit shatters it.
 - **Home grows**: after Emberfall wakes, Pip the tinker opens a workshop at Lantern Rest where motes buy upgrades, including a double jump. After Mistmere wakes, a cottage and well appear.
+- **Heart blossom trials**: twelve small challenges across the islands, each built from the same rules: torches to light before the first goes out (wind and water put them out), pinwheels to spin, basins to fill, pairs of pressure plates (you can only stand on one, so raise a stone pillar on the other), gloom nests that keep spawning gloomlings until you burn them, and timed ring runs. Every fourth blossom gives a heart.
+- **Lost villagers**: Bram is shut in thorns on Emberfall, Wren is frozen in ice on Mistmere, Moss is sitting by a cold campfire on Duskmoor. Rescued, they move to Lantern Rest: Bram plants a garden (seeds grow only while watered, and fire burns them), Wren opens a stall, and Moss keeps a board of every trial and your best times.
+- **Critters**: five creatures to befriend, each with its own need (warmth, water, a breeze, lamp light, or a dodge to catch it). They move to Lantern Rest and each gives a small perk.
+- **Sparklings**: 46 lost baby wisps hidden in awkward places. Sable rewards you as you bring them home.
 - Faint shafts of light mark each island's goals from a distance. Also: bouncy leaf pads grown with water, a relightable lighthouse, a hidden sky islet, a windmill with a secret, saving.
 
 ## Controls
