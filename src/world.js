@@ -281,6 +281,7 @@ export function buildWorld(scene, assets, quality) {
     ['gale', 16, -14, 5], ['gale', 4, -14, 5], ['gale', 26, -12, 4], ['gale', -24, -4, 6], ['gale', -16, 6, 5], ['gale', -25, 15, 13],
     ['dusk', -25, 27, 10], ['dusk', 22, -28, 6],
     ['hush', 20, 11, 11], ['hush', -24, 8, 4], ['hush', -18, 18, 4], ['hush', -4, 26, 4], ['hush', 12, 24, 4], ['hush', 26, -6, 4], ['hush', 14, -22, 4], ['hush', -6, -26, 4], ['hush', -22, -14, 4],
+    ['main', -14, -28, 8], ['mist', -12, -24, 11], ['gale', -18, -22, 10], ['dusk', 14, 12, 9],
     ['hush', 0, 0, 10], ['hush', -30, 0, 8], ['hush', -15, -3, 5], ...HUSH_TIERS.map((t) => ['hush', t.lx / SC, t.lz / SC, 6]),
   ];
   const clear = (id, lx, lz) => keepClear.some((k) => k[0] === id && Math.hypot(lx - k[1], lz - k[2]) < k[3]);

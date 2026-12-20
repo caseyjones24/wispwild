@@ -150,7 +150,7 @@ export class Spells {
       const b = this.splashes[i]; b.life -= dt; b.vel.y -= 26 * dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos);
       spawn(b.pos, { x: (Math.random() - 0.5) * 1.5, y: Math.random(), z: (Math.random() - 0.5) * 1.5 }, { color: 0x8fc4ff, life: 0.4, size: 0.4, gravity: 6 });
       let hit = b.pos.y < groundAt(b.pos.x, b.pos.z, b.pos.y + 2.5) + 0.15 || b.life <= 0 || b.pos.y < -40;
-      if (!hit) { for (const sp of G.wells) if (sp.top.distanceTo(b.pos) < 1.7) hit = true; for (const c of G.quests.charges) if (c.kind !== 'wind' && c.top.distanceTo(b.pos) < 1.7) hit = true; for (const n of G.quests.nests) if (!n.dead && n.top.distanceTo(b.pos) < 2.2) hit = true; for (const sd of G.seeds) if (!sd.grown && sd.pos.distanceTo(b.pos) < 1.6) hit = true; for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.4) hit = true; }
+      if (!hit) { for (const sp of G.wells) if (sp.top.distanceTo(b.pos) < 1.7) hit = true; for (const c of G.quests.charges) if (c.kind !== 'wind' && c.top.distanceTo(b.pos) < 1.7) hit = true; if (G.quests.solidHit(b.pos)) hit = true; for (const n of G.quests.nests) if (!n.dead && n.top.distanceTo(b.pos) < 2.2) hit = true; for (const sd of G.seeds) if (!sd.grown && sd.pos.distanceTo(b.pos) < 1.6) hit = true; for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.4) hit = true; }
       if (hit) { this.waterAt(b.pos, 3); sfx('splash'); burst(b.pos, { n: 26, color: 0x8fc4ff, speed: 6, life: 0.6, size: 0.45, up: 3, gravity: 16 }); G.scene.remove(b.spr); this.splashes.splice(i, 1); }
     }
     // geyser steam columns
