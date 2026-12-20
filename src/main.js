@@ -152,8 +152,8 @@ function updateCamera(dt, snap = false) {
   let lift = 0;
   for (let d = 2.5; d <= cam.distNow; d += 0.75) {
     const x = cam.target.x + hx * d, y = cam.target.y + hy * d, z = cam.target.z + hz * d; let hit = null;
-    for (const c of colliders) { const r = (c.cr ?? c.r) + 0.2; if (y < c.top && (x - c.x) ** 2 + (z - c.z) ** 2 < r * r && (pl.pos.x - c.x) ** 2 + (pl.pos.z - c.z) ** 2 > (r + 1) ** 2) { hit = c; break; } }
-    if (hit) { dist = Math.max(CAM_MIN, d - 0.9); if (d - 0.9 < CAM_MIN) lift = Math.min(3, Math.max(0, hit.top - y + 0.6)); break; }
+    for (const c of colliders) { const r = (c.cr ?? c.r) + 0.2; if (y < (c.ctop ?? c.top) && (x - c.x) ** 2 + (z - c.z) ** 2 < r * r && (pl.pos.x - c.x) ** 2 + (pl.pos.z - c.z) ** 2 > (r + 1) ** 2) { hit = c; break; } }
+    if (hit) { dist = Math.max(CAM_MIN, d - 0.9); if (d - 0.9 < CAM_MIN) lift = Math.min(5, Math.max(0, (hit.ctop ?? hit.top) - y + 0.6)); break; }
   }
   cam.clip = Math.min(dist, (cam.clip ?? dist) + dt * 5); dist = cam.clip;
   cam.lift = (cam.lift ?? 0) + (lift - (cam.lift ?? 0)) * Math.min(1, dt * 4);

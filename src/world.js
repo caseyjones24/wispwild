@@ -286,7 +286,7 @@ export function buildWorld(scene, assets, quality) {
       if (r > edgeR(isl, a) - 1.5 || distToPaths(isl, lx, lz) < 2 || (id === 'main' && Math.hypot(lx, lz) < 9) || (id === 'mist' && Math.hypot(lx, lz) < 5) || (id === 'hush' && Math.hypot(lx, lz) < 9) || ((id === 'gale' || id === 'dusk') && Math.hypot(lx, lz - (id === 'dusk' ? 4 : 0)) < 7)) continue;
       const big = R() < 0.22, s = big ? 9 + R() * 9 : 3 + R() * 4, p = P(id, lx, lz, -0.1);
       rockSpots[Math.floor(R() * 5)].push(M(p, s, R() * 6.28, big ? 1.6 : 1.2));
-      if (big) colliders.push({ x: p.x, z: p.z, r: s * 0.13, top: p.y + s * 0.11 });
+      if (big) colliders.push({ x: p.x, z: p.z, r: s * 0.13, top: p.y + s * 0.11, cr: s * 0.2, ctop: p.y + s * 0.3 }); // cr/ctop: the rock as the camera sees it
       n++;
     }
   }

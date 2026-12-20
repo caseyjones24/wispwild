@@ -166,7 +166,8 @@ export class Lantern {
   kindle(G, q) { this.light(G, q); }
   snuff() { this.lit = false; this.grow = 0; this.glass.material.color.set(0x1d1b26); this.halo.scale.setScalar(0.01); }
   update(dt) {
-    if (!this.lit) return; this.t += dt; this.life -= dt; this.grow = Math.min(1, this.grow + dt * 1.2);
+    if (this.eternal && !this.lit) this.light(null, true);
+    if (!this.lit) return; this.t += dt; this.life -= this.eternal ? 0 : dt; this.grow = Math.min(1, this.grow + dt * 1.2);
     const low = this.life < 7, f = low ? 0.55 + 0.45 * Math.abs(Math.sin(this.t * 9)) : 1; this.halo.scale.setScalar((6 + Math.sin(this.t * 4) * 0.4) * f); this.glass.material.color.setHex(low && f < 0.75 ? 0xb07a3a : 0xffd27a);
     if (this.life <= 0) this.snuff();
   }
@@ -530,6 +531,7 @@ export function populate(G, assets, rand) {
   G.pyres = [new Brazier(0, P('dusk', -26, -6), s), new Brazier(1, P('dusk', 26, 2), s), new Brazier(2, P('dusk', 0, 33), s)];
   for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(P('dusk', 26 + Math.cos(a) * 4.4, 2 + Math.sin(a) * 4.4), s, rand, 2)); }
   G.lanterns = [[0, -31], [0, -19], [-10, -12], [-18, -9], [9, -10], [17, -4], [0, -6], [-4, 14], [2, 24], [-30, 14], [30, -16], [-14, 30], [18, 24]].map(([x, z], i) => new Lantern(i, P('dusk', x, z), s));
+  G.lanterns[0].eternal = true; // the jetty lantern never goes out, so arriving (or coming back after fainting) is safe
   G.heart5 = new Heart(P('dusk', 0, 4), s, 0.8);
   G.braziers.forEach((l) => { l.isle = 'main'; }); G.springs.forEach((l) => { l.isle = 'mist'; }); G.chimes.forEach((l) => { l.isle = 'gale'; }); G.pyres.forEach((l) => { l.isle = 'dusk'; });
   // everything fire can light, everything water can wake, and every lamp there is
@@ -592,7 +594,7 @@ export function populate(G, assets, rand) {
   // Sparklings: 46 lost baby wisps. Each sits somewhere that takes a spell, a combination or a risk to reach.
   const off = (id, dx, dz, up) => { const q = P(id, 0, 0); return new THREE.Vector3(q.x + dx, q.y + up, q.z + dz); };
   const SP = {
-    home: [off('home', -2.4, -3.4, 15.6), off('home', 0, -28, -2.6), off('home', 41, 10, 2.5), P('home', -10.8, -6.2, 1.2), P('home', 7, -5, 4.6), P('home', 2, 4, 17)],
+    home: [off('home', -2.4, -3.4, 15.6), off('home', 0, -28, -2.6), off('home', 41, 10, 2.5), P('home', -10.8, -6.2, 1.2), P('home', 7, -5, 6.7), P('home', 2, 4, 17)],
     main: [P('perch', -4, 3, 1.2), P('main', -14, 30, 10.5), P('main', 2.5, -40, 5), P('main', 24, 12, 8.5), P('step2', 0, 0, 1.3), off('perch', -15, 1, 2.5), P('main', -26, -8, 10), P('main', 18.5, 31.5, 1.2)],
     mist: [P('ledge', 3.4, -3, 1.2), P('mist', 0, 0, 7.5), off('mist', 10, -8, 0.7), P('mist', 39, 15, 1.2), P('mist', 17.6, -25.2, 15.5), off('mist', 2, 51, 2), P('mist', -20, 26, 8.5), P('mist', 29, -27, 1.2)],
     gale: [P('gc2', 3.5, -3, 1.2), off('gale', -7, -9, 17), P('gale', 24, 8, 9), off('gale', 2, -19, 21), P('gc3', -3.4, 2, 1.2), off('gale', -49, 4, 2), P('gale', -31, 11, 1.2), P('gale', 0, 0, 8.5)],

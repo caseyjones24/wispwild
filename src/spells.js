@@ -19,7 +19,9 @@ export class Spells {
   // Pick what the player most likely means: something in front, close to where they face.
   aim(range, wantFire, wantWater = false) {
     const G = this.G, pl = G.player, f = pl.facing(), fx = f.x, fz = f.z; let best = null, bestScore = 0.55;
-    const consider = (pos, bonus = 0) => { const dx = pos.x - pl.pos.x, dz = pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > range || d < 0.01) return; const dot = (dx * fx + dz * fz) / d; const sc = dot + bonus - d / range * 0.25 + (d < 7 ? 0.35 : 0); if (sc > bestScore) { bestScore = sc; best = pos; } };
+    // Steep angles are penalised, so something high overhead never wins over a foe in front at your own level.
+    const consider = (pos, bonus = 0) => { const dx = pos.x - pl.pos.x, dz = pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > range || d < 0.01) return; const dot = (dx * fx + dz * fz) / d, dy = pos.y - (pl.pos.y + 1), steep = Math.max(0, Math.atan2(Math.abs(dy), d) - 0.45);
+      if (steep > 0.75) return; const sc = dot + bonus - d / range * 0.25 + (d < 7 && Math.abs(dy) < 3 ? 0.35 : 0) - steep * 1.4; if (sc > bestScore) { bestScore = sc; best = pos; } };
     if (!G.peace) for (const g of G.gloomlings) if (!g.dead && !(g.boss && g.state !== 'exposed')) consider(v3b.set(g.pos.x, g.pos.y + 0.8, g.pos.z).clone(), 0.1);
     if (wantFire) { for (const b of G.fires) if (!b.lit) consider(b.top, 0.05); for (const b of G.brambles) if (b.state === 0) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
     if (wantWater) { for (const sp of G.wells) if (!sp.lit) consider(sp.top, 0.4); for (const sd of G.seeds) if (!sd.grown) consider(sd.pos.clone().setY(sd.pos.y + 0.6), 0.35); /* water is for springs and seeds first, foes second */ for (const b of G.brambles) if (b.state === 1) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
