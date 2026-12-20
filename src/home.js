@@ -44,7 +44,7 @@ const SHOP = [
 export const TRIAL_NAMES = { 'main-torch': 'Emberfall torches', 'main-plates': 'Emberfall plates', 'main-run': 'Emberfall hill run', 'mist-wheel': 'Mistmere pinwheels', 'mist-nest': 'Mistmere gloom nest', 'mist-basin': 'Mistmere basins',
   'gale-run': 'Galecrest sky run', 'gale-plates': 'Galecrest plates', 'dusk-torch': 'Duskmoor torches', 'dusk-nest': 'Duskmoor gloom nest', 'hush-mix': 'Hushpeak fire, water and wind', 'hush-run': 'Hushpeak ring run',
   'main-tower': 'Emberfall watchtower', 'mist-grove': 'Mistmere thirsty grove', 'gale-boulders': 'Galecrest boulders', 'dusk-bowls': 'Duskmoor fire bowls',
-  'main-lantern': 'Emberfall Great Ember Tree', 'mist-fish': 'Mistmere fishing', 'gale-harp': 'Galecrest wind harp', 'dusk-stars': 'Duskmoor star stones' };
+  'main-lantern': 'Emberfall Great Ember Tree', 'mist-fish': 'Mistmere fishing', 'gale-harp': 'Galecrest wind harp', 'dusk-stars': 'Duskmoor star stones', 'cinder-ridge': 'Cinderglass ridge' };
 
 function villagerModel(G, tint) {
   const scn = cloneSkinned(G.assets.keeper.scene); scn.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData = {}; o.material.color.set(tint); } });
@@ -184,7 +184,7 @@ export class Home {
   }
   openBoard() {
     const G = this.G, s = G.state, Q = G.quests;
-    const rows = Object.keys(TRIAL_NAMES).map((id) => ({ label: () => `${TRIAL_NAMES[id]} &nbsp;&middot;&nbsp; ${s.solved[id] ? (s.blossoms[id] ? 'done' : 'solved, blossom waiting') : 'not yet'}${s.runBest[id] ? ` &nbsp;&middot;&nbsp; best ${s.runBest[id]} s` : ''}`, act: () => {} }));
+    const rows = Object.keys(TRIAL_NAMES).filter((id) => !id.startsWith('cinder') || s.wonders?.cinder).map((id) => ({ label: () => `${TRIAL_NAMES[id]} &nbsp;&middot;&nbsp; ${s.solved[id] ? (s.blossoms[id] ? 'done' : 'solved, blossom waiting') : 'not yet'}${s.runBest[id] ? ` &nbsp;&middot;&nbsp; best ${s.runBest[id]} s` : ''}`, act: () => {} }));
     rows.push({ label: () => `Friends: ${Object.values(CRITTERS).map((c) => s.critters[Object.keys(CRITTERS).find((k) => CRITTERS[k] === c)] ? c.name : '?').join(' &nbsp;&middot;&nbsp; ')}`, act: () => {} });
     rows.push({ label: () => 'Leave', act: () => G.ui.closePause() }); G.ui.openPause(rows, `Moss's board · ${Q.count()} of ${Q.all.length} blossoms`, false); G.ui.pause.sel = rows.length - 1; G.ui.drawPause();
   }

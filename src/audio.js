@@ -87,6 +87,7 @@ const STYLES = {
   gale: { tr: 5, beat: 0.36, dens: 1.25, voice: 'triangle' },  // quick and high
   dusk: { tr: -4, beat: 0.62, dens: 0.55, voice: 'sine' },     // sparse and low
   hush: { tr: -5, beat: 0.52, dens: 0.8, voice: 'triangle' },
+  cinder: { tr: -3, beat: 0.5, dens: 0.9, voice: 'triangle' }, // a new world: lower, rolling
 };
 let style = STYLES.home, wantStyle = style;
 // A struck bell or chime: n is a semitone from middle C.

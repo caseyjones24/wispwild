@@ -1,0 +1,161 @@
+// The sky-ship and the star map. Ilo the wayfarer left a ship moored below Lantern Rest; once the telescope on
+// Duskmoor has found Cinderglass, Sable points you to it. Take the helm and a map of the sky opens: a sun, the worlds
+// that circle it, and the ones nobody has found yet. Pick a world and the ship carries you there.
+import * as THREE from 'three';
+import { groundAt, ISLANDS } from './world.js';
+import { patchLit } from './shaders.js';
+import { glowSprite } from './fx.js';
+import { sfx } from './audio.js';
+import { rumble, input } from './input.js';
+import { showLevel, levelFor, lookOf } from './levels.js';
+
+const v3 = new THREE.Vector3();
+// The worlds of the star map, inner to outer. `home` is the isle the ship moors at.
+export const WORLDS = [
+  { id: 'clock', name: 'Clockroot', r: 20, a: 4.6, size: 2.1, col: 0x7a9a5a, locked: true },
+  { id: 'wisp', name: 'Wispwild', sub: 'Floating isles of grass and light. Home.', r: 34, a: 0.9, size: 3.2, col: 0x6fb4ff, home: 'home' },
+  { id: 'cinder', name: 'Cinderglass', sub: 'Black glass over a sea of fire', r: 50, a: 3.4, size: 3.6, col: 0xff7a30, home: 'cinder', ring: true },
+  { id: 'tide', name: 'Tidewell', r: 66, a: 5.6, size: 3.0, col: 0x3a8ad8, locked: true },
+  { id: 'rime', name: 'Rimehollow', r: 82, a: 2.0, size: 2.6, col: 0xc8e8ff, locked: true },
+];
+const worldOf = (region) => region === 'cinder' ? 'cinder' : 'wisp';
+
+function planetTexture(col, seed, kind) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); let a = seed; const R = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
+  const base = new THREE.Color(col); x.fillStyle = '#' + base.clone().multiplyScalar(0.55).getHexString(); x.fillRect(0, 0, 256, 128);
+  for (let i = 0; i < 70; i++) { x.fillStyle = '#' + base.clone().lerp(new THREE.Color(R() < 0.5 ? 0xffffff : 0x000000), R() * 0.4).getHexString(); x.globalAlpha = 0.5; x.beginPath(); x.ellipse(R() * 256, R() * 128, 8 + R() * 30, 3 + R() * 9, 0, 0, 6.3); x.fill(); }
+  if (kind === 'wisp') { x.globalAlpha = 1; for (let i = 0; i < 9; i++) { x.fillStyle = R() < 0.5 ? '#5fae3c' : '#8fce4a'; x.beginPath(); x.ellipse(R() * 256, 20 + R() * 88, 5 + R() * 10, 3 + R() * 6, 0, 0, 6.3); x.fill(); } }
+  if (kind === 'cinder') { x.globalAlpha = 1; x.strokeStyle = '#ff8a30'; x.shadowColor = '#ffb040'; x.shadowBlur = 6; x.lineWidth = 2; for (let i = 0; i < 24; i++) { x.beginPath(); let px = R() * 256, py = R() * 128; x.moveTo(px, py); for (let j = 0; j < 5; j++) { px += (R() - 0.3) * 30; py += (R() - 0.5) * 16; x.lineTo(px, py); } x.stroke(); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// ---------- the ship ----------
+function buildShip() {
+  const g = new THREE.Group(), wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5236, flatShading: true })), dark = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a3222, flatShading: true }));
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  const hull = add(new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), wood, 0, 0, 0); hull.scale.set(3.2, 2.2, 7.4);
+  add(new THREE.CylinderGeometry(1, 1, 0.25, 24), dark, 0, -0.05, 0).scale.set(3.1, 1, 7.2);
+  const rim = add(new THREE.TorusGeometry(1, 0.06, 6, 32), dark, 0, 0.55, 0); rim.rotation.x = Math.PI / 2; rim.scale.set(3.15, 7.25, 1);
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; add(new THREE.CylinderGeometry(0.06, 0.06, 0.6, 5), dark, Math.cos(a) * 3.05, 0.28, Math.sin(a) * 7.1); }
+  add(new THREE.CylinderGeometry(0.16, 0.2, 7.5, 7), dark, 0, 3.7, 1.5); // mast
+  { const sg = new THREE.PlaneGeometry(4.4, 4, 8, 6), pa = sg.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, Math.cos(pa.getX(i) / 2.2 * 1.4) * 0.7); sg.computeVertexNormals();
+    const sail = add(sg, patchLit(new THREE.MeshLambertMaterial({ color: 0xf0e2c4, side: THREE.DoubleSide })), 0, 4.4, 1.9); sail.rotation.y = Math.PI / 2; sail.castShadow = false; }
+  { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#f2e0b8' : '#d8643a'; x.fillRect(i * 32, 0, 32, 64); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const bal = add(new THREE.SphereGeometry(1, 24, 14), patchLit(new THREE.MeshLambertMaterial({ map: t })), 0, 10.6, 0); bal.scale.set(3.8, 3, 7.6); }
+  for (const [x, z] of [[2.2, 4.5], [-2.2, 4.5], [2.2, -4.5], [-2.2, -4.5]]) { const r = add(new THREE.CylinderGeometry(0.035, 0.035, 8.4, 4), dark, x * 0.75, 4.6, z * 0.8); r.rotation.set(-z * 0.03, 0, x * 0.05); }
+  const helm = new THREE.Group(); helm.position.set(0, 0.2, -5); g.add(helm);
+  { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 1.3, 6), dark); post.position.y = 0.65; helm.add(post); const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 6, 14), wood); wheel.position.set(0, 1.35, 0.1); helm.add(wheel);
+    for (let k = 0; k < 4; k++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.3, 4), dark); s.position.copy(wheel.position); s.rotation.set(0, 0, k * Math.PI / 4); helm.add(s); } helm.userData.wheel = wheel; }
+  const lamp = glowSprite(0xffc880, 3, 0.9); lamp.position.set(0, 1.2, 6.6); g.add(lamp);
+  const beacon = glowSprite(0x9fefff, 2.2, 0.8); beacon.position.set(0, 2.2, -5); g.add(beacon);
+  const prop = new THREE.Group(); prop.position.set(0, 0.6, -7.6); g.add(prop); for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.8, 0.08), wood); b.rotation.z = k * 2.09; prop.add(b); }
+  g.userData = { helm, prop, beacon };
+  return g;
+}
+
+export class Voyage {
+  constructor(G) {
+    this.G = G; this.ship = buildShip(); this.ship.visible = false; G.scene.add(this.ship);
+    this.deck = [-4.5, -1.5, 1.5, 4.5].map(() => ({ x: 0, z: 0, r: 2.9, top: 0, bottom: -1, solid: true, mesh: this.ship })); G.platforms.push(...this.deck);
+    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1) };
+    const pm = new THREE.MeshLambertMaterial({ color: 0x8a6444 }); this.planks = new THREE.Group(); G.scene.add(this.planks); this.plankMat = patchLit(pm);
+    this.map = null; this.t = 0; this.travel = null;
+  }
+  // Where the ship rides at an isle: just off the edge in direction (dx, dz), with a gangplank to the shore.
+  mooring(id, dx, dz) {
+    const isl = ISLANDS.find((i) => i.id === id), S = isl.S || 1; let r = 0, last = null;
+    for (; r < isl.R * S * 1.3; r += 0.5) { const x = isl.cx + dx * r, z = isl.cz + dz * r, y = groundAt(x, z, isl.cy + 30); if (y === -Infinity) break; last = new THREE.Vector3(x, y, z); }
+    const shore = last.clone().addScaledVector(new THREE.Vector3(dx, 0, dz), -1.5); shore.y = groundAt(shore.x, shore.z, shore.y + 3);
+    const c = last.clone().addScaledVector(new THREE.Vector3(dx, 0, dz), 4.6); c.y = shore.y + 0.35;
+    return { id, shore, c, yaw: Math.atan2(dx, dz) + Math.PI / 2, dir: new THREE.Vector3(dx, 0, dz) };
+  }
+  moorAt(id) {
+    const m = this.moors[id], s = this.ship; s.position.copy(m.c); s.rotation.y = m.yaw; s.userData.level = levelFor(id === 'cinder' ? 'cinder' : 'home'); s.updateMatrixWorld(true);
+    this.deck.forEach((d, k) => { v3.set(0, 0, [-4.5, -1.5, 1.5, 4.5][k]).applyQuaternion(s.quaternion).add(s.position); Object.assign(d, { x: v3.x, z: v3.z, top: m.c.y, bottom: m.c.y - 1 }); });
+    // gangplank: a row of small platforms from the shore to the deck
+    for (const p of this.plank) { const i = this.G.platforms.indexOf(p); if (i >= 0) this.G.platforms.splice(i, 1); } this.plank = []; this.planks.clear();
+    const a = m.shore, b = m.c.clone().addScaledVector(m.dir, -2.2), len = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(len / 0.9);
+    for (let k = 0; k <= n; k++) { const t = k / n, p = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, r: 1, top: a.y + (m.c.y - a.y) * t + 0.05, bottom: 0, solid: true }; p.bottom = p.top - 0.6; this.plank.push(p); this.G.platforms.push(p);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.8), this.plankMat); box.position.set(p.x, p.top - 0.06, p.z); box.rotation.y = Math.atan2(m.dir.x, m.dir.z); box.receiveShadow = true; this.planks.add(box); }
+    this.planks.userData.level = this.ship.userData.level; this.at = id; this.G.state.shipAt = id;
+  }
+  reveal(quiet) {
+    this.ship.visible = true; this.planks.visible = true; this.moorAt(this.G.state.shipAt || 'home'); showLevel(this.G, this.G.level);
+    if (!quiet) { sfx('heart'); this.G.ui.objective('Ilo\'s sky-ship is moored off the west cliff of Lantern Rest', 14); }
+  }
+  restore() { const s = this.G.state; if (s.ship) this.reveal(true); else { this.planks.visible = false; this.deck.forEach((d) => { d.top = -1e4; d.bottom = -1e4 - 1; }); } }
+  helmPos() { return this.ship.userData.helm.getWorldPosition(v3).clone(); }
+
+  interact(pl) {
+    if (!this.ship.visible || this.travel || this.map) return null;
+    if (this.helmPos().distanceTo(pl) < 2.6) return { html: '<span class="btn x">X</span> Take the helm', act: () => this.openMap() };
+    return null;
+  }
+
+  // ---------- the star map ----------
+  buildMap() {
+    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 3000); sc.background = new THREE.Color(0x05060e);
+    { const n = 1800, pos = new Float32Array(n * 3), col = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, r = 600 + Math.random() * 300, s = Math.sqrt(1 - u * u); pos.set([Math.cos(a) * s * r, u * r, Math.sin(a) * s * r], i * 3); const c = new THREE.Color().setHSL(0.55 + Math.random() * 0.15, 0.5, 0.6 + Math.random() * 0.4); col.set([c.r, c.g, c.b], i * 3); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); sc.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true }))); }
+    for (const [x, y, z, c, s] of [[-300, 80, -400, 0x6a3ad8, 500], [350, -60, -300, 0x2a6ad8, 420], [0, 200, 300, 0xd84a8a, 380]]) { const n = glowSprite(c, s, 0.16); n.position.set(x, y, z); sc.add(n); }
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.4, 1) })); sc.add(sun); sc.add(glowSprite(0xffb050, 46, 0.9)); sc.add(glowSprite(0xfff0d0, 16, 1));
+    const planets = WORLDS.map((w, i) => {
+      const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 128 }, (_, k) => new THREE.Vector3(Math.cos(k / 128 * 6.283) * w.r, 0, Math.sin(k / 128 * 6.283) * w.r))), new THREE.LineBasicMaterial({ color: 0x8fa0d0, transparent: true, opacity: 0.22 })); sc.add(ring);
+      const g = new THREE.Group(); sc.add(g);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(w.size, 32, 20), new THREE.MeshBasicMaterial({ map: planetTexture(w.col, 7 + i * 13, w.id) })); g.add(ball);
+      const shade = new THREE.Mesh(new THREE.SphereGeometry(w.size * 1.01, 32, 20), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: {}, vertexShader: 'varying vec3 vN; varying vec3 vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'varying vec3 vN; varying vec3 vW; void main(){ float l = dot(vN, normalize(-vW)); gl_FragColor = vec4(0.0, 0.0, 0.02, 0.85 * smoothstep(0.25, -0.35, l)); }' })); g.add(shade); // night side faces away from the sun
+      const halo = glowSprite(w.col, w.size * 5, 0.35); g.add(halo);
+      if (w.ring) { const rg = new THREE.Mesh(new THREE.RingGeometry(w.size * 1.4, w.size * 2.1, 48), new THREE.MeshBasicMaterial({ color: 0xffa860, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false })); rg.rotation.x = 1.2; g.add(rg); }
+      return { w, g, ball, halo, ring };
+    });
+    const sel = new THREE.Mesh(new THREE.TorusGeometry(1, 0.09, 6, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 2, 2.2) })); sel.rotation.x = Math.PI / 2; sc.add(sel);
+    const shipMark = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.2, 0.8) })); shipMark.rotation.x = Math.PI / 2; sc.add(shipMark); shipMark.add(glowSprite(0xffd890, 3, 0.8));
+    const panel = document.createElement('div'); panel.style.cssText = 'position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);text-align:center;color:#eef2ff;text-shadow:0 0 1vh #000;pointer-events:none;font-family:Georgia,serif;display:none;z-index:30;min-width:60vw';
+    document.body.appendChild(panel);
+    const top = document.createElement('div'); top.style.cssText = 'position:fixed;left:50%;top:6vh;transform:translateX(-50%);color:#cfd8ff;letter-spacing:0.5vh;font:2.2vh Georgia,serif;text-transform:uppercase;display:none;z-index:30;pointer-events:none'; top.textContent = 'The star map'; document.body.appendChild(top);
+    return { sc, cam, planets, sel, shipMark, panel, top, look: new THREE.Vector3(), camPos: new THREE.Vector3(0, 80, 110) };
+  }
+  known(w) { return !w.locked && (w.id === 'wisp' || this.G.state.wonders?.cinder); }
+  openMap() {
+    const G = this.G; if (!this.mapData) this.mapData = this.buildMap(); const M = this.mapData; this.map = { sel: WORLDS.findIndex((w) => w.id === worldOf(G.region)), lastX: 0, t: 0 };
+    M.panel.style.display = 'block'; M.top.style.display = 'block'; G.mapView = { scene: M.sc, camera: M.cam }; G.ui.showHud(false); M.cam.aspect = innerWidth / innerHeight; M.cam.updateProjectionMatrix();
+    G.ui.prompt(null); sfx('chime'); this.drawPanel(); G.ui.flash(0.6, '#0b0f1a');
+  }
+  closeMap() { const M = this.mapData; M.panel.style.display = 'none'; M.top.style.display = 'none'; this.G.mapView = null; this.G.ui.showHud(true); this.map = null; }
+  drawPanel() {
+    const w = WORLDS[this.map.sel], here = w.id === worldOf(this.G.region), k = this.known(w);
+    const name = k ? w.name : '? ? ?', sub = k ? w.sub : 'Somewhere out here. Nobody has found it yet.';
+    const act = !k ? '' : here ? 'You are here' : `<span class="btn a">A</span> Sail to ${w.name}`;
+    this.mapData.panel.innerHTML = `<div style="font-size:6vh;letter-spacing:0.2vh">${name}</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 2.4vh">${sub}</div><div style="font:2.4vh sans-serif">${act} &nbsp;&nbsp; <span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`;
+  }
+  updateMap(dt) {
+    const M = this.mapData, m = this.map; m.t += dt; this.t += dt;
+    const x = input.moveX || 0, dir = x > 0.5 && m.lastX <= 0.5 ? 1 : x < -0.5 && m.lastX >= -0.5 ? -1 : 0; m.lastX = x;
+    if (dir) { m.sel = (m.sel + dir + WORLDS.length) % WORLDS.length; sfx('ui'); this.drawPanel(); }
+    for (const p of M.planets) { const a = p.w.a + this.t * (6 / p.w.r) * 0.02; p.g.position.set(Math.cos(a) * p.w.r, 0, Math.sin(a) * p.w.r); p.ball.rotation.y += dt * 0.2; const k = this.known(p.w); p.ball.material.color.setHex(k ? 0xffffff : 0x34324a); p.halo.material.opacity = k ? 0.35 : 0.12; }
+    const cur = M.planets[m.sel], here = M.planets[WORLDS.findIndex((w) => w.id === worldOf(this.G.region))];
+    M.sel.position.copy(cur.g.position); M.sel.scale.setScalar(cur.w.size * 1.7 + Math.sin(m.t * 4) * 0.15);
+    const sa = this.t * 1.5; M.shipMark.position.copy(here.g.position).add(v3.set(Math.cos(sa) * here.w.size * 2.4, 1, Math.sin(sa) * here.w.size * 2.4)); M.shipMark.rotation.z = -sa;
+    const want = cur.g.position.clone().multiplyScalar(0.85), wantCam = want.clone().add(v3.set(0, 26, 44)).lerp(new THREE.Vector3(0, 90, 120), 0.35);
+    const k = Math.min(1, dt * 3); M.look.lerp(want, k); M.camPos.lerp(wantCam, k); M.cam.position.copy(M.camPos); M.cam.lookAt(M.look);
+    if (input.pressed.back || input.pressed.pause) { this.closeMap(); sfx('ui'); return; }
+    if ((input.pressed.jump || input.pressed.confirm || input.pressed.interact) && this.known(cur.w) && cur.w.id !== worldOf(this.G.region)) { this.closeMap(); this.sail(cur.w); }
+  }
+
+  // ---------- travel ----------
+  sail(w) { const G = this.G; this.travel = { t: 0, w, moved: false }; G.player.frozen = true; G.ui.fadeTo(1, 1.2); sfx('combo'); rumble(0.6, 0.6, 500); }
+  update(dt) {
+    const G = this.G, s = this.ship; if (s.visible) { const u = s.userData; u.prop.rotation.z += dt * (this.travel ? 14 : 2); s.position.y = this.moors[this.at].c.y + Math.sin(G.time * 1.1) * 0.06; u.beacon.scale.setScalar(2 + Math.sin(G.time * 3) * 0.3); }
+    const tr = this.travel; if (!tr) return; tr.t += dt; const pl = G.player;
+    if (tr.t > 1.4 && !tr.moved) { // in the dark: the ship crosses the sky
+      tr.moved = true; const dest = tr.w.home; this.moorAt(dest); const h = this.helmPos(); pl.teleport(h.clone().add(v3.set(0, 0.2, 0)).addScaledVector(this.moors[dest].dir, -0.01), this.ship.rotation.y); pl.lastSafe.copy(this.moors[dest].shore);
+      G.region = dest; showLevel(G, levelFor(dest)); G.snapCamera(); G.ui.fadeTo(0, 1.6);
+    }
+    if (tr.t > 2.4) {
+      this.travel = null; pl.frozen = false; G.state.checkpoint = tr.w.home; const L = lookOf(levelFor(tr.w.home));
+      G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
+      if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective('Seal the three ash vents of Cinderglass &nbsp; 0 / 3', 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
+      G.save();
+    }
+  }
+}

@@ -17,6 +17,7 @@ const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 // placed from a scaled anchor plus an unscaled offset (see PA and PW).
 export const SC = 1.6;
 const MAIN = { x: 0, y: 2, z: -(18.2 + 19.4 + 50.4 * SC) }; // the bridge from Lantern Rest keeps its length
+export const CINDER = { x: 3200, y: 6, z: 0 }; // another world: far beyond the fog, reached only by sky-ship
 const MIST = { x: 210, y: 4, z: 10 }, HUSH = { x: 205, y: 0, z: -255 }, GALE = { x: -195, y: 8, z: 40 }, DUSK = { x: 10, y: -4, z: 215 };
 // Galecrest's three floating crests, each holding a chime. Reached by riding updraft vents and gliding.
 // lx, lz are world offsets from Galecrest's centre: each crest keeps its distance from the vent that reaches it.
@@ -60,6 +61,10 @@ export const ISLANDS = [
   { id: 'dusk', S: SC, cx: DUSK.x, cy: DUSK.y, cz: DUSK.z, R: 42, depth: 28, seed: 17, wob: 0.09, grass: 1,
     h: (x, z) => (fbm(x * 0.06 + 90, z * 0.06 + 2) - 0.5) * 1.8 + 2.6 * g(x, z - 33, 8),
     paths: [[[0, -42], [0, -31], [0, -19], [0, -6]], [[0, -19], [-10, -12], [-18, -9], [-26, -6]], [[0, -19], [9, -10], [17, -4], [26, 2]], [[0, -6], [-4, 14], [2, 24], [0, 33]]] },
+  // Cinderglass: black glass and basalt over a sea of fire. A central rise for its heart, a high ridge to glide from.
+  { id: 'cinder', S: SC, cx: CINDER.x, cy: CINDER.y, cz: CINDER.z, R: 44, depth: 34, seed: 61, wob: 0.1, grass: 0, pal: 'cinder',
+    h: (x, z) => (fbm(x * 0.06 + 11, z * 0.06 + 5) - 0.5) * 2.4 + 3 * sstep(13, 6, Math.hypot(x, z)) + 9 * g(x + 30, z + 22, 7) + 6 * g(x - 33, z + 18, 6) + 2.5 * g(x - 18, z - 26, 8),
+    paths: [[[0, 44], [0, 30], [2, 18], [0, 8]], [[0, 8], [-14, -6], [-26, -14]], [[0, 8], [14, -6], [26, -14]], [[0, 8], [0, -20], [0, -32]]] },
   { id: 'ledge', cx: MIST.x + 14.6 * SC + 12.4, cy: MIST.y + 12.6, cz: MIST.z - 24.6 * SC - 0.4, R: 6.5, depth: 7, seed: 8, wob: 0.1, grass: 1, h: (x, z) => 0.5 * g(x, z, 3), paths: [] },
 ];
 // ----- wind roads: chains of small islets, each with an updraft vent, linking two isles beside the ferry's way -----
@@ -77,12 +82,12 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { cinder: 'cinder', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
 export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
-export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', ...ROADS.map((r) => 'road-' + r.to)];
+export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', ...ROADS.map((r) => 'road-' + r.to)];
 export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
   const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
   return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);
@@ -169,7 +174,7 @@ export function rampAt(x, z, yRef) {
 
 // ---------- colours ----------
 const C = (h) => new THREE.Color(h);
-const PAL = { grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a) };
+const PAL = { grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80) };
 function distToPaths(isl, lx, lz) {
   let best = 1e9;
   for (const p of isl.paths) for (let i = 0; i < p.length - 1; i++) {
@@ -203,6 +208,10 @@ function surface(isl, lx, lz) {
   }
   if (isl.id === 'arena') { const ring = 1 - sstep(0.6, 1.4, Math.abs(Math.hypot(lx, lz) - 10.5)); tmpC.lerp(PAL.rock, 0.55 + ring * 0.4); grow *= 0.35 * (1 - ring); }
   if (!isl.grass) { tmpC.copy(PAL.rock).lerp(PAL.grassC, 0.35); }
+  if (isl.pal === 'cinder') { // basalt, veins of violet glass, ash on the paths, bare rock on the slopes
+    tmpC.copy(PAL.basalt).lerp(PAL.glass, sstep(0.5, 0.75, n) * 0.8).lerp(PAL.basaltDark, rocky * 0.8).lerp(PAL.ash, pth * 0.85);
+    const rise = 1 - sstep(5, 7.5, Math.hypot(lx, lz)); tmpC.lerp(PAL.glass, rise * 0.6); grow = 0;
+  }
   return { color: tmpC, grow };
 }
 
@@ -237,6 +246,7 @@ function buildIsland(isl, collide = true) {
     const band = (Math.sin(y * 0.9 + jit * 4) * 0.5 + 0.5);
     const c = (k === 0 ? surface(isl, ex * 0.99, ez * 0.99).color.clone() : PAL.rockWarm.clone().lerp(PAL.rock, band).lerp(PAL.rockDark, sstep(0.15, 1, t) * 0.85));
     if (k === 1) c.lerp(PAL.rockWarm, 0.5);
+    if (isl.pal === 'cinder') c.lerp(PAL.basaltDark, 0.7).lerp(PAL.glass, band * 0.25);
     uc.push(c.r, c.g, c.b); rnd();
   }
   const uv = (k, j) => k * NS + (j % NS);

@@ -253,6 +253,7 @@ export class Wonders {
     for (const t of this.stones) { const k = t.lit ? 1 + Math.sin(G.time * 5 + t.i) * 0.08 : 0; t.flame.scale.set(1.8 * k + 0.01, 2.4 * k + 0.01, 1); t.rune.rotation.y += dt * (t.lit ? 1.5 : 0.4); }
     if (this.fadeIn > 0 && (this.fadeIn -= dt) <= 0) { G.camView = this.pendingView; G.ui.fadeTo(0, 0.8); }
     if (this.view > 0 && (this.view -= dt) <= 0) { G.player.frozen = false; G.camView = null; }
+    this.planet.visible = (!!G.state.wonders.cinder || this.view > 0 || this.fadeIn > 0) && G.level !== 'cinder'; // from Cinderglass you see home instead
     if (this.planet.visible) { this.planet.position.copy(G.camera.position).addScaledVector(this.scopeDir, 800); this.ball.rotation.y += dt * 0.02; }
   }
 }

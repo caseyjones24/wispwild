@@ -301,7 +301,20 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 20, JSON.stringify(r));
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 21, JSON.stringify(r));
+  // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
+  r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
+    const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
+    out.ship = V.ship.visible;
+    const sail = (id) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && ['clock', 'wisp', 'cinder', 'tide', 'rime'][V.map.sel] !== id; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    sail('cinder'); out.there = G.level === 'cinder' && G.region === 'cinder';
+    const sl = [s.slot1, s.slot2]; s.slot1 = 'tide'; s.slot2 = 'terra'; pl.hp = pl.maxHp;
+    const a = G.P('cinder', 0, 27); T.tp(a.x, a.y + 0.5, a.z); __sim(10); T.face(a.x, a.z - 10); G.spells.cd.tide = 0; __sim(1, { press: ['spell1'] }); __sim(90); const hp = pl.hp; T.runTo(a.x, G.P('cinder', 0, 15).z, 200); out.crossed = pl.hp === hp && pl.pos.z < a.z - 15;
+    for (const v of C.vents) { pl.hp = pl.maxHp; const d = Math.hypot(C.heart.pos.x - v.pos.x, C.heart.pos.z - v.pos.z), st = v.pos.clone(); st.x += (C.heart.pos.x - v.pos.x) / d * 9; st.z += (C.heart.pos.z - v.pos.z) / d * 9; T.tp(st.x, st.y + 1, st.z); __sim(10);
+      T.face(v.pos.x, v.pos.z); G.spells.cd.tide = 0; __sim(1, { press: ['spell1'] }); __sim(100); G.spells.cd.terra = 0; T.face(v.pos.x, v.pos.z); __sim(1, { press: ['spell2'] }); __sim(90); }
+    out.vents = s.cinder.vents.join(''); const h = C.heart.pos, m0 = s.motes; T.tp(h.x + 4, h.y + 0.5, h.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); out.heart = !!s.heart6; out.motes = s.motes - m0;
+    s.slot1 = sl[0]; s.slot2 = sl[1]; sail('wisp'); out.home = G.level === 'home' && s.checkpoint === 'home'; G.peace = true; return out; });
+  check('sky-ship: Sable reveals it, sail to Cinderglass, cool the lava, seal three vents, wake the Glass Heart, sail home', r.ship && r.there && r.crossed && r.vents === '111' && r.heart && r.motes >= 40 && r.home, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

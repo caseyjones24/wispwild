@@ -48,6 +48,7 @@ export const LOOK = {
   mist: { name: 'Mistmere', sub: 'The isle of the still lake', top: [0x2a3644, 0x4f86b8], hor: [0x83969e, 0xd8ecec], fog: [0x7e9098, 0xcfe2e2], sun: [0xb8c8d0, 0xf4f0e0], hemi: [0x8aa0b0, 0xd8f0f4], sea: [0x7e8e98, 0xe8f4f4], fogK: 0.55, weather: 'rain', music: 'mist' },
   gale: { name: 'Galecrest', sub: 'The isle of high winds', top: [0x22385a, 0x1662d8], hor: [0x8ea6c4, 0xcde8ff], fog: [0x8ea6c4, 0xd6ecff], sun: [0xd0dcf4, 0xffffff], hemi: [0x96acd0, 0xe0f0ff], sea: [0x90a4c0, 0xf4faff], fogK: 1.4, weather: 'wind', music: 'gale' },
   dusk: { name: 'Duskmoor', sub: 'The isle without a dawn', top: [0x0c0e20, 0x2a2468], hor: [0x2c2c4a, 0xff9fb8], fog: [0x22223a, 0xb88aa8], sun: [0x8890c0, 0xffb8a0], hemi: [0x50587a, 0xc8b0e0], sea: [0x3a3c58, 0xd8b0c8], fogK: 0.8, weather: 'fireflies', music: 'dusk' },
+  cinder: { name: 'Cinderglass', sub: 'Black glass over a sea of fire', top: [0x1a1024, 0x3a2a7a], hor: [0x5a3a3a, 0xffb070], fog: [0x4a3434, 0xd89070], sun: [0xffb080, 0xffd0a0], hemi: [0x6a5060, 0xb08890], sea: [0x8a3a1a, 0xff7a30], fogK: 0.9, weather: 'ash', music: 'cinder' },
   hush: { name: 'Hushpeak', sub: 'The last isle', top: [0x16131f, 0x30409a], hor: [0x4a4258, 0xffcde6], fog: [0x403a4e, 0xe8c8e0], sun: [0x9890b0, 0xffe0f0], hemi: [0x6a6480, 0xe0d0ff], sea: [0x4a4458, 0xf0d8ec], fogK: 0.9, weather: 'storm', music: 'hush' },
 };
 export function lookOf(level) { return LOOK[level] || LOOK[level?.startsWith('road-') ? level.slice(5) : 'home'] || LOOK.home; }
