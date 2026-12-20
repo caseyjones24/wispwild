@@ -1,0 +1,313 @@
+// Wispwild: boot, main loop, camera, story beats, saving.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { U, SKY, makeSky, makeCloudSea, patchTree } from './shaders.js';
+import { buildWorld, updateWorld, world, P, groundAt, rng, colliders } from './world.js';
+import { initFx, updateFx, setFxScale, burst, glowSprite } from './fx.js';
+import { initAudio, updateAudio, sfx, setAwake } from './audio.js';
+import { initInput, pollInput, consumeMouse, input, rumble } from './input.js';
+import { ui, WISP_INFO } from './ui.js';
+import { Player } from './player.js';
+import { populate, Motes } from './entities.js';
+import { Spells, COOLDOWN, comboKey } from './spells.js';
+
+const params = new URLSearchParams(location.search);
+const SAVE_KEY = 'wispwild-save-v1', QUALITY_KEY = 'wispwild-quality';
+const quality = Math.min(2, Math.max(0, parseInt(params.get('q') ?? localStorage.getItem(QUALITY_KEY) ?? '1', 10)));
+const QNAMES = ['Low', 'Medium', 'High'];
+
+const canvas = document.getElementById('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality > 0, powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x7d8aa6, 60, 430);
+const camera = new THREE.PerspectiveCamera(58, 1, 0.3, 1500);
+
+const sunDir = new THREE.Vector3(-0.55, 0.62, 0.56).normalize();
+const hemi = new THREE.HemisphereLight(0x8fa3c8, 0x3a3f55, 2.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xc7d3f0, 1.4); sun.castShadow = true;
+const SH = [1024, 2048, 2048][quality]; sun.shadow.mapSize.set(SH, SH);
+Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 220 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
+scene.add(sun, sun.target);
+const skyWarm = { value: 0 };
+const sky = makeSky(sunDir); sky.scale.setScalar(1000); sky.material.uniforms.uGlobal = skyWarm; scene.add(sky);
+const cloudSea = makeCloudSea(); cloudSea.material.uniforms.uGlobal = skyWarm; scene.add(cloudSea);
+
+let composer = null, bloom = null, resScale = 1;
+function setupComposer() {
+  if (quality === 0) return;
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(640, 360), 0.42, 0.6, 1.0); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+}
+function resize() {
+  const w = innerWidth, h = innerHeight, base = [0.8, 1, Math.min(devicePixelRatio || 1, 1.5)][quality];
+  // cap the internal height: TVs report 4K, which is too many pixels for a browser game
+  const pr = Math.min(base, 1260 / h) * resScale;
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+  if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); }
+  camera.aspect = w / h; camera.updateProjectionMatrix(); setFxScale(h * pr);
+}
+addEventListener('resize', resize);
+
+// ---------- game state ----------
+const G = {
+  scene, camera, time: 0, platforms: [], player: null, MAIN_Y: 2, mode: 'loading', cut: null, shakeAmt: 0,
+  state: { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], heart: false, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, checkpoint: 'home' },
+  shake(a) { this.shakeAmt = Math.max(this.shakeAmt, a); },
+  addMotes(n) { this.state.motes += n; for (let i = 0; i < n; i++) sfx('mote'); ui.motes(this.state.motes); queueSave(); },
+  inLight(x, z, margin = 0) {
+    if (this.state.heart) return true;
+    for (const b of this.braziers) if (b.lit && Math.hypot(x - b.pos.x, z - b.pos.z) < b.radius - 2 - margin) return true;
+    return false;
+  },
+  lightPushAt(x, z) {
+    if (this.state.heart) return null;
+    for (const b of this.braziers) { const dx = x - b.pos.x, dz = z - b.pos.z, d = Math.hypot(dx, dz); if (b.lit && d < b.radius - 2) return { x: dx / (d || 1), z: dz / (d || 1) }; }
+    return null;
+  },
+  onBrazier(b) {
+    this.state.braziers[b.id] = 1; const n = this.state.braziers.reduce((a, c) => a + c, 0); this.heart.setProgress(n); rumble(0.6, 0.6, 300);
+    if (n < 3) { ui.banner('brazier lit', `${n} of 3`, 'Colour returns where the fire reaches'); ui.objective(`Light the three braziers of Emberfall &nbsp; ${n} / 3`, 9); }
+    else { ui.banner('all three burn', 'The heart stirs', 'Go to the heartstone at the centre of the isle'); ui.objective('Wake the heartstone at the centre of the isle', 14); }
+    if (n === 1 && !this.state.seen.gloom) { this.state.seen.gloom = 1; ui.hint('Gloomlings cannot stand the light. Step into the colour and they back away.', 9); }
+    save();
+  },
+  spinWindmill() { this.millSpin = 14; if (!this.state.seen.mill) { this.state.seen.mill = 1; sfx('windmill'); const p = world.windmill.position; for (let i = 0; i < 10; i++) this.motes.add(new THREE.Vector3(p.x + (Math.random() - 0.5) * 7, p.y + 7 + Math.random() * 3, p.z + 4 + (Math.random() - 0.5) * 5), false); ui.hint('The old mill remembers the wind.', 5); save(); } },
+};
+window.__G = G;
+// test hook: step the game without rendering, with scripted input
+window.__sim = (n, inp = {}) => { for (let i = 0; i < n; i++) { Object.assign(input, { moveX: 0, moveY: 0, lookX: 0, lookY: 0 }, inp.axes || {}); for (const a of ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back']) { input.held[a] = !!(inp.held && inp.held.includes(a)); input.pressed[a] = i === 0 && !!(inp.press && inp.press.includes(a)); } update(1 / 60); } };
+let saveT = 0; function queueSave() { saveT = 1.5; }
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.state)); } catch (e) { /* storage may be off */ } }
+function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.wisps) Object.assign(G.state, s); } catch (e) { /* fresh start */ } }
+
+// ---------- camera ----------
+const cam = window.__cam = { yaw: 0, pitch: 0.32, dist: 9.5, target: new THREE.Vector3(), idle: 0, distNow: 9.5 };
+const camPos = new THREE.Vector3();
+function updateCamera(dt, snap = false) {
+  const pl = G.player, [mdx, mdy] = consumeMouse();
+  if (!G.cut && G.mode === 'play') {
+    const lx = input.lookX, ly = input.lookY;
+    cam.yaw -= lx * 2.9 * dt + mdx * 0.0026; cam.pitch += ly * 1.9 * dt + mdy * 0.002;
+    cam.idle = (lx || ly || mdx || mdy) ? 0 : cam.idle + dt;
+    const sp = Math.hypot(pl.vel.x, pl.vel.z);
+    if (cam.idle > 1.1 && sp > 2 && input.usingPad) { // drift behind the player when they aren't steering the camera
+      let d = (pl.yaw - Math.PI) - cam.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 2.3) cam.yaw += d * Math.min(1, dt * 0.9);
+    }
+    cam.pitch = Math.min(1.15, Math.max(-0.3, cam.pitch));
+  }
+  const wantDist = G.cut ? 20 : (pl.gliding ? 11.5 : 9.5); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
+  const tx = pl.pos.x, ty = pl.pos.y + 1.7, tz = pl.pos.z;
+  if (snap) cam.target.set(tx, ty, tz); else { const k = Math.min(1, dt * 12); cam.target.x += (tx - cam.target.x) * k; cam.target.z += (tz - cam.target.z) * k; cam.target.y += (ty - cam.target.y) * Math.min(1, dt * 7); }
+  const cp = Math.cos(cam.pitch);
+  // pull the camera in if a tree, rock or building sits between it and the player
+  let dist = cam.distNow; const hx = Math.sin(cam.yaw) * cp, hy = Math.sin(cam.pitch), hz = Math.cos(cam.yaw) * cp;
+  for (let d = 1.5; d <= cam.distNow; d += 0.75) { const x = cam.target.x + hx * d, y = cam.target.y + hy * d, z = cam.target.z + hz * d; let blocked = false; for (const c of colliders) { if (y < c.top && (x - c.x) ** 2 + (z - c.z) ** 2 < ((c.cr ?? c.r) + 0.4) ** 2) { blocked = true; break; } } if (blocked) { dist = Math.max(1.6, d - 0.9); break; } }
+  cam.clip = Math.min(dist, (cam.clip ?? dist) + dt * 8); dist = cam.clip;
+  camPos.set(cam.target.x + hx * dist, cam.target.y + hy * dist + 0.6, cam.target.z + hz * dist);
+  const gy = groundAt(camPos.x, camPos.z, camPos.y + 6); if (gy > -1e8 && camPos.y < gy + 0.7) camPos.y = gy + 0.7; // don't sink into hills
+  if (G.shakeAmt > 0) { camPos.x += (Math.random() - 0.5) * G.shakeAmt; camPos.y += (Math.random() - 0.5) * G.shakeAmt; G.shakeAmt = Math.max(0, G.shakeAmt - dt * 1.6); }
+  camera.position.copy(camPos); camera.lookAt(cam.target);
+  sky.position.copy(camera.position);
+}
+
+// ---------- story beats ----------
+const HOME_SPAWN = () => P('home', 3, 8), MAIN_SPAWN = () => P('main', 0, 47);
+function respawn(full) {
+  const pl = G.player; ui.flash(1, '#0b0f1a');
+  if (full) { pl.hp = pl.maxHp; pl.teleport(G.state.checkpoint === 'main' ? MAIN_SPAWN() : HOME_SPAWN(), Math.PI); ui.hint('The wisps carry you back to safe ground.', 4); }
+  else pl.teleport(pl.lastSafe.clone());
+  pl.iframes = 1.5; updateCamera(0, true);
+}
+function slotWisps() {
+  const s = G.state; if (s.slot1 && !s.wisps.includes(s.slot1)) s.slot1 = null; if (s.slot2 && !s.wisps.includes(s.slot2)) s.slot2 = null;
+  if (!s.slot1) s.slot1 = s.wisps.find((w) => w !== s.slot2) || null; if (!s.slot2) s.slot2 = s.wisps.find((w) => w !== s.slot1) || null;
+  s.wisps.forEach((k, i) => { G.wisps[k].friend = true; G.wisps[k].slot = i; });
+  G.player.canGlide = s.wisps.includes('gale');
+}
+const WISP_BLURB = {
+  ember: ['Ember', `<span class="btn x">X</span> throws fire. It lights, and it burns.`, `Ember will light braziers and burn thorns. Cross the bridge to Emberfall.`],
+  gale: ['Gale', `Hold <span class="btn a">A</span> in the air to glide. Its spell is a gust of wind.`, `Hold <span class="btn a">A</span> in the air to glide. A gust in mid-air lifts you once. <span class="btn">RT</span> joins your two wisps into one bigger spell.`],
+  terra: ['Terra', `Raises a pillar of stone under your feet, or under your foes.`, `Stand still and cast Terra to ride a pillar up. <span class="btn">LB</span> <span class="btn">RB</span> change which wisps are ready. Every pair makes a different <span class="btn">RT</span> spell.`],
+};
+function befriend(kind) {
+  const s = G.state, w = G.wisps[kind]; if (s.wisps.includes(kind)) return;
+  s.wisps.push(kind); slotWisps(); sfx('wisp'); rumble(0.5, 0.8, 400); w.pulse = 2; G.player.oneShot('Cheer', 1.2);
+  burst(w.obj.position, { n: 60, color: w.color, speed: 7, life: 1.2, size: 0.5 });
+  const [name, sub, hint] = WISP_BLURB[kind]; ui.banner('a wisp joins you', name, sub); ui.hint(hint, 12);
+  if (kind === 'ember') ui.objective('Cross the bridge and light the cold braziers of Emberfall', 12);
+  save();
+}
+function keeperLines() {
+  const s = G.state, n = s.braziers.reduce((a, c) => a + c, 0);
+  if (!s.wisps.length) return [['You are awake. Good. I was starting to think the quiet had taken you too.', 'The light went out of the isles, and the colour went with it. Everything sleeps now.', 'There is one small light left, over by my tent. It lets nobody near it. But it has been watching you.']];
+  if (s.motes >= 25 && !s.lighthouse) return [['You are carrying a pocketful of light. Twenty-five motes would be enough to wake my lantern.', 'Hold still. This will only tingle a little.'], relight];
+  if (s.heart) return [[s.lighthouse ? 'Look at it. Colour, all the way to the edge. I had forgotten the grass was green.' : 'You woke Emberfall! Bring me twenty-five motes and I will wake the lantern too.', 'There are more isles out there in the dark. When the lantern is strong enough, it will show us the way to the next one.']];
+  if (n === 0) return [['It chose you! An ember wisp. Ask it for fire and it will give it.', 'Cross the bridge to Emberfall. Three braziers once fed the heartstone of the isle. Light them again.', 'Mind the gloomlings. They hate the light. Use that.']];
+  return [[`${n} of three braziers lit. I can see the glow from here.`, s.wisps.length < 2 ? 'They say a wind wisp nests on the tall hill in the west. You will want it to reach the far perch.' : 'Two wisps together can do things neither can alone. Try them in pairs.', s.lighthouse ? 'The lantern is with you.' : 'If you find loose motes of light, bring me twenty-five. My lantern has been dark too long.']];
+}
+function relight() {
+  const s = G.state; s.motes -= 25; s.lighthouse = true; s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; ui.motes(s.motes);
+  applyLighthouse(false); sfx('brazier'); sfx('wisp'); rumble(0.8, 0.8, 500); ui.flash(0.5, '#ffe9b0');
+  ui.banner('the lantern burns again', 'Lantern Rest', 'You feel stronger: one more heart'); save();
+}
+function applyLighthouse(instant) { world.lampMat.color.set(0xffe9a8); world.beams.visible = true; G.lhGrow = instant ? 1 : 0; if (!G.lampGlow) { G.lampGlow = glowSprite(0xffd98a, 16, 0.9); G.lampGlow.position.set(0, 15.9, 0); world.lighthouse.add(G.lampGlow); } }
+function wakeHeart() { G.cut = { t: 0, stage: 0 }; G.player.frozen = true; G.player.vel.set(0, 0, 0); ui.prompt(null); sfx('combo'); }
+function updateCutscene(dt) {
+  const c = G.cut, h = G.heart; c.t += dt; cam.yaw += dt * 0.22; cam.pitch += (0.42 - cam.pitch) * dt;
+  if (c.stage === 0 && c.t > 1.3) { c.stage = 1; h.awake = true; G.state.heart = true; sfx('heart'); ui.flash(0.9, '#fff3d0'); rumble(1, 1, 900); G.shake(0.8); burst(h.pos.clone().setY(h.pos.y + 5), { n: 140, color: 0xffd27a, speed: 16, life: 1.8, size: 0.8 }); setAwake(1); G.player.oneShot('Cheer', 3); }
+  if (c.stage >= 1) { const t = c.t - 1.3; h.wave = t * t * 16 + t * 12; for (const g of G.gloomlings) if (!g.dead && g.pos.distanceTo(h.pos) < h.wave) g.die(G, true); }
+  if (c.stage === 1 && c.t > 2.6) { c.stage = 2; ui.banner('the isle of', 'Emberfall', 'is awake'); }
+  if (c.stage === 2 && c.t > 8.5) { G.cut = null; G.player.frozen = false; U.uGlobal.value = 1; ui.objective('Emberfall is awake. More isles are waiting in the dark.', 14); ui.hint('Thank you for playing this first slice of Wispwild. The isle is yours to explore.', 12); save(); }
+}
+
+// ---------- interaction ----------
+function findInteract() {
+  const pl = G.player.pos, s = G.state;
+  for (const k of ['ember', 'gale', 'terra']) { const w = G.wisps[k]; if (!w.friend && w.obj.position.distanceTo(pl) < 4) return { html: `<span class="btn x">X</span> Reach out to the little light`, act: () => befriend(k) }; }
+  if (G.keeper.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Talk to Sable`, act: () => { const [lines, done] = keeperLines(); ui.say('Sable, keeper of the lantern', lines, done); } };
+  if (G.heart.ready && !s.heart && G.heart.pos.distanceTo(pl) < 8) return { html: `<span class="btn x">X</span> Wake the heartstone`, act: wakeHeart };
+  return null;
+}
+function cycleSlot(which) {
+  const s = G.state; if (s.wisps.length < 3) { if (s.wisps.length === 2) { [s.slot1, s.slot2] = [s.slot2, s.slot1]; sfx('ui'); } return; }
+  const other = which === 1 ? s.slot2 : s.slot1, cur = which === 1 ? s.slot1 : s.slot2; let i = s.wisps.indexOf(cur);
+  for (let n = 0; n < 3; n++) { i = (i + 1) % s.wisps.length; if (s.wisps[i] !== other) break; }
+  if (which === 1) s.slot1 = s.wisps[i]; else s.slot2 = s.wisps[i]; sfx('ui'); G.wisps[s.wisps[i]].pulse = 1;
+}
+
+// ---------- lighting that follows the story ----------
+const cA = new THREE.Color(), cB = new THREE.Color();
+function updateLook(dt) {
+  const s = G.state, pl = G.player, L = U.uLit.value, g = U.uGlobal.value;
+  const bubble = [0, 7, 8.5, 10][s.wisps.length]; G.bubble = (G.bubble ?? 0) + (bubble - (G.bubble ?? 0)) * Math.min(1, dt * 1.5);
+  L[0].set(pl.pos.x, pl.pos.y + 1, pl.pos.z, G.bubble);
+  G.braziers.forEach((b, i) => L[1 + i].set(b.pos.x, b.pos.y + 2, b.pos.z, b.radius));
+  if (s.lighthouse) { G.lhGrow = Math.min(1, (G.lhGrow ?? 1) + dt * 0.3); const lp = world.lighthouse.position; L[4].set(lp.x, lp.y, lp.z, 34 * G.lhGrow); }
+  L[5].set(G.heart.pos.x, G.heart.pos.y, G.heart.pos.z, G.heart.wave);
+  const w = G.spells.whirls[0]; if (w) L[6].set(w.pos.x, w.pos.y + 3, w.pos.z, 9 * Math.min(1, w.life)); else L[6].w = 0;
+  if (s.heart && !G.cut && g < 1) U.uGlobal.value = Math.min(1, g + dt);
+  // sky, fog and sun warm up with the wave of colour
+  const k = s.heart ? Math.min(1, G.cut ? Math.max(0, (G.cut.t - 1.3) / 6) : 1) : 0; G.warm = k;
+  skyWarm.value = k;
+  scene.fog.color.copy(cA.copy(SKY.asleepHor)).lerp(cB.set(0xe9cdb4), k); scene.fog.near = 60 + k * 50; scene.fog.far = 430 + k * 170;
+  hemi.color.set(0x8fa3c8).lerp(cB.set(0xcfe6ff), k); hemi.groundColor.set(0x3a3f55).lerp(cB.set(0x8a6a48), k); hemi.intensity = 2.6 - k * 0.5; U.uLight.value = 0.86 + k * 0.04;
+  sun.color.set(0xc7d3f0).lerp(cB.set(0xffe0b0), k); sun.intensity = 3.0 + k * 1.3;
+  sun.position.copy(pl.pos).addScaledVector(sunDir, 90); sun.target.position.copy(pl.pos);
+  if (world.windmill && G.millSpin > 0.05) { G.millSpin *= Math.max(0, 1 - dt * 0.25); for (const b of world.windmill.userData.blades) b.rotation.z += G.millSpin * dt; }
+}
+
+// ---------- main update ----------
+function update(dt) {
+  G.time += dt; U.uTime.value = G.time;
+  const pl = G.player, s = G.state;
+  if (G.mode === 'title') {
+    cam.yaw += dt * 0.07; pl.update(dt, { moveX: 0, moveY: 0, pressed: {}, held: {} }, cam.yaw, G);
+    if (G.ready && (input.pressed.confirm || input.pressed.jump || input.pressed.pause)) startPlay();
+  } else if (ui.pause.open) {
+    ui.updatePause(input); if (input.pressed.pause || input.pressed.back) ui.closePause(); return;
+  } else {
+    if (input.pressed.pause && !G.cut) { openPause(); return; }
+    const talking = ui.dialogueActive(); pl.frozen = talking || !!G.cut;
+    let it = null;
+    if (!talking && !G.cut) { it = pl.grounded ? findInteract() : null; ui.prompt(it ? it.html : null); if (it && (input.pressed.interact)) { it.act(); input.pressed.spell1 = false; input.pressed.confirm = false; input.pressed.jump = false; } }
+    else ui.prompt(null);
+    if (!pl.frozen && !ui.dialogueActive()) {
+      if (input.pressed.swap1) cycleSlot(1); if (input.pressed.swap2) cycleSlot(2);
+      if (!it || !input.usingPad) { if (input.pressed.spell1 && s.slot1) castSlot('X', s.slot1); }
+      if (input.pressed.spell2 && s.slot2) castSlot('Y', s.slot2);
+      if (input.pressed.combo) { if (s.slot1 && s.slot2) { if (G.spells.combo(s.slot1, s.slot2)) popSlot('RT'); } else if (s.slot1) castSlot('X', s.slot1); }
+    }
+    pl.update(dt, ui.dialogueActive() ? { moveX: 0, moveY: 0, pressed: {}, held: {} } : input, cam.yaw, G);
+    if (G.cut) updateCutscene(dt);
+    // falling and fainting
+    if (pl.pos.y < -34) { sfx('fall'); pl.hp -= 1; respawn(pl.hp <= 0); }
+    else if (pl.hp <= 0) respawn(true);
+    if (s.checkpoint === 'home' && pl.pos.z < -42 && pl.grounded) { s.checkpoint = 'main'; if (!s.seen.arrive) { s.seen.arrive = 1; if (!s.heart) ui.banner('a sleeping isle', 'Emberfall', 'Its colour is gone, but not for good'); } }
+    // the secret blossom on the crown islet
+    if (!s.crown && G.blossom && pl.pos.distanceTo(G.blossom.position) < 2.4) { s.crown = true; s.maxHp += 1; pl.maxHp = s.maxHp; pl.hp = s.maxHp; G.blossom.visible = false; sfx('wisp'); burst(G.blossom.position, { n: 70, color: 0xff9ec4, speed: 8, life: 1.2, size: 0.6 }); ui.banner('a secret in the sky', 'Heart Blossom', 'One more heart'); G.addMotes(15); save(); }
+  }
+  for (const k in G.wisps) G.wisps[k].update(dt, G);
+  G.motes.update(dt, G); for (const b of G.braziers) b.update(dt, G); for (const b of G.brambles) b.update(dt, G); for (const g of G.gloomlings) g.update(dt, G);
+  G.heart.update(dt, G); G.keeper.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time);
+  if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
+  updateFx(dt); updateLook(dt); updateCamera(dt); U.uPlayer.value.copy(pl.pos);
+  ui.update(dt, input); ui.hearts(pl.hp, pl.maxHp);
+  const sp = G.spells, key = s.slot1 && s.slot2 ? comboKey(s.slot1, s.slot2) : null;
+  ui.slots(s.slot1, s.slot2, key, s.slot1 ? sp.cd[s.slot1] / COOLDOWN[s.slot1] : 0, s.slot2 ? sp.cd[s.slot2] / COOLDOWN[s.slot2] : 0, sp.cd.combo / COOLDOWN.combo);
+  updateAudio(); if (saveT > 0 && (saveT -= dt) <= 0) save();
+}
+function popSlot(id) { const e = document.getElementById('slot-' + id); if (e) { e.classList.remove('fire'); void e.offsetWidth; e.classList.add('fire'); } }
+function castSlot(id, kind) { if (G.spells.cast(kind)) popSlot(id); }
+
+function openPause() {
+  let sure = false;
+  ui.openPause([
+    { label: () => 'Resume', act: () => ui.closePause() },
+    { label: () => `Picture quality: ${QNAMES[quality]} &nbsp;(change and reload)`, act: () => { localStorage.setItem(QUALITY_KEY, (quality + 1) % 3); save(); location.reload(); } },
+    { label: () => sure ? 'Press again to erase your save' : 'Start a new game', act: () => { if (!sure) { sure = true; return; } localStorage.removeItem(SAVE_KEY); location.reload(); } },
+  ]);
+}
+function startPlay() {
+  initAudio(); setAwake(G.state.heart ? 1 : 0); G.mode = 'play'; ui.hideTitle(); ui.showHud(true); cam.idle = 0; sfx('wisp');
+  const s = G.state;
+  if (!s.wisps.length) { ui.objective('Something is glowing near the tent', 12); ui.hint(`<span class="btn">LS</span> move &nbsp; <span class="btn">RS</span> look around &nbsp; <span class="btn a">A</span> jump &nbsp; <span class="btn b">B</span> dodge`, 12); }
+  else if (!s.heart) ui.objective(`Light the three braziers of Emberfall &nbsp; ${s.braziers.reduce((a, c) => a + c, 0)} / 3`, 9);
+}
+
+// ---------- boot ----------
+async function boot() {
+  resize(); setupComposer(); resize();
+  const manager = new THREE.LoadingManager(); manager.onProgress = (_u, a, b) => ui.loadProgress(a / b);
+  const loader = new GLTFLoader(manager), get = (u) => loader.loadAsync(u);
+  const worldNames = ['tree_single_A', 'tree_single_B', 'rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E', 'cloud_big', 'cloud_small', 'waterlily_A', 'waterplant_A', 'building_home_A_blue', 'building_home_B_blue', 'building_windmill_blue', 'building_well_blue', 'building_destroyed', 'barrel', 'crate_A_big', 'tent', 'flag_blue', 'sack', 'wheelbarrow'];
+  const [mage, keeper, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), get('assets/models/chars/Rogue_Hooded.glb'), ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
+  const assets = { keeper }; worldNames.forEach((n, i) => { assets[n] = models[i].scene; });
+
+  load(); if (params.get('fresh')) Object.assign(G.state, { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], heart: false, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, checkpoint: 'home' });
+  if (params.get('give')) G.state.wisps = ['ember', 'gale', 'terra'];
+  if (params.get('awake')) Object.assign(G.state, { braziers: [1, 1, 1], heart: true, lighthouse: true });
+  initFx(scene); setFxScale(innerHeight * renderer.getPixelRatio());
+  buildWorld(scene, assets, quality);
+  G.player = new Player(mage); scene.add(G.player.root);
+  G.motes = new Motes(scene); G.spells = new Spells(G);
+  populate(G, assets, rng(99));
+  // restore saved progress
+  const s = G.state; slotWisps(); G.player.maxHp = s.maxHp; G.player.hp = s.maxHp;
+  for (const i in s.motesTaken) G.motes.kill(+i);
+  G.braziers.forEach((b, i) => { if (s.braziers[i]) b.light(G, true); }); G.heart.setProgress(s.braziers.reduce((a, c) => a + c, 0));
+  if (s.braziers[1]) for (const b of G.brambles) { b.state = 1; b.t = 2; }
+  if (s.heart) { G.heart.awake = true; G.heart.wave = 2000; U.uGlobal.value = 1; for (const g of G.gloomlings) { g.dead = true; g.obj.visible = false; } }
+  if (s.lighthouse) applyLighthouse(true);
+  if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }
+  ui.motes(s.motes);
+
+  G.player.teleport(s.checkpoint === 'main' ? MAIN_SPAWN() : HOME_SPAWN(), Math.PI); cam.yaw = 0.5;
+  const tp = params.get('tp'); if (tp) { const [x, y, z] = tp.split(',').map(Number); G.player.teleport(new THREE.Vector3(x, y, z)); }
+  if (params.get('yaw')) cam.yaw = +params.get('yaw'); if (params.get('pitch')) cam.pitch = +params.get('pitch');
+  updateCamera(0, true); G.mode = 'title'; G.ready = true; ui.titleReady();
+  initInput(canvas, () => { if (G.mode === 'play') initAudio(); });
+  if (params.get('autostart')) startPlay();
+
+  let last = performance.now(), fpsT = 0, frames = 0, low = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw));
+    if (!params.get('sim')) { pollInput(); update(dt); }
+    if (composer) composer.render(); else renderer.render(scene, camera);
+    // if the console can't keep up, quietly lower the internal resolution
+    frames++; fpsT += raw; if (fpsT >= 2) { const fps = frames / fpsT; G.fps = fps; frames = 0; fpsT = 0; if (G.mode === 'play' && !params.get('nodyn')) { if (fps < 42 && resScale > 0.55) { if (++low >= 2) { resScale = Math.max(0.55, resScale - 0.15); resize(); low = 0; } } else low = 0; } }
+  }
+  requestAnimationFrame(frame);
+}
+addEventListener('error', (e) => ui.error('Something went wrong: ' + e.message + '\n' + (e.filename || '') + ':' + e.lineno));
+addEventListener('unhandledrejection', (e) => ui.error('Something went wrong: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !ui.pause.open && !G.cut) openPause(); });
+boot();

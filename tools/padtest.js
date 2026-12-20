@@ -1,0 +1,23 @@
+// Fakes a standard-mapping gamepad and checks the real input path: A starts the game, left stick moves, A jumps.
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 640, height: 360 } });
+  p.on('pageerror', (e) => console.log('PAGEERROR: ' + e.message));
+  await p.addInitScript(() => { window.__pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.__pad]; });
+  await p.goto('http://localhost:8123/index.html?fresh=1&nodyn=1&q=0');
+  await p.waitForFunction(() => window.__G && window.__G.ready, null, { timeout: 60000 });
+  const press = async (i, ms = 700) => { await p.evaluate((i) => { __pad.buttons[i] = { pressed: true, value: 1 }; }, i); await p.waitForTimeout(ms); await p.evaluate((i) => { __pad.buttons[i] = { pressed: false, value: 0 }; }, i); await p.waitForTimeout(500); };
+  console.log('mode before', await p.evaluate(() => __G.mode));
+  await press(0);
+  console.log('mode after A', await p.evaluate(() => __G.mode));
+  const a = await p.evaluate(() => [__G.player.pos.x, __G.player.pos.z]);
+  await p.evaluate(() => { __pad.axes[1] = -1; }); await p.waitForTimeout(4000); await p.evaluate(() => { __pad.axes[1] = 0; });
+  const c = await p.evaluate(() => [__G.player.pos.x, __G.player.pos.z]);
+  console.log('moved', Math.hypot(c[0] - a[0], c[1] - a[1]).toFixed(2));
+  const y0 = await p.evaluate(() => __G.player.pos.y); await p.evaluate(() => { __pad.buttons[0] = { pressed: true, value: 1 }; }); await p.waitForTimeout(1200);
+  console.log('jump rise', (await p.evaluate(() => __G.player.pos.y) - y0).toFixed(2), 'airborne', await p.evaluate(() => !__G.player.grounded));
+  await p.evaluate(() => { __pad.buttons[0] = { pressed: false, value: 0 }; }); await p.waitForTimeout(1500);
+  await press(9); console.log('pause open', await p.evaluate(() => !document.getElementById('pause').classList.contains('hidden')));
+  await b.close();
+})();

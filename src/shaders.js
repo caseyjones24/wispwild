@@ -1,0 +1,225 @@
+// Shared shader pieces: the "asleep world is grey, light brings colour back" effect, sky, grass, water, cloud sea.
+import * as THREE from 'three';
+
+export const MAX_LIT = 8;
+// uLit[i] = (x, y, z, radius) of a sphere of restored colour. uGlobal = 0 asleep .. 1 fully awake.
+export const U = {
+  uLit: { value: Array.from({ length: MAX_LIT }, () => new THREE.Vector4(0, -9999, 0, 0)) },
+  uGlobal: { value: 0 },
+  uTime: { value: 0 },
+  uPlayer: { value: new THREE.Vector3() },
+  uLight: { value: 0.86 },
+};
+
+const LIT_PARS = /* glsl */`
+uniform vec4 uLit[${MAX_LIT}];
+uniform float uGlobal;
+varying vec3 vWPos;
+vec3 applyAsleep(vec3 c) {
+  float lit = uGlobal;
+  for (int i = 0; i < ${MAX_LIT}; i++) {
+    float d = distance(vWPos, uLit[i].xyz);
+    float r = uLit[i].w;
+    lit = max(lit, 1.0 - smoothstep(r * 0.78, r, d));
+  }
+  float g = dot(c, vec3(0.299, 0.587, 0.114));
+  vec3 grey = vec3(g) * vec3(0.74, 0.84, 1.06) * 0.95 + vec3(0.012, 0.016, 0.03);
+  return mix(grey, c, lit);
+}`;
+
+// Patch any built-in material so it fades to cool grey outside the lit spheres.
+export function patchLit(mat) {
+  if (mat.userData.litPatched) return mat;
+  mat.userData.litPatched = true;
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uLit = U.uLit; sh.uniforms.uGlobal = U.uGlobal;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        { vec4 wp = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            wp = instanceMatrix * wp;
+          #endif
+          vWPos = (modelMatrix * wp).xyz; }`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + LIT_PARS)
+      .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = applyAsleep(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
+  };
+  mat.customProgramCacheKey = () => 'lit';
+  return mat;
+}
+export function patchTree(root) {
+  root.traverse((o) => { if (o.isMesh) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(patchLit); } });
+  return root;
+}
+
+// ---------- Sky ----------
+export const SKY = {
+  asleepTop: new THREE.Color(0x2a3350), asleepHor: new THREE.Color(0x7d8aa6),
+  awakeTop: new THREE.Color(0x2f6fd6), awakeHor: new THREE.Color(0xffd9a8),
+};
+export function makeSky(sunDir) {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: {
+      uGlobal: U.uGlobal, uTime: U.uTime, uSun: { value: sunDir.clone().normalize() },
+      aTop: { value: SKY.asleepTop }, aHor: { value: SKY.asleepHor }, bTop: { value: SKY.awakeTop }, bHor: { value: SKY.awakeHor },
+    },
+    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position,1.0); gl_Position = p.xyww; }`,
+    fragmentShader: /* glsl */`
+      uniform float uGlobal, uTime; uniform vec3 uSun, aTop, aHor, bTop, bHor; varying vec3 vDir;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      void main(){
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y, -0.25, 1.0);
+        float t = pow(smoothstep(-0.12, 0.85, h), 0.55);
+        vec3 a = mix(aHor, aTop, t), b = mix(bHor, bTop, t);
+        // warm band near the horizon when awake
+        b += vec3(1.0, 0.45, 0.25) * 0.35 * exp(-abs(h) * 7.0);
+        vec3 c = mix(a, b, uGlobal);
+        float s = max(dot(d, uSun), 0.0);
+        vec3 sunC = mix(vec3(0.75,0.8,0.95), vec3(1.0,0.86,0.6), uGlobal);
+        c += sunC * (pow(s, 600.0) * 2.5 + pow(s, 14.0) * mix(0.18, 0.5, uGlobal));
+        // faint stars while the world sleeps
+        vec2 sp = floor(d.xz / max(d.y, 0.05) * 60.0);
+        float st = step(0.9965, hash(sp)) * smoothstep(0.1, 0.5, d.y) * (0.5 + 0.5 * sin(uTime * 2.0 + hash(sp + 3.0) * 20.0));
+        c += vec3(st) * (1.0 - uGlobal) * 0.7;
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), mat);
+  m.frustumCulled = false; m.renderOrder = -10;
+  return m;
+}
+
+// ---------- Sea of clouds far below the islands ----------
+export function makeCloudSea() {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false,
+    uniforms: { uGlobal: U.uGlobal, uTime: U.uTime, aCol: { value: new THREE.Color(0x8792ad) }, bCol: { value: new THREE.Color(0xfff0dc) },
+      aSh: { value: new THREE.Color(0x3a4563) }, bSh: { value: new THREE.Color(0xe8a98c) } },
+    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: /* glsl */`
+      uniform float uGlobal, uTime; uniform vec3 aCol, bCol, aSh, bSh; varying vec3 vW;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+        return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+      float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<4;i++){ v += a*noise(p); p = p*2.03 + 7.1; a *= 0.5; } return v; }
+      void main(){
+        vec2 p = vW.xz * 0.012 + vec2(uTime * 0.006, uTime * 0.003);
+        float n = fbm(p) * 0.65 + fbm(p * 2.7 - uTime * 0.004) * 0.35;
+        float puff = smoothstep(0.32, 0.72, n);
+        vec3 c = mix(mix(aSh, bSh, uGlobal), mix(aCol, bCol, uGlobal), puff);
+        float dist = length(vW.xz - cameraPosition.xz);
+        float a = mix(0.82, 1.0, puff) * (1.0 - smoothstep(500.0, 900.0, dist));
+        gl_FragColor = vec4(c, a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), mat);
+  m.position.y = -55; m.renderOrder = -5;
+  return m;
+}
+
+// ---------- Grass ----------
+// One merged mesh. Each blade is 5 vertices; the vertex shader builds the shape and wind sway.
+export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
+  const n = blades.length;
+  const pos = new Float32Array(n * 5 * 3), data = new Float32Array(n * 5 * 4), col = new Float32Array(n * 5 * 3);
+  const idx = new Uint32Array(n * 9);
+  const tpl = [[-1, 0], [1, 0], [-0.7, 0.5], [0.7, 0.5], [0, 1]];
+  for (let i = 0; i < n; i++) {
+    const b = blades[i];
+    for (let v = 0; v < 5; v++) {
+      const o = (i * 5 + v);
+      pos[o * 3] = b.x; pos[o * 3 + 1] = b.y; pos[o * 3 + 2] = b.z;
+      data[o * 4] = tpl[v][0]; data[o * 4 + 1] = tpl[v][1]; data[o * 4 + 2] = b.ang; data[o * 4 + 3] = b.h;
+      col[o * 3] = b.r; col[o * 3 + 1] = b.g; col[o * 3 + 2] = b.b;
+    }
+    const k = i * 5;
+    idx.set([k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4], i * 9);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aData', new THREE.BufferAttribute(data, 4));
+  geo.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeBoundingSphere();
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, fog: true,
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]),
+    vertexShader: /* glsl */`
+      attribute vec4 aData; attribute vec3 aCol;
+      uniform float uTime; uniform vec3 uPlayer;
+      varying vec3 vWPos; varying vec3 vCol; varying float vT;
+      #include <fog_pars_vertex>
+      void main(){
+        float t = aData.y, ang = aData.z, h = aData.w;
+        vec3 p = position;
+        vec2 dir = vec2(cos(ang), sin(ang));
+        p.xz += dir * aData.x * 0.1 * (1.0 - t * 0.15);
+        p.y += t * h;
+        float sway = sin(uTime * 1.8 + p.x * 0.35 + p.z * 0.28 + ang * 3.0) * 0.16 + sin(uTime * 0.7 + p.x * 0.07 - p.z * 0.05) * 0.22;
+        p.xz += vec2(0.85, 0.35) * sway * t * t * h;
+        vec2 d = p.xz - uPlayer.xz; float pd = length(d);
+        float push = (1.0 - smoothstep(0.2, 1.7, pd)) * t * step(abs(position.y - uPlayer.y), 1.5);
+        p.xz += (d / max(pd, 0.001)) * push * 0.6; p.y -= push * 0.35 * h;
+        vWPos = p; vCol = aCol; vT = t;
+        vec4 mvPosition = viewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      varying vec3 vCol; varying float vT; uniform float uLight;
+      ${LIT_PARS}
+      #include <fog_pars_fragment>
+      void main(){
+        vec3 c = (vCol * mix(0.72, 1.22, vT) + vec3(0.07, 0.07, 0.0) * vT * vT) * uLight;
+        gl_FragColor = vec4(applyAsleep(c), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  mat.uniforms.uTime = U.uTime; mat.uniforms.uPlayer = U.uPlayer; mat.uniforms.uLit = U.uLit; mat.uniforms.uGlobal = U.uGlobal; mat.uniforms.uLight = U.uLight;
+  const m = new THREE.Mesh(geo, mat);
+  m.frustumCulled = false;
+  return m;
+}
+
+// ---------- Water ----------
+export function makeWater(radius) {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, fog: true,
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uR: { value: radius } }]),
+    vertexShader: `varying vec3 vWPos; varying vec2 vL;
+      #include <fog_pars_vertex>
+      void main(){ vL = position.xz; vec4 w = modelMatrix * vec4(position,1.0); vWPos = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+      #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      uniform float uTime, uR; varying vec2 vL;
+      ${LIT_PARS}
+      #include <fog_pars_fragment>
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+        return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+      void main(){
+        vec2 p = vWPos.xz;
+        float n = noise(p * 0.9 + uTime * 0.35) + noise(p * 2.1 - uTime * 0.5) * 0.5;
+        float lines = smoothstep(0.86, 0.93, fract(n * 2.2 + uTime * 0.08));
+        float edge = smoothstep(uR * 0.72, uR * 0.98, length(vL));
+        vec3 c = mix(vec3(0.07, 0.42, 0.55), vec3(0.25, 0.78, 0.80), edge * 0.8 + n * 0.12);
+        c += vec3(0.9, 1.0, 1.0) * (lines * 0.35 + smoothstep(0.9, 1.0, edge + n * 0.12) * 0.5);
+        gl_FragColor = vec4(applyAsleep(c), 0.88);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  mat.uniforms.uTime = U.uTime; mat.uniforms.uLit = U.uLit; mat.uniforms.uGlobal = U.uGlobal;
+  return new THREE.Mesh(new THREE.CircleGeometry(radius, 40).rotateX(-Math.PI / 2), mat);
+}

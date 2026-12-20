@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Wispwild</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="topleft">
+    <div id="hearts"></div>
+    <div id="motes"><span class="mote-dot"></span><span id="mote-count">0</span></div>
+  </div>
+  <div id="objective"></div>
+  <div id="slots"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="hint" class="hidden"></div>
+</div>
+
+<div id="dialogue" class="hidden">
+  <div id="dlg-name"></div>
+  <div id="dlg-text"></div>
+  <div id="dlg-next"><span class="btn a">A</span> next</div>
+</div>
+
+<div id="banner" class="hidden"><div id="banner-small"></div><div id="banner-big"></div><div id="banner-sub"></div></div>
+
+<div id="title">
+  <div class="title-wrap">
+    <div class="title-over">a world waiting for its light</div>
+    <h1>WISPWILD</h1>
+    <div id="load-bar"><div id="load-fill"></div></div>
+    <div id="title-start" class="hidden">Press <span class="btn a">A</span> or <b>Enter</b> to begin</div>
+    <div class="title-foot">Best with a controller &middot; early slice</div>
+  </div>
+</div>
+
+<div id="pause" class="hidden">
+  <div class="panel">
+    <h2>Paused</h2>
+    <div id="pause-items"></div>
+    <div class="controls">
+      <div><span class="btn">LS</span> move &nbsp; <span class="btn">RS</span> look</div>
+      <div><span class="btn a">A</span> jump, hold to glide &nbsp; <span class="btn b">B</span>/<span class="btn">LT</span> dodge</div>
+      <div><span class="btn x">X</span> <span class="btn y">Y</span> wisp spells &nbsp; <span class="btn">RT</span> combine both</div>
+      <div><span class="btn">LB</span> <span class="btn">RB</span> swap wisps</div>
+      <div class="kb">Keyboard: WASD move, mouse look, Space jump/glide, Shift dodge, J / K spells, L combine, Q / E swap, F talk, Esc pause</div>
+    </div>
+  </div>
+</div>
+
+<div id="fade"></div>
+<div id="err" class="hidden"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

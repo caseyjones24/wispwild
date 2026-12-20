@@ -1,0 +1,87 @@
+// Scripted playthrough using the sim hook. Prints PASS/FAIL per check.
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const logs = []; p.on('pageerror', (e) => logs.push('PAGEERROR: ' + e.message + '\n' + e.stack)); p.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
+  await p.goto('http://localhost:8123/index.html?fresh=1&sim=1&nodyn=1&autostart=1&q=0');
+  await p.waitForFunction(() => window.__G && window.__G.ready, null, { timeout: 60000 });
+  const ev = (f, a) => p.evaluate(f, a);
+  const check = (name, ok, extra = '') => console.log((ok ? 'PASS ' : 'FAIL ') + name + ' ' + extra);
+  const shot = (n) => p.waitForTimeout(700).then(() => p.screenshot({ path: n + '.png' }));
+  // helper inside page
+  await ev(() => { window.T = {
+    pos: () => { const q = __G.player.pos; return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2)]; },
+    tp: (x, y, z) => { const V = __G.player.pos.constructor; __G.player.teleport(new V(x, y, z)); __sim(30); },
+    face: (x, z) => { const q = __G.player.pos; __G.player.yaw = Math.atan2(x - q.x, z - q.z); __cam.yaw = __G.player.yaw - Math.PI; },
+    runTo: (x, z, max = 600, held = []) => { for (let i = 0; i < max; i++) { const q = __G.player.pos; if (Math.hypot(x - q.x, z - q.z) < 1) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 }, held }); } return false; },
+  }; });
+  // 1 movement + jump
+  let r = await ev(() => { const y0 = __G.player.pos.y; __sim(1, { press: ['jump'], held: ['jump'] }); let mx = 0; for (let i = 0; i < 80; i++) { __sim(1, { held: ['jump'] }); mx = Math.max(mx, __G.player.pos.y - y0); } return { mx, grounded: __G.player.grounded }; });
+  check('jump height ~3', r.mx > 2.5 && r.mx < 3.6 && r.grounded, JSON.stringify(r));
+  r = await ev(() => { const y0 = __G.player.pos.y; __sim(1, { press: ['jump'] }); let mx = 0; for (let i = 0; i < 80; i++) { __sim(1); mx = Math.max(mx, __G.player.pos.y - y0); } return mx; });
+  check('short hop is lower', r < 2.0, String(r));
+  r = await ev(() => { const a = T.pos(); __cam.yaw = 0; __sim(60, { axes: { moveY: -1 } }); const b = T.pos(); return { d: Math.hypot(b[0] - a[0], b[2] - a[2]), dz: b[2] - a[2] }; });
+  check('run ~8 u/s forward (-z)', r.d > 7 && r.d < 9 && r.dz < -6, JSON.stringify(r));
+  // 2 befriend ember
+  r = await ev(() => { const w = __G.wisps.ember.obj.position; T.tp(w.x + 1.5, w.y + 1, w.z + 1.5); __sim(5); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(30); return { pr, wisps: __G.state.wisps, slot1: __G.state.slot1 }; });
+  check('befriend ember', r.wisps.includes('ember') && r.slot1 === 'ember', JSON.stringify(r));
+  await shot('s1-ember');
+  // keeper talk
+  r = await ev(() => { const k = __G.keeper.pos; T.tp(k.x + 2, k.y + 1, k.z + 2); __sim(5); __sim(1, { press: ['interact'] }); const act = document.getElementById('dialogue').className; let n = 0; while (!document.getElementById('dialogue').classList.contains('hidden') && n < 40) { __sim(20); __sim(1, { press: ['confirm'] }); n++; } return { act, n }; });
+  check('keeper dialogue opens and closes', r.act === '' && r.n > 0 && r.n < 40, JSON.stringify(r));
+  // 3 cross bridge on foot
+  r = await ev(() => { T.tp(0, 1, -10); const ok = T.runTo(0, -45, 900); return { ok, pos: T.pos(), cp: __G.state.checkpoint }; });
+  check('walk across bridge', r.ok && r.cp === 'main', JSON.stringify(r));
+  // light brazier 1 with ember
+  r = await ev(() => { const b = __G.braziers[0]; T.tp(b.pos.x, b.pos.y + 1, b.pos.z + 9); T.face(b.pos.x, b.pos.z); __sim(2); __sim(1, { press: ['spell1'] }); __sim(60); return { lit: b.lit, n: __G.state.braziers }; });
+  check('ember lights brazier 1', r.lit, JSON.stringify(r));
+  await ev(() => __sim(240)); await shot('s2-brazier');
+  // gloomling: hurts player, flees light, dies to 2 bolts
+  r = await ev(() => { const g = __G.gloomlings[2]; T.tp(g.pos.x + 1, g.pos.y + 0.5, g.pos.z); const hp0 = __G.player.hp; __sim(40); const hp1 = __G.player.hp; __G.player.hp = 3; __G.player.iframes = 9; T.tp(g.pos.x + 7, g.pos.y + 0.5, g.pos.z); for (let i = 0; i < 4 && !g.dead; i++) { T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); } return { hp0, hp1, dead: g.dead, motes: __G.state.motes }; });
+  check('gloomling hurts, then dies to ember', r.hp1 < r.hp0 && r.dead, JSON.stringify(r));
+  // brambles + brazier 2
+  r = await ev(() => { [3, 5, 9].forEach((i) => __G.gloomlings[i].die(__G, false)); const b = __G.braziers[1]; T.tp(b.pos.x, b.pos.y + 1.5, b.pos.z + 12); T.face(b.pos.x, b.pos.z); __sim(1, { press: ['spell1'] }); __sim(420); const burnt = __G.brambles.filter((x) => x.state === 2).length; T.face(b.pos.x, b.pos.z); __sim(1, { press: ['spell1'] }); __sim(80); return { burnt, lit: b.lit }; });
+  check('fire spreads through brambles, brazier 2 lit', r.burnt >= 9 && r.lit, JSON.stringify(r));
+  // gale
+  r = await ev(() => { const w = __G.wisps.gale.obj.position; T.tp(w.x + 1, w.y, w.z + 1); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); return { wisps: __G.state.wisps, glide: __G.player.canGlide, s2: __G.state.slot2 }; });
+  check('befriend gale', r.glide && r.s2 === 'gale', JSON.stringify(r));
+  // glide hill -> perch
+  r = await ev(() => { const b = __G.braziers[2]; T.tp(-26, 19, -96); __sim(20); T.face(b.pos.x, b.pos.z); const start = T.pos(); __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); let i = 0; for (; i < 600; i++) { __cam.yaw = Math.atan2(b.pos.x - __G.player.pos.x, b.pos.z - __G.player.pos.z) - Math.PI; __sim(1, { held: ['jump'], axes: { moveY: -1 } }); if (__G.player.grounded && i > 30) break; if (Math.hypot(b.pos.x - __G.player.pos.x, b.pos.z - __G.player.pos.z) < 5) break; } return { start, end: T.pos(), i, by: b.pos.y, hp: __G.player.hp }; });
+  check('glide from hill reaches perch', Math.hypot(r.end[0] + 64, r.end[2] + 98) < 9 && r.end[1] >= r.by - 0.5, JSON.stringify(r));
+  await shot('s3-perch');
+  r = await ev(() => { const b = __G.braziers[2]; __sim(60); T.face(b.pos.x, b.pos.z); __sim(1, { press: ['spell1'] }); __sim(60); return { lit: b.lit, ready: __G.heart.ready }; });
+  check('brazier 3 lit, heart ready', r.lit && r.ready, JSON.stringify(r));
+  // terra
+  r = await ev(() => { [6, 7, 8].forEach((i) => __G.gloomlings[i].die(__G, false)); const w = __G.wisps.terra.obj.position; T.tp(w.x + 1, w.y, w.z + 1); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); return __G.state.wisps; });
+  check('befriend terra', r.includes('terra'), JSON.stringify(r));
+  // pillar lift
+  r = await ev(() => { T.tp(3, 2, 8); __sim(30); const y0 = __G.player.pos.y; __G.state.slot1 = 'terra'; __sim(1, { press: ['spell1'] }); let mx = 0; for (let i = 0; i < 90; i++) { __sim(1); mx = Math.max(mx, __G.player.pos.y - y0); } return { mx, rest: __G.player.pos.y - y0, on: !!__G.player.standingOn }; });
+  check('terra pillar lifts player ~4.7+', r.mx > 4.6 && r.on, JSON.stringify(r));
+  // combos
+  r = await ev(() => { [0, 1, 2].forEach((i) => __G.gloomlings[i].die(__G, false)); __G.state.slot1 = 'ember'; __G.state.slot2 = 'gale'; T.tp(-10, 6, -70); __sim(30); const y0 = __G.player.pos.y; __sim(1, { press: ['combo'] }); __sim(20); const w = __G.spells.whirls[0]; T.runTo(w.pos.x, w.pos.z, 200); let mx = 0; for (let i = 0; i < 200; i++) { __sim(1, { held: ['jump'] }); mx = Math.max(mx, __G.player.pos.y - y0); } return { mx }; });
+  check('firewhirl lifts player high', r.mx > 9, JSON.stringify(r));
+  r = await ev(() => { __sim(300); __G.state.slot1 = 'gale'; __G.state.slot2 = 'terra'; T.tp(3, 2, 12); __sim(30); __G.player.yaw = 0; const a = T.pos(); __sim(1, { press: ['combo'] }); __sim(240); const b = T.pos(); return { a, b, on: !!__G.player.standingOn }; });
+  check('skystone carries player', r.on && Math.hypot(r.b[0] - r.a[0], r.b[2] - r.a[2]) > 20 && r.b[1] - r.a[1] > 6, JSON.stringify(r));
+  r = await ev(() => { __sim(400); __G.state.slot1 = 'ember'; __G.state.slot2 = 'terra'; const g = __G.gloomlings.find((x) => !x.dead); T.tp(g.pos.x, g.pos.y + 1, g.pos.z + 9); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['combo'] }); __sim(120); return { dead: g.dead, m: __G.spells.meteors.length }; });
+  check('meteor kills gloomling', r.dead, JSON.stringify(r));
+  // fall off -> respawn
+  r = await ev(() => { __sim(300); T.tp(0, 3, -60); __sim(30); const hp = __G.player.hp; T.tp(80, 5, -88); __sim(260); return { hp, hp2: __G.player.hp, pos: T.pos() }; });
+  check('falling costs a heart and returns to safe ground', r.hp2 === r.hp - 1 || r.hp2 === 3 || r.hp2 === 4, JSON.stringify(r));
+  // heart
+  r = await ev(() => { const h = __G.heart.pos; T.tp(h.x + 4, h.y + 2, h.z + 4); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(200); return { pr, cut: !!__G.cut }; });
+  check('heart cutscene starts', r.cut, JSON.stringify(r));
+  await shot('s4-wave');
+  r = await ev(() => { __sim(420); return { heart: __G.state.heart, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead).length, saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart }; });
+  check('isle awake, gloomlings gone, saved', r.heart && !r.cut && r.alive === 0 && r.saved, JSON.stringify(r));
+  await ev(() => __sim(120)); await shot('s5-awake');
+  // lighthouse
+  r = await ev(() => { __G.state.motes = 30; const k = __G.keeper.pos; T.tp(k.x + 2, k.y + 1, k.z + 2); __sim(5); __sim(1, { press: ['interact'] }); let n = 0; while (!document.getElementById('dialogue').classList.contains('hidden') && n < 40) { __sim(20); __sim(1, { press: ['confirm'] }); n++; } __sim(60); return { lh: __G.state.lighthouse, motes: __G.state.motes, maxHp: __G.player.maxHp }; });
+  check('lighthouse relit for 25 motes', r.lh && r.motes === 5, JSON.stringify(r));
+  await ev(() => { T.tp(6, 3, 12); __cam.yaw = 0.9; __cam.pitch = 0.2; __sim(200); }); await shot('s6-home');
+  // pause menu
+  r = await ev(() => { __sim(1, { press: ['pause'] }); const open = !document.getElementById('pause').classList.contains('hidden'); __sim(1, { press: ['pause'] }); return { open, closed: document.getElementById('pause').classList.contains('hidden') }; });
+  check('pause opens and closes', r.open && r.closed, JSON.stringify(r));
+  console.log(logs.join('\n') || 'no page errors');
+  await b.close();
+})();

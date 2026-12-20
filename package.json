@@ -1,0 +1,13 @@
+{
+  "name": "wispwild",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A browser 3D adventure about waking floating islands with wisps. Controller-first, playable in Edge on Xbox.",
+  "scripts": {
+    "start": "python3 -m http.server 8123",
+    "test": "cd tools && node playtest.js"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

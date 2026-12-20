@@ -1,0 +1,84 @@
+// All sound is synthesised with WebAudio: no audio files. Music is a slow generative piece that brightens when the isle wakes.
+let ctx = null, master, musicGain, sfxGain, reverb, started = false, awake = 0, nextNote = 0, step = 0, noiseBuf;
+
+export function initAudio() {
+  if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+  } catch (e) { return; }
+  master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
+  sfxGain = ctx.createGain(); sfxGain.gain.value = 0.55; sfxGain.connect(master);
+  musicGain = ctx.createGain(); musicGain.gain.value = 0.34; musicGain.connect(master);
+  // cheap reverb: a few feedback delays
+  reverb = ctx.createGain(); reverb.gain.value = 0.5;
+  for (const [t, fb] of [[0.23, 0.42], [0.37, 0.36], [0.53, 0.3]]) {
+    const d = ctx.createDelay(1); d.delayTime.value = t; const f = ctx.createGain(); f.gain.value = fb; const lp = ctx.createBiquadFilter(); lp.frequency.value = 2400;
+    reverb.connect(d); d.connect(lp); lp.connect(f); f.connect(d); lp.connect(master);
+  }
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  if (ctx.state === 'suspended') ctx.resume();
+  started = true; nextNote = ctx.currentTime + 0.3;
+}
+export function setAwake(v) { awake = v; }
+export function audioReady() { return !!ctx && ctx.state === 'running'; }
+
+function tone(freq, t0, dur, type = 'sine', vol = 0.3, dest = sfxGain, slideTo = null, wet = 0.3) {
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(dest); if (wet) { const w = ctx.createGain(); w.gain.value = wet; g.connect(w); w.connect(reverb); }
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function noise(t0, dur, f0, f1, vol = 0.3, q = 1, type = 'bandpass') {
+  const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t0 + dur);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + dur * 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t0); s.stop(t0 + dur + 0.05);
+}
+const PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+const hz = (semi) => 261.63 * Math.pow(2, semi / 12);
+let moteChain = 0, moteT = 0;
+
+export function sfx(name, a = 0) {
+  if (!ctx || ctx.state !== 'running') return;
+  const t = ctx.currentTime;
+  switch (name) {
+    case 'jump': tone(300, t, 0.16, 'triangle', 0.18, sfxGain, 560, 0.1); break;
+    case 'land': noise(t, 0.12, 300, 90, 0.25, 0.7, 'lowpass'); break;
+    case 'step': noise(t, 0.05, 900 + Math.random() * 500, 300, 0.05, 1.2); break;
+    case 'dodge': noise(t, 0.22, 500, 2200, 0.16, 1.5); break;
+    case 'glide': noise(t, 0.35, 700, 1300, 0.08, 2); break;
+    case 'mote': { if (t - moteT > 1.2) moteChain = 0; moteT = t; const n = PENT[Math.min(moteChain++, PENT.length - 1)]; tone(hz(n + 12), t, 0.3, 'sine', 0.2, sfxGain, null, 0.5); tone(hz(n + 24), t + 0.03, 0.2, 'sine', 0.07); break; }
+    case 'ember': noise(t, 0.3, 2200, 400, 0.22, 1.2); tone(520, t, 0.18, 'sawtooth', 0.07, sfxGain, 180); break;
+    case 'gust': noise(t, 0.55, 400, 2600, 0.3, 0.8); break;
+    case 'terra': noise(t, 0.6, 160, 50, 0.5, 0.6, 'lowpass'); tone(70, t, 0.5, 'sine', 0.4, sfxGain, 40, 0); break;
+    case 'combo': noise(t, 0.9, 300, 3000, 0.3, 0.9); [0, 4, 7, 12].forEach((n, i) => tone(hz(n), t + i * 0.05, 0.7, 'triangle', 0.14, sfxGain, null, 0.6)); break;
+    case 'hit': noise(t, 0.12, 1200, 300, 0.3, 1); tone(220, t, 0.1, 'square', 0.08, sfxGain, 110); break;
+    case 'pop': tone(500, t, 0.18, 'sine', 0.22, sfxGain, 1100, 0.3); noise(t, 0.15, 1500, 4000, 0.12); break;
+    case 'hurt': tone(240, t, 0.3, 'sawtooth', 0.18, sfxGain, 90, 0.1); noise(t, 0.2, 700, 200, 0.2); break;
+    case 'talk': tone(420 + Math.random() * 160, t, 0.06, 'triangle', 0.06, sfxGain, null, 0); break;
+    case 'ui': tone(700, t, 0.07, 'sine', 0.12, sfxGain, 900, 0); break;
+    case 'burn': noise(t, 1.4, 1800, 500, 0.2, 0.7); break;
+    case 'brazier': [0, 7, 12, 16].forEach((n, i) => tone(hz(n), t + i * 0.09, 1.4, 'sine', 0.2, sfxGain, null, 0.8)); noise(t, 0.5, 600, 2400, 0.2); break;
+    case 'wisp': [12, 16, 19, 24, 28].forEach((n, i) => tone(hz(n), t + i * 0.11, 1.2, 'sine', 0.18, sfxGain, null, 0.9)); break;
+    case 'windmill': [7, 9, 12].forEach((n, i) => tone(hz(n), t + i * 0.08, 0.6, 'triangle', 0.15, sfxGain, null, 0.5)); break;
+    case 'heart': [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => { tone(hz(n - 12), t + i * 0.16, 5, 'sine', 0.16, sfxGain, null, 1); tone(hz(n), t + i * 0.16 + 0.02, 4, 'triangle', 0.09, sfxGain, null, 1); }); noise(t, 3.5, 200, 5000, 0.2, 0.5); break;
+    case 'fall': tone(500, t, 0.7, 'sine', 0.14, sfxGain, 110, 0.4); break;
+  }
+}
+
+// Generative music: slow chord pad + sparse plucks, scheduled a little ahead of time.
+const CHORDS_ASLEEP = [[-3, 0, 4, 7], [-5, -1, 2, 7], [-7, -3, 0, 5], [-5, -1, 2, 5]];   // A minor-ish
+const CHORDS_AWAKE = [[0, 4, 7, 12], [-3, 0, 4, 9], [-7, -3, 0, 5], [-5, -1, 2, 7]];      // C major-ish
+export function updateAudio() {
+  if (!ctx || ctx.state !== 'running') return;
+  const t = ctx.currentTime;
+  while (nextNote < t + 0.4) {
+    const beat = 0.48, bar = Math.floor(step / 8), chords = awake > 0.5 ? CHORDS_AWAKE : CHORDS_ASLEEP, ch = chords[bar % 4];
+    if (step % 8 === 0) for (const n of ch) { tone(hz(n - 12), nextNote, beat * 8.4, 'sine', 0.085, musicGain, null, 0.6); tone(hz(n), nextNote, beat * 8.2, 'triangle', 0.02, musicGain, null, 0.6); }
+    const dens = awake > 0.5 ? 0.62 : 0.3;
+    if (Math.random() < dens) { const n = ch[Math.floor(Math.random() * ch.length)] + (Math.random() < 0.5 ? 12 : 24) + (Math.random() < 0.25 ? 2 : 0); tone(hz(n), nextNote, 1.6, 'sine', awake > 0.5 ? 0.075 : 0.05, musicGain, null, 1); }
+    if (awake > 0.5 && step % 4 === 0) tone(hz(ch[0] - 24), nextNote, beat * 3.6, 'triangle', 0.07, musicGain, null, 0.2);
+    nextNote += beat; step++;
+  }
+}

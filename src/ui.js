@@ -1,0 +1,71 @@
+// HUD, dialogue, banners, pause menu. Plain DOM over the canvas.
+import { sfx } from './audio.js';
+const $ = (id) => document.getElementById(id);
+const HEART = (fill) => `<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-9.6-9.4C.9 8.300 2.700 4.500 6.300 4.500c2.200 0 3.900 1.200 5.700 3.300 1.800-2.100 3.500-3.300 5.700-3.300 3.600 0 5.400 3.800 3.900 7.100C19.500 16.100 12 21 12 21z" fill="${fill ? '#ff5a6e' : 'rgba(20,24,40,.55)'}" stroke="#fff" stroke-width="1.6"/></svg>`;
+export const WISP_INFO = {
+  ember: { name: 'Ember', color: '#ff8a3c', css: 'radial-gradient(#fff6c8, #ffa23c 50%, #e2541c)' },
+  gale: { name: 'Gale', color: '#7fe6ff', css: 'radial-gradient(#ffffff, #8fe9ff 50%, #3aa6d8)' },
+  terra: { name: 'Terra', color: '#b6e36a', css: 'radial-gradient(#f4ffd0, #b6e36a 50%, #6c9a3a)' },
+};
+export const COMBO_INFO = {
+  'ember+gale': { name: 'Firewhirl', css: 'conic-gradient(#ffa23c, #8fe9ff, #ffa23c)' },
+  'gale+terra': { name: 'Skystone', css: 'conic-gradient(#8fe9ff, #b6e36a, #8fe9ff)' },
+  'ember+terra': { name: 'Meteor', css: 'conic-gradient(#ffa23c, #b6e36a, #ffa23c)' },
+};
+let lastHearts = '', lastSlots = '', objTimer = 0, hintTimer = 0, bannerTimer = 0;
+const dlg = { lines: [], i: 0, shown: 0, name: '', onDone: null, active: false, t: 0 };
+
+export const ui = {
+  dialogueActive: () => dlg.active,
+  showHud(v) { $('hud').classList.toggle('hidden', !v); },
+  hearts(hp, max) {
+    const key = hp + '/' + max; if (key === lastHearts) return; const dropped = lastHearts && hp < +lastHearts.split('/')[0]; lastHearts = key;
+    $('hearts').innerHTML = Array.from({ length: max }, (_, i) => `<div class="heart ${dropped && i === hp ? 'pop' : ''}">${HEART(i < hp)}</div>`).join('');
+  },
+  motes(n) { const e = $('mote-count'); if (e.textContent !== String(n)) { e.textContent = n; const m = $('motes'); m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } },
+  slots(s1, s2, combo, cd1, cd2, cdc) {
+    const key = [s1, s2, combo].join();
+    if (key !== lastSlots) {
+      lastSlots = key; const mk = (w, btn, cls) => w ? `<div class="slot" id="slot-${btn}"><span class="btn ${cls}">${btn}</span><div class="orb" style="background:${WISP_INFO[w].css}"></div><div class="cd"></div><div class="nm">${WISP_INFO[w].name}</div></div>` : '';
+      $('slots').innerHTML = (combo ? `<div class="slot combo" id="slot-RT"><span class="btn">RT</span><div class="orb" style="background:${COMBO_INFO[combo].css}"></div><div class="cd"></div><div class="nm">${COMBO_INFO[combo].name}</div></div>` : '') + mk(s1, 'X', 'x') + mk(s2, 'Y', 'y');
+    }
+    const set = (id, v) => { const e = document.querySelector(`#slot-${id} .cd`); if (e) e.style.transform = `scaleY(${Math.max(0, Math.min(1, v))})`; };
+    set('X', cd1); set('Y', cd2); set('RT', cdc);
+  },
+  objective(text, secs = 7) { const e = $('objective'); e.innerHTML = text; e.classList.add('show'); objTimer = secs; },
+  hint(html, secs = 8) { const e = $('hint'); e.innerHTML = html; e.classList.remove('hidden'); hintTimer = secs; },
+  prompt(html) { const e = $('prompt'); if (!html) { e.classList.add('hidden'); return; } if (e.innerHTML !== html) e.innerHTML = html; e.classList.remove('hidden'); },
+  banner(small, big, sub = '') { $('banner-small').textContent = small; $('banner-big').textContent = big; $('banner-sub').innerHTML = sub; const b = $('banner'); b.classList.add('hidden'); void b.offsetWidth; b.classList.remove('hidden'); bannerTimer = 4.6; },
+  flash(amount = 0.8, color = '#fff') { const f = $('fade'); f.style.transition = 'none'; f.style.background = color; f.style.opacity = amount; void f.offsetWidth; f.style.transition = 'opacity 1.6s'; f.style.opacity = 0; },
+  say(name, lines, onDone) { dlg.name = name; dlg.lines = lines; dlg.i = 0; dlg.shown = 0; dlg.onDone = onDone; dlg.active = true; dlg.t = 0; $('dialogue').classList.remove('hidden'); $('dlg-name').textContent = name; $('dlg-text').textContent = ''; },
+  update(dt, input) {
+    if (objTimer > 0 && (objTimer -= dt) <= 0) $('objective').classList.remove('show');
+    if (hintTimer > 0 && (hintTimer -= dt) <= 0) $('hint').classList.add('hidden');
+    if (bannerTimer > 0 && (bannerTimer -= dt) <= 0) $('banner').classList.add('hidden');
+    if (dlg.active) {
+      const line = dlg.lines[dlg.i]; dlg.t += dt;
+      if (dlg.shown < line.length) { const before = Math.floor(dlg.shown); dlg.shown = Math.min(line.length, dlg.shown + dt * 55); if (Math.floor(dlg.shown) !== before && before % 3 === 0) sfx('talk'); $('dlg-text').textContent = line.slice(0, Math.floor(dlg.shown)); }
+      if (dlg.t > 0.15 && (input.pressed.confirm || input.pressed.interact)) {
+        if (dlg.shown < line.length) { dlg.shown = line.length; $('dlg-text').textContent = line; }
+        else if (++dlg.i >= dlg.lines.length) { dlg.active = false; $('dialogue').classList.add('hidden'); const f = dlg.onDone; dlg.onDone = null; f && f(); }
+        else { dlg.shown = 0; dlg.t = 0; }
+      }
+    }
+  },
+  // ----- title -----
+  loadProgress(f) { $('load-fill').style.width = Math.round(f * 100) + '%'; },
+  titleReady() { $('load-bar').classList.add('hidden'); $('title-start').classList.remove('hidden'); },
+  hideTitle() { $('title').classList.add('out'); },
+  // ----- pause -----
+  pause: { open: false, sel: 0, items: [] },
+  openPause(items) { this.pause.open = true; this.pause.sel = 0; this.pause.items = items; $('pause').classList.remove('hidden'); this.drawPause(); },
+  closePause() { this.pause.open = false; $('pause').classList.add('hidden'); },
+  drawPause() { $('pause-items').innerHTML = this.pause.items.map((it, i) => `<div class="pitem ${i === this.pause.sel ? 'sel' : ''}">${it.label()}</div>`).join(''); },
+  updatePause(input) {
+    const p = this.pause;
+    if (input.pressed.down) { p.sel = (p.sel + 1) % p.items.length; sfx('ui'); this.drawPause(); }
+    if (input.pressed.up) { p.sel = (p.sel + p.items.length - 1) % p.items.length; sfx('ui'); this.drawPause(); }
+    if (input.pressed.confirm) { sfx('ui'); p.items[p.sel].act(); if (p.open) this.drawPause(); }
+  },
+  error(msg) { const e = $('err'); e.textContent = msg; e.classList.remove('hidden'); },
+};

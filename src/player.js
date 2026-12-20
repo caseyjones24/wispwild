@@ -1,0 +1,155 @@
+// The player: movement feel lives here. Run, variable jump, glide, dodge / air-dash.
+import * as THREE from 'three';
+import { groundAt, rampAt, colliders, distToEdge, inWater } from './world.js';
+import { burst, spawn } from './fx.js';
+import { sfx } from './audio.js';
+import { rumble } from './input.js';
+
+const RUN = 8.4, GLIDE_SPEED = 11, JUMP_V = 13.4, G_UP = 31, G_DOWN = 44, GLIDE_SINK = 2.3, DODGE_V = 18;
+const v3 = new THREE.Vector3();
+
+export class Player {
+  constructor(gltf) {
+    this.root = new THREE.Group();
+    this.model = gltf.scene; this.model.scale.setScalar(0.78); this.root.add(this.model);
+    this.model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } if (['Spellbook', 'Spellbook_open', '1H_Wand'].includes(o.name)) o.visible = false; });
+    this.mixer = new THREE.AnimationMixer(this.model); this.actions = {};
+    for (const c of gltf.animations) this.actions[c.name] = this.mixer.clipAction(c);
+    this.cur = null; this.play('Idle', 0);
+    // glide sail: a glowing crescent over the head
+    const sail = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.09, 6, 20, Math.PI), new THREE.MeshBasicMaterial({ color: 0xaaf2ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    sail.position.y = 1.75; sail.scale.set(1, 0.55, 1); sail.visible = false; this.root.add(sail); this.sail = sail;
+    const membrane = new THREE.Mesh(new THREE.CircleGeometry(1.22, 20, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x7fe6ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    sail.add(membrane);
+
+    this.pos = this.root.position; this.vel = new THREE.Vector3(); this.yaw = Math.PI; this.grounded = false;
+    this.coyote = 0; this.jumpBuf = 0; this.gliding = false; this.dodgeT = 0; this.dodgeCd = 0; this.airDodged = false; this.iframes = 0;
+    this.hp = 3; this.maxHp = 3; this.canGlide = false; this.lastSafe = new THREE.Vector3(); this.safeT = 0; this.lockT = 0; this.stepT = 0;
+    this.standingOn = null; this.frozen = false; this.gustJumped = false; this.lift = 0; this.wading = false; this.hurtT = 0; this.landT = 0; this.airT = 0;
+  }
+  play(name, fade = 0.15, once = false, speed = 1) {
+    const a = this.actions[name]; if (!a || this.cur === a) { if (a) a.timeScale = speed; return; }
+    a.reset(); a.timeScale = speed; a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once;
+    if (this.cur) a.crossFadeFrom(this.cur, fade, false); a.play(); this.cur = a; this.curName = name;
+  }
+  // Short one-off animation (cast, hit) that blocks the idle/run choice for a moment.
+  oneShot(name, time, speed = 1) { this.play(name, 0.08, true, speed); this.lockT = time; }
+  facing() { return v3.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
+  teleport(p, yaw) { this.pos.copy(p); this.vel.set(0, 0, 0); if (yaw !== undefined) this.yaw = yaw; this.grounded = false; this.lastSafe.copy(p); }
+
+  floorAt(x, z, y, G) {
+    let gy = Math.max(groundAt(x, z, y), rampAt(x, z, y)), on = null;
+    for (const p of G.platforms) {
+      if (!p.solid) continue; const dx = x - p.x, dz = z - p.z;
+      if (dx * dx + dz * dz < p.r * p.r && p.top <= y + 0.7 + Math.max(0, p.vy || 0) * 0.05 && p.top > gy) { gy = p.top; on = p; }
+    }
+    return { gy, on };
+  }
+
+  update(dt, input, camYaw, G) {
+    const p = this.pos, v = this.vel;
+    this.iframes -= dt; this.dodgeCd -= dt; this.lockT -= dt; this.hurtT -= dt; this.landT -= dt;
+    let mx = input.moveX, my = input.moveY;
+    if (this.frozen) { mx = my = 0; }
+    const mag = Math.min(1, Math.hypot(mx, my));
+    const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
+    let wx = fx * -my + rx * mx, wz = fz * -my + rz * mx; const wl = Math.hypot(wx, wz); if (wl > 0.001) { wx /= wl; wz /= wl; }
+
+    // ride moving platforms
+    if (this.standingOn && this.standingOn.solid) { p.x += (this.standingOn.vx || 0) * dt; p.z += (this.standingOn.vz || 0) * dt; }
+
+    // --- dodge / air dash ---
+    if (!this.frozen && input.pressed.dodge && this.dodgeCd <= 0 && (this.grounded || !this.airDodged)) {
+      const dx = wl > 0.001 ? wx : Math.sin(this.yaw), dzz = wl > 0.001 ? wz : Math.cos(this.yaw);
+      v.x = dx * DODGE_V; v.z = dzz * DODGE_V; if (!this.grounded) { v.y = Math.max(v.y, 3.5); this.airDodged = true; }
+      this.yaw = Math.atan2(dx, dzz); this.dodgeT = 0.3; this.dodgeCd = 0.65; this.iframes = Math.max(this.iframes, 0.38);
+      this.oneShot('Dodge_Forward', 0.34, 1.5); sfx('dodge'); burst(p.clone().setY(p.y + 0.6), { n: 10, color: 0xcfe8ff, speed: 3, life: 0.4, size: 0.35 });
+    }
+    this.dodgeT -= dt;
+
+    // --- horizontal movement ---
+    const maxSp = (this.gliding ? GLIDE_SPEED : RUN) * (this.wading ? 0.6 : 1);
+    if (this.dodgeT <= 0) {
+      const acc = this.grounded ? 70 : (this.gliding ? 30 : 26);
+      const tx = wx * mag * maxSp, tz = wz * mag * maxSp;
+      const ddx = tx - v.x, ddz = tz - v.z, dl = Math.hypot(ddx, ddz), stepA = (mag > 0.01 || this.grounded ? acc : 6) * dt;
+      if (dl <= stepA) { v.x = tx; v.z = tz; } else { v.x += ddx / dl * stepA; v.z += ddz / dl * stepA; }
+      if (mag > 0.05) { let d = Math.atan2(wx, wz) - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * (this.grounded ? 16 : 9)); }
+    }
+
+    // --- jump ---
+    if (!this.frozen && input.pressed.jump) this.jumpBuf = 0.13;
+    this.jumpBuf -= dt; this.coyote -= dt;
+    if (this.jumpBuf > 0 && this.coyote > 0) {
+      v.y = JUMP_V; this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null;
+      this.play('Jump_Start', 0.05, true, 1.6); this.lockT = 0.16; sfx('jump'); burst(p, { n: 8, color: 0xfff3d0, speed: 2.5, life: 0.35, size: 0.3, flat: true });
+    }
+    if (!input.held.jump && v.y > 0 && !this.grounded && this.lift <= 0 && !this.launched) v.y -= v.y * Math.min(1, dt * 9); // short hop when released early
+
+    // --- gravity, glide, updrafts ---
+    const wasGliding = this.gliding;
+    this.gliding = !this.grounded && this.canGlide && input.held.jump && v.y < 1 && this.dodgeT <= 0 && !this.frozen && this.airT > 0.12;
+    if (this.gliding && !wasGliding) sfx('glide');
+    if (!this.grounded) {
+      this.airT += dt;
+      if (this.gliding && v.y <= -GLIDE_SINK) v.y += (-GLIDE_SINK - v.y) * Math.min(1, dt * 12); // the sail catches the air
+      else v.y -= (v.y > 0 ? G_UP : G_DOWN) * dt;
+      if (this.lift > 0) { v.y += (this.lift - v.y) * Math.min(1, dt * 6); }
+      if (v.y < -45) v.y = -45;
+      if (v.y < 0) this.launched = false;
+    }
+    this.lift = 0; // re-set each frame by anything that lifts (firewhirl, burning brambles)
+
+    // --- integrate ---
+    p.x += v.x * dt; p.z += v.z * dt; p.y += v.y * dt;
+
+    // --- obstacles ---
+    for (const c of colliders) {
+      if (p.y > c.top) continue; const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + 0.45, d2 = dx * dx + dz * dz;
+      if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; }
+    }
+    for (const c of G.platforms) { // sides of pillars
+      if (!c.solid || p.y > c.top - 0.45 || p.y < (c.bottom ?? -1e9)) continue; const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + 0.4, d2 = dx * dx + dz * dz;
+      if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; }
+    }
+
+    // --- ground ---
+    const { gy, on } = this.floorAt(p.x, p.z, p.y, G);
+    const wasGrounded = this.grounded;
+    if (v.y <= 0 && (p.y <= gy + 0.001 || (wasGrounded && p.y - gy < 0.55))) {
+      if (!wasGrounded) {
+        const hard = v.y < -16; if (this.airT > 0.25) { sfx('land'); burst(v3.set(p.x, gy + 0.1, p.z), { n: hard ? 16 : 8, color: 0xf3ead0, speed: hard ? 4 : 2.4, life: 0.4, size: 0.34, flat: true }); if (hard) { rumble(0.5, 0.3, 90); G.shake(0.25); } this.landT = 0.12; }
+      }
+      p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false;
+      if (on && on.vy) p.y = on.top;
+    } else { if (wasGrounded) this.airT = 0; this.grounded = false; this.standingOn = null; }
+    this.wading = this.grounded && inWater(p.x, p.z, p.y);
+
+    // remember the last safe spot (for falling off)
+    if (this.grounded && !this.standingOn && (this.safeT -= dt) <= 0 && distToEdge(p.x, p.z) > 2.2) { this.safeT = 0.4; this.lastSafe.copy(p); }
+
+    // --- look & animation ---
+    this.root.rotation.y = this.yaw;
+    const sp = Math.hypot(v.x, v.z);
+    const tilt = this.gliding ? 0.5 : 0; this.model.rotation.x += (tilt - this.model.rotation.x) * Math.min(1, dt * 8);
+    this.sail.visible = this.gliding; if (this.gliding) { this.sail.rotation.x = -1.1; this.sail.scale.x = 1 + Math.sin(G.time * 9) * 0.04; if (Math.random() < 0.5) spawn(v3.set(p.x + (Math.random() - 0.5) * 2, p.y + 1.6, p.z + (Math.random() - 0.5) * 2), { x: 0, y: 0.5, z: 0 }, { color: 0x9fefff, life: 0.5, size: 0.22 }); }
+    const sq = this.landT > 0 ? 1 - this.landT * 1.6 : 1; this.model.scale.set(0.78 / Math.sqrt(sq), 0.78 * sq, 0.78 / Math.sqrt(sq));
+    if (this.lockT <= 0) {
+      if (this.grounded) {
+        if (sp > 0.6) { this.play('Running_A', 0.12, false, 0.75 + sp / RUN * 0.55); if ((this.stepT -= dt * sp) <= 0) { this.stepT = 2.6; sfx('step'); if (this.wading) burst(p, { n: 5, color: 0xbff4ff, speed: 2, life: 0.4, size: 0.3, flat: true, up: 1 }); else spawn(v3.set(p.x, p.y + 0.1, p.z), { x: 0, y: 0.6, z: 0 }, { color: 0xd8cfb8, life: 0.35, size: 0.3 }); } }
+        else this.play('Idle', 0.2);
+      } else this.play('Jump_Idle', 0.15, false, this.gliding ? 0.5 : 1);
+    }
+    this.model.visible = !(this.iframes > 0 && this.hurtT > 0 && Math.floor(G.time * 20) % 2 === 0);
+    this.mixer.update(dt);
+  }
+
+  hurt(from, G) {
+    if (this.iframes > 0 || this.frozen) return false;
+    this.hp -= 1; this.iframes = 1.1; this.hurtT = 1.1; sfx('hurt'); rumble(0.9, 0.6, 200); G.shake(0.5);
+    const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
+    this.vel.x = dx / d * 11; this.vel.z = dz / d * 11; this.vel.y = 7; this.grounded = false; this.dodgeT = 0.18;
+    this.oneShot('Hit_A', 0.3); burst(v3.set(this.pos.x, this.pos.y + 1, this.pos.z), { n: 14, color: 0xff6a7a, speed: 5, life: 0.5, size: 0.4 });
+    return true;
+  }
+}

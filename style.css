@@ -1,0 +1,76 @@
+html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; color: #fff;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+
+/* Everything sits inside a safe margin: TVs crop the edges of the picture. */
+#hud { position: fixed; inset: 5vh 5vw; pointer-events: none; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+#topleft { position: absolute; left: 0; top: 0; }
+#hearts { display: flex; gap: .5vh; }
+.heart { width: 4.2vh; height: 4.2vh; }
+.heart svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.heart.pop { animation: pop .35s ease-out; }
+#motes { margin-top: 1.2vh; font-size: 3.2vh; font-weight: 700; display: flex; align-items: center; gap: 1vh; }
+.mote-dot { width: 2.6vh; height: 2.6vh; border-radius: 50%; background: radial-gradient(#fff, #ffe58a 45%, rgba(255,200,60,0) 72%); }
+#motes.pop { animation: pop .25s ease-out; }
+#objective { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 2.6vh; letter-spacing: .04em;
+  background: rgba(10,14,28,.45); padding: 1vh 2.4vh; border-radius: 3vh; opacity: 0; transition: opacity .8s; white-space: nowrap; }
+#objective.show { opacity: 1; }
+#slots { position: absolute; right: 2vh; bottom: 0; display: flex; gap: 5vh; align-items: flex-end; }
+.slot { width: 9vh; height: 9vh; border-radius: 50%; background: rgba(10,14,28,.5); border: .35vh solid rgba(255,255,255,.35);
+  position: relative; display: flex; align-items: center; justify-content: center; }
+.slot .orb { width: 5.4vh; height: 5.4vh; border-radius: 50%; }
+.slot .btn { position: absolute; top: -1.4vh; left: -1.4vh; }
+.slot .nm { position: absolute; bottom: -3vh; width: 14vh; left: -2.5vh; text-align: center; font-size: 1.8vh; letter-spacing: .12em; text-transform: uppercase; }
+.slot .cd { position: absolute; inset: 0; border-radius: 50%; background: rgba(5,8,16,.65); transform-origin: bottom; }
+.slot.combo { width: 7vh; height: 7vh; }
+.slot.combo .orb { width: 4vh; height: 4vh; }
+.slot.fire { animation: pop .2s ease-out; }
+#slots { padding-bottom: 3.4vh; }
+#prompt { position: absolute; left: 50%; bottom: 14vh; transform: translateX(-50%); font-size: 2.8vh; background: rgba(10,14,28,.6);
+  padding: 1.2vh 2.6vh; border-radius: 3vh; white-space: nowrap; }
+#hint { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); font-size: 2.4vh; background: rgba(10,14,28,.6);
+  padding: 1.2vh 2.6vh; border-radius: 3vh; text-align: center; max-width: 70vw; line-height: 1.5; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-width: 3.6vh; height: 3.6vh; padding: 0 .6vh; box-sizing: border-box;
+  border-radius: 1.8vh; background: #2a3145; border: .25vh solid rgba(255,255,255,.6); font-size: 2vh; font-weight: 800; color: #fff;
+  vertical-align: middle; text-shadow: none; }
+.btn.a { background: #3c9a3a; } .btn.b { background: #c13d33; } .btn.x { background: #2f6fc9; } .btn.y { background: #d9a520; }
+
+#dialogue { position: fixed; left: 50%; bottom: 8vh; transform: translateX(-50%); width: min(70vw, 120vh); background: rgba(12,16,32,.86);
+  border: .3vh solid rgba(255,225,150,.55); border-radius: 2.4vh; padding: 2.4vh 3.4vh 2.8vh; box-shadow: 0 1vh 4vh rgba(0,0,0,.5); }
+#dlg-name { font-family: Georgia, serif; font-size: 2.6vh; color: #ffd98a; letter-spacing: .08em; margin-bottom: 1vh; }
+#dlg-text { font-size: 3vh; line-height: 1.45; min-height: 8.6vh; }
+#dlg-next { position: absolute; right: 2.6vh; bottom: 1.4vh; font-size: 2vh; opacity: .8; }
+
+#banner { position: fixed; left: 0; right: 0; top: 24vh; text-align: center; pointer-events: none; animation: bannerIn 4.6s ease both;
+  text-shadow: 0 .4vh 2vh rgba(0,0,0,.7); }
+#banner-small { font-size: 2.4vh; letter-spacing: .5em; text-transform: uppercase; opacity: .85; }
+#banner-big { font-family: Georgia, serif; font-size: 10vh; letter-spacing: .08em; margin: .6vh 0; }
+#banner-sub { font-size: 2.8vh; opacity: .95; }
+@keyframes bannerIn { 0% { opacity: 0; transform: translateY(2vh) scale(.96); } 12% { opacity: 1; transform: none; } 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pop { 0% { transform: scale(1.45); } 100% { transform: scale(1); } }
+
+#title { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(ellipse at 50% 60%, rgba(12,18,40,.25), rgba(6,8,18,.82)); transition: opacity 1.2s; }
+#title.out { opacity: 0; pointer-events: none; }
+#title h1 { font-family: Georgia, serif; font-weight: 400; font-size: 17vh; letter-spacing: .14em; margin: 1vh 0 3vh;
+  background: linear-gradient(#fff6d8, #ffc766 60%, #ff8a5c); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 3vh rgba(255,190,90,.45)); }
+.title-over { font-size: 2.6vh; letter-spacing: .6em; text-transform: uppercase; opacity: .8; }
+#title-start { font-size: 3.2vh; animation: pulse 1.6s ease-in-out infinite; }
+.title-foot { margin-top: 5vh; font-size: 2vh; opacity: .55; letter-spacing: .1em; }
+#load-bar { width: 40vh; height: .8vh; margin: 0 auto 3vh; background: rgba(255,255,255,.15); border-radius: 1vh; overflow: hidden; }
+#load-fill { width: 0; height: 100%; background: #ffd27a; transition: width .2s; }
+@keyframes pulse { 50% { opacity: .45; } }
+
+#pause { position: fixed; inset: 0; background: rgba(6,8,18,.72); display: flex; align-items: center; justify-content: center; }
+.panel { background: rgba(16,22,44,.95); border: .3vh solid rgba(255,225,150,.5); border-radius: 3vh; padding: 4vh 6vh; min-width: 60vh; text-align: center; }
+.panel h2 { font-family: Georgia, serif; font-weight: 400; font-size: 5.4vh; margin: 0 0 3vh; letter-spacing: .1em; color: #ffd98a; }
+.pitem { font-size: 3.2vh; padding: 1.3vh 2vh; border-radius: 1.6vh; margin: .6vh 0; opacity: .7; }
+.pitem.sel { background: rgba(255,215,130,.18); opacity: 1; outline: .3vh solid rgba(255,215,130,.7); }
+.controls { margin-top: 3vh; font-size: 2.1vh; line-height: 2.1; opacity: .9; }
+.controls .kb { opacity: .6; font-size: 1.8vh; line-height: 1.5; margin-top: 1vh; }
+
+#fade { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .5s; }
+#err { position: fixed; left: 2vw; right: 2vw; bottom: 2vh; background: #400; color: #fcc; font: 14px monospace; padding: 10px; white-space: pre-wrap; z-index: 99; }

@@ -1,0 +1,65 @@
+// Particles (one pooled Points object) and small shared textures.
+import * as THREE from 'three';
+
+const MAX = 2600;
+const pos = new Float32Array(MAX * 3), col = new Float32Array(MAX * 3), dat = new Float32Array(MAX * 2); // size, alpha
+const vel = new Float32Array(MAX * 3), life = new Float32Array(MAX), maxLife = new Float32Array(MAX), grav = new Float32Array(MAX), size0 = new Float32Array(MAX), drag = new Float32Array(MAX);
+let cursor = 0, points;
+
+export function glowTexture(inner = 'rgba(255,255,255,1)', mid = 'rgba(255,255,255,.35)') {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, inner); gr.addColorStop(0.35, mid); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+export const GLOW = { tex: null };
+
+export function initFx(scene) {
+  GLOW.tex = glowTexture();
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aDat', new THREE.BufferAttribute(dat, 2));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: { uTex: { value: GLOW.tex }, uScale: { value: 600 } },
+    vertexShader: `attribute vec2 aDat; attribute vec3 color; varying vec3 vC; varying float vA; uniform float uScale;
+      void main(){ vC = color; vA = aDat.y; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aDat.x * uScale / max(-mv.z, 0.1); }`,
+    fragmentShader: `uniform sampler2D uTex; varying vec3 vC; varying float vA; void main(){ vec4 t = texture2D(uTex, gl_PointCoord); gl_FragColor = vec4(vC * t.a * vA, 1.0); }`,
+  });
+  points = new THREE.Points(geo, mat); points.frustumCulled = false; points.renderOrder = 20; scene.add(points);
+  return points;
+}
+export function setFxScale(pxHeight) { if (points) points.material.uniforms.uScale.value = pxHeight * 0.9; }
+
+const tc = new THREE.Color();
+export function spawn(p, v, o = {}) {
+  const i = cursor; cursor = (cursor + 1) % MAX;
+  pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; vel[i * 3] = v.x; vel[i * 3 + 1] = v.y; vel[i * 3 + 2] = v.z;
+  tc.set(o.color ?? 0xffffff); col[i * 3] = tc.r; col[i * 3 + 1] = tc.g; col[i * 3 + 2] = tc.b;
+  life[i] = maxLife[i] = o.life ?? 0.8; grav[i] = o.gravity ?? 0; size0[i] = o.size ?? 0.4; drag[i] = o.drag ?? 1.5;
+}
+const tp = new THREE.Vector3(), tv = new THREE.Vector3();
+export function burst(p, o = {}) {
+  const n = o.n ?? 16, sp = o.speed ?? 4, spread = o.spread ?? 0.2;
+  for (let k = 0; k < n; k++) {
+    const a = Math.random() * 6.283, u = Math.random() * 2 - 1, s = Math.sqrt(1 - u * u), m = sp * (0.35 + Math.random() * 0.65);
+    tv.set(Math.cos(a) * s * m, (o.flat ? Math.abs(u) * 0.25 : u) * m + (o.up ?? 0), Math.sin(a) * s * m);
+    tp.set(p.x + (Math.random() - 0.5) * spread, p.y + (Math.random() - 0.5) * spread, p.z + (Math.random() - 0.5) * spread);
+    spawn(tp, tv, { ...o, life: (o.life ?? 0.8) * (0.6 + Math.random() * 0.6), size: (o.size ?? 0.4) * (0.6 + Math.random() * 0.8) });
+  }
+}
+export function updateFx(dt) {
+  for (let i = 0; i < MAX; i++) {
+    if (life[i] <= 0) { if (dat[i * 2 + 1] !== 0) { dat[i * 2 + 1] = 0; dat[i * 2] = 0; } continue; }
+    life[i] -= dt; const d = Math.max(0, 1 - drag[i] * dt);
+    vel[i * 3] *= d; vel[i * 3 + 2] *= d; vel[i * 3 + 1] = vel[i * 3 + 1] * d - grav[i] * dt;
+    pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
+    const t = Math.max(0, life[i] / maxLife[i]);
+    dat[i * 2] = size0[i] * (0.4 + 0.6 * t); dat[i * 2 + 1] = Math.min(1, t * 2.2);
+  }
+  const g = points.geometry; g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true; g.attributes.aDat.needsUpdate = true;
+}
+
+// A soft additive glow sprite.
+export function glowSprite(color, size, opacity = 1) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW.tex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  s.scale.setScalar(size); return s;
+}
