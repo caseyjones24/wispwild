@@ -310,6 +310,7 @@ export function buildWorld(scene, assets, quality) {
     ['dusk', -25, 27, 10], ['dusk', 22, -28, 6],
     ['hush', 20, 11, 11], ['hush', -24, 8, 4], ['hush', -18, 18, 4], ['hush', -4, 26, 4], ['hush', 12, 24, 4], ['hush', 26, -6, 4], ['hush', 14, -22, 4], ['hush', -6, -26, 4], ['hush', -22, -14, 4],
     ['main', -14, -28, 8], ['mist', -12, -24, 11], ['gale', -18, -22, 10], ['dusk', 14, 12, 9],
+    ['main', 16, -14, 10], ['mist', 18, 14, 5], ['gale', -6, 26, 7], ['dusk', -20, -26, 6], ['dusk', 26, 18, 2], ['dusk', 20, -16, 2], ['dusk', -8, -26, 2], ['dusk', -30, -16, 2], ['dusk', -14, 4, 2], // wonders
     ['hush', 0, 0, 10], ['hush', -30, 0, 8], ['hush', -15, -3, 5], ...HUSH_TIERS.map((t) => ['hush', t.lx / SC, t.lz / SC, 6]),
   ];
   const clear = (id, lx, lz) => keepClear.some((k) => k[0] === id && Math.hypot(lx - k[1], lz - k[2]) < k[3]);

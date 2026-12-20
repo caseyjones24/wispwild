@@ -17,6 +17,7 @@ import { Player } from './player.js';
 import { populate, Motes, Keeper, Gloomling, Gloomwing } from './entities.js';
 import { Spells, COOLDOWN, comboKey } from './spells.js';
 import { Quests, BLOSSOMS_PER_HEART } from './quests.js';
+import { Wonders } from './wonders.js';
 import { Home } from './home.js';
 import { showLevel, levelFor, lookOf } from './levels.js';
 
@@ -123,7 +124,7 @@ const ISLE = {
 };
 const ORDER = ['main', 'mist', 'gale', 'dusk', 'hush'];
 const sum = (a) => a.reduce((x, y) => x + y, 0);
-function freshState() { return { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], springs: [0, 0, 0], chimes: [0, 0, 0], pyres: [0, 0, 0], heart: false, heart2: false, heart3: false, heart4: false, heart5: false, sparks: {}, sparkTier: 0, blossoms: {}, solved: {}, runBest: {}, caches: {}, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, up: {}, checkpoint: 'home' }; }
+function freshState() { return { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], springs: [0, 0, 0], chimes: [0, 0, 0], pyres: [0, 0, 0], heart: false, heart2: false, heart3: false, heart4: false, heart5: false, sparks: {}, sparkTier: 0, blossoms: {}, solved: {}, runBest: {}, wonders: {}, caches: {}, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, up: {}, checkpoint: 'home' }; }
 // test hook: step the game without rendering, with scripted input
 window.__sim = (n, inp = {}) => { for (let i = 0; i < n; i++) { Object.assign(input, { moveX: 0, moveY: 0, lookX: 0, lookY: 0 }, inp.axes || {}); for (const a of ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back']) { input.held[a] = !!(inp.held && inp.held.includes(a)); input.pressed[a] = i === 0 && !!(inp.press && inp.press.includes(a)); } update(1 / 60); } };
 let saveT = 0; function queueSave() { saveT = 1.5; }
@@ -133,6 +134,7 @@ function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if
 // ---------- camera ----------
 const cam = window.__cam = { yaw: 0, pitch: 0.32, dist: 9.5, target: new THREE.Vector3(), idle: 0, distNow: 9.5 };
 const camPos = new THREE.Vector3(), CAM_MIN = 5;
+G.cam = cam;
 function updateCamera(dt, snap = false) {
   const pl = G.player, [mdx, mdy] = consumeMouse();
   if (!G.cut && G.mode === 'play') {
@@ -318,7 +320,7 @@ function findInteract() {
   if (G.pip && G.pip.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Visit Pip's workshop`, act: () => { if (s.seen.pip) return openShop(); s.seen.pip = 1; ui.say('Pip, the tinker', ['Oh! A customer. I walked here the moment the colour came back to Emberfall.', 'I make things out of light. You bring the motes, I do the tinkering. Have a look.'], openShop); } };
   if (G.keeper.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Talk to Sable`, act: () => { const [lines, done] = keeperLines(); ui.say('Sable, keeper of the lantern', lines, done); } };
   for (const id of ORDER) { const h = G.heartOf[id]; if (id !== 'hush' && h.ready && !s[ISLE[id].flag] && h.pos.distanceTo(pl) < (id === 'main' ? 8 : 6)) return { html: `<span class="btn x">X</span> Wake the heartstone`, act: () => wakeHeart(id) }; }
-  { const q = G.quests.interact(pl) || G.home.interact(pl); if (q) return q; }
+  { const q = G.quests.interact(pl) || G.wonders.interact(pl) || G.home.interact(pl); if (q) return q; }
   for (const c of G.caches) if (!s.caches[c.to] && c.pos.distanceTo(pl) < 2.8) return { html: `<span class="btn x">X</span> Open the wayfarer's cache`, act: () => openCache(c) };
   const fs = G.ferryStone;
   if (!G.ferry && Math.hypot(pl.x - fs.x, pl.z - fs.z) < 6.5 && Math.abs(pl.y - fs.top) < 3) {
@@ -467,7 +469,7 @@ function update(dt) {
     if (input.pressed.pause && !G.cut) { openPause(); return; }
     const talking = ui.dialogueActive(); pl.frozen = talking || !!G.cut || !!G.ferry;
     let it = null;
-    if (!talking && !G.cut && !G.ferry) { it = pl.grounded ? findInteract() : null; ui.prompt(it ? it.html : null); if (it && (input.pressed.interact)) { it.act(); input.pressed.spell1 = false; input.pressed.confirm = false; input.pressed.jump = false; } }
+    if (!talking && !G.cut && !G.ferry && !G.camView) { it = pl.grounded ? findInteract() : null; ui.prompt(it ? it.html : null); if (it && (input.pressed.interact)) { it.act(); input.pressed.spell1 = false; input.pressed.confirm = false; input.pressed.jump = false; } }
     else ui.prompt(null);
     if (!pl.frozen && !ui.dialogueActive()) {
       if (input.pressed.swap1) cycleSlot(1); if (input.pressed.swap2) cycleSlot(2);
@@ -498,9 +500,9 @@ function update(dt) {
   for (const k in G.wisps) G.wisps[k].update(dt, G);
   G.motes.update(dt, G); for (const b of G.braziers) b.update(dt, G); for (const b of G.brambles) b.update(dt, G); for (const g of G.gloomlings) g.update(dt, G);
   for (const b of G.springs) b.update(dt, G); for (const b of G.seeds) b.update(dt, G); for (const b of G.chimes) b.update(dt, G); for (const b of G.vents) b.update(dt, G); for (const b of G.pyres) b.update(dt, G); for (const b of G.lanterns) b.update(dt, G); for (const b of G.sparks) b.update(dt, G); G.heart4.update(dt, G); G.heart5.update(dt, G); for (const b of G.arenaLamps) b.update(dt, G); G.heart3.update(dt, G);
-  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); G.home.update(dt); updateRoads(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
+  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); G.wonders.update(dt); G.home.update(dt); updateRoads(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
-  updateFx(dt); updateLook(dt); updateCamera(dt); U.uPlayer.value.copy(pl.pos);
+  updateFx(dt); updateLook(dt); updateCamera(dt); if (G.camView) { camera.position.copy(G.camView.pos); camera.lookAt(G.camView.at); } // a fixed view, such as through a telescope U.uPlayer.value.copy(pl.pos);
   ui.update(dt, input); ui.hearts(pl.hp, pl.maxHp); ui.boss(G.hush.dead || G.hush.state === 'sleep' ? null : G.hush.hp / G.hush.maxHp);
   const sp = G.spells, key = s.slot1 && s.slot2 ? comboKey(s.slot1, s.slot2) : null;
   ui.slots(s.slot1, s.slot2, key, s.slot1 ? sp.cd[s.slot1] / COOLDOWN[s.slot1] : 0, s.slot2 ? sp.cd[s.slot2] / COOLDOWN[s.slot2] : 0, sp.cd.combo / COOLDOWN.combo);
@@ -553,7 +555,7 @@ async function boot() {
   G.motes = new Motes(scene); G.spells = new Spells(G);
   populate(G, assets, rng(99));
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
-  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.quests.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
+  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.quests.restore(); G.wonders.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
   G.home = new Home(G);
   // restore saved progress
   const s = G.state; slotWisps(); G.player.maxHp = s.maxHp; G.player.hp = s.maxHp;

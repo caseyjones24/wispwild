@@ -43,7 +43,8 @@ const SHOP = [
 ];
 export const TRIAL_NAMES = { 'main-torch': 'Emberfall torches', 'main-plates': 'Emberfall plates', 'main-run': 'Emberfall hill run', 'mist-wheel': 'Mistmere pinwheels', 'mist-nest': 'Mistmere gloom nest', 'mist-basin': 'Mistmere basins',
   'gale-run': 'Galecrest sky run', 'gale-plates': 'Galecrest plates', 'dusk-torch': 'Duskmoor torches', 'dusk-nest': 'Duskmoor gloom nest', 'hush-mix': 'Hushpeak fire, water and wind', 'hush-run': 'Hushpeak ring run',
-  'main-tower': 'Emberfall watchtower', 'mist-grove': 'Mistmere thirsty grove', 'gale-boulders': 'Galecrest boulders', 'dusk-bowls': 'Duskmoor fire bowls' };
+  'main-tower': 'Emberfall watchtower', 'mist-grove': 'Mistmere thirsty grove', 'gale-boulders': 'Galecrest boulders', 'dusk-bowls': 'Duskmoor fire bowls',
+  'main-lantern': 'Emberfall Great Ember Tree', 'mist-fish': 'Mistmere fishing', 'gale-harp': 'Galecrest wind harp', 'dusk-stars': 'Duskmoor star stones' };
 
 function villagerModel(G, tint) {
   const scn = cloneSkinned(G.assets.keeper.scene); scn.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData = {}; o.material.color.set(tint); } });

@@ -89,6 +89,8 @@ const STYLES = {
   hush: { tr: -5, beat: 0.52, dens: 0.8, voice: 'triangle' },
 };
 let style = STYLES.home, wantStyle = style;
+// A struck bell or chime: n is a semitone from middle C.
+export function bell(n, a = 1) { if (!ctx || ctx.state !== 'running') return; const t = ctx.currentTime; tone(hz(n), t, 2.6, 'sine', 0.16 * a, sfxGain, null, 0.6); tone(hz(n + 12), t, 1.2, 'sine', 0.05 * a, sfxGain, null, 0.6); tone(hz(n + 19), t, 0.5, 'triangle', 0.02 * a, sfxGain, null, 0.6); }
 export function setMusic(name) { wantStyle = STYLES[name] || STYLES.home; }
 export function updateAudio() {
   if (!ctx || ctx.state !== 'running') return;

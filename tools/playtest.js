@@ -287,6 +287,21 @@ const { chromium } = require('playwright');
     const s = G.state, h2 = s.heart2; s.heart2 = false; const gv = G.roadVents.find((v) => v.road.to === 'gale'); __sim(80); out.sleeps = !gv.on; s.heart2 = h2; __sim(5); out.wakes = gv.on;
     return out; });
   check('wind road crosses to Mistmere, cache gives 15 motes, roads sleep until open', r.reached0 && r.arrived && r.cache === 15 && /wayfarer/.test(r.prompt) && r.sleeps && r.wakes, JSON.stringify(r));
+  // the four wonders: ride a sky lantern to the Ember Tree, fish every kind, play the wind harp, light the stars and look through the telescope
+  r = await ev(() => { const G = __G, W = G.wonders, pl = G.player, out = {}; G.peace = true;
+    const L = W.lanterns[1], Tr = W.tree; L.ignite(G); T.tp(L.pos.x, L.pos.y + 2, L.pos.z); __sim(60 * 9); out.rode = +(pl.pos.y - L.home.y).toFixed(1);
+    T.face(Tr.x, Tr.z); __sim(12, { axes: { moveY: -1 }, press: ['jump'], held: ['jump'] }); for (let i = 0; i < 60 && !pl.grounded; i++) { T.face(Tr.x, Tr.z); __sim(5, { axes: { moveY: Math.hypot(pl.pos.x - Tr.x, pl.pos.z - Tr.z) > 1.5 ? -1 : 0 }, held: ['jump'] }); }
+    __sim(20); out.tree = !!G.state.solved['main-lantern'];
+    for (let i = 0; i < 900 && !W.lakeFull(); i++) __sim(1); const tp = W.tip; T.tp(tp.x, tp.y + 1, tp.z); __sim(20); let n = 0;
+    while (Object.keys(G.state.wonders.fish).length < 6 && n++ < 150) { __sim(2, { press: ['interact'] }); if (n % 3 === 0) G.spells.waterAt(W.bob.position.clone(), 3); for (let k = 0; k < 900 && W.fishing && W.fishing.state !== 'bite'; k++) __sim(1); if (W.fishing) { __sim(8); __sim(2, { press: ['interact'] }); } }
+    out.fish = Object.keys(G.state.wonders.fish).length; out.casts = n; out.fished = !!G.state.solved['mist-fish'];
+    const h = W.harp; T.tp(h.pos.x, h.pos.y + 1, h.pos.z); __sim(20); __sim(2, { press: ['interact'] });
+    for (let r = 0; r < 3; r++) { for (let k = 0; k < 600 && h.state !== 'listen'; k++) __sim(1); for (const i of h.song) { const c = W.chimes[i]; T.face(c.pos.x, c.pos.z); __sim(2); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(30); } }
+    out.harp = !!G.state.solved['gale-harp'];
+    for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
+    out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
+    out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 20, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
