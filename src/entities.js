@@ -453,7 +453,8 @@ export class Hush extends Gloomling {
     for (let i = this.orbs.length - 1; i >= 0; i--) {
       const o = this.orbs[i]; o.life -= dt; o.pos.addScaledVector(o.vel, dt); o.mesh.position.copy(o.pos); if (Math.random() < dt * 30) spawn(o.pos, { x: 0, y: 0.5, z: 0 }, { color: 0x8a5cf0, life: 0.4, size: 0.4 });
       const hitP = !G.peace && o.pos.distanceTo(v3.set(pl.pos.x, pl.pos.y + 1, pl.pos.z)) < 1.35; if (hitP) pl.hurt(o.pos, G);
-      if (hitP || o.life <= 0 || o.pos.y < groundAt(o.pos.x, o.pos.z, o.pos.y + 2) + 0.2) { burst(o.pos, { n: 14, color: 0x8a5cf0, speed: 5, life: 0.5, size: 0.45 }); this.scene.remove(o.mesh); this.orbs.splice(i, 1); }
+      const blocked = G.platforms.some((c) => c.solid && c.base !== undefined && o.pos.y < c.top + 0.3 && o.pos.y > c.base - 0.5 && (o.pos.x - c.x) ** 2 + (o.pos.z - c.z) ** 2 < (c.r + 0.3) ** 2);
+      if (hitP || blocked || o.life <= 0 || o.pos.y < groundAt(o.pos.x, o.pos.z, o.pos.y + 2) + 0.2) { burst(o.pos, { n: 14, color: 0x8a5cf0, speed: 5, life: 0.5, size: 0.45 }); this.scene.remove(o.mesh); this.orbs.splice(i, 1); }
     }
     for (let i = this.rings.length - 1; i >= 0; i--) { // a wave along the ground: jump it
       const r = this.rings[i]; r.r += (8 + this.cycle) * dt; r.mesh.scale.set(r.r, r.r, 6);
@@ -522,6 +523,19 @@ export function populate(G, assets, rand) {
   { const [ox, oz] = toward(T[0], { lx: -9 * islandScale('hush'), lz: 1 * islandScale('hush') }, 8.3); G.seeds.push(new SeedPod(PW('hush', T[0].lx + ox, T[0].lz + oz), 0.5, s, 24)); }
   for (let k = 0; k < 4; k++) { const [ox, oz] = toward(T[k], k < 3 ? T[k + 1] : { lx: 0, lz: 0 }, k < 3 ? 5.4 : 5.0); G.seeds.push(new SeedPod(P(T[k].id, ox, oz), 0.5, s, 24)); }
   G.arenaLamps = [new Brazier(10, P('arena', 0, -10.5), s), new Spring(11, P('arena', 10.5, 0), s), new Brazier(12, P('arena', 0, 10.5), s), new Spring(13, P('arena', -10.5, 0), s)]; G.arenaLamps.forEach((l) => { l.arena = true; });
+  // arena cover: between each pair of lamps a broken column (blocks the Hush's orbs) and a stump to climb it (out of the ground wave)
+  { const stoneM = patchLit(new THREE.MeshLambertMaterial({ color: 0x6e6880, flatShading: true })), capM = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a7f9a, flatShading: true }));
+    G.arenaCover = [];
+    const col = (q, r, h, rot) => { const gy = q.y, geo = new THREE.CylinderGeometry(r * 0.85, r * 1.1, h + 1, 8, 4); geo.translate(0, (h + 1) / 2 - 1, 0);
+      { const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), k = 1 + Math.sin(x * 7.1 + y * 3.3 + rot * 5) * 0.06 + Math.sin(z * 5.3 - y * 4.1) * 0.05; pa.setX(i, x * k); pa.setZ(i, z * k); if (y > h - 0.2) pa.setY(i, y + Math.sin(x * 3 + z * 2 + rot) * 0.18); } geo.computeVertexNormals(); }
+      const m = new THREE.Mesh(geo, stoneM); m.position.set(q.x, gy, q.z); m.rotation.y = rot; m.castShadow = true; m.receiveShadow = true; s.add(m);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.08, r * 1.08, 0.28, 8), capM); band.position.y = h * 0.42; m.add(band);
+      for (let j = 0; j < 3; j++) { const a = rot * 3 + j * 2.1, rr = r + 0.5 + j * 0.25, sz = 0.28 + (j % 2) * 0.16, ch = new THREE.Mesh(new THREE.DodecahedronGeometry(sz, 0), stoneM); ch.position.set(q.x + Math.cos(a) * rr, gy + sz * 0.5, q.z + Math.sin(a) * rr); ch.rotation.set(a, a * 2, 0); ch.castShadow = true; s.add(ch); }
+      const pf = { x: q.x, z: q.z, r, base: gy, top: gy + h, bottom: gy - 1, solid: true, cover: true }; G.platforms.push(pf); G.arenaCover.push(pf);
+      colliders.push({ x: q.x, z: q.z, r: r * 0.8, top: gy + h, camOnly: true }); };
+    for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), t = -sa, u = ca;
+      col(P('arena', ca * 10.8, sa * 10.8), 1.15, 3.8, k * 1.3);
+      col(PW('arena', ca * 10.8 * islandScale('arena') + t * 2.4 + ca * 1.2, sa * 10.8 * islandScale('arena') + u * 2.4 + sa * 1.2), 1.0, 1.6, k * 0.7 + 0.4); } }
   // Galecrest: three chimes on floating crests, reached by updraft vents; one vent is driven by a windmill
   G.chimes = CRESTS.map((c, i) => new Chime(i, P(c.id, 0, 0), s));
   G.vents = [new Vent(P('gale', -7, -9), 14, s), new Vent(P('gc1', 2.5, 0.5), 17, s), new Vent(P('gale', 15, 15), 33, s, false)];
