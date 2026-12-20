@@ -48,7 +48,7 @@ node padtest.js
 node shot.js out.png "fresh=1&autostart=1&give=1&awake=1&tp=4,3,10&yaw=0.9&q=2" 5000
 ```
 
-- `playtest.js` plays both islands through a scripted input hook and prints PASS/FAIL (44 checks, all passing at handoff; it plays the whole game from the first step to the ending). It needs Playwright with Chromium. Enemies wander randomly, so a combat check can occasionally fail on one run and pass on the next; rerun before assuming a regression. `G.peace = true` is a test-only switch that makes gloomlings ignore the player.
+- `playtest.js` plays every island through a scripted input hook and prints PASS/FAIL (56 checks, all passing at handoff; it plays the whole game from the first step to the ending, then the trials, villagers, a critter and the garden). It needs Playwright with Chromium. Enemies wander randomly, so a combat check can occasionally fail on one run and pass on the next; rerun before assuming a regression. `G.peace = true` is a test-only switch that makes gloomlings ignore the player.
 - `padtest.js` fakes a standard gamepad and checks the real input path.
 - `shot.js` takes a screenshot. Headless Chromium uses software rendering (about 3 fps), which is fine for pictures and useless for judging performance.
 
@@ -87,7 +87,7 @@ Things worth knowing before changing them:
 - **Lights.** three.js r170 uses physical light units, so intensities around 3 are normal here.
 - **Layout randomness** uses seeded generators so the island is identical every run and at every quality level. Enemy wandering uses `Math.random`.
 - **Trials and home.** State keys: `blossoms`, `solved`, `runBest` (trials), `villagers`, `critters`, `garden` (home). Every spell touches them through the hook methods on `G.quests` and `G.home`; anything new that fire, water or wind should affect goes there. Auto-aim bonuses matter: a big bonus on a far target steals shots from lamps in front of the player (this broke the Duskmoor route once).
-- **Save.** `localStorage` key `wispwild-save-v1` holds `G.state`. Position is not saved; you restart at the last checkpoint (home, Emberfall or Mistmere). Grown seed pads are not saved either. New motes must be added after existing ones in `populate()`, because saves store collected motes by index.
+- **Save.** `localStorage` key `wispwild-save-v1` holds `G.state`. Position is not saved; you restart at the last checkpoint (home or the last island you stood on). Grown seed pads are not saved either. New motes must be added after existing ones in `populate()`, because saves store collected motes by index.
 
 ## Not verified, and known rough edges
 
