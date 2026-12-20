@@ -9,6 +9,10 @@ import { WISP_INFO } from './ui.js';
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
 export const WISP_COL = { ember: 0xff8a3c, gale: 0x7fe6ff, terra: 0xb6e36a, tide: 0x5a9cff };
 
+// A tall faint shaft of light, so goals can be seen from across an island.
+const beaconGeo = new THREE.CylinderGeometry(0.3, 0.5, 70, 8, 1, true); beaconGeo.translate(0, 35, 0);
+export function beacon(color) { const m = new THREE.Mesh(beaconGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.renderOrder = 18; return m; }
+
 // ---------- wisps ----------
 function faceTexture(hex) {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
@@ -56,7 +60,7 @@ export class Motes {
       if (this.vy[i] !== 0) { this.vy[i] -= 20 * dt; b.y += this.vy[i] * dt; const gy = groundAt(b.x, b.z, b.y + 2) + 0.9; if (b.y < gy) { b.y = gy; this.vy[i] = 0; } }
       const dx = pl.x - b.x, dy = pl.y + 1 - b.y, dz = pl.z - b.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (d < 1.5) { this.alive[i] = 0; this.pos[i * 3 + 1] = -9999; got++; burst(b, { n: 6, color: 0xfff0a8, speed: 2.5, life: 0.4, size: 0.3 }); if (i < this.fixedCount) G.state.motesTaken[i] = 1; continue; }
-      if (d < 4.6) { const s = (1 - d / 4.6) * 22 * dt / d; b.x += dx * s; b.y += dy * s; b.z += dz * s; }
+      const mr = G.magnet ?? 4.6; if (d < mr) { const s = (1 - d / mr) * 22 * dt / d; b.x += dx * s; b.y += dy * s; b.z += dz * s; }
       this.pos[i * 3] = b.x; this.pos[i * 3 + 1] = b.y + Math.sin(G.time * 2.4 + i) * 0.18; this.pos[i * 3 + 2] = b.z;
     }
     this.points.geometry.attributes.position.needsUpdate = true;
@@ -76,11 +80,12 @@ export class Brazier {
     this.coal = add(new THREE.CylinderGeometry(0.9, 0.9, 0.12, 10), new THREE.MeshBasicMaterial({ color: 0x1d1b26 }), 2.5); this.coal.castShadow = false;
     this.flame = glowSprite(0xffa040, 0.01, 1); this.flame.position.y = 3.2; g.add(this.flame);
     this.halo = glowSprite(0xff7a2a, 0.01, 0.35); this.halo.position.y = 3; g.add(this.halo);
+    this.beacon = beacon(0xbfc8e6); this.beacon.position.y = 3; g.add(this.beacon);
     scene.add(g); this.obj = g; this.top = pos.clone().setY(pos.y + 2.6);
     colliders.push({ x: pos.x, z: pos.z, r: 1.0, top: pos.y + 2.4 });
   }
   light(G, quiet = false) {
-    if (this.lit) return; this.lit = true; this.coal.material.color.set(0xffc76a);
+    if (this.lit) return; this.lit = true; this.coal.material.color.set(0xffc76a); this.beacon.material.color.set(0xffb050); this.beacon.material.opacity = 0.22;
     if (!quiet) { sfx('brazier'); burst(this.top, { n: 50, color: 0xffb060, speed: 8, life: 1.2, size: 0.5, up: 3 }); G.onBrazier(this); } else this.grow = 1;
   }
   update(dt, G) {
@@ -102,6 +107,7 @@ export class Spring {
     this.pool = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.3, 14), new THREE.MeshBasicMaterial({ color: 0x23222e })); this.pool.position.y = 0.3; g.add(this.pool);
     const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 1.5, 7), stone); spout.position.y = 0.9; spout.castShadow = true; g.add(spout);
     this.halo = glowSprite(0x5a9cff, 0.01, 0.4); this.halo.position.y = 2; g.add(this.halo);
+    this.beacon = beacon(0xbfc8e6); this.beacon.position.y = 2; g.add(this.beacon);
     scene.add(g); this.obj = g; this.top = pos.clone().setY(pos.y + 1.2);
     colliders.push({ x: pos.x, z: pos.z, r: 1.7, top: pos.y + 0.9 });
   }
@@ -109,7 +115,7 @@ export class Spring {
   wake(G, quiet = false) {
     if (this.lit) return false;
     if (!quiet && G.brambles.some((b) => b.state !== 2 && Math.hypot(b.pos.x - this.pos.x, b.pos.z - this.pos.z) < 3.4)) { G.hintOnce('choked', 'Thorns are choking this spring. Burn them first, then bring water.'); burst(this.top, { n: 10, color: 0x8fb8ff, speed: 3, life: 0.5, size: 0.35 }); return false; }
-    this.lit = true; this.pool.material.color.set(0x7fd0ff);
+    this.lit = true; this.pool.material.color.set(0x7fd0ff); this.beacon.material.color.set(0x6ab8ff); this.beacon.material.opacity = 0.22;
     if (!quiet) { sfx('brazier'); burst(this.top, { n: 60, color: 0x8fd0ff, speed: 9, life: 1.2, size: 0.5, up: 5, gravity: 14 }); G.onSpring(this); } else this.grow = 1;
     return true;
   }
@@ -170,49 +176,138 @@ export class Bramble {
 }
 
 // ---------- gloomlings ----------
-const gloomGeo = new THREE.SphereGeometry(0.8, 14, 10), eyeGeo = new THREE.SphereGeometry(0.13, 6, 5);
+// Shared by every spell: .pos .vel .air .dead .soak .hitT .isle and damage()/die()/freeze(). Variants below override the parts that differ.
+const gloomGeo = new THREE.SphereGeometry(0.8, 14, 10), eyeGeo = new THREE.SphereGeometry(0.13, 6, 5), iceGeo = new THREE.IcosahedronGeometry(1.25, 0);
+const iceMat = new THREE.MeshStandardMaterial({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.6, roughness: 0.15, transparent: true, opacity: 0.6, flatShading: true });
 export class Gloomling {
   constructor(pos, scene, isle = 'main') {
-    this.isle = isle; this.soak = 0; this.home = pos.clone(); this.pos = pos.clone(); this.vel = new THREE.Vector3(); this.hp = 2; this.dead = false; this.t = Math.random() * 9; this.air = false; this.hitT = 0; this.wander = Math.random() * 6.28; this.fleeT = 0;
-    const g = new THREE.Group();
+    this.isle = isle; this.soak = 0; this.stun = 0; this.frozen = 0; this.speed = 4.6; this.home = pos.clone(); this.pos = pos.clone(); this.vel = new THREE.Vector3(); this.hp = 2; this.dead = false; this.t = Math.random() * 9; this.air = false; this.hitT = 0; this.wander = Math.random() * 6.28;
+    const g = new THREE.Group(); this.obj = g; this.build(g);
+    this.ice = new THREE.Mesh(iceGeo, iceMat); this.ice.position.y = 0.8; this.ice.visible = false; g.add(this.ice);
+    scene.add(g);
+  }
+  build(g) {
     this.body = new THREE.Mesh(gloomGeo, new THREE.MeshLambertMaterial({ color: 0x1a1426, emissive: 0x180f2e })); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
     const em = new THREE.MeshBasicMaterial({ color: 0xe8e2ff }); for (const s of [-1, 1]) { const e = new THREE.Mesh(eyeGeo, em); e.position.set(s * 0.3, 0.95, 0.66); g.add(e); }
     const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW.tex, color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false })); aura.scale.setScalar(4.2); aura.position.y = 0.7; g.add(aura);
-    scene.add(g); this.obj = g;
   }
-  damage(n, from, G, knock = 9) {
-    if (this.dead) return; this.hp -= n; this.hitT = 0.25; sfx('hit');
+  blocks() { return false; } // armoured variants turn some hits away
+  // Returns true if the hit hurt. `heavy` hits (the meteor) break armour.
+  damage(n, from, G, knock = 9, heavy = false) {
+    if (this.dead) return false;
+    if (this.frozen > 0) { this.shatter(G); return true; }
+    if (this.blocks(heavy)) { this.hitT = 0.12; sfx('clang'); burst(v3.set(this.pos.x, this.pos.y + 1.2, this.pos.z), { n: 8, color: 0xdfe6ff, speed: 5, life: 0.3, size: 0.3 }); G.hintOnce('shell', 'Its shell turns your spells away. Throw it into the air to flip it: stone, wind or steam.', 9); return false; }
+    if (this.soak > 0) n += 1; // soaked foes are brittle
+    this.hp -= n; this.hitT = 0.25; sfx('hit');
     const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1; this.vel.set(dx / d * knock, 6, dz / d * knock); this.air = true;
     burst(v3.set(this.pos.x, this.pos.y + 0.8, this.pos.z), { n: 10, color: 0xb9a2ff, speed: 4, life: 0.4, size: 0.4 });
     if (this.hp <= 0) this.die(G, true);
+    return true;
   }
+  // Wind on a soaked foe freezes it solid. Any hit then shatters it.
+  freeze(G) { if (this.dead) return; this.frozen = 6; this.stun = 6; this.soak = 0; this.ice.visible = true; this.air = true; this.vel.set(0, 0, 0); sfx('ice'); burst(v3.set(this.pos.x, this.pos.y + 0.8, this.pos.z), { n: 20, color: 0xdff6ff, speed: 4, life: 0.6, size: 0.4 }); G.hintOnce('frozen', 'Wind froze the soaked gloomling. One more hit of anything will shatter it.', 7); }
+  shatter(G) { burst(v3.set(this.pos.x, this.pos.y + 0.8, this.pos.z), { n: 40, color: 0xdff6ff, speed: 9, life: 0.8, size: 0.5 }); sfx('ice'); this.frozen = 0; this.die(G, true); }
   die(G, drop) {
     if (this.dead) return; this.dead = true; this.obj.visible = false; sfx('pop');
     v3.set(this.pos.x, this.pos.y + 0.8, this.pos.z); burst(v3, { n: 26, color: 0x6a4fb0, speed: 6, life: 0.7, size: 0.6 }); burst(v3, { n: 12, color: 0xfff0a8, speed: 3, life: 0.9, size: 0.35, up: 2 });
-    if (drop) for (let i = 0; i < 3; i++) G.motes.add(v3b.set(this.pos.x + (Math.random() - 0.5) * 1.6, this.pos.y + 1.2, this.pos.z + (Math.random() - 0.5) * 1.6), false); else G.addMotes(3);
+    const n = this.reward ?? 3; if (drop) for (let i = 0; i < n; i++) G.motes.add(v3b.set(this.pos.x + (Math.random() - 0.5) * 1.6, this.pos.y + 1.2, this.pos.z + (Math.random() - 0.5) * 1.6), false); else G.addMotes(n);
   }
+  timers(dt) { this.t += dt; this.hitT -= dt; this.soak = Math.max(0, this.soak - dt); this.stun = Math.max(0, this.stun - dt); if (this.frozen > 0 && (this.frozen -= dt) <= 0) { this.ice.visible = false; } }
+  // Falling and being thrown. Returns true while airborne.
+  fall(dt, G) {
+    const p = this.pos, gy = groundAt(p.x, p.z, p.y + 1.5);
+    if (this.air) { this.vel.y -= 30 * dt; p.addScaledVector(this.vel, dt); if (p.y <= gy && this.vel.y < 0) { p.y = gy; this.air = false; this.landed(); this.vel.set(0, 0, 0); } if (p.y < -25) this.die(G, false); return true; }
+    if (gy === -Infinity) { this.air = true; return true; }
+    return false;
+  }
+  landed() {}
   update(dt, G) {
-    if (this.dead) return; this.t += dt; this.hitT -= dt; this.soak = Math.max(0, this.soak - dt); const p = this.pos, pl = G.player;
-    const gy = groundAt(p.x, p.z, p.y + 1.5);
-    if (this.air) { this.vel.y -= 30 * dt; p.addScaledVector(this.vel, dt); if (p.y <= gy && this.vel.y < 0) { p.y = gy; this.air = false; this.vel.set(0, 0, 0); } if (p.y < -25) { this.die(G, false); return; } }
-    else if (gy === -Infinity) { this.air = true; }
-    else {
+    if (this.dead) return; this.timers(dt); const p = this.pos, pl = G.player;
+    if (!this.fall(dt, G)) {
       const dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz); let mx = 0, mz = 0, sp = 0;
       const lightPush = G.lightPushAt(p.x, p.z);
-      if (lightPush) { mx = lightPush.x; mz = lightPush.z; sp = 5; }                                  // light drives them out
-      else if (!G.peace && d < 16 && Math.abs(pl.pos.y - p.y) < 6 && !G.inLight(pl.pos.x, pl.pos.z, 1.5)) { mx = dx / d; mz = dz / d; sp = 4.6; }
+      if (this.stun > 0) sp = 0;
+      else if (lightPush) { mx = lightPush.x; mz = lightPush.z; sp = 5; }                                  // light drives them out
+      else if (!G.peace && d < 16 && Math.abs(pl.pos.y - p.y) < 6 && !G.inLight(pl.pos.x, pl.pos.z, 1.5)) { mx = dx / d; mz = dz / d; sp = this.speed; }
       else { this.wander += (Math.random() - 0.5) * dt * 3; const hx = this.home.x - p.x, hz = this.home.z - p.z, hd = Math.hypot(hx, hz); if (hd > 6) { mx = hx / hd; mz = hz / hd; } else { mx = Math.cos(this.wander); mz = Math.sin(this.wander); } sp = 1.3; }
       if (this.soak > 0) { sp *= 0.4; if (Math.random() < dt * 8) spawn(v3.set(p.x, p.y + 1.2, p.z), { x: 0, y: -1, z: 0 }, { color: 0x8fd0ff, life: 0.5, size: 0.25, gravity: 8 }); } // soaked gloomlings are slow
       const nx = p.x + mx * sp * dt, nz = p.z + mz * sp * dt;
       if (groundAt(nx, nz, p.y + 1.5) > -1e8 && !(sp < 5 && G.inLight(nx, nz, 0))) { p.x = nx; p.z = nz; } // never walk off the edge or into light
       p.y = groundAt(p.x, p.z, p.y + 1.5);
       if (sp > 0) this.obj.rotation.y = Math.atan2(mx, mz);
-      if (!G.peace && d < 1.45 && Math.abs(pl.pos.y - p.y) < 1.7) pl.hurt(p, G);
+      if (!G.peace && this.stun <= 0 && d < (this.reach ?? 1.45) && Math.abs(pl.pos.y - p.y) < 1.7) pl.hurt(p, G);
     }
-    const hop = this.air ? 0 : Math.abs(Math.sin(this.t * 6)) * 0.45, sq = 1 + Math.sin(this.t * 12) * 0.08;
+    if (this.dead) return;
+    this.pose(dt);
+  }
+  pose() {
+    const p = this.pos, still = this.air || this.stun > 0, hop = still ? 0 : Math.abs(Math.sin(this.t * 6)) * 0.45, sq = still ? 1 : 1 + Math.sin(this.t * 12) * 0.08;
     this.obj.position.set(p.x, p.y + hop, p.z); this.body.scale.set(1 / sq, sq * (this.hitT > 0 ? 0.6 : 1), 1 / sq);
     this.body.material.emissive.setHex(this.hitT > 0 ? 0xffffff : 0x180f2e);
   }
+}
+
+// Gloomshell: slow and armoured. Spells bounce off until it is thrown into the air and lands on its back.
+export class Gloomshell extends Gloomling {
+  constructor(pos, scene, isle) { super(pos, scene, isle); this.hp = 3; this.speed = 3.1; this.reach = 1.9; this.reward = 6; this.flipped = 0; this.thrown = false; }
+  build(g) {
+    super.build(g); this.inner = new THREE.Group(); g.add(this.inner); g.scale.setScalar(1.35);
+    const shellM = new THREE.MeshLambertMaterial({ color: 0x4a4560, emissive: 0x15121f, flatShading: true });
+    this.shell = new THREE.Group(); const dome = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 5, 0, 6.3, 0, 1.75), shellM); dome.castShadow = true; this.shell.add(dome);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, sp = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.6, 4), shellM); sp.position.set(Math.cos(a) * 0.62, 0.62, Math.sin(a) * 0.62); sp.rotation.set(Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7); this.shell.add(sp); }
+    const top = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.7, 4), shellM); top.position.y = 1.15; this.shell.add(top);
+    this.shell.position.y = 0.72; g.add(this.shell);
+  }
+  blocks(heavy) { return this.flipped <= 0 && !heavy; }
+  landed() { if (this.thrown) { this.flipped = 4.5; this.stun = 4.5; this.thrown = false; sfx('land'); } }
+  update(dt, G) {
+    if (this.dead) return; if (this.air && this.vel.y > 7) this.thrown = true;
+    this.flipped = Math.max(0, this.flipped - dt); super.update(dt, G);
+    const want = this.flipped > 0 || this.thrown ? Math.PI : 0; this.obj.rotation.z += (want - this.obj.rotation.z) * Math.min(1, dt * 10);
+    if (this.flipped > 0) { this.obj.position.y += 2.0; this.obj.rotation.y += Math.sin(this.t * 14) * 0.04; }
+  }
+}
+
+// Gloomwing: hovers out of reach and swoops. A gust of wind knocks it out of the sky.
+export class Gloomwing extends Gloomling {
+  constructor(pos, scene, isle) { super(pos, scene, isle); this.hp = 2; this.reward = 4; this.hover = 4.4; this.mode = 'drift'; this.mt = Math.random() * 2; this.dive = new THREE.Vector3(); this.pos.y += this.hover; this.ang = Math.random() * 6.28; }
+  build(g) {
+    this.body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), new THREE.MeshLambertMaterial({ color: 0x1a1426, emissive: 0x180f2e })); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
+    const em = new THREE.MeshBasicMaterial({ color: 0xffe9a0 }); for (const s of [-1, 1]) { const e = new THREE.Mesh(eyeGeo, em); e.position.set(s * 0.22, 0.85, 0.46); g.add(e); }
+    const wingG = new THREE.BufferGeometry(); wingG.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.35, 1.7, 0.25, 0, 0, 0, -0.45, 1.7, 0.25, 0, 1.2, -0.1, -0.7, 0, 0, -0.45], 3)); wingG.computeVertexNormals();
+    const wm = new THREE.MeshLambertMaterial({ color: 0x2a2140, emissive: 0x120c22, side: THREE.DoubleSide, flatShading: true }); this.wings = [];
+    for (const s of [-1, 1]) { const w = new THREE.Mesh(wingG, wm); w.scale.x = s; w.position.set(s * 0.35, 0.8, 0); w.castShadow = true; g.add(w); this.wings.push(w); }
+  }
+  update(dt, G) {
+    if (this.dead) return; this.timers(dt); const p = this.pos, pl = G.player; this.mt -= dt;
+    const flap = this.stun > 0 ? 0.2 : Math.sin(this.t * (this.mode === 'dive' ? 22 : 12)) * 0.7; this.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * flap; });
+    if (this.air || this.stun > 0) { // knocked out of the sky: it falls, and lies stunned where it lands
+      if (!this.fall(dt, G) && this.stun <= 0) { this.mode = 'rise'; }
+      if (!this.dead) this.pose(dt); return;
+    }
+    const gy = groundAt(p.x, p.z, p.y + 3), floor = gy > -1e8 ? gy : this.home.y, dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz);
+    const sp = this.soak > 0 ? 0.45 : 1, lit = G.inLight(p.x, p.z, 0);
+    if (this.mode === 'rise') { p.y += 5 * dt; if (p.y >= floor + this.hover) this.mode = 'drift'; }
+    else if (this.mode === 'drift') {
+      const seen = !G.peace && d < 20 && !lit && !G.inLight(pl.pos.x, pl.pos.z, 1.5) && Math.abs(pl.pos.y - floor) < 9;
+      let tx, tz; if (seen) { tx = pl.pos.x - dx / (d || 1) * 7; tz = pl.pos.z - dz / (d || 1) * 7; } else { this.ang += dt * 0.5; tx = this.home.x + Math.cos(this.ang) * 5; tz = this.home.z + Math.sin(this.ang) * 5; }
+      const ex = tx - p.x, ez = tz - p.z, ed = Math.hypot(ex, ez) || 1, v = Math.min(ed * 2, 6) * sp; p.x += ex / ed * v * dt; p.z += ez / ed * v * dt;
+      p.y += (floor + this.hover + Math.sin(this.t * 2) * 0.4 - p.y) * Math.min(1, dt * 3); this.obj.rotation.y = Math.atan2(seen ? dx : ex, seen ? dz : ez);
+      if (seen && d < 10 && this.mt <= 0) { this.mode = 'aim'; this.mt = 0.65; }
+    } else if (this.mode === 'aim') { // a clear tell before the dive
+      p.y += 1.4 * dt; this.obj.rotation.y = Math.atan2(dx, dz); this.hitT = 0.05;
+      if (this.mt <= 0) { this.dive.set(pl.pos.x - p.x, pl.pos.y + 1 - p.y, pl.pos.z - p.z).normalize().multiplyScalar(17 * sp); this.mode = 'dive'; this.mt = 1.0; }
+    } else if (this.mode === 'dive') {
+      p.addScaledVector(this.dive, dt); if (p.y < floor + 0.6) { p.y = floor + 0.6; this.mt = 0; }
+      if (!G.peace && Math.hypot(dx, dz) < 1.4 && Math.abs(pl.pos.y + 1 - p.y) < 1.6) { pl.hurt(p, G); this.mt = 0; }
+      if (this.mt <= 0 || lit) { this.mode = 'rise'; this.mt = 2.2; }
+    }
+    this.pose(dt);
+  }
+  pose() { this.obj.position.copy(this.pos); this.obj.position.y -= 0.75; this.body.material.emissive.setHex(this.hitT > 0 ? 0xffffff : 0x180f2e); }
+  landed() { this.stun = Math.max(this.stun, 3); sfx('land'); }
+  // being hit, soaked-and-frozen or gusted all bring it down
+  damage(n, from, G, knock, heavy) { const r = super.damage(n, from, G, knock, heavy); if (!this.dead) this.stun = Math.max(this.stun, 1.2); return r; }
 }
 
 // ---------- the heartstone ----------
@@ -270,7 +365,9 @@ export function populate(G, assets, rand) {
   G.heart2 = new Heart(P('mist', 0, 0), s, 0.6);
   G.keeper = new Keeper(assets.keeper, P('home', -1.5, -0.5), s);
   G.gloomlings = [[-6, 22], [10, 12], [-12, 6], [14, -8], [-16, -22], [6, -24], [-6, -36], [-1, -44], [-9, -42], [30, -18], [-36, 10], [28, 30]].map(([x, z]) => new Gloomling(P('main', x, z), s))
-    .concat([[-12, 25], [12, 31], [-30, -14], [-6, -33], [24, -8], [31, 10], [0, -11], [9, 9], [-11, -4], [-28, 22]].map(([x, z]) => new Gloomling(P('mist', x, z), s, 'mist')));
+    .concat([[-12, 25], [-30, -14], [-6, -33], [31, 10], [0, -11], [9, 9], [-28, 22]].map(([x, z]) => new Gloomling(P('mist', x, z), s, 'mist')))
+    .concat([[10, 33], [26, -10]].map(([x, z]) => new Gloomshell(P('mist', x, z), s, 'mist')))
+    .concat([[-12, -6], [6, 12], [18, -30]].map(([x, z]) => new Gloomwing(P('mist', x, z), s, 'mist')));
 
   // motes: trails that lead the eye toward the next interesting thing
   const m = G.motes, line = (a, b, n) => { for (let i = 0; i < n; i++) m.add(a.clone().lerp(b, n === 1 ? 0 : i / (n - 1))); };

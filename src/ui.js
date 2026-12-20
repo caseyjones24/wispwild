@@ -62,7 +62,7 @@ export const ui = {
   hideTitle() { $('title').classList.add('out'); },
   // ----- pause -----
   pause: { open: false, sel: 0, items: [] },
-  openPause(items) { this.pause.open = true; this.pause.sel = 0; this.pause.items = items; $('pause').classList.remove('hidden'); this.drawPause(); },
+  openPause(items, title = 'Paused', controls = true) { this.pause.open = true; this.pause.sel = 0; this.pause.items = items; $('pause-title').textContent = title; $('pause-controls').classList.toggle('hidden', !controls); $('pause').classList.remove('hidden'); this.drawPause(); },
   closePause() { this.pause.open = false; $('pause').classList.add('hidden'); },
   drawPause() { $('pause-items').innerHTML = this.pause.items.map((it, i) => `<div class="pitem ${i === this.pause.sel ? 'sel' : ''}">${it.label()}</div>`).join(''); },
   updatePause(input) {

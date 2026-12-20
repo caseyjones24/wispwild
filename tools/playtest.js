@@ -14,6 +14,9 @@ const { chromium } = require('playwright');
     pos: () => { const q = __G.player.pos; return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2)]; },
     tp: (x, y, z) => { const V = __G.player.pos.constructor; __G.player.teleport(new V(x, y, z)); __sim(30); },
     face: (x, z) => { const q = __G.player.pos; __G.player.yaw = Math.atan2(x - q.x, z - q.z); __cam.yaw = __G.player.yaw - Math.PI; },
+    // look at one gloomling alone: the others are parked so they cannot steal the aim
+    solo: (g) => { T.parked = __G.gloomlings.filter((x) => x !== g && !x.dead); T.parked.forEach((x) => { x.dead = true; }); },
+    unsolo: () => { (T.parked || []).forEach((x) => { x.dead = false; }); T.parked = []; },
     runTo: (x, z, max = 600, held = []) => { for (let i = 0; i < max; i++) { const q = __G.player.pos; if (Math.hypot(x - q.x, z - q.z) < 1) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 }, held }); } return false; },
   }; });
   await ev(() => { __G.peace = true; }); // test-only: gloomlings ignore the player except in the combat checks
@@ -110,6 +113,13 @@ const { chromium } = require('playwright');
   r = await ev(() => { __sim(600); const m = __G; const h = m.heart2.pos; T.tp(h.x - 12, h.y + 2, h.z); __sim(60); return { wade: T.pos(), wading: m.player.wading, lakeVisible: true }; });
   check('lake has filled and the player wades in it', r.wading && r.wade[1] > 2 && r.wade[1] < 4, JSON.stringify(r));
   await ev(() => { __cam.yaw = -1.57; __cam.pitch = 0.3; __sim(20); }); await shot('m3-lake');
+  // the two tougher gloomlings, and freezing
+  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomshell' && !x.dead); T.solo(g); __G.state.slot1 = 'ember'; __G.state.slot2 = 'terra'; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const hpA = g.hp; T.tp(g.pos.x + 4.5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const fl = g.flipped > 0; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); T.unsolo(); return { hpA, fl, hpB: g.hp }; });
+  check('armoured gloomshell shrugs off fire until a pillar flips it', r.hpA === 3 && r.fl && r.hpB < 3, JSON.stringify(r));
+  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomwing' && !x.dead); T.solo(g); __G.state.slot1 = 'ember'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y, g.pos.z); const up = g.pos.y - __G.player.pos.y; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const down = g.stun > 0 && !g.air; for (let i = 0; i < 5 && !g.dead; i++) { T.tp(g.pos.x + 5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(30); } const dead = g.dead; T.unsolo(); return { up, down, dead }; });
+  check('gust knocks a gloomwing out of the sky, fire finishes it', r.up > 2 && r.down && r.dead, JSON.stringify(r));
+  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomling' && x.isle === 'mist' && !x.dead); T.solo(g); __G.state.slot1 = 'tide'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(60); const soaked = g.soak > 0; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(40); const frozen = g.frozen > 0; __G.state.slot1 = 'ember'; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const dead = g.dead; T.unsolo(); return { soaked, frozen, dead }; });
+  check('water then wind freezes a gloomling; one hit shatters it', r.soaked && r.frozen && r.dead, JSON.stringify(r));
   r = await ev(() => { const h = __G.heart2.pos; T.tp(h.x + 2.2, h.y + 1, h.z + 1); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(620); return { pr, h2: __G.state.heart2, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && g.isle === 'mist').length }; });
   check('Mistmere wakes', r.h2 && !r.cut && r.alive === 0, JSON.stringify(r));
   await ev(() => { const h = __G.heart2.pos; T.tp(h.x - 24, h.y + 4, h.z + 6); __cam.yaw = -1.3; __cam.pitch = 0.22; __sim(120); }); await shot('m4-awake');
@@ -124,6 +134,10 @@ const { chromium } = require('playwright');
   await ev(() => { __cam.yaw = 0.8; __cam.pitch = 0.1; __sim(10); }); await shot('m5-bloom');
   r = await ev(() => { __sim(400); const fs = __G.ferryStone; T.tp(fs.x + 4, fs.top + 1, fs.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(720); return { cp: __G.state.checkpoint, at: fs.at, pos: T.pos() }; });
   check('ferry returns home', r.cp === 'home' && r.at === 'home', JSON.stringify(r));
+
+  // Pip's workshop and the double jump
+  r = await ev(() => { __G.state.motes = 200; const k = __G.pip.pos; T.tp(k.x - 2.2, k.y + 1, k.z - 2.2); __sim(10); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); let n = 0; while (!document.getElementById('dialogue').classList.contains('hidden') && n < 40) { __sim(20); __sim(1, { press: ['confirm'] }); n++; } const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; for (let i = 0; i < 4; i++) __sim(1, { press: ['down'] }); __sim(1, { press: ['confirm'] }); __sim(1, { press: ['back'] }); __sim(5); const y0 = __G.player.pos.y; __sim(1, { press: ['jump'], held: ['jump'] }); __sim(22, { held: ['jump'] }); __sim(1, { press: ['jump'], held: ['jump'] }); let mx = 0; for (let i = 0; i < 30; i++) { __sim(1, { held: ['jump'] }); mx = Math.max(mx, __G.player.pos.y - y0); } return { pr, open, title, motes: __G.state.motes, dbl: __G.player.canDouble, mx }; });
+  check('Pip sells the double jump for 60 motes', r.open && r.motes === 140 && r.dbl && r.mx > 4.5, JSON.stringify(r));
 
   // pause menu
   r = await ev(() => { __sim(1, { press: ['pause'] }); const open = !document.getElementById('pause').classList.contains('hidden'); __sim(1, { press: ['pause'] }); return { open, closed: document.getElementById('pause').classList.contains('hidden') }; });

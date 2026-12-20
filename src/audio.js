@@ -66,6 +66,8 @@ export function sfx(name, a = 0) {
     case 'tide': tone(280, t, 0.2, 'sine', 0.2, sfxGain, 720, 0.2); noise(t, 0.18, 500, 1400, 0.1, 2); break;
     case 'splash': noise(t, 0.35, 1600, 300, 0.28, 0.8); tone(420, t, 0.15, 'sine', 0.1, sfxGain, 180, 0.2); break;
     case 'ice': [24, 31, 36, 43].forEach((n, i) => tone(hz(n), t + i * 0.04, 0.5, 'sine', 0.09, sfxGain, null, 0.8)); noise(t, 0.4, 5000, 2500, 0.08, 3); break;
+    case 'clang': tone(900, t, 0.18, 'square', 0.07, sfxGain, 600, 0.4); tone(1350, t, 0.12, 'triangle', 0.08, sfxGain, null, 0.4); break;
+    case 'buy': [12, 19, 24].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.5, 'triangle', 0.14, sfxGain, null, 0.5)); break;
     case 'fall': tone(500, t, 0.7, 'sine', 0.14, sfxGain, 110, 0.4); break;
   }
 }

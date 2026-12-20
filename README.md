@@ -27,7 +27,10 @@ Two islands and a home, roughly 30 to 45 minutes:
 | Gale + Tide | Frostpath | Ice forms under your feet for a few seconds, even over open sky |
 | Terra + Tide | Bloom | A giant stalk with a spiral of leaves to climb |
 
-- Enemies that fear light, bouncy leaf pads grown with water, a relightable lighthouse, a hidden sky islet, a windmill with a secret, saving.
+- **Three kinds of gloomling**: the plain ones, armoured gloomshells that must be thrown into the air and flipped before spells hurt them, and flying gloomwings that swoop until a gust knocks them down. All of them fear light.
+- **Elements combine on enemies too**: a soaked gloomling takes extra damage, and wind freezes it solid so that one more hit shatters it.
+- **Home grows**: after Emberfall wakes, Pip the tinker opens a workshop at Lantern Rest where motes buy upgrades, including a double jump. After Mistmere wakes, a cottage and well appear.
+- Faint shafts of light mark each island's goals from a distance. Also: bouncy leaf pads grown with water, a relightable lighthouse, a hidden sky islet, a windmill with a secret, saving.
 
 ## Controls
 

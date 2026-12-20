@@ -1,19 +1,20 @@
 // Wispwild: boot, main loop, camera, story beats, saving.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { U, SKY, makeSky, makeCloudSea, patchLit } from './shaders.js';
 const patchLitMat = (color) => patchLit(new THREE.MeshLambertMaterial({ color, flatShading: true }));
-import { buildWorld, updateWorld, world, P, groundAt, rng, colliders, LAKE } from './world.js';
+import { buildWorld, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp } from './world.js';
 import { initFx, updateFx, setFxScale, burst, glowSprite } from './fx.js';
 import { initAudio, updateAudio, sfx, setAwake } from './audio.js';
 import { initInput, pollInput, consumeMouse, input, rumble } from './input.js';
 import { ui, WISP_INFO } from './ui.js';
 import { Player } from './player.js';
-import { populate, Motes } from './entities.js';
+import { populate, Motes, Keeper } from './entities.js';
 import { Spells, COOLDOWN, comboKey } from './spells.js';
 
 const params = new URLSearchParams(location.search);
@@ -92,7 +93,7 @@ const G = {
   spinWindmill() { this.millSpin = 14; if (!this.state.seen.mill) { this.state.seen.mill = 1; sfx('windmill'); const p = world.windmill.position; for (let i = 0; i < 10; i++) this.motes.add(new THREE.Vector3(p.x + (Math.random() - 0.5) * 7, p.y + 7 + Math.random() * 3, p.z + 4 + (Math.random() - 0.5) * 5), false); ui.hint('The old mill remembers the wind.', 5); save(); } },
 };
 window.__G = G;
-function freshState() { return { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], springs: [0, 0, 0], heart: false, heart2: false, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, checkpoint: 'home' }; }
+function freshState() { return { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], springs: [0, 0, 0], heart: false, heart2: false, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, up: {}, checkpoint: 'home' }; }
 // test hook: step the game without rendering, with scripted input
 window.__sim = (n, inp = {}) => { for (let i = 0; i < n; i++) { Object.assign(input, { moveX: 0, moveY: 0, lookX: 0, lookY: 0 }, inp.axes || {}); for (const a of ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back']) { input.held[a] = !!(inp.held && inp.held.includes(a)); input.pressed[a] = i === 0 && !!(inp.press && inp.press.includes(a)); } update(1 / 60); } };
 let saveT = 0; function queueSave() { saveT = 1.5; }
@@ -168,6 +169,42 @@ function keeperLines() {
   if (n === 0) return [['It chose you! An ember wisp. Ask it for fire and it will give it.', 'Cross the bridge to Emberfall. Three braziers once fed the heartstone of the isle. Light them again.', 'Mind the gloomlings. They hate the light. Use that.']];
   return [[`${n} of three braziers lit. I can see the glow from here.`, s.wisps.length < 2 ? 'They say a wind wisp nests on the tall hill in the west. You will want it to reach the far perch.' : 'Two wisps together can do things neither can alone. Try them in pairs.', s.lighthouse ? 'The lantern is with you.' : 'If you find loose motes of light, bring me twenty-five. My lantern has been dark too long.']];
 }
+// ---------- home grows: Pip's workshop, where motes buy upgrades ----------
+const UPGRADES = [
+  { id: 'magnet', name: 'Mote lure', desc: 'motes fly to you from further away', cost: 20 },
+  { id: 'light', name: 'Brighter wisps', desc: 'your circle of colour grows', cost: 30 },
+  { id: 'swift', name: 'Quick hands', desc: 'spells are ready again sooner', cost: 40 },
+  { id: 'heart', name: 'Stout heart', desc: 'one more heart', cost: 50 },
+  { id: 'feather', name: 'Feather step', desc: 'jump a second time in mid-air', cost: 60 },
+];
+function applyUpgrades() { const u = G.state.up; G.magnet = u.magnet ? 9.5 : 4.6; G.cdRate = u.swift ? 1.4 : 1; G.player.canDouble = !!u.feather; }
+G.openShop = () => openShop(); // exposed for tools/shot.js
+function openShop() {
+  const s = G.state;
+  ui.openPause(UPGRADES.map((u) => ({
+    label: () => s.up[u.id] ? `${u.name} &nbsp;&middot;&nbsp; yours` : `${u.name}: ${u.desc} &nbsp;&middot;&nbsp; ${u.cost} motes`,
+    act: () => {
+      if (s.up[u.id]) return; if (s.motes < u.cost) { sfx('clang'); ui.hint(`You need ${u.cost - s.motes} more motes for that.`, 4); return; }
+      s.motes -= u.cost; s.up[u.id] = 1; ui.motes(s.motes); sfx('buy'); rumble(0.4, 0.6, 200);
+      if (u.id === 'heart') { s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; }
+      applyUpgrades(); save();
+    },
+  })).concat([{ label: () => `Leave &nbsp;&middot;&nbsp; you have ${s.motes} motes`, act: () => ui.closePause() }]), "Pip's workshop", false);
+}
+// Lantern Rest fills up as isles wake: stage 1 after Emberfall (Pip and a stall), stage 2 after Mistmere (a cottage and a well).
+function growHome(announce) {
+  const s = G.state, A = G.assets;
+  if (s.heart && !G.pip) {
+    const scn = cloneSkinned(A.keeper.scene); scn.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData = {}; o.material.color.set(0xffc27a); } });
+    G.pip = new Keeper({ scene: scn, animations: A.keeper.animations }, P('home', 8.5, 11), scene); G.pip.model.rotation.y = -2.4;
+    placeProp(scene, A.tent, 'home', 11, 13.2, 4.6, 2.3, 1.7); placeProp(scene, A.crate_A_big, 'home', 6.6, 13, 4.6, 0.5, 0.9); placeProp(scene, A.barrel, 'home', 11.4, 9.6, 4.6, 0, 0.7);
+    if (announce) burst(G.pip.pos.clone().setY(G.pip.pos.y + 1), { n: 40, color: 0xffd98a, speed: 5, life: 1, size: 0.5 });
+  }
+  if (s.heart2 && !G.cottage) {
+    G.cottage = placeProp(scene, A.building_home_B_blue, 'home', -9.5, 12.5, 6.4, 0.9, 3); placeProp(scene, A.building_well_blue, 'home', -3, 14, 4.6, 0, 1.3); placeProp(scene, A.flag_blue, 'home', -13, 8.5, 5, 1);
+  }
+}
+
 function relight() {
   const s = G.state; s.motes -= 25; s.lighthouse = true; s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; ui.motes(s.motes);
   applyLighthouse(false); sfx('brazier'); sfx('wisp'); rumble(0.8, 0.8, 500); ui.flash(0.5, '#ffe9b0');
@@ -183,8 +220,9 @@ function updateCutscene(dt) {
   if (c.stage === 1 && c.t > 2.6) { c.stage = 2; ui.banner('the isle of', main ? 'Emberfall' : 'Mistmere', 'is awake'); }
   if (c.stage === 2 && c.t > 8.5) {
     G.cut = null; G.player.frozen = false; h.wave = WAVE[c.isle];
-    if (main) { ui.objective('Emberfall is awake. Another isle is waiting in the dark.', 14); ui.hint(G.state.lighthouse ? 'The lantern has found another isle. Talk to Sable at Lantern Rest.' : 'Bring Sable twenty-five motes to wake the lantern. It will show the way to the next isle.', 12); }
-    else { ui.objective('Mistmere is awake. Two isles shine in the dark.', 14); ui.hint('Thank you for playing Wispwild so far. Both isles are yours to explore, and more are coming.', 14); }
+    if (main) { ui.objective('Emberfall is awake. Another isle is waiting in the dark.', 14); ui.hint((G.state.lighthouse ? 'The lantern has found another isle. Talk to Sable at Lantern Rest.' : 'Bring Sable twenty-five motes to wake the lantern. It will show the way to the next isle.') + ' A tinker has set up shop there too.', 12); }
+    growHome(true);
+    if (!main) { ui.objective('Mistmere is awake. Two isles shine in the dark.', 14); ui.hint('Thank you for playing Wispwild so far. Both isles are yours to explore, and more are coming.', 14); }
     save();
   }
 }
@@ -193,6 +231,7 @@ function updateCutscene(dt) {
 function findInteract() {
   const pl = G.player.pos, s = G.state;
   for (const k of ['ember', 'gale', 'terra', 'tide']) { const w = G.wisps[k]; if (!w.friend && w.obj.position.distanceTo(pl) < 4) return { html: `<span class="btn x">X</span> Reach out to the little light`, act: () => befriend(k) }; }
+  if (G.pip && G.pip.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Visit Pip's workshop`, act: () => { if (s.seen.pip) return openShop(); s.seen.pip = 1; ui.say('Pip, the tinker', ['Oh! A customer. I walked here the moment the colour came back to Emberfall.', 'I make things out of light. You bring the motes, I do the tinkering. Have a look.'], openShop); } };
   if (G.keeper.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Talk to Sable`, act: () => { const [lines, done] = keeperLines(); ui.say('Sable, keeper of the lantern', lines, done); } };
   if (G.heart.ready && !s.heart && G.heart.pos.distanceTo(pl) < 8) return { html: `<span class="btn x">X</span> Wake the heartstone`, act: () => wakeHeart('main') };
   if (G.heart2.ready && !s.heart2 && G.heart2.pos.distanceTo(pl) < 5.5) return { html: `<span class="btn x">X</span> Wake the heartstone`, act: () => wakeHeart('mist') };
@@ -240,7 +279,8 @@ function cycleSlot(which) {
 const cA = new THREE.Color(), cB = new THREE.Color();
 function updateLook(dt) {
   const s = G.state, pl = G.player, L = U.uLit.value;
-  const bubble = [0, 7, 8.5, 10, 11][s.wisps.length]; G.bubble = (G.bubble ?? 0) + (bubble - (G.bubble ?? 0)) * Math.min(1, dt * 1.5);
+  const bubble = [0, 7, 8.5, 10, 11][s.wisps.length] + (s.up.light && s.wisps.length ? 3.5 : 0);
+  for (const b of G.braziers) b.beacon.visible = !s.heart; for (const b of G.springs) b.beacon.visible = !s.heart2; G.bubble = (G.bubble ?? 0) + (bubble - (G.bubble ?? 0)) * Math.min(1, dt * 1.5);
   L[0].set(pl.pos.x, pl.pos.y + 1, pl.pos.z, G.bubble);
   G.lamps().forEach((b, i) => L[1 + i].set(b.pos.x, b.pos.y + 2, b.pos.z, b.radius));
   if (s.lighthouse) { G.lhGrow = Math.min(1, (G.lhGrow ?? 1) + dt * 0.3); const lp = world.lighthouse.position; L[4].set(lp.x, lp.y, lp.z, 34 * G.lhGrow); }
@@ -297,7 +337,7 @@ function update(dt) {
   for (const k in G.wisps) G.wisps[k].update(dt, G);
   G.motes.update(dt, G); for (const b of G.braziers) b.update(dt, G); for (const b of G.brambles) b.update(dt, G); for (const g of G.gloomlings) g.update(dt, G);
   for (const b of G.springs) b.update(dt, G); for (const b of G.seeds) b.update(dt, G);
-  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
+  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
   updateFx(dt); updateLook(dt); updateCamera(dt); U.uPlayer.value.copy(pl.pos);
   ui.update(dt, input); ui.hearts(pl.hp, pl.maxHp);
@@ -331,7 +371,7 @@ async function boot() {
   const loader = new GLTFLoader(manager), get = (u) => loader.loadAsync(u);
   const worldNames = ['tree_single_A', 'tree_single_B', 'rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E', 'cloud_big', 'cloud_small', 'waterlily_A', 'waterplant_A', 'building_home_A_blue', 'building_home_B_blue', 'building_windmill_blue', 'building_well_blue', 'building_destroyed', 'barrel', 'crate_A_big', 'tent', 'flag_blue', 'sack', 'wheelbarrow'];
   const [mage, keeper, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), get('assets/models/chars/Rogue_Hooded.glb'), ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
-  const assets = { keeper }; worldNames.forEach((n, i) => { assets[n] = models[i].scene; });
+  const assets = G.assets = { keeper }; worldNames.forEach((n, i) => { assets[n] = models[i].scene; });
 
   load(); if (params.get('fresh')) G.state = freshState();
   if (params.get('give')) G.state.wisps = +params.get('give') > 1 ? ['ember', 'gale', 'terra', 'tide'] : ['ember', 'gale', 'terra'];
@@ -352,6 +392,8 @@ async function boot() {
   if (s.springs[0] && s.springs[1] && s.springs[2]) LAKE.level = LAKE.full;
   for (const [flag, h, isle] of [[s.heart, G.heart, 'main'], [s.heart2, G.heart2, 'mist']]) if (flag) { h.awake = true; h.wave = WAVE[isle]; for (const g of G.gloomlings) if (g.isle === isle) { g.dead = true; g.obj.visible = false; } }
   makeFerry(s.checkpoint === 'mist' ? 'mist' : 'home');
+  s.up = s.up || {}; if (params.get('up')) for (const u of UPGRADES) s.up[u.id] = 1;
+  applyUpgrades(); growHome(false);
   if (s.lighthouse) applyLighthouse(true);
   if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }
   ui.motes(s.motes);

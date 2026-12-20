@@ -199,6 +199,8 @@ function placeModel(scene, model, pos, scale, rotY = 0, shadow = true) {
   scene.add(o); return o;
 }
 
+// Add a model on the ground of an island after the world is built (home grows as isles wake).
+export function placeProp(scene, model, id, lx, lz, s, ry = 0, cr = 0) { const p = P(id, lx, lz, -0.05); const o = placeModel(scene, model, p, s, ry); if (cr) colliders.push({ x: p.x, z: p.z, r: cr, top: p.y + 6 }); return o; }
 export const world = { windmill: null, lighthouse: null, water: null, grassMeshes: [], decoClouds: [] };
 
 export function buildWorld(scene, assets, quality) {

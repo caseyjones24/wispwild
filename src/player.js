@@ -84,6 +84,10 @@ export class Player {
       v.y = JUMP_V; this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null;
       this.play('Jump_Start', 0.05, true, 1.6); this.lockT = 0.16; sfx('jump'); burst(p, { n: 8, color: 0xfff3d0, speed: 2.5, life: 0.35, size: 0.3, flat: true });
     }
+    else if (this.jumpBuf > 0 && !this.grounded && this.canDouble && !this.doubled && this.coyote <= 0 && this.airT > 0.08 && !this.frozen) { // feather step: a second jump in mid-air
+      v.y = 11.8; this.jumpBuf = 0; this.doubled = true; this.launched = false; this.gliding = false; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.14; sfx('jump'); sfx('pop');
+      burst(p, { n: 16, color: 0xfff0c8, speed: 4, life: 0.45, size: 0.35, flat: true });
+    }
     if (!input.held.jump && v.y > 0 && !this.grounded && this.lift <= 0 && !this.launched) v.y -= v.y * Math.min(1, dt * 9); // short hop when released early
 
     // --- gravity, glide, updrafts ---
@@ -117,14 +121,14 @@ export class Player {
     const { gy, on } = this.floorAt(p.x, p.z, p.y, G);
     const wasGrounded = this.grounded;
     if (v.y <= 0 && on && on.bounce && p.y <= gy + 0.001) { // leaf pads throw you back up
-      p.y = gy; v.y = on.bounce; this.grounded = false; this.standingOn = null; this.launched = true; this.airDodged = false; this.gustJumped = false; this.airT = 0.2; this.coyote = 0;
+      p.y = gy; v.y = on.bounce; this.doubled = false; this.grounded = false; this.standingOn = null; this.launched = true; this.airDodged = false; this.gustJumped = false; this.airT = 0.2; this.coyote = 0;
       on.bounceT = 0.35; sfx('pop'); burst(v3.set(p.x, gy + 0.1, p.z), { n: 10, color: 0x9be87a, speed: 3, life: 0.4, size: 0.3, flat: true });
     } else
     if (v.y <= 0 && (p.y <= gy + 0.001 || (wasGrounded && p.y - gy < 0.55))) {
       if (!wasGrounded) {
         const hard = v.y < -16; if (this.airT > 0.25) { sfx('land'); burst(v3.set(p.x, gy + 0.1, p.z), { n: hard ? 16 : 8, color: 0xf3ead0, speed: hard ? 4 : 2.4, life: 0.4, size: 0.34, flat: true }); if (hard) { rumble(0.5, 0.3, 90); G.shake(0.25); } this.landT = 0.12; }
       }
-      p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false;
+      p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.doubled = false; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false;
       if (on && on.vy) p.y = on.top;
     } else { if (wasGrounded) this.airT = 0; this.grounded = false; this.standingOn = null; }
     this.wading = this.grounded && inWater(p.x, p.z, p.y);
