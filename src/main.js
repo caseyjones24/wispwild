@@ -119,7 +119,7 @@ function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if
 
 // ---------- camera ----------
 const cam = window.__cam = { yaw: 0, pitch: 0.32, dist: 9.5, target: new THREE.Vector3(), idle: 0, distNow: 9.5 };
-const camPos = new THREE.Vector3();
+const camPos = new THREE.Vector3(), CAM_MIN = 5;
 function updateCamera(dt, snap = false) {
   const pl = G.player, [mdx, mdy] = consumeMouse();
   if (!G.cut && G.mode === 'play') {
@@ -138,9 +138,17 @@ function updateCamera(dt, snap = false) {
   const cp = Math.cos(cam.pitch);
   // pull the camera in if a tree, rock or building sits between it and the player
   let dist = cam.distNow; const hx = Math.sin(cam.yaw) * cp, hy = Math.sin(cam.pitch), hz = Math.cos(cam.yaw) * cp;
-  for (let d = 1.5; d <= cam.distNow; d += 0.75) { const x = cam.target.x + hx * d, y = cam.target.y + hy * d, z = cam.target.z + hz * d; let blocked = false; for (const c of colliders) { if (y < c.top && (x - c.x) ** 2 + (z - c.z) ** 2 < ((c.cr ?? c.r) + 0.4) ** 2) { blocked = true; break; } } if (blocked) { dist = Math.max(1.6, d - 0.9); break; } }
-  cam.clip = Math.min(dist, (cam.clip ?? dist) + dt * 8); dist = cam.clip;
-  camPos.set(cam.target.x + hx * dist, cam.target.y + hy * dist + 0.6, cam.target.z + hz * dist);
+  // never closer than CAM_MIN: if something blocks nearer than that, lift the camera over it instead of zooming into the player
+  let lift = 0;
+  for (let d = 2.5; d <= cam.distNow; d += 0.75) {
+    const x = cam.target.x + hx * d, y = cam.target.y + hy * d, z = cam.target.z + hz * d; let hit = null;
+    for (const c of colliders) { const r = (c.cr ?? c.r) + 0.2; if (y < c.top && (x - c.x) ** 2 + (z - c.z) ** 2 < r * r && (pl.pos.x - c.x) ** 2 + (pl.pos.z - c.z) ** 2 > (r + 1) ** 2) { hit = c; break; } }
+    if (hit) { dist = Math.max(CAM_MIN, d - 0.9); if (d - 0.9 < CAM_MIN) lift = Math.min(3, Math.max(0, hit.top - y + 0.6)); break; }
+  }
+  cam.clip = Math.min(dist, (cam.clip ?? dist) + dt * 5); dist = cam.clip;
+  cam.lift = (cam.lift ?? 0) + (lift - (cam.lift ?? 0)) * Math.min(1, dt * 4);
+  camPos.set(cam.target.x + hx * dist, cam.target.y + hy * dist + 0.6 + cam.lift, cam.target.z + hz * dist);
+  G.camDist = camPos.distanceTo(cam.target);
   const gy = groundAt(camPos.x, camPos.z, camPos.y + 6); if (gy > -1e8 && camPos.y < gy + 0.7) camPos.y = gy + 0.7; // don't sink into hills
   if (G.shakeAmt > 0) { camPos.x += (Math.random() - 0.5) * G.shakeAmt; camPos.y += (Math.random() - 0.5) * G.shakeAmt; G.shakeAmt = Math.max(0, G.shakeAmt - dt * 1.6); }
   camera.position.copy(camPos); camera.lookAt(cam.target);
@@ -158,7 +166,7 @@ function respawn(full) {
 function slotWisps() {
   const s = G.state; if (s.slot1 && !s.wisps.includes(s.slot1)) s.slot1 = null; if (s.slot2 && !s.wisps.includes(s.slot2)) s.slot2 = null;
   if (!s.slot1) s.slot1 = s.wisps.find((w) => w !== s.slot2) || null; if (!s.slot2) s.slot2 = s.wisps.find((w) => w !== s.slot1) || null;
-  s.wisps.forEach((k, i) => { G.wisps[k].friend = true; G.wisps[k].slot = i; });
+  s.wisps.forEach((k, i) => { G.wisps[k].friend = true; G.wisps[k].slot = i; }); G.friendCount = s.wisps.length;
   G.player.canGlide = s.wisps.includes('gale');
 }
 const WISP_BLURB = {

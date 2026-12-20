@@ -33,12 +33,20 @@ export class Wisp {
   update(dt, G) {
     this.t += dt; this.pulse = Math.max(0, this.pulse - dt * 2);
     const p = this.obj.position, blink = (this.t % 3.7) < 0.12 ? 0.15 : 1;
-    this.face.scale.set(0.78 * (1 + this.pulse * 0.6), 0.78 * blink * (1 + this.pulse * 0.6), 1); this.glow.scale.setScalar(3.2 + Math.sin(this.t * 3) * 0.3 + this.pulse * 3);
     if (this.friend) {
-      const pl = G.player, a = G.time * 1.1 + this.slot * 2.2, r = 1.25;
-      v3.set(pl.pos.x + Math.cos(a) * r, pl.pos.y + 1.9 + Math.sin(this.t * 2.3) * 0.22 + this.slot * 0.25, pl.pos.z + Math.sin(a) * r);
-      p.lerp(v3, Math.min(1, dt * 7));
-    } else { p.y = this.home.y + Math.sin(this.t * 1.6) * 0.3; }
+      // companions sit in a small, dim crown above the player's head so they never cover the view; they flare when their spell is cast
+      const pl = G.player, n = Math.max(1, G.friendCount ?? 1), a = G.time * 0.8 + this.slot * (6.283 / n), r = 0.75;
+      v3.set(pl.pos.x + Math.cos(a) * r, pl.pos.y + 2.75 + Math.sin(this.t * 2.3) * 0.1, pl.pos.z + Math.sin(a) * r);
+      p.lerp(v3, Math.min(1, dt * 9));
+      const fade = Math.min(1, Math.max(0, ((G.camDist ?? 9) - 3) / 3));
+      const fs = 0.42 * (1 + this.pulse * 0.5);
+      this.face.scale.set(fs, fs * blink, 1); this.face.material.opacity = fade;
+      this.glow.scale.setScalar(1.3 + this.pulse * 2.2); this.glow.material.opacity = (0.28 + this.pulse * 0.45) * fade;
+      if (Math.random() < dt * 2.5) spawn(p, { x: (Math.random() - 0.5) * 0.3, y: 0.3, z: (Math.random() - 0.5) * 0.3 }, { color: this.color, life: 0.5, size: 0.12 });
+      return;
+    }
+    this.face.scale.set(0.78 * (1 + this.pulse * 0.6), 0.78 * blink * (1 + this.pulse * 0.6), 1); this.glow.scale.setScalar(3.2 + Math.sin(this.t * 3) * 0.3 + this.pulse * 3);
+    p.y = this.home.y + Math.sin(this.t * 1.6) * 0.3;
     if (Math.random() < dt * 9) spawn(p, { x: (Math.random() - 0.5) * 0.6, y: 0.5 + Math.random() * 0.5, z: (Math.random() - 0.5) * 0.6 }, { color: this.color, life: 0.7, size: 0.2 });
   }
 }
