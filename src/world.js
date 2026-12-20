@@ -13,7 +13,11 @@ const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 
 // ---------- island definitions (local coords: x east, z south; centre at cx,cz; ground at cy + h) ----------
 const MAIN = { x: 0, y: 2, z: -88 };
-export const POND = { lx: 24, lz: 12, r: 9.5, level: -1.55 };
+const MIST = { x: 172, y: 4, z: 6 };
+export const POND = { island: 'main', lx: 24, lz: 12, r: 9.5, level: -1.55 };
+// Mistmere's lake starts dry (level far below the bed) and fills to `full` when its three springs wake.
+export const LAKE = { island: 'mist', lx: 0, lz: 0, r: 19, level: -12, full: -0.85 };
+export const WATERS = [POND, LAKE];
 export const ISLANDS = [
   { id: 'home', cx: 0, cy: 0, cz: 0, R: 19, depth: 16, seed: 1, wob: 0.07, grass: 1,
     h: (x, z) => (fbm(x * 0.09 + 3, z * 0.09) - 0.5) * 0.9 + 1.5 * g(x + 6, z + 3, 5),
@@ -29,6 +33,11 @@ export const ISLANDS = [
   { id: 'step2', cx: MAIN.x + 37, cy: 11.1, cz: MAIN.z + 15, R: 2.7, depth: 3.5, seed: 5, wob: 0.12, grass: 0, h: () => 0, paths: [] },
   { id: 'crown', cx: MAIN.x + 31, cy: 13.6, cz: MAIN.z + 8, R: 6, depth: 7, seed: 6, wob: 0.1, grass: 1,
     h: (x, z) => 0.7 * g(x, z, 2.5), paths: [] },
+  // Mistmere: a ring of land around a deep lake bed, with a small islet in the middle
+  { id: 'mist', cx: MIST.x, cy: MIST.y, cz: MIST.z, R: 44, depth: 30, seed: 7, wob: 0.09, grass: 1,
+    h: (x, z) => { const d = Math.hypot(x, z); return (fbm(x * 0.05 + 30, z * 0.05 + 8) - 0.5) * 2 - 7.5 * sstep(19, 12, d) + 8.3 * sstep(6.5, 3.2, d) + 5 * g(x - 24, z + 22, 8) + 3.5 * g(x + 20, z - 26, 9); },
+    paths: [[[-44, 0], [-32, 2], [-24, 5]], [[-24, 5], [-20, 17], [-6, 26], [4, 28]], [[-24, 5], [-22, -10], [-12, -24], [0, -30], [14, -27]]] },
+  { id: 'ledge', cx: MIST.x + 27, cy: MIST.y + 12.6, cz: MIST.z - 25, R: 6.5, depth: 7, seed: 8, wob: 0.1, grass: 1, h: (x, z) => 0.5 * g(x, z, 3), paths: [] },
 ];
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 
@@ -46,7 +55,7 @@ export function groundAt(x, z, yRef = 1e9) {
     if (r2 > isl.R * isl.R * 1.5) continue;
     if (Math.sqrt(r2) > edgeR(isl, Math.atan2(lz, lx))) continue;
     let y = isl.cy + localH(isl, lx, lz);
-    if (isl.id === 'main') { const wy = isl.cy + POND.level - 0.75; if (y < wy) y = wy; } // wade, don't sink
+    for (const w of WATERS) if (w.island === isl.id) { const wy = isl.cy + w.level - 0.75; if (y < wy) y = wy; } // wade, don't sink
     // Islands are solid: if you end up a little way inside one (fast dash uphill, low frame rate), you are put back on top
     // rather than falling through. Islets floating well overhead are ignored.
     if (y <= yRef + 0.7 + Math.min(4, isl.depth * 0.5) && y > best) best = y;
@@ -54,8 +63,11 @@ export function groundAt(x, z, yRef = 1e9) {
   return best;
 }
 export function inWater(x, z, y) {
-  const m = byId.main, lx = x - m.cx - POND.lx, lz = z - m.cz - POND.lz;
-  return lx * lx + lz * lz < POND.r * POND.r && y < m.cy + POND.level + 0.1 && m.cy + localH(m, x - m.cx, z - m.cz) < m.cy + POND.level;
+  for (const w of WATERS) {
+    const m = byId[w.island], lx = x - m.cx - w.lx, lz = z - m.cz - w.lz;
+    if (lx * lx + lz * lz < w.r * w.r && y < m.cy + w.level + 0.1 && m.cy + localH(m, x - m.cx, z - m.cz) < m.cy + w.level) return true;
+  }
+  return false;
 }
 // World position on the ground of an island from local coords.
 export function P(id, lx, lz, up = 0) { const i = byId[id]; return new THREE.Vector3(i.cx + lx, i.cy + localH(i, lx, lz) + up, i.cz + lz); }
@@ -85,7 +97,7 @@ export function rampAt(x, z, yRef) {
 
 // ---------- colours ----------
 const C = (h) => new THREE.Color(h);
-const PAL = { grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c) };
+const PAL = { grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a) };
 function distToPaths(isl, lx, lz) {
   let best = 1e9;
   for (const p of isl.paths) for (let i = 0; i < p.length - 1; i++) {
@@ -111,6 +123,11 @@ function surface(isl, lx, lz) {
     const d = Math.hypot(lx - POND.lx, lz - POND.lz), s = 1 - sstep(POND.r - 1.5, POND.r + 2.2, d);
     tmpC.lerp(PAL.sand, s); grow *= 1 - sstep(0.1, 0.5, s);
     const dais = 1 - sstep(6.5, 8, Math.hypot(lx, lz)); tmpC.lerp(PAL.rock, dais * 0.85); grow *= 1 - dais;
+  }
+  if (isl.id === 'mist') {
+    tmpC.lerp(PAL.reed, 0.3);
+    const h = isl.h(lx, lz), bed = 1 - sstep(-1.7, -0.3, h); tmpC.lerp(PAL.mud, bed); grow *= 1 - sstep(0.05, 0.4, bed); // the dry lake bed
+    const top = 1 - sstep(2.4, 3.6, Math.hypot(lx, lz)); tmpC.lerp(PAL.rock, top * 0.85); grow *= 1 - top;
   }
   if (!isl.grass) { tmpC.copy(PAL.rock).lerp(PAL.grassC, 0.35); }
   return { color: tmpC, grow };
@@ -182,7 +199,7 @@ function placeModel(scene, model, pos, scale, rotY = 0, shadow = true) {
   scene.add(o); return o;
 }
 
-export const world = { windmill: null, lighthouse: null, water: null, grass: null, decoClouds: [] };
+export const world = { windmill: null, lighthouse: null, water: null, grassMeshes: [], decoClouds: [] };
 
 export function buildWorld(scene, assets, quality) {
   let R = rng(1234);
@@ -197,7 +214,8 @@ export function buildWorld(scene, assets, quality) {
   ];
   for (const f of far) scene.add(buildIsland(f));
   for (let i = 0; i < 14; i++) { // drifting rock crumbs
-    const a = R() * 6.28, d = 70 + R() * 170;
+    const a = R() * 6.28, d = 70 + R() * 170, cxx = Math.cos(a) * d, czz = -88 + Math.sin(a) * d;
+    if (Math.hypot(cxx - MIST.x, czz - MIST.z) < 80 || (cxx > 10 && cxx < 135 && Math.abs(czz) < 25)) { R(); R(); R(); continue; } // keep Mistmere and the ferry lane clear
     scene.add(buildIsland({ id: 'crumb' + i, cx: Math.cos(a) * d, cy: -10 + R() * 50, cz: -88 + Math.sin(a) * d, R: 2 + R() * 5, depth: 4 + R() * 7, seed: 20 + i, wob: 0.14, grass: 1, paths: [], h: () => 0 }));
   }
 
@@ -206,6 +224,7 @@ export function buildWorld(scene, assets, quality) {
   const M = (p, s, ry, sy = 1) => new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s * sy, s));
   const keepClear = [ // [island, lx, lz, radius] spots that must stay open
     ['home', 0, 0, 30], ['main', 0, 0, 12], ['main', 6, 34, 6], ['main', 22, -30, 9], ['main', -26, -8, 13], ['main', POND.lx, POND.lz, 12], ['main', -4, -40, 9], ['main', 14, 26, 9], ['main', -14, 30, 7], ['main', 0, 46, 8], ['perch', 0, 0, 4], ['crown', 0, 0, 3.5],
+    ['mist', 0, 0, 22], ['mist', -41, 0, 8], ['mist', -24, 5, 6], ['mist', 4, 28, 7], ['mist', 24, -22, 11], ['mist', 14, -27, 6], ['mist', -20, 26, 8], ['ledge', 0, 0, 3.5],
   ];
   const clear = (id, lx, lz) => keepClear.some((k) => k[0] === id && Math.hypot(lx - k[1], lz - k[2]) < k[3]);
   function scatterTrees(id, count, minR, maxR) {
@@ -220,33 +239,34 @@ export function buildWorld(scene, assets, quality) {
       n++;
     }
   }
-  scatterTrees('main', 80, 0.12, 0.95);
+  scatterTrees('main', 80, 0.12, 0.95); scatterTrees('mist', 46, 0.48, 0.95);
   // hand-placed trees
-  for (const [id, lx, lz, s] of [['home', 9, 3, 5.5], ['home', -11, 7, 6.2], ['home', 10, -9, 5], ['perch', 4, -3, 5], ['crown', -3, 2.5, 4.5], ['main', -8, 44, 5.8], ['main', 9, 45, 5.4]]) {
+  for (const [id, lx, lz, s] of [['home', 9, 3, 5.5], ['home', -11, 7, 6.2], ['home', 10, -9, 5], ['perch', 4, -3, 5], ['crown', -3, 2.5, 4.5], ['main', -8, 44, 5.8], ['main', 9, 45, 5.4], ['ledge', 3.2, 2.5, 4.4], ['mist', -38, 8, 5.6], ['mist', -37, -9, 5.2]]) {
     const p = P(id, lx, lz, -0.15); treeSpots[(lx > 0) ? 'a' : 'b'].push(M(p, s, lx)); colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + s, cr: s * 0.27 });
   }
   function scatterRocks(id, count) {
     const isl = byId[id];
     for (let n = 0, tries = 0; n < count && tries < count * 20; tries++) {
       const a = R() * 6.28, r = Math.sqrt(R()) * isl.R * 0.93, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
-      if (r > edgeR(isl, a) - 1.5 || distToPaths(isl, lx, lz) < 2 || (id === 'main' && Math.hypot(lx, lz) < 9)) continue;
+      if (r > edgeR(isl, a) - 1.5 || distToPaths(isl, lx, lz) < 2 || (id === 'main' && Math.hypot(lx, lz) < 9) || (id === 'mist' && Math.hypot(lx, lz) < 5)) continue;
       const big = R() < 0.22, s = big ? 9 + R() * 9 : 3 + R() * 4, p = P(id, lx, lz, -0.1);
       rockSpots[Math.floor(R() * 5)].push(M(p, s, R() * 6.28, big ? 1.6 : 1.2));
       if (big) colliders.push({ x: p.x, z: p.z, r: s * 0.13, top: p.y + s * 0.11 });
       n++;
     }
   }
-  scatterRocks('main', 70); scatterRocks('home', 10); scatterRocks('perch', 5); scatterRocks('crown', 3);
+  scatterRocks('main', 70); scatterRocks('home', 10); scatterRocks('perch', 5); scatterRocks('crown', 3); scatterRocks('mist', 46); scatterRocks('ledge', 3);
   // the stone circle in the north
   for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + 0.4, p = P('main', -4 + Math.cos(a) * 6.5, -40 + Math.sin(a) * 6.5, -0.2); rockSpots[i % 5].push(M(p, 14, a, 2.6)); colliders.push({ x: p.x, z: p.z, r: 1.5, top: p.y + 3 }); }
   instanced(scene, assets.tree_single_A, treeSpots.a); instanced(scene, assets.tree_single_B, treeSpots.b);
   ['A', 'B', 'C', 'D', 'E'].forEach((k, i) => instanced(scene, assets['rock_single_' + k], rockSpots[i]));
 
   // ----- grass -----
-  const blades = [], density = [0.6, 1.5, 2.3][quality], Rm = R;
+  const density = [0.6, 1.5, 2.3][quality], Rm = R; world.grassMeshes = [];
   R = rng(555); // grass and decoration use their own sequence so the layout is the same at every quality level
   for (const isl of ISLANDS) {
     if (!isl.grass) continue;
+    const blades = [];
     const count = Math.round(isl.R * isl.R * Math.PI * 7.5 * density);
     for (let n = 0; n < count; n++) {
       const a = R() * 6.28, r = Math.sqrt(R()) * edgeR(isl, a) * 0.985, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
@@ -254,13 +274,14 @@ export function buildWorld(scene, assets, quality) {
       const tall = fbm(lx * 0.15 + 5, lz * 0.15 + isl.seed) ;
       blades.push({ x: isl.cx + lx, y: isl.cy + localH(isl, lx, lz) - 0.03, z: isl.cz + lz, h: 0.24 + tall * 0.5 + R() * 0.16, ang: R() * 6.28, r: s.color.r, g: s.color.g, b: s.color.b });
     }
+    // one grass mesh per island, so far-away islands can be switched off
+    const gm = makeGrass(blades); gm.userData = { x: isl.cx, z: isl.cz, R: isl.R }; scene.add(gm); world.grassMeshes.push(gm);
   }
-  world.grass = makeGrass(blades); scene.add(world.grass);
 
   // flowers: small bright dots, instanced
   const fl = [], flCols = [0xfff2a8, 0xff9ec4, 0xffffff, 0xb9a2ff, 0xffb86b];
-  for (let n = 0; n < 420 * density; n++) {
-    const isl = R() < 0.85 ? byId.main : (R() < 0.5 ? byId.home : byId.perch);
+  for (let n = 0; n < 700 * density; n++) {
+    const isl = [byId.main, byId.main, byId.main, byId.main, byId.mist, byId.mist, byId.mist, byId.home, byId.perch][Math.floor(R() * 9)];
     const a = R() * 6.28, r = Math.sqrt(R()) * edgeR(isl, a) * 0.95, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
     if (surface(isl, lx, lz).grow < 0.8 || fbm(lx * 0.09, lz * 0.09 + 20) < 0.5) continue;
     fl.push({ p: new THREE.Vector3(isl.cx + lx, isl.cy + localH(isl, lx, lz) + 0.55 + R() * 0.25, isl.cz + lz), c: flCols[Math.floor(R() * flCols.length)] });
@@ -273,6 +294,19 @@ export function buildWorld(scene, assets, quality) {
   // ----- water -----
   const water = makeWater(POND.r + 1.5); water.position.copy(P('main', POND.lx, POND.lz)); water.position.y = MAIN.y + POND.level; scene.add(water); world.water = water;
   for (let i = 0; i < 7; i++) { const a = R() * 6.28, r = 2 + R() * 5; const p = new THREE.Vector3(MAIN.x + POND.lx + Math.cos(a) * r, MAIN.y + POND.level + 0.02, MAIN.z + POND.lz + Math.sin(a) * r); placeModel(scene, assets[i % 2 ? 'waterlily_A' : 'waterplant_A'], p, 5, R() * 6, false); }
+
+  const lake = makeWater(LAKE.r + 1.5); lake.position.set(MIST.x, MIST.y + LAKE.level, MIST.z); lake.visible = false; scene.add(lake); world.lake = lake;
+
+  // ----- ferry jetties (home east side, Mistmere west side) -----
+  const jwood = patchLit(new THREE.MeshLambertMaterial({ color: 0x9a6b42 }));
+  for (const [ja, jb] of [[P('home', 17.6, 0.5), P('home', 17.6, 0.5).add(new THREE.Vector3(7.5, 0, 0))], [P('mist', -42.5, 0), P('mist', -42.5, 0).add(new THREE.Vector3(-7.5, 0, 0))]]) {
+    jb.y = ja.y; ramps.push({ a: ja, b: jb, w: 1.7 });
+    const n = 12, jm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.16, 3.2), jwood, n);
+    for (let i = 0; i < n; i++) jm.setMatrixAt(i, new THREE.Matrix4().setPosition(ja.clone().lerp(jb, (i + 0.5) / n).setY(ja.y - 0.08)));
+    jm.castShadow = true; jm.receiveShadow = true; scene.add(jm);
+    for (const t of [0.5, 1]) for (const sg of [-1, 1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 2.2, 6), jwood); post.position.copy(ja).lerp(jb, t); post.position.z += sg * 1.6; post.position.y += 0.4; scene.add(post); }
+  }
+  world.docks = { home: P('home', 17.6, 0.5).add(new THREE.Vector3(6, 0, 0)), mist: P('mist', -42.5, 0).add(new THREE.Vector3(-6, 0, 0)) };
 
   // ----- bridge home -> main -----
   const a = P('home', 0, -18.2), b = P('main', 0, 50.4);
@@ -328,7 +362,9 @@ export function buildWorld(scene, assets, quality) {
   }
 }
 
-export function updateWorld(dt, t) {
-  for (const c of world.decoClouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 400) c.position.x = -400; c.visible = Math.hypot(c.position.x, c.position.z + 50) > 125; }
-  if (world.beams.visible) world.beams.rotation.y += dt * 0.5;
+export function updateWorld(dt, t, pos) {
+  for (const c of world.decoClouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 400) c.position.x = -400; c.visible = Math.hypot(c.position.x, c.position.z + 50) > 125 && Math.hypot(c.position.x - MIST.x, c.position.z - MIST.z) > 100; }
+  for (const gm of world.grassMeshes) gm.visible = Math.hypot(pos.x - gm.userData.x, pos.z - gm.userData.z) < gm.userData.R + 120;
+  world.lake.visible = LAKE.level > -8; world.lake.position.y = MIST.y + LAKE.level;
+  if (world.beams.visible) { if (world.beamLock) world.beams.rotation.y += Math.atan2(Math.sin(-world.beams.rotation.y), Math.cos(-world.beams.rotation.y)) * Math.min(1, dt); else world.beams.rotation.y += dt * 0.5; } // once it finds the next isle, the beam holds still, pointing east
 }

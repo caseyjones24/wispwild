@@ -6,11 +6,15 @@ export const WISP_INFO = {
   ember: { name: 'Ember', color: '#ff8a3c', css: 'radial-gradient(#fff6c8, #ffa23c 50%, #e2541c)' },
   gale: { name: 'Gale', color: '#7fe6ff', css: 'radial-gradient(#ffffff, #8fe9ff 50%, #3aa6d8)' },
   terra: { name: 'Terra', color: '#b6e36a', css: 'radial-gradient(#f4ffd0, #b6e36a 50%, #6c9a3a)' },
+  tide: { name: 'Tide', color: '#5a9cff', css: 'radial-gradient(#eaf4ff, #6aa8ff 50%, #2f5fd0)' },
 };
 export const COMBO_INFO = {
   'ember+gale': { name: 'Firewhirl', css: 'conic-gradient(#ffa23c, #8fe9ff, #ffa23c)' },
   'gale+terra': { name: 'Skystone', css: 'conic-gradient(#8fe9ff, #b6e36a, #8fe9ff)' },
   'ember+terra': { name: 'Meteor', css: 'conic-gradient(#ffa23c, #b6e36a, #ffa23c)' },
+  'ember+tide': { name: 'Geyser', css: 'conic-gradient(#ffa23c, #6aa8ff, #ffa23c)' },
+  'gale+tide': { name: 'Frostpath', css: 'conic-gradient(#8fe9ff, #6aa8ff, #ffffff, #8fe9ff)' },
+  'terra+tide': { name: 'Bloom', css: 'conic-gradient(#b6e36a, #6aa8ff, #b6e36a)' },
 };
 let lastHearts = '', lastSlots = '', objTimer = 0, hintTimer = 0, bannerTimer = 0;
 const dlg = { lines: [], i: 0, shown: 0, name: '', onDone: null, active: false, t: 0 };

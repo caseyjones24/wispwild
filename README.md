@@ -6,16 +6,28 @@ The light has gone out of a world of floating islands, and the colour went with 
 
 ![The sleeping isle, with colour following the player](docs/screenshots/asleep.png)
 ![Emberfall awake](docs/screenshots/awake-hill.png)
+![Mistmere awake, with its lake refilled](docs/screenshots/mistmere-awake.png)
 
 ## What is playable now
 
-One complete slice, about 10 to 20 minutes:
+Two islands and a home, roughly 30 to 45 minutes:
 
 - **Lantern Rest**: the home islet, with Sable the keeper and a dark lighthouse.
 - **Emberfall**: the first island. Light its three braziers, then wake its heartstone and watch colour flood back.
-- **Three wisps**: Ember (fire), Gale (wind and gliding), Terra (stone).
-- **Three combined spells**: Firewhirl, Skystone, Meteor.
-- Enemies that fear light, a relightable lighthouse, a hidden sky islet, a windmill with a secret, saving.
+- **Mistmere**: the second island, reached by a flying ferry stone once Emberfall is awake and the lighthouse is lit. Its lake is dry. Wake its three springs and the lake refills.
+- **Four wisps**: Ember (fire), Gale (wind and gliding), Terra (stone), Tide (water).
+- **Six combined spells**, one for every pair of wisps:
+
+| Pair | Spell | What it does |
+| --- | --- | --- |
+| Ember + Gale | Firewhirl | A column of fire that burns, and lifts you if you step in |
+| Gale + Terra | Skystone | A flying rock you ride and steer |
+| Ember + Terra | Meteor | A rolling molten boulder |
+| Ember + Tide | Geyser | A blast of steam that throws you high into the air |
+| Gale + Tide | Frostpath | Ice forms under your feet for a few seconds, even over open sky |
+| Terra + Tide | Bloom | A giant stalk with a spiral of leaves to climb |
+
+- Enemies that fear light, bouncy leaf pads grown with water, a relightable lighthouse, a hidden sky islet, a windmill with a secret, saving.
 
 ## Controls
 

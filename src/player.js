@@ -116,6 +116,10 @@ export class Player {
     // --- ground ---
     const { gy, on } = this.floorAt(p.x, p.z, p.y, G);
     const wasGrounded = this.grounded;
+    if (v.y <= 0 && on && on.bounce && p.y <= gy + 0.001) { // leaf pads throw you back up
+      p.y = gy; v.y = on.bounce; this.grounded = false; this.standingOn = null; this.launched = true; this.airDodged = false; this.gustJumped = false; this.airT = 0.2; this.coyote = 0;
+      on.bounceT = 0.35; sfx('pop'); burst(v3.set(p.x, gy + 0.1, p.z), { n: 10, color: 0x9be87a, speed: 3, life: 0.4, size: 0.3, flat: true });
+    } else
     if (v.y <= 0 && (p.y <= gy + 0.001 || (wasGrounded && p.y - gy < 0.55))) {
       if (!wasGrounded) {
         const hard = v.y < -16; if (this.airT > 0.25) { sfx('land'); burst(v3.set(p.x, gy + 0.1, p.z), { n: hard ? 16 : 8, color: 0xf3ead0, speed: hard ? 4 : 2.4, life: 0.4, size: 0.34, flat: true }); if (hard) { rumble(0.5, 0.3, 90); G.shake(0.25); } this.landT = 0.12; }

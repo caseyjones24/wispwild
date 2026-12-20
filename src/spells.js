@@ -7,19 +7,22 @@ import { sfx } from './audio.js';
 import { rumble } from './input.js';
 
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
-export const COOLDOWN = { ember: 0.32, gale: 0.75, terra: 1.1, combo: 3.2 };
+export const COOLDOWN = { ember: 0.32, gale: 0.75, terra: 1.1, tide: 0.55, combo: 3.2 };
 export const comboKey = (a, b) => [a, b].sort().join('+');
 const rockMat = () => patchLit(new THREE.MeshLambertMaterial({ color: 0x8d7f78, flatShading: true }));
 
 export class Spells {
-  constructor(G) { this.G = G; this.bolts = []; this.pillars = []; this.whirls = []; this.stones = []; this.meteors = []; this.cd = { ember: 0, gale: 0, terra: 0, combo: 0 }; }
+  constructor(G) { this.G = G; this.bolts = []; this.pillars = []; this.whirls = []; this.stones = []; this.meteors = []; this.splashes = []; this.ices = []; this.geysers = []; this.bloom = null; this.frost = null; this.cd = { ember: 0, gale: 0, terra: 0, tide: 0, combo: 0 };
+    this.iceGeo = new THREE.CylinderGeometry(1.95, 1.6, 0.36, 8); this.iceGeo.translate(0, -0.18, 0);
+    this.iceMat = new THREE.MeshStandardMaterial({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.7, roughness: 0.2, transparent: true, opacity: 0.9, flatShading: true }); }
 
   // Pick what the player most likely means: something in front, close to where they face.
-  aim(range, wantFire) {
+  aim(range, wantFire, wantWater = false) {
     const G = this.G, pl = G.player, f = pl.facing(), fx = f.x, fz = f.z; let best = null, bestScore = 0.55;
     const consider = (pos, bonus = 0) => { const dx = pos.x - pl.pos.x, dz = pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > range || d < 0.01) return; const dot = (dx * fx + dz * fz) / d; const sc = dot + bonus - d / range * 0.25 + (d < 7 ? 0.35 : 0); if (sc > bestScore) { bestScore = sc; best = pos; } };
     for (const g of G.gloomlings) if (!g.dead) consider(v3b.set(g.pos.x, g.pos.y + 0.8, g.pos.z).clone(), 0.1);
     if (wantFire) { for (const b of G.braziers) if (!b.lit) consider(b.top, 0.05); for (const b of G.brambles) if (b.state === 0) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
+    if (wantWater) { for (const sp of G.springs) if (!sp.lit) consider(sp.top, 0.08); for (const sd of G.seeds) if (!sd.grown) consider(sd.pos.clone().setY(sd.pos.y + 0.6), 0.05); for (const b of G.brambles) if (b.state === 1) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
     return best;
   }
   faceTo(t) { const pl = this.G.player; if (t) pl.yaw = Math.atan2(t.x - pl.pos.x, t.z - pl.pos.z); }
@@ -47,8 +50,26 @@ export class Spells {
       if (gy === -Infinity || pl.pos.y - gy > 14) { this.cd.terra = 0.3; burst(pl.pos, { n: 8, color: 0xb6e36a, speed: 2, life: 0.4, size: 0.3 }); return false; } // nothing to raise
       this.raisePillar(x, gy, z, 4.7, 1.75, 11); pl.oneShot('Spellcast_Raise', 0.4, 1.8);
       if (!under) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - x, g.pos.z - z) < 2.4) { g.damage(2, v3.set(x, 0, z), G, 2); g.vel.y = 15; }
+    } else if (kind === 'tide') { // a lobbed orb of water: wakes springs, grows seeds, douses fire, soaks gloomlings
+      const t = this.aim(26, false, true); this.faceTo(t); const f = pl.facing(), from = new THREE.Vector3(pl.pos.x + f.x * 0.8, pl.pos.y + 1.5, pl.pos.z + f.z * 0.8);
+      const to = t ? t.clone() : new THREE.Vector3(pl.pos.x + f.x * 9, pl.pos.y, pl.pos.z + f.z * 9);
+      const dx = to.x - from.x, dz = to.z - from.z, T = Math.max(0.4, Math.hypot(dx, dz) / 20), gr = 26;
+      const spr = glowSprite(0x6aa8ff, 1.6, 1); G.scene.add(spr);
+      this.splashes.push({ pos: from, vel: new THREE.Vector3(dx / T, (to.y - from.y + 0.5 * gr * T * T) / T, dz / T), life: 3.5, spr });
+      pl.oneShot('Throw', 0.35, 2); sfx('tide'); rumble(0.2, 0.3, 60);
     }
     return true;
+  }
+
+  // Water touches the world.
+  waterAt(pos, r) {
+    const G = this.G; let hit = false; const near = (q, rr, dy = 5) => Math.hypot(q.x - pos.x, q.z - pos.z) < rr && Math.abs(q.y - pos.y) < dy;
+    for (const sp of G.springs) if (!sp.lit && near(sp.pos, r)) { sp.wake(G); hit = true; }
+    for (const sd of G.seeds) if (!sd.grown && near(sd.pos, r)) { sd.grow(G); hit = true; }
+    for (const b of G.brambles) if (near(b.pos, r + 1) && b.douse()) hit = true;
+    for (const g of G.gloomlings) if (!g.dead && near(g.pos, r + 0.6)) { g.soak = 5; g.hitT = 0.2; hit = true; }
+    for (const w of this.whirls) if (near(w.pos, r + 2, 16)) { w.life = Math.min(w.life, 0.05); burst(w.pos.clone().setY(w.pos.y + 2), { n: 50, color: 0xe8f4ff, speed: 7, life: 1.2, size: 0.9, up: 4 }); hit = true; } // water kills a firewhirl in a puff of steam
+    return hit;
   }
 
   raisePillar(x, gy, z, h, r, life) {
@@ -80,8 +101,30 @@ export class Spells {
       mesh.castShadow = true; G.scene.add(mesh); const glow = glowSprite(0xff7a2a, 7, 0.6); mesh.add(glow);
       this.meteors.push({ pos: new THREE.Vector3(pl.pos.x + f.x * 2, pl.pos.y + 1.4, pl.pos.z + f.z * 2), dir: f.clone(), speed: 15, vy: 3, life: 3.4, mesh, hit: new Set() });
     }
+    else if (key === 'ember+tide') { // Geyser: fire under water. A blast of steam that throws you into the sky
+      const base = pl.pos.clone(); pl.vel.y = 26; pl.grounded = false; pl.standingOn = null; pl.launched = true; pl.airT = 0.2; pl.coyote = 0;
+      this.geysers.push({ pos: base, t: 0 }); sfx('gust'); sfx('terra'); G.shake(0.5); this.waterAt(base, 4);
+      for (const g of G.gloomlings) if (!g.dead && g.pos.distanceTo(base) < 6.5) { g.damage(1, base, G, 7); g.vel.y = 14; g.soak = 5; }
+    } else if (key === 'gale+tide') { // Frostpath: for a few seconds ice forms under your feet, even over open sky
+      this.frost = { t: 6, y: pl.pos.y - 0.02, lx: 1e9, lz: 1e9 }; if (!pl.grounded) pl.vel.y = Math.max(pl.vel.y, 0); sfx('ice');
+    } else if (key === 'terra+tide') { // Bloom: a giant stalk with a spiral of leaves to climb
+      const bx = pl.pos.x + f.x * 2.6, bz = pl.pos.z + f.z * 2.6, gy = groundAt(bx, bz, pl.pos.y + 1.5);
+      if (gy === -Infinity || pl.pos.y - gy > 12) { this.cd.combo = 0.4; burst(pl.pos, { n: 10, color: 0x9be87a, speed: 2, life: 0.4, size: 0.3 }); return false; }
+      this.endBloom();
+      const grp = new THREE.Group(); grp.position.set(bx, gy, bz); const H = 12.6;
+      const sg = new THREE.CylinderGeometry(0.3, 0.55, H, 7); sg.translate(0, H / 2, 0);
+      const stalk = new THREE.Mesh(sg, new THREE.MeshLambertMaterial({ color: 0x4fae4a })); stalk.castShadow = true; grp.add(stalk);
+      const top = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9, 0), new THREE.MeshLambertMaterial({ color: 0xff9ec4, emissive: 0x552233, flatShading: true })); top.position.y = H + 0.5; grp.add(top);
+      const leafGeo = new THREE.CylinderGeometry(1.6, 1.1, 0.3, 8), leafMat = new THREE.MeshLambertMaterial({ color: 0x7ed957, flatShading: true }), leaves = [], a0 = Math.atan2(pl.pos.z - bz, pl.pos.x - bx);
+      for (let i = 0; i < 5; i++) {
+        const a = a0 + i * 1.75, h = 2.3 * (i + 1), m = new THREE.Mesh(leafGeo, leafMat); m.castShadow = true; m.receiveShadow = true; m.position.set(Math.cos(a) * 2.3, h - 0.15, Math.sin(a) * 2.3); grp.add(m);
+        const pf = { x: bx + Math.cos(a) * 2.3, z: bz + Math.sin(a) * 2.3, r: 1.6, top: gy, bottom: gy - 0.4, solid: true, h }; G.platforms.push(pf); leaves.push(pf);
+      }
+      grp.scale.y = 0.01; G.scene.add(grp); this.bloom = { grp, leaves, gy, t: 0, life: 24 }; sfx('terra'); sfx('windmill'); this.waterAt(new THREE.Vector3(bx, gy, bz), 3);
+    }
     return true;
   }
+  endBloom() { const b = this.bloom; if (!b) return; const G = this.G; for (const l of b.leaves) { const i = G.platforms.indexOf(l); if (i >= 0) G.platforms.splice(i, 1); } burst(b.grp.position.clone().setY(b.gy + 6), { n: 40, color: 0x9be87a, speed: 6, life: 0.8, size: 0.5 }); G.scene.remove(b.grp); this.bloom = null; }
 
   // Fire touches the world: light braziers, burn brambles, hurt gloomlings.
   fireAt(pos, r, dmg) {
@@ -94,6 +137,43 @@ export class Spells {
 
   update(dt) {
     const G = this.G, pl = G.player; for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt);
+    // water orbs
+    for (let i = this.splashes.length - 1; i >= 0; i--) {
+      const b = this.splashes[i]; b.life -= dt; b.vel.y -= 26 * dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos);
+      spawn(b.pos, { x: (Math.random() - 0.5) * 1.5, y: Math.random(), z: (Math.random() - 0.5) * 1.5 }, { color: 0x8fc4ff, life: 0.4, size: 0.4, gravity: 6 });
+      let hit = b.pos.y < groundAt(b.pos.x, b.pos.z, b.pos.y + 2.5) + 0.15 || b.life <= 0 || b.pos.y < -40;
+      if (!hit) { for (const sp of G.springs) if (sp.top.distanceTo(b.pos) < 1.7) hit = true; for (const sd of G.seeds) if (!sd.grown && sd.pos.distanceTo(b.pos) < 1.6) hit = true; for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.4) hit = true; }
+      if (hit) { this.waterAt(b.pos, 3); sfx('splash'); burst(b.pos, { n: 26, color: 0x8fc4ff, speed: 6, life: 0.6, size: 0.45, up: 3, gravity: 16 }); G.scene.remove(b.spr); this.splashes.splice(i, 1); }
+    }
+    // geyser steam columns
+    for (let i = this.geysers.length - 1; i >= 0; i--) {
+      const g = this.geysers[i]; g.t += dt;
+      for (let k = 0; k < 8; k++) spawn(v3.set(g.pos.x + (Math.random() - 0.5) * 1.6, g.pos.y + Math.random() * 2, g.pos.z + (Math.random() - 0.5) * 1.6), { x: (Math.random() - 0.5) * 3, y: 14 + Math.random() * 12, z: (Math.random() - 0.5) * 3 }, { color: Math.random() < 0.7 ? 0xeaf6ff : 0x9fd0ff, life: 0.9, size: 0.9, drag: 1.2 });
+      if (g.t > 0.9) this.geysers.splice(i, 1);
+    }
+    // frostpath: lay ice under the player as they move
+    if (this.frost) {
+      const fr = this.frost; fr.t -= dt;
+      if (pl.grounded && !(pl.standingOn && pl.standingOn.ice)) fr.y = pl.pos.y - 0.02; // on real ground the path follows your level
+      if (Math.hypot(pl.pos.x - fr.lx, pl.pos.z - fr.lz) > 1.15 && pl.pos.y > fr.y - 1.2) {
+        const f = pl.facing(), x = pl.pos.x + f.x * 0.7, z = pl.pos.z + f.z * 0.7; fr.lx = pl.pos.x; fr.lz = pl.pos.z;
+        const mesh = new THREE.Mesh(this.iceGeo, this.iceMat); mesh.position.set(x, fr.y, z); mesh.rotation.y = Math.random() * 6; mesh.receiveShadow = true; G.scene.add(mesh);
+        const pf = { x, z, r: 1.95, top: fr.y, bottom: fr.y - 0.5, solid: true, ice: true, life: 7, mesh }; G.platforms.push(pf); this.ices.push(pf);
+        for (let k = 0; k < 4; k++) spawn(v3.set(x + (Math.random() - 0.5) * 3, fr.y + 0.2, z + (Math.random() - 0.5) * 3), { x: 0, y: 1.5, z: 0 }, { color: 0xdff6ff, life: 0.6, size: 0.25 });
+      }
+      if (fr.t <= 0) this.frost = null;
+    }
+    for (let i = this.ices.length - 1; i >= 0; i--) {
+      const c = this.ices[i]; c.life -= dt; if (c.life < 0.6) c.mesh.scale.setScalar(Math.max(0.01, c.life / 0.6));
+      if (c.life <= 0) { c.solid = false; G.scene.remove(c.mesh); G.platforms.splice(G.platforms.indexOf(c), 1); this.ices.splice(i, 1); }
+    }
+    // bloom
+    if (this.bloom) {
+      const b = this.bloom; b.t += dt; b.life -= dt; const e = 1 - Math.pow(1 - Math.min(1, b.t / 0.7), 3); b.grp.scale.y = Math.max(0.01, e);
+      for (const l of b.leaves) { l.top = b.gy + l.h * e; l.bottom = l.top - 0.4; }
+      if (b.life < 1.5) b.grp.rotation.z = Math.sin(b.life * 30) * 0.01;
+      if (b.life <= 0) this.endBloom();
+    }
     // ember bolts
     for (let i = this.bolts.length - 1; i >= 0; i--) {
       const b = this.bolts[i]; b.life -= dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos); b.spr.scale.setScalar(1.6 + Math.random() * 0.5);
@@ -131,13 +211,18 @@ export class Spells {
     }
     // meteors
     for (let i = this.meteors.length - 1; i >= 0; i--) {
-      const m = this.meteors[i]; m.life -= dt; m.pos.x += m.dir.x * m.speed * dt; m.pos.z += m.dir.z * m.speed * dt; m.vy -= 30 * dt; m.pos.y += m.vy * dt;
+      const m = this.meteors[i]; m.life -= dt;
+      { // it leans toward the nearest gloomling ahead of it, so a rough aim is enough
+        let best = null, bd = 12; for (const g of G.gloomlings) { if (g.dead || m.hit.has(g)) continue; const dx = g.pos.x - m.pos.x, dz = g.pos.z - m.pos.z, d = Math.hypot(dx, dz); if (d < bd && dx * m.dir.x + dz * m.dir.z > 0) { bd = d; best = g; } }
+        if (best) { const dx = best.pos.x - m.pos.x, dz = best.pos.z - m.pos.z, d = Math.hypot(dx, dz) || 1; m.dir.x += (dx / d - m.dir.x) * Math.min(1, dt * 4); m.dir.z += (dz / d - m.dir.z) * Math.min(1, dt * 4); const l = Math.hypot(m.dir.x, m.dir.z) || 1; m.dir.x /= l; m.dir.z /= l; }
+      }
+      m.pos.x += m.dir.x * m.speed * dt; m.pos.z += m.dir.z * m.speed * dt; m.vy -= 30 * dt; m.pos.y += m.vy * dt;
       const gy = groundAt(m.pos.x, m.pos.z, m.pos.y + 2); if (gy > -1e8 && m.pos.y < gy + 1.2) { m.pos.y = gy + 1.2; if (m.vy < -6) { m.vy = -m.vy * 0.35; G.shake(0.2); } else m.vy = 0; }
       m.mesh.position.copy(m.pos); m.mesh.rotateOnWorldAxis(v3.set(m.dir.z, 0, -m.dir.x), m.speed * dt / 1.25);
       for (let k = 0; k < 3; k++) spawn(m.pos, { x: (Math.random() - 0.5) * 3, y: 1 + Math.random() * 3, z: (Math.random() - 0.5) * 3 }, { color: k ? 0xff7a2a : 0xffd070, life: 0.6, size: 0.7 });
       this.fireAt(m.pos, 0.9, 0);
       let boom = m.life <= 0 || m.pos.y < -30;
-      for (const g of G.gloomlings) if (!g.dead && !m.hit.has(g) && g.pos.distanceTo(m.pos) < 2.4) { m.hit.add(g); g.damage(3, m.pos, G, 14); }
+      for (const g of G.gloomlings) if (!g.dead && !m.hit.has(g) && g.pos.distanceTo(m.pos) < 3) { m.hit.add(g); g.damage(3, m.pos, G, 14); }
       if (boom) { burst(m.pos, { n: 60, color: 0xff8a2a, speed: 11, life: 0.9, size: 0.9 }); burst(m.pos, { n: 30, color: 0xffe08a, speed: 6, life: 0.6, size: 0.6 }); this.fireAt(m.pos, 5, 3); sfx('terra'); G.shake(0.6); rumble(1, 1, 300); G.scene.remove(m.mesh); this.meteors.splice(i, 1); }
     }
   }

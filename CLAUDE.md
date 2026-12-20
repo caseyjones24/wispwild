@@ -40,11 +40,11 @@ node padtest.js
 node shot.js out.png "fresh=1&autostart=1&give=1&awake=1&tp=4,3,10&yaw=0.9&q=2" 5000
 ```
 
-- `playtest.js` plays the whole slice through a scripted input hook and prints PASS/FAIL (22 checks, all passing at handoff). It needs Playwright with Chromium.
+- `playtest.js` plays both islands through a scripted input hook and prints PASS/FAIL (35 checks, all passing at handoff). It needs Playwright with Chromium. Enemies wander randomly, so a combat check can occasionally fail on one run and pass on the next; rerun before assuming a regression.
 - `padtest.js` fakes a standard gamepad and checks the real input path.
 - `shot.js` takes a screenshot. Headless Chromium uses software rendering (about 3 fps), which is fine for pictures and useless for judging performance.
 
-URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the title, `give=1` all wisps, `awake=1` island already woken and lighthouse lit, `tp=x,y,z`, `yaw=`, `pitch=`, `q=0|1|2` quality, `sim=1` freeze the real loop so only `window.__sim(frames, {axes, held, press})` advances the game, `nodyn=1` no automatic resolution drop. `window.__G` is the game object and `window.__cam` the camera.
+URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the title, `give=1` the first three wisps (`give=2` all four), `awake=1` Emberfall woken and lighthouse lit (`awake=2` Mistmere too), `cp=home|main|mist` starting checkpoint, `tp=x,y,z`, `yaw=`, `pitch=`, `q=0|1|2` quality, `sim=1` freeze the real loop so only `window.__sim(frames, {axes, held, press})` advances the game, `nodyn=1` no automatic resolution drop. `window.__G` is the game object and `window.__cam` the camera.
 
 ## Code map (`src/`)
 
@@ -54,8 +54,8 @@ URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the ti
 | `world.js` | Island definitions (`ISLANDS`), `groundAt`, ramps, static `colliders`, terrain meshes, trees/rocks/props, grass, water, bridge, lighthouse |
 | `shaders.js` | The asleep/awake colour effect (`patchLit`, shared uniforms `U`), sky, cloud sea, grass and water shaders |
 | `player.js` | Movement feel: constants at the top, jump, glide, dodge, platform riding, animation choice |
-| `spells.js` | Ember, Gale, Terra and the three combos; `fireAt` is the single place fire touches the world |
-| `entities.js` | Wisps, motes, braziers, brambles, gloomlings, heartstone, keeper, and `populate()` (the level layout) |
+| `spells.js` | Ember, Gale, Terra, Tide and the six combos; `fireAt` and `waterAt` are the only places fire and water touch the world |
+| `entities.js` | Wisps, motes, braziers, springs, seed pods, brambles, gloomlings, heartstone, keeper, and `populate()` (the level layout of both islands) |
 | `fx.js` | Pooled additive particles, glow sprites |
 | `audio.js` | Synthesised sound effects and generative music (no audio files) |
 | `input.js` | Gamepad (standard mapping) plus keyboard/mouse, rumble |
@@ -65,16 +65,21 @@ Things worth knowing before changing them:
 
 - **Coordinates.** Each island has a centre and local coordinates (x east, z south). `P('main', lx, lz, up)` gives a world point on the ground. Level layout uses these everywhere.
 - **Ground.** `groundAt(x, z, yRef)` returns the highest surface not far above `yRef`, so islets can float over other islands. Islands are treated as solid for a few units below their surface so nothing falls through at low frame rates.
-- **Colour effect.** Any built-in material must go through `patchLit()` (or `patchTree()` for a model) or it will stay coloured while the world is grey. The player and glowing things are deliberately not patched. `U.uLit` holds 8 spheres of colour: slot 0 player, 1 to 3 braziers, 4 lighthouse, 5 heart wave, 6 firewhirl, 7 free.
+- **Colour effect.** Any built-in material must go through `patchLit()` (or `patchTree()` for a model) or it will stay coloured while the world is grey. The player and glowing things are deliberately not patched. `U.uLit` holds 8 spheres of colour and all 8 are in use: slot 0 player, 1 to 3 the lamps of the island the player is on (braziers or springs, see `G.lamps()`), 4 lighthouse, 5 Emberfall's heart, 6 firewhirl, 7 Mistmere's heart. A third island needs either `MAX_LIT` raised or the two heart slots shared by distance. `uGlobal` is no longer used by the game (it stays 0).
+- **Awake is local.** Each woken heartstone keeps a sphere of colour (`WAVE` in `main.js`). Sky, fog, sun and music warm up when the player is inside one and cool again outside, via `G.warm`.
+- **Platforms.** Anything walkable that is not terrain is an object in `G.platforms` (`x, z, r, top, bottom, solid`, optional `vx/vz/vy`, `bounce`, `ice`). Pillars, skystones, ice, bloom leaves, leaf pads and the ferry stone all use it. They are jump-through from below.
+- **Water bodies** are in `WATERS` in `world.js`; the Mistmere lake's `level` rises at runtime.
 - **Lights.** three.js r170 uses physical light units, so intensities around 3 are normal here.
 - **Layout randomness** uses seeded generators so the island is identical every run and at every quality level. Enemy wandering uses `Math.random`.
-- **Save.** `localStorage` key `wispwild-save-v1` holds `G.state`. Position is not saved; you restart at the last checkpoint (home or Emberfall).
+- **Save.** `localStorage` key `wispwild-save-v1` holds `G.state`. Position is not saved; you restart at the last checkpoint (home, Emberfall or Mistmere). Grown seed pads are not saved either. New motes must be added after existing ones in `populate()`, because saves store collected motes by index.
 
 ## Not verified, and known rough edges
 
 - **Never run on a real Xbox or any real GPU.** Performance, controller feel and audio start are untested on hardware. First thing to check on the console: does it hold a steady frame rate at Medium, and does the B button dodge or does Edge treat it as "back"? (LT also dodges for that reason.)
 - **Sound may not start from a controller press** in some browsers, because they want a click or key press first. The code retries on every input event. If the Xbox stays silent, add a visible "press A" step that Edge counts as a click.
-- **Gloomling difficulty is untuned.** Twelve of them at 4.6 speed with a 3-heart player may be too much or too little.
+- **Gloomling difficulty is untuned.** Twelve on Emberfall and ten on Mistmere, at 4.6 speed against a 3-heart player, may be too much or too little.
+- **Performance with two islands is unmeasured.** Grass is one mesh per island and is hidden beyond about 120 units from the island's edge; trees, rocks and enemies on the far island are always drawn and updated.
+- **Tide does no damage** (it soaks and slows). That is a design choice to revisit after playtesting.
 - **Camera** pulls in for trees, rocks and buildings but not for terrain ridges (it only lifts above the ground).
 - A half-black screen appeared once in a test screenshot when a decorative cloud overlapped the camera. Clouds were moved away from the islands and it has not recurred, but the exact cause was not pinned down.
 - Grass does not receive shadows.
@@ -83,8 +88,8 @@ Things worth knowing before changing them:
 ## What to build next (suggested order)
 
 1. **Feel pass on real hardware**: tune `player.js` constants, camera speeds and gloomling numbers with the owner playing.
-2. **Second island** (the far silhouettes already promise it): a new wisp, Tide (water), which adds rules: water puts out fire, grows plants into platforms, freezes with Gale into ice bridges, and makes mud with Terra.
-3. **Lighthouse as travel**: once lit, its beam points to the next island and a skystone ferry takes you there.
+2. **Third island** (the far silhouettes still promise more). Ideas that add rules rather than content: a Dusk wisp (shadow: pass through thin walls, turn invisible to gloomlings, but it dims your light), or a Spark wisp (lightning: chains between wet things, powers old machines).
+3. **Soaked and frozen states**: soaked gloomlings hit by Gale freeze into pushable ice blocks; soaked ones hit by Ember steam and take double damage.
 4. **Home grows**: rescued villagers move to Lantern Rest and open a garden, a shop that spends motes, and wisp upgrades.
 5. **More creature variety** and a guardian encounter per island that is solved with combos rather than damage.
 6. **Custom art** for wisps and creatures (the owner has image and 3D generation connectors; generated 3D quality is untested).

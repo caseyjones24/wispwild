@@ -7,7 +7,7 @@ import { sfx } from './audio.js';
 import { WISP_INFO } from './ui.js';
 
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
-export const WISP_COL = { ember: 0xff8a3c, gale: 0x7fe6ff, terra: 0xb6e36a };
+export const WISP_COL = { ember: 0xff8a3c, gale: 0x7fe6ff, terra: 0xb6e36a, tide: 0x5a9cff };
 
 // ---------- wisps ----------
 function faceTexture(hex) {
@@ -92,10 +92,65 @@ export class Brazier {
   get radius() { return this.lit ? 17 * (1 - Math.pow(1 - this.grow, 3)) : 0; }
 }
 
+// ---------- springs (Mistmere's braziers: wake them with water) ----------
+export class Spring {
+  constructor(id, pos, scene) {
+    this.id = id; this.pos = pos.clone(); this.lit = false; this.t = 0; this.grow = 0;
+    const g = new THREE.Group(); g.position.copy(pos);
+    const stone = patchLit(new THREE.MeshLambertMaterial({ color: 0x8c8794 }));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.42, 7, 14), stone); rim.rotation.x = Math.PI / 2; rim.position.y = 0.4; rim.castShadow = true; rim.receiveShadow = true; g.add(rim);
+    this.pool = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.3, 14), new THREE.MeshBasicMaterial({ color: 0x23222e })); this.pool.position.y = 0.3; g.add(this.pool);
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 1.5, 7), stone); spout.position.y = 0.9; spout.castShadow = true; g.add(spout);
+    this.halo = glowSprite(0x5a9cff, 0.01, 0.4); this.halo.position.y = 2; g.add(this.halo);
+    scene.add(g); this.obj = g; this.top = pos.clone().setY(pos.y + 1.2);
+    colliders.push({ x: pos.x, z: pos.z, r: 1.7, top: pos.y + 0.9 });
+  }
+  // Water wakes a spring, unless thorns still choke it.
+  wake(G, quiet = false) {
+    if (this.lit) return false;
+    if (!quiet && G.brambles.some((b) => b.state !== 2 && Math.hypot(b.pos.x - this.pos.x, b.pos.z - this.pos.z) < 3.4)) { G.hintOnce('choked', 'Thorns are choking this spring. Burn them first, then bring water.'); burst(this.top, { n: 10, color: 0x8fb8ff, speed: 3, life: 0.5, size: 0.35 }); return false; }
+    this.lit = true; this.pool.material.color.set(0x7fd0ff);
+    if (!quiet) { sfx('brazier'); burst(this.top, { n: 60, color: 0x8fd0ff, speed: 9, life: 1.2, size: 0.5, up: 5, gravity: 14 }); G.onSpring(this); } else this.grow = 1;
+    return true;
+  }
+  update(dt, G) {
+    if (!this.lit) return; this.t += dt; this.grow = Math.min(1, this.grow + dt * 0.45);
+    this.halo.scale.setScalar(9 + Math.sin(this.t * 3) * 0.8);
+    for (let k = 0; k < 2; k++) if (Math.random() < dt * 40) spawn(v3.set(this.top.x, this.top.y + 0.4, this.top.z), { x: (Math.random() - 0.5) * 2.6, y: 6 + Math.random() * 2.5, z: (Math.random() - 0.5) * 2.6 }, { color: Math.random() < 0.5 ? 0x8fd0ff : 0xe8f8ff, life: 0.95, size: 0.4, drag: 0.3, gravity: 15 });
+  }
+  get radius() { return this.lit ? 17 * (1 - Math.pow(1 - this.grow, 3)) : 0; }
+}
+
+// ---------- seed pods: water them and they become bouncy leaf pads ----------
+export class SeedPod {
+  constructor(pos, height, scene) {
+    this.pos = pos.clone(); this.h = height; this.grown = false; this.t = 0; this.scene = scene; this.plat = null;
+    this.bulb = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5a3a, flatShading: true }))); this.bulb.scale.set(1, 1.3, 1); this.bulb.position.copy(pos).y += 0.5; this.bulb.castShadow = true; scene.add(this.bulb);
+    this.tip = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 5), patchLit(new THREE.MeshLambertMaterial({ color: 0x6fbf5a }))); this.tip.position.copy(pos).y += 1.4; scene.add(this.tip);
+  }
+  grow(G) {
+    if (this.grown) return false; this.grown = true; this.bulb.visible = false; this.tip.visible = false; sfx('windmill');
+    const stalkG = new THREE.CylinderGeometry(0.22, 0.34, 1, 6); stalkG.translate(0, 0.5, 0);
+    this.stalk = new THREE.Mesh(stalkG, patchLit(new THREE.MeshLambertMaterial({ color: 0x4f9a4a }))); this.stalk.position.copy(this.pos); this.stalk.castShadow = true; this.scene.add(this.stalk);
+    this.pad = new THREE.Group(); const leaf = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.3, 0.32, 9), patchLit(new THREE.MeshLambertMaterial({ color: 0x7ed957, flatShading: true }))); leaf.position.y = -0.16; leaf.castShadow = true; leaf.receiveShadow = true; this.pad.add(leaf);
+    const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.06, 9), patchLit(new THREE.MeshLambertMaterial({ color: 0xff9ec4 }))); dot.position.y = 0.02; this.pad.add(dot); this.scene.add(this.pad);
+    this.plat = { x: this.pos.x, z: this.pos.z, r: 1.75, top: this.pos.y, bottom: this.pos.y - 0.4, solid: true, bounce: 17, bounceT: 0 }; G.platforms.push(this.plat);
+    burst(this.pos, { n: 24, color: 0x9be87a, speed: 5, life: 0.7, size: 0.4, up: 3 });
+    return true;
+  }
+  update(dt, G) {
+    if (!this.grown) { this.t += dt; this.tip.rotation.z = Math.sin(this.t * 2) * 0.2; return; }
+    this.t = Math.min(1, this.t + dt * 2.2); const e = 1 - Math.pow(1 - Math.min(1, this.t), 3), p = this.plat;
+    p.top = this.pos.y + this.h * e; p.bottom = p.top - 0.4; p.bounceT = Math.max(0, p.bounceT - dt);
+    this.stalk.scale.y = Math.max(0.01, this.h * e - 0.2); const sq = 1 - Math.sin(p.bounceT / 0.35 * Math.PI) * 0.35;
+    this.pad.position.set(this.pos.x, p.top - (1 - sq) * 0.5, this.pos.z); this.pad.scale.set(1 + (1 - sq) * 0.4, sq, 1 + (1 - sq) * 0.4);
+  }
+}
+
 // ---------- brambles (burn them) ----------
 export class Bramble {
-  constructor(pos, scene, rand) {
-    this.pos = pos.clone(); this.state = 0; this.t = 0; this.col = { x: pos.x, z: pos.z, r: 1.35, top: pos.y + 3.2 }; colliders.push(this.col);
+  constructor(pos, scene, rand, group = 0) {
+    this.group = group; this.pos = pos.clone(); this.state = 0; this.t = 0; this.col = { x: pos.x, z: pos.z, r: 1.35, top: pos.y + 3.2 }; colliders.push(this.col);
     const g = new THREE.Group(); g.position.copy(pos);
     const mat = patchLit(new THREE.MeshLambertMaterial({ color: 0x4b2f4f, flatShading: true })), thorn = patchLit(new THREE.MeshLambertMaterial({ color: 0x2c1f38, flatShading: true }));
     for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75 + rand() * 0.5, 0), mat); m.position.set((rand() - 0.5) * 1.5, 0.5 + rand() * 1.9, (rand() - 0.5) * 1.5); m.scale.y = 0.8 + rand() * 0.6; m.castShadow = true; g.add(m); }
@@ -103,6 +158,7 @@ export class Bramble {
     scene.add(g); this.obj = g;
   }
   ignite() { if (this.state === 0) { this.state = 1; this.t = 0; sfx('burn'); } }
+  douse() { if (this.state === 1 && this.t < 1.2) { this.state = 0; this.obj.scale.setScalar(1); return true; } return false; } // water saves a burning bramble
   update(dt, G) {
     if (this.state !== 1) return; this.t += dt;
     for (let k = 0; k < 3; k++) spawn(v3.set(this.pos.x + (Math.random() - 0.5) * 2, this.pos.y + Math.random() * 2.5, this.pos.z + (Math.random() - 0.5) * 2), { x: 0, y: 3 + Math.random() * 3, z: 0 }, { color: Math.random() < 0.6 ? 0xff7a2a : 0xffd060, life: 0.8, size: 0.6, drag: 0.5 });
@@ -116,8 +172,8 @@ export class Bramble {
 // ---------- gloomlings ----------
 const gloomGeo = new THREE.SphereGeometry(0.8, 14, 10), eyeGeo = new THREE.SphereGeometry(0.13, 6, 5);
 export class Gloomling {
-  constructor(pos, scene) {
-    this.home = pos.clone(); this.pos = pos.clone(); this.vel = new THREE.Vector3(); this.hp = 2; this.dead = false; this.t = Math.random() * 9; this.air = false; this.hitT = 0; this.wander = Math.random() * 6.28; this.fleeT = 0;
+  constructor(pos, scene, isle = 'main') {
+    this.isle = isle; this.soak = 0; this.home = pos.clone(); this.pos = pos.clone(); this.vel = new THREE.Vector3(); this.hp = 2; this.dead = false; this.t = Math.random() * 9; this.air = false; this.hitT = 0; this.wander = Math.random() * 6.28; this.fleeT = 0;
     const g = new THREE.Group();
     this.body = new THREE.Mesh(gloomGeo, new THREE.MeshLambertMaterial({ color: 0x1a1426, emissive: 0x180f2e })); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
     const em = new THREE.MeshBasicMaterial({ color: 0xe8e2ff }); for (const s of [-1, 1]) { const e = new THREE.Mesh(eyeGeo, em); e.position.set(s * 0.3, 0.95, 0.66); g.add(e); }
@@ -136,7 +192,7 @@ export class Gloomling {
     if (drop) for (let i = 0; i < 3; i++) G.motes.add(v3b.set(this.pos.x + (Math.random() - 0.5) * 1.6, this.pos.y + 1.2, this.pos.z + (Math.random() - 0.5) * 1.6), false); else G.addMotes(3);
   }
   update(dt, G) {
-    if (this.dead) return; this.t += dt; this.hitT -= dt; const p = this.pos, pl = G.player;
+    if (this.dead) return; this.t += dt; this.hitT -= dt; this.soak = Math.max(0, this.soak - dt); const p = this.pos, pl = G.player;
     const gy = groundAt(p.x, p.z, p.y + 1.5);
     if (this.air) { this.vel.y -= 30 * dt; p.addScaledVector(this.vel, dt); if (p.y <= gy && this.vel.y < 0) { p.y = gy; this.air = false; this.vel.set(0, 0, 0); } if (p.y < -25) { this.die(G, false); return; } }
     else if (gy === -Infinity) { this.air = true; }
@@ -146,6 +202,7 @@ export class Gloomling {
       if (lightPush) { mx = lightPush.x; mz = lightPush.z; sp = 5; }                                  // light drives them out
       else if (d < 16 && Math.abs(pl.pos.y - p.y) < 6 && !G.inLight(pl.pos.x, pl.pos.z, 1.5)) { mx = dx / d; mz = dz / d; sp = 4.6; }
       else { this.wander += (Math.random() - 0.5) * dt * 3; const hx = this.home.x - p.x, hz = this.home.z - p.z, hd = Math.hypot(hx, hz); if (hd > 6) { mx = hx / hd; mz = hz / hd; } else { mx = Math.cos(this.wander); mz = Math.sin(this.wander); } sp = 1.3; }
+      if (this.soak > 0) { sp *= 0.4; if (Math.random() < dt * 8) spawn(v3.set(p.x, p.y + 1.2, p.z), { x: 0, y: -1, z: 0 }, { color: 0x8fd0ff, life: 0.5, size: 0.25, gravity: 8 }); } // soaked gloomlings are slow
       const nx = p.x + mx * sp * dt, nz = p.z + mz * sp * dt;
       if (groundAt(nx, nz, p.y + 1.5) > -1e8 && !(sp < 5 && G.inLight(nx, nz, 0))) { p.x = nx; p.z = nz; } // never walk off the edge or into light
       p.y = groundAt(p.x, p.z, p.y + 1.5);
@@ -160,9 +217,9 @@ export class Gloomling {
 
 // ---------- the heartstone ----------
 export class Heart {
-  constructor(pos, scene) {
+  constructor(pos, scene, scale = 1) {
     this.pos = pos.clone(); this.ready = false; this.awake = false; this.t = 0; this.wave = 0;
-    const g = new THREE.Group(); g.position.copy(pos);
+    const g = new THREE.Group(); g.position.copy(pos); g.scale.setScalar(scale);
     const stone = patchLit(new THREE.MeshLambertMaterial({ color: 0x9a94a6 }));
     const dais = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.8, 0.5, 20), stone); dais.position.y = 0.2; dais.receiveShadow = true; g.add(dais);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.18, 6, 28), new THREE.MeshBasicMaterial({ color: 0x3a3c55 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.5; g.add(ring); this.ring = ring;
@@ -171,7 +228,7 @@ export class Heart {
     this.shards = []; for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0), this.mat); g.add(s); this.shards.push(s); }
     this.glow = glowSprite(0xffd27a, 0.01, 0.9); this.glow.position.y = 5; g.add(this.glow);
     this.runes = []; for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + 0.5; const m = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 0.7), new THREE.MeshBasicMaterial({ color: 0x2c2e44 })); m.position.set(Math.cos(a) * 4.3, 1.4, Math.sin(a) * 4.3); m.rotation.y = -a; g.add(m); this.runes.push(m); const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 1.1), stone); base.position.set(Math.cos(a) * 4.3, 0.5, Math.sin(a) * 4.3); base.rotation.y = -a; g.add(base); }
-    scene.add(g); this.obj = g; colliders.push({ x: pos.x, z: pos.z, r: 1.2, top: pos.y + 1.2 });
+    scene.add(g); this.obj = g; colliders.push({ x: pos.x, z: pos.z, r: 1.2 * scale, top: pos.y + 1.2 * scale });
   }
   setProgress(n) { this.runes.forEach((r, i) => r.material.color.set(i < n ? 0xffc46a : 0x2c2e44)); if (n >= 3 && !this.ready) { this.ready = true; this.ring.material.color.set(0xffd27a); } }
   update(dt, G) {
@@ -200,12 +257,20 @@ export class Keeper {
 // ---------- level layout ----------
 export function populate(G, assets, rand) {
   const s = G.scene, M = (lx, lz, up = 1.1) => P('main', lx, lz, up);
-  G.wisps = { ember: new Wisp('ember', P('home', 5.5, -2.5, 1.5), s), gale: new Wisp('gale', P('main', -26, -8, 1.8), s), terra: new Wisp('terra', P('main', -4, -40, 1.6), s) };
+  G.wisps = { ember: new Wisp('ember', P('home', 5.5, -2.5, 1.5), s), gale: new Wisp('gale', P('main', -26, -8, 1.8), s), terra: new Wisp('terra', P('main', -4, -40, 1.6), s), tide: new Wisp('tide', P('mist', -24, 6, 1.6), s) };
   G.braziers = [new Brazier(0, P('main', 6, 34), s), new Brazier(1, P('main', 22, -30), s), new Brazier(2, P('perch', 0, 0), s)];
   G.brambles = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; G.brambles.push(new Bramble(P('main', 22 + Math.cos(a) * 4.6, -30 + Math.sin(a) * 4.6), s, rand)); }
   G.heart = new Heart(P('main', 0, 0), s);
+  // Mistmere
+  const Q = (lx, lz, up = 1.1) => P('mist', lx, lz, up);
+  G.springs = [new Spring(0, P('mist', 4, 28), s), new Spring(1, P('ledge', 0, 0), s), new Spring(2, P('mist', -20, 26), s)];
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(P('mist', -20 + Math.cos(a) * 4.3, 26 + Math.sin(a) * 4.3), s, rand, 1)); }
+  G.brambles.push(new Bramble(P('mist', -20.6, 25.2, 0.3), s, rand, 1)); // one sits right on the spring
+  G.seeds = [new SeedPod(P('mist', 11.5, -24), 0.6, s), new SeedPod(P('mist', 14.6, -24.6), 3.6, s), new SeedPod(P('mist', 17.6, -25.2), 6.4, s), new SeedPod(P('mist', -9, 9), 5.5, s)];
+  G.heart2 = new Heart(P('mist', 0, 0), s, 0.6);
   G.keeper = new Keeper(assets.keeper, P('home', -1.5, -0.5), s);
-  G.gloomlings = [[-6, 22], [10, 12], [-12, 6], [14, -8], [-16, -22], [6, -24], [-6, -36], [-1, -44], [-9, -42], [30, -18], [-36, 10], [28, 30]].map(([x, z]) => new Gloomling(P('main', x, z), s));
+  G.gloomlings = [[-6, 22], [10, 12], [-12, 6], [14, -8], [-16, -22], [6, -24], [-6, -36], [-1, -44], [-9, -42], [30, -18], [-36, 10], [28, 30]].map(([x, z]) => new Gloomling(P('main', x, z), s))
+    .concat([[-12, 25], [12, 31], [-30, -14], [-6, -33], [24, -8], [31, 10], [0, -11], [9, 9], [-11, -4], [-28, 22]].map(([x, z]) => new Gloomling(P('mist', x, z), s, 'mist')));
 
   // motes: trails that lead the eye toward the next interesting thing
   const m = G.motes, line = (a, b, n) => { for (let i = 0; i < n; i++) m.add(a.clone().lerp(b, n === 1 ? 0 : i / (n - 1))); };
@@ -224,4 +289,12 @@ export function populate(G, assets, rand) {
   ring(M(15, 24), 3, 5); line(M(-10, 34), M(-10, 26), 3);
   arc(M(30, 24, 3), P('step1', 0, 0, 1.4), 4, 2); m.add(P('step2', 0, 0, 1.4)); ring(P('crown', 0, 0, 1.3), 3.2, 10); // the secret climb
   for (const [x, z] of [[-40, 20], [38, -6], [-20, 40], [40, 28], [-34, -30], [12, -44], [-44, -4]]) m.add(M(x, z));
+  // Mistmere motes (added after Emberfall's so old saves keep their collected ones)
+  line(Q(-40, 0), Q(-28, 4), 5);
+  line(Q(-20, 16), Q(-2, 27), 6); line(Q(-22, -8), Q(-2, -29), 7);
+  ring(Q(0, 0, 0).setY(G.MIST_Y - 6.2), 9, 12);                      // down in the dry lake bed
+  ring(P('mist', 0, 0, 1.3), 1.8, 4);
+  arc(Q(11.5, -24, 3), P('ledge', -4, 0, 2), 7, 3); ring(P('ledge', 0, 0, 1.3), 3.6, 8);
+  arc(Q(-9, 9, 7), P('mist', 0, 0, 3), 5, 2);
+  for (const [x, z] of [[30, 24], [36, -4], [-34, -22], [10, 38], [-14, -38], [38, 16], [-36, 18]]) m.add(Q(x, z));
 }
