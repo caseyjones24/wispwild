@@ -242,9 +242,51 @@ const { chromium } = require('playwright');
     const b = H.v.bram; T.tp(b.k.pos.x + 7, b.k.pos.y + 2, b.k.pos.z); cast('ember', b.trap[0].pos.clone().setY(b.trap[0].pos.y + 1.4)); __sim(200); T.runTo(b.k.pos.x + 1.5, b.k.pos.z, 400); __sim(10); talk(); out.bram = !!G.state.villagers.bram;
     const c = H.critters.puff; T.tp(c.pos.x - 5, c.pos.y + 2, c.pos.z); cast('tide', c.pos); T.runTo(c.pos.x + 1.2, c.pos.z, 300); __sim(5); talk(); out.puff = !!G.state.critters.puff && c.state === 'home';
     const p = H.plots[0]; T.tp(p.pos.x + 1.5, p.pos.y + 1, p.pos.z); __sim(10); talk(); out.planted = p.g === 0; T.tp(p.pos.x + 7, p.pos.y + 1, p.pos.z); cast('tide', p.pos); out.wet = p.wet > 60; __sim(60 * 46); T.tp(p.pos.x + 1.5, p.pos.y + 1, p.pos.z); __sim(10); const m0 = G.state.motes; talk(); out.harvest = G.state.motes - m0;
-    G.state.motes += 40; const ws = H.v.wren.home; T.tp(ws.pos.x + 1.8, ws.pos.y + 1, ws.pos.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(2); __sim(1, { press: ['confirm'] }); __sim(2); G.ui.closePause(); out.compass = !!G.state.up.compass && H.trialBeams.length === 12;
+    G.state.motes += 40; const ws = H.v.wren.home; T.tp(ws.pos.x + 1.8, ws.pos.y + 1, ws.pos.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(2); __sim(1, { press: ['confirm'] }); __sim(2); G.ui.closePause(); out.compass = !!G.state.up.compass && H.trialBeams.length === G.quests.all.length;
     return out; });
   check('rescue Wren and Bram, befriend a critter, grow and harvest, buy from Wren', r.wren && r.bram && r.puff && r.planted && r.wet && r.harvest === 8 && r.compass, JSON.stringify(r));
+  // the four trials in the wider islands
+  r = await ev(() => { const G = __G, Q = G.quests, out = {}, pl = G.player, V = pl.pos.constructor; G.peace = true;
+  const castAt = (kind, t) => { t = t.top || t; T.face(t.x, t.z); G.spells.cd[kind] = 0; G.spells.cast(kind); __sim(50); };
+  const jumpTo = (t, top) => { T.face(t.x, t.z); __sim(1, { press: ['jump'], held: ['jump'] }); for (let i = 0; i < 55; i++) { const q = pl.pos, dd = Math.hypot(q.x - t.x, q.z - t.z); T.face(t.x, t.z); __sim(1, { axes: { moveY: dd < 0.25 ? 0 : -Math.min(1, dd / 1.5) }, held: i < 18 ? ['jump'] : [] }); } __sim(15); return +(pl.pos.y - top).toFixed(2); };
+  // --- tower ---
+  const k = Q.kindling[0], tw = G.platforms.find((p) => p.r === 2.7), ledges = G.platforms.filter((p) => p.r === 1.4 && Math.hypot(p.x - tw.x, p.z - tw.z) < 5).sort((a, b) => a.top - b.top);
+  T.tp(k.pos.x + (k.pos.x - tw.x) * 0.6, k.pos.y + 2, k.pos.z + (k.pos.z - tw.z) * 0.6); castAt('ember', k); out.kLit = k.lit;
+  T.tp(k.pos.x, k.pos.y + 1, k.pos.z); __sim(1, { press: ['jump'], held: ['jump'] }); let maxY = 0; for (let i = 0; i < 90; i++) { __sim(1, { held: ['jump'] }); maxY = Math.max(maxY, pl.pos.y); }
+  out.rise = +(maxY - ledges[0].top).toFixed(2);
+  // steer onto ledge 0 while still in the air column
+  { const L = ledges[0]; for (let i = 0; i < 60; i++) { const dd = Math.hypot(pl.pos.x - L.x, pl.pos.z - L.z); T.face(L.x, L.z); __sim(1, { axes: { moveY: dd < 0.25 ? 0 : -Math.min(1, dd / 1.5) } }); } __sim(20); out.onL0 = +(pl.pos.y - L.top).toFixed(2); }
+  out.climb = ledges.slice(1).map((L) => jumpTo(L, L.top)); out.top = jumpTo(tw, tw.top); __sim(10); out.towerSolved = !!G.state.solved['main-tower'];
+  // --- grove ---
+  const sp = Q.saplings, tree = Q.summits.find((m) => m.id === 'mist-grove');
+  for (const p of sp) { T.tp(p.pos.x + 5, p.pos.y + 2, p.pos.z); castAt('tide', p); __sim(30); } out.grown = sp.map((p) => [p.grown, +(p.plat.top - p.pos.y).toFixed(1)]);
+  const s3 = sp[2]; T.tp(s3.pos.x + (s3.pos.x - tree.pos.x) * 0.3, s3.pos.y + 1, s3.pos.z + (s3.pos.z - tree.pos.z) * 0.3);
+  out.grove = [jumpTo(sp[2].plat, sp[2].plat.top), jumpTo(sp[1].plat, sp[1].plat.top), jumpTo(sp[0].plat, sp[0].plat.top), jumpTo(tree.pos, tree.pos.y)]; __sim(10); out.groveSolved = !!G.state.solved['mist-grove'];
+  // --- boulders ---
+  const ps = Q.plates.find((p) => p.id === 'gale-boulders'); out.boul = [];
+  Q.boulders.forEach((b, i) => { const pt = ps.plates[i].pos; let n = 0; for (; n < 10; n++) { const dx = pt.x - b.pos.x, dz = pt.z - b.pos.z, d = Math.hypot(dx, dz); if (d < 1.3) break; T.tp(b.pos.x - dx / d * 3.5, b.pos.y + 2, b.pos.z - dz / d * 3.5); T.face(b.pos.x, b.pos.z); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(120); } out.boul.push([n, +Math.hypot(pt.x - b.pos.x, pt.z - b.pos.z).toFixed(2), ps.plates[i].down]); });
+  __sim(10); out.boulSolved = !!G.state.solved['gale-boulders'];
+  // --- bowls ---
+  const bg = Q.groups.find((g) => g.id === 'dusk-bowls'), c = bg.charges;
+  T.tp(c[0].pos.x - 5, c[0].pos.y + 2, c[0].pos.z); castAt('ember', c[0]); T.tp(c[0].pos.x - 3, c[0].pos.y + 1, c[0].pos.z); T.face(c[1].pos.x, c[1].pos.z); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(20);
+  out.bowl1 = c.map((x) => x.lit);
+  T.tp(c[2].pos.x, c[2].pos.y + 1, c[2].pos.z - 2.5); T.face(c[3].pos.x, c[3].pos.z); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(20);
+  out.bowl2 = c.map((x) => x.lit); out.bowlSolved = bg.done;
+  out.count = Q.all.filter((b) => b.shown).length;
+  return out; });
+  check('wide-isle trials: kindling lifts to the watchtower, watered saplings climb the grove, wind pushes boulders onto plates, wind carries fire along the bowls', r.towerSolved && r.groveSolved && r.boulSolved && r.bowlSolved && r.bowl1[2] && !r.bowl1[3], JSON.stringify(r));
+  // a wind road: off Emberfall's edge, up every vent, glide to Mistmere; the cache; roads sleep until both isles are open
+  r = await ev(() => { const G = __G, pl = G.player, out = {}; G.peace = true;
+    const glideTo = (tx, tz, max = 900) => { for (let i = 0; i < max; i++) { T.face(tx, tz); const d = Math.hypot(pl.pos.x - tx, pl.pos.z - tz); __sim(1, { axes: { moveY: d < 1 ? 0 : -1 }, held: ['jump'], press: i === 0 ? ['jump'] : [] }); if (i > 20 && pl.grounded) break; } };
+    const r = G.roadVents[0].road, vs = G.roadVents.filter((v) => v.road === r), i0 = r.islets[0], A = G.P(r.from, 0, 0), dx = i0.cx - A.x, dz = i0.cz - A.z, l = Math.hypot(dx, dz); let x = A.x, z = A.z;
+    for (let t = 0; t < l; t += 0.5) { const gx = A.x + dx / l * t, gz = A.z + dz / l * t; if (!G.regionAt(gx, gz)) break; x = gx; z = gz; }
+    T.tp(x - dx / l * 3, A.y + 6, z - dz / l * 3); __sim(30); glideTo(vs[0].pos.x, vs[0].pos.z); out.reached0 = Math.hypot(pl.pos.x - vs[0].pos.x, pl.pos.z - vs[0].pos.z) < 3;
+    for (let k = 0; k < vs.length; k++) { const v = vs[k]; if (k) T.tp(v.pos.x, v.pos.y + 0.5, v.pos.z); for (let i = 0; i < 150; i++) { __sim(1, { held: ['jump'] }); if (pl.pos.y > v.pos.y + 15) break; } const nx = vs[k + 1] ? vs[k + 1].pos : G.P(r.to, 0, 0); glideTo(nx.x, nx.z); }
+    out.arrived = G.regionAt(pl.pos.x, pl.pos.z, pl.pos.y) === r.to;
+    const c = G.caches[0], m0 = G.state.motes; T.tp(c.pos.x + 1.6, c.pos.y + 1, c.pos.z); __sim(10); out.prompt = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(1, { press: ['confirm'] }); __sim(8); } out.cache = G.state.motes - m0;
+    const s = G.state, h2 = s.heart2; s.heart2 = false; const gv = G.roadVents.find((v) => v.road.to === 'gale'); __sim(80); out.sleeps = !gv.on; s.heart2 = h2; __sim(5); out.wakes = gv.on;
+    return out; });
+  check('wind road crosses to Mistmere, cache gives 15 motes, roads sleep until open', r.reached0 && r.arrived && r.cache === 15 && /wayfarer/.test(r.prompt) && r.sleeps && r.wakes, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

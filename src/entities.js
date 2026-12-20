@@ -1,6 +1,6 @@
 // Things that live on the islands: wisps, motes, braziers, brambles, gloomlings, the heartstone, the keeper.
 import * as THREE from 'three';
-import { P, PA, PW, groundAt, colliders, POND, HUSH_TIERS, CRESTS, ARENA_R, islandScale, placeProp } from './world.js';
+import { P, PA, PW, groundAt, colliders, POND, HUSH_TIERS, CRESTS, ARENA_R, ROADS, islandScale, placeProp } from './world.js';
 import { patchLit, patchTree } from './shaders.js';
 import { burst, spawn, glowSprite, GLOW } from './fx.js';
 import { sfx } from './audio.js';
@@ -541,6 +541,26 @@ export function populate(G, assets, rand) {
   G.vents = [new Vent(P('gale', -7, -9), 14, s), new Vent(P('gc1', 2.5, 0.5), 17, s), new Vent(P('gale', 15, 15), 33, s, false)];
   { const mp = P('gale', 24, 8), obj = placeProp(s, assets.building_windmill_blue, 'gale', 24, 8, 6, -0.9, 2.4), blades = []; obj.traverse((o) => { if (/fan/i.test(o.name)) blades.push(o); }); G.mills = [{ x: mp.x, z: mp.z, y: mp.y, obj, blades, spin: 0, vent: G.vents[2] }]; }
   G.heart4 = new Heart(P('gale', 0, 0), s, 0.8);
+  // Wind roads: a vent on every islet (asleep until the road opens), a pennant, and one wayfarer's cache per road
+  G.roadVents = []; G.caches = [];
+  { const wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5434, flatShading: true })), band = patchLit(new THREE.MeshLambertMaterial({ color: 0xc9a34a, flatShading: true })), FLAG = { mist: 0x6aa8ff, gale: 0xbff4ff, dusk: 0xb59cff, hush: 0xff9ec4 };
+    for (const r of ROADS) {
+      r.islets.forEach((isl, k) => {
+        const nx = (r.islets[k + 1] || r.islets[k - 1]), dx = (nx.cx - isl.cx) * (r.islets[k + 1] ? 1 : -1), dz = (nx.cz - isl.cz) * (r.islets[k + 1] ? 1 : -1), l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l;
+        const vx = isl.cx + ux * 1.6, vz = isl.cz + uz * 1.6, v = new Vent(new THREE.Vector3(vx, groundAt(vx, vz, isl.cy + 5), vz), 16, s, false); v.road = r; G.roadVents.push(v); G.vents.push(v);
+        const px = isl.cx - uz * 3.4, pz = isl.cz + ux * 3.4, py = groundAt(px, pz, isl.cy + 5), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.4, 5), wood); pole.position.set(px, py + 1.7, pz); pole.castShadow = true; s.add(pole);
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.7), patchLit(new THREE.MeshLambertMaterial({ color: FLAG[r.to], side: THREE.DoubleSide }))); flag.position.set(px + ux * 0.65, py + 3, pz + uz * 0.65); flag.rotation.y = Math.atan2(-uz, ux); s.add(flag);
+        if (k === Math.floor(r.islets.length / 2)) {
+          const cx = isl.cx - ux * 3, cz = isl.cz - uz * 3, cy = groundAt(cx, cz, isl.cy + 5), g = new THREE.Group(); g.position.set(cx, cy, cz); g.rotation.y = Math.atan2(ux, uz);
+          const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 0.8), wood); body.position.y = 0.35; body.castShadow = true; g.add(body);
+          const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.2, 8, 1, false, 0, Math.PI), wood); lid.rotation.z = Math.PI / 2; lid.position.y = 0.7; g.add(lid);
+          for (const bx of [-0.42, 0.42]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.75, 0.84), band); b.position.set(bx, 0.38, 0); g.add(b); }
+          const glow = glowSprite(0xffd27a, 2.4, 0.6); glow.position.y = 1.2; g.add(glow);
+          s.add(g); colliders.push({ x: cx, z: cz, r: 0.7, top: cy + 1 }); G.caches.push({ to: r.to, pos: new THREE.Vector3(cx, cy, cz), obj: g, lid, glow });
+        }
+      });
+    }
+  }
   // Duskmoor: three pyres deep in the dark, and a trail of lanterns that burn down
   G.pyres = [new Brazier(0, P('dusk', -26, -6), s), new Brazier(1, P('dusk', 26, 2), s), new Brazier(2, P('dusk', 0, 33), s)];
   for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(PA('dusk', 26, 2, Math.cos(a) * 4.4, Math.sin(a) * 4.4), s, rand, 2)); }
@@ -605,6 +625,8 @@ export function populate(G, assets, rand) {
   for (const [x, z] of [[-28, -6], [-22, 24], [30, -18], [26, 24], [-6, 30], [-32, 10]]) m.add(P('gale', x, z, 1.1));
   G.lanterns.forEach((l) => m.add(l.pos.clone().setY(l.pos.y + 1.2))); G.pyres.forEach((b) => ring(b.pos.clone().setY(b.pos.y + 1.3), 3.4, 5));
   for (const [x, z] of [[-34, -4], [36, 4], [-20, 28], [24, 30], [8, 38], [-36, 20], [14, -34]]) m.add(P('dusk', x, z, 1.1));
+  // wind road motes: up each vent and along the glide to the next islet
+  for (const r of ROADS) for (let k = 0; k < r.islets.length - 1; k++) { const v = G.roadVents.find((x) => x.road === r && Math.hypot(x.pos.x - r.islets[k].cx, x.pos.z - r.islets[k].cz) < 3), nx = r.islets[k + 1]; arc(v.pos.clone().setY(v.pos.y + 13), new THREE.Vector3(nx.cx, groundAt(nx.cx, nx.cz, nx.cy + 5) + 2.2, nx.cz), 5, 3); }
   // Sparklings: 46 lost baby wisps. Each sits somewhere that takes a spell, a combination or a risk to reach.
   const off = (id, dx, dz, up) => { const q = P(id, 0, 0), k = islandScale(id); return new THREE.Vector3(q.x + dx * k, q.y + up, q.z + dz * k); }; // offsets grow with the isle
   const SP = {

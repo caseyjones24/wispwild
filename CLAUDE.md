@@ -4,11 +4,13 @@ A browser 3D adventure for Xbox (Edge) and desktop. Read `README.md` first for w
 
 ## State of this branch (`claude/gallant-fermi-jdwvt0`)
 
-Playable and tested end to end: five islands (Emberfall, Mistmere, Galecrest, Duskmoor, Hushpeak), the boss and the ending, plus side content: 12 heart blossom trials, 3 villagers, a garden, Wren's stall, Moss's trial board, 5 critters and 46 sparklings. `tools/playtest.js` runs 56 checks and all pass. The earlier `claude/more-islands` work is merged in and finished.
+Playable and tested end to end: five islands (Emberfall, Mistmere, Galecrest, Duskmoor, Hushpeak), the boss and the ending, plus side content: 16 heart blossom trials, 4 wind roads with wayfarer's caches, 3 villagers, a garden, Wren's stall, Moss's trial board, 5 critters and 46 sparklings. `tools/playtest.js` runs 58 checks and all pass. The earlier `claude/more-islands` work is merged in and finished.
 
 Changes after the owner's first Xbox play: the camera rises over obstacles instead of zooming in (minimum distance 5), companion wisps are a dim ring over the head that fades when the camera is close, and auto-aim penalises steep angles so it no longer shoots at things overhead.
 
-Not yet done: nobody has played the new content with a controller, and the ring-run time limits (13, 20 and 21 seconds, about 1.5 times a scripted bot's time) are guesses. The six-reviewer bug hunt mentioned in older notes was never rerun.
+Changes after the owner's second report (islands felt small and cramped, the boss arena too tight, three islands in under 30 minutes): every story island and the arena are 1.6 times wider (`SC` in `world.js`), the arena has cover, four new trials fill the new space, and wind roads give something to do between islands.
+
+Not yet done: nobody has played the new content with a controller. The ring-run limits (18, 26 and 34 seconds, about 1.5 times a scripted bot's time) are guesses, as are the wind-road spacing and the vent height (16). The six-reviewer bug hunt mentioned in older notes was never rerun.
 
 ## The owner's brief
 
@@ -48,7 +50,7 @@ node padtest.js
 node shot.js out.png "fresh=1&autostart=1&give=1&awake=1&tp=4,3,10&yaw=0.9&q=2" 5000
 ```
 
-- `playtest.js` plays every island through a scripted input hook and prints PASS/FAIL (56 checks, all passing at handoff; it plays the whole game from the first step to the ending, then the trials, villagers, a critter and the garden). It needs Playwright with Chromium. Enemies wander randomly, so a combat check can occasionally fail on one run and pass on the next; rerun before assuming a regression. `G.peace = true` is a test-only switch that makes gloomlings ignore the player.
+- `playtest.js` plays every island through a scripted input hook and prints PASS/FAIL (58 checks, all passing at handoff; it plays the whole game from the first step to the ending, then the trials, villagers, a critter, the garden, the four wide-isle trials and a wind road). It needs Playwright with Chromium. Enemies wander randomly, so a combat check can occasionally fail on one run and pass on the next; rerun before assuming a regression. `G.peace = true` is a test-only switch that makes gloomlings ignore the player.
 - `padtest.js` fakes a standard gamepad and checks the real input path.
 - `shot.js` takes a screenshot. Headless Chromium uses software rendering (about 3 fps), which is fine for pictures and useless for judging performance.
 
@@ -63,7 +65,7 @@ URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the ti
 | `shaders.js` | The asleep/awake colour effect (`patchLit`, shared uniforms `U`), sky, cloud sea, grass and water shaders |
 | `player.js` | Movement feel: constants at the top, jump, glide, dodge, platform riding, animation choice |
 | `spells.js` | Ember, Gale, Terra, Tide and the six combos; `fireAt` and `waterAt` are the only places fire and water touch the world |
-| `quests.js` | Heart blossom trials: `Charge` (torch, pinwheel, basin) and `ChargeGroup`, `Plate`/`PlateSet`, `GloomNest`, `RingRun`, `Blossom`, and the `Quests` layout. Hooks `fireAt`, `waterAt`, `gust`, `targets` (auto-aim) are called from `spells.js` |
+| `quests.js` | Heart blossom trials: `Charge` (torch, pinwheel, basin, fire bowl) and `ChargeGroup`, `Plate`/`PlateSet`, `GloomNest`, `RingRun`, `Summit` (reach a spot), `Kindling` (hot-air lift), `Sapling` (water grows a step), `Boulder` (wind pushes it), `Blossom`, and the `Quests` layout. Hooks `fireAt`, `waterAt`, `gust`, `targets` (auto-aim) are called from `spells.js` |
 | `home.js` | Villagers (`VILLAGERS`), critters (`CRITTERS`), garden plots, Wren's stall (`SHOP`), Moss's board, and the perks they give (`apply()`: `G.runMul`, `G.hopV`, `G.darkRate`, magnet) |
 | `entities.js` | Wisps, motes, braziers, springs, seed pods, brambles, gloomlings, heartstone, keeper, and `populate()` (the level layout of both islands) |
 | `fx.js` | Pooled additive particles, glow sprites |
@@ -72,6 +74,10 @@ URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the ti
 | `ui.js` | DOM HUD, dialogue, banners, pause menu |
 
 Things worth knowing before changing them:
+
+- **Island scale.** The five story islands and the arena carry `S: SC` (1.6). Layouts are written in design coordinates and `P(id, lx, lz)` multiplies by `S`, so a layout spreads out with its island. `PW(id, wx, wz)` places at an unscaled world offset, and `PA(id, ax, az, dx, dz)` at a scaled anchor plus an unscaled offset, for tight groups (a ring of brambles round a villager) that must not spread. Small islets have no `S`. `ARENA_R` is the arena's world radius.
+- **Wind roads.** `ROADS` in `world.js` generates the road islets (ids `road-<dest>-<k>`) and pushes them into `ISLANDS`; their region is `home`. `populate()` gives each a `Vent` (`G.roadVents`, also in `G.vents`) with `always = false`; `updateRoads()` in `main.js` keeps a road's vents on only while `roadOpen()` holds (both isles ferry-reachable and the player can glide). Caches are `G.caches`, state key `caches`.
+- **Arena cover.** Platforms with a `base` field (arena columns, Terra pillars) stop the Hush's orbs. `colliders` entries with `camOnly` steer the camera but do not block the player.
 
 - **Coordinates.** Each island has a centre and local coordinates (x east, z south). `P('main', lx, lz, up)` gives a world point on the ground. Level layout uses these everywhere.
 - **Ground.** `groundAt(x, z, yRef)` returns the highest surface not far above `yRef`, so islets can float over other islands. Islands are treated as solid for a few units below their surface so nothing falls through at low frame rates.

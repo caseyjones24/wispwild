@@ -62,9 +62,23 @@ export const ISLANDS = [
     paths: [[[0, -42], [0, -31], [0, -19], [0, -6]], [[0, -19], [-10, -12], [-18, -9], [-26, -6]], [[0, -19], [9, -10], [17, -4], [26, 2]], [[0, -6], [-4, 14], [2, 24], [0, 33]]] },
   { id: 'ledge', cx: MIST.x + 14.6 * SC + 12.4, cy: MIST.y + 12.6, cz: MIST.z - 24.6 * SC - 0.4, R: 6.5, depth: 7, seed: 8, wob: 0.1, grass: 1, h: (x, z) => 0.5 * g(x, z, 3), paths: [] },
 ];
+// ----- wind roads: chains of small islets, each with an updraft vent, linking two isles beside the ferry's way -----
+// Every vent lifts you high enough to glide to the next islet; the end islets sit low enough to glide to from the isle's edge.
+export const ROADS = [];
+for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['home', 'dusk', 1], ['mist', 'hush', 1]]) {
+  const A = ISLANDS.find((i) => i.id === from), D = ISLANDS.find((i) => i.id === to), dx = D.cx - A.cx, dz = D.cz - A.cz, L0 = Math.hypot(dx, dz), ux = dx / L0, uz = dz / L0, vx = -uz * side, vz = ux * side;
+  const a = A.R * (A.S || 1) + 2, L = L0 - D.R * (D.S || 1) - 2 - a, n = Math.max(2, Math.ceil((L - 44) / 38) + 1), road = { from, to, islets: [] };
+  for (let k = 0; k < n; k++) {
+    const t = a + 22 + (L - 44) * k / (n - 1), off = 12 + (k % 2) * 7, y = A.cy - 7 + (D.cy - A.cy) * k / (n - 1) + (k > 0 && k < n - 1 ? 2 : 0);
+    const isl = { id: `road-${to}-${k}`, cx: A.cx + ux * t + vx * off, cy: y, cz: A.cz + uz * t + vz * off, R: 5.2, depth: 6, seed: 40 + ROADS.length * 10 + k, wob: 0.12, grass: 1, h: (x, z) => 0.35 * g(x, z, 3), paths: [], road: to };
+    ISLANDS.push(isl); road.islets.push(isl);
+  }
+  ROADS.push(road);
+}
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
 const REGION = { home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'home'; // a road islet is a resting place, not part of either isle
 // The region of the island surface directly under a point (null over open sky). Uses the same rules as groundAt.
 export function regionAt(x, z, yRef = 1e9) {
   let best = -Infinity, id = null;
