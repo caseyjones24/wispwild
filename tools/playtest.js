@@ -144,12 +144,12 @@ const { chromium } = require('playwright');
   await ev(() => { window.T.ride = (v, c) => { const pl = __G.player; T.tp(v.pos.x, v.pos.y + 0.5, v.pos.z); for (let i = 0; i < 300 && pl.pos.y < v.pos.y + v.h - 1; i++) __sim(1, { held: ['jump'] }); for (let i = 0; i < 700; i++) { const q = pl.pos, d = Math.hypot(c.x - q.x, c.z - q.z); __cam.yaw = Math.atan2(c.x - q.x, c.z - q.z) - Math.PI; __sim(1, { held: d > 4 ? ['jump'] : [], axes: { moveY: d > 3.5 ? -1 : 0 } }); if (pl.grounded && d < 4.5) break; } return T.pos(); }; window.T.gust = (c) => { __G.state.slot1 = 'gale'; __G.state.slot2 = 'ember'; T.face(c.pos.x, c.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); return c.lit; }; });
   r = await ferryTo(1);
   check('ferry menu takes the player to Galecrest', r.title === 'Where to?' && r.cp === 'gale', JSON.stringify(r));
-  r = await ev(() => { const C = __G.chimes, V = __G.vents, out = {};
+  r = await ev(() => { const C = __G.chimes, V = __G.vents, out = {}; __G.peace = true; // wandering gloomwings can knock the player out of a column; that is fair in play but makes this check random
     const a = T.ride(V[0], C[0].pos.clone().add({ x: -3, y: 0, z: 1 })); out.c0 = [T.pos()[1] > C[0].pos.y - 1, T.gust(C[0])];
     const b = T.ride(V[1], C[1].pos.clone().add({ x: -2.5, y: 0, z: 0 })); out.c1 = [T.pos()[1] > C[1].pos.y - 1, T.gust(C[1])];
     const m = __G.mills[0]; T.tp(m.x - 7, m.y + 1, m.z); __G.state.slot1 = 'gale'; T.face(m.x, m.z); __sim(1, { press: ['spell1'] }); __sim(5); const timer = V[2].timer; T.runTo(V[2].pos.x, V[2].pos.z, 600);
     T.ride(V[2], C[2].pos.clone().add({ x: 2.5, y: 0, z: 0 })); out.c2 = [T.pos()[1] > C[2].pos.y - 1, T.gust(C[2])]; out.timer = timer;
-    return { out, chimes: __G.state.chimes, ready: __G.heart4.ready }; });
+    __G.peace = false; return { out, chimes: __G.state.chimes, ready: __G.heart4.ready }; });
   check('vents carry the player to all three crests; wind rings every chime', r.ready && r.out.c0[0] && r.out.c1[0] && r.out.c2[0] && r.out.timer > 10, JSON.stringify(r));
   r = await ev(() => { const h = __G.heart4.pos; T.tp(h.x + 3, h.y + 1, h.z + 2); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(620); return { pr, h4: __G.state.heart4, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && g.isle === 'gale').length }; });
   check('Galecrest wakes', r.h4 && !r.cut && r.alive === 0, JSON.stringify(r));
@@ -221,6 +221,18 @@ const { chromium } = require('playwright');
   // pause menu
   r = await ev(() => { __sim(1, { press: ['pause'] }); const open = !document.getElementById('pause').classList.contains('hidden'); __sim(1, { press: ['pause'] }); return { open, closed: document.getElementById('pause').classList.contains('hidden') }; });
   check('pause opens and closes', r.open && r.closed, JSON.stringify(r));
+
+  // heart blossom trials (after the ending, so all of them are open)
+  r = await ev(() => { const G = __G, Q = G.quests, out = {}; G.peace = true; G.state.slot1 = 'ember'; G.state.slot2 = 'gale';
+    const cast = (kind, t) => { T.face(t.x, t.z); G.spells.cd[kind] = 0; G.spells.cast(kind); __sim(50); };
+    const tg = Q.groups.find((g) => g.id === 'main-torch'); for (const c of tg.charges) { T.tp(c.pos.x + 6, c.pos.y + 3, c.pos.z); cast('ember', c.top); }
+    out.torches = tg.done; const c0 = Q.groups.find((g) => g.id === 'dusk-torch').charges[0]; T.tp(c0.pos.x + 6, c0.pos.y + 3, c0.pos.z); cast('ember', c0.top); const lit = c0.lit; cast('gale', c0.top); out.gustSnuffs = lit && !c0.lit;
+    const ps = Q.plates[0], [a, b] = ps.plates; T.tp(a.pos.x, a.pos.y + 2, a.pos.z); __sim(20); G.spells.cd.terra = 0; G.spells.cast('terra'); __sim(40); T.runTo(b.pos.x, b.pos.z, 900); __sim(20); out.plates = ps.done;
+    const n = Q.nests[0]; T.tp(n.pos.x + 8, n.pos.y + 2, n.pos.z); for (let k = 0; k < 20 && !n.dead; k++) cast('ember', n.top); out.nest = n.dead;
+    const hp0 = G.player.maxHp; for (const id of ['main-torch', 'main-plates', 'mist-nest']) { const bl = Q.blossoms[id]; T.tp(bl.pos.x, bl.pos.y - 0.5, bl.pos.z); __sim(20); }
+    const r0 = Q.runs[0]; T.tp(r0.start.x + 2, r0.start.y + 2, r0.start.z); __sim(10); const prompt = document.getElementById('prompt').textContent; r0.begin(G); for (const m of r0.rings) { T.tp(m.position.x, m.position.y - 0.9, m.position.z); __sim(2); } const bl = Q.blossoms[r0.id]; T.tp(bl.pos.x, bl.pos.y - 0.5, bl.pos.z); __sim(20);
+    return { ...out, prompt, run: !!G.state.solved[r0.id] && G.state.runBest[r0.id] > 0, count: Q.count(), heart: G.player.maxHp === hp0 + 1 }; });
+  check('blossom trials: torches, wind snuffs fire, plates with a pillar, a nest, a ring run; four blossoms give a heart', r.torches && r.gustSnuffs && r.plates && r.nest && r.run && /ring run/.test(r.prompt) && r.count === 4 && r.heart, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

@@ -259,6 +259,12 @@ export function buildWorld(scene, assets, quality) {
     ['mist', 0, 0, 22], ['mist', -41, 0, 8], ['mist', -24, 5, 6], ['mist', 4, 28, 7], ['mist', 24, -22, 11], ['mist', 14, -27, 6], ['mist', -20, 26, 8], ['ledge', 0, 0, 3.5],
     ['gale', 0, 0, 11], ['gale', 36, 0, 8], ['gale', -7, -9, 5], ['gale', 15, 15, 5], ['gale', 24, 8, 7], ...CRESTS.map((c) => ['gale', c.lx, c.lz, 8]),
     ['dusk', 0, 4, 9], ['dusk', 0, -38, 8], ['dusk', -26, -6, 7], ['dusk', 26, 2, 10], ['dusk', 0, 33, 8],
+    // heart blossom trials
+    ['main', 35, -10, 11], ['main', -36, 16, 11], ['main', -12, 6, 5], ['main', -36, -6, 9], ['main', -26, 8, 6],
+    ['mist', 31, 12, 10], ['mist', 4, -36, 6], ['mist', -33, -19, 10],
+    ['gale', 16, -14, 5], ['gale', 4, -14, 5], ['gale', 26, -12, 4], ['gale', -24, -4, 6], ['gale', -16, 6, 5], ['gale', -25, 15, 13],
+    ['dusk', -25, 27, 10], ['dusk', 22, -28, 6],
+    ['hush', 20, 11, 11], ['hush', -24, 8, 4], ['hush', -18, 18, 4], ['hush', -4, 26, 4], ['hush', 12, 24, 4], ['hush', 26, -6, 4], ['hush', 14, -22, 4], ['hush', -6, -26, 4], ['hush', -22, -14, 4],
     ['hush', 0, 0, 10], ['hush', -30, 0, 8], ['hush', -15, -3, 5], ...HUSH_TIERS.map((t) => ['hush', t.lx, t.lz, 8.5]),
   ];
   const clear = (id, lx, lz) => keepClear.some((k) => k[0] === id && Math.hypot(lx - k[1], lz - k[2]) < k[3]);
