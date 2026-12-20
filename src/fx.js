@@ -24,7 +24,7 @@ export function initFx(scene) {
       void main(){ vC = color; vA = aDat.y; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aDat.x * uScale / max(-mv.z, 0.1); }`,
     fragmentShader: `uniform sampler2D uTex; varying vec3 vC; varying float vA; void main(){ vec4 t = texture2D(uTex, gl_PointCoord); gl_FragColor = vec4(vC * t.a * vA, 1.0); }`,
   });
-  points = new THREE.Points(geo, mat); points.frustumCulled = false; points.renderOrder = 20; scene.add(points);
+  points = new THREE.Points(geo, mat); points.userData.global = true; points.frustumCulled = false; points.renderOrder = 20; scene.add(points);
   return points;
 }
 export function setFxScale(pxHeight) { if (points) points.material.uniforms.uScale.value = pxHeight * 0.9; }

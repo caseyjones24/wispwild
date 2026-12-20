@@ -1,0 +1,53 @@
+// Levels. Every isle is its own level inside one big world: only the level you are in (and the wind roads
+// that leave it) is drawn. Objects are sorted into levels by where they stand, using render layers, so
+// game code can still hide and show things with .visible without fighting this.
+import * as THREE from 'three';
+import { ISLANDS, LEVEL_OF, levelSees } from './world.js';
+
+const box = new THREE.Box3(), c = new THREE.Vector3(), sz = new THREE.Vector3();
+const HIDDEN = 1; // the layer the camera does not draw
+
+// Which levels an object belongs to: every level whose island its bounds touch. [] means everywhere.
+function levelsOf(o) {
+  if (o.userData.global) return [];
+  if (o.userData.level) return [o.userData.level];
+  box.setFromObject(o); if (box.isEmpty()) return [];
+  box.getCenter(c); box.getSize(sz); const r = Math.hypot(sz.x, sz.z) / 2; if (r > 400) return [];
+  const out = new Set(), touch = new Set(); let near = null, nd = 1e9;
+  for (const isl of ISLANDS) { if (isl.road) continue; const d = Math.hypot(c.x - isl.cx, c.z - isl.cz) - isl.R * (isl.S || 1); if (d < 4) out.add(LEVEL_OF(isl.id)); else if (d < r + 8) touch.add(LEVEL_OF(isl.id)); if (d < nd) { nd = d; near = LEVEL_OF(isl.id); } }
+  for (const isl of ISLANDS) if (isl.road && Math.hypot(c.x - isl.cx, c.z - isl.cz) < isl.R + 3) out.add(LEVEL_OF(isl.id)); // things standing on a road islet
+  if (out.size) return [...out]; if (touch.size) return [...touch]; // what it stands on; failing that (a bridge over open sky), everything it reaches
+  return [near]; // scenery out in the sky belongs to the nearest isle, so each level has its own horizon
+}
+const setLayer = (o, hide) => o.traverse((x) => { if (hide) x.layers.set(HIDDEN); else x.layers.set(0); });
+
+// Show only what `level` can see. Objects are re-sorted each time, so things that moved (a critter that
+// went home, a villager rescued) land in the right level.
+let current = null;
+export function showLevel(G, level) {
+  const seen = levelSees(level); G.level = level; G.seen = seen; current = seen;
+  for (const o of G.scene.children) {
+    const lv = levelsOf(o); o.userData.levels = lv;
+    setLayer(o, lv.length > 0 && !lv.some((l) => seen.has(l)));
+  }
+}
+
+// Sort one object that joined the scene after the last showLevel (a gloomling born from a nest).
+export function placeNew(o) {
+  if (!current) return; const lv = levelsOf(o); o.userData.levels = lv;
+  setLayer(o, lv.length > 0 && !lv.some((l) => current.has(l)));
+}
+
+// The level the player should be in. Over open sky (mid-glide) it stays where it was.
+export function levelFor(region) { return region === 'arena' ? 'hush' : region; }
+
+// Per-level look and title. Colours are [asleep, awake].
+export const LOOK = {
+  home: { name: 'Lantern Rest', sub: 'Home', top: [0x2a3350, 0x2f6fd6], hor: [0x7d8aa6, 0xffd9a8], fog: [0x7d8aa6, 0xe9cdb4], sun: [0xc7d3f0, 0xffe0b0], hemi: [0x8fa3c8, 0xcfe6ff], sea: [0x8792ad, 0xfff0dc], fogK: 1, weather: 'none', music: 'home' },
+  main: { name: 'Emberfall', sub: 'The autumn isle', top: [0x362f48, 0x3a64c0], hor: [0x968496, 0xffc58a], fog: [0x8c7e8e, 0xf0c49c], sun: [0xd8c8d8, 0xffc890], hemi: [0x9a92b0, 0xffe0c0], sea: [0x8e8698, 0xffe0c8], fogK: 1, weather: 'embers', music: 'main' },
+  mist: { name: 'Mistmere', sub: 'The isle of the still lake', top: [0x2a3644, 0x4f86b8], hor: [0x83969e, 0xd8ecec], fog: [0x7e9098, 0xcfe2e2], sun: [0xb8c8d0, 0xf4f0e0], hemi: [0x8aa0b0, 0xd8f0f4], sea: [0x7e8e98, 0xe8f4f4], fogK: 0.55, weather: 'rain', music: 'mist' },
+  gale: { name: 'Galecrest', sub: 'The isle of high winds', top: [0x22385a, 0x1662d8], hor: [0x8ea6c4, 0xcde8ff], fog: [0x8ea6c4, 0xd6ecff], sun: [0xd0dcf4, 0xffffff], hemi: [0x96acd0, 0xe0f0ff], sea: [0x90a4c0, 0xf4faff], fogK: 1.4, weather: 'wind', music: 'gale' },
+  dusk: { name: 'Duskmoor', sub: 'The isle without a dawn', top: [0x0c0e20, 0x2a2468], hor: [0x2c2c4a, 0xff9fb8], fog: [0x22223a, 0xb88aa8], sun: [0x8890c0, 0xffb8a0], hemi: [0x50587a, 0xc8b0e0], sea: [0x3a3c58, 0xd8b0c8], fogK: 0.8, weather: 'fireflies', music: 'dusk' },
+  hush: { name: 'Hushpeak', sub: 'The last isle', top: [0x16131f, 0x30409a], hor: [0x4a4258, 0xffcde6], fog: [0x403a4e, 0xe8c8e0], sun: [0x9890b0, 0xffe0f0], hemi: [0x6a6480, 0xe0d0ff], sea: [0x4a4458, 0xf0d8ec], fogK: 0.9, weather: 'storm', music: 'hush' },
+};
+export function lookOf(level) { return LOOK[level] || LOOK[level?.startsWith('road-') ? level.slice(5) : 'home'] || LOOK.home; }

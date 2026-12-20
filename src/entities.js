@@ -1,6 +1,7 @@
 // Things that live on the islands: wisps, motes, braziers, brambles, gloomlings, the heartstone, the keeper.
 import * as THREE from 'three';
-import { P, PA, PW, groundAt, colliders, POND, HUSH_TIERS, CRESTS, ARENA_R, ROADS, islandScale, placeProp } from './world.js';
+import { P, PA, PW, groundAt, colliders, POND, HUSH_TIERS, CRESTS, ARENA_R, ROADS, islandScale, placeProp, levelAt, LEVEL_OF } from './world.js';
+import { placeNew } from './levels.js';
 import { patchLit, patchTree } from './shaders.js';
 import { burst, spawn, glowSprite, GLOW } from './fx.js';
 import { sfx } from './audio.js';
@@ -55,12 +56,12 @@ export class Wisp {
 const MOTE_CAP = 420;
 export class Motes {
   constructor(scene) {
-    this.pos = new Float32Array(MOTE_CAP * 3).fill(-9999); this.base = []; this.alive = new Uint8Array(MOTE_CAP); this.count = 0; this.vy = new Float32Array(MOTE_CAP); this.fixedCount = 0;
+    this.pos = new Float32Array(MOTE_CAP * 3).fill(-9999); this.base = []; this.alive = new Uint8Array(MOTE_CAP); this.count = 0; this.vy = new Float32Array(MOTE_CAP); this.fixedCount = 0; this.lv = [];
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     this.points = new THREE.Points(geo, new THREE.PointsMaterial({ map: GLOW.tex, color: 0xfff0a8, size: 1.15, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, sizeAttenuation: true }));
-    this.points.frustumCulled = false; this.points.renderOrder = 19; scene.add(this.points);
+    this.points.frustumCulled = false; this.points.userData.global = true; this.points.renderOrder = 19; scene.add(this.points);
   }
-  add(p, fixed = true) { let i = this.count; if (i >= MOTE_CAP) { i = this.fixedCount + Math.floor(Math.random() * (MOTE_CAP - this.fixedCount)); } else this.count++; this.base[i] = p.clone(); this.alive[i] = 1; this.vy[i] = fixed ? 0 : 6; this.pos.set([p.x, p.y, p.z], i * 3); if (fixed) this.fixedCount = this.count; return i; }
+  add(p, fixed = true) { let i = this.count; if (i >= MOTE_CAP) { i = this.fixedCount + Math.floor(Math.random() * (MOTE_CAP - this.fixedCount)); } else this.count++; this.base[i] = p.clone(); this.lv[i] = levelAt(p.x, p.z, 40); this.alive[i] = 1; this.vy[i] = fixed ? 0 : 6; this.pos.set([p.x, p.y, p.z], i * 3); if (fixed) this.fixedCount = this.count; return i; }
   update(dt, G) {
     const pl = G.player.pos; let got = 0;
     for (let i = 0; i < this.count; i++) {
@@ -69,6 +70,7 @@ export class Motes {
       const dx = pl.x - b.x, dy = pl.y + 1 - b.y, dz = pl.z - b.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (d < 1.5) { this.alive[i] = 0; this.pos[i * 3 + 1] = -9999; got++; burst(b, { n: 6, color: 0xfff0a8, speed: 2.5, life: 0.4, size: 0.3 }); if (i < this.fixedCount) G.state.motesTaken[i] = 1; continue; }
       const mr = G.magnet ?? 4.6; if (d < mr) { const s = (1 - d / mr) * 22 * dt / d; b.x += dx * s; b.y += dy * s; b.z += dz * s; }
+      const lv = this.lv[i]; if (lv && G.seen && !G.seen.has(lv)) { this.pos[i * 3 + 1] = -9999; continue; } // motes of other levels are not drawn
       this.pos[i * 3] = b.x; this.pos[i * 3 + 1] = b.y + Math.sin(G.time * 2.4 + i) * 0.18; this.pos[i * 3 + 2] = b.z;
     }
     this.points.geometry.attributes.position.needsUpdate = true;
@@ -281,7 +283,8 @@ export class Gloomling {
     this.isle = isle; this.soak = 0; this.stun = 0; this.frozen = 0; this.speed = 4.6; this.home = pos.clone(); this.pos = pos.clone(); this.vel = new THREE.Vector3(); this.hp = 2; this.dead = false; this.t = Math.random() * 9; this.air = false; this.hitT = 0; this.wander = Math.random() * 6.28;
     const g = new THREE.Group(); this.obj = g; this.build(g);
     this.ice = new THREE.Mesh(iceGeo, iceMat); this.ice.position.y = 0.8; this.ice.visible = false; g.add(this.ice);
-    scene.add(g);
+    g.userData.level = LEVEL_OF(isle); // its root sits at the origin until it first moves, so say where it lives
+    scene.add(g); placeNew(g);
   }
   build(g) {
     this.body = new THREE.Mesh(gloomGeo, new THREE.MeshLambertMaterial({ color: 0x1a1426, emissive: 0x180f2e })); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);

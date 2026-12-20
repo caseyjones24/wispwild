@@ -1,6 +1,6 @@
 // The floating islands: shapes, ground height queries, terrain meshes, trees, rocks, buildings.
 import * as THREE from 'three';
-import { patchLit, patchTree, makeGrass, makeWater } from './shaders.js';
+import { U, patchLit, patchTree, makeGrass, makeWater } from './shaders.js';
 
 // ---------- deterministic noise ----------
 export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -78,7 +78,21 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
 const REGION = { home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
-for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'home'; // a road islet is a resting place, not part of either isle
+for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
+// ----- levels: each isle is its own level; only the current one is drawn -----
+// The level an island belongs to (a road is its own level), and which levels a level can see.
+export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
+export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', ...ROADS.map((r) => 'road-' + r.to)];
+export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
+  const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
+  return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);
+}
+// The level of the nearest island to a point, or null out in open sky.
+export function levelAt(x, z, margin = 25) {
+  let best = 1e9, id = null;
+  for (const isl of ISLANDS) { const d = Math.hypot(x - isl.cx, z - isl.cz) - isl.R * (isl.S || 1); if (d < best) { best = d; id = isl.id; } }
+  return best < margin ? LEVEL_OF(id) : null;
+}
 // The region of the island surface directly under a point (null over open sky). Uses the same rules as groundAt.
 export function regionAt(x, z, yRef = 1e9) {
   let best = -Infinity, id = null;
@@ -282,7 +296,7 @@ export function buildWorld(scene, assets, quality) {
   }
 
   // ----- trees & rocks -----
-  const treeSpots = { a: [], b: [], ca: [], cb: [] }, rockSpots = [[], [], [], [], []];
+  const spots = {}, TS = (id) => (spots[LEVEL_OF(id)] ??= { a: [], b: [], rocks: [[], [], [], [], []] }), RS = (id) => TS(id).rocks; // trees and rocks are batched per level
   const M = (p, s, ry, sy = 1) => new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s * sy, s));
   const keepClear = [ // [island, lx, lz, radius] spots that must stay open
     ['home', 0, 0, 30], ['main', 0, 0, 12], ['main', 6, 34, 6], ['main', 22, -30, 9], ['main', -26, -8, 13], ['main', POND.lx, POND.lz, 12], ['main', -4, -40, 9], ['main', 14, 26, 9], ['main', -14, 30, 7], ['main', 0, 46, 8], ['perch', 0, 0, 4], ['crown', 0, 0, 3.5],
@@ -306,7 +320,7 @@ export function buildWorld(scene, assets, quality) {
       if (r > edgeR(isl, a) - 2.5 || clear(id, lx, lz) || distToPaths(isl, lx, lz) < 3) continue;
       if (fbm(lx * 0.06 + 40, lz * 0.06) < 0.47) continue; // groves, not an even sprinkle
       const p = P(id, lx, lz, -0.15), s = 4.2 + R() * 2.6;
-      (R() < 0.5 ? treeSpots.a : treeSpots.b).push(M(p, s, R() * 6.28, 0.9 + R() * 0.35));
+      TS(id)[R() < 0.5 ? 'a' : 'b'].push(M(p, s, R() * 6.28, 0.9 + R() * 0.35));
       colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + s, cr: s * 0.27 });
       n++;
     }
@@ -314,7 +328,7 @@ export function buildWorld(scene, assets, quality) {
   scatterTrees('main', 170, 0.12, 0.95); scatterTrees('mist', 100, 0.48, 0.95); scatterTrees('hush', 50, 0.35, 0.95); scatterTrees('gale', 58, 0.3, 0.95); scatterTrees('dusk', 130, 0.15, 0.96);
   // hand-placed trees
   for (const [id, lx, lz, s] of [['home', 9, 3, 5.5], ['home', -11, 7, 6.2], ['home', 10, -9, 5], ['perch', 4, -3, 5], ['crown', -3, 2.5, 4.5], ['main', -8, 44, 5.8], ['main', 9, 45, 5.4], ['ledge', 3.2, 2.5, 4.4], ['mist', -38, 8, 5.6], ['mist', -37, -9, 5.2]]) {
-    const p = P(id, lx, lz, -0.15); treeSpots[(lx > 0) ? 'a' : 'b'].push(M(p, s, lx)); colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + s, cr: s * 0.27 });
+    const p = P(id, lx, lz, -0.15); TS(id)[(lx > 0) ? 'a' : 'b'].push(M(p, s, lx)); colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + s, cr: s * 0.27 });
   }
   function scatterRocks(id, count) {
     const isl = byId[id];
@@ -322,16 +336,17 @@ export function buildWorld(scene, assets, quality) {
       const a = R() * 6.28, r = Math.sqrt(R()) * isl.R * 0.93, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
       if (r > edgeR(isl, a) - 1.5 || distToPaths(isl, lx, lz) < 2 || (id === 'main' && Math.hypot(lx, lz) < 9) || (id === 'mist' && Math.hypot(lx, lz) < 5) || (id === 'hush' && Math.hypot(lx, lz) < 9) || ((id === 'gale' || id === 'dusk') && Math.hypot(lx, lz - (id === 'dusk' ? 4 : 0)) < 7)) continue;
       const big = R() < 0.22, s = big ? 9 + R() * 9 : 3 + R() * 4, p = P(id, lx, lz, -0.1);
-      rockSpots[Math.floor(R() * 5)].push(M(p, s, R() * 6.28, big ? 1.6 : 1.2));
+      RS(id)[Math.floor(R() * 5)].push(M(p, s, R() * 6.28, big ? 1.6 : 1.2));
       if (big) colliders.push({ x: p.x, z: p.z, r: s * 0.13, top: p.y + s * 0.11, cr: s * 0.2, ctop: p.y + s * 0.3 }); // cr/ctop: the rock as the camera sees it
       n++;
     }
   }
   scatterRocks('main', 140); scatterRocks('home', 10); scatterRocks('perch', 5); scatterRocks('crown', 3); scatterRocks('mist', 95); scatterRocks('ledge', 3); scatterRocks('hush', 60); scatterRocks('gale', 70); scatterRocks('dusk', 90);
   // the stone circle in the north
-  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + 0.4, p = P('main', -4 + Math.cos(a) * 6.5, -40 + Math.sin(a) * 6.5, -0.2); rockSpots[i % 5].push(M(p, 14, a, 2.6)); colliders.push({ x: p.x, z: p.z, r: 1.5, top: p.y + 3 }); }
-  instanced(scene, assets.tree_single_A, treeSpots.a); instanced(scene, assets.tree_single_B, treeSpots.b);
-  ['A', 'B', 'C', 'D', 'E'].forEach((k, i) => instanced(scene, assets['rock_single_' + k], rockSpots[i]));
+  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + 0.4, p = P('main', -4 + Math.cos(a) * 6.5, -40 + Math.sin(a) * 6.5, -0.2); RS('main')[i % 5].push(M(p, 14, a, 2.6)); colliders.push({ x: p.x, z: p.z, r: 1.5, top: p.y + 3 }); }
+  for (const lv in spots) { const sp = spots[lv], tag = (list) => list.forEach((m) => { m.userData.level = lv; });
+    tag(instanced(scene, assets.tree_single_A, sp.a)); tag(instanced(scene, assets.tree_single_B, sp.b));
+    ['A', 'B', 'C', 'D', 'E'].forEach((k, i) => tag(instanced(scene, assets['rock_single_' + k], sp.rocks[i]))); }
 
   // ----- grass -----
   const density = [0.6, 1.5, 2.3][quality], Rm = R; world.grassMeshes = [];
@@ -356,11 +371,12 @@ export function buildWorld(scene, assets, quality) {
     const isl = [byId.main, byId.main, byId.main, byId.main, byId.mist, byId.mist, byId.mist, byId.home, byId.perch][Math.floor(R() * 9)];
     const a = R() * 6.28, r = Math.sqrt(R()) * edgeR(isl, a) * 0.95, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
     if (surface(isl, lx, lz).grow < 0.8 || fbm(lx * 0.09, lz * 0.09 + 20) < 0.5) continue;
-    const S = isl.S || 1; fl.push({ p: new THREE.Vector3(isl.cx + lx * S, isl.cy + localH(isl, lx, lz) + 0.55 + R() * 0.25, isl.cz + lz * S), c: flCols[Math.floor(R() * flCols.length)] });
+    const S = isl.S || 1; fl.push({ p: new THREE.Vector3(isl.cx + lx * S, isl.cy + localH(isl, lx, lz) + 0.55 + R() * 0.25, isl.cz + lz * S), lv: LEVEL_OF(isl.id), c: flCols[Math.floor(R() * flCols.length)] });
   }
-  const flower = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.13, 0), patchLit(new THREE.MeshLambertMaterial({ emissive: 0x333333 })), fl.length);
-  fl.forEach((f, i) => { flower.setMatrixAt(i, new THREE.Matrix4().setPosition(f.p)); flower.setColorAt(i, new THREE.Color(f.c)); });
-  flower.frustumCulled = false; scene.add(flower);
+  const flGeo = new THREE.IcosahedronGeometry(0.13, 0), flMat = patchLit(new THREE.MeshLambertMaterial({ emissive: 0x333333 }));
+  for (const lv of new Set(fl.map((f) => f.lv))) { const list = fl.filter((f) => f.lv === lv), flower = new THREE.InstancedMesh(flGeo, flMat, list.length);
+    list.forEach((f, i) => { flower.setMatrixAt(i, new THREE.Matrix4().setPosition(f.p)); flower.setColorAt(i, new THREE.Color(f.c)); });
+    flower.frustumCulled = false; flower.userData.level = lv; scene.add(flower); }
 
   R = Rm;
   // ----- water -----
@@ -404,6 +420,19 @@ export function buildWorld(scene, assets, quality) {
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, len, 5), woodD); rope.position.copy(a).lerp(b, 0.5).addScaledVector(side, sgn * 1.75); rope.position.y += 1.2; rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); bridge.add(rope);
   }
   scene.add(bridge);
+  // the veil: an old stone gate at Emberfall's end of the bridge, filled with drifting mist. Each isle is its own level; this is the door.
+  { const gate = new THREE.Group(), stoneG = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a8590, flatShading: true })), at = b.clone().addScaledVector(dir, -1.2);
+    gate.position.copy(at); gate.quaternion.copy(q);
+    for (const sg of [-1, 1]) { const pil = new THREE.Mesh(new THREE.BoxGeometry(0.9, 5.6, 0.9), stoneG); pil.position.set(sg * 2.75, 2.5, 0); pil.castShadow = true; gate.add(pil); const cap = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 1.2), stoneG); cap.position.set(sg * 2.75, 5.45, 0); gate.add(cap); }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(7, 0.8, 1.1), stoneG); lintel.position.y = 5.9; lintel.castShadow = true; gate.add(lintel);
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 5.6), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, uniforms: { uTime: U.uTime },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float uTime; varying vec2 vUv;
+        float n(vec2 p){ return sin(p.x * 3.1 + uTime * 0.7) * sin(p.y * 2.3 - uTime * 0.5) + sin((p.x + p.y) * 4.7 + uTime * 0.9) * 0.5; }
+        void main(){ float edge = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x) * smoothstep(0.0, 0.1, vUv.y) * smoothstep(1.0, 0.75, vUv.y);
+          float m = 0.45 + 0.3 * n(vUv * 3.0) + 0.15 * n(vUv * 7.0 + 3.0); gl_FragColor = vec4(mix(vec3(0.55, 0.65, 0.85), vec3(1.0, 0.92, 0.8), vUv.y) * m * edge * 1.4, 1.0); }` }));
+    veil.position.y = 2.75; veil.renderOrder = 17; gate.add(veil);
+    gate.userData.global = true; scene.add(gate); world.veil = gate; }
 
   // ----- lighthouse (home) -----
   const lh = new THREE.Group(), lp = P('home', -6, -3, -0.3); lh.position.copy(lp);

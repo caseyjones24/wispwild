@@ -18,6 +18,7 @@ import { populate, Motes, Keeper, Gloomling, Gloomwing } from './entities.js';
 import { Spells, COOLDOWN, comboKey } from './spells.js';
 import { Quests, BLOSSOMS_PER_HEART } from './quests.js';
 import { Home } from './home.js';
+import { showLevel, levelFor, lookOf } from './levels.js';
 
 const params = new URLSearchParams(location.search);
 const SAVE_KEY = 'wispwild-save-v1', QUALITY_KEY = 'wispwild-quality';
@@ -282,7 +283,7 @@ function updateCutscene(dt) {
   if (c.stage === 2 && c.t > 8.5) {
     G.cut = null; G.player.frozen = false; h.wave = WAVE[c.isle];
     if (main) { ui.objective('Emberfall is awake. Another isle is waiting in the dark.', 14); ui.hint((G.state.lighthouse ? 'The lantern has found another isle. Talk to Sable at Lantern Rest.' : 'Bring Sable twenty-five motes to wake the lantern. It will show the way to the next isle.') + ' A tinker has set up shop there too.', 12); }
-    growHome(true);
+    growHome(true); showLevel(G, G.level);
     if (!main && !dawn) { ui.objective(`${ISLE[c.isle].name} is awake. The dark is not gone yet.`, 14); ui.hint('The lantern has found another isle. Talk to Sable at Lantern Rest.', 12); }
     if (dawn) { U.uGlobal.value = 1; ui.objective('Every isle is awake', 14); showEnding(); }
     save();
@@ -337,18 +338,34 @@ function makeFerry(at) {
   const glow = glowSprite(0x7fe6ff, 7, 0.5); glow.position.y = -1.3; mesh.add(glow);
   const p = FERRY_POS()[at]; G.ferryStone = { x: p.x, z: p.z, r: 2.6, top: p.y, bottom: p.y - 1.2, solid: true, at, mesh, glow, vx: 0, vz: 0 }; mesh.position.copy(p); G.platforms.push(G.ferryStone);
 }
-function startFerry(to) {
-  const fs = G.ferryStone, ends = FERRY_POS(); const far = ends[fs.at].distanceTo(ends[to]) > 120; G.ferry = { t: 0, from: ends[fs.at], to: ends[to], dest: to, dur: Math.min(18, Math.max(9, ends[fs.at].distanceTo(ends[to]) / 12)), arc: far ? 20 : 7 };
-  G.player.teleport(new THREE.Vector3(fs.x, fs.top, fs.z), Math.atan2(ends[to].x - fs.x, ends[to].z - fs.z)); sfx('combo'); rumble(0.5, 0.5, 300); ui.prompt(null);
+// ---------- moving between levels ----------
+// Walking or gliding into another level: a soft flash of its fog colour and its title.
+function enterLevel(lv) {
+  const prev = G.level; showLevel(G, lv); const L = lookOf(lv);
+  if (G.mode !== 'play' || !prev) return;
+  ui.flash(0.55, '#' + new THREE.Color(L.fog[G.state[ISLE[lv]?.flag] ? 1 : 0]).getHexString());
+  if (!lv.startsWith('road-') && !prev.startsWith('road-')) ui.banner(lv === 'home' ? 'home' : 'you enter', L.name, L.sub);
+  else if (!lv.startsWith('road-')) ui.banner('you reach', L.name, L.sub);
+  else if (!G.state.seen['road-' + lv]) { G.state.seen['road-' + lv] = 1; ui.banner('a wind road', 'To ' + lookOf(lv.slice(5)).name, 'Ride the air from islet to islet'); }
 }
+function startFerry(to) {
+  const fs = G.ferryStone; G.ferry = { t: 0, dest: to, moved: false };
+  G.player.teleport(new THREE.Vector3(fs.x, fs.top, fs.z), G.player.yaw); sfx('combo'); rumble(0.5, 0.5, 300); ui.prompt(null); ui.fadeTo(1, 0.7);
+}
+// The ferry stone is the door between levels: the screen fades, and you step off at the other isle.
 function updateFerry(dt) {
-  const f = G.ferry, fs = G.ferryStone, pl = G.player; f.t += dt; const u = Math.min(1, f.t / f.dur), e = u * u * (3 - 2 * u);
-  fs.x = f.from.x + (f.to.x - f.from.x) * e; fs.z = f.from.z + (f.to.z - f.from.z) * e; fs.top = f.from.y + (f.to.y - f.from.y) * e + Math.sin(u * Math.PI) * f.arc; fs.bottom = fs.top - 1.2;
-  fs.mesh.position.set(fs.x, fs.top, fs.z); fs.mesh.rotation.y += dt * 0.5;
-  pl.pos.set(fs.x, fs.top, fs.z); pl.vel.set(0, 0, 0); pl.grounded = true; pl.standingOn = fs; pl.lastSafe.copy(f.to);
+  const f = G.ferry, fs = G.ferryStone, pl = G.player; f.t += dt;
+  pl.pos.set(fs.x, fs.top, fs.z); pl.vel.set(0, 0, 0); pl.grounded = true; pl.standingOn = fs;
   if (Math.random() < dt * 40) burst(new THREE.Vector3(fs.x, fs.top - 1, fs.z), { n: 1, color: 0x9fefff, speed: 2, life: 0.7, size: 0.4 });
-  if (u >= 1) {
-    G.ferry = null; fs.at = f.dest; G.state.checkpoint = f.dest; sfx('land');
+  if (f.t < 0.8) { fs.top += dt * 3; fs.bottom = fs.top - 1.2; fs.mesh.position.y = fs.top; fs.mesh.rotation.y += dt * 2; return; }
+  if (!f.moved) { // in the dark: move the stone, the player and the level
+    f.moved = true; const p = FERRY_POS()[f.dest]; fs.x = p.x; fs.z = p.z; fs.top = p.y + 2.4; fs.bottom = fs.top - 1.2; fs.mesh.position.set(fs.x, fs.top, fs.z);
+    pl.pos.set(fs.x, fs.top, fs.z); pl.lastSafe.copy(p); G.region = f.dest; showLevel(G, levelFor(f.dest)); updateCamera(0, true); ui.fadeTo(0, 1.1);
+  }
+  if (f.t < 1.6) { fs.top = Math.max(FERRY_POS()[f.dest].y, fs.top - dt * 3); fs.bottom = fs.top - 1.2; fs.mesh.position.y = fs.top; fs.mesh.rotation.y += dt; return; }
+  {
+    G.ferry = null; fs.at = f.dest; fs.top = FERRY_POS()[f.dest].y; fs.bottom = fs.top - 1.2; fs.mesh.position.y = fs.top; G.state.checkpoint = f.dest; sfx('land');
+    const L = lookOf(f.dest); ui.banner(f.dest === 'home' ? 'home' : 'you arrive at', L.name, L.sub);
     if (f.dest === 'hush' && !G.state.seen.hush) { G.state.seen.hush = 1; ui.banner('the last isle', 'Hushpeak', 'Something at the top swallowed the light'); ui.objective('Climb the floating tiers to the top', 14); ui.hint('Water the seed pods: each one throws you up to the next tier.', 12); }
     if (f.dest === 'gale' && !G.state.seen.gale) { G.state.seen.gale = 1; ui.banner('a windswept isle', 'Galecrest', 'Its chimes hang silent on the high crests'); ui.objective('Ring the three chimes of Galecrest &nbsp; 0 / 3', 12); ui.hint('Step into a column of rising air and it carries you up. Hold <span class="btn a">A</span> to glide off the top. A gust of wind rings a chime.', 14); }
     if (f.dest === 'dusk' && !G.state.seen.dusk) { G.state.seen.dusk = 1; ui.banner('the deep dark', 'Duskmoor', 'Stay in the light'); ui.objective('Light the three pyres of Duskmoor &nbsp; 0 / 3', 12); ui.hint('The dark here wears you down. Light the lanterns with fire and move from one to the next.', 14); }
@@ -426,7 +443,8 @@ function update(dt) {
     if (pl.pos.y < -34) { sfx('fall'); pl.hp -= 1; respawn(pl.hp <= 0); }
     else if (pl.hp <= 0) respawn(true);
     G.region = regionAt(pl.pos.x, pl.pos.z, pl.pos.y) || G.region;
-    if (pl.grounded && !pl.standingOn && !G.ferry && G.region !== s.checkpoint && regionAt(pl.pos.x, pl.pos.z, pl.pos.y)) { s.checkpoint = G.region; queueSave(); }
+    if (!G.ferry && levelFor(G.region) !== G.level) enterLevel(levelFor(G.region));
+    if (pl.grounded && !pl.standingOn && !G.ferry && G.region !== s.checkpoint && SPAWN[G.region] && regionAt(pl.pos.x, pl.pos.z, pl.pos.y)) { s.checkpoint = G.region; queueSave(); }
     // the dark of Duskmoor wears you down unless you stand in lamp light (your own wisps are not enough here)
     if (G.region === 'dusk' && !s.heart5 && !G.cut && !G.ferry && !ui.dialogueActive()) {
       const wh = G.spells.whirls[0], safe = G.inLight(pl.pos.x, pl.pos.z, -1.5) || (wh && Math.hypot(wh.pos.x - pl.pos.x, wh.pos.z - pl.pos.z) < 8) || G.peace;
@@ -519,6 +537,8 @@ async function boot() {
   G.player.teleport(SPAWN[s.checkpoint] ? SPAWN[s.checkpoint]() : SPAWN.home(), Math.PI); cam.yaw = 0.5;
   const tp = params.get('tp'); if (tp) { const [x, y, z] = tp.split(',').map(Number); G.player.teleport(new THREE.Vector3(x, y, z)); }
   if (params.get('yaw')) cam.yaw = +params.get('yaw'); if (params.get('pitch')) cam.pitch = +params.get('pitch');
+  G.player.root.userData.global = true; G.ferryStone.mesh.userData.global = true; sky.userData.global = true; cloudSea.userData.global = true;
+  G.region = regionAt(G.player.pos.x, G.player.pos.z, G.player.pos.y) || G.region; showLevel(G, levelFor(G.region));
   updateCamera(0, true); G.mode = 'title'; G.ready = true; ui.titleReady();
   initInput(canvas, () => { if (G.mode === 'play') initAudio(); });
   if (params.get('autostart')) startPlay();
