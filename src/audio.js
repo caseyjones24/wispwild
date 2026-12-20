@@ -71,6 +71,7 @@ export function sfx(name, a = 1) {
     case 'chime': [24, 31, 28, 36].forEach((n, i) => tone(hz(n), t + i * 0.13, 2.2, 'sine', 0.16, sfxGain, null, 1)); break;
     case 'twinkle': { const v = Math.max(0.01, Math.min(1, a)) * 0.09; tone(hz(36 + Math.floor(Math.random() * 5) * 2), t, 0.35, 'sine', v, sfxGain, null, 0.8); tone(hz(43), t + 0.09, 0.3, 'sine', v * 0.7, sfxGain, null, 0.8); break; }
     case 'spark': [24, 28, 31, 36, 40].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.9, 'triangle', 0.13, sfxGain, null, 0.9)); break;
+    case 'thunder': noise(t + 0.25, 2.4, 260, 50, 0.32 * a, 0.5, 'lowpass'); noise(t + 0.2, 0.3, 900, 200, 0.12 * a, 0.8); break;
     case 'fall': tone(500, t, 0.7, 'sine', 0.14, sfxGain, 110, 0.4); break;
   }
 }
@@ -78,14 +79,26 @@ export function sfx(name, a = 1) {
 // Generative music: slow chord pad + sparse plucks, scheduled a little ahead of time.
 const CHORDS_ASLEEP = [[-3, 0, 4, 7], [-5, -1, 2, 7], [-7, -3, 0, 5], [-5, -1, 2, 5]];   // A minor-ish
 const CHORDS_AWAKE = [[0, 4, 7, 12], [-3, 0, 4, 9], [-7, -3, 0, 5], [-5, -1, 2, 7]];      // C major-ish
+// Each level has its own key, tempo and voice; the change waits for the next bar so it never stumbles.
+const STYLES = {
+  home: { tr: 0, beat: 0.48, dens: 1, voice: 'sine' },
+  main: { tr: 2, beat: 0.42, dens: 1.15, voice: 'triangle' },  // brisker, warmer
+  mist: { tr: -2, beat: 0.56, dens: 0.7, voice: 'sine' },      // slow drops of sound
+  gale: { tr: 5, beat: 0.36, dens: 1.25, voice: 'triangle' },  // quick and high
+  dusk: { tr: -4, beat: 0.62, dens: 0.55, voice: 'sine' },     // sparse and low
+  hush: { tr: -5, beat: 0.52, dens: 0.8, voice: 'triangle' },
+};
+let style = STYLES.home, wantStyle = style;
+export function setMusic(name) { wantStyle = STYLES[name] || STYLES.home; }
 export function updateAudio() {
   if (!ctx || ctx.state !== 'running') return;
   const t = ctx.currentTime;
   while (nextNote < t + 0.4) {
-    const beat = 0.48, bar = Math.floor(step / 8), chords = awake > 0.5 ? CHORDS_AWAKE : CHORDS_ASLEEP, ch = chords[bar % 4];
+    if (step % 8 === 0) style = wantStyle;
+    const beat = style.beat, bar = Math.floor(step / 8), chords = awake > 0.5 ? CHORDS_AWAKE : CHORDS_ASLEEP, ch = chords[bar % 4].map((n) => n + style.tr);
     if (step % 8 === 0) for (const n of ch) { tone(hz(n - 12), nextNote, beat * 8.4, 'sine', 0.085, musicGain, null, 0.6); tone(hz(n), nextNote, beat * 8.2, 'triangle', 0.02, musicGain, null, 0.6); }
-    const dens = awake > 0.5 ? 0.62 : 0.3;
-    if (Math.random() < dens) { const n = ch[Math.floor(Math.random() * ch.length)] + (Math.random() < 0.5 ? 12 : 24) + (Math.random() < 0.25 ? 2 : 0); tone(hz(n), nextNote, 1.6, 'sine', awake > 0.5 ? 0.075 : 0.05, musicGain, null, 1); }
+    const dens = (awake > 0.5 ? 0.62 : 0.3) * style.dens;
+    if (Math.random() < dens) { const n = ch[Math.floor(Math.random() * ch.length)] + (Math.random() < 0.5 ? 12 : 24) + (Math.random() < 0.25 ? 2 : 0); tone(hz(n), nextNote, 1.6, style.voice, awake > 0.5 ? 0.075 : 0.05, musicGain, null, 1); }
     if (awake > 0.5 && step % 4 === 0) tone(hz(ch[0] - 24), nextNote, beat * 3.6, 'triangle', 0.07, musicGain, null, 0.2);
     nextNote += beat; step++;
   }

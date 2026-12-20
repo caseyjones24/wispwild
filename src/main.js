@@ -9,8 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { U, SKY, makeSky, makeCloudSea, patchLit } from './shaders.js';
 const patchLitMat = (color) => patchLit(new THREE.MeshLambertMaterial({ color, flatShading: true }));
 import { buildWorld, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp, regionAt } from './world.js';
-import { initFx, updateFx, setFxScale, burst, glowSprite } from './fx.js';
-import { initAudio, updateAudio, sfx, setAwake } from './audio.js';
+import { initFx, updateFx, setFxScale, burst, glowSprite, spawn } from './fx.js';
+import { initAudio, updateAudio, sfx, setAwake, setMusic } from './audio.js';
 import { initInput, pollInput, consumeMouse, input, rumble } from './input.js';
 import { ui, WISP_INFO } from './ui.js';
 import { Player } from './player.js';
@@ -383,7 +383,46 @@ function cycleSlot(which) {
 
 // ---------- lighting that follows the story ----------
 const cA = new THREE.Color(), cB = new THREE.Color();
+
+// Each level's own palette (sky, fog, light, cloud sea), blended over a second or two when you arrive.
+const PKEYS = ['top', 'hor', 'fog', 'sun', 'hemi', 'sea'], PAL = Object.fromEntries(PKEYS.map((k) => [k, [new THREE.Color(), new THREE.Color()]]));
+const SEA = cloudSea.material.uniforms, shA = new THREE.Color(0x3a4563), shB = new THREE.Color(0xe8a98c);
+const shRA = [shA.r / SEA.aCol.value.r, shA.g / SEA.aCol.value.g, shA.b / SEA.aCol.value.b], shRB = [shB.r / SEA.bCol.value.r, shB.g / SEA.bCol.value.g, shB.b / SEA.bCol.value.b];
+let palInit = false, fogK = 1;
+function blendLook(dt) {
+  const lk = lookOf(G.level), r = palInit ? Math.min(1, dt * 0.9) : 1; palInit = true;
+  for (const k of PKEYS) for (let i = 0; i < 2; i++) PAL[k][i].lerp(cB.set(lk[k][i]), r);
+  fogK += (lk.fogK - fogK) * r; setMusic(lk.music);
+  SKY.asleepTop.copy(PAL.top[0]); SKY.awakeTop.copy(PAL.top[1]); SKY.asleepHor.copy(PAL.hor[0]); SKY.awakeHor.copy(PAL.hor[1]);
+  SEA.aCol.value.copy(PAL.sea[0]); SEA.bCol.value.copy(PAL.sea[1]);
+  const a = PAL.sea[0], b = PAL.sea[1]; SEA.aSh.value.setRGB(a.r * shRA[0], a.g * shRA[1], a.b * shRA[2]); SEA.bSh.value.setRGB(b.r * shRB[0], b.g * shRB[1], b.b * shRB[2]);
+}
+
+// Weather: a few particles around the player, different on every isle, gentler once it wakes.
+const WX = { rate: [0.5, 1, 1.4][quality] }, wv = new THREE.Vector3(), wp = new THREE.Vector3();
+let wxAcc = 0, boltT = 8;
+function updateWeather(dt) {
+  if (G.mode !== 'play' || G.ferry) return;
+  const lk = lookOf(G.level), k = G.warm, p = G.player.pos, R = (a) => (Math.random() * 2 - 1) * a;
+  const per = { embers: 16, rain: 110 * (1 - 0.75 * k), wind: 34, fireflies: 10, storm: 40 * (1 - k) }[lk.weather] || 0;
+  wxAcc += per * WX.rate * dt;
+  for (; wxAcc >= 1; wxAcc--) {
+    switch (lk.weather) {
+      case 'embers': // sparks rise while asleep; once awake, autumn leaves drift down
+        if (k < 0.5) spawn(wp.set(p.x + R(18), p.y - 1 + Math.random() * 6, p.z + R(18)), wv.set(R(0.6), 0.9 + Math.random() * 0.8, R(0.6)), { color: 0xff8a3a, life: 3.2, size: 0.22, drag: 0.1 });
+        else spawn(wp.set(p.x + R(18), p.y + 6 + Math.random() * 6, p.z + R(18)), wv.set(0.8 + R(0.5), -1.1, R(0.5)), { color: Math.random() < 0.5 ? 0xe0802c : 0xf2b440, life: 5, size: 0.32, drag: 0.05 });
+        break;
+      case 'rain': spawn(wp.set(p.x + R(16), p.y + 12 + Math.random() * 4, p.z + R(16)), wv.set(1.2, -24, 0.4), { color: 0x9db2c6, life: 0.8, size: 0.11, drag: 0 }); break;
+      case 'wind': spawn(wp.set(p.x - 16 + R(4), p.y + Math.random() * 9, p.z + R(18)), wv.set(17 + R(3), 0.4, 2.5), { color: 0xeef6ff, life: 1.8, size: 0.13, drag: 0 }); break;
+      case 'fireflies': spawn(wp.set(p.x + R(14), p.y + 0.3 + Math.random() * 3.5, p.z + R(14)), wv.set(R(0.5), R(0.3), R(0.5)), { color: k > 0.5 ? 0xffa8d8 : 0xd4ff6a, life: 4.5, size: 0.28, drag: 0 }); break;
+      case 'storm': spawn(wp.set(p.x - 14 + R(4), p.y + Math.random() * 10, p.z + R(16)), wv.set(12 + R(3), -3, 1.5), { color: 0xb8acd8, life: 1.6, size: 0.12, drag: 0 }); break;
+    }
+  }
+  if (lk.weather === 'storm' && k < 0.5 && (boltT -= dt) <= 0) { boltT = 7 + Math.random() * 9; ui.flash(0.22, '#dfe2ff'); sfx('thunder', 0.8); }
+}
+
 function updateLook(dt) {
+  blendLook(dt); updateWeather(dt);
   const s = G.state, pl = G.player, L = U.uLit.value;
   const bubble = [0, 7, 8.5, 10, 11][s.wisps.length] + (s.up.light && s.wisps.length ? 3.5 : 0);
   for (const id in G.lampsOf) for (const b of G.lampsOf[id]) b.beacon.visible = !s[ISLE[id].flag]; G.bubble = (G.bubble ?? 0) + (bubble * (1 - 0.55 * G.dark) - (G.bubble ?? 0)) * Math.min(1, dt * 1.5);
@@ -407,9 +446,9 @@ function updateLook(dt) {
   world.beamLock = s.heart && s.lighthouse && !s.heart2;
   // Duskmoor's deep dark: thick black fog and dim light until its heartstone wakes
   G.dark += ((G.region === 'dusk' && !s.heart5 ? 1 : 0) - G.dark) * Math.min(1, dt * 0.9); const dk = G.dark; skyDim.value = 1 - 0.82 * dk;
-  scene.fog.color.copy(cA.copy(SKY.asleepHor)).lerp(cB.set(0xe9cdb4), k); scene.fog.color.lerp(cB.set(0x0b0d16), dk); scene.fog.near = (60 + k * 50) * (1 - dk) + 7 * dk; scene.fog.far = (430 + k * 170) * (1 - dk) + 52 * dk;
-  hemi.color.set(0x8fa3c8).lerp(cB.set(0xcfe6ff), k); hemi.groundColor.set(0x3a3f55).lerp(cB.set(0x8a6a48), k); hemi.intensity = (2.6 - k * 0.5) * (1 - 0.7 * dk); U.uLight.value = (0.86 + k * 0.04) * (1 - 0.6 * dk);
-  sun.color.set(0xc7d3f0).lerp(cB.set(0xffe0b0), k); sun.intensity = (3.0 + k * 1.3) * (1 - 0.8 * dk);
+  scene.fog.color.copy(PAL.fog[0]).lerp(PAL.fog[1], k); scene.fog.color.lerp(cB.set(0x0b0d16), dk); scene.fog.near = (60 + k * 50) * fogK * (1 - dk) + 7 * dk; scene.fog.far = (430 + k * 170) * Math.min(1.2, fogK) * (1 - dk) + 52 * dk;
+  hemi.color.copy(PAL.hemi[0]).lerp(PAL.hemi[1], k); hemi.groundColor.set(0x3a3f55).lerp(cB.set(0x8a6a48), k); hemi.intensity = (2.6 - k * 0.5) * (1 - 0.7 * dk); U.uLight.value = (0.86 + k * 0.04) * (1 - 0.6 * dk);
+  sun.color.copy(PAL.sun[0]).lerp(PAL.sun[1], k); sun.intensity = (3.0 + k * 1.3) * (1 - 0.8 * dk);
   for (const m of G.mills) if (m.spin > 0.05) { m.spin *= Math.max(0, 1 - dt * 0.11); for (const b of m.blades) b.rotation.z += m.spin * dt; }
   sun.position.copy(pl.pos).addScaledVector(sunDir, 90); sun.target.position.copy(pl.pos);
   if (world.windmill && G.millSpin > 0.05) { G.millSpin *= Math.max(0, 1 - dt * 0.25); for (const b of world.windmill.userData.blades) b.rotation.z += G.millSpin * dt; }
