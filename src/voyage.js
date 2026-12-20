@@ -2,7 +2,7 @@
 // Duskmoor has found Cinderglass, Sable points you to it. Take the helm and a map of the sky opens: a sun, the worlds
 // that circle it, and the ones nobody has found yet. Pick a world and the ship carries you there.
 import * as THREE from 'three';
-import { groundAt, ISLANDS } from './world.js';
+import { groundAt, ISLANDS, CINDER_ISLES } from './world.js';
 import { patchLit } from './shaders.js';
 import { glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -16,9 +16,9 @@ export const WORLDS = [
   { id: 'wisp', name: 'Wispwild', sub: 'Floating isles of grass and light. Home.', r: 34, a: 0.9, size: 3.2, col: 0x6fb4ff, home: 'home' },
   { id: 'cinder', name: 'Cinderglass', sub: 'Black glass over a sea of fire', r: 50, a: 3.4, size: 3.6, col: 0xff7a30, home: 'cinder', ring: true },
   { id: 'tide', name: 'Tidewell', r: 66, a: 5.6, size: 3.0, col: 0x3a8ad8, locked: true },
-  { id: 'rime', name: 'Rimehollow', r: 82, a: 2.0, size: 2.6, col: 0xc8e8ff, locked: true },
+  { id: 'rime', name: 'Rimehollow', sub: 'Snow and silence under the aurora', r: 82, a: 2.0, size: 2.6, col: 0xc8e8ff, home: 'rime' },
 ];
-const worldOf = (region) => region === 'cinder' ? 'cinder' : 'wisp';
+const worldOf = (region) => CINDER_ISLES.includes(region) ? 'cinder' : region === 'rime' ? 'rime' : 'wisp';
 
 function planetTexture(col, seed, kind) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); let a = seed; const R = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
@@ -26,6 +26,7 @@ function planetTexture(col, seed, kind) {
   for (let i = 0; i < 70; i++) { x.fillStyle = '#' + base.clone().lerp(new THREE.Color(R() < 0.5 ? 0xffffff : 0x000000), R() * 0.4).getHexString(); x.globalAlpha = 0.5; x.beginPath(); x.ellipse(R() * 256, R() * 128, 8 + R() * 30, 3 + R() * 9, 0, 0, 6.3); x.fill(); }
   if (kind === 'wisp') { x.globalAlpha = 1; for (let i = 0; i < 9; i++) { x.fillStyle = R() < 0.5 ? '#5fae3c' : '#8fce4a'; x.beginPath(); x.ellipse(R() * 256, 20 + R() * 88, 5 + R() * 10, 3 + R() * 6, 0, 0, 6.3); x.fill(); } }
   if (kind === 'cinder') { x.globalAlpha = 1; x.strokeStyle = '#ff8a30'; x.shadowColor = '#ffb040'; x.shadowBlur = 6; x.lineWidth = 2; for (let i = 0; i < 24; i++) { x.beginPath(); let px = R() * 256, py = R() * 128; x.moveTo(px, py); for (let j = 0; j < 5; j++) { px += (R() - 0.3) * 30; py += (R() - 0.5) * 16; x.lineTo(px, py); } x.stroke(); } }
+  if (kind === 'rime') { x.globalAlpha = 0.8; x.fillStyle = '#f4faff'; x.fillRect(0, 0, 256, 22); x.fillRect(0, 106, 256, 22); x.strokeStyle = '#8fe8c8'; x.globalAlpha = 0.5; x.lineWidth = 3; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(0, 30 + i * 12); for (let k = 0; k <= 16; k++) x.lineTo(k * 16, 30 + i * 12 + Math.sin(k + i) * 5); x.stroke(); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -57,7 +58,7 @@ export class Voyage {
   constructor(G) {
     this.G = G; this.ship = buildShip(); this.ship.visible = false; G.scene.add(this.ship);
     this.deck = [-4.5, -1.5, 1.5, 4.5].map(() => ({ x: 0, z: 0, r: 2.9, top: 0, bottom: -1, solid: true, mesh: this.ship })); G.platforms.push(...this.deck);
-    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1) };
+    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866) };
     const pm = new THREE.MeshLambertMaterial({ color: 0x8a6444 }); this.planks = new THREE.Group(); G.scene.add(this.planks); this.plankMat = patchLit(pm);
     this.map = null; this.t = 0; this.travel = null;
   }
@@ -70,7 +71,7 @@ export class Voyage {
     return { id, shore, c, yaw: Math.atan2(dx, dz) + Math.PI / 2, dir: new THREE.Vector3(dx, 0, dz) };
   }
   moorAt(id) {
-    const m = this.moors[id], s = this.ship; s.position.copy(m.c); s.rotation.y = m.yaw; s.userData.level = levelFor(id === 'cinder' ? 'cinder' : 'home'); s.updateMatrixWorld(true);
+    const m = this.moors[id], s = this.ship; s.position.copy(m.c); s.rotation.y = m.yaw; s.userData.level = levelFor(id); s.updateMatrixWorld(true);
     this.deck.forEach((d, k) => { v3.set(0, 0, [-4.5, -1.5, 1.5, 4.5][k]).applyQuaternion(s.quaternion).add(s.position); Object.assign(d, { x: v3.x, z: v3.z, top: m.c.y, bottom: m.c.y - 1 }); });
     // gangplank: a row of small platforms from the shore to the deck
     for (const p of this.plank) { const i = this.G.platforms.indexOf(p); if (i >= 0) this.G.platforms.splice(i, 1); } this.plank = []; this.planks.clear();
@@ -115,7 +116,7 @@ export class Voyage {
     const top = document.createElement('div'); top.style.cssText = 'position:fixed;left:50%;top:6vh;transform:translateX(-50%);color:#cfd8ff;letter-spacing:0.5vh;font:2.2vh Georgia,serif;text-transform:uppercase;display:none;z-index:30;pointer-events:none'; top.textContent = 'The star map'; document.body.appendChild(top);
     return { sc, cam, planets, sel, shipMark, panel, top, look: new THREE.Vector3(), camPos: new THREE.Vector3(0, 80, 110) };
   }
-  known(w) { return !w.locked && (w.id === 'wisp' || this.G.state.wonders?.cinder); }
+  known(w) { return !w.locked && (w.id === 'wisp' || !!this.G.state.wonders?.[w.id]); }
   openMap() {
     const G = this.G; if (!this.mapData) this.mapData = this.buildMap(); const M = this.mapData; this.map = { sel: WORLDS.findIndex((w) => w.id === worldOf(G.region)), lastX: 0, t: 0 };
     M.panel.style.display = 'block'; M.top.style.display = 'block'; G.mapView = { scene: M.sc, camera: M.cam }; G.ui.showHud(false); M.cam.aspect = innerWidth / innerHeight; M.cam.updateProjectionMatrix();
@@ -155,6 +156,7 @@ export class Voyage {
       this.travel = null; pl.frozen = false; G.state.checkpoint = tr.w.home; const L = lookOf(levelFor(tr.w.home));
       G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
       if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective('Seal the three ash vents of Cinderglass &nbsp; 0 / 3', 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
+      if (tr.w.id === 'rime' && !G.state.seen.rime) { G.state.seen.rime = 1; G.ui.objective('Light the three watchfires of Rimehollow &nbsp; 0 / 3', 14); G.ui.hint('It is bitterly cold here. Away from fire your warmth drains, faster in the blizzard. Water freezes where it lands.', 13); }
       G.save();
     }
   }

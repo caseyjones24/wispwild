@@ -108,7 +108,7 @@ export class PlateSet {
     for (const p of this.plates) p.update(dt, G, this.done);
     if (this.done) { if (this.cage.visible) { this.lift += dt; this.cage.position.y += dt * 4; if (this.lift > 1.6) this.cage.visible = false; } return; }
     const n = this.plates.filter((p) => p.down).length;
-    if (n && !this.hinted) { this.hinted = true; G.hintOnce('plates', 'The cage opens only while every plate is held down. You can only stand on one. What else is heavy?', 9); }
+    if (n && !this.hinted && this.cage.position.distanceTo(G.player.pos) < 40) { this.hinted = true; /* only when you are there to see it */ G.hintOnce('plates', 'The cage opens only while every plate is held down. You can only stand on one. What else is heavy?', 9); }
     if (n === this.plates.length) this.solve(G, false);
   }
 }

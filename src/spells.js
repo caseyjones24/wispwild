@@ -25,7 +25,7 @@ export class Spells {
     if (!G.peace) for (const g of G.gloomlings) if (!g.dead && !(g.boss && g.state !== 'exposed')) consider(v3b.set(g.pos.x, g.pos.y + 0.8, g.pos.z).clone(), 0.1);
     if (wantFire) { for (const b of G.fires) if (!b.lit) consider(b.top, 0.05); for (const b of G.brambles) if (b.state === 0) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
     if (wantWater) { for (const sp of G.wells) if (!sp.lit) consider(sp.top, 0.4); for (const sd of G.seeds) if (!sd.grown) consider(sd.pos.clone().setY(sd.pos.y + 0.6), 0.35); /* water is for springs and seeds first, foes second */ for (const b of G.brambles) if (b.state === 1) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
-    G.quests.targets(consider, wantFire, wantWater); G.wonders.targets(consider, wantFire, wantWater); G.cinder.targets(consider, wantFire, wantWater); G.cisles.targets(consider, wantFire, wantWater); G.home.targets(consider, wantFire, wantWater);
+    G.quests.targets(consider, wantFire, wantWater); G.wonders.targets(consider, wantFire, wantWater); G.cinder.targets(consider, wantFire, wantWater); G.cisles.targets(consider, wantFire, wantWater); G.rime.targets(consider, wantFire, wantWater); G.home.targets(consider, wantFire, wantWater);
     return best;
   }
   faceTo(t) { const pl = this.G.player; if (t) pl.yaw = Math.atan2(t.x - pl.pos.x, t.z - pl.pos.z); }
@@ -74,7 +74,7 @@ export class Spells {
     for (const sd of G.seeds) if (!sd.grown && near(sd.pos, r)) { sd.grow(G); hit = true; }
     for (const b of G.brambles) if (near(b.pos, r + 1) && b.douse()) hit = true;
     for (const g of G.gloomlings) if (!g.dead && near(g.pos, r + 0.6)) { g.soak = 5; g.hitT = 0.2; hit = true; }
-    if (G.quests.waterAt(pos, r)) hit = true; if (G.wonders.waterAt(pos, r)) hit = true; if (G.cinder.waterAt(pos, r)) hit = true; if (G.cisles.waterAt(pos, r)) hit = true; if (G.home.waterAt(pos, r)) hit = true;
+    if (G.quests.waterAt(pos, r)) hit = true; if (G.wonders.waterAt(pos, r)) hit = true; if (G.cinder.waterAt(pos, r)) hit = true; if (G.cisles.waterAt(pos, r)) hit = true; if (G.rime.waterAt(pos, r)) hit = true; if (G.home.waterAt(pos, r)) hit = true;
     for (const w of this.whirls) if (near(w.pos, r + 2, 16)) { w.life = Math.min(w.life, 0.05); burst(w.pos.clone().setY(w.pos.y + 2), { n: 50, color: 0xe8f4ff, speed: 7, life: 1.2, size: 0.9, up: 4 }); hit = true; } // water kills a firewhirl in a puff of steam
     return hit;
   }
@@ -138,7 +138,7 @@ export class Spells {
     const G = this.G; let hit = false;
     for (const b of G.fires) if ((!b.lit || b.minor) && b.top.distanceTo(pos) < r + 1.2) { b.light(G); hit = true; } // a lit lantern can be topped up
     for (const b of G.brambles) if (b.state === 0 && Math.hypot(b.pos.x - pos.x, b.pos.z - pos.z) < r + 1.3 && Math.abs(b.pos.y + 1.5 - pos.y) < r + 2.5) { b.ignite(); hit = true; }
-    if (G.quests.fireAt(pos, r, dmg)) hit = true; if (G.wonders.fireAt(pos, r)) hit = true; if (G.cinder.fireAt(pos, r)) hit = true; if (G.cisles.fireAt(pos, r)) hit = true; if (G.home.fireAt(pos, r)) hit = true;
+    if (G.quests.fireAt(pos, r, dmg)) hit = true; if (G.wonders.fireAt(pos, r)) hit = true; if (G.cinder.fireAt(pos, r)) hit = true; if (G.cisles.fireAt(pos, r)) hit = true; if (G.rime.fireAt(pos, r)) hit = true; if (G.home.fireAt(pos, r)) hit = true;
     this.hitKind = 'fire'; // cinderlings drink fire
     if (dmg) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - pos.x, g.pos.z - pos.z) < r + 0.9 && Math.abs(g.pos.y + 0.8 - pos.y) < r + 1.4) { g.damage(dmg, pos, G, 9, heavy); hit = true; }
     this.hitKind = null;
@@ -152,7 +152,7 @@ export class Spells {
       const b = this.splashes[i]; b.life -= dt; b.vel.y -= 26 * dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos);
       spawn(b.pos, { x: (Math.random() - 0.5) * 1.5, y: Math.random(), z: (Math.random() - 0.5) * 1.5 }, { color: 0x8fc4ff, life: 0.4, size: 0.4, gravity: 6 });
       let hit = b.pos.y < groundAt(b.pos.x, b.pos.z, b.pos.y + 2.5) + 0.15 || b.life <= 0 || b.pos.y < -40;
-      if (!hit) { for (const sp of G.wells) if (sp.top.distanceTo(b.pos) < 1.7) hit = true; for (const c of G.quests.charges) if (c.kind !== 'wind' && c.top.distanceTo(b.pos) < 1.7) hit = true; if ((G.quests.solidHit(b.pos) || G.wonders.solidHit(b.pos) || G.cinder.solidHit(b.pos) || G.cisles.solidHit(b.pos))) hit = true; for (const n of G.quests.nests) if (!n.dead && n.top.distanceTo(b.pos) < 2.2) hit = true; for (const sd of G.seeds) if (!sd.grown && sd.pos.distanceTo(b.pos) < 1.6) hit = true; for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.4) hit = true; }
+      if (!hit) { for (const sp of G.wells) if (sp.top.distanceTo(b.pos) < 1.7) hit = true; for (const c of G.quests.charges) if (c.kind !== 'wind' && c.top.distanceTo(b.pos) < 1.7) hit = true; if ((G.quests.solidHit(b.pos) || G.wonders.solidHit(b.pos) || G.cinder.solidHit(b.pos) || G.cisles.solidHit(b.pos) || G.rime.solidHit(b.pos))) hit = true; for (const n of G.quests.nests) if (!n.dead && n.top.distanceTo(b.pos) < 2.2) hit = true; for (const sd of G.seeds) if (!sd.grown && sd.pos.distanceTo(b.pos) < 1.6) hit = true; for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.4) hit = true; }
       if (hit) { this.waterAt(b.pos, 3); sfx('splash'); burst(b.pos, { n: 26, color: 0x8fc4ff, speed: 6, life: 0.6, size: 0.45, up: 3, gravity: 16 }); G.scene.remove(b.spr); this.splashes.splice(i, 1); }
     }
     // geyser steam columns

@@ -301,7 +301,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 24, JSON.stringify(r));
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 25, JSON.stringify(r));
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -332,6 +332,39 @@ const { chromium } = require('playwright');
     out.nests = s.cisles.nests.join(''); const hp0 = s.maxHp; wake('chollow');
     out.hearts = [s.heart6, s.heart7, s.heart8, s.heart9].map(Boolean).join(); out.moreHp = s.maxHp - hp0; s.slot1 = sl[0]; s.slot2 = sl[1]; return out; });
   check('Cinderglass isles: three fountain runs climbed to the forges, a raft sailed to every bell, the ember nests doused; the whole world wakes', r.forges === '111' && r.bells === '111' && r.nests === '111' && r.hearts === 'true,true,true,true' && r.moreHp === 1, JSON.stringify(r));
+  // Rimehollow: Cinderglass's waking puts it on the star map; sail there, feel the cold, cross the blizzard by fire and shelter,
+  // freeze floes across the lake, build ice ledges up the mesa and the spire, light three watchfires, wake the Rime Heart, sail home
+  r = await ev(() => { const G = __G, V = G.voyage, R = G.rime, pl = G.player, s = G.state, out = {}; G.peace = true; const sl = [s.slot1, s.slot2];
+    out.found = !!s.wonders.rime;
+    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    sail(4); out.there = G.level === 'rime' && s.checkpoint === 'rime';
+    // the cold: stand in the open long enough and it drives you back
+    { const p = G.P('rime', -30, 18); T.tp(p.x, p.y + 0.5, p.z); __sim(10); const hp = pl.hp; __sim(60 * 22); out.chilled = pl.hp === hp - 1 && R.warmth > 0.5; pl.hp = pl.maxHp; }
+    const go = (x, z, max = 900) => { for (let i = 0; i < max; i++) { const q = pl.pos; if (Math.hypot(x - q.x, z - q.z) < 0.8) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 } }); } return false; };
+    const hop = (x, z) => { const p = pl.pos; __cam.yaw = Math.atan2(x - p.x, z - p.z) - Math.PI; __sim(1, { press: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 70; i++) { const q = pl.pos, d = Math.hypot(x - q.x, z - q.z); __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { held: ['jump'], axes: { moveY: d > 0.35 ? -Math.min(1, d) : 0 } }); if (pl.grounded && i > 8) break; } __sim(10); };
+    const kindle = () => { const it = R.interact(pl.pos); if (it) it.act(); __sim(10); };
+    // north: light each bowl, wait out the gust in the stone's lee, go on
+    s.slot1 = 'ember'; s.slot2 = 'tide'; { const sp = R.spring; T.tp(sp.x, sp.y + 1, sp.z); __sim(30); } let hp = pl.hp;
+    for (const b of R.bowls.slice(0, 5)) { const st = R.stones.find((q) => Math.hypot(q.x - b.pos.x, q.z - (b.pos.z - 4.8)) < 1);
+      go(b.pos.x + (st ? 0 : -3), b.pos.z + 7); T.face(b.pos.x, b.pos.z); __sim(2); G.spells.cd.ember = 0; __sim(1, { press: ['spell1'] }); __sim(30);
+      go(st ? st.x + (b.pos.x > st.x ? -1.6 : 1.6) : b.pos.x - 2, st ? st.z + 2.6 : b.pos.z); for (let w = 0; w < 600 && (R.warmth < 0.97 || R.gusting); w++) __sim(1); }
+    { const F = R.fires[0]; go(F.pos.x, F.pos.z + 2.5); kindle(); } out.north = pl.hp === hp && !!s.rime.fires[0];
+    // the lake: freeze floes ahead and step across to the islet
+    s.slot1 = 'tide'; s.slot2 = 'ember'; { const L = R.lake; T.tp(L.x - L.r - 1.2, G.groundAt(L.x - L.r - 1.2, L.z, 30) + 0.5, L.z); __sim(20); hp = pl.hp;
+      for (let k = 0; k < 12; k++) { T.face(L.x, L.z); __sim(2); G.spells.cd.tide = 0; __sim(1, { press: ['spell1'] }); __sim(50); const p = pl.pos, d = Math.hypot(p.x - L.x, p.z - L.z); if (d < L.isle - 0.5) break; T.runTo(p.x + (L.x - p.x) / d * 3.4, p.z + (L.z - p.z) / d * 3.4, 40); __sim(10); }
+      kindle(); out.lake = pl.hp === hp && !!s.rime.fires[2]; }
+    // the walls: water a ledge a little above, jump onto it, again, until the top
+    const climb = (W) => { const sx = W.x + W.r + 2.2; T.tp(sx, G.groundAt(sx, W.z, 40) + 0.5, W.z); __sim(20);
+      for (let k = 0; k < 12; k++) { T.face(W.x, W.z); __sim(2); const n0 = R.made || 0; G.spells.cd.tide = 0; __sim(1, { press: ['spell1'] }); __sim(50); const L = R.ice[R.ice.length - 1];
+        if ((R.made || 0) === n0 || pl.pos.y > W.top - 1) { const dx = W.x - pl.pos.x, dz = W.z - pl.pos.z, d = Math.hypot(dx, dz); hop(pl.pos.x + dx / d * Math.min(3, d), pl.pos.z + dz / d * Math.min(3, d)); break; }
+        hop(L.x, L.z); }
+      return pl.pos.y > W.top - 0.2; };
+    out.mesa = climb(R.walls[0]); { const F = R.fires[1]; go(F.pos.x + 2.5, F.pos.z, 200); kindle(); } out.mesaFire = !!s.rime.fires[1];
+    out.spire = climb(R.walls[1]) && !!s.solved['rime-spire'];
+    const h = R.heart.pos, m0 = s.motes; T.tp(h.x + 4, h.y + 0.5, h.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); out.heart = !!s.heart10; out.motes = s.motes - m0;
+    { const p = G.P('rime', -30, 18); T.tp(p.x, p.y + 0.5, p.z); hp = pl.hp; __sim(60 * 25); out.warmNow = pl.hp === hp && R.warmth === 1; }
+    s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; return out; });
+  check('Rimehollow: found by waking Cinderglass; the cold bites; fire and shelter through the blizzard, floes across the lake, ice ledges up the mesa and spire, three watchfires, the Rime Heart', r.found && r.there && r.chilled && r.north && r.lake && r.mesa && r.mesaFire && r.spire && r.heart && r.motes >= 50 && r.warmNow && r.home, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

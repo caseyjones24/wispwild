@@ -45,7 +45,7 @@ export class Cinder {
         rows.push({ x, z, y, cool: 0, isle: id, rot: (Math.abs(Math.sin(x * 12.9 + z * 78.2)) * 6) }); } } }
     const geo = new THREE.CylinderGeometry(0.94, 0.94, 1, 6); geo.translate(0, 0.5, 0);
     this.tex = lavaTexture(); const mat = new THREE.MeshBasicMaterial({ map: this.tex, color: 0xffffff, fog: true });
-    this.lava = new THREE.InstancedMesh(geo, mat, rows.length); this.lava.userData.global = true; // spans every isle of the world; other worlds never see it, the fog is too thick this.lava.frustumCulled = false;
+    this.lava = new THREE.InstancedMesh(geo, mat, rows.length); this.lava.userData.global = true; this.lava.frustumCulled = false; // spans every isle of the world; other worlds never see it, the fog is too thick
     rows.forEach((c, i) => { c.i = i; this.cells.push(c); const k = `${Math.floor(c.x / 2)},${Math.floor(c.z / 2)}`; (this.grid.get(k) || this.grid.set(k, []).get(k)).push(c); this.setCell(c); });
     this.lava.instanceMatrix.needsUpdate = true; this.lava.instanceColor.needsUpdate = true; s.add(this.lava);
     this.lavaGlow = []; for (let i = 0; i < rows.length; i += 9) { const g = glowSprite(0xff6a20, 7, 0.35); g.position.set(rows[i].x, rows[i].y + 0.6, rows[i].z); g.userData.level = rows[i].isle; s.add(g); this.lavaGlow.push(g); }

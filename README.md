@@ -52,6 +52,11 @@ A complete game with a beginning, five islands and an ending, plus side content 
   - *Cinder Hollow*: cinderlings, creatures of living fire. Ember heals them; only water hurts. Three ember nests keep hatching more until you douse each one.
   - Wake all four Cinderglass hearts and the whole world wakes, and you gain a heart.
   - If lava burns you, you land back on the last safe ground you stood on.
+- **A third world, Rimehollow**, which appears on the star map once all of Cinderglass is awake. Snowfields, dark pines, a frozen lake and an ice mesa under an aurora. Its rule is cold:
+  - Away from fire your warmth drains (the bar under your hearts, and frost creeping in at the edges of the screen). At nothing, the cold drives you back to the last fire you stood by.
+  - Fire bowls warm you, but they burn out and water puts them out. Watchfires, once kindled, stay warm for good. There is a hot spring by the landing.
+  - Water freezes where it lands. Throw it at a frost wall and it makes an ice ledge to climb; throw it on open water and it makes a floe to stand on. Fire melts both.
+  - Three watchfires: one past a blizzard field to the north (it comes in gusts that push you back and chill you fast, so dash from stone to stone and keep the bowls in their lee lit), one on top of the ice mesa, and one on an islet in the frozen lake. Kindle all three and the Rime Heart can wake; after that the isle is warm. A heart blossom waits on top of the ice spire.
 - **Room to move**: the islands are 1.6 times wider than at first, and the boss arena has ruined columns that block the Hush's orbs and stumps that lift you out of its ground wave.
 - **Lost villagers**: Bram is shut in thorns on Emberfall, Wren is frozen in ice on Mistmere, Moss is sitting by a cold campfire on Duskmoor. Rescued, they move to Lantern Rest: Bram plants a garden (seeds grow only while watered, and fire burns them), Wren opens a stall, and Moss keeps a board of every trial and your best times.
 - **Critters**: five creatures to befriend, each with its own need (warmth, water, a breeze, lamp light, or a dodge to catch it). They move to Lantern Rest and each gives a small perk.

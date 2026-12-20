@@ -52,6 +52,7 @@ export const LOOK = {
   cspout: { name: 'Spoutfield', sub: 'Where the fire leaps', top: [0x1c0e18, 0x4a2a6a], hor: [0x6a3a2a, 0xffa060], fog: [0x5a3424, 0xe08a5a], sun: [0xffa070, 0xffc890], hemi: [0x6a4a50, 0xb08880], sea: [0xa0401a, 0xff8a3a], fogK: 0.9, weather: 'embers', music: 'cspout' },
   craft: { name: 'Pumice Drift', sub: 'A lake of fire, and stones that float', top: [0x181026, 0x2a3a7a], hor: [0x4a3a46, 0xffc0a0], fog: [0x403440, 0xd8a090], sun: [0xffb898, 0xffe0c0], hemi: [0x605868, 0xb8a0a8], sea: [0x7a3a2a, 0xff9a60], fogK: 1, weather: 'ash', music: 'craft' },
   chollow: { name: 'Cinder Hollow', sub: 'Something lives in the embers', top: [0x140a10, 0x4a2050], hor: [0x4a2420, 0xff8a60], fog: [0x3a1e1a, 0xc87060], sun: [0xff9070, 0xffb890], hemi: [0x5a3a40, 0xa07880], sea: [0x8a2a10, 0xff6a30], fogK: 0.8, weather: 'ash', music: 'chollow' },
+  rime: { name: 'Rimehollow', sub: 'Snow and silence under the aurora', top: [0x0e1630, 0x1a3a7a], hor: [0x8a9ab4, 0xc8f0e8], fog: [0x9aa8be, 0xd8e8f0], sun: [0xc8d4ec, 0xfff0e0], hemi: [0xa0b0d0, 0xd8ecff], sea: [0xa8b4c8, 0xe8f4ff], fogK: 0.85, weather: 'snow', music: 'rime' },
   hush: { name: 'Hushpeak', sub: 'The last isle', top: [0x16131f, 0x30409a], hor: [0x4a4258, 0xffcde6], fog: [0x403a4e, 0xe8c8e0], sun: [0x9890b0, 0xffe0f0], hemi: [0x6a6480, 0xe0d0ff], sea: [0x4a4458, 0xf0d8ec], fogK: 0.9, weather: 'storm', music: 'hush' },
 };
 export function lookOf(level) { return LOOK[level] || LOOK[level?.startsWith('road-') ? level.slice(5) : 'home'] || LOOK.home; }
