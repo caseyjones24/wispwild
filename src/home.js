@@ -2,7 +2,7 @@
 // and critters to befriend. Every rescue and every critter uses a rule the player already knows.
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { P, colliders, placeProp } from './world.js';
+import { P, PA, colliders, placeProp } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -104,9 +104,9 @@ export class Home {
     // the villagers where they are lost
     for (const id in VILLAGERS) {
       const d = VILLAGERS[id], pos = P(...d.at), k = new Keeper(villagerModel(G, d.tint), pos, s), col = colliders[colliders.length - 1], v = { id, d, k, col, freed: false, trap: null };
-      if (d.trap === 'thorns') { v.trap = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = new Bramble(P(d.at[0], d.at[1] + Math.cos(a) * 3.2, d.at[2] + Math.sin(a) * 3.2), s, Math.random, 3); G.brambles.push(b); v.trap.push(b); } }
+      if (d.trap === 'thorns') { v.trap = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = new Bramble(PA(d.at[0], d.at[1], d.at[2], Math.cos(a) * 3.2, Math.sin(a) * 3.2), s, Math.random, 3); G.brambles.push(b); v.trap.push(b); } }
       if (d.trap === 'ice') { const ice = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 0), new THREE.MeshStandardMaterial({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.5, roughness: 0.1, transparent: true, opacity: 0.6, flatShading: true })); ice.position.copy(pos).y += 1.1; ice.scale.y = 1.4; s.add(ice); v.trap = { ice, col: { x: pos.x, z: pos.z, r: 1.6, top: pos.y + 3 }, melt: 0 }; colliders.push(v.trap.col); }
-      if (d.trap === 'cold') { const l = new Lantern(90, P(d.at[0], d.at[1] + 2, d.at[2] + 1), s); l.isle = 'dusk'; G.fires.push(l); G.allLamps.push(l); G.lanterns.push(l); v.trap = l; }
+      if (d.trap === 'cold') { const l = new Lantern(90, PA(d.at[0], d.at[1], d.at[2], 2.5, 1.5), s); l.isle = 'dusk'; G.fires.push(l); G.allLamps.push(l); G.lanterns.push(l); v.trap = l; }
       this.v[id] = v;
     }
     for (const id in CRITTERS) this.critters[id] = new Critter(id, CRITTERS[id], s);

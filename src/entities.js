@@ -1,6 +1,6 @@
 // Things that live on the islands: wisps, motes, braziers, brambles, gloomlings, the heartstone, the keeper.
 import * as THREE from 'three';
-import { P, groundAt, colliders, POND, HUSH_TIERS, CRESTS, placeProp } from './world.js';
+import { P, PA, PW, groundAt, colliders, POND, HUSH_TIERS, CRESTS, ARENA_R, islandScale, placeProp } from './world.js';
 import { patchLit, patchTree } from './shaders.js';
 import { burst, spawn, glowSprite, GLOW } from './fx.js';
 import { sfx } from './audio.js';
@@ -433,7 +433,7 @@ export class Hush extends Gloomling {
   update(dt, G) {
     if (this.dead) return; this.t += dt; this.hitT -= dt; const pl = G.player, p = this.pos, b = this.base;
     p.x = b.x; p.z = b.z; this.vel.set(0, 0, 0); this.air = false; this.soak = 0;
-    const dx = pl.pos.x - b.x, dz = pl.pos.z - b.z, pd = Math.hypot(dx, dz), onArena = pd < 17 && Math.abs(pl.pos.y - b.y) < 9;
+    const dx = pl.pos.x - b.x, dz = pl.pos.z - b.z, pd = Math.hypot(dx, dz), onArena = pd < ARENA_R + 2 && Math.abs(pl.pos.y - b.y) < 9;
     if (this.state === 'sleep') { p.y += (b.y + 6.5 - p.y) * Math.min(1, dt * 2); if (onArena && !G.peace) { this.state = 'shroud'; this.orbT = 2.5; this.ringT = 6; G.onHushWakes(); } }
     else if (this.state === 'shroud') {
       p.y += (b.y + 6.5 + Math.sin(this.t * 1.3) * 0.5 - p.y) * Math.min(1, dt * 2);
@@ -458,7 +458,7 @@ export class Hush extends Gloomling {
     for (let i = this.rings.length - 1; i >= 0; i--) { // a wave along the ground: jump it
       const r = this.rings[i]; r.r += (8 + this.cycle) * dt; r.mesh.scale.set(r.r, r.r, 6);
       if (!G.peace && !r.hit && Math.abs(pd - r.r) < 0.8 && pl.pos.y < b.y + 1.1 && Math.abs(pl.pos.y - b.y) < 3) { r.hit = true; pl.hurt(b, G); }
-      if (r.r > 17.5) { this.scene.remove(r.mesh); this.rings.splice(i, 1); }
+      if (r.r > ARENA_R + 1) { this.scene.remove(r.mesh); this.rings.splice(i, 1); }
     }
   }
 }
@@ -508,18 +508,18 @@ export function populate(G, assets, rand) {
   const s = G.scene, M = (lx, lz, up = 1.1) => P('main', lx, lz, up);
   G.wisps = { ember: new Wisp('ember', P('home', 5.5, -2.5, 1.5), s), gale: new Wisp('gale', P('main', -26, -8, 1.8), s), terra: new Wisp('terra', P('main', -4, -40, 1.6), s), tide: new Wisp('tide', P('mist', -24, 6, 1.6), s) };
   G.braziers = [new Brazier(0, P('main', 6, 34), s), new Brazier(1, P('main', 22, -30), s), new Brazier(2, P('perch', 0, 0), s)];
-  G.brambles = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; G.brambles.push(new Bramble(P('main', 22 + Math.cos(a) * 4.6, -30 + Math.sin(a) * 4.6), s, rand)); }
+  G.brambles = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; G.brambles.push(new Bramble(PA('main', 22, -30, Math.cos(a) * 4.6, Math.sin(a) * 4.6), s, rand)); }
   G.heart = new Heart(P('main', 0, 0), s);
   // Mistmere
   const Q = (lx, lz, up = 1.1) => P('mist', lx, lz, up);
   G.springs = [new Spring(0, P('mist', 4, 28), s), new Spring(1, P('ledge', 0, 0), s), new Spring(2, P('mist', -20, 26), s)];
-  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(P('mist', -20 + Math.cos(a) * 4.3, 26 + Math.sin(a) * 4.3), s, rand, 1)); }
-  G.brambles.push(new Bramble(P('mist', -20.6, 25.2, 0.3), s, rand, 1)); // one sits right on the spring
-  G.seeds = [new SeedPod(P('mist', 11.5, -24), 0.6, s), new SeedPod(P('mist', 14.6, -24.6), 3.6, s), new SeedPod(P('mist', 17.6, -25.2), 6.4, s), new SeedPod(P('mist', -9, 9), 5.5, s)];
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(PA('mist', -20, 26, Math.cos(a) * 4.3, Math.sin(a) * 4.3), s, rand, 1)); }
+  G.brambles.push(new Bramble(PA('mist', -20, 26, -0.6, -0.8, 0.3), s, rand, 1)); // one sits right on the spring
+  G.seeds = [new SeedPod(PA('mist', 14.6, -24.6, -3.1, 0.6), 0.6, s), new SeedPod(PA('mist', 14.6, -24.6, 0, 0), 3.6, s), new SeedPod(PA('mist', 14.6, -24.6, 3, -0.6), 6.4, s), new SeedPod(P('mist', -9, 9), 5.5, s)]; // the three pads keep their spacing up to the ledge
   G.heart2 = new Heart(P('mist', 0, 0), s, 0.6);
   // Hushpeak: bounce pads lead up the tiers; the arena on top holds four lamps, the last heartstone and the Hush
   const T = HUSH_TIERS, toward = (a, b, d) => { const dx = b.lx - a.lx, dz = b.lz - a.lz, l = Math.hypot(dx, dz); return [dx / l * d, dz / l * d]; };
-  { const [ox, oz] = toward(T[0], { lx: -9, lz: 1 }, 8.3); G.seeds.push(new SeedPod(P('hush', T[0].lx + ox, T[0].lz + oz), 0.5, s, 24)); }
+  { const [ox, oz] = toward(T[0], { lx: -9 * islandScale('hush'), lz: 1 * islandScale('hush') }, 8.3); G.seeds.push(new SeedPod(PW('hush', T[0].lx + ox, T[0].lz + oz), 0.5, s, 24)); }
   for (let k = 0; k < 4; k++) { const [ox, oz] = toward(T[k], k < 3 ? T[k + 1] : { lx: 0, lz: 0 }, k < 3 ? 5.4 : 5.0); G.seeds.push(new SeedPod(P(T[k].id, ox, oz), 0.5, s, 24)); }
   G.arenaLamps = [new Brazier(10, P('arena', 0, -10.5), s), new Spring(11, P('arena', 10.5, 0), s), new Brazier(12, P('arena', 0, 10.5), s), new Spring(13, P('arena', -10.5, 0), s)]; G.arenaLamps.forEach((l) => { l.arena = true; });
   // Galecrest: three chimes on floating crests, reached by updraft vents; one vent is driven by a windmill
@@ -529,7 +529,7 @@ export function populate(G, assets, rand) {
   G.heart4 = new Heart(P('gale', 0, 0), s, 0.8);
   // Duskmoor: three pyres deep in the dark, and a trail of lanterns that burn down
   G.pyres = [new Brazier(0, P('dusk', -26, -6), s), new Brazier(1, P('dusk', 26, 2), s), new Brazier(2, P('dusk', 0, 33), s)];
-  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(P('dusk', 26 + Math.cos(a) * 4.4, 2 + Math.sin(a) * 4.4), s, rand, 2)); }
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(PA('dusk', 26, 2, Math.cos(a) * 4.4, Math.sin(a) * 4.4), s, rand, 2)); }
   G.lanterns = [[0, -31], [0, -19], [-10, -12], [-18, -9], [9, -10], [17, -4], [0, -6], [-4, 14], [2, 24], [-30, 14], [30, -16], [-14, 30], [18, 24]].map(([x, z], i) => new Lantern(i, P('dusk', x, z), s));
   G.lanterns[0].eternal = true; // the jetty lantern never goes out, so arriving (or coming back after fainting) is safe
   G.heart5 = new Heart(P('dusk', 0, 4), s, 0.8);
@@ -576,13 +576,13 @@ export function populate(G, assets, rand) {
   line(Q(-20, 16), Q(-2, 27), 6); line(Q(-22, -8), Q(-2, -29), 7);
   ring(Q(0, 0, 0).setY(G.MIST_Y - 6.2), 9, 12);                      // down in the dry lake bed
   ring(P('mist', 0, 0, 1.3), 1.8, 4);
-  arc(Q(11.5, -24, 3), P('ledge', -4, 0, 2), 7, 3); ring(P('ledge', 0, 0, 1.3), 3.6, 8);
+  arc(G.seeds[0].pos.clone().setY(G.seeds[0].pos.y + 3), P('ledge', -4, 0, 2), 7, 3); ring(P('ledge', 0, 0, 1.3), 3.6, 8);
   arc(Q(-9, 9, 7), P('mist', 0, 0, 3), 5, 2);
   for (const [x, z] of [[30, 24], [36, -4], [-34, -22], [10, 38], [-14, -38], [38, 16], [-36, 18]]) m.add(Q(x, z));
   // Hushpeak motes: a trail from the dock, then arcs from each pad to the next tier
   line(P('hush', -30, 0, 1.1), P('hush', -16, -2, 1.1), 5);
   arc(G.seeds[4].pos.clone().setY(G.seeds[4].pos.y + 5), P('h1', 0, 0, 2), 4, 2.5);
-  for (let k = 0; k < 4; k++) arc(G.seeds[5 + k].pos.clone().setY(G.seeds[5 + k].pos.y + 5), k < 3 ? P(T[k + 1].id, 0, 0, 2) : P('arena', T[3].lx * 0.55, T[3].lz * 0.55, 2), 4, 2.5);
+  for (let k = 0; k < 4; k++) arc(G.seeds[5 + k].pos.clone().setY(G.seeds[5 + k].pos.y + 5), k < 3 ? P(T[k + 1].id, 0, 0, 2) : P('arena', T[3].lx * 0.55 / islandScale('arena'), T[3].lz * 0.55 / islandScale('arena'), 2), 4, 2.5);
   for (const [x, z] of [[24, 6], [-6, 26], [16, -20], [-20, -22], [28, -14]]) m.add(P('hush', x, z, 1.1));
   // Galecrest and Duskmoor motes (always appended after older ones, so saves keep their collected motes)
   line(P('gale', 36, 0, 1.1), P('gale', 12, 0, 1.1), 6);
@@ -592,11 +592,11 @@ export function populate(G, assets, rand) {
   G.lanterns.forEach((l) => m.add(l.pos.clone().setY(l.pos.y + 1.2))); G.pyres.forEach((b) => ring(b.pos.clone().setY(b.pos.y + 1.3), 3.4, 5));
   for (const [x, z] of [[-34, -4], [36, 4], [-20, 28], [24, 30], [8, 38], [-36, 20], [14, -34]]) m.add(P('dusk', x, z, 1.1));
   // Sparklings: 46 lost baby wisps. Each sits somewhere that takes a spell, a combination or a risk to reach.
-  const off = (id, dx, dz, up) => { const q = P(id, 0, 0); return new THREE.Vector3(q.x + dx, q.y + up, q.z + dz); };
+  const off = (id, dx, dz, up) => { const q = P(id, 0, 0), k = islandScale(id); return new THREE.Vector3(q.x + dx * k, q.y + up, q.z + dz * k); }; // offsets grow with the isle
   const SP = {
     home: [off('home', -2.4, -3.4, 15.6), off('home', 0, -28, -2.6), off('home', 41, 10, 2.5), P('home', -10.8, -6.2, 1.2), P('home', 7, -5, 6.7), P('home', 2, 4, 17)],
     main: [P('perch', -4, 3, 1.2), P('main', -14, 30, 10.5), P('main', 2.5, -40, 5), P('main', 24, 12, 8.5), P('step2', 0, 0, 1.3), off('perch', -15, 1, 2.5), P('main', -26, -8, 10), P('main', 18.5, 31.5, 1.2)],
-    mist: [P('ledge', 3.4, -3, 1.2), P('mist', 0, 0, 7.5), off('mist', 10, -8, 0.7), P('mist', 39, 15, 1.2), P('mist', 17.6, -25.2, 15.5), off('mist', 2, 51, 2), P('mist', -20, 26, 8.5), P('mist', 29, -27, 1.2)],
+    mist: [P('ledge', 3.4, -3, 1.2), P('mist', 0, 0, 7.5), off('mist', 10, -8, 0.7), P('mist', 39, 15, 1.2), G.seeds[2].pos.clone().setY(G.seeds[2].pos.y + 15.5), off('mist', 2, 51, 2), P('mist', -20, 26, 8.5), P('mist', 29, -27, 1.2)],
     gale: [P('gc2', 3.5, -3, 1.2), off('gale', -7, -9, 17), P('gale', 24, 8, 9), off('gale', 2, -19, 21), P('gc3', -3.4, 2, 1.2), off('gale', -49, 4, 2), P('gale', -31, 11, 1.2), P('gale', 0, 0, 8.5)],
     dusk: [P('dusk', -35, 12, 1.2), P('dusk', 35, -13, 1.2), P('dusk', -13, 33, 1.2), P('dusk', 21, 27, 1.2), P('dusk', 0, 33, 9.5), P('dusk', 6, -36, 7.5), P('dusk', -36, -12, 1.2), off('dusk', 4, 50, 2)],
     hush: [P('h2', 3, -3.5, 1.2), P('h4', -3, 3.5, 1.2), P('hush', -24, -9, 1.2), P('arena', 0, 0, 11), P('hush', 30, 2, 1.2), off('hush', 42, -6, 2.5), P('hush', 14, -24, 9), P('arena', 9, 9, 1.2)],

@@ -111,7 +111,7 @@ const G = {
   },
   spinWindmill() { this.millSpin = 14; if (!this.state.seen.mill) { this.state.seen.mill = 1; sfx('windmill'); const p = world.windmill.position; for (let i = 0; i < 10; i++) this.motes.add(new THREE.Vector3(p.x + (Math.random() - 0.5) * 7, p.y + 7 + Math.random() * 3, p.z + 4 + (Math.random() - 0.5) * 5), false); ui.hint('The old mill remembers the wind.', 5); save(); } },
 };
-window.__G = G; G.ui = ui; G.save = () => save();
+window.__G = G; G.P = P; G.ui = ui; G.save = () => save();
 // The isles in story order. Each has three lamps of its own kind and a heartstone; waking the heartstone sets `flag`.
 const ISLE = {
   main: { name: 'Emberfall', flag: 'heart', lampKey: 'braziers', wave: 84, one: 'brazier lit', sub: 'Colour returns where the fire reaches', goal: 'Light the three braziers of Emberfall', all: ['all three burn', 'The heart stirs', 'Go to the heartstone at the centre of the isle'], wake: 'Wake the heartstone at the centre of the isle' },

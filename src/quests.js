@@ -190,20 +190,20 @@ export class Quests {
     // Emberfall
     group('main-torch', 'main', [C('fire', 'main', 34, -2, 9), C('fire', 'main', 42, -14, 9), C('fire', 'main', 28, -18, 9)], P('main', 35, -11, 1.4));
     plates('main-plates', 'main', [['main', -30, 20], ['main', -38, 10]], P('main', -42, 22));
-    run('main-run', 'main', P('main', -10, 8), [R('main', -16, 2, 1.6), R('main', -20, -4, 2.2), R('main', -26, -8, 3), R('main', -34, -12, 1.5), R('main', -40, -4, 2), R('main', -34, 6, 2), R('main', -22, 10, 2)], 13);
+    run('main-run', 'main', P('main', -10, 8), [R('main', -16, 2, 1.6), R('main', -20, -4, 2.2), R('main', -26, -8, 3), R('main', -34, -12, 1.5), R('main', -40, -4, 2), R('main', -34, 6, 2), R('main', -22, 10, 2)], 18);
     // Mistmere
     group('mist-wheel', 'mist', [C('wind', 'mist', 30, 4, 7), C('wind', 'mist', 37, 14, 7), C('wind', 'mist', 26, 18, 7)], P('mist', 31, 12, 1.4));
     nest('mist-nest', 'mist', P('mist', 4, -36));
     group('mist-basin', 'mist', [C('water', 'mist', -32, -12, 9), C('water', 'mist', -28, -24, 9), C('water', 'mist', -38, -22, 9)], P('mist', -33, -19, 1.4));
     // Galecrest
-    run('gale-run', 'gale', P('gale', 26, -12), [R('gale', 16, -14, 1.6), R('gale', 4, -14, 2), R('gale', -7, -9, 6), R('gale', -7, -9, 13), R('gc1', 0, 0, 5), R('gale', -24, -4, 6), R('gale', -16, 6, 2)], 20);
+    run('gale-run', 'gale', P('gale', 26, -12), [R('gale', 16, -14, 1.6), R('gale', 4, -14, 2), R('gale', -7, -9, 6), R('gale', -7, -9, 13), R('gc1', 0, 0, 5), R('gale', -24, -4, 6), R('gale', -16, 6, 2)], 26);
     plates('gale-plates', 'gale', [['gale', -18, 24], ['gale', -30, 6]], P('gale', -32, 20));
     // Duskmoor
     group('dusk-torch', 'dusk', [C('fire', 'dusk', -30, 24, 12), C('fire', 'dusk', -20, 20, 12), C('fire', 'dusk', -26, 33, 12)], P('dusk', -25, 26, 1.4));
     nest('dusk-nest', 'dusk', P('dusk', 22, -28));
     // Hushpeak
     group('hush-mix', 'hush', [C('fire', 'hush', 22, 4, 10), C('water', 'hush', 27, 13, 10), C('fire', 'hush', 17, 17, 10), C('wind', 'hush', 12, 8, 10)], P('hush', 20, 11, 1.4));
-    run('hush-run', 'hush', P('hush', -24, 8), [R('hush', -18, 18, 1.6), R('hush', -4, 26, 1.8), R('hush', 12, 24, 2), R('hush', 24, 12, 2.4), R('hush', 26, -6, 2), R('hush', 14, -22, 2), R('hush', -6, -26, 2), R('hush', -22, -14, 2)], 21);
+    run('hush-run', 'hush', P('hush', -24, 8), [R('hush', -18, 18, 1.6), R('hush', -4, 26, 1.8), R('hush', 12, 24, 2), R('hush', 24, 12, 2.4), R('hush', 26, -6, 2), R('hush', 14, -22, 2), R('hush', -6, -26, 2), R('hush', -22, -14, 2)], 34);
     this.all = Object.values(this.blossoms);
   }
   // Called from boot once the save is loaded.
