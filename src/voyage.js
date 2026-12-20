@@ -12,13 +12,13 @@ import { showLevel, levelFor, lookOf } from './levels.js';
 const v3 = new THREE.Vector3();
 // The worlds of the star map, inner to outer. `home` is the isle the ship moors at.
 export const WORLDS = [
-  { id: 'clock', name: 'Clockroot', r: 20, a: 4.6, size: 2.1, col: 0x7a9a5a, locked: true },
+  { id: 'clock', name: 'Clockroot', sub: 'Where the old machines still turn', r: 20, a: 4.6, size: 2.1, col: 0x9aa05a, home: 'clock' },
   { id: 'wisp', name: 'Wispwild', sub: 'Floating isles of grass and light. Home.', r: 34, a: 0.9, size: 3.2, col: 0x6fb4ff, home: 'home' },
   { id: 'cinder', name: 'Cinderglass', sub: 'Black glass over a sea of fire', r: 50, a: 3.4, size: 3.6, col: 0xff7a30, home: 'cinder', ring: true },
   { id: 'tide', name: 'Tidewell', r: 66, a: 5.6, size: 3.0, col: 0x3a8ad8, locked: true },
   { id: 'rime', name: 'Rimehollow', sub: 'Snow and silence under the aurora', r: 82, a: 2.0, size: 2.6, col: 0xc8e8ff, home: 'rime' },
 ];
-const worldOf = (region) => CINDER_ISLES.includes(region) ? 'cinder' : region === 'rime' ? 'rime' : 'wisp';
+const worldOf = (region) => CINDER_ISLES.includes(region) ? 'cinder' : ['rime', 'clock'].includes(region) ? region : region === 'tide' ? 'tide' : 'wisp';
 
 function planetTexture(col, seed, kind) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); let a = seed; const R = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
@@ -26,6 +26,7 @@ function planetTexture(col, seed, kind) {
   for (let i = 0; i < 70; i++) { x.fillStyle = '#' + base.clone().lerp(new THREE.Color(R() < 0.5 ? 0xffffff : 0x000000), R() * 0.4).getHexString(); x.globalAlpha = 0.5; x.beginPath(); x.ellipse(R() * 256, R() * 128, 8 + R() * 30, 3 + R() * 9, 0, 0, 6.3); x.fill(); }
   if (kind === 'wisp') { x.globalAlpha = 1; for (let i = 0; i < 9; i++) { x.fillStyle = R() < 0.5 ? '#5fae3c' : '#8fce4a'; x.beginPath(); x.ellipse(R() * 256, 20 + R() * 88, 5 + R() * 10, 3 + R() * 6, 0, 0, 6.3); x.fill(); } }
   if (kind === 'cinder') { x.globalAlpha = 1; x.strokeStyle = '#ff8a30'; x.shadowColor = '#ffb040'; x.shadowBlur = 6; x.lineWidth = 2; for (let i = 0; i < 24; i++) { x.beginPath(); let px = R() * 256, py = R() * 128; x.moveTo(px, py); for (let j = 0; j < 5; j++) { px += (R() - 0.3) * 30; py += (R() - 0.5) * 16; x.lineTo(px, py); } x.stroke(); } }
+  if (kind === 'clock') { x.globalAlpha = 0.7; x.strokeStyle = '#e8c070'; x.lineWidth = 2; for (let i = 0; i < 7; i++) { x.beginPath(); x.arc(R() * 256, R() * 128, 6 + R() * 18, 0, 6.3); x.stroke(); } }
   if (kind === 'rime') { x.globalAlpha = 0.8; x.fillStyle = '#f4faff'; x.fillRect(0, 0, 256, 22); x.fillRect(0, 106, 256, 22); x.strokeStyle = '#8fe8c8'; x.globalAlpha = 0.5; x.lineWidth = 3; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(0, 30 + i * 12); for (let k = 0; k <= 16; k++) x.lineTo(k * 16, 30 + i * 12 + Math.sin(k + i) * 5); x.stroke(); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -58,7 +59,7 @@ export class Voyage {
   constructor(G) {
     this.G = G; this.ship = buildShip(); this.ship.visible = false; G.scene.add(this.ship);
     this.deck = [-4.5, -1.5, 1.5, 4.5].map(() => ({ x: 0, z: 0, r: 2.9, top: 0, bottom: -1, solid: true, mesh: this.ship })); G.platforms.push(...this.deck);
-    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866) };
+    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866) };
     const pm = new THREE.MeshLambertMaterial({ color: 0x8a6444 }); this.planks = new THREE.Group(); G.scene.add(this.planks); this.plankMat = patchLit(pm);
     this.map = null; this.t = 0; this.travel = null;
   }
@@ -156,6 +157,7 @@ export class Voyage {
       this.travel = null; pl.frozen = false; G.state.checkpoint = tr.w.home; const L = lookOf(levelFor(tr.w.home));
       G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
       if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective('Seal the three ash vents of Cinderglass &nbsp; 0 / 3', 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
+      if (tr.w.id === 'clock' && !G.state.seen.clock) { G.state.seen.clock = 1; G.ui.objective('Wind the three clocks of Clockroot &nbsp; 0 / 3', 14); G.ui.hint('Wind turns the old gears here, and the gears drive the machines. They only run while the gear spins.', 13); }
       if (tr.w.id === 'rime' && !G.state.seen.rime) { G.state.seen.rime = 1; G.ui.objective('Light the three watchfires of Rimehollow &nbsp; 0 / 3', 14); G.ui.hint('It is bitterly cold here. Away from fire your warmth drains, faster in the blizzard. Water freezes where it lands.', 13); }
       G.save();
     }

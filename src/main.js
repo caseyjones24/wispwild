@@ -20,6 +20,7 @@ import { Quests, BLOSSOMS_PER_HEART } from './quests.js';
 import { Wonders } from './wonders.js';
 import { Cinder } from './cinder.js';
 import { Rime } from './rime.js';
+import { Clock } from './clock.js';
 import { CIsles } from './cisles.js';
 import { Voyage } from './voyage.js';
 import { Home } from './home.js';
@@ -130,9 +131,10 @@ const ISLE = {
   craft: { name: 'Pumice Drift', flag: 'heart8', wave: 70, goal: 'Ring the three glass bells of Pumice Drift' },
   chollow: { name: 'Cinder Hollow', flag: 'heart9', wave: 64, goal: 'Douse the three ember nests of Cinder Hollow' },
   rime: { name: 'Rimehollow', flag: 'heart10', wave: 82, goal: 'Light the three watchfires of Rimehollow' },
+  clock: { name: 'Clockroot', flag: 'heart11', wave: 76, goal: 'Wind the three clocks of Clockroot' },
 };
-const ORDER = ['main', 'mist', 'gale', 'dusk', 'hush', ...CINDER_ISLES, 'rime'];
-const known = (id) => id === 'rime' ? !!G.state.wonders?.rime : !CINDER_ISLES.includes(id) || !!G.state.wonders?.cinder; // Cinderglass stays off the lists until the telescope finds it
+const ORDER = ['main', 'mist', 'gale', 'dusk', 'hush', ...CINDER_ISLES, 'rime', 'clock'];
+const known = (id) => ['rime', 'clock'].includes(id) ? !!G.state.wonders?.[id] : !CINDER_ISLES.includes(id) || !!G.state.wonders?.cinder; // Cinderglass stays off the lists until the telescope finds it
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 function freshState() { return { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], springs: [0, 0, 0], chimes: [0, 0, 0], pyres: [0, 0, 0], heart: false, heart2: false, heart3: false, heart4: false, heart5: false, sparks: {}, sparkTier: 0, blossoms: {}, solved: {}, runBest: {}, wonders: {}, caches: {}, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, up: {}, checkpoint: 'home' }; }
 // test hook: step the game without rendering, with scripted input
@@ -182,7 +184,7 @@ function updateCamera(dt, snap = false) {
 }
 
 // ---------- story beats ----------
-const SPAWN = { home: () => P('home', 3, 8), main: () => P('main', 0, 47), mist: () => P('mist', -38, 0), hush: () => P('hush', -28, 0), arena: () => P('arena', 0, 13), gale: () => P('gale', 34, 0), dusk: () => P('dusk', 0, -35), cinder: () => P('cinder', 0, 36), cspout: () => P('cspout', 27, 0), craft: () => P('craft', -38, 0), chollow: () => P('chollow', 0, 34), rime: () => P('rime', 3, 36) };
+const SPAWN = { home: () => P('home', 3, 8), main: () => P('main', 0, 47), mist: () => P('mist', -38, 0), hush: () => P('hush', -28, 0), arena: () => P('arena', 0, 13), gale: () => P('gale', 34, 0), dusk: () => P('dusk', 0, -35), cinder: () => P('cinder', 0, 36), cspout: () => P('cspout', 27, 0), craft: () => P('craft', -38, 0), chollow: () => P('chollow', 0, 34), rime: () => P('rime', 3, 36), clock: () => P('clock', 3, 33) };
 function respawn(full) {
   const pl = G.player; ui.flash(1, '#0b0f1a');
   if (full) { pl.hp = pl.maxHp; G.hush.reset(G); for (const g of G.gloomlings) if (g.add && !g.dead) { g.dead = true; g.obj.visible = false; } pl.teleport(SPAWN[G.state.checkpoint](), Math.PI); ui.hint('The wisps carry you back to safe ground.', 4); }
@@ -303,7 +305,8 @@ function updateCutscene(dt) {
       if (!left.length) { ui.banner('a whole world', 'Cinderglass is awake', 'You feel stronger: one more heart'); G.state.maxHp += 1; G.player.maxHp = G.state.maxHp; G.player.hp = G.state.maxHp; G.state.wonders.rime = 1; ui.objective('A new world shines on the star map: Rimehollow', 14); ui.hint('In the Glass Heart\'s light, a pale world shows far out past the sun. Take the Wayfarer\'s helm to find it.', 12); }
       else { ui.objective(`${ISLE[c.isle].name} is awake. Still asleep: ${left.join(', ')}`, 14); ui.hint(c.isle === 'cinder' ? 'The Glass Heart gives you 40 motes. Three roads of hot air leave this isle, to the west, the east and the north. Ride the vents and glide.' : 'The heart gives you 40 motes. The roads of hot air lead back to the landing isle and the Wayfarer.', 12); }
     }
-    else if (c.isle === 'rime') { G.addMotes(50); ui.objective('Rimehollow is awake, and warm again.', 14); ui.hint('The Rime Heart gives you 50 motes. The cold cannot touch you here now.', 10); }
+    else if (c.isle === 'rime') { G.addMotes(50); G.state.wonders.clock = 1; ui.objective('Rimehollow is awake. A new world shines on the star map: Clockroot', 14); ui.hint('The Rime Heart gives you 50 motes, and its light finds a small world close to the sun. Take the Wayfarer\'s helm.', 12); }
+    else if (c.isle === 'clock') { G.addMotes(50); G.state.wonders.tide = 1; ui.objective('Clockroot is awake. A new world shines on the star map: Tidewell', 14); ui.hint('The Root Heart gives you 50 motes. Its clocks all point the same way: to a blue world far from the sun.', 12); }
     else if (!main && !dawn) { ui.objective(`${ISLE[c.isle].name} is awake. The dark is not gone yet.`, 14); ui.hint('The lantern has found another isle. Talk to Sable at Lantern Rest.', 12); }
     if (dawn) { U.uGlobal.value = 1; ui.objective('Every isle is awake', 14); showEnding(); }
     save();
@@ -312,7 +315,7 @@ function updateCutscene(dt) {
 
 // ---------- wind roads ----------
 // A road wakes once the ferry serves the isles at both of its ends and you can glide.
-const isleOpen = (id) => { const s = G.state; return CINDER_ISLES.includes(id) || id === 'rime' || id === 'home' || id === 'main' || (id === 'mist' && s.heart && s.lighthouse) || (id === 'gale' && s.heart2) || (id === 'dusk' && s.heart4) || (id === 'hush' && (s.heart5 || s.heart3)); };
+const isleOpen = (id) => { const s = G.state; return CINDER_ISLES.includes(id) || ['rime', 'clock', 'tide'].includes(id) || id === 'home' || id === 'main' || (id === 'mist' && s.heart && s.lighthouse) || (id === 'gale' && s.heart2) || (id === 'dusk' && s.heart4) || (id === 'hush' && (s.heart5 || s.heart3)); };
 const roadOpen = (r) => G.player.canGlide && isleOpen(r.from) && isleOpen(r.to);
 const CACHE_NOTES = {
   mist: ['I laid these stones so nobody would need the ferry. The ferry was always late.', 'Ride the rising air, then glide. Count the islets, not the clouds. Clouds lie.'],
@@ -341,7 +344,7 @@ function findInteract() {
   if (G.pip && G.pip.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Visit Pip's workshop`, act: () => { if (s.seen.pip) return openShop(); s.seen.pip = 1; ui.say('Pip, the tinker', ['Oh! A customer. I walked here the moment the colour came back to Emberfall.', 'I make things out of light. You bring the motes, I do the tinkering. Have a look.'], openShop); } };
   if (G.keeper.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Talk to Sable`, act: () => { const [lines, done] = keeperLines(); ui.say('Sable, keeper of the lantern', lines, done); } };
   for (const id of ORDER) { const h = G.heartOf[id]; if (id !== 'hush' && h.ready && !s[ISLE[id].flag] && h.pos.distanceTo(pl) < (id === 'main' ? 8 : 6)) return { html: `<span class="btn x">X</span> Wake the heartstone`, act: () => wakeHeart(id) }; }
-  { const q = G.quests.interact(pl) || G.wonders.interact(pl) || G.cisles.interact(pl) || G.rime.interact(pl) || G.voyage.interact(pl) || G.home.interact(pl); if (q) return q; }
+  { const q = G.quests.interact(pl) || G.wonders.interact(pl) || G.cisles.interact(pl) || G.extras.reduce((q, m) => q || m.interact(pl), null) || G.voyage.interact(pl) || G.home.interact(pl); if (q) return q; }
   for (const c of G.caches) if (!s.caches[c.to] && c.pos.distanceTo(pl) < 2.8) return { html: `<span class="btn x">X</span> Open the wayfarer's cache`, act: () => openCache(c) };
   const fs = G.ferryStone;
   if (!G.ferry && Math.hypot(pl.x - fs.x, pl.z - fs.z) < 6.5 && Math.abs(pl.y - fs.top) < 3) {
@@ -427,7 +430,7 @@ let wxAcc = 0, boltT = 8;
 function updateWeather(dt) {
   if (G.mode !== 'play' || G.ferry || G.voyage.travel) return;
   const lk = lookOf(G.level), k = G.warm, p = G.player.pos, R = (a) => (Math.random() * 2 - 1) * a;
-  const per = { ash: 26 * (1 - 0.5 * (G.state.cinder?.vents || []).filter(Boolean).length / 3), embers: 16, rain: 110 * (1 - 0.75 * k), wind: 34, fireflies: 10, storm: 40 * (1 - k), snow: 40 * (1 - 0.6 * k) * (G.rime?.gusting ? 3 : 1) }[lk.weather] || 0;
+  const per = { ash: 26 * (1 - 0.5 * (G.state.cinder?.vents || []).filter(Boolean).length / 3), embers: 16, rain: 110 * (1 - 0.75 * k), wind: 34, fireflies: 10, storm: 40 * (1 - k), pollen: 12, snow: 40 * (1 - 0.6 * k) * (G.rime?.gusting ? 3 : 1) }[lk.weather] || 0;
   wxAcc += per * WX.rate * dt;
   for (; wxAcc >= 1; wxAcc--) {
     switch (lk.weather) {
@@ -439,6 +442,7 @@ function updateWeather(dt) {
       case 'wind': spawn(wp.set(p.x - 16 + R(4), p.y + Math.random() * 9, p.z + R(18)), wv.set(17 + R(3), 0.4, 2.5), { color: 0xeef6ff, life: 1.8, size: 0.13, drag: 0 }); break;
       case 'fireflies': spawn(wp.set(p.x + R(14), p.y + 0.3 + Math.random() * 3.5, p.z + R(14)), wv.set(R(0.5), R(0.3), R(0.5)), { color: k > 0.5 ? 0xffa8d8 : 0xd4ff6a, life: 4.5, size: 0.28, drag: 0 }); break;
       case 'storm': spawn(wp.set(p.x - 14 + R(4), p.y + Math.random() * 10, p.z + R(16)), wv.set(12 + R(3), -3, 1.5), { color: 0xb8acd8, life: 1.6, size: 0.12, drag: 0 }); break;
+      case 'pollen': spawn(wp.set(p.x + R(16), p.y + Math.random() * 6, p.z + R(16)), wv.set(R(0.4), 0.15 + R(0.2), R(0.4)), { color: k > 0.5 ? 0xffe28a : 0xd8d0a0, life: 6, size: 0.2, drag: 0.05 }); break;
       case 'snow': { // soft snow; in the blizzard it streams south across the field
         const gst = G.rime?.gusting; spawn(wp.set(p.x + R(18), p.y + 2 + Math.random() * 9, p.z + R(18) - (gst ? 10 : 0)), wv.set(0.4 + R(0.3), gst ? -2 : -1.4 - Math.random() * 0.4, gst ? 15 + R(3) : R(0.3)), { color: k > 0.5 && Math.random() < 0.3 ? 0xc8ffe8 : 0xf4f8ff, life: gst ? 2 : 7, size: gst ? 0.18 : 0.26, drag: 0.02 });
         break; }
@@ -530,7 +534,7 @@ function update(dt) {
   for (const k in G.wisps) G.wisps[k].update(dt, G);
   G.motes.update(dt, G); for (const b of G.braziers) b.update(dt, G); for (const b of G.brambles) b.update(dt, G); for (const g of G.gloomlings) g.update(dt, G);
   for (const b of G.springs) b.update(dt, G); for (const b of G.seeds) b.update(dt, G); for (const b of G.chimes) b.update(dt, G); for (const b of G.vents) b.update(dt, G); for (const b of G.pyres) b.update(dt, G); for (const b of G.lanterns) b.update(dt, G); for (const b of G.sparks) b.update(dt, G); G.heart4.update(dt, G); G.heart5.update(dt, G); for (const b of G.arenaLamps) b.update(dt, G); G.heart3.update(dt, G);
-  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); G.wonders.update(dt); G.cinder.update(dt); G.cisles.update(dt); G.rime.update(dt); G.voyage.update(dt); G.home.update(dt); updateRoads(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
+  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); G.wonders.update(dt); G.cinder.update(dt); G.cisles.update(dt); for (const m of G.extras) m.update(dt); G.voyage.update(dt); G.home.update(dt); updateRoads(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
   updateFx(dt); updateLook(dt); updateCamera(dt); if (G.camView) { camera.position.copy(G.camView.pos); camera.lookAt(G.camView.at); } // a fixed view, such as through a telescope
   U.uPlayer.value.copy(pl.pos);
@@ -557,6 +561,7 @@ function startPlay() {
   initAudio(); G.mode = 'play'; ui.hideTitle(); ui.showHud(true); cam.idle = 0; sfx('wisp');
   const s = G.state;
   if (s.checkpoint === 'cinder') ui.objective(s.heart6 ? 'The Glass Heart is awake. Roads of hot air lead west, east and north.' : `Seal the three ash vents of Cinderglass &nbsp; ${sum(s.cinder.vents)} / 3`, 10);
+  else if (s.checkpoint === 'clock') ui.objective(s.heart11 ? 'Clockroot is awake' : `Wind the three clocks of Clockroot &nbsp; ${sum(s.clock.clocks)} / 3`, 10);
   else if (s.checkpoint === 'rime') ui.objective(s.heart10 ? 'Rimehollow is awake' : `Light the three watchfires of Rimehollow &nbsp; ${sum(s.rime.fires)} / 3`, 10);
   else if (CINDER_ISLES.includes(s.checkpoint)) { const id = s.checkpoint, key = { cspout: 'forge', craft: 'bells', chollow: 'nests' }[id]; ui.objective(s[ISLE[id].flag] ? `${ISLE[id].name} is awake` : `${ISLE[id].goal} &nbsp; ${sum(s.cisles[key])} / 3`, 10); }
   else if (!s.wisps.length) { ui.objective('Something is glowing near the tent', 12); ui.hint(`<span class="btn">LS</span> move &nbsp; <span class="btn">RS</span> look around &nbsp; <span class="btn a">A</span> jump &nbsp; <span class="btn b">B</span> dodge`, 12); }
@@ -583,6 +588,7 @@ async function boot() {
   if (+params.get('awake') > 4) G.state.heart3 = true;
   if (params.get('ship')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1 }, ship: 1 }); // test: the telescope has found Cinderglass and the ship is yours
   if (params.get('rime')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1, rime: 1 }, ship: 1 }); // test: Rimehollow is on the star map
+  if (params.get('worlds')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1, rime: 1, clock: 1, tide: 1 }, ship: 1 }); // test: every world is on the star map
   if (params.get('cp')) G.state.checkpoint = params.get('cp');
   if (params.get('awake')) Object.assign(G.state, { braziers: [1, 1, 1], heart: true, lighthouse: true });
   initFx(scene); setFxScale(innerHeight * renderer.getPixelRatio());
@@ -591,12 +597,12 @@ async function boot() {
   G.motes = new Motes(scene); G.spells = new Spells(G);
   populate(G, assets, rng(99));
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
-  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.voyage = new Voyage(G); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); G.rime.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
+  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.extras = [G.rime, G.clock]; G.voyage = new Voyage(G); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
   G.home = new Home(G);
   // restore saved progress
   const s = G.state; slotWisps(); G.player.maxHp = s.maxHp; G.player.hp = s.maxHp;
   for (const i in s.motesTaken) G.motes.kill(+i);
-  G.heartOf = { main: G.heart, mist: G.heart2, gale: G.heart4, dusk: G.heart5, hush: G.heart3, cinder: G.cinder.heart, ...G.cisles.hearts, rime: G.rime.heart }; G.lampsOf = { main: G.braziers, mist: G.springs, gale: G.chimes, dusk: G.pyres };
+  G.heartOf = { main: G.heart, mist: G.heart2, gale: G.heart4, dusk: G.heart5, hush: G.heart3, cinder: G.cinder.heart, ...G.cisles.hearts, rime: G.rime.heart, clock: G.clock.heart }; G.lampsOf = { main: G.braziers, mist: G.springs, gale: G.chimes, dusk: G.pyres };
   for (const id in G.lampsOf) { const arr = s[ISLE[id].lampKey]; G.lampsOf[id].forEach((b, i) => { if (arr[i]) b.kindle(G, true); }); G.heartOf[id].setProgress(sum(arr)); }
   for (const sp of G.sparks) if (s.sparks[sp.id]) sp.take(); ui.sparks(Object.keys(s.sparks).length, G.sparks.length);
   for (const b of G.brambles) if ([s.braziers[1], s.springs[2], s.pyres[1]][b.group]) { b.state = 1; b.t = 2; }

@@ -301,7 +301,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 25, JSON.stringify(r));
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 26, JSON.stringify(r));
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -365,6 +365,32 @@ const { chromium } = require('playwright');
     { const p = G.P('rime', -30, 18); T.tp(p.x, p.y + 0.5, p.z); hp = pl.hp; __sim(60 * 25); out.warmNow = pl.hp === hp && R.warmth === 1; }
     s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; return out; });
   check('Rimehollow: found by waking Cinderglass; the cold bites; fire and shelter through the blizzard, floes across the lake, ice ledges up the mesa and spire, three watchfires, the Rime Heart', r.found && r.there && r.chilled && r.north && r.lake && r.mesa && r.mesaFire && r.spire && r.heart && r.motes >= 50 && r.warmNow && r.home, JSON.stringify(r));
+  // Clockroot: waking Rimehollow puts it on the map; wind turns gears, gears drive a lift, cog stairs and a swing arm; wind three clocks, wake the Root Heart
+  r = await ev(() => { const G = __G, V = G.voyage, C = G.clock, pl = G.player, s = G.state, out = {}; G.peace = true; const sl = [s.slot1, s.slot2];
+    out.found = !!s.wonders.clock;
+    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    sail(0); out.there = G.level === 'clock' && s.checkpoint === 'clock';
+    const go = (x, z, max = 600) => { for (let i = 0; i < max; i++) { const q = pl.pos; if (Math.hypot(x - q.x, z - q.z) < 0.6) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 } }); } return false; };
+    const hop = (x, z) => { const p = pl.pos; __cam.yaw = Math.atan2(x - p.x, z - p.z) - Math.PI; __sim(1, { press: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 80; i++) { const q = pl.pos, d = Math.hypot(x - q.x, z - q.z); __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { held: ['jump'], axes: { moveY: d > 0.35 ? -Math.min(1, d) : 0 } }); if (pl.grounded && i > 8) break; } __sim(5); };
+    const gust = (g) => { T.face(g.pos.x, g.pos.z); __sim(2); G.spells.cd.gale = 0; __sim(1, { press: ['spell1'] }); };
+    const wind = () => { const it = C.interact(pl.pos); if (it) it.act(); __sim(10); };
+    s.slot1 = 'gale'; s.slot2 = 'ember';
+    // the lift: gust the gear beside it, step on before it engages
+    { const g0 = C.gears[0], L = C.lift.p, mx = (g0.pos.x + L.x) / 2, mz = (g0.pos.z + L.z) / 2; T.tp(mx, G.groundAt(mx, mz, 30) + 0.5, mz); __sim(10); gust(g0); __sim(5); go(L.x, L.z); __sim(60 * 6); out.lift = pl.pos.y - C.lift.low > 10;
+      const c0 = C.clocks[0]; go(c0.pos.x, c0.pos.z + 0.01, 200); hop(c0.pos.x + (L.x - c0.pos.x) * 0.15, c0.pos.z + (L.z - c0.pos.z) * 0.15); wind(); out.clock0 = !!s.clock.clocks[0];
+      const t0 = C.towers[0]; go(t0.x + 2.2, t0.z, 100); __cam.yaw = Math.atan2(t0.x - pl.pos.x, t0.z - pl.pos.z) - Math.PI; __sim(1, { press: ['jump'], axes: { moveY: -1 } }); __sim(16, { held: ['jump'], axes: { moveY: -1 } }); G.spells.cd.gale = 0; __sim(1, { press: ['spell1'], held: ['jump'], axes: { moveY: -1 } });
+      for (let i = 0; i < 60 && !pl.grounded; i++) { const q = pl.pos; __cam.yaw = Math.atan2(t0.x - q.x, t0.z - q.z) - Math.PI; __sim(1, { held: ['jump'], axes: { moveY: Math.hypot(t0.x - q.x, t0.z - q.z) > 0.3 ? -1 : 0 } }); } __sim(20); out.bell = !!s.solved['clock-bell']; }
+    // the cog stairs: gust the gear, climb before they sink
+    { const g1 = C.gears[1], c0 = C.cogs[0].p, x = c0.x + (g1.pos.x - c0.x) * 0.3, z = c0.z + (g1.pos.z - c0.z) * 0.3; T.tp(x, G.groundAt(x, z, 30) + 0.5, z); __sim(10); gust(g1); __sim(40);
+      for (const c of C.cogs) hop(c.p.x, c.p.z); const t1 = C.towers[1]; hop(t1.x + (pl.pos.x - t1.x) * 0.4, t1.z + (pl.pos.z - t1.z) * 0.4); out.cogs = pl.pos.y > t1.top - 0.3;
+      const cl = C.clocks[1]; go(cl.pos.x, cl.pos.z + 0.01, 200); wind(); out.clock1 = !!s.clock.clocks[1]; }
+    // the swing arm: board it, gust the flat gear, ride out to the islet
+    { const A = C.arm; T.tp(A.p.x, G.groundAt(A.p.x, A.p.z + 3, 30) + 0.5, A.p.z + 3); __sim(10); hop(A.p.x, A.p.z); gust(C.gears[2]);
+      for (let i = 0; i < 900 && Math.cos(A.rot.rotation.y) > -0.98; i++) __sim(1); out.arm = pl.standingOn === A.p;
+      const cl = C.clocks[2]; hop(cl.pos.x + (A.p.x - cl.pos.x) * 0.5, cl.pos.z + (A.p.z - cl.pos.z) * 0.5); go(cl.pos.x, cl.pos.z + 1.5, 200); wind(); out.clock2 = !!s.clock.clocks[2]; }
+    const h = C.heart.pos, m0 = s.motes; T.tp(h.x + 4, h.y + 0.5, h.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); out.heart = !!s.heart11; out.motes = s.motes - m0; out.tide = !!s.wonders.tide;
+    s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; return out; });
+  check('Clockroot: found by waking Rimehollow; wind turns gears: the lift, the cog stairs, the swing arm; three clocks, the bell, the Root Heart', r.found && r.there && r.lift && r.clock0 && r.bell && r.cogs && r.clock1 && r.arm && r.clock2 && r.heart && r.motes >= 50 && r.tide && r.home, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
