@@ -36,6 +36,7 @@ export const ui = {
     const set = (id, v) => { const e = document.querySelector(`#slot-${id} .cd`); if (e) e.style.transform = `scaleY(${Math.max(0, Math.min(1, v))})`; };
     set('X', cd1); set('Y', cd2); set('RT', cdc);
   },
+  boss(frac) { const e = $('boss'); e.classList.toggle('hidden', frac === null); if (frac !== null) $('boss-fill').style.width = Math.max(0, frac * 100) + '%'; },
   objective(text, secs = 7) { const e = $('objective'); e.innerHTML = text; e.classList.add('show'); objTimer = secs; },
   hint(html, secs = 8) { const e = $('hint'); e.innerHTML = html; e.classList.remove('hidden'); hintTimer = secs; },
   prompt(html) { const e = $('prompt'); if (!html) { e.classList.add('hidden'); return; } if (e.innerHTML !== html) e.innerHTML = html; e.classList.remove('hidden'); },

@@ -1,7 +1,7 @@
 // Shared shader pieces: the "asleep world is grey, light brings colour back" effect, sky, grass, water, cloud sea.
 import * as THREE from 'three';
 
-export const MAX_LIT = 8;
+export const MAX_LIT = 10;
 // uLit[i] = (x, y, z, radius) of a sphere of restored colour. uGlobal = 0 asleep .. 1 fully awake.
 export const U = {
   uLit: { value: Array.from({ length: MAX_LIT }, () => new THREE.Vector4(0, -9999, 0, 0)) },
