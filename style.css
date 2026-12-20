@@ -79,3 +79,7 @@ html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; col
 #boss-name { font-family: Georgia, serif; font-size: 2.4vh; letter-spacing: .3em; text-transform: uppercase; margin-bottom: .6vh; }
 #boss-bar { height: 1.4vh; border-radius: 1vh; background: rgba(10,14,28,.6); border: .2vh solid rgba(255,255,255,.5); overflow: hidden; }
 #boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #8a5cf0, #ffd27a); transition: width .3s; }
+
+#sparks { margin-top: .8vh; font-size: 2.6vh; font-weight: 700; display: flex; align-items: center; gap: 1vh; }
+.spark-dot { width: 2.6vh; height: 2.6vh; border-radius: 50%; background: radial-gradient(#fff, #ffb8e0 45%, rgba(255,150,210,0) 72%); }
+#dark { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(8,4,20,0) 28%, rgba(8,4,20,.96) 82%); transition: opacity .25s; }

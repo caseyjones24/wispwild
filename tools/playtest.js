@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const logs = []; p.on('pageerror', (e) => logs.push('PAGEERROR: ' + e.message + '\n' + e.stack)); p.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
-  await p.goto('http://localhost:8123/index.html?fresh=1&sim=1&nodyn=1&autostart=1&q=0');
+  await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/index.html?fresh=1&sim=1&nodyn=1&autostart=1&q=0');
   await p.waitForFunction(() => window.__G && window.__G.ready, null, { timeout: 60000 });
   const ev = (f, a) => p.evaluate(f, a);
   const check = (name, ok, extra = '') => console.log((ok ? 'PASS ' : 'FAIL ') + name + ' ' + extra);

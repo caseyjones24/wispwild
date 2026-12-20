@@ -2,6 +2,28 @@
 
 A browser 3D adventure for Xbox (Edge) and desktop. Read `README.md` first for what the game is and how to run it. This file is for whoever continues the work.
 
+## STATE OF THIS BRANCH (`claude/more-islands`): unfinished, read this first
+
+The finished, tested game is on `claude/finale` (pull request #1): three islands, a boss and an ending, 44 passing playtest checks. Merge that one to play.
+
+This branch is work in progress on top of it, started because the owner said the game (about an hour) is too short. It loads and all five islands can be visited, but **none of the new content has been played or tested**, and `tools/playtest.js` has NOT been updated and will fail from the Hushpeak ferry check onward.
+
+What was added here:
+
+- **Story order is now** Emberfall, Mistmere, Galecrest, Duskmoor, Hushpeak. Hushpeak unlocks after Duskmoor (`heart5`).
+- **`ISLE` table and `ORDER` in `main.js`** replace the per-island special cases: `G.onLamp`, `G.heartOf`, `G.lampsOf`, `G.allLamps`, `wakeHeart(id)`. The colour slots are now: 0 player, 1 to 4 the four nearest lit lamps anywhere, 5 lighthouse, 6 firewhirl, 7 to 9 the three nearest awake heartstones. Checkpoints come from `regionAt()` in `world.js` instead of coordinate thresholds.
+- **Galecrest** (wind): `Chime` lamps rung by a Gale gust, `Vent` updraft columns, one vent driven for 14 seconds by a windmill (`G.mills`). Three chimes sit on the floating `CRESTS`.
+- **Duskmoor** (dark): thick black fog (`G.dark`), the player loses a heart about every 3 seconds outside lamp light (`G.darkT`, vignette via `ui.dark`), `Lantern`s that burn down after 34 seconds, three pyres (ordinary `Brazier`s), one inside a bramble ring (bramble group 2).
+- **Sparklings**: 46 hidden collectibles (`Sparkling`, positions in `SP` at the end of `populate()`), a HUD counter, per-island counts in the pause menu, and four rewards from Sable (`SPARK_REWARDS`).
+- **Test tools** take `PORT` from the environment (default 8123). URL parameter `awake` now runs 1 to 5 (5 is the ending) and `cp` accepts `gale` and `dusk`.
+
+What still has to be done before this is mergeable:
+
+1. Play or script each new island end to end. Unverified by any run: that each vent actually carries the player to its crest, that the windmill-timed vent is reachable in 14 seconds, that every Duskmoor lantern gap is survivable, that the spawn point on Duskmoor is not an instant heart loss, and that all 46 sparkling positions are reachable (they were placed by reasoning about heights, not by testing).
+2. Extend `tools/playtest.js`: Galecrest and Duskmoor checks, a sparkling and reward check, and the ferry menu index for Hushpeak (it is now the fourth entry).
+3. Update README and the rest of this file (code map, slot numbers, "what to build next") once the above holds.
+4. A six-reviewer bug hunt over `claude/finale` was started and failed on a usage limit before returning anything. It is worth rerunning; nothing from it exists.
+
 ## The owner's brief
 
 - Wants an original world (no existing franchises), an RPG-flavoured adventure with magic, "really fun, with lots of things I wouldn't know to think of".

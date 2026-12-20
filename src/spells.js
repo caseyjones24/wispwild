@@ -42,6 +42,8 @@ export class Spells {
       for (const w of this.whirls) { const dx = w.pos.x - pl.pos.x, dz = w.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 12 && (dx * f.x + dz * f.z) / (d || 1) > 0.4) { w.drift.set(f.x * 6, 0, f.z * 6); } } // blow a firewhirl along
       for (const m of this.meteors) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z; if (Math.hypot(dx, dz) < 10) { m.dir.set(f.x, 0, f.z); m.speed += 6; } }
       const wm = world.windmill; if (wm && Math.hypot(wm.position.x - pl.pos.x, wm.position.z - pl.pos.z) < 20) G.spinWindmill();
+      for (const m of G.mills) if (Math.hypot(m.x - pl.pos.x, m.z - pl.pos.z) < 18) { m.spin = 16; m.vent.timer = 14; sfx('windmill'); G.hintOnce('mill', 'The windmill drives the vent beside it, but only while it spins. Hurry.', 7); } // wind turns mills, mills drive vents
+      for (const c of G.chimes) { const dx = c.pos.x - pl.pos.x, dz = c.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (!c.lit && d < 14 && Math.abs(c.pos.y - pl.pos.y) < 9 && (d < 3 || (dx * f.x + dz * f.z) / d > 0.3)) c.ring(G); } // and rings chimes
       if (!pl.grounded && !pl.gustJumped) { pl.gustJumped = true; pl.vel.y = Math.max(pl.vel.y, 10.5); pl.launched = true; burst(pl.pos, { n: 14, color: 0xcff6ff, speed: 5, life: 0.4, size: 0.4, flat: true }); } // gust-hop
     } else if (kind === 'terra') {
       const t = this.aim(8, false); let x = pl.pos.x, z = pl.pos.z, under = true;
@@ -129,14 +131,14 @@ export class Spells {
   // Fire touches the world: light braziers, burn brambles, hurt gloomlings.
   fireAt(pos, r, dmg, heavy = false) {
     const G = this.G; let hit = false;
-    for (const b of G.fires) if (!b.lit && b.top.distanceTo(pos) < r + 1.2) { b.light(G); hit = true; }
+    for (const b of G.fires) if ((!b.lit || b.minor) && b.top.distanceTo(pos) < r + 1.2) { b.light(G); hit = true; } // a lit lantern can be topped up
     for (const b of G.brambles) if (b.state === 0 && Math.hypot(b.pos.x - pos.x, b.pos.z - pos.z) < r + 1.3 && Math.abs(b.pos.y + 1.5 - pos.y) < r + 2.5) { b.ignite(); hit = true; }
     if (dmg) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - pos.x, g.pos.z - pos.z) < r + 0.9 && Math.abs(g.pos.y + 0.8 - pos.y) < r + 1.4) { g.damage(dmg, pos, G, 9, heavy); hit = true; }
     return hit;
   }
 
   update(dt) {
-    const G = this.G, pl = G.player; for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt * (G.cdRate ?? 1));
+    const G = this.G, pl = G.player; for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt * (G.cdRate ?? 1) * (k === 'combo' ? (G.comboRate ?? 1) : 1));
     // water orbs
     for (let i = this.splashes.length - 1; i >= 0; i--) {
       const b = this.splashes[i]; b.life -= dt; b.vel.y -= 26 * dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos);

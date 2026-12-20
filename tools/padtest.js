@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const p = await b.newPage({ viewport: { width: 640, height: 360 } });
   p.on('pageerror', (e) => console.log('PAGEERROR: ' + e.message));
   await p.addInitScript(() => { window.__pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.__pad]; });
-  await p.goto('http://localhost:8123/index.html?fresh=1&nodyn=1&q=0');
+  await p.goto('http://localhost:' + (process.env.PORT || 8123) + '/index.html?fresh=1&nodyn=1&q=0');
   await p.waitForFunction(() => window.__G && window.__G.ready, null, { timeout: 60000 });
   const press = async (i, ms = 700) => { await p.evaluate((i) => { __pad.buttons[i] = { pressed: true, value: 1 }; }, i); await p.waitForTimeout(ms); await p.evaluate((i) => { __pad.buttons[i] = { pressed: false, value: 0 }; }, i); await p.waitForTimeout(500); };
   console.log('mode before', await p.evaluate(() => __G.mode));
