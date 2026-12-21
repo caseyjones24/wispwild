@@ -72,6 +72,11 @@ A complete game with a beginning, five islands and an ending, plus side content 
   - *The Brass Sentinel* (Clockroot): its front is armoured and it turns slowly. Get behind it and gust the big gear on its back; it overwinds, stalls and opens its chest. It stomps (jump the wave) and throws cogs.
   - *The Rimewarden* (Rimehollow): ice armour turns fire away. Light the fire bowls round the heart and lure the warden close to one; the fire melts its armour (and its chill puts the bowl out). Water puts bowls out too.
   - *The Leviathan* (Tidewell): at high tide it circles the dune and spits water (a Terra pillar blocks it). At low tide it is stranded on the sand near you, but its hide is too wet to burn: gust it dry, then fire.
+- **Wisps that evolve**: every spell you cast at something real (a foe, a lamp, a puzzle piece) deepens that wisp's bond. When the bond is full (the pause menu shows how close each one is) the wisp changes into its second form and its spell grows:
+  - *Blaze* (Ember): three bolts at once; the two side sparks curl toward foes and touch nothing else.
+  - *Tempest* (Gale): a longer gust, and two gust-hops before you land.
+  - *Crag* (Terra): wider pillars that last longer, four at once, and a shockwave that throws foes back.
+  - *Torrent* (Tide): a bigger splash, and the orb bounces once to splash again.
 - **The Hall of Worlds**: a little isle just south of Lantern Rest. An orrery in the middle shows each world you have found, lights it when it wakes and rings it in gold when its guardian falls; round it, a plinth for each world holds a keepsake once that world is awake.
 - **The last ending**: when every heart of all five worlds is awake (the Hush beaten and Tidewell woken, in either order), the sun sings, you gain one more heart and 100 motes, and the five-worlds ending opens.
 - **Room to move**: the islands are 1.6 times wider than at first, and the boss arena has ruined columns that block the Hush's orbs and stumps that lift you out of its ground wave.

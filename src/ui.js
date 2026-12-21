@@ -27,6 +27,7 @@ export const ui = {
     $('hearts').innerHTML = Array.from({ length: max }, (_, i) => `<div class="heart ${dropped && i === hp ? 'pop' : ''}">${HEART(i < hp)}</div>`).join('');
   },
   motes(n) { const e = $('mote-count'); if (e.textContent !== String(n)) { e.textContent = n; const m = $('motes'); m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } },
+  refreshSlots() { lastSlots = ''; },
   slots(s1, s2, combo, cd1, cd2, cdc) {
     const key = [s1, s2, combo].join();
     if (key !== lastSlots) {

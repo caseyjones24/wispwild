@@ -447,6 +447,16 @@ const { chromium } = require('playwright');
   r = await ev(() => { const G = __G, K = G.keepsakes, pl = G.player, p = K.plinths[2]; T.tp(p.pos.x + 1.6, p.pos.y + 0.5, p.pos.z); __sim(30); const it = K.interact(pl.pos);
     return { shown: K.plins = K.plinths.filter((q) => q.shown).length, crowns: K.plinths.filter((q) => q.crowned).length, planets: K.orbits.filter((o) => o.ball.visible).length, read: !!it, level: G.level }; });
   check('Hall of Worlds: five keepsakes, five crowns, five planets, a plinth to read', r.shown === 5 && r.crowns === 5 && r.planets === 5 && r.read && r.level === 'home', JSON.stringify(r));
+  // wisps evolve: bonds grown by the run so far, then every second form's spell
+  r = await ev(() => { const G = __G, S = G.spells, pl = G.player, o = { natural: Object.keys(G.state.evo || {}).join(','), bonds: JSON.stringify(G.state.bond) };
+    for (const k of G.state.wisps) G.bond.gain(k, 99); o.all = G.state.wisps.every((k) => G.state.evo[k] && G.wisps[k].ring?.visible); o.names = G.bond.line().includes('Torrent');
+    o.drawn = G.state.wisps.every((k) => G.wisps[k].obj.layers.mask === 1);
+    __sim(60); S.cd.ember = 0; S.cast('ember'); o.bolts = S.bolts.length;
+    __sim(90); __sim(8, { press: ['jump'] }); __sim(8, { held: ['jump'] }); o.hops = 0; for (let i = 0; i < 3; i++) { S.cd.gale = 0; const y0 = pl.vel.y; S.cast('gale'); if (pl.vel.y > y0 + 1) o.hops++; __sim(6); }
+    __sim(120); S.cd.terra = 0; S.cast('terra'); o.pillar = S.pillars.at(-1)?.r;
+    T.tp(3, 1, 8); pl.yaw = Math.PI; __sim(60); S.cd.tide = 0; S.cast('tide'); const sp = S.splashes.at(-1); let bounced = false; for (let i = 0; i < 120 && S.splashes.includes(sp); i++) { __sim(1); if (sp.bounce === 0) bounced = true; } o.bounced = bounced;
+    return o; });
+  check('Wisps evolve: Blaze, Tempest, Crag and Torrent', r.all && r.names && r.drawn && r.bolts === 3 && r.hops === 2 && r.pillar === 2.3 && r.bounced, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

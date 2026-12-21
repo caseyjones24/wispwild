@@ -32,36 +32,46 @@ export class Spells {
 
   cast(kind) {
     if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind]; G.wisps[kind].pulse = 1; this.kind = kind;
+    const evo = !!G.state.evo?.[kind], bond = (n) => G.bond?.gain(kind, n); // evolved forms, and the bond that leads to them
     if (kind === 'ember') {
       const t = this.aim(34, true); this.faceTo(t); const f = pl.facing(), from = new THREE.Vector3(pl.pos.x + f.x * 0.9, pl.pos.y + 1.35, pl.pos.z + f.z * 0.9);
       const dir = t ? t.clone().sub(from).normalize() : new THREE.Vector3(f.x, 0.02, f.z).normalize();
-      const spr = glowSprite(0xffa040, 1.8, 1); G.scene.add(spr); this.bolts.push({ pos: from, vel: dir.multiplyScalar(34), life: 1.4, spr });
+      const spr = glowSprite(evo ? 0xffd060 : 0xffa040, evo ? 2.4 : 1.8, 1); G.scene.add(spr); this.bolts.push({ pos: from, vel: dir.clone().multiplyScalar(34), life: 1.4, spr });
+      if (evo) for (const a of [-0.16, 0.16]) { // Blaze: two side sparks that only seek foes, so they never light the wrong lamp
+        const c = Math.cos(a), sn = Math.sin(a), d = new THREE.Vector3(dir.x * c - dir.z * sn, dir.y, dir.x * sn + dir.z * c).normalize();
+        const sp = glowSprite(0xff7a2a, 1.3, 1); G.scene.add(sp); this.bolts.push({ pos: from.clone(), vel: d.multiplyScalar(30), life: 1.1, spr: sp, side: true });
+      }
+      if (t) bond(1);
       pl.oneShot('Spellcast_Shoot', 0.3, 2.2); sfx('ember'); rumble(0.2, 0.4, 60);
     } else if (kind === 'gale') {
-      const t = this.aim(11, false); this.faceTo(t); const f = pl.facing().clone();
+      const reach = evo ? 15 : 11, t = this.aim(reach, false); this.faceTo(t); const f = pl.facing().clone(); bond(t ? 1 : 0.4);
       pl.oneShot('Spellcast_Shoot', 0.35, 1.8); sfx('gust'); rumble(0.4, 0.2, 120);
       for (let i = 0; i < 46; i++) { const sp = 0.5; spawn(v3.set(pl.pos.x + f.x, pl.pos.y + 0.6 + Math.random() * 1.6, pl.pos.z + f.z), { x: (f.x + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14), y: (Math.random() - 0.3) * 4, z: (f.z + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14) }, { color: 0xcff6ff, life: 0.55, size: 0.4, drag: 2.5 }); }
-      for (const g of G.gloomlings) { if (g.dead) continue; const dx = g.pos.x - pl.pos.x, dz = g.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && (dx * f.x + dz * f.z) / (d || 1) > 0.45 && Math.abs(g.pos.y - pl.pos.y) < 8) { if (g.soak > 0 && g.frozen <= 0) g.freeze(G); else if (g.frozen <= 0) { g.vel.set(f.x * 19, 9, f.z * 19); g.air = true; g.stun = Math.max(g.stun, 1.5); g.hitT = 0.25; sfx('hit'); } } }
+      for (const g of G.gloomlings) { if (g.dead) continue; const dx = g.pos.x - pl.pos.x, dz = g.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < reach && (dx * f.x + dz * f.z) / (d || 1) > 0.45 && Math.abs(g.pos.y - pl.pos.y) < 8) { if (g.soak > 0 && g.frozen <= 0) g.freeze(G); else if (g.frozen <= 0) { g.vel.set(f.x * 19, 9, f.z * 19); g.air = true; g.stun = Math.max(g.stun, 1.5); g.hitT = 0.25; sfx('hit'); } } }
       for (const w of this.whirls) { const dx = w.pos.x - pl.pos.x, dz = w.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 12 && (dx * f.x + dz * f.z) / (d || 1) > 0.4) { w.drift.set(f.x * 6, 0, f.z * 6); } } // blow a firewhirl along
       for (const m of this.meteors) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z; if (Math.hypot(dx, dz) < 10) { m.dir.set(f.x, 0, f.z); m.speed += 6; } }
       const wm = world.windmill; if (wm && Math.hypot(wm.position.x - pl.pos.x, wm.position.z - pl.pos.z) < 20) G.spinWindmill();
       for (const m of G.mills) if (Math.hypot(m.x - pl.pos.x, m.z - pl.pos.z) < 18) { m.spin = 16; m.vent.timer = 14; sfx('windmill'); G.hintOnce('mill', 'The windmill drives the vent beside it, but only while it spins. Hurry.', 7); } // wind turns mills, mills drive vents
       G.quests.gust(pl, f); G.wonders.gust(pl, f); G.cisles.gust(pl, f); for (const m of G.extras) m.gust?.(pl, f); G.home.gust(pl, f); // spins pinwheels, blows torches out
       for (const c of G.chimes) { const dx = c.pos.x - pl.pos.x, dz = c.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (!c.lit && d < 14 && Math.abs(c.pos.y - pl.pos.y) < 9 && (d < 3 || (dx * f.x + dz * f.z) / d > 0.3)) c.ring(G); } // and rings chimes
-      if (!pl.grounded && !pl.gustJumped) { pl.gustJumped = true; pl.vel.y = Math.max(pl.vel.y, G.hopV || 10.5); pl.launched = true; burst(pl.pos, { n: 14, color: 0xcff6ff, speed: 5, life: 0.4, size: 0.4, flat: true }); } // gust-hop
+      if (!pl.grounded && (+pl.gustJumped || 0) < (evo ? 2 : 1)) { pl.gustJumped = (+pl.gustJumped || 0) + 1; /* Tempest hops twice */ pl.vel.y = Math.max(pl.vel.y, G.hopV || 10.5); pl.launched = true; burst(pl.pos, { n: 14, color: 0xcff6ff, speed: 5, life: 0.4, size: 0.4, flat: true }); } // gust-hop
     } else if (kind === 'terra') {
       const t = this.aim(8, false); let x = pl.pos.x, z = pl.pos.z, under = true;
       if (t) { this.faceTo(t); x = t.x; z = t.z; under = false; }
       const gy = groundAt(x, z, pl.pos.y + 0.5);
       if (gy === -Infinity || pl.pos.y - gy > 14) { this.cd.terra = 0.3; burst(pl.pos, { n: 8, color: 0xb6e36a, speed: 2, life: 0.4, size: 0.3 }); return false; } // nothing to raise
-      this.raisePillar(x, gy, z, 4.7, 1.75, 11); pl.oneShot('Spellcast_Raise', 0.4, 1.8);
-      if (!under) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - x, g.pos.z - z) < 2.4 && Math.abs(g.pos.y - gy) < 3) { g.damage(2, v3.set(x, 0, z), G, 2); if (!g.dead) { g.vel.set(0, 15, 0); g.air = true; } }
+      this.raisePillar(x, gy, z, 4.7, evo ? 2.3 : 1.75, evo ? 16 : 11, evo ? 4 : 3); pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(under ? 0.4 : 1);
+      if (!under) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - x, g.pos.z - z) < (evo ? 3 : 2.4) && Math.abs(g.pos.y - gy) < 3) { g.damage(2, v3.set(x, 0, z), G, 2); if (!g.dead) { g.vel.set(0, 15, 0); g.air = true; } }
+      if (evo) { // Crag: a ring of force throws nearby foes back
+        burst(v3.set(x, gy + 0.3, z), { n: 40, color: 0xe4ff9a, speed: 11, life: 0.5, size: 0.5, flat: true });
+        for (const g of G.gloomlings) { if (g.dead || g.boss) continue; const dx = g.pos.x - x, dz = g.pos.z - z, d = Math.hypot(dx, dz); if (d >= (under ? 0 : 3) && d < 6 && Math.abs(g.pos.y - gy) < 3) { g.damage(1, v3.set(x, 0, z), G, 10); if (!g.dead) { g.vel.y = 8; g.air = true; g.stun = Math.max(g.stun, 1); } } }
+      }
     } else if (kind === 'tide') { // a lobbed orb of water: wakes springs, grows seeds, douses fire, soaks gloomlings
       const t = this.aim(26, false, true); this.faceTo(t); const f = pl.facing(), from = new THREE.Vector3(pl.pos.x + f.x * 0.8, pl.pos.y + 1.5, pl.pos.z + f.z * 0.8);
       const to = t ? t.clone() : new THREE.Vector3(pl.pos.x + f.x * 9, pl.pos.y, pl.pos.z + f.z * 9);
       const dx = to.x - from.x, dz = to.z - from.z, T = Math.max(0.4, Math.hypot(dx, dz) / 20), gr = 26;
-      const spr = glowSprite(0x6aa8ff, 1.6, 1); G.scene.add(spr);
-      this.splashes.push({ pos: from, vel: new THREE.Vector3(dx / T, (to.y - from.y + 0.5 * gr * T * T) / T, dz / T), life: 3.5, spr });
+      const spr = glowSprite(0x6aa8ff, evo ? 2.2 : 1.6, 1); G.scene.add(spr); if (t) bond(1);
+      this.splashes.push({ pos: from, vel: new THREE.Vector3(dx / T, (to.y - from.y + 0.5 * gr * T * T) / T, dz / T), life: 3.5, spr, r: evo ? 4 : 3, bounce: evo ? 1 : 0 });
       pl.oneShot('Throw', 0.35, 2); sfx('tide'); rumble(0.2, 0.3, 60);
     }
     return true;
@@ -79,8 +89,8 @@ export class Spells {
     return hit;
   }
 
-  raisePillar(x, gy, z, h, r, life) {
-    const G = this.G; if (this.pillars.length >= 3) this.pillars[0].life = Math.min(this.pillars[0].life, 0.01);
+  raisePillar(x, gy, z, h, r, life, max = 3) {
+    const G = this.G; const up = this.pillars.filter((p) => p.life > 0); if (up.length >= max) up[0].life = Math.min(up[0].life, 0.01);
     const geo = new THREE.CylinderGeometry(r * 0.92, r * 1.12, h + 2, 7); geo.translate(0, -(h + 2) / 2, 0);
     const mesh = new THREE.Mesh(geo, rockMat()); mesh.castShadow = true; mesh.receiveShadow = true; mesh.rotation.y = Math.random() * 6; mesh.position.set(x, gy, z); G.scene.add(mesh);
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.92, 0.18, 7), patchLit(new THREE.MeshLambertMaterial({ color: 0x79b84a }))); cap.position.y = 0.02; mesh.add(cap);
@@ -145,15 +155,28 @@ export class Spells {
     return hit;
   }
 
+  // A Blaze side spark curls toward the nearest foe ahead and touches nothing else.
+  sideHit(b) {
+    const G = this.G; let best = null, bd = 14;
+    for (const g of G.gloomlings) { if (g.dead || (g.boss && g.state !== 'exposed')) continue; const dx = g.pos.x - b.pos.x, dz = g.pos.z - b.pos.z, d = Math.hypot(dx, dz); if (d < bd && dx * b.vel.x + dz * b.vel.z > 0) { bd = d; best = g; } }
+    if (best) { const sp = b.vel.length(); v3.set(best.pos.x - b.pos.x, best.pos.y + 0.8 - b.pos.y, best.pos.z - b.pos.z).normalize().multiplyScalar(sp); b.vel.lerp(v3, 0.18).setLength(sp); }
+    for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.6) { this.hitKind = 'fire'; g.damage(1, b.pos, G, 7); this.hitKind = null; return true; }
+    return false;
+  }
+
   update(dt) {
     const G = this.G, pl = G.player; for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt * (G.cdRate ?? 1) * (k === 'combo' ? (G.comboRate ?? 1) : 1));
     // water orbs
     for (let i = this.splashes.length - 1; i >= 0; i--) {
       const b = this.splashes[i]; b.life -= dt; b.vel.y -= 26 * dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos);
       spawn(b.pos, { x: (Math.random() - 0.5) * 1.5, y: Math.random(), z: (Math.random() - 0.5) * 1.5 }, { color: 0x8fc4ff, life: 0.4, size: 0.4, gravity: 6 });
-      let hit = b.pos.y < groundAt(b.pos.x, b.pos.z, b.pos.y + 2.5) + 0.15 || b.life <= 0 || b.pos.y < -40;
+      const floor = b.pos.y < groundAt(b.pos.x, b.pos.z, b.pos.y + 2.5) + 0.15; let hit = floor || b.life <= 0 || b.pos.y < -40;
       if (!hit) { for (const sp of G.wells) if (sp.top.distanceTo(b.pos) < 1.7) hit = true; for (const c of G.quests.charges) if (c.kind !== 'wind' && c.top.distanceTo(b.pos) < 1.7) hit = true; if ((G.quests.solidHit(b.pos) || G.wonders.solidHit(b.pos) || G.cinder.solidHit(b.pos) || G.cisles.solidHit(b.pos) || G.extras.some((m) => m.solidHit(b.pos)))) hit = true; for (const n of G.quests.nests) if (!n.dead && n.top.distanceTo(b.pos) < 2.2) hit = true; for (const sd of G.seeds) if (!sd.grown && sd.pos.distanceTo(b.pos) < 1.6) hit = true; for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.4) hit = true; }
-      if (hit) { this.waterAt(b.pos, 3); sfx('splash'); burst(b.pos, { n: 26, color: 0x8fc4ff, speed: 6, life: 0.6, size: 0.45, up: 3, gravity: 16 }); G.scene.remove(b.spr); this.splashes.splice(i, 1); }
+      if (hit && floor && b.bounce > 0 && b.life > 0) { // Torrent: splash, then bounce on for a second splash
+        b.bounce--; this.waterAt(b.pos, b.r); sfx('splash'); burst(b.pos, { n: 20, color: 0x8fc4ff, speed: 5, life: 0.5, size: 0.4, up: 3, gravity: 16 });
+        b.pos.y = groundAt(b.pos.x, b.pos.z, b.pos.y + 2.5) + 0.2; b.vel.y = 9; b.vel.x *= 0.6; b.vel.z *= 0.6; continue;
+      }
+      if (hit) { this.waterAt(b.pos, b.r || 3); sfx('splash'); burst(b.pos, { n: 26, color: 0x8fc4ff, speed: 6, life: 0.6, size: 0.45, up: 3, gravity: 16 }); G.scene.remove(b.spr); this.splashes.splice(i, 1); }
     }
     // geyser steam columns
     for (let i = this.geysers.length - 1; i >= 0; i--) {
@@ -188,7 +211,7 @@ export class Spells {
     for (let i = this.bolts.length - 1; i >= 0; i--) {
       const b = this.bolts[i]; b.life -= dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos); b.spr.scale.setScalar(1.6 + Math.random() * 0.5);
       for (let k = 0; k < 2; k++) spawn(b.pos, { x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 2, z: (Math.random() - 0.5) * 2 }, { color: k ? 0xffd070 : 0xff7a2a, life: 0.35, size: 0.4 });
-      const hit = this.fireAt(b.pos, 0.5, 1), ground = b.pos.y < groundAt(b.pos.x, b.pos.z, b.pos.y + 3) + 0.1;
+      const hit = b.side ? this.sideHit(b) : this.fireAt(b.pos, 0.5, 1), ground = b.pos.y < groundAt(b.pos.x, b.pos.z, b.pos.y + 3) + 0.1;
       if (hit || ground || b.life <= 0) { burst(b.pos, { n: 16, color: 0xffa040, speed: 5, life: 0.45, size: 0.45 }); G.scene.remove(b.spr); this.bolts.splice(i, 1); }
     }
     // pillars

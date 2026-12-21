@@ -29,12 +29,25 @@ export class Wisp {
     this.obj = new THREE.Group(); this.obj.position.copy(pos);
     this.glow = glowSprite(this.color, 3.2, 0.75); this.obj.add(this.glow);
     this.face = new THREE.Sprite(new THREE.SpriteMaterial({ map: faceTexture(WISP_INFO[kind].color), transparent: true, depthWrite: false, fog: false })); this.face.scale.setScalar(0.78); this.face.renderOrder = 21; this.obj.add(this.face);
-    scene.add(this.obj);
+    scene.add(this.obj); this.evo = false;
+  }
+  // The second form: a brighter glow and a halo ring that turns around the face.
+  setEvolved(e) {
+    if (e === this.evo) return; this.evo = e;
+    if (e && !this.ring) {
+      const mat = new THREE.MeshBasicMaterial({ color: this.color, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+      this.ring = new THREE.Group(); this.ring.renderOrder = 22;
+      const a = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 6, 28), mat), b = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 6, 24), mat); b.rotation.x = 1.2; this.ring.add(a, b); this.obj.add(this.ring);
+      this.halo = glowSprite(0xffffff, 1.6, 0.35); this.obj.add(this.halo);
+    }
+    if (this.ring) { this.ring.visible = e; this.halo.visible = e; }
   }
   update(dt, G) {
     this.t += dt; this.pulse = Math.max(0, this.pulse - dt * 2);
+    if (this.ring && this.evo) { this.ring.rotation.y += dt * 2.2; this.ring.rotation.z = Math.sin(this.t) * 0.4; }
     const p = this.obj.position, blink = (this.t % 3.7) < 0.12 ? 0.15 : 1;
     if (this.friend) {
+      if (!this.obj.userData.global) { this.obj.userData.global = true; this.obj.traverse((x) => x.layers.set(0)); } // a companion goes everywhere with you, whatever isle it came from
       // companions sit in a small, dim crown above the player's head so they never cover the view; they flare when their spell is cast
       const pl = G.player, n = Math.max(1, G.friendCount ?? 1), a = G.time * 0.8 + this.slot * (6.283 / n), r = 0.75;
       v3.set(pl.pos.x + Math.cos(a) * r, pl.pos.y + 2.75 + Math.sin(this.t * 2.3) * 0.1, pl.pos.z + Math.sin(a) * r);
@@ -42,7 +55,8 @@ export class Wisp {
       const fade = Math.min(1, Math.max(0, ((G.camDist ?? 9) - 3) / 3));
       const fs = 0.42 * (1 + this.pulse * 0.5);
       this.face.scale.set(fs, fs * blink, 1); this.face.material.opacity = fade;
-      this.glow.scale.setScalar(1.3 + this.pulse * 2.2); this.glow.material.opacity = (0.28 + this.pulse * 0.45) * fade;
+      this.glow.scale.setScalar((this.evo ? 1.7 : 1.3) + this.pulse * 2.2); this.glow.material.opacity = (0.28 + this.pulse * 0.45) * fade;
+      if (this.ring && this.evo) { this.ring.scale.setScalar(0.42 * (1 + this.pulse * 0.4)); this.ring.children[0].material.opacity = (0.45 + this.pulse * 0.3) * fade; this.halo.scale.setScalar(0.9); this.halo.material.opacity = 0.12 * fade; }
       if (Math.random() < dt * 2.5) spawn(p, { x: (Math.random() - 0.5) * 0.3, y: 0.3, z: (Math.random() - 0.5) * 0.3 }, { color: this.color, life: 0.5, size: 0.12 });
       return;
     }
