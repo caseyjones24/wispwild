@@ -32,6 +32,10 @@ import { showLevel, levelFor, lookOf } from './levels.js';
 
 const params = new URLSearchParams(location.search);
 const SAVE_KEY = 'wispwild-save-v1', QUALITY_KEY = 'wispwild-quality';
+// If the last visit never finished loading (a console tab that ran out of memory), start on Low so it cannot keep crashing.
+const BOOT_KEY = 'wispwild-booting', crashed = !params.get('q') && localStorage.getItem(BOOT_KEY) && (localStorage.getItem(QUALITY_KEY) ?? '1') !== '0';
+if (crashed) localStorage.setItem(QUALITY_KEY, '0');
+try { localStorage.setItem(BOOT_KEY, '1'); } catch (e) { /* private mode */ }
 const quality = Math.min(2, Math.max(0, parseInt(params.get('q') ?? localStorage.getItem(QUALITY_KEY) ?? '1', 10)));
 const QNAMES = ['Low', 'Medium', 'High'];
 
@@ -652,7 +656,8 @@ async function boot() {
   if (params.get('yaw')) cam.yaw = +params.get('yaw'); if (params.get('pitch')) cam.pitch = +params.get('pitch');
   G.player.root.userData.global = true; G.ferryStone.mesh.userData.global = true; sky.userData.global = true; cloudSea.userData.global = true;
   G.region = regionAt(G.player.pos.x, G.player.pos.z, G.player.pos.y) || G.region; showLevel(G, levelFor(G.region));
-  updateCamera(0, true); G.mode = 'title'; G.ready = true; ui.titleReady();
+  updateCamera(0, true); G.mode = 'title'; G.ready = true; ui.titleReady(); localStorage.removeItem(BOOT_KEY);
+  if (crashed) ui.hint('The last visit did not finish loading, so picture quality is now Low. You can raise it in the pause menu.', 10);
   initInput(canvas, () => { if (G.mode === 'play') initAudio(); });
   if (params.get('autostart')) startPlay();
 

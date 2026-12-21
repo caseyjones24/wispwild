@@ -127,45 +127,41 @@ export function makeCloudSea() {
 // ---------- Grass ----------
 // One merged mesh. Each blade is 5 vertices; the vertex shader builds the shape and wind sway.
 export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
-  const n = blades.length;
-  const pos = new Float32Array(n * 5 * 3), data = new Float32Array(n * 5 * 4), col = new Float32Array(n * 5 * 3);
-  const idx = new Uint32Array(n * 9);
-  const tpl = [[-1, 0], [1, 0], [-0.7, 0.5], [0.7, 0.5], [0, 1]];
+  // Instanced: one five-vertex blade shared by all, and 8 floats per blade (root, angle, height, colour).
+  // Seven times lighter than a copy of the blade per blade, which matters on consoles.
+  const n = blades.length, inst = new Float32Array(n * 8);
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (let i = 0; i < n; i++) {
-    const b = blades[i];
-    for (let v = 0; v < 5; v++) {
-      const o = (i * 5 + v);
-      pos[o * 3] = b.x; pos[o * 3 + 1] = b.y; pos[o * 3 + 2] = b.z;
-      data[o * 4] = tpl[v][0]; data[o * 4 + 1] = tpl[v][1]; data[o * 4 + 2] = b.ang; data[o * 4 + 3] = b.h;
-      col[o * 3] = b.r; col[o * 3 + 1] = b.g; col[o * 3 + 2] = b.b;
-    }
-    const k = i * 5;
-    idx.set([k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4], i * 9);
+    const b = blades[i], o = i * 8; inst[o] = b.x; inst[o + 1] = b.y; inst[o + 2] = b.z; inst[o + 3] = b.ang; inst[o + 4] = b.h; inst[o + 5] = b.r; inst[o + 6] = b.g; inst[o + 7] = b.b;
+    if (b.x < lo[0]) lo[0] = b.x; if (b.y < lo[1]) lo[1] = b.y; if (b.z < lo[2]) lo[2] = b.z; if (b.x > hi[0]) hi[0] = b.x; if (b.y + b.h > hi[1]) hi[1] = b.y + b.h; if (b.z > hi[2]) hi[2] = b.z;
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('aData', new THREE.BufferAttribute(data, 4));
-  geo.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
-  geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  geo.computeBoundingSphere();
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -0.7, 0.5, 0, 0.7, 0.5, 0, 0, 1, 0]), 3)); // x across the blade, y up it
+  geo.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]);
+  const buf = new THREE.InstancedInterleavedBuffer(inst, 8);
+  geo.setAttribute('aRoot', new THREE.InterleavedBufferAttribute(buf, 3, 0)); geo.setAttribute('aAH', new THREE.InterleavedBufferAttribute(buf, 2, 3)); geo.setAttribute('aCol', new THREE.InterleavedBufferAttribute(buf, 3, 5));
+  geo.instanceCount = n;
+  // bounds are set by hand: the level system and culling read them, and the template blade alone says nothing about where the grass is
+  geo.boundingBox = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
+  buf.onUpload(function () { this.array = null; }); // once on the GPU the copy in memory is not needed
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, fog: true,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]),
     vertexShader: /* glsl */`
-      attribute vec4 aData; attribute vec3 aCol;
+      attribute vec3 aRoot; attribute vec2 aAH; attribute vec3 aCol;
       uniform float uTime; uniform vec3 uPlayer;
       varying vec3 vWPos; varying vec3 vCol; varying float vT;
       #include <fog_pars_vertex>
       void main(){
-        float t = aData.y, ang = aData.z, h = aData.w;
-        vec3 p = position;
+        float t = position.y, ang = aAH.x, h = aAH.y;
+        vec3 p = aRoot;
         vec2 dir = vec2(cos(ang), sin(ang));
-        p.xz += dir * aData.x * 0.1 * (1.0 - t * 0.15);
+        p.xz += dir * position.x * 0.1 * (1.0 - t * 0.15);
         p.y += t * h;
         float sway = sin(uTime * 1.8 + p.x * 0.35 + p.z * 0.28 + ang * 3.0) * 0.16 + sin(uTime * 0.7 + p.x * 0.07 - p.z * 0.05) * 0.22;
         p.xz += vec2(0.85, 0.35) * sway * t * t * h;
         vec2 d = p.xz - uPlayer.xz; float pd = length(d);
-        float push = (1.0 - smoothstep(0.2, 1.7, pd)) * t * step(abs(position.y - uPlayer.y), 1.5);
+        float push = (1.0 - smoothstep(0.2, 1.7, pd)) * t * step(abs(aRoot.y - uPlayer.y), 1.5);
         p.xz += (d / max(pd, 0.001)) * push * 0.6; p.y -= push * 0.35 * h;
         vWPos = p; vCol = aCol; vT = t;
         vec4 mvPosition = viewMatrix * vec4(p, 1.0);
