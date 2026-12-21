@@ -425,7 +425,12 @@ const { chromium } = require('playwright');
     const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
     const near = (g) => { T.tp(g.home.x + 3, g.home.y + 0.5, g.home.z + 8); __sim(60 * 21); T.tp(g.home.x + 3, g.home.y + 0.5, g.home.z + 8); __sim(30); return g.state === 'fight'; };
     const fire = (slot, at) => { pl.hp = pl.maxHp; T.face(at.x, at.z); G.spells.cd.ember = 0; __sim(1, { press: [slot] }); __sim(22); };
-    G.peace = false; s.slot1 = 'gale'; s.slot2 = 'ember';
+    G.peace = false;
+    // the Slag Titan: water cools it to stone, a Terra pillar under it breaks it
+    s.slot1 = 'tide'; s.slot2 = 'terra'; sail(2); { const X = GU.by.cinder; out.tWoke = near(X); for (let k = 0; k < 4 && !X.dead; k++) {
+      for (let j = 0; j < 6 && !X.open; j++) { pl.hp = pl.maxHp; T.face(X.pos.x, X.pos.z); G.spells.cd.tide = 0; __sim(1, { press: ['spell1'] }); __sim(30); }
+      for (let j = 0; j < 4 && X.open; j++) { pl.hp = pl.maxHp; T.face(X.pos.x, X.pos.z); G.spells.cd.terra = 0; __sim(1, { press: ['spell2'] }); __sim(40); } pl.hp = pl.maxHp; __sim(120); } out.titan = X.dead; }
+    s.slot1 = 'gale'; s.slot2 = 'ember';
     // the Brass Sentinel: gust its back gear from behind, then ember the open chest
     sail(0); { const S = GU.by.clock; out.sWoke = near(S); for (let k = 0; k < 3 && !S.dead; k++) { __sim(30); const bx = S.pos.x - Math.sin(S.yaw) * 5, bz = S.pos.z - Math.cos(S.yaw) * 5; T.tp(bx, G.groundAt(bx, bz, 30) + 0.5, bz); T.face(S.pos.x, S.pos.z); __sim(2); G.spells.cd.gale = 0; __sim(1, { press: ['spell1'] }); __sim(110);
       for (let j = 0; j < 6 && S.open; j++) fire('spell2', S.pos); pl.hp = pl.maxHp; __sim(120); } out.sentinel = S.dead; }
@@ -437,7 +442,11 @@ const { chromium } = require('playwright');
       const hd = L.segs[0].position, dir = hd.clone().sub(L.c).setY(0).normalize(), st = hd.clone().addScaledVector(dir, -5); T.tp(st.x, G.groundAt(st.x, st.z, 30) + 0.5, st.z); T.face(hd.x, hd.z); __sim(2); G.spells.cd.gale = 0; __sim(1, { press: ['spell2'] }); __sim(5);
       for (let j = 0; j < 6 && L.open; j++) fire('spell1', hd); for (let i = 0; i < 60 * 40 && L.mode === 'stranded'; i++) { pl.hp = pl.maxHp; __sim(1); } } out.leviathan = L.dead; }
     out.hearts = s.maxHp - hp0; out.left = GU.left(); G.peace = true; s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; return out; });
-  check('guardians: the Brass Sentinel (wind its back gear), the Rimewarden (lure it to fire), the Leviathan (stranded at low tide, gust it dry, burn it); a heart each', r.sWoke && r.sentinel && r.wWoke && r.warden && r.lWoke && r.leviathan && r.hearts === 3 && r.home, JSON.stringify(r));
+  check('guardians: the Slag Titan (cool it, then a pillar), the Brass Sentinel (wind its back gear), the Rimewarden (lure it to fire), the Leviathan (stranded at low tide, gust it dry, burn it); a heart each', r.tWoke && r.titan && r.sWoke && r.sentinel && r.wWoke && r.warden && r.lWoke && r.leviathan && r.hearts === 4 && r.home, JSON.stringify(r));
+  // home grows with the solar system: every keepsake and guardian crown in the Hall of Worlds, and the plinth can be read
+  r = await ev(() => { const G = __G, K = G.keepsakes, pl = G.player, p = K.plinths[2]; T.tp(p.pos.x + 1.6, p.pos.y + 0.5, p.pos.z); __sim(30); const it = K.interact(pl.pos);
+    return { shown: K.plins = K.plinths.filter((q) => q.shown).length, crowns: K.plinths.filter((q) => q.crowned).length, planets: K.orbits.filter((o) => o.ball.visible).length, read: !!it, level: G.level }; });
+  check('Hall of Worlds: five keepsakes, five crowns, five planets, a plinth to read', r.shown === 5 && r.crowns === 5 && r.planets === 5 && r.read && r.level === 'home', JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

@@ -48,6 +48,8 @@ export const ISLANDS = [
   { id: 'home', cx: 0, cy: 0, cz: 0, R: 19, depth: 16, seed: 1, wob: 0.07, grass: 1,
     h: (x, z) => (fbm(x * 0.09 + 3, z * 0.09) - 0.5) * 0.9 + 1.5 * g(x + 6, z + 3, 5),
     paths: [[[4, 9], [1, 2], [0, -8], [0, -19]], [[1, 2], [-4, -1]]] },
+  // the Hall of Worlds, a small isle south of Lantern Rest that gathers a keepsake from every world you wake
+  { id: 'keep', cx: 5, cy: 0.1, cz: 25, R: 8.5, depth: 9, seed: 5, wob: 0.06, grass: 1, h: (x, z) => 0.3 * g(x, z, 5), paths: [[[0, -8.5], [0, 0]]] },
   { id: 'main', S: SC, cx: MAIN.x, cy: MAIN.y, cz: MAIN.z, R: 52, depth: 34, seed: 2, wob: 0.09, grass: 1,
     h: (x, z) => (fbm(x * 0.045 + 10, z * 0.045 + 3) - 0.5) * 2.2
       + 13 * g(x + 26, z + 8, 11) + 2.4 * sstep(13, 8, Math.hypot(x, z)) - 3.2 * g(x - 24, z - 12, 7)
@@ -123,7 +125,7 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.

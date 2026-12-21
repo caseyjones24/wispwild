@@ -1,0 +1,84 @@
+// The Hall of Worlds: a small isle south of Lantern Rest where home grows with the solar system. An orrery stands in the
+// middle (a planet appears when its world is found, lights up when it wakes, and wears a gold ring when its guardian is
+// beaten); round it, one plinth per world holds a keepsake that appears when that world is awake.
+import * as THREE from 'three';
+import { P } from './world.js';
+import { patchLit } from './shaders.js';
+import { burst, spawn, glowSprite } from './fx.js';
+import { sfx } from './audio.js';
+
+const v3 = new THREE.Vector3();
+const lv = (o) => { o.userData.level = 'home'; return o; };
+const CINDER_HEARTS = ['heart6', 'heart7', 'heart8', 'heart9'];
+// id, name, colour, when it is awake, its guardian (or the Hush for home), where its plinth stands (degrees round the orrery)
+const WORLDS = [
+  { id: 'wisp', name: 'Wispwild', col: 0x6fb4ff, awake: (s) => !!s.heart3, guard: (s) => !!s.heart3, gname: 'the Hush', deg: -20 },
+  { id: 'cinder', name: 'Cinderglass', col: 0xff7a30, awake: (s) => CINDER_HEARTS.every((k) => s[k]), guard: (s) => !!s.guard?.cinder, gname: 'the Slag Titan', deg: 32 },
+  { id: 'rime', name: 'Rimehollow', col: 0xc8e8ff, awake: (s) => !!s.heart10, guard: (s) => !!s.guard?.rime, gname: 'the Rimewarden', deg: 90 },
+  { id: 'clock', name: 'Clockroot', col: 0xd8b060, awake: (s) => !!s.heart11, guard: (s) => !!s.guard?.clock, gname: 'the Brass Sentinel', deg: 148 },
+  { id: 'tide', name: 'Tidewell', col: 0x3a9ad8, awake: (s) => !!s.heart12, guard: (s) => !!s.guard?.tide, gname: 'the Leviathan', deg: 200 },
+];
+const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide };
+
+export class Keepsakes {
+  constructor(G) {
+    this.G = G; const sc = G.scene, stone = patchLit(new THREE.MeshLambertMaterial({ color: 0xb8b0a0, flatShading: true })), dark = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a6478, flatShading: true }));
+    const brass = patchLit(new THREE.MeshLambertMaterial({ color: 0xc89a48, emissive: 0x2a1a06, flatShading: true }));
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
+    // a paved round floor and the orrery
+    const c = this.centre = P('keep', 0, 1); const root = this.root = lv(new THREE.Group()); root.position.copy(c); sc.add(root);
+    add(root, new THREE.CylinderGeometry(6.6, 6.9, 0.3, 28), stone, 0, 0.05, 0);
+    add(root, new THREE.CylinderGeometry(0.5, 0.8, 1.8, 8), dark, 0, 1, 0); add(root, new THREE.CylinderGeometry(0.06, 0.06, 1.4, 6), brass, 0, 2.5, 0);
+    this.sun = add(root, new THREE.SphereGeometry(0.45, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd27a }), 0, 3.2, 0); this.sunGlow = glowSprite(0xffd27a, 3, 0.45); this.sunGlow.position.y = 3.2; root.add(this.sunGlow);
+    this.orbits = WORLDS.map((w, i) => { const r = 0.9 + i * 0.42, arm = new THREE.Group(); arm.position.y = 3.2; root.add(arm);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 4, 48), new THREE.MeshBasicMaterial({ color: 0xd8c090, transparent: true, opacity: 0.3 })); ring.rotation.x = Math.PI / 2; arm.add(ring);
+      const mat = new THREE.MeshBasicMaterial({ color: 0x6a6a70 }), ball = new THREE.Mesh(new THREE.SphereGeometry(0.12 + (i === 0 ? 0.04 : 0), 12, 8), mat); ball.position.x = r; arm.add(ball);
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 4, 20), new THREE.MeshBasicMaterial({ color: 0xffd27a })); halo.rotation.x = 1.2; ball.add(halo);
+      arm.rotation.y = i * 1.3; return { arm, ball, mat, halo, sp: 0.5 / (1 + i * 0.5) }; });
+    // the plinths and their keepsakes
+    this.plinths = WORLDS.map((w) => { const a = w.deg * Math.PI / 180, lx = Math.cos(a) * 4.8, lz = 1 + Math.sin(a) * 4.8, p = P('keep', lx, lz), g = lv(new THREE.Group()); g.position.copy(p); sc.add(g);
+      add(g, new THREE.CylinderGeometry(0.6, 0.75, 1.3, 8), stone, 0, 0.65, 0); add(g, new THREE.CylinderGeometry(0.75, 0.75, 0.15, 8), dark, 0, 1.35, 0);
+      const k = new THREE.Group(); k.position.y = 1.45; g.add(k); this.keepsake(w.id, k, add, brass);
+      const glow = glowSprite(w.col, 2.6, 0.5); glow.position.y = 2.1; k.add(glow); k.visible = false;
+      const crown = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.06, 6, 24), new THREE.MeshBasicMaterial({ color: 0xffd27a })); crown.position.y = 3.3; crown.rotation.x = Math.PI / 2; g.add(crown); crown.visible = false;
+      return { w, g, k, crown, pos: p, shown: null, crowned: null }; });
+    this.solarShown = null;
+  }
+  // a small thing from each world
+  keepsake(id, k, add, brass) {
+    const glow = (col) => new THREE.MeshBasicMaterial({ color: col });
+    if (id === 'wisp') { add(k, new THREE.CylinderGeometry(0.22, 0.3, 0.6, 8), brass, 0, 0.3, 0); add(k, new THREE.SphereGeometry(0.26, 10, 8), glow(0xffe08a), 0, 0.8, 0); add(k, new THREE.ConeGeometry(0.32, 0.35, 8), brass, 0, 1.15, 0); }
+    if (id === 'cinder') for (let j = 0; j < 4; j++) { const m = add(k, new THREE.OctahedronGeometry(0.22 + j * 0.05, 0), glow(j % 2 ? 0xa080ff : 0xff8a3a), (j - 1.5) * 0.18, 0.35 + j * 0.1, (j % 2) * 0.12); m.scale.y = 2.2; m.rotation.z = (j - 1.5) * 0.3; }
+    if (id === 'rime') { add(k, new THREE.CylinderGeometry(0.28, 0.32, 0.8, 6), new THREE.MeshLambertMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.6 }), 0, 0.45, 0); add(k, new THREE.SphereGeometry(0.14, 8, 6), glow(0x9affe8), 0, 0.45, 0); add(k, new THREE.ConeGeometry(0.36, 0.3, 6), glow(0xf4faff), 0, 0.98, 0); }
+    if (id === 'clock') { const face = add(k, new THREE.CylinderGeometry(0.42, 0.42, 0.1, 20), glow(0xe8dcc0), 0, 0.6, 0); face.rotation.x = Math.PI / 2; add(k, new THREE.TorusGeometry(0.44, 0.05, 6, 24), brass, 0, 0.6, 0); this.hand = add(k, new THREE.BoxGeometry(0.04, 0.34, 0.02), glow(0x2a2018), 0, 0.6, 0.07); this.hand.geometry.translate(0, 0.15, 0); add(k, new THREE.CylinderGeometry(0.1, 0.14, 0.2, 6), brass, 0, 0.1, 0); }
+    if (id === 'tide') { for (let j = 0; j < 4; j++) add(k, new THREE.SphereGeometry(0.3 - j * 0.06, 10, 8), glow(0xf0d8c8), 0, 0.3 + j * 0.16, -j * 0.04).scale.set(1, 0.8, 1); this.spout = k; }
+  }
+  restore() { this.update(0, true); }
+  update(dt, quiet = false) {
+    const G = this.G, s = G.state, t = G.time;
+    // first time a keepsake shows, say so; when you are at home, make a little moment of it
+    for (const p of this.plinths) {
+      const on = p.w.awake(s), cr = p.w.guard(s);
+      if (on !== p.shown) { const was = p.shown; p.shown = on; p.k.visible = on; if (on && was === false && !quiet) { G.hintOnce('keep-' + p.w.id, `A keepsake from ${p.w.name} now stands in the Hall of Worlds, the little isle south of Lantern Rest.`, 9); if (G.level === 'home') { sfx('chime'); burst(p.pos.clone().setY(p.pos.y + 2), { n: 40, color: p.w.col, speed: 5, life: 1, size: 0.5 }); } } }
+      if (cr !== p.crowned) { p.crowned = cr; p.crown.visible = cr; }
+    }
+    this.orbits.forEach((o, i) => { const w = WORLDS[i], known = KNOWN[w.id](s), on = w.awake(s); o.ball.visible = known; o.mat.color.setHex(on ? w.col : 0x6a6a70); o.halo.visible = w.guard(s) && w.id !== 'wisp'; o.arm.rotation.y += dt * o.sp; });
+    const solar = !!s.solar; if (solar !== this.solarShown) { this.solarShown = solar; this.sunGlow.scale.setScalar(solar ? 6 : 3); }
+    if (G.level !== 'home') return;
+    this.sun.scale.setScalar(1 + Math.sin(t * 2) * 0.05); for (const p of this.plinths) { p.k.rotation.y += dt * 0.5; p.crown.rotation.z += dt; p.crown.position.y = 3.3 + Math.sin(t * 2 + p.w.deg) * 0.1; }
+    if (this.hand) this.hand.rotation.z = -Math.floor(t) * 0.105;
+    if (this.spout?.visible && Math.random() < dt * 14) spawn(this.spout.getWorldPosition(v3).setY(this.spout.getWorldPosition(v3).y + 1), { x: (Math.random() - 0.5) * 0.6, y: 2.4, z: (Math.random() - 0.5) * 0.6 }, { color: 0x9ad8ff, life: 0.7, size: 0.22, gravity: 5 });
+    if (solar && Math.random() < dt * 6) spawn(v3.set(this.centre.x + (Math.random() - 0.5) * 2, this.centre.y + 3.2, this.centre.z + (Math.random() - 0.5) * 2), { x: 0, y: 0.6, z: 0 }, { color: 0xffd27a, life: 1.2, size: 0.25 });
+  }
+  // stand by a plinth to read it
+  interact(pl) {
+    if (this.G.level !== 'home') return null; const s = this.G.state;
+    for (const p of this.plinths) if (p.shown && p.pos.distanceTo(pl) < 2.4) {
+      const g = p.w.guard(s) ? `${p.w.gname} is beaten.` : `${p.w.gname[0].toUpperCase() + p.w.gname.slice(1)} still waits there.`;
+      return { html: `<span class="btn x">X</span> Read the plinth`, act: () => this.G.ui.hint(`${p.w.name} is awake. ${g}`, 6) };
+    }
+    return null;
+  }
+  targets() {} gust() {}
+  waterAt() { return false; } fireAt() { return false; } solidHit() { return false; }
+}

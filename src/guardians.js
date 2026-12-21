@@ -225,9 +225,57 @@ class Leviathan extends Guardian {
   targets(consider, wantFire) { if (this.awake && this.mode === 'stranded' && wantFire) consider(this.segs[0].position.clone(), 0.5); }
 }
 
+
+// ---------- Cinderglass: the Slag Titan ----------
+// Fire feeds it. Water cools its molten skin to stone and it stands still; a Terra pillar raised under the stone shatters it.
+class Titan extends Guardian {
+  constructor(G) {
+    super(G, 'cinder', 'the Slag Titan', 'cinder', 8, 4); this.heartKey = 'heart6'; this.intro = 'Cool it, then break it'; this.hint = 'Fire only feeds it. Cool it with water until it turns to stone, then raise a Terra pillar under it.';
+    this.cool = 0; this.wet = 0; this.stone = 0; this.shotT = 2.5; this.ringT = 4; this.walk = 0; this.seen = new WeakSet(); this.home = P('cinder', 0, 6); this.pos.copy(this.home);
+    this.hot = new THREE.MeshLambertMaterial({ color: 0x3a2a2a, emissive: 0xff5a10, emissiveIntensity: 0.6, flatShading: true });
+    const rock = patchLit(new THREE.MeshLambertMaterial({ color: 0x3a3440, flatShading: true })), g = this.obj;
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+    this.torso = add(new THREE.DodecahedronGeometry(2, 0), this.hot, 0, 4, 0); add(new THREE.DodecahedronGeometry(1, 0), this.hot, 0, 6.4, 0.3);
+    for (const sx of [-1, 1]) { add(new THREE.DodecahedronGeometry(1.1, 0), rock, sx * 2.6, 4.6, 0); add(new THREE.CylinderGeometry(0.6, 0.9, 2.6, 6), rock, sx * 2.9, 2.6, 0.2); add(new THREE.CylinderGeometry(0.7, 0.9, 2.2, 6), rock, sx * 1, 1.1, 0); }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, sp = add(new THREE.ConeGeometry(0.35, 1.4, 4), rock, Math.cos(a) * 1.6, 4.8 + (k % 2) * 0.6, Math.sin(a) * 1.6); sp.rotation.set(Math.sin(a) * 0.8, 0, -Math.cos(a) * 0.8); }
+    this.eyes = [-1, 1].map((sx) => add(new THREE.SphereGeometry(0.2, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe080 }), sx * 0.35, 6.6, 1.1));
+    this.glow = glowSprite(0xff6a20, 9, 0.35); this.glow.position.y = 4; g.add(this.glow);
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.cool = 0; this.stone = 0; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; this.paint(); }
+  paint() { const k = this.stone > 0 ? 0 : 1 - this.cool; this.hot.emissiveIntensity = 0.08 + 0.6 * k; this.hot.color.setHex(this.stone > 0 ? 0x6a6470 : 0x3a2a2a); this.glow.material.opacity = 0.35 * k; }
+  get open() { return this.stone > 0; }
+  close() { this.stone = Math.min(this.stone, 0.3); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 4, this.pos.z); }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz);
+    if (this.stone > 0) {
+      this.stone -= dt; if (this.stone <= 0) { this.cool = 0; sfx('burn'); burst(this.hitSphere(), { n: 50, color: 0xff7a2a, speed: 8, life: 0.8, size: 0.6, up: 3 }); this.ringOut(p, 0xff7a2a, 9); this.shotT = 1.5; }
+      // a Terra pillar rising under it breaks the stone
+      for (const q of G.spells.pillars) if (!this.seen.has(q)) { this.seen.add(q); if (Math.hypot(q.x - p.x, q.z - p.z) < 3 && q.rising) { this.hurt(2, this.hitSphere().clone()); G.shake(0.5); burst(this.hitSphere(), { n: 40, color: 0x8a8490, speed: 9, life: 0.8, size: 0.6, up: 4 }); } }
+    } else {
+      for (const q of G.spells.pillars) this.seen.add(q); // pillars raised while it is molten simply melt into it
+      this.cool = Math.max(0, this.cool - dt * 0.12);
+      if (d > 3) { const sp = 2.3 * (1 - this.cool * 0.6) * dt; p.x += dx / d * sp; p.z += dz / d * sp; this.walk += dt * 3.5; }
+      const hp = Math.hypot(p.x - this.home.x, p.z - this.home.z); if (hp > 18) { p.x = this.home.x + (p.x - this.home.x) * 18 / hp; p.z = this.home.z + (p.z - this.home.z) * 18 / hp; }
+      if ((this.shotT -= dt) <= 0 && d > 5) { this.shotT = 2.8; this.shoot(v3.set(p.x, p.y + 6.5, p.z).clone(), v3b.set(pl.pos.x + pl.vel.x * 0.5, pl.pos.y + 0.5, pl.pos.z + pl.vel.z * 0.5).clone(), 11, 0xff7a2a, 0.9); }
+      if ((this.ringT -= dt) <= 0 && d < 8) { this.ringT = 4; this.ringOut(p, 0xff7a2a, 9); }
+    }
+    p.y = groundAt(p.x, p.z, p.y + 3); this.obj.position.copy(p); this.obj.position.y += Math.abs(Math.sin(this.walk)) * 0.2; this.obj.rotation.y = Math.atan2(dx, dz);
+    if (this.hitT > 0) this.hot.color.setHex(0xaa7a5a); this.paint(); this.touch(2.3, 7);
+    if (this.stone <= 0 && Math.random() < dt * 20) spawn(v3.set(p.x + (Math.random() - 0.5) * 3, p.y + 3 + Math.random() * 3, p.z + (Math.random() - 0.5) * 3), { x: 0, y: 2, z: 0 }, { color: 0xff8a3a, life: 0.6, size: 0.3 });
+  }
+  waterAt(pos, r) { if (!this.awake || this.stone > 0 || pos.distanceTo(this.hitSphere()) > r + 2.6) return false;
+    this.cool += 0.38; sfx('burn'); burst(this.hitSphere(), { n: 30, color: 0xeef0f4, speed: 5, life: 0.9, size: 0.6, up: 3 });
+    if (this.cool >= 1) { this.stone = 6; this.took = 0; sfx('ice'); this.G.ui.banner('its skin turns to stone', 'Now!', 'Raise a pillar under it'); } return true; }
+  fireAt(pos) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6) return false; if (this.stone <= 0) { if (this.hp < this.maxHp && Math.random() < 0.5) this.hp += 1; this.cool = Math.max(0, this.cool - 0.3); this.clang(pos); } else this.clang(pos); return true; }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.6; }
+  targets(consider, wantFire, wantWater) { if (!this.awake) return; if (wantWater && this.stone <= 0) consider(this.hitSphere().clone(), 0.5); if (this.stone > 0 && this.G.spells.kind === 'terra') consider(this.pos.clone().setY(this.pos.y + 0.3), 0.8); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Sentinel(G), new Warden(G), new Leviathan(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }
