@@ -98,6 +98,7 @@ A complete game with a beginning, five islands and an ending, plus side content 
 | Swap wisps | LB and RB | Q and E |
 | Talk, befriend | X | F |
 | Pause | Menu | Esc |
+| Map | View | M or Tab |
 
 ## Play it on a computer
 

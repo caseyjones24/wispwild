@@ -25,6 +25,7 @@ import { Tide } from './tide.js';
 import { Guardians } from './guardians.js';
 import { Keepsakes } from './keepsakes.js';
 import { Bond } from './bond.js';
+import { Atlas } from './atlas.js';
 import { CIsles } from './cisles.js';
 import { Voyage } from './voyage.js';
 import { Home } from './home.js';
@@ -147,7 +148,7 @@ const known = (id) => ['rime', 'clock', 'tide'].includes(id) ? !!G.state.wonders
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 function freshState() { return { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], springs: [0, 0, 0], chimes: [0, 0, 0], pyres: [0, 0, 0], heart: false, heart2: false, heart3: false, heart4: false, heart5: false, sparks: {}, sparkTier: 0, blossoms: {}, solved: {}, runBest: {}, wonders: {}, caches: {}, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, up: {}, checkpoint: 'home' }; }
 // test hook: step the game without rendering, with scripted input
-window.__sim = (n, inp = {}) => { for (let i = 0; i < n; i++) { Object.assign(input, { moveX: 0, moveY: 0, lookX: 0, lookY: 0 }, inp.axes || {}); for (const a of ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back']) { input.held[a] = !!(inp.held && inp.held.includes(a)); input.pressed[a] = i === 0 && !!(inp.press && inp.press.includes(a)); } update(1 / 60); } };
+window.__sim = (n, inp = {}) => { for (let i = 0; i < n; i++) { Object.assign(input, { moveX: 0, moveY: 0, lookX: 0, lookY: 0 }, inp.axes || {}); for (const a of ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back', 'map']) { input.held[a] = !!(inp.held && inp.held.includes(a)); input.pressed[a] = i === 0 && !!(inp.press && inp.press.includes(a)); } update(1 / 60); } };
 let saveT = 0; function queueSave() { saveT = 1.5; }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.state)); } catch (e) { /* storage may be off */ } }
 function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.wisps) Object.assign(G.state, s); } catch (e) { /* fresh start */ } }
@@ -531,10 +532,13 @@ function update(dt) {
     if (G.ready && (input.pressed.confirm || input.pressed.jump || input.pressed.pause)) startPlay();
   } else if (G.voyage.map) {
     G.voyage.updateMap(dt); ui.prompt(null); updateAudio(); return;
+  } else if (G.atlas.open) {
+    G.atlas.tick(dt, input); ui.prompt(null); updateAudio(); return;
   } else if (ui.pause.open) {
     ui.updatePause(input); if (input.pressed.pause || input.pressed.back) ui.closePause(); return;
   } else {
     if (input.pressed.pause && !G.cut) { openPause(); return; }
+    if (input.pressed.map && !G.cut && !G.ferry && !G.voyage.travel && !ui.dialogueActive()) { G.atlas.show(); return; }
     const talking = ui.dialogueActive(); pl.frozen = talking || !!G.cut || !!G.ferry || !!G.voyage.travel;
     let it = null;
     if (!talking && !G.cut && !G.ferry && !G.camView && !G.voyage.travel) { it = pl.grounded ? findInteract() : null; ui.prompt(it ? it.html : null); if (it && (input.pressed.interact)) { it.act(); input.pressed.spell1 = false; input.pressed.confirm = false; input.pressed.jump = false; } }
@@ -572,7 +576,7 @@ function update(dt) {
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
   updateFx(dt); tickBeacons(dt); updateLook(dt); updateCamera(dt); if (G.camView) { camera.position.copy(G.camView.pos); camera.lookAt(G.camView.at); } // a fixed view, such as through a telescope
   U.uPlayer.value.copy(pl.pos);
-  ui.update(dt, input); ui.hearts(pl.hp, pl.maxHp); { const ga = G.guardians.active; if (ga) ui.boss(ga.frac, ga.name.replace(/^the /, 'The ')); else ui.boss(G.hush.dead || G.hush.state === 'sleep' ? null : G.hush.hp / G.hush.maxHp); }
+  ui.update(dt, input); G.atlas.update(dt, !ui.dialogueActive() && !G.cut && !G.camView && !G.ferry); ui.hearts(pl.hp, pl.maxHp); { const ga = G.guardians.active; if (ga) ui.boss(ga.frac, ga.name.replace(/^the /, 'The ')); else ui.boss(G.hush.dead || G.hush.state === 'sleep' ? null : G.hush.hp / G.hush.maxHp); }
   const sp = G.spells, key = s.slot1 && s.slot2 ? comboKey(s.slot1, s.slot2) : null;
   ui.slots(s.slot1, s.slot2, key, s.slot1 ? sp.cd[s.slot1] / COOLDOWN[s.slot1] : 0, s.slot2 ? sp.cd[s.slot2] / COOLDOWN[s.slot2] : 0, sp.cd.combo / COOLDOWN.combo);
   updateAudio(); if (saveT > 0 && (saveT -= dt) <= 0) save();
@@ -584,6 +588,8 @@ function openPause() {
   let sure = false;
   ui.openPause([
     { label: () => 'Resume', act: () => ui.closePause() },
+    { label: () => 'Map &nbsp;<span class="btn">View</span>', act: () => { ui.closePause(); G.atlas.show(); } },
+    { label: () => `On-screen checklist: ${G.state.opt?.track === 0 ? 'off' : 'on'}`, act: () => { const o = G.state.opt = G.state.opt || {}; o.track = o.track === 0 ? 1 : 0; save(); } },
     { label: () => 'Sparklings found: ' + ['home', ...ORDER].filter((id) => G.sparks.some((q) => q.isle === id)).map((id) => `${id === 'home' ? 'Lantern Rest' : ISLE[id].name} ${G.sparks.filter((q) => q.isle === id && q.taken).length}/${G.sparks.filter((q) => q.isle === id).length}`).join(' &nbsp;&middot;&nbsp; '), act: () => {} },
     { label: () => `Heart blossoms: ${G.quests.count()} / ${G.quests.all.length} &nbsp;(${BLOSSOMS_PER_HEART - G.quests.count() % BLOSSOMS_PER_HEART} more for a heart) &nbsp;&middot;&nbsp; ` + ORDER.filter(known).map((id) => { const [a, b] = G.quests.countOn(id); return `${ISLE[id].name} ${a}/${b}`; }).join(' &nbsp;&middot;&nbsp; '), act: () => {} },
     { label: () => G.home.journal(), act: () => {} },
@@ -650,7 +656,7 @@ async function boot() {
   makeFerry(world.docks[s.checkpoint] ? s.checkpoint : s.checkpoint === 'arena' ? 'hush' : 'home'); G.region = s.checkpoint;
   s.up = s.up || {}; if (params.get('up')) for (const u of UPGRADES) s.up[u.id] = 1;
   G.home.restore(); applyUpgrades(); growHome(false);
-  G.bond = new Bond(G); G.bond.restore(); if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
+  G.bond = new Bond(G); G.bond.restore(); G.atlas = new Atlas(G, ISLE); G.roadOpen = roadOpen; if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
   if (s.lighthouse) applyLighthouse(true);
   if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }
   ui.motes(s.motes);

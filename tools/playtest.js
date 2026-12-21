@@ -457,6 +457,12 @@ const { chromium } = require('playwright');
     T.tp(3, 1, 8); pl.yaw = Math.PI; __sim(60); S.cd.tide = 0; S.cast('tide'); const sp = S.splashes.at(-1); let bounced = false; for (let i = 0; i < 120 && S.splashes.includes(sp); i++) { __sim(1); if (sp.bounce === 0) bounced = true; } o.bounced = bounced;
     return o; });
   check('Wisps evolve: Blaze, Tempest, Crag and Torrent', r.all && r.names && r.drawn && r.bolts === 3 && r.hops === 2 && r.pillar === 2.3 && r.bounced, JSON.stringify(r));
+  // the map and the on-screen checklist
+  r = await ev(() => { const G = __G, o = {}; __sim(20); const tk = document.getElementById('tracker'); o.track = !tk.classList.contains('hidden') && tk.innerText.toUpperCase().includes('LANTERN REST');
+    __sim(1, { press: ['map'] }); o.open = G.atlas.open && !document.getElementById('atlas').classList.contains('hidden'); o.title = document.getElementById('atlas-title').textContent;
+    const p0 = G.player.pos.clone(); __sim(30, { axes: { moveY: -1 } }); o.frozen = G.player.pos.distanceTo(p0) < 0.01;
+    __sim(1, { press: ['swap2'] }); o.next = document.getElementById('atlas-title').textContent; __sim(1, { press: ['back'] }); o.closed = !G.atlas.open; return o; });
+  check('map opens, holds the game still, pages through the worlds and closes; the checklist shows the isle', r.track && r.open && r.title === 'Wispwild' && r.frozen && r.next !== 'Wispwild' && r.closed, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

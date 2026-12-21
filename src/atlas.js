@@ -1,0 +1,176 @@
+// The map (View button, M or Tab) and the on-screen checklist of the current isle's goals.
+// It only reads game state; nothing here changes the game.
+import { ISLANDS, ROADS, LEVEL_OF, CINDER_ISLES, surfaceAt } from './world.js';
+import { sfx } from './audio.js';
+
+const $ = (id) => document.getElementById(id);
+const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow', clock: 'Clockroot', tide: 'Tidewell' };
+const WORLD_IDS = ['wisp', 'cinder', 'rime', 'clock', 'tide'];
+export const worldOfLevel = (l) => { if (!l) return 'wisp'; if (l.startsWith('road-')) l = l.slice(5); return CINDER_ISLES.includes(l) ? 'cinder' : ['rime', 'clock', 'tide'].includes(l) ? l : 'wisp'; };
+// land colour of each level when awake (asleep land is grey)
+const TINT = { home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
+  cinder: [222, 104, 60], cspout: [230, 132, 64], craft: [214, 150, 96], chollow: [200, 92, 70], rime: [222, 238, 255], clock: [204, 162, 96], tide: [232, 212, 154] };
+const ROAD_TINT = [150, 200, 226];
+const LABEL = { home: 'Lantern Rest', keep: 'Hall of Worlds' };
+// what you do with the three lamps of each isle, in a few words
+const TASK = { main: 'Light the braziers', mist: 'Wake the springs', gale: 'Ring the chimes', dusk: 'Light the pyres', cinder: 'Seal the ash vents', cspout: 'Light the forges',
+  craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines' };
+const WISP_ON = { home: ['ember'], main: ['gale', 'terra'], mist: ['tide'] };
+const WISP_COL = { ember: '#ff9a4a', gale: '#8fe9ff', terra: '#b6e36a', tide: '#6aa8ff' };
+const sum = (a) => (a || []).reduce((x, y) => x + (y ? 1 : 0), 0);
+
+export class Atlas {
+  constructor(G, isle) {
+    this.G = G; this.ISLE = isle; this.open = false; this.lands = {}; this.lastKey = ''; this.t = 0;
+    const tk = document.createElement('div'); tk.id = 'tracker'; $('hud').appendChild(tk); this.tk = tk;
+    const ov = document.createElement('div'); ov.id = 'atlas'; ov.className = 'hidden';
+    ov.innerHTML = '<div id="atlas-map"><canvas id="atlas-cv"></canvas></div><div id="atlas-side"><h2 id="atlas-title"></h2><div id="atlas-sub"></div><div id="atlas-list"></div><div id="atlas-key"></div><div id="atlas-help"></div></div>';
+    document.body.appendChild(ov); this.ov = ov; this.cv = $('atlas-cv');
+  }
+
+  // ----- what to do: rows for one level -----
+  goals(level) {
+    const G = this.G, s = G.state, I = this.ISLE, rows = [], row = (t, n, of = 1) => rows.push({ t, n: Math.min(n, of), of });
+    if (!level) return null;
+    if (level.startsWith('road-')) {
+      const to = level.slice(5), c = G.caches.find((x) => x.to === to);
+      row(`Cross to ${I[to]?.name || to}`, s[I[to]?.flag] || s.checkpoint === to ? 1 : 0);
+      if (c) row('Open the wayfarer\'s cache', s.caches[to] ? 1 : 0);
+      return { title: 'Wind road', rows };
+    }
+    const title = LABEL[level] || I[level]?.name || level;
+    for (const k of WISP_ON[level] || []) row(`Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) ? 1 : 0);
+    if (TASK[level]) row(TASK[level], this.lampsDone(level), 3);
+    if (level === 'hush') { row('Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('Light the four lamps', s.heart3 ? 4 : G.arenaLamps.filter((l) => l.lit).length, 4); row('Defeat the Hush', s.heart3 ? 1 : 0); }
+    else if (I[level]?.flag) row('Wake the heartstone', s[I[level].flag] ? 1 : 0);
+    const gd = G.guardians?.all.find((g) => g.isle === level); if (gd && s[I[level].flag]) row(`Defeat ${gd.name}`, gd.dead ? 1 : 0);
+    const [ba, bb] = G.quests.countOn(level); if (bb) row('Heart blossoms', ba, bb);
+    const sp = G.sparks.filter((q) => q.isle === level); if (sp.length) row('Sparklings', sp.filter((q) => q.taken).length, sp.length);
+    return { title, rows };
+  }
+  lampsDone(id) {
+    const s = this.G.state;
+    if (this.ISLE[id]?.lampKey) return sum(s[this.ISLE[id].lampKey]);
+    if (id === 'cinder') return sum(s.cinder?.vents);
+    if (id in { cspout: 1, craft: 1, chollow: 1 }) return sum(s.cisles?.[{ cspout: 'forge', craft: 'bells', chollow: 'nests' }[id]]);
+    return sum(s[id]?.[{ rime: 'fires', clock: 'clocks', tide: 'shrines' }[id]]);
+  }
+  rowsHtml(g) {
+    return g.rows.map((r) => { const done = r.n >= r.of; return `<div class="tk-row${done ? ' done' : ''}"><i>${done ? '&#10003;' : ''}</i><b>${r.t}</b>${r.of > 1 ? `<span>${r.n} / ${r.of}</span>` : ''}</div>`; }).join('');
+  }
+
+  // ----- the on-screen checklist -----
+  update(dt, show) {
+    const G = this.G, on = show && G.state.opt?.track !== 0 && !this.open;
+    this.tk.classList.toggle('hidden', !on); if (!on) return;
+    if ((this.t -= dt) > 0) return; this.t = 0.25;
+    const g = this.goals(G.level); if (!g) return;
+    const key = g.title + JSON.stringify(g.rows); if (key === this.lastKey) return;
+    const was = this.lastKey && this.lastKey.startsWith(g.title) ? JSON.parse(this.lastKey.slice(g.title.length)) : null; this.lastKey = key;
+    this.tk.innerHTML = `<div class="tk-title">${g.title}</div>` + this.rowsHtml(g);
+    if (was) g.rows.forEach((r, i) => { if (was[i] && r.n > was[i].n) this.tk.children[i + 1]?.classList.add('pop'); });
+  }
+
+  // ----- the map -----
+  worldsKnown() { const w = this.G.state.wonders || {}; return WORLD_IDS.filter((id) => id === 'wisp' || w[id]); }
+  show() {
+    this.open = true; this.world = worldOfLevel(this.G.level); this.ov.classList.remove('hidden'); sfx('ui'); this.draw(0);
+  }
+  hide() { this.open = false; this.ov.classList.add('hidden'); }
+  tick(dt, input) { // called instead of the game update while the map is open
+    if (input.pressed.map || input.pressed.back || input.pressed.pause || input.pressed.confirm) { this.hide(); sfx('ui'); return; }
+    const ws = this.worldsKnown(); if (ws.length > 1 && (input.pressed.swap1 || input.pressed.swap2)) { const i = ws.indexOf(this.world); this.world = ws[(i + (input.pressed.swap2 ? 1 : ws.length - 1)) % ws.length]; this.side = null; sfx('ui'); }
+    this.draw(dt);
+  }
+  land(world) { // sample the islands once per world: height and level per cell
+    if (this.lands[world]) return this.lands[world];
+    const isl = ISLANDS.filter((i) => worldOfLevel(LEVEL_OF(i.id)) === world);
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (const i of isl) { const r = i.R * (i.S || 1) * 1.15; x0 = Math.min(x0, i.cx - r); x1 = Math.max(x1, i.cx + r); z0 = Math.min(z0, i.cz - r); z1 = Math.max(z1, i.cz + r); }
+    const pad = Math.max(x1 - x0, z1 - z0) * 0.06; x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
+    const cell = Math.max(x1 - x0, z1 - z0) / 300, W = Math.ceil((x1 - x0) / cell), H = Math.ceil((z1 - z0) / cell);
+    const ys = new Float32Array(W * H).fill(NaN), lv = new Array(W * H); let ymin = 1e9, ymax = -1e9;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = surfaceAt(x0 + (i + 0.5) * cell, z0 + (j + 0.5) * cell); if (!q) continue; const k = j * W + i; ys[k] = q.y; lv[k] = LEVEL_OF(q.id); ymin = Math.min(ymin, q.y); ymax = Math.max(ymax, q.y); }
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    return (this.lands[world] = { x0, z0, x1, z1, cell, W, H, ys, lv, ymin, ymax, c, key: '', isl });
+  }
+  paintLand(L) {
+    const s = this.G.state, key = Object.keys(this.ISLE).map((id) => s[this.ISLE[id].flag] ? 1 : 0).join('') + (s.heart3 ? 'd' : ''); if (L.key === key) return; L.key = key;
+    const ctx = L.c.getContext('2d'), img = ctx.createImageData(L.W, L.H), d = img.data, span = Math.max(1, L.ymax - L.ymin);
+    for (let k = 0; k < L.W * L.H; k++) {
+      const y = L.ys[k]; if (y !== y) continue; const l = L.lv[k] || 'home', road = l.startsWith('road-'), awake = road || s.heart3 && worldOfLevel(l) === 'wisp' || s[this.ISLE[l === 'keep' ? 'home' : l]?.flag] || l === 'home';
+      const t = TINT[l] || (road ? ROAD_TINT : TINT.home), shade = 0.62 + 0.5 * (y - L.ymin) / span;
+      const gy = 0.3 * t[0] + 0.55 * t[1] + 0.15 * t[2], m = awake ? 1 : 0.12, c = (v) => Math.min(255, (gy * 0.8 + (v - gy * 0.8) * m) * shade);
+      d[k * 4] = c(t[0]); d[k * 4 + 1] = c(t[1]); d[k * 4 + 2] = c(t[2]); d[k * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  draw(dt) {
+    const G = this.G, s = G.state, I = this.ISLE, cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = cv.clientWidth * dpr, ch = cv.clientHeight * dpr; if (!cw) return; if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    const L = this.land(this.world); this.paintLand(L); this.t += dt || 0;
+    const ctx = cv.getContext('2d'), sc = Math.min(cw / (L.x1 - L.x0), ch / (L.z1 - L.z0)), ox = (cw - (L.x1 - L.x0) * sc) / 2, oz = (ch - (L.z1 - L.z0) * sc) / 2;
+    const X = (x) => ox + (x - L.x0) * sc, Z = (z) => oz + (z - L.z0) * sc, u = ch / 100, pulse = 0.5 + 0.5 * Math.sin(this.t * 4);
+    ctx.clearRect(0, 0, cw, ch);
+    // wind roads: dotted lines, bright when open
+    ctx.save(); ctx.setLineDash([u * 0.6, u * 1.1]); ctx.lineWidth = u * 0.35; ctx.lineCap = 'round';
+    for (const r of ROADS) { if (worldOfLevel(r.to) !== this.world) continue; const A = ISLANDS.find((i) => i.id === r.from), D = ISLANDS.find((i) => i.id === r.to), pts = [A, ...r.islets, D];
+      ctx.strokeStyle = G.roadOpen?.(r) ? 'rgba(255,214,140,.85)' : 'rgba(200,210,230,.3)'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(X(p.cx), Z(p.cz)) : ctx.moveTo(X(p.cx), Z(p.cz))); ctx.stroke(); }
+    ctx.restore();
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = u * 1.6; ctx.shadowOffsetY = u * 0.5; ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(L.c, X(L.x0), Z(L.z0), L.W * L.cell * sc, L.H * L.cell * sc); ctx.restore();
+    // markers
+    const mk = [], add = (p, kind, done, col) => p && mk.push({ x: p.x, z: p.z, kind, done, col });
+    for (const id in G.lampsOf) G.lampsOf[id].forEach((b, i) => add(b.pos, 'lamp', !!s[I[id].lampKey][i]));
+    G.cinder.vents.forEach((v, i) => add(v.pos, 'lamp', !!s.cinder.vents[i]));
+    G.cisles.forges.forEach((f, i) => add(f.pos, 'lamp', !!s.cisles.forge[i])); G.cisles.bells.forEach((b, i) => add(b.pos, 'lamp', !!s.cisles.bells[i])); G.cisles.nests.forEach((n, i) => add(n.pos, 'lamp', !!s.cisles.nests[i]));
+    G.rime.fires.forEach((f, i) => add(f.pos, 'lamp', !!s.rime.fires[i])); G.clock.clocks.forEach((c, i) => add(c.pos, 'lamp', !!s.clock.clocks[i])); G.tide.shrines.forEach((c, i) => add(c.pos, 'lamp', !!s.tide.shrines[i]));
+    for (const l of G.arenaLamps) add(l.pos, 'lamp', l.lit || s.heart3);
+    for (const id in G.heartOf) { const h = G.heartOf[id]; if (h?.pos) add(h.pos, 'heart', !!s[I[id].flag]); }
+    for (const g of G.guardians.all) if (s[I[g.isle]?.flag]) add(g.home, 'guard', g.dead);
+    for (const b of G.quests.all) if (!b.taken) add(b.pos, 'bloom', false);
+    for (const c of G.caches) if (!s.caches[c.to]) add(c.pos, 'cache', false);
+    for (const k in G.wisps) if (!s.wisps.includes(k)) add(G.wisps[k].obj.position, 'wisp', false, WISP_COL[k]);
+    if (G.ferryStone) add({ x: G.ferryStone.x, z: G.ferryStone.z }, 'ferry', false);
+    if (G.voyage?.ship.visible) add(G.voyage.ship.position, 'ship', false);
+    if (G.keeper) add(G.keeper.pos, 'sable', false);
+    for (const m of mk) { if (m.x < L.x0 || m.x > L.x1 || m.z < L.z0 || m.z > L.z1) continue; this.mark(ctx, X(m.x), Z(m.z), m, u, pulse); }
+    // isle names
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    for (const i of L.isl) { const lv = LEVEL_OF(i.id); if (lv.startsWith('road-') || (i.R < 10 && i.id !== 'keep') || i.id === 'arena') continue; const name = LABEL[i.id] || (I[i.id] && I[i.id].name); if (!name) continue;
+      const big = i.R * (i.S || 1) > 30, y = Z(i.cz - i.R * (i.S || 1) * 0.55); ctx.font = `${(big ? 2.6 : 2) * u}px Georgia, serif`;
+      ctx.lineWidth = u * 0.6; ctx.strokeStyle = 'rgba(8,10,22,.85)'; ctx.strokeText(name, X(i.cx), y); ctx.fillStyle = s[I[i.id]?.flag] || i.id === 'home' || i.id === 'keep' ? '#ffe7b0' : '#c9cfe0'; ctx.fillText(name, X(i.cx), y); }
+    // you
+    if (worldOfLevel(G.level) === this.world) { const p = G.player.pos, yw = window.__cam?.yaw ?? G.player.yaw, f = Math.atan2(-Math.sin(yw), Math.cos(yw)); // the way the camera faces
+      ctx.save(); ctx.translate(X(p.x), Z(p.z)); ctx.rotate(f); ctx.beginPath(); ctx.arc(0, 0, u * (2.2 + pulse * 0.6), 0, 7); ctx.fillStyle = 'rgba(255,230,150,.18)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -u * 1.8); ctx.lineTo(u * 1.15, u * 1.2); ctx.lineTo(0, u * 0.55); ctx.lineTo(-u * 1.15, u * 1.2); ctx.closePath(); ctx.fillStyle = '#ffd36a'; ctx.strokeStyle = '#1a1206'; ctx.lineWidth = u * 0.3; ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (!this.side || this.side !== this.world + this.lastKey) this.drawSide();
+  }
+  mark(ctx, x, y, m, u, pulse) {
+    ctx.save(); ctx.translate(x, y); ctx.lineWidth = u * 0.28;
+    if (m.kind === 'lamp') { ctx.beginPath(); ctx.arc(0, 0, u * 0.95, 0, 7); if (m.done) { ctx.fillStyle = '#ffc24a'; ctx.fill(); ctx.strokeStyle = '#3a2205'; ctx.stroke(); } else { ctx.strokeStyle = `rgba(255,255,255,${0.55 + pulse * 0.45})`; ctx.lineWidth = u * 0.4; ctx.stroke(); ctx.fillStyle = 'rgba(10,14,30,.6)'; ctx.fill(); } }
+    else if (m.kind === 'heart') { const r = u * 1.5; ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.7, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.7, 0); ctx.closePath(); ctx.fillStyle = m.done ? '#fff0b0' : 'rgba(150,160,190,.9)'; ctx.strokeStyle = m.done ? '#a06a10' : '#1a2034'; ctx.fill(); ctx.stroke(); }
+    else if (m.kind === 'bloom') { ctx.fillStyle = '#ff8fc0'; ctx.strokeStyle = '#3a1024'; for (let k = 0; k < 5; k++) { const a = k * 1.2566; ctx.beginPath(); ctx.arc(Math.cos(a) * u * 0.55, Math.sin(a) * u * 0.55, u * 0.42, 0, 7); ctx.fill(); } ctx.beginPath(); ctx.arc(0, 0, u * 0.3, 0, 7); ctx.fillStyle = '#ffe28a'; ctx.fill(); }
+    else if (m.kind === 'wisp') { ctx.beginPath(); ctx.arc(0, 0, u * (0.9 + pulse * 0.35), 0, 7); ctx.fillStyle = m.col; ctx.shadowColor = m.col; ctx.shadowBlur = u * 2; ctx.fill(); }
+    else if (m.kind === 'cache') { ctx.fillStyle = '#c88a4a'; ctx.strokeStyle = '#2a1606'; ctx.fillRect(-u * 0.8, -u * 0.55, u * 1.6, u * 1.1); ctx.strokeRect(-u * 0.8, -u * 0.55, u * 1.6, u * 1.1); }
+    else if (m.kind === 'guard') { ctx.beginPath(); ctx.arc(0, 0, u * 1.2, 0, 7); ctx.fillStyle = m.done ? '#9fe0a0' : '#e0504a'; ctx.strokeStyle = '#1a0a0a'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#1a0a0a'; ctx.font = `bold ${u * 1.5}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(m.done ? '\u2713' : '!', 0, u * 0.1); }
+    else if (m.kind === 'ferry') { ctx.beginPath(); ctx.arc(0, 0, u * 1, 0, 7); ctx.fillStyle = '#7fe6ff'; ctx.strokeStyle = '#0a2a34'; ctx.fill(); ctx.stroke(); }
+    else if (m.kind === 'ship') { ctx.fillStyle = '#e8d2a0'; ctx.strokeStyle = '#2a1a08'; ctx.beginPath(); ctx.moveTo(-u * 1.4, -u * 0.2); ctx.lineTo(u * 1.4, -u * 0.2); ctx.lineTo(u * 0.9, u * 0.8); ctx.lineTo(-u * 0.9, u * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -u * 0.2); ctx.lineTo(0, -u * 1.6); ctx.lineTo(u * 0.9, -u * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    else if (m.kind === 'sable') { ctx.beginPath(); ctx.arc(0, 0, u * 0.8, 0, 7); ctx.fillStyle = '#ffd98a'; ctx.strokeStyle = '#2a1a06'; ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+  drawSide() {
+    const G = this.G, s = G.state, I = this.ISLE, here = worldOfLevel(G.level) === this.world; this.side = this.world + this.lastKey;
+    $('atlas-title').textContent = WORLD_NAME[this.world];
+    const isles = Object.keys(I).filter((id) => worldOfLevel(id) === this.world), awake = isles.filter((id) => s[I[id].flag]).length;
+    $('atlas-sub').innerHTML = `Hearts awake &nbsp;${awake} / ${isles.length}`;
+    const g = here && this.goals(G.level);
+    $('atlas-list').innerHTML = g ? `<div class="tk-title">You are on ${g.title}</div>` + this.rowsHtml(g)
+      : `<div class="tk-title">Still asleep</div>` + (isles.filter((id) => !s[I[id].flag]).map((id) => `<div class="tk-row"><i></i><b>${I[id].name}</b></div>`).join('') || '<div class="tk-row done"><i>&#10003;</i><b>All awake</b></div>');
+    const key = [['lamp', 'Goal'], ['lampdone', 'Done'], ['heart', 'Heartstone'], ['bloom', 'Heart blossom trial'], ['wisp', 'Wisp to befriend'], ['cache', 'Wayfarer\'s cache'], ['guard', 'Guardian'], ['ship', 'Sky-ship'], ['ferry', 'Ferry stone'], ['sable', 'Sable']];
+    $('atlas-key').innerHTML = key.map(([k, t]) => `<div class="key"><canvas data-k="${k}" width="40" height="40"></canvas>${t}</div>`).join('');
+    for (const c of $('atlas-key').querySelectorAll('canvas')) { const k = c.dataset.k, ctx = c.getContext('2d'); this.mark(ctx, 20, 20, { kind: k === 'lampdone' ? 'lamp' : k, done: k === 'lampdone', col: '#ff9a4a' }, 8, 1); }
+    const more = this.worldsKnown().length > 1;
+    $('atlas-help').innerHTML = (more ? '<span class="btn">LB</span> <span class="btn">RB</span> other worlds &nbsp; ' : '') + '<span class="btn b">B</span> close';
+  }
+}

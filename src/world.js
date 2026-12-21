@@ -153,6 +153,17 @@ export function regionAt(x, z, yRef = 1e9) {
   return id && REGION[id];
 }
 
+// The topmost island surface at (x, z) and which island it is, or null over open sky (the map reads this).
+export function surfaceAt(x, z) {
+  let best = -Infinity, id = null;
+  for (const isl of ISLANDS) {
+    const S = isl.S || 1, lx = (x - isl.cx) / S, lz = (z - isl.cz) / S, r2 = lx * lx + lz * lz;
+    if (r2 > isl.R * isl.R * 1.5 || Math.sqrt(r2) > edgeR(isl, Math.atan2(lz, lx))) continue;
+    const y = isl.cy + localH(isl, lx, lz); if (y > best) { best = y; id = isl.id; }
+  }
+  return id && { y: best, id, region: REGION[id] };
+}
+
 function edgeR(isl, ang) { const s = isl.seed * 1.7; return isl.R * (1 + isl.wob * Math.sin(3 * ang + s) + isl.wob * 0.6 * Math.sin(5 * ang + s * 2.3) + isl.wob * 0.4 * Math.sin(9 * ang + s * 4.1)); }
 function localH(isl, lx, lz) {
   const r = Math.hypot(lx, lz), R = edgeR(isl, Math.atan2(lz, lx));
