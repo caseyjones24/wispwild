@@ -301,7 +301,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 26, JSON.stringify(r));
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 27, JSON.stringify(r));
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -391,6 +391,35 @@ const { chromium } = require('playwright');
     const h = C.heart.pos, m0 = s.motes; T.tp(h.x + 4, h.y + 0.5, h.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); out.heart = !!s.heart11; out.motes = s.motes - m0; out.tide = !!s.wonders.tide;
     s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; return out; });
   check('Clockroot: found by waking Rimehollow; wind turns gears: the lift, the cog stairs, the swing arm; three clocks, the bell, the Root Heart', r.found && r.there && r.lift && r.clock0 && r.bell && r.cogs && r.clock1 && r.arm && r.clock2 && r.heart && r.motes >= 50 && r.tide && r.home, JSON.stringify(r));
+  // Tidewell: waking Clockroot puts it on the map. The sea breathes: the sandbar at low tide, Terra pillars over the deep, the rafts at high tide;
+  // three conch shrines, the sea stack, the Tide Heart, and with every world awake, the last ending
+  r = await ev(() => { const G = __G, V = G.voyage, D = G.tide, pl = G.player, s = G.state, out = {}; G.peace = true; const sl = [s.slot1, s.slot2];
+    out.found = !!s.wonders.tide;
+    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    sail(3); out.there = G.level === 'tide' && s.checkpoint === 'tide';
+    const go = (x, z, max = 900) => { for (let i = 0; i < max; i++) { const q = pl.pos; if (Math.hypot(x - q.x, z - q.z) < 0.7) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 } }); } return false; };
+    const hop = (x, z) => { const p = pl.pos; __cam.yaw = Math.atan2(x - p.x, z - p.z) - Math.PI; __sim(1, { press: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 80; i++) { const q = pl.pos, d = Math.hypot(x - q.x, z - q.z); __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { held: ['jump'], axes: { moveY: d > 0.35 ? -Math.min(1, d) : 0 } }); if (pl.grounded && i > 8) break; } __sim(5); };
+    const waitPhase = (ph) => { for (let i = 0; i < 60 * 60 && D.phase !== ph; i++) __sim(1); };
+    const sound = () => { const it = D.interact(pl.pos); if (it) it.act(); __sim(10); };
+    const L = (lx, lz) => G.P('tide', lx, lz), at = (lx, lz) => { const a = L(lx, lz); T.tp(a.x, a.y + 0.5, a.z); __sim(10); };
+    s.slot1 = 'terra'; s.slot2 = 'gale';
+    // east: walk the sandbar at low tide
+    waitPhase('falling'); waitPhase('low'); at(7, 2); for (const [x, z] of [[9, 4], [15, 10], [22, 8], [27, 1], [27, -1.5]]) { const p = L(x, z); go(p.x, p.z); } sound(); out.east = !!s.tide.shrines[0];
+    // stay on the bar as the tide comes in: swept back to dry ground
+    { const p = L(15, 10); go(p.x, p.z); } waitPhase('high'); __sim(30); out.swept = Math.hypot(pl.pos.x - L(15, 10).x, pl.pos.z - L(15, 10).z) > 5 && pl.pos.y > D.seaY;
+    // north: the rafts float up at high tide
+    at(0, -7); for (const r of D.rafts) hop(r.p.x, r.p.z); { const c = D.shrines[2].pos; hop(pl.pos.x + (c.x - pl.pos.x) * 0.45, pl.pos.z + (c.z - pl.pos.z) * 0.45); go(c.x, c.z + 1.6, 200); } sound(); out.north = !!s.tide.shrines[2];
+    // the sea stack, from a raft: a jump and a gust-hop
+    { waitPhase('high'); const r = D.rafts[1].p, st = D.stack; T.tp(r.x, r.top + 1, r.z); __sim(30); __cam.yaw = Math.atan2(st.x - pl.pos.x, st.z - pl.pos.z) - Math.PI; __sim(1, { press: ['jump'], axes: { moveY: -1 } }); __sim(16, { held: ['jump'], axes: { moveY: -1 } }); G.spells.cd.gale = 0; __sim(1, { press: ['spell2'], held: ['jump'], axes: { moveY: -1 } });
+      for (let i = 0; i < 70 && !pl.grounded; i++) { const q = pl.pos; __cam.yaw = Math.atan2(st.x - q.x, st.z - q.z) - Math.PI; __sim(1, { held: ['jump'], axes: { moveY: Math.hypot(st.x - q.x, st.z - q.z) > 0.3 ? -1 : 0 } }); } __sim(20); out.stack = !!s.solved['tide-stack']; }
+    // west: Terra pillars find the old stones under the water
+    { const W = D.shrines[1].pos; at(-7, -3); for (const st of D.stumps) { T.face(st.pos.x, st.pos.z); __sim(2); G.spells.cd.terra = 0; __sim(1, { press: ['spell1'] }); __sim(30); const pp = G.spells.pillars[G.spells.pillars.length - 1]; hop(pp.x, pp.z); }
+      hop(pl.pos.x + (W.x - pl.pos.x) * 0.55, pl.pos.z + (W.z - pl.pos.z) * 0.55); go(W.x + 1.6, W.z, 200); sound(); out.west = !!s.tide.shrines[1]; }
+    // the Tide Heart; every world is awake now, so the last ending opens
+    const h = D.heart.pos, m0 = s.motes, hp0 = s.maxHp; T.tp(h.x + 4, h.y + 0.5, h.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); out.heart = !!s.heart12; out.motes = s.motes - m0;
+    __sim(200); out.solar = !!s.solar && s.maxHp === hp0 + 1; out.title = document.getElementById('pause-title').textContent; out.open = G.ui.pause.open; __sim(1, { press: ['confirm'] }); __sim(10); out.closed = !G.ui.pause.open;
+    s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; return out; });
+  check('Tidewell: found by waking Clockroot; the sandbar at low tide, swept from it at high tide, rafts at high tide, Terra over the deep, the sea stack, the Tide Heart, and the five-worlds ending', r.found && r.there && r.east && r.swept && r.north && r.stack && r.west && r.heart && r.motes >= 50 && r.solar && r.open && r.title === 'Five Worlds' && r.closed && r.home, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

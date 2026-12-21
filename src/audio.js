@@ -73,6 +73,7 @@ export function sfx(name, a = 1) {
     case 'spark': [24, 28, 31, 36, 40].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.9, 'triangle', 0.13, sfxGain, null, 0.9)); break;
     case 'thunder': noise(t + 0.25, 2.4, 260, 50, 0.32 * a, 0.5, 'lowpass'); noise(t + 0.2, 0.3, 900, 200, 0.12 * a, 0.8); break;
     case 'fall': tone(500, t, 0.7, 'sine', 0.14, sfxGain, 110, 0.4); break;
+    case 'horn': tone(hz(-12), t, 1.6, 'triangle', 0.2, sfxGain, hz(-5), 0.7); tone(hz(-5), t + 0.05, 1.5, 'sine', 0.12, sfxGain, hz(0), 0.7); noise(t, 1.2, 600, 300, 0.05, 2); break;
   }
 }
 
@@ -91,6 +92,7 @@ const STYLES = {
   cspout: { tr: -1, beat: 0.44, dens: 1.1, voice: 'triangle' }, // quick, like the fountains
   craft: { tr: -6, beat: 0.58, dens: 0.75, voice: 'sine' },   // slow drifting
   clock: { tr: 0, beat: 0.4, dens: 1.2, voice: 'triangle' },  // brisk, like a ticking escapement
+  tide: { tr: 2, beat: 0.6, dens: 0.8, voice: 'sine' },  // slow and swelling, like waves
   rime: { tr: 7, beat: 0.66, dens: 0.6, voice: 'sine' },     // high, sparse, like bells in the cold
   chollow: { tr: -8, beat: 0.46, dens: 0.95, voice: 'triangle' }, // low and restless
 };

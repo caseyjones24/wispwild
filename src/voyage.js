@@ -15,7 +15,7 @@ export const WORLDS = [
   { id: 'clock', name: 'Clockroot', sub: 'Where the old machines still turn', r: 20, a: 4.6, size: 2.1, col: 0x9aa05a, home: 'clock' },
   { id: 'wisp', name: 'Wispwild', sub: 'Floating isles of grass and light. Home.', r: 34, a: 0.9, size: 3.2, col: 0x6fb4ff, home: 'home' },
   { id: 'cinder', name: 'Cinderglass', sub: 'Black glass over a sea of fire', r: 50, a: 3.4, size: 3.6, col: 0xff7a30, home: 'cinder', ring: true },
-  { id: 'tide', name: 'Tidewell', r: 66, a: 5.6, size: 3.0, col: 0x3a8ad8, locked: true },
+  { id: 'tide', name: 'Tidewell', sub: 'The sea that breathes', r: 66, a: 5.6, size: 3.0, col: 0x3a8ad8, home: 'tide' },
   { id: 'rime', name: 'Rimehollow', sub: 'Snow and silence under the aurora', r: 82, a: 2.0, size: 2.6, col: 0xc8e8ff, home: 'rime' },
 ];
 const worldOf = (region) => CINDER_ISLES.includes(region) ? 'cinder' : ['rime', 'clock'].includes(region) ? region : region === 'tide' ? 'tide' : 'wisp';
@@ -28,6 +28,7 @@ function planetTexture(col, seed, kind) {
   if (kind === 'cinder') { x.globalAlpha = 1; x.strokeStyle = '#ff8a30'; x.shadowColor = '#ffb040'; x.shadowBlur = 6; x.lineWidth = 2; for (let i = 0; i < 24; i++) { x.beginPath(); let px = R() * 256, py = R() * 128; x.moveTo(px, py); for (let j = 0; j < 5; j++) { px += (R() - 0.3) * 30; py += (R() - 0.5) * 16; x.lineTo(px, py); } x.stroke(); } }
   if (kind === 'clock') { x.globalAlpha = 0.7; x.strokeStyle = '#e8c070'; x.lineWidth = 2; for (let i = 0; i < 7; i++) { x.beginPath(); x.arc(R() * 256, R() * 128, 6 + R() * 18, 0, 6.3); x.stroke(); } }
   if (kind === 'rime') { x.globalAlpha = 0.8; x.fillStyle = '#f4faff'; x.fillRect(0, 0, 256, 22); x.fillRect(0, 106, 256, 22); x.strokeStyle = '#8fe8c8'; x.globalAlpha = 0.5; x.lineWidth = 3; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(0, 30 + i * 12); for (let k = 0; k <= 16; k++) x.lineTo(k * 16, 30 + i * 12 + Math.sin(k + i) * 5); x.stroke(); } }
+  if (kind === 'tide') { x.globalAlpha = 0.6; x.strokeStyle = '#bfeaff'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { x.beginPath(); const y = 10 + i * 13; x.moveTo(0, y); for (let k = 0; k <= 32; k++) x.lineTo(k * 8, y + Math.sin(k * 0.9 + i) * 3); x.stroke(); } x.fillStyle = '#e8d8a8'; x.globalAlpha = 0.9; for (let i = 0; i < 5; i++) { x.beginPath(); x.ellipse(R() * 256, 20 + R() * 88, 3 + R() * 5, 2 + R() * 3, 0, 0, 6.3); x.fill(); } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -59,7 +60,7 @@ export class Voyage {
   constructor(G) {
     this.G = G; this.ship = buildShip(); this.ship.visible = false; G.scene.add(this.ship);
     this.deck = [-4.5, -1.5, 1.5, 4.5].map(() => ({ x: 0, z: 0, r: 2.9, top: 0, bottom: -1, solid: true, mesh: this.ship })); G.platforms.push(...this.deck);
-    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866) };
+    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1) };
     const pm = new THREE.MeshLambertMaterial({ color: 0x8a6444 }); this.planks = new THREE.Group(); G.scene.add(this.planks); this.plankMat = patchLit(pm);
     this.map = null; this.t = 0; this.travel = null;
   }
@@ -158,6 +159,7 @@ export class Voyage {
       G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
       if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective('Seal the three ash vents of Cinderglass &nbsp; 0 / 3', 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
       if (tr.w.id === 'clock' && !G.state.seen.clock) { G.state.seen.clock = 1; G.ui.objective('Wind the three clocks of Clockroot &nbsp; 0 / 3', 14); G.ui.hint('Wind turns the old gears here, and the gears drive the machines. They only run while the gear spins.', 13); }
+      if (tr.w.id === 'tide' && !G.state.seen.tide) { G.state.seen.tide = 1; G.ui.objective('Sound the three conch shrines of Tidewell &nbsp; 0 / 3', 14); G.ui.hint('The sea here rises and falls. Low tide uncovers the sandbars; deep water sweeps you back to shore. Watch the gauge.', 13); }
       if (tr.w.id === 'rime' && !G.state.seen.rime) { G.state.seen.rime = 1; G.ui.objective('Light the three watchfires of Rimehollow &nbsp; 0 / 3', 14); G.ui.hint('It is bitterly cold here. Away from fire your warmth drains, faster in the blizzard. Water freezes where it lands.', 13); }
       G.save();
     }

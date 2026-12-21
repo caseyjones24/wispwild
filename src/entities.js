@@ -53,7 +53,7 @@ export class Wisp {
 }
 
 // ---------- motes (collectable light) ----------
-const MOTE_CAP = 420;
+const MOTE_CAP = 640;
 export class Motes {
   constructor(scene) {
     this.pos = new Float32Array(MOTE_CAP * 3).fill(-9999); this.base = []; this.alive = new Uint8Array(MOTE_CAP); this.count = 0; this.vy = new Float32Array(MOTE_CAP); this.fixedCount = 0; this.lv = [];

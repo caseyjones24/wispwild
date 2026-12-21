@@ -57,6 +57,17 @@ A complete game with a beginning, five islands and an ending, plus side content 
   - Fire bowls warm you, but they burn out and water puts them out. Watchfires, once kindled, stay warm for good. There is a hot spring by the landing.
   - Water freezes where it lands. Throw it at a frost wall and it makes an ice ledge to climb; throw it on open water and it makes a floe to stand on. Fire melts both.
   - Three watchfires: one past a blizzard field to the north (it comes in gusts that push you back and chill you fast, so dash from stone to stone and keep the bowls in their lee lit), one on top of the ice mesa, and one on an islet in the frozen lake. Kindle all three and the Rime Heart can wake; after that the isle is warm. A heart blossom waits on top of the ice spire.
+- **A fourth world, Clockroot**, which appears on the star map once Rimehollow is awake. Mossy ground over great roots, old clockwork half grown into it, and brass rings turning slowly in the sky. Its rule is that wind turns gears and gears drive machines, but only while the gear spins:
+  - Gust the gear by the west tower and step onto the lift before it engages; it carries you to the clock on top. A jump and a gust-hop from there reach the tower bell and a heart blossom.
+  - Gust the gear by the east tower and cog steps rise in a spiral up its side. Climb them before the gear runs down and they sink.
+  - Gust the flat gear on the post at the north edge and a long arm swings out over the sky to a small islet. Ride it.
+  - Wind the three clocks (two on the towers, one on the islet) and the Root Heart can wake.
+- **A fifth world, Tidewell**, which appears on the star map once Clockroot is awake. A sea held in a basin of rock that breathes in and out. Its rule is the tide (the gauge under your hearts shows it):
+  - At low tide the sandbars come out of the water and you can walk them. At high tide they drown, and deep water sweeps you back to the last dry ground.
+  - Driftwood rafts rest on the sand at low tide and float up with the water at high tide.
+  - Terra pillars stand above even the high tide, and Terra finds the old pillar stones under the water, so they make stepping stones across the deep.
+  - Three conch shrines stand on rocks out in the water: the east one by the sandbar at low tide, the west one by Terra pillars, the north one by the rafts at high tide. Sound all three and the Tide Heart can wake. A heart blossom waits on a sea stack you can only reach from a raft or a pillar.
+- **The last ending**: when every heart of all five worlds is awake (the Hush beaten and Tidewell woken, in either order), the sun sings, you gain one more heart and 100 motes, and the five-worlds ending opens.
 - **Room to move**: the islands are 1.6 times wider than at first, and the boss arena has ruined columns that block the Hush's orbs and stumps that lift you out of its ground wave.
 - **Lost villagers**: Bram is shut in thorns on Emberfall, Wren is frozen in ice on Mistmere, Moss is sitting by a cold campfire on Duskmoor. Rescued, they move to Lantern Rest: Bram plants a garden (seeds grow only while watered, and fire burns them), Wren opens a stall, and Moss keeps a board of every trial and your best times.
 - **Critters**: five creatures to befriend, each with its own need (warmth, water, a breeze, lamp light, or a dodge to catch it). They move to Lantern Rest and each gives a small perk.
