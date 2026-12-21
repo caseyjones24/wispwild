@@ -38,7 +38,7 @@ export const ui = {
   },
   sparks(n, total) { const e = $('sparks'); e.classList.toggle('hidden', n === 0); $('spark-count').textContent = `${n} / ${total}`; },
   dark(v) { $('dark').style.opacity = Math.max(0, Math.min(1, v)) * 0.85; },
-  boss(frac) { const e = $('boss'); e.classList.toggle('hidden', frac === null); if (frac !== null) $('boss-fill').style.width = Math.max(0, frac * 100) + '%'; },
+  boss(frac, name = 'The Hush') { const e = $('boss'); e.classList.toggle('hidden', frac === null); if (frac !== null) { $('boss-fill').style.width = Math.max(0, frac * 100) + '%'; if (this.bossName !== name) { this.bossName = name; $('boss-name').textContent = name; } } },
   objective(text, secs = 7) { const e = $('objective'); e.innerHTML = text; e.classList.add('show'); objTimer = secs; },
   hint(html, secs = 8) { const e = $('hint'); e.innerHTML = html; e.classList.remove('hidden'); hintTimer = secs; },
   prompt(html) { const e = $('prompt'); if (!html) { e.classList.add('hidden'); return; } if (e.innerHTML !== html) e.innerHTML = html; e.classList.remove('hidden'); },

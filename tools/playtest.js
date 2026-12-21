@@ -420,6 +420,24 @@ const { chromium } = require('playwright');
     __sim(200); out.solar = !!s.solar && s.maxHp === hp0 + 1; out.title = document.getElementById('pause-title').textContent; out.open = G.ui.pause.open; __sim(1, { press: ['confirm'] }); __sim(10); out.closed = !G.ui.pause.open;
     s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; return out; });
   check('Tidewell: found by waking Clockroot; the sandbar at low tide, swept from it at high tide, rafts at high tide, Terra over the deep, the sea stack, the Tide Heart, and the five-worlds ending', r.found && r.there && r.east && r.swept && r.north && r.stack && r.west && r.heart && r.motes >= 50 && r.solar && r.open && r.title === 'Five Worlds' && r.closed && r.home, JSON.stringify(r));
+  // the guardians: with each heart awake, a guardian wakes near it; each is beaten with its world's rule
+  r = await ev(() => { const G = __G, V = G.voyage, pl = G.player, s = G.state, GU = G.guardians, out = { log: [] }; const sl = [s.slot1, s.slot2], hp0 = s.maxHp;
+    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    const near = (g) => { T.tp(g.home.x + 3, g.home.y + 0.5, g.home.z + 8); __sim(60 * 21); T.tp(g.home.x + 3, g.home.y + 0.5, g.home.z + 8); __sim(30); return g.state === 'fight'; };
+    const fire = (slot, at) => { pl.hp = pl.maxHp; T.face(at.x, at.z); G.spells.cd.ember = 0; __sim(1, { press: [slot] }); __sim(22); };
+    G.peace = false; s.slot1 = 'gale'; s.slot2 = 'ember';
+    // the Brass Sentinel: gust its back gear from behind, then ember the open chest
+    sail(0); { const S = GU.by.clock; out.sWoke = near(S); for (let k = 0; k < 3 && !S.dead; k++) { __sim(30); const bx = S.pos.x - Math.sin(S.yaw) * 5, bz = S.pos.z - Math.cos(S.yaw) * 5; T.tp(bx, G.groundAt(bx, bz, 30) + 0.5, bz); T.face(S.pos.x, S.pos.z); __sim(2); G.spells.cd.gale = 0; __sim(1, { press: ['spell1'] }); __sim(110);
+      for (let j = 0; j < 6 && S.open; j++) fire('spell2', S.pos); pl.hp = pl.maxHp; __sim(120); } out.sentinel = S.dead; }
+    // the Rimewarden: light a bowl, wait beside it for the warden, ember while its ice is melted
+    s.slot1 = 'ember'; s.slot2 = 'gale'; sail(4); { const W = GU.by.rime; out.wWoke = near(W); for (let k = 0; k < 4 && !W.dead; k++) { const b = W.bowls[k], away = b.pos.clone().sub(W.pos).setY(0).normalize(), st = b.pos.clone().addScaledVector(away, 2.5); T.tp(st.x, G.groundAt(st.x, st.z, 30) + 0.5, st.z); T.face(b.pos.x, b.pos.z); __sim(2); G.spells.cd.ember = 0; __sim(1, { press: ['spell1'] }); __sim(30);
+      for (let i = 0; i < 60 * 12 && !W.open; i++) { pl.hp = pl.maxHp; __sim(1); } for (let j = 0; j < 6 && W.open; j++) fire('spell1', W.pos); pl.hp = pl.maxHp; __sim(60); } out.warden = W.dead; }
+    // the Leviathan: wait for the low tide, gust its hide dry, then ember
+    sail(3); { const L = GU.by.tide, D = G.tide; out.lWoke = near(L); for (let k = 0; k < 3 && !L.dead; k++) { for (let i = 0; i < 60 * 60 && L.mode !== 'stranded'; i++) { pl.hp = pl.maxHp; __sim(1); }
+      const hd = L.segs[0].position, dir = hd.clone().sub(L.c).setY(0).normalize(), st = hd.clone().addScaledVector(dir, -5); T.tp(st.x, G.groundAt(st.x, st.z, 30) + 0.5, st.z); T.face(hd.x, hd.z); __sim(2); G.spells.cd.gale = 0; __sim(1, { press: ['spell2'] }); __sim(5);
+      for (let j = 0; j < 6 && L.open; j++) fire('spell1', hd); for (let i = 0; i < 60 * 40 && L.mode === 'stranded'; i++) { pl.hp = pl.maxHp; __sim(1); } } out.leviathan = L.dead; }
+    out.hearts = s.maxHp - hp0; out.left = GU.left(); G.peace = true; s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; return out; });
+  check('guardians: the Brass Sentinel (wind its back gear), the Rimewarden (lure it to fire), the Leviathan (stranded at low tide, gust it dry, burn it); a heart each', r.sWoke && r.sentinel && r.wWoke && r.warden && r.lWoke && r.leviathan && r.hearts === 3 && r.home, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

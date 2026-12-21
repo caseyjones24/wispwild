@@ -1,0 +1,241 @@
+// World guardians: one per single-isle world, woken once that world's heart is awake. Each is beaten with its world's rule
+// rather than by trading blows:
+//   Clockroot, the Brass Sentinel: armoured in front, it turns slowly. Get behind it and gust the mainspring gear on its back;
+//     it overwinds, stalls and opens its chest. Then ember.
+//   Rimehollow, the Rimewarden: armoured in ice. Light the fire bowls round the heart and lure it close to one; the fire
+//     melts its armour (and the warden's chill puts the bowl out). Then ember.
+//   Tidewell, the Leviathan: it swims at high tide and spits water at you. At low tide it is stranded on the sand, but its
+//     hide is too wet for fire: gust it dry, then ember.
+// Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
+import * as THREE from 'three';
+import { P, groundAt, ISLANDS } from './world.js';
+import { patchLit } from './shaders.js';
+import { burst, spawn, glowSprite } from './fx.js';
+import { sfx } from './audio.js';
+import { rumble } from './input.js';
+import { Brazier } from './entities.js';
+
+const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
+const orbGeo = new THREE.SphereGeometry(0.5, 10, 8), ringGeo = new THREE.TorusGeometry(1, 0.16, 6, 40);
+const lvl = (o, l) => { o.userData.level = l; return o; };
+
+// ---------- shared: health, waking, shots, ground waves, the reward ----------
+class Guardian {
+  constructor(G, id, name, isle, hp, cap) {
+    this.G = G; this.id = id; this.name = name; this.isle = isle; this.maxHp = this.hp = hp; this.cap = cap; this.state = 'sleep'; this.t = 0; this.took = 0; this.hitT = 0;
+    this.home = P(isle, 0, 0); this.pos = this.home.clone(); this.orbs = []; this.rings = []; this.obj = lvl(new THREE.Group(), isle); G.scene.add(this.obj);
+  }
+  get dead() { return !!this.G.state.guard[this.id]; }
+  get awake() { return this.state !== 'sleep' && !this.dead; }
+  get frac() { return this.hp / this.maxHp; }
+  // wakes when the player comes near the heart of an awake isle
+  // it stays asleep for a while after the heart wakes (or after you arrive), so the waking is not the first thing you meet
+  shouldWake() { const G = this.G, p = G.player.pos; if (this.dead || G.cut || G.level !== this.isle || !G.state[this.heartKey] || G.peace) return false;
+    if (this.since === undefined) { this.since = G.time; G.hintOnce('guard-near-' + this.id, `Something old sleeps near the heart of this isle. It will wake when you come close again.`, 9); }
+    return G.time - this.since > 20 && Math.hypot(p.x - this.home.x, p.z - this.home.z) < 13; }
+  wake() { const G = this.G; this.state = 'fight'; this.hp = this.maxHp; this.took = 0; G.ui.banner('a guardian stirs', this.name, this.intro); G.ui.objective(`Defeat ${this.name}`, 10); sfx('thunder'); G.shake(0.6); rumble(1, 0.8, 500); }
+  reset() { this.state = 'sleep'; this.hp = this.maxHp; this.clear(); this.sleepPose(); }
+  clear() { for (const o of this.orbs) this.G.scene.remove(o.mesh); for (const r of this.rings) this.G.scene.remove(r.mesh); this.orbs = []; this.rings = []; }
+  // a hit while open; `n` capped per opening so it cannot be finished in one window
+  hurt(n, at) {
+    const G = this.G; if (this.took >= this.cap) { this.clang(at); return; }
+    const d = Math.min(n, this.cap - this.took); this.hp -= d; this.took += d; this.hitT = 0.2; sfx('hit'); G.shake(0.25); burst(at, { n: 20, color: 0xffd27a, speed: 7, life: 0.6, size: 0.5 });
+    if (this.hp <= 0) this.defeat(); else if (this.took >= this.cap) this.close();
+  }
+  clang(at) { this.hitT = 0.1; sfx('clang'); burst(at, { n: 8, color: 0xdfe6ff, speed: 5, life: 0.3, size: 0.35 }); this.G.hintOnce('guard-' + this.id, this.hint, 9); }
+  defeat() {
+    const G = this.G, s = G.state; s.guard[this.id] = 1; this.state = 'sleep'; this.clear(); this.obj.visible = false;
+    s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; G.addMotes(60);
+    sfx('heart'); sfx('chime'); rumble(1, 1, 700); G.shake(0.7); burst(this.pos.clone().setY(this.pos.y + 3), { n: 160, color: 0xffe8a0, speed: 12, life: 1.8, size: 0.7, up: 5 });
+    G.ui.banner('guardian defeated', this.name, 'One more heart, and 60 motes'); G.ui.objective(`${this.name} rests. ${G.guardians.left()}`, 12); G.save();
+  }
+  shoot(from, to, speed, color, arc = 0) { const G = this.G, m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color })); m.add(glowSprite(color, 2.6, 0.7)); G.scene.add(m);
+    const vel = to.clone().sub(from); const d = vel.length(); vel.normalize().multiplyScalar(speed); if (arc) vel.y += arc * d / speed;
+    this.orbs.push({ mesh: m, pos: from.clone(), vel, life: 4, color, g: arc ? 2 * arc : 0 }); sfx('tide'); }
+  ringOut(at, color, speed) { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color })); m.rotation.x = Math.PI / 2; m.position.set(at.x, at.y + 0.35, at.z); this.G.scene.add(m); this.rings.push({ mesh: m, r: 1.5, hit: false, at: at.clone(), speed }); sfx('terra'); this.G.shake(0.3); }
+  updateShots(dt) {
+    const G = this.G, pl = G.player;
+    for (let i = this.orbs.length - 1; i >= 0; i--) {
+      const o = this.orbs[i]; o.life -= dt; o.vel.y -= o.g * dt; o.pos.addScaledVector(o.vel, dt); o.mesh.position.copy(o.pos); if (Math.random() < dt * 30) spawn(o.pos, { x: 0, y: 0.5, z: 0 }, { color: o.color, life: 0.4, size: 0.4 });
+      const hitP = o.pos.distanceTo(v3.set(pl.pos.x, pl.pos.y + 1, pl.pos.z)) < 1.3; if (hitP) pl.hurt(o.pos, G);
+      const blocked = G.platforms.some((c) => c.solid && c.base !== undefined && o.pos.y < c.top + 0.3 && o.pos.y > c.base - 0.5 && (o.pos.x - c.x) ** 2 + (o.pos.z - c.z) ** 2 < (c.r + 0.3) ** 2);
+      if (hitP || blocked || o.life <= 0 || o.pos.y < groundAt(o.pos.x, o.pos.z, o.pos.y + 2) + 0.2) { burst(o.pos, { n: 14, color: o.color, speed: 5, life: 0.5, size: 0.45 }); G.scene.remove(o.mesh); this.orbs.splice(i, 1); }
+    }
+    for (let i = this.rings.length - 1; i >= 0; i--) { // a wave along the ground: jump it
+      const r = this.rings[i], pd = Math.hypot(pl.pos.x - r.at.x, pl.pos.z - r.at.z); r.r += r.speed * dt; r.mesh.scale.set(r.r, r.r, 6);
+      if (!r.hit && Math.abs(pd - r.r) < 0.8 && pl.pos.y < r.at.y + 1.1 && Math.abs(pl.pos.y - r.at.y) < 3) { r.hit = true; pl.hurt(r.at, G); }
+      if (r.r > 22) { G.scene.remove(r.mesh); this.rings.splice(i, 1); }
+    }
+  }
+  // standing inside it hurts and pushes you out
+  touch(R, top) { const G = this.G, pl = G.player, dx = pl.pos.x - this.pos.x, dz = pl.pos.z - this.pos.z, d = Math.hypot(dx, dz) || 1;
+    if (d < R && pl.pos.y < this.pos.y + top && pl.pos.y > this.pos.y - 1) { pl.pos.x = this.pos.x + dx / d * R; pl.pos.z = this.pos.z + dz / d * R; pl.hurt(this.pos, G); } }
+  // the common frame: wake, give up if the player leaves or falls, shots and waves, a hit flash
+  tick(dt) {
+    const G = this.G; if (this.dead) { this.obj.visible = false; return false; } this.t += dt; this.hitT -= dt;
+    if (this.state === 'sleep') { if (this.shouldWake()) this.wake(); else { this.sleepPose(dt); return false; } }
+    const p = G.player.pos; if (G.level !== this.isle || Math.hypot(p.x - this.home.x, p.z - this.home.z) > 48 || G.player.hp <= 0) { this.reset(); return false; }
+    this.updateShots(dt); return true;
+  }
+  sleepPose() {}
+}
+
+// ---------- Clockroot: the Brass Sentinel ----------
+class Sentinel extends Guardian {
+  constructor(G) {
+    super(G, 'clock', 'the Brass Sentinel', 'clock', 8, 4); this.heartKey = 'heart11'; this.intro = 'Its mainspring is on its back'; this.hint = 'Its front is armoured. Get behind it and gust the big gear on its back.';
+    this.yaw = Math.PI; this.stall = 0; this.wind = 0; this.shotT = 3; this.stompT = 2; this.walk = 0; this.home = P('clock', 0, 9); this.pos.copy(this.home);
+    const brass = patchLit(new THREE.MeshLambertMaterial({ color: 0xc89a48, emissive: 0x2a1a06, flatShading: true })), iron = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a5660, flatShading: true }));
+    const g = this.obj, add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    this.legs = [-1, 1].map((s) => { const h = new THREE.Group(); h.position.set(s * 1.1, 3, 0); g.add(h); add(new THREE.CylinderGeometry(0.45, 0.55, 3, 8), iron, 0, -1.5, 0, h); add(new THREE.BoxGeometry(1.1, 0.4, 1.6), brass, 0, -2.9, 0.2, h); return h; });
+    this.torso = add(new THREE.BoxGeometry(3.2, 2.8, 2.2), brass, 0, 4.4, 0); add(new THREE.SphereGeometry(0.9, 12, 8), brass, 0, 6.4, 0.1);
+    this.eye = add(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: 0x9ae8ff }), 0, 6.5, 0.85);
+    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.35, 0.3, 2.6, 7), iron, s * 2, 4.2, 0).rotation.z = s * 0.25;
+    this.door = add(new THREE.BoxGeometry(1.6, 1.6, 0.2), iron, 0, 4.4, 1.15); this.core = add(new THREE.IcosahedronGeometry(0.6, 1), new THREE.MeshBasicMaterial({ color: 0xffd27a }), 0, 4.4, 0.9); this.core.visible = false;
+    this.gear = new THREE.Group(); this.gear.position.set(0, 4.6, -1.35); g.add(this.gear); const rim = add(new THREE.CylinderGeometry(1.4, 1.4, 0.3, 20), brass, 0, 0, 0, this.gear); rim.rotation.x = Math.PI / 2;
+    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, tth = add(new THREE.BoxGeometry(0.4, 0.4, 0.3), brass, Math.cos(a) * 1.55, Math.sin(a) * 1.55, 0, this.gear); tth.rotation.z = a; }
+    this.gearGlow = glowSprite(0xffd890, 4, 0.35); this.gearGlow.position.copy(this.gear.position); g.add(this.gearGlow);
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.yaw = Math.PI; this.stall = 0; this.wind = 0; this.obj.position.copy(this.pos); this.obj.rotation.y = this.yaw; this.obj.visible = !this.dead; this.core.visible = false; this.door.visible = true; }
+  get open() { return this.stall > 0 && this.wind <= 0; }
+  close() { this.stall = Math.min(this.stall, 0.3); }
+  hitSphere() { return v3b.set(this.pos.x + Math.sin(this.yaw) * 0.6, this.pos.y + 4.4, this.pos.z + Math.cos(this.yaw) * 0.6); }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz);
+    if (this.wind > 0) { this.wind -= dt; this.gear.rotation.z += dt * 30; if (this.wind <= 0) { this.stall = 6; this.took = 0; sfx('clang'); G.ui.banner('it stalls', 'Now!', 'Its chest is open'); } }
+    else if (this.stall > 0) { this.stall -= dt; if (this.stall <= 0) { this.ringOut(p, 0xffc070, 9); this.shotT = 1.5; } }
+    else { // turn slowly toward the player and walk; stomp when close, throw cogs when far
+      const want = Math.atan2(dx, dz); let da = want - this.yaw; da = Math.atan2(Math.sin(da), Math.cos(da)); this.yaw += Math.sign(da) * Math.min(Math.abs(da), 1.1 * dt);
+      if (d > 4.5) { const sp = 2.2 * dt; p.x += Math.sin(this.yaw) * sp; p.z += Math.cos(this.yaw) * sp; this.walk += dt * 4; }
+      const hp = Math.hypot(p.x - this.home.x, p.z - this.home.z); if (hp > 18) { p.x = this.home.x + (p.x - this.home.x) * 18 / hp; p.z = this.home.z + (p.z - this.home.z) * 18 / hp; }
+      p.y = groundAt(p.x, p.z, p.y + 3);
+      if ((this.stompT -= dt) <= 0 && d < 7) { this.stompT = 3.2; this.ringOut(p, 0xffc070, 9); }
+      if ((this.shotT -= dt) <= 0 && d > 6) { this.shotT = 2.6; const from = this.hitSphere().clone().setY(p.y + 6.4); this.shoot(from, v3.set(pl.pos.x + pl.vel.x * 0.4, pl.pos.y + 1, pl.pos.z + pl.vel.z * 0.4), 13, 0xffc070); }
+    }
+    this.legs.forEach((l, i) => { l.rotation.x = Math.sin(this.walk + i * Math.PI) * 0.4 * (this.stall > 0 || this.wind > 0 ? 0 : 1); });
+    this.core.visible = this.open; this.door.visible = !this.open; this.core.rotation.y += dt * 3; this.gearGlow.material.opacity = this.open ? 0 : 0.25 + 0.15 * Math.sin(this.t * 4);
+    this.torso.material.emissive.setHex(this.hitT > 0 ? 0x8a6a20 : 0x2a1a06);
+    this.obj.position.copy(p); this.obj.rotation.y = this.yaw; this.obj.rotation.z = this.wind > 0 ? Math.sin(this.t * 40) * 0.04 : 0; this.touch(2, 7);
+  }
+  gust(pl, f) { if (!this.awake || this.wind > 0 || this.stall > 0) return; const p = this.pos, dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz) || 1;
+    if (d > 13 || (-dx * f.x - dz * f.z) / d < 0.4) return; const behind = (dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / d < -0.25;
+    if (behind) { this.wind = 1.6; sfx('windmill'); burst(this.gear.getWorldPosition(v3), { n: 30, color: 0xffd890, speed: 6, life: 0.6, size: 0.45 }); } else this.clang(this.hitSphere()); }
+  fireAt(pos) { if (!this.awake) return false; if (pos.distanceTo(this.hitSphere()) > 2.4) return false; if (this.open) this.hurt(1, pos); else this.clang(pos); return true; }
+  targets(consider, wantFire) { if (this.awake && this.open && wantFire) consider(this.hitSphere().clone(), 0.5); }
+}
+
+// ---------- Rimehollow: the Rimewarden ----------
+class Warden extends Guardian {
+  constructor(G) {
+    super(G, 'rime', 'the Rimewarden', 'rime', 8, 4); this.heartKey = 'heart10'; this.intro = 'Fire melts its armour'; this.hint = 'Ice turns your fire away. Light a bowl and lure the warden close to it: the fire melts its armour.';
+    this.melt = 0; this.shotT = 3; this.walk = 0; this.home = P('rime', 0, 4); this.pos.copy(this.home);
+    const ice = patchLit(new THREE.MeshLambertMaterial({ color: 0xbfe6ff, emissive: 0x16304a, flatShading: true, transparent: true, opacity: 0.92 })), rock = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a6a80, flatShading: true }));
+    const g = this.obj, add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    this.inner = add(new THREE.DodecahedronGeometry(1.5, 0), rock, 0, 3.2, 0); add(new THREE.DodecahedronGeometry(0.8, 0), rock, 0, 5, 0.2);
+    for (const s of [-1, 1]) { add(new THREE.CylinderGeometry(0.5, 0.7, 2.2, 6), rock, s * 0.9, 1.1, 0); add(new THREE.DodecahedronGeometry(0.7, 0), rock, s * 2, 3.2, 0.3); }
+    this.shell = new THREE.Group(); g.add(this.shell); this.iceMat = ice;
+    for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, c = add(new THREE.ConeGeometry(0.5, 2.6, 5), ice, Math.cos(a) * 1.4, 3.4 + (k % 3) * 0.6, Math.sin(a) * 1.4, this.shell); c.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); }
+    add(new THREE.ConeGeometry(0.4, 2.2, 5), ice, 0, 6.3, 0, this.shell);
+    this.eyes = [-1, 1].map((s) => add(new THREE.SphereGeometry(0.16, 6, 4), new THREE.MeshBasicMaterial({ color: 0x9affe8 }), s * 0.3, 5.1, 0.75));
+    // four fire bowls round the heart, lit by Ember, burning 20 seconds
+    this.bowls = [[10, 4], [-10, 4], [0, 14], [0, -8]].map(([lx, lz], i) => { const q = P('rime', lx, lz), b = new Brazier('ward' + i, q, G.scene); b.obj.scale.setScalar(1.2); b.top.y = q.y + 3.1; lvl(b.obj, 'rime'); b.isle = 'rime'; b.life = 0; b.obj.visible = false; return b; });
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.melt = 0; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; this.shell.visible = true; for (const b of this.bowls) { b.snuff(); b.obj.visible = this.awake; } }
+  wake() { super.wake(); for (const b of this.bowls) b.obj.visible = true; }
+  defeat() { super.defeat(); for (const b of this.bowls) { b.snuff(); b.obj.visible = false; } }
+  get open() { return this.melt > 0; }
+  close() { this.melt = Math.min(this.melt, 0.3); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 3.4, this.pos.z); }
+  update(dt) {
+    for (const b of this.bowls) { b.update(dt, this.G); if (b.lit && (b.life -= dt) <= 0) b.snuff(); }
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz);
+    if (this.melt > 0) { this.melt -= dt; if (this.melt <= 0) { this.shell.visible = true; sfx('ice'); burst(this.hitSphere(), { n: 30, color: 0xdff6ff, speed: 6, life: 0.6, size: 0.5 }); this.shotT = 1.2; } }
+    else {
+      if (d > 2.6) { const sp = 2.4 * dt; p.x += dx / d * sp; p.z += dz / d * sp; this.walk += dt * 4; }
+      const hp = Math.hypot(p.x - this.home.x, p.z - this.home.z); if (hp > 20) { p.x = this.home.x + (p.x - this.home.x) * 20 / hp; p.z = this.home.z + (p.z - this.home.z) * 20 / hp; }
+      // a lit bowl close by melts its armour, and its chill puts the bowl out
+      for (const b of this.bowls) if (b.lit && Math.hypot(b.pos.x - p.x, b.pos.z - p.z) < 4.2) { this.melt = 6; this.took = 0; this.shell.visible = false; b.snuff(); sfx('burn'); burst(this.hitSphere(), { n: 50, color: 0xcfeaff, speed: 8, life: 1, size: 0.6, up: 3 }); G.ui.banner('the ice melts', 'Now!', 'Its armour is gone'); break; }
+      if ((this.shotT -= dt) <= 0 && d > 4) { this.shotT = 3.2; const from = v3.set(p.x, p.y + 5.5, p.z).clone(); for (const k of [-1, 0, 1]) { const side = new THREE.Vector3(-dz / d, 0, dx / d).multiplyScalar(k * 2.2); this.shoot(from, v3b.set(pl.pos.x + side.x, pl.pos.y + 1, pl.pos.z + side.z).clone(), 11, 0xbfe6ff); } }
+    }
+    p.y = groundAt(p.x, p.z, p.y + 3); this.obj.position.copy(p); this.obj.rotation.y = Math.atan2(dx, dz); this.obj.position.y += Math.abs(Math.sin(this.walk)) * 0.15;
+    this.inner.material.emissive?.setHex(this.hitT > 0 ? 0x6a4a20 : this.open ? 0x401808 : 0x000000); this.touch(2, 6);
+  }
+  fireAt(pos) {
+    if (!this.awake) return false; let hit = false;
+    for (const b of this.bowls) if (!b.lit && b.top.distanceTo(pos) < 1.7) { b.light(this.G, true); b.life = 20; sfx('brazier'); burst(b.top, { n: 40, color: 0xffb060, speed: 7, life: 1, size: 0.5, up: 3 }); hit = true; }
+    if (pos.distanceTo(this.hitSphere()) < 2.4) { if (this.open) this.hurt(1, pos); else this.clang(pos); hit = true; }
+    return hit;
+  }
+  waterAt(pos, r) { if (!this.awake) return false; let hit = false; for (const b of this.bowls) if (b.lit && b.top.distanceTo(pos) < r + 1) { b.snuff(); hit = true; } return hit; }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.4; }
+  targets(consider, wantFire) { if (!this.awake || !wantFire) return; if (this.open) consider(this.hitSphere().clone(), 0.5); else for (const b of this.bowls) if (!b.lit) consider(b.top, 0.2); }
+  get lamps() { return this.bowls; }
+}
+
+// ---------- Tidewell: the Leviathan ----------
+const SEGS = 9;
+class Leviathan extends Guardian {
+  constructor(G) {
+    super(G, 'tide', 'the Leviathan', 'tide', 8, 4); this.heartKey = 'heart12'; this.intro = 'Stranded at low tide'; this.hint = 'Its hide is too wet to burn. Gust it dry first, then fire.';
+    const I = ISLANDS.find((i) => i.id === 'tide'); this.c = new THREE.Vector3(I.cx, I.cy, I.cz); this.ang = 0; this.dry = 0; this.mode = 'swim'; this.shotT = 2.5; this.beach = null;
+    // where it strands: three spots on the dune's edge, head up the sand
+    this.beaches = [0.5, 2.7, 4.3].map((a) => ({ a, head: new THREE.Vector3(I.cx + Math.cos(a) * 15.5, 0, I.cz + Math.sin(a) * 15.5) }));
+    const hide = patchLit(new THREE.MeshLambertMaterial({ color: 0x2f6a80, emissive: 0x08202a, flatShading: true })), belly = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8d8b0, flatShading: true }));
+    this.hide = hide; this.segs = [];
+    for (let k = 0; k < SEGS; k++) { const r = k === 0 ? 1.5 : 1.35 - k * 0.1, m = lvl(new THREE.Group(), 'tide'); const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), hide); b.scale.set(1, 0.85, 1.2); b.castShadow = true; m.add(b);
+      if (k > 0 && k % 2) { const fin = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.6, 4), belly); fin.position.y = r * 0.9; fin.rotation.x = -0.5; m.add(fin); }
+      if (k === 0) { for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 4), new THREE.MeshBasicMaterial({ color: 0xfff2a0 })); e.position.set(s * 0.7, 0.5, 1.2); m.add(e); } const jaw = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.3, 1.2), belly); jaw.position.set(0, -0.6, 1); m.add(jaw); }
+      G.scene.add(m); this.segs.push(m); }
+    this.steam = 0; this.sleepPose();
+  }
+  get pos2() { return this.segs[0].position; }
+  sleepPose() { this.mode = 'swim'; this.dry = 0; this.beach = null; for (const m of this.segs) { m.visible = !this.dead && this.awake; } }
+  wake() { super.wake(); for (const m of this.segs) m.visible = true; this.mode = this.G.tide.phase === 'low' ? 'swim' : 'swim'; }
+  defeat() { super.defeat(); for (const m of this.segs) m.visible = false; }
+  get open() { return this.mode === 'stranded' && this.dry > 0; }
+  close() { this.dry = Math.min(this.dry, 0.2); }
+  hitSphere() { return this.segs[0].position; }
+  update(dt) {
+    if (!this.tick(dt)) { if (this.dead) for (const m of this.segs) m.visible = false; return; }
+    const G = this.G, T = G.tide, pl = G.player, sy = T.seaY, c = this.c;
+    if (this.mode === 'swim') {
+      if (T.phase === 'low') { // stranded on the beach nearest the player
+        const pa = Math.atan2(pl.pos.z - c.z, pl.pos.x - c.x); this.beach = this.beaches.reduce((a, b) => Math.abs(Math.atan2(Math.sin(b.a - pa), Math.cos(b.a - pa))) < Math.abs(Math.atan2(Math.sin(a.a - pa), Math.cos(a.a - pa))) ? b : a);
+        this.mode = 'stranded'; this.took = 0; this.dry = 0; sfx('splash'); G.ui.banner('the tide goes out', 'It is stranded', 'Gust it dry, then fire'); }
+      else { this.ang += dt * 0.32; const rr = 22.5; for (let k = 0; k < SEGS; k++) { const a = this.ang - k * 0.09, m = this.segs[k]; m.position.set(c.x + Math.cos(a) * rr, sy - 0.2 + Math.sin(this.t * 2 + k * 0.7) * 0.35, c.z + Math.sin(a) * rr); m.rotation.y = -a; }
+        // the head rears up to spit
+        const h = this.segs[0]; if ((this.shotT -= dt) < 0.8) h.position.y += (0.8 - Math.max(0, this.shotT)) * 3;
+        if (this.shotT <= 0) { this.shotT = 3; this.shoot(h.position.clone(), v3.set(pl.pos.x, pl.pos.y + 0.8, pl.pos.z), 14, 0x8fd8ff, 0.6); } }
+    }
+    if (this.mode === 'stranded') {
+      const B = this.beach, ux = Math.cos(B.a), uz = Math.sin(B.a);
+      for (let k = 0; k < SEGS; k++) { const r = 15.5 + k * 2.1, x = c.x + ux * r + Math.sin(this.t * 3 + k) * 0.25 * (k ? 1 : 2), z = c.z + uz * r, m = this.segs[k]; m.position.set(x, Math.max(groundAt(x, z, c.y + 10), sy - 0.6) + 0.9, z); m.rotation.y = Math.atan2(-ux, -uz); }
+      if (this.dry > 0) { this.dry -= dt; if (this.dry <= 0) this.hide.color.setHex(0x2f6a80); }
+      if (T.phase === 'rising') { this.mode = 'swim'; this.dry = 0; this.hide.color.setHex(0x2f6a80); this.ang = B.a; sfx('splash'); this.shotT = 3; }
+      // it thrashes: too close to the head hurts
+      const h = this.segs[0].position; if (pl.pos.distanceTo(h) < 2.3) pl.hurt(h, G);
+    }
+    this.hide.emissive.setHex(this.hitT > 0 ? 0x6a4a20 : this.open ? 0x2a1808 : 0x08202a);
+  }
+  gust(pl, f) { if (!this.awake || this.mode !== 'stranded' || this.dry > 0) return; const h = this.segs[0].position, dx = h.x - pl.pos.x, dz = h.z - pl.pos.z, d = Math.hypot(dx, dz) || 1;
+    if (d < 14 && (dx * f.x + dz * f.z) / d > 0.4) { this.dry = 7; this.took = 0; this.hide.color.setHex(0x7a8a70); sfx('windmill'); burst(h, { n: 40, color: 0xeef6ff, speed: 7, life: 0.8, size: 0.5 }); this.G.ui.banner('its hide dries', 'Now!', 'Burn it'); } }
+  fireAt(pos) { if (!this.awake) return false; const h = this.segs[0].position; if (pos.distanceTo(h) > 2.2) return false; if (this.open) this.hurt(1, pos); else { this.clang(pos); burst(h, { n: 14, color: 0xeef6ff, speed: 3, life: 0.6, size: 0.5, up: 2 }); } return true; }
+  targets(consider, wantFire) { if (this.awake && this.mode === 'stranded' && wantFire) consider(this.segs[0].position.clone(), 0.5); }
+}
+
+// ---------- the module: same hooks as the world modules ----------
+export class Guardians {
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Sentinel(G), new Warden(G), new Leviathan(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
+  get active() { return this.all.find((g) => g.awake) || null; }
+  restore() { for (const g of this.all) g.sleepPose(); }
+  update(dt) { for (const g of this.all) g.update(dt); }
+  interact() { return null; }
+  gust(pl, f) { for (const g of this.all) g.gust?.(pl, f); }
+  fireAt(pos, r) { let hit = false; for (const g of this.all) if (g.fireAt(pos, r)) hit = true; return hit; }
+  waterAt(pos, r) { let hit = false; for (const g of this.all) if (g.waterAt?.(pos, r)) hit = true; return hit; }
+  solidHit(pos) { return this.all.some((g) => g.solidHit?.(pos)); }
+  targets(consider, wantFire, wantWater) { for (const g of this.all) g.targets(consider, wantFire, wantWater); }
+}
