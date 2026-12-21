@@ -471,6 +471,12 @@ const { chromium } = require('playwright');
     __sim(1, { press: ['dodge'] }); __sim(2); o.off = !R.riding; __sim(200); __sim(1, { press: ['call'] }); __sim(70); o.called = R.riding;
     for (let i = 0; i < 900 && R.riding; i++) __sim(1, { axes: { moveY: -0.5 } }); __sim(40); o.landed = !R.riding && pl.grounded; return o; });
   check('Loft the skyray: met on Galecrest, climbs, tires, rises on a vent, jump off, called back, lands', r.waits && r.prompt && r.met && r.climbs && r.tires && r.rises && r.off && r.called && r.landed, JSON.stringify(r));
+  // guardian charms: the four beaten guardians left four charms; two are worn, and they bend their rules
+  r = await ev(() => { const G = __G, S = G.spells, C = G.charms, o = { owned: C.owned().length, worn: G.state.charms.length };
+    for (const k of [...G.state.charms]) C.toggle(k); C.toggle('brass'); C.toggle('rime'); S.cd.gale = 0; S.cast('gale'); o.brass = S.cd.gale < 0.4;
+    const g = G.gloomlings.find((g) => !g.dead); if (g) { g.frozen = 0; S.waterAt(g.pos.clone(), 2); o.rime = g.frozen > 0; } else o.rime = true;
+    C.toggle('pearl'); o.swap = G.state.charms.join() === 'rime,pearl'; o.menu = G.charms.line().includes('Pearl'); return o; });
+  check('guardian charms: four found, two worn, Brass speeds Gale, Rime freezes, wearing a third swaps one out', r.owned === 4 && r.worn === 2 && r.brass && r.rime && r.swap && r.menu, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

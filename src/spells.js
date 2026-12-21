@@ -31,7 +31,7 @@ export class Spells {
   faceTo(t) { const pl = this.G.player; if (t) pl.yaw = Math.atan2(t.x - pl.pos.x, t.z - pl.pos.z); }
 
   cast(kind) {
-    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind]; G.wisps[kind].pulse = 1; this.kind = kind;
+    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1); G.wisps[kind].pulse = 1; this.kind = kind;
     const evo = !!G.state.evo?.[kind], bond = (n) => G.bond?.gain(kind, n); // evolved forms, and the bond that leads to them
     if (kind === 'ember') {
       const t = this.aim(34, true); this.faceTo(t); const f = pl.facing(), from = new THREE.Vector3(pl.pos.x + f.x * 0.9, pl.pos.y + 1.35, pl.pos.z + f.z * 0.9);
@@ -83,7 +83,7 @@ export class Spells {
     for (const sp of G.wells) if (!sp.lit && near(sp.pos, r)) { sp.wake(G); hit = true; }
     for (const sd of G.seeds) if (!sd.grown && near(sd.pos, r)) { sd.grow(G); hit = true; }
     for (const b of G.brambles) if (near(b.pos, r + 1) && b.douse()) hit = true;
-    for (const g of G.gloomlings) if (!g.dead && near(g.pos, r + 0.6)) { g.soak = 5; g.hitT = 0.2; hit = true; }
+    for (const g of G.gloomlings) if (!g.dead && near(g.pos, r + 0.6)) { g.soak = 5; g.hitT = 0.2; hit = true; if (G.charms?.on('rime') && !(g.frozen > 0)) g.freeze(G); } // Rime Charm: frozen at once
     if (G.quests.waterAt(pos, r)) hit = true; if (G.wonders.waterAt(pos, r)) hit = true; if (G.cinder.waterAt(pos, r)) hit = true; if (G.cisles.waterAt(pos, r)) hit = true; for (const m of G.extras) if (m.waterAt(pos, r)) hit = true; if (G.home.waterAt(pos, r)) hit = true;
     for (const w of this.whirls) if (near(w.pos, r + 2, 16)) { w.life = Math.min(w.life, 0.05); burst(w.pos.clone().setY(w.pos.y + 2), { n: 50, color: 0xe8f4ff, speed: 7, life: 1.2, size: 0.9, up: 4 }); hit = true; } // water kills a firewhirl in a puff of steam
     return hit;
@@ -212,7 +212,7 @@ export class Spells {
       const b = this.bolts[i]; b.life -= dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos); b.spr.scale.setScalar(1.6 + Math.random() * 0.5);
       for (let k = 0; k < 2; k++) spawn(b.pos, { x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 2, z: (Math.random() - 0.5) * 2 }, { color: k ? 0xffd070 : 0xff7a2a, life: 0.35, size: 0.4 });
       const hit = b.side ? this.sideHit(b) : this.fireAt(b.pos, 0.5, 1), ground = b.pos.y < groundAt(b.pos.x, b.pos.z, b.pos.y + 3) + 0.1;
-      if (hit || ground || b.life <= 0) { burst(b.pos, { n: 16, color: 0xffa040, speed: 5, life: 0.45, size: 0.45 }); G.scene.remove(b.spr); this.bolts.splice(i, 1); }
+      if (hit || ground || b.life <= 0) { burst(b.pos, { n: 16, color: 0xffa040, speed: 5, life: 0.45, size: 0.45 }); if (!b.side && (hit || ground) && G.charms?.on('slag')) { this.fireAt(b.pos, 2.6, 1); burst(b.pos, { n: 40, color: 0xff6a20, speed: 9, life: 0.6, size: 0.6, up: 2 }); sfx('ember'); } /* Slag Charm: the bolt bursts */ G.scene.remove(b.spr); this.bolts.splice(i, 1); }
     }
     // pillars
     for (let i = this.pillars.length - 1; i >= 0; i--) {

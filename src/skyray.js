@@ -119,7 +119,7 @@ export class SkyRay {
     if (!G.state.heart5) for (const i of this.hush) { const dx = p.x - i.cx, dz = p.z - i.cz, d = Math.hypot(dx, dz), r = i.R * (i.S || 1) + 28; if (d < r) { const away = Math.atan2(dx, dz); this.yaw += ang(away - this.yaw) * Math.min(1, dt * 3); p.x = i.cx + dx / d * r; p.z = i.cz + dz / d * r; G.hintOnce('rayhush', 'Loft shies away from Hushpeak. Something up there frightens it.', 6); } }
     // strength
     if (up) { this.stam = Math.min(1, this.stam + dt * 0.55); this.vy += (11 - this.vy) * Math.min(1, dt * 2.5); if (Math.random() < 0.5) spawn(v3.set(p.x + (Math.random() - 0.5) * 3, p.y - 1, p.z + (Math.random() - 0.5) * 3), { x: 0, y: 6, z: 0 }, { color: 0xfff0c0, life: 0.6, size: 0.25 }); }
-    else this.stam = Math.max(0, this.stam - dt / STAMINA_SECS * (1 + Math.max(0, this.pitch) * 1.6));
+    else this.stam = Math.max(0, this.stam - dt / (STAMINA_SECS * (G.charms?.on('pearl') ? 2 : 1)) * (1 + Math.max(0, this.pitch) * 1.6));
     if (input.pressed.jump) { if (this.stam > 0.1) { this.vy = Math.max(this.vy, 0) + 7; this.stam -= 0.1; this.flapT += 2; sfx('gust'); rumble(0.2, 0.3, 80); burst(v3.set(p.x, p.y - 0.4, p.z), { n: 14, color: 0xcff6ff, speed: 4, life: 0.4, size: 0.35, flat: true }); } else sfx('ui'); }
     // speed: diving speeds Loft up, climbing slows it
     this.sp += (-Math.sin(this.pitch) * 16 + (BASE - this.sp) * 0.45) * dt; this.boost = Math.max(0, this.boost - dt * 7);

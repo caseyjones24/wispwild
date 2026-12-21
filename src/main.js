@@ -27,6 +27,7 @@ import { Keepsakes } from './keepsakes.js';
 import { Bond } from './bond.js';
 import { Atlas } from './atlas.js';
 import { SkyRay } from './skyray.js';
+import { Charms } from './charms.js';
 import { CIsles } from './cisles.js';
 import { Voyage } from './voyage.js';
 import { Home } from './home.js';
@@ -247,7 +248,7 @@ const UPGRADES = [
   { id: 'heart', name: 'Stout heart', desc: 'one more heart', cost: 50 },
   { id: 'feather', name: 'Feather step', desc: 'jump a second time in mid-air', cost: 60 },
 ];
-function applyUpgrades() { const u = G.state.up; G.magnet = u.magnet ? 9.5 : 4.6; G.cdRate = u.swift ? 1.4 : 1; G.comboRate = u.bond ? 1.7 : 1; G.player.canDouble = !!u.feather; if (G.home) G.home.apply(); }
+function applyUpgrades() { const u = G.state.up; G.magnet = u.magnet ? 9.5 : 4.6; G.cdRate = u.swift ? 1.4 : 1; G.comboRate = u.bond ? 1.7 : 1; G.player.canDouble = !!u.feather; if (G.home) G.home.apply(); G.charms?.apply(); }
 G.applyUpgrades = () => applyUpgrades();
 G.openShop = () => openShop(); // exposed for tools/shot.js
 function openShop() {
@@ -598,6 +599,7 @@ function openPause() {
     { label: () => `Heart blossoms: ${G.quests.count()} / ${G.quests.all.length} &nbsp;(${BLOSSOMS_PER_HEART - G.quests.count() % BLOSSOMS_PER_HEART} more for a heart) &nbsp;&middot;&nbsp; ` + ORDER.filter(known).map((id) => { const [a, b] = G.quests.countOn(id); return `${ISLE[id].name} ${a}/${b}`; }).join(' &nbsp;&middot;&nbsp; '), act: () => {} },
     { label: () => G.home.journal(), act: () => {} },
     { label: () => G.bond.line(), act: () => {} },
+    { label: () => G.charms.line(), act: () => G.charms.menu(openPause) },
     { label: () => `Picture quality: ${QNAMES[quality]} &nbsp;(change and reload)`, act: () => { localStorage.setItem(QUALITY_KEY, (quality + 1) % 3); save(); location.reload(); } },
     { label: () => sure ? 'Press again to erase your save' : 'Start a new game', act: () => { if (!sure) { sure = true; return; } localStorage.removeItem(SAVE_KEY); location.reload(); } },
   ]);
@@ -660,7 +662,7 @@ async function boot() {
   makeFerry(world.docks[s.checkpoint] ? s.checkpoint : s.checkpoint === 'arena' ? 'hush' : 'home'); G.region = s.checkpoint;
   s.up = s.up || {}; if (params.get('up')) for (const u of UPGRADES) s.up[u.id] = 1;
   G.home.restore(); applyUpgrades(); growHome(false);
-  G.bond = new Bond(G); G.bond.restore(); G.atlas = new Atlas(G, ISLE); G.ray = new SkyRay(G); if (params.get('ray')) G.state.ray = 1; G.roadOpen = roadOpen; if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
+  G.bond = new Bond(G); G.bond.restore(); G.atlas = new Atlas(G, ISLE); G.ray = new SkyRay(G); G.charms = new Charms(G); applyUpgrades(); if (params.get('ray')) G.state.ray = 1; G.roadOpen = roadOpen; if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
   if (s.lighthouse) applyLighthouse(true);
   if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }
   ui.motes(s.motes);

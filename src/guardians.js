@@ -47,7 +47,7 @@ class Guardian {
     const G = this.G, s = G.state; s.guard[this.id] = 1; this.state = 'sleep'; this.clear(); this.obj.visible = false;
     s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; G.addMotes(60);
     sfx('heart'); sfx('chime'); rumble(1, 1, 700); G.shake(0.7); burst(this.pos.clone().setY(this.pos.y + 3), { n: 160, color: 0xffe8a0, speed: 12, life: 1.8, size: 0.7, up: 5 });
-    G.ui.banner('guardian defeated', this.name, 'One more heart, and 60 motes'); G.ui.objective(`${this.name} rests. ${G.guardians.left()}`, 12); G.save();
+    G.ui.banner('guardian defeated', this.name, 'One more heart, and 60 motes'); G.ui.objective(`${this.name} rests. ${G.guardians.left()}`, 12); G.charms?.found(this.id); G.save();
   }
   shoot(from, to, speed, color, arc = 0) { const G = this.G, m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color })); m.add(glowSprite(color, 2.6, 0.7)); G.scene.add(m);
     const vel = to.clone().sub(from); const d = vel.length(); vel.normalize().multiplyScalar(speed); if (arc) vel.y += arc * d / speed;

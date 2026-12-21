@@ -208,7 +208,7 @@ export class Rime {
     if (awake) this.warmth = 1;
     else if (!busy) {
       if (this.heat(p)) { this.warmth = Math.min(1, this.warmth + dt * 0.6); if (pl.grounded) (this.warmSpot ??= p.clone()).copy(p); }
-      else this.warmth -= dt / WARM_SECS * (this.gusting && !sheltered ? GUST_DRAIN : 1);
+      else this.warmth -= dt / WARM_SECS * (this.gusting && !sheltered ? GUST_DRAIN : 1) * (this.G.charms?.on('rime') ? 0.5 : 1);
       if (this.warmth < 0.35) G.hintOnce('rime-cold', 'The cold is getting in. Get to a fire: light a bowl with Ember, or find the hot spring.', 9);
       if (this.warmth <= 0) this.chill('The cold drove you back to the last fire.');
     }

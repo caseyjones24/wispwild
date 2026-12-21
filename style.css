@@ -114,3 +114,5 @@ html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; col
 #raybar.lift #raybar-fill { background: linear-gradient(90deg, #ffb24a, #fff0b0); }
 #raybar.low #raybar-fill { animation: raylow .5s infinite alternate; }
 @keyframes raylow { from { opacity: 1; } to { opacity: .35; } }
+#charms { margin-top: .8vh; display: flex; gap: .6vh; }
+.charm { font-size: 1.7vh; padding: .2vh .9vh; border-radius: 1vh; border: .2vh solid var(--c); color: var(--c); background: rgba(8,12,26,.45); letter-spacing: .06em; }
