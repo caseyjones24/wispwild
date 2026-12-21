@@ -52,7 +52,7 @@ node padtest.js
 node shot.js out.png "fresh=1&autostart=1&give=1&awake=1&tp=4,3,10&yaw=0.9&q=2" 5000
 ```
 
-- `playtest.js` plays every island through a scripted input hook and prints PASS/FAIL (62 checks, all passing at handoff; it plays the whole game from the first step to the ending, then the trials, villagers, a critter, the garden, the four wide-isle trials, a wind road and the four wonders). It needs Playwright with Chromium. Enemies wander randomly, so a combat check can occasionally fail on one run and pass on the next; rerun before assuming a regression. `G.peace = true` is a test-only switch that makes gloomlings ignore the player.
+- `playtest.js` plays every island through a scripted input hook and prints PASS/FAIL (64 checks, all passing at handoff; it plays the whole game from the first step to the ending, then the trials, villagers, a critter, the garden, the four wide-isle trials, a wind road and the four wonders). It needs Playwright with Chromium. Enemies wander randomly, so a combat check can occasionally fail on one run and pass on the next; rerun before assuming a regression. `G.peace = true` is a test-only switch that makes gloomlings ignore the player.
 - `padtest.js` fakes a standard gamepad and checks the real input path.
 - `shot.js` takes a screenshot. Headless Chromium uses software rendering (about 3 fps), which is fine for pictures and useless for judging performance.
 
