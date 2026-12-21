@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { groundAt, world } from './world.js';
 import { patchLit } from './shaders.js';
-import { burst, spawn, glowSprite } from './fx.js';
+import { burst, spawn, glowSprite, spellOrb } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
 
@@ -36,17 +36,17 @@ export class Spells {
     if (kind === 'ember') {
       const t = this.aim(34, true); this.faceTo(t); const f = pl.facing(), from = new THREE.Vector3(pl.pos.x + f.x * 0.9, pl.pos.y + 1.35, pl.pos.z + f.z * 0.9);
       const dir = t ? t.clone().sub(from).normalize() : new THREE.Vector3(f.x, 0.02, f.z).normalize();
-      const spr = glowSprite(evo ? 0xffd060 : 0xffa040, evo ? 2.4 : 1.8, 1); G.scene.add(spr); this.bolts.push({ pos: from, vel: dir.clone().multiplyScalar(34), life: 1.4, spr });
+      const spr = spellOrb(evo ? 0xffd060 : 0xffa040, evo ? 2.4 : 1.8); G.scene.add(spr); this.bolts.push({ pos: from, vel: dir.clone().multiplyScalar(34), life: 1.4, spr });
       if (evo) for (const a of [-0.16, 0.16]) { // Blaze: two side sparks that only seek foes, so they never light the wrong lamp
         const c = Math.cos(a), sn = Math.sin(a), d = new THREE.Vector3(dir.x * c - dir.z * sn, dir.y, dir.x * sn + dir.z * c).normalize();
-        const sp = glowSprite(0xff7a2a, 1.3, 1); G.scene.add(sp); this.bolts.push({ pos: from.clone(), vel: d.multiplyScalar(30), life: 1.1, spr: sp, side: true });
+        const sp = spellOrb(0xff7a2a, 1.3); G.scene.add(sp); this.bolts.push({ pos: from.clone(), vel: d.multiplyScalar(30), life: 1.1, spr: sp, side: true });
       }
       if (t) bond(1);
       pl.oneShot('Spellcast_Shoot', 0.3, 2.2); sfx('ember'); rumble(0.2, 0.4, 60);
     } else if (kind === 'gale') {
       const reach = evo ? 15 : 11, t = this.aim(reach, false); this.faceTo(t); const f = pl.facing().clone(); bond(t ? 1 : 0.4);
       pl.oneShot('Spellcast_Shoot', 0.35, 1.8); sfx('gust'); rumble(0.4, 0.2, 120);
-      for (let i = 0; i < 46; i++) { const sp = 0.5; spawn(v3.set(pl.pos.x + f.x, pl.pos.y + 0.6 + Math.random() * 1.6, pl.pos.z + f.z), { x: (f.x + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14), y: (Math.random() - 0.3) * 4, z: (f.z + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14) }, { color: 0xcff6ff, life: 0.55, size: 0.4, drag: 2.5 }); }
+      for (let i = 0; i < 46; i++) { const sp = 0.5; spawn(v3.set(pl.pos.x + f.x, pl.pos.y + 0.6 + Math.random() * 1.6, pl.pos.z + f.z), { x: (f.x + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14), y: (Math.random() - 0.3) * 4, z: (f.z + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14) }, { color: i % 3 ? 0x8fe0ff : 0xe8fbff, life: 0.55, size: 0.45, drag: 2.5 }); }
       for (const g of G.gloomlings) { if (g.dead) continue; const dx = g.pos.x - pl.pos.x, dz = g.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < reach && (dx * f.x + dz * f.z) / (d || 1) > 0.45 && Math.abs(g.pos.y - pl.pos.y) < 8) { if (g.soak > 0 && g.frozen <= 0) g.freeze(G); else if (g.frozen <= 0) { g.vel.set(f.x * 19, 9, f.z * 19); g.air = true; g.stun = Math.max(g.stun, 1.5); g.hitT = 0.25; sfx('hit'); } } }
       for (const w of this.whirls) { const dx = w.pos.x - pl.pos.x, dz = w.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 12 && (dx * f.x + dz * f.z) / (d || 1) > 0.4) { w.drift.set(f.x * 6, 0, f.z * 6); } } // blow a firewhirl along
       for (const m of this.meteors) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z; if (Math.hypot(dx, dz) < 10) { m.dir.set(f.x, 0, f.z); m.speed += 6; } }
@@ -70,7 +70,7 @@ export class Spells {
       const t = this.aim(26, false, true); this.faceTo(t); const f = pl.facing(), from = new THREE.Vector3(pl.pos.x + f.x * 0.8, pl.pos.y + 1.5, pl.pos.z + f.z * 0.8);
       const to = t ? t.clone() : new THREE.Vector3(pl.pos.x + f.x * 9, pl.pos.y, pl.pos.z + f.z * 9);
       const dx = to.x - from.x, dz = to.z - from.z, T = Math.max(0.4, Math.hypot(dx, dz) / 20), gr = 26;
-      const spr = glowSprite(0x6aa8ff, evo ? 2.2 : 1.6, 1); G.scene.add(spr); if (t) bond(1);
+      const spr = spellOrb(0x6aa8ff, evo ? 2.2 : 1.6); G.scene.add(spr); if (t) bond(1);
       this.splashes.push({ pos: from, vel: new THREE.Vector3(dx / T, (to.y - from.y + 0.5 * gr * T * T) / T, dz / T), life: 3.5, spr, r: evo ? 4 : 3, bounce: evo ? 1 : 0 });
       pl.oneShot('Throw', 0.35, 2); sfx('tide'); rumble(0.2, 0.3, 60);
     }

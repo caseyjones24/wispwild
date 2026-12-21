@@ -129,6 +129,7 @@ Things worth knowing before changing them:
 - **Camera** pulls in for trees, rocks and buildings but not for terrain ridges (it only lifts above the ground).
 - Headless screenshots occasionally come out as the plain page background (#0b0f1a): the capture caught the canvas between frames. Retake it; it is not a rendering bug (a NaN through bloom would be pure black).
 - A half-black screen appeared once in a test screenshot when a decorative cloud overlapped the camera. Clouds were moved away from the islands and it has not recurred, but the exact cause was not pinned down.
+- **Spells on bright levels.** The owner saw no spell effects at all on Mistmere (enemies still reacted). Pure additive glows vanish against pale mist and fog, so the particles now use premultiplied blending (half added light, half cover) and bolts are `spellOrb()` in `fx.js`: the glow plus a solid core with a dark rim. Not confirmed on the Xbox yet; if spells are still invisible there, suspect the hardware path (point sprites) next.
 - Grass does not receive shadows.
 - The keeper has one model and no walking; dialogue is linear.
 

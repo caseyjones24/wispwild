@@ -18,11 +18,13 @@ export function initFx(scene) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aDat', new THREE.BufferAttribute(dat, 2));
   const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    transparent: true, depthWrite: false, fog: false,
+    // premultiplied: half light added, half covering what is behind, so sparks still show against bright mist and fog
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
     uniforms: { uTex: { value: GLOW.tex }, uScale: { value: 600 } },
     vertexShader: `attribute vec2 aDat; attribute vec3 color; varying vec3 vC; varying float vA; uniform float uScale;
       void main(){ vC = color; vA = aDat.y; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aDat.x * uScale / max(-mv.z, 0.1); }`,
-    fragmentShader: `uniform sampler2D uTex; varying vec3 vC; varying float vA; void main(){ vec4 t = texture2D(uTex, gl_PointCoord); gl_FragColor = vec4(vC * t.a * vA, 1.0); }`,
+    fragmentShader: `uniform sampler2D uTex; varying vec3 vC; varying float vA; void main(){ vec4 t = texture2D(uTex, gl_PointCoord); float k = t.a * vA; gl_FragColor = vec4(vC * k * 1.15, k * 0.6); }`,
   });
   points = new THREE.Points(geo, mat); points.userData.global = true; points.frustumCulled = false; points.renderOrder = 20; scene.add(points);
   return points;
@@ -62,6 +64,16 @@ export function updateFx(dt) {
 export function glowSprite(color, size, opacity = 1) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW.tex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   s.scale.setScalar(size); return s;
+}
+
+// A spell in flight: the soft glow plus a solid bright core with a dark rim, so it reads on any background,
+// bright mist included (a pure glow vanishes against a pale sky). Children scale with the sprite.
+let orbGeo = null;
+export function spellOrb(color, size) {
+  const s = glowSprite(color, size, 1); orbGeo = orbGeo || new THREE.IcosahedronGeometry(1, 2);
+  const c = new THREE.Color(color), core = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: c.clone().lerp(new THREE.Color(0xffffff), 0.35), fog: false, toneMapped: false }));
+  const rim = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: c.clone().multiplyScalar(0.25), side: THREE.BackSide, fog: false }));
+  core.scale.setScalar(0.15); rim.scale.setScalar(0.19); s.add(core, rim); return s;
 }
 
 // A beacon: a tall, soft column of light that shows where to go from across an isle (a wisp not yet befriended,
