@@ -28,7 +28,7 @@ export function pollInput() {
     mx = dz(pad.axes[0] || 0); my = dz(pad.axes[1] || 0); lx = dz(pad.axes[2] || 0, 0.14); ly = dz(pad.axes[3] || 0, 0.14);
     if (b(14)) mx = -1; if (b(15)) mx = 1;
     held.jump = b(0); held.dodge = b(1) || b(6); held.spell1 = b(2); held.spell2 = b(3); held.combo = b(7);
-    held.swap1 = b(4); held.swap2 = b(5); held.pause = b(9); held.interact = b(2); held.confirm = b(0); held.back = b(1); held.map = b(8);
+    held.swap1 = b(4); held.swap2 = b(5); held.pause = b(9); held.interact = b(2); held.confirm = b(0); held.back = b(1); held.map = b(8) || b(12); // View, or d-pad up (Edge on Xbox may keep View for itself)
     held.up = b(12) || my < -0.6; held.down = b(13) || my > 0.6;
     if (mx || my || lx || ly || pad.buttons.some((x) => x.pressed)) state.usingPad = true;
   }

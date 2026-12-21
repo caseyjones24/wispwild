@@ -2,6 +2,9 @@
 import { sfx } from './audio.js';
 const $ = (id) => document.getElementById(id);
 const HEART = (fill) => `<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-9.6-9.4C.9 8.300 2.700 4.500 6.300 4.500c2.200 0 3.900 1.200 5.700 3.300 1.800-2.100 3.500-3.300 5.700-3.300 3.600 0 5.400 3.800 3.900 7.100C19.500 16.100 12 21 12 21z" fill="${fill ? '#ff5a6e' : 'rgba(20,24,40,.55)'}" stroke="#fff" stroke-width="1.6"/></svg>`;
+// the controller's View button (two overlapping windows) and the d-pad with its up arm lit
+export const VIEW_BTN = '<span class="btn ico"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="12" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="9" y="4" width="12" height="10" rx="1.5" fill="#2a3145" stroke="#fff" stroke-width="2"/></svg></span>';
+export const DPAD_UP = '<span class="btn ico"><svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="rgba(255,255,255,.3)"/><path d="M9 2h6v7H9z" fill="#fff"/></svg></span>';
 export const WISP_INFO = {
   ember: { name: 'Ember', color: '#ff8a3c', css: 'radial-gradient(#fff6c8, #ffa23c 50%, #e2541c)' },
   gale: { name: 'Gale', color: '#7fe6ff', css: 'radial-gradient(#ffffff, #8fe9ff 50%, #3aa6d8)' },

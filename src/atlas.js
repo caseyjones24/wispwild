@@ -1,7 +1,8 @@
-// The map (View button, M or Tab) and the on-screen checklist of the current isle's goals.
+// The map (View button or d-pad up, M or Tab) and the on-screen checklist of the current isle's goals.
 // It only reads game state; nothing here changes the game.
 import { ISLANDS, ROADS, LEVEL_OF, CINDER_ISLES, surfaceAt } from './world.js';
 import { sfx } from './audio.js';
+import { VIEW_BTN, DPAD_UP } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow', clock: 'Clockroot', tide: 'Tidewell' };
@@ -171,6 +172,6 @@ export class Atlas {
     $('atlas-key').innerHTML = key.map(([k, t]) => `<div class="key"><canvas data-k="${k}" width="40" height="40"></canvas>${t}</div>`).join('');
     for (const c of $('atlas-key').querySelectorAll('canvas')) { const k = c.dataset.k, ctx = c.getContext('2d'); this.mark(ctx, 20, 20, { kind: k === 'lampdone' ? 'lamp' : k, done: k === 'lampdone', col: '#ff9a4a' }, 8, 1); }
     const more = this.worldsKnown().length > 1;
-    $('atlas-help').innerHTML = (more ? '<span class="btn">LB</span> <span class="btn">RB</span> other worlds &nbsp; ' : '') + '<span class="btn b">B</span> close';
+    $('atlas-help').innerHTML = (more ? '<span class="btn">LB</span> <span class="btn">RB</span> other worlds &nbsp; ' : '') + `<span class="btn b">B</span> or ${VIEW_BTN} close`;
   }
 }

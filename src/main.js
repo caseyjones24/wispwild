@@ -12,7 +12,7 @@ import { buildWorld, growGrass, updateWorld, world, P, groundAt, rng, colliders,
 import { initFx, updateFx, setFxScale, burst, glowSprite, spawn, lightBeam, tickBeacons } from './fx.js';
 import { initAudio, updateAudio, sfx, setAwake, setMusic } from './audio.js';
 import { initInput, pollInput, consumeMouse, input, rumble } from './input.js';
-import { ui, WISP_INFO } from './ui.js';
+import { ui, WISP_INFO, VIEW_BTN, DPAD_UP } from './ui.js';
 import { Player } from './player.js';
 import { populate, Motes, Keeper, Gloomling, Gloomwing } from './entities.js';
 import { Spells, COOLDOWN, comboKey } from './spells.js';
@@ -588,7 +588,7 @@ function openPause() {
   let sure = false;
   ui.openPause([
     { label: () => 'Resume', act: () => ui.closePause() },
-    { label: () => 'Map &nbsp;<span class="btn">View</span>', act: () => { ui.closePause(); G.atlas.show(); } },
+    { label: () => `Map &nbsp;${VIEW_BTN} or ${DPAD_UP}`, act: () => { ui.closePause(); G.atlas.show(); } },
     { label: () => `On-screen checklist: ${G.state.opt?.track === 0 ? 'off' : 'on'}`, act: () => { const o = G.state.opt = G.state.opt || {}; o.track = o.track === 0 ? 1 : 0; save(); } },
     { label: () => 'Sparklings found: ' + ['home', ...ORDER].filter((id) => G.sparks.some((q) => q.isle === id)).map((id) => `${id === 'home' ? 'Lantern Rest' : ISLE[id].name} ${G.sparks.filter((q) => q.isle === id && q.taken).length}/${G.sparks.filter((q) => q.isle === id).length}`).join(' &nbsp;&middot;&nbsp; '), act: () => {} },
     { label: () => `Heart blossoms: ${G.quests.count()} / ${G.quests.all.length} &nbsp;(${BLOSSOMS_PER_HEART - G.quests.count() % BLOSSOMS_PER_HEART} more for a heart) &nbsp;&middot;&nbsp; ` + ORDER.filter(known).map((id) => { const [a, b] = G.quests.countOn(id); return `${ISLE[id].name} ${a}/${b}`; }).join(' &nbsp;&middot;&nbsp; '), act: () => {} },

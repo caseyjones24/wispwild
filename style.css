@@ -105,3 +105,4 @@ html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; col
 #atlas-key { display: grid; grid-template-columns: 1fr 1fr; gap: .6vh 1.2vh; font-size: 1.8vh; color: #cfd6ea; }
 .key { display: flex; align-items: center; gap: .8vh; } .key canvas { width: 3vh; height: 3vh; }
 #atlas-help { margin-top: auto; }
+.btn.ico { padding: 0 .4vh; } .btn.ico svg { width: 2.5vh; height: 2.5vh; display: block; }
