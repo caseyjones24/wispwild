@@ -167,17 +167,18 @@ function updateCamera(dt, snap = false) {
     if (cam.idle > 1.1 && sp > 2 && input.usingPad) { // drift behind the player when they aren't steering the camera
       let d = (pl.yaw - Math.PI) - cam.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 2.3) cam.yaw += d * Math.min(1, dt * 0.9);
     }
-    cam.pitch = Math.min(1.15, Math.max(-0.3, cam.pitch));
+    cam.pitch = Math.min(1.15, Math.max(-0.85, cam.pitch)); // below level the view turns up toward the sky
   }
   const wantDist = G.cut ? 20 : (pl.gliding ? 11.5 : 9.5); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
   const tx = pl.pos.x, ty = pl.pos.y + 1.7, tz = pl.pos.z;
   if (snap) cam.target.set(tx, ty, tz); else { const k = Math.min(1, dt * 12); cam.target.x += (tx - cam.target.x) * k; cam.target.z += (tz - cam.target.z) * k; cam.target.y += (ty - cam.target.y) * Math.min(1, dt * 7); }
   const cp = Math.cos(cam.pitch);
   // pull the camera in if a tree, rock or building sits between it and the player
-  let dist = cam.distNow; const hx = Math.sin(cam.yaw) * cp, hy = Math.sin(cam.pitch), hz = Math.cos(cam.yaw) * cp;
+  const up = Math.max(0, -cam.pitch) / 0.85; // 0 at level, 1 when looking all the way up
+  let dist = cam.distNow * (1 - 0.42 * up); const hx = Math.sin(cam.yaw) * cp, hy = Math.sin(cam.pitch), hz = Math.cos(cam.yaw) * cp;
   // never closer than CAM_MIN: if something blocks nearer than that, lift the camera over it instead of zooming into the player
   let lift = 0;
-  for (let d = 2.5; d <= cam.distNow; d += 0.75) {
+  for (let d = 2.5; d <= dist; d += 0.75) {
     const x = cam.target.x + hx * d, y = cam.target.y + hy * d, z = cam.target.z + hz * d; let hit = null;
     for (const c of colliders) { const r = (c.cr ?? c.r) + 0.2; if (y < (c.ctop ?? c.top) && (x - c.x) ** 2 + (z - c.z) ** 2 < r * r && (pl.pos.x - c.x) ** 2 + (pl.pos.z - c.z) ** 2 > (r + 1) ** 2) { hit = c; break; } }
     if (hit) { dist = Math.max(CAM_MIN, d - 0.9); if (d - 0.9 < CAM_MIN) lift = Math.min(5, Math.max(0, (hit.ctop ?? hit.top) - y + 0.6)); break; }
@@ -188,7 +189,7 @@ function updateCamera(dt, snap = false) {
   G.camDist = camPos.distanceTo(cam.target);
   const gy = groundAt(camPos.x, camPos.z, camPos.y + 6); if (gy > -1e8 && camPos.y < gy + 0.7) camPos.y = gy + 0.7; // don't sink into hills
   if (G.shakeAmt > 0) { camPos.x += (Math.random() - 0.5) * G.shakeAmt; camPos.y += (Math.random() - 0.5) * G.shakeAmt; G.shakeAmt = Math.max(0, G.shakeAmt - dt * 1.6); }
-  camera.position.copy(camPos); camera.lookAt(cam.target);
+  camera.position.copy(camPos); camera.lookAt(cam.target.x, cam.target.y + up * up * 11, cam.target.z); // aim high when looking up
   sky.position.copy(camera.position); cloudSea.position.x = camera.position.x; cloudSea.position.z = camera.position.z; // the cloud sea is endless: it follows you to other worlds
 }
 
