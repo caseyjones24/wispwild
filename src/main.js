@@ -629,7 +629,7 @@ async function boot() {
   if (params.get('awake')) Object.assign(G.state, { braziers: [1, 1, 1], heart: true, lighthouse: true });
   initFx(scene); setFxScale(innerHeight * renderer.getPixelRatio());
   await step(0.64); buildWorld(scene, assets, quality); await step(0.8);
-  G.player = new Player(mage); scene.add(G.player.root);
+  G.player = new Player(mage, keeper); scene.add(G.player.root);
   G.motes = new Motes(scene); G.spells = new Spells(G);
   populate(G, assets, rng(99)); await step(0.88);
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
