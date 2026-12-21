@@ -72,6 +72,7 @@ A complete game with a beginning, five islands and an ending, plus side content 
   - *The Brass Sentinel* (Clockroot): its front is armoured and it turns slowly. Get behind it and gust the big gear on its back; it overwinds, stalls and opens its chest. It stomps (jump the wave) and throws cogs.
   - *The Rimewarden* (Rimehollow): ice armour turns fire away. Light the fire bowls round the heart and lure the warden close to one; the fire melts its armour (and its chill puts the bowl out). Water puts bowls out too.
   - *The Leviathan* (Tidewell): at high tide it circles the dune and spits water (a Terra pillar blocks it). At low tide it is stranded on the sand near you, but its hide is too wet to burn: gust it dry, then fire.
+- **Loft the skyray**: once Galecrest is awake, a skyray waits by its heartstone. Climb on and it becomes yours; call it from anywhere and fly. It tires as it flies, and rising air (vents, wind roads, lit fires, a Firewhirl) gives its strength back. A Gale gust is a burst of speed.
 - **Wisps that evolve**: every spell you cast at something real (a foe, a lamp, a puzzle piece) deepens that wisp's bond. When the bond is full (the pause menu shows how close each one is) the wisp changes into its second form and its spell grows:
   - *Blaze* (Ember): three bolts at once; the two side sparks curl toward foes and touch nothing else.
   - *Tempest* (Gale): a longer gust, and two gust-hops before you land.
@@ -98,7 +99,8 @@ A complete game with a beginning, five islands and an ending, plus side content 
 | Swap wisps | LB and RB | Q and E |
 | Talk, befriend | X | F |
 | Pause | Menu | Esc |
-| Map | View | M or Tab |
+| Map | View or d-pad up | M or Tab |
+| Call Loft the skyray | d-pad down | R |
 
 ## Play it on a computer
 

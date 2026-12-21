@@ -26,6 +26,7 @@ import { Guardians } from './guardians.js';
 import { Keepsakes } from './keepsakes.js';
 import { Bond } from './bond.js';
 import { Atlas } from './atlas.js';
+import { SkyRay } from './skyray.js';
 import { CIsles } from './cisles.js';
 import { Voyage } from './voyage.js';
 import { Home } from './home.js';
@@ -148,7 +149,7 @@ const known = (id) => ['rime', 'clock', 'tide'].includes(id) ? !!G.state.wonders
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 function freshState() { return { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], springs: [0, 0, 0], chimes: [0, 0, 0], pyres: [0, 0, 0], heart: false, heart2: false, heart3: false, heart4: false, heart5: false, sparks: {}, sparkTier: 0, blossoms: {}, solved: {}, runBest: {}, wonders: {}, caches: {}, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, up: {}, checkpoint: 'home' }; }
 // test hook: step the game without rendering, with scripted input
-window.__sim = (n, inp = {}) => { for (let i = 0; i < n; i++) { Object.assign(input, { moveX: 0, moveY: 0, lookX: 0, lookY: 0 }, inp.axes || {}); for (const a of ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back', 'map']) { input.held[a] = !!(inp.held && inp.held.includes(a)); input.pressed[a] = i === 0 && !!(inp.press && inp.press.includes(a)); } update(1 / 60); } };
+window.__sim = (n, inp = {}) => { for (let i = 0; i < n; i++) { Object.assign(input, { moveX: 0, moveY: 0, lookX: 0, lookY: 0 }, inp.axes || {}); for (const a of ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back', 'map', 'call']) { input.held[a] = !!(inp.held && inp.held.includes(a)); input.pressed[a] = i === 0 && !!(inp.press && inp.press.includes(a)); } update(1 / 60); } };
 let saveT = 0; function queueSave() { saveT = 1.5; }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.state)); } catch (e) { /* storage may be off */ } }
 function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.wisps) Object.assign(G.state, s); } catch (e) { /* fresh start */ } }
@@ -170,7 +171,7 @@ function updateCamera(dt, snap = false) {
     }
     cam.pitch = Math.min(1.15, Math.max(-0.85, cam.pitch)); // below level the view turns up toward the sky
   }
-  const wantDist = G.cut ? 20 : (pl.gliding ? 11.5 : 9.5); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
+  const wantDist = G.cut ? 20 : G.ray?.riding ? 13 : (pl.gliding ? 11.5 : 9.5); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
   const tx = pl.pos.x, ty = pl.pos.y + 1.7, tz = pl.pos.z;
   if (snap) cam.target.set(tx, ty, tz); else { const k = Math.min(1, dt * 12); cam.target.x += (tx - cam.target.x) * k; cam.target.z += (tz - cam.target.z) * k; cam.target.y += (ty - cam.target.y) * Math.min(1, dt * 7); }
   const cp = Math.cos(cam.pitch);
@@ -197,7 +198,7 @@ function updateCamera(dt, snap = false) {
 // ---------- story beats ----------
 const SPAWN = { home: () => P('home', 3, 8), main: () => P('main', 0, 47), mist: () => P('mist', -38, 0), hush: () => P('hush', -28, 0), arena: () => P('arena', 0, 13), gale: () => P('gale', 34, 0), dusk: () => P('dusk', 0, -35), cinder: () => P('cinder', 0, 36), cspout: () => P('cspout', 27, 0), craft: () => P('craft', -38, 0), chollow: () => P('chollow', 0, 34), rime: () => P('rime', 3, 36), clock: () => P('clock', 3, 33), tide: () => P('tide', 3, 38) };
 function respawn(full) {
-  const pl = G.player; ui.flash(1, '#0b0f1a');
+  const pl = G.player; G.ray?.drop(); ui.flash(1, '#0b0f1a');
   if (full) { pl.hp = pl.maxHp; G.hush.reset(G); for (const g of G.guardians.all) if (g.awake) g.reset(); for (const g of G.gloomlings) if (g.add && !g.dead) { g.dead = true; g.obj.visible = false; } pl.teleport(SPAWN[G.state.checkpoint](), Math.PI); ui.hint('The wisps carry you back to safe ground.', 4); }
   else pl.teleport(pl.lastSafe.clone());
   pl.iframes = 1.5; updateCamera(0, true);
@@ -377,7 +378,7 @@ function findInteract() {
   if (G.pip && G.pip.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Visit Pip's workshop`, act: () => { if (s.seen.pip) return openShop(); s.seen.pip = 1; ui.say('Pip, the tinker', ['Oh! A customer. I walked here the moment the colour came back to Emberfall.', 'I make things out of light. You bring the motes, I do the tinkering. Have a look.'], openShop); } };
   if (G.keeper.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Talk to Sable`, act: () => { const [lines, done] = keeperLines(); ui.say('Sable, keeper of the lantern', lines, done); } };
   for (const id of ORDER) { const h = G.heartOf[id]; if (id !== 'hush' && h.ready && !s[ISLE[id].flag] && h.pos.distanceTo(pl) < (id === 'main' ? 8 : 6)) return { html: `<span class="btn x">X</span> Wake the heartstone`, act: () => wakeHeart(id) }; }
-  { const q = G.quests.interact(pl) || G.wonders.interact(pl) || G.cisles.interact(pl) || G.extras.reduce((q, m) => q || m.interact(pl), null) || G.voyage.interact(pl) || G.home.interact(pl); if (q) return q; }
+  { const q = G.quests.interact(pl) || G.wonders.interact(pl) || G.cisles.interact(pl) || G.extras.reduce((q, m) => q || m.interact(pl), null) || G.voyage.interact(pl) || G.ray.interact(pl) || G.home.interact(pl); if (q) return q; }
   for (const c of G.caches) if (!s.caches[c.to] && c.pos.distanceTo(pl) < 2.8) return { html: `<span class="btn x">X</span> Open the wayfarer's cache`, act: () => openCache(c) };
   const fs = G.ferryStone;
   if (!G.ferry && Math.hypot(pl.x - fs.x, pl.z - fs.z) < 6.5 && Math.abs(pl.y - fs.top) < 3) {
@@ -539,6 +540,7 @@ function update(dt) {
   } else {
     if (input.pressed.pause && !G.cut) { openPause(); return; }
     if (input.pressed.map && !G.cut && !G.ferry && !G.voyage.travel && !ui.dialogueActive()) { G.atlas.show(); return; }
+    if (input.pressed.call) G.ray.call();
     const talking = ui.dialogueActive(); pl.frozen = talking || !!G.cut || !!G.ferry || !!G.voyage.travel;
     let it = null;
     if (!talking && !G.cut && !G.ferry && !G.camView && !G.voyage.travel) { it = pl.grounded ? findInteract() : null; ui.prompt(it ? it.html : null); if (it && (input.pressed.interact)) { it.act(); input.pressed.spell1 = false; input.pressed.confirm = false; input.pressed.jump = false; } }
@@ -549,7 +551,9 @@ function update(dt) {
       if (input.pressed.spell2 && s.slot2) castSlot('Y', s.slot2);
       if (input.pressed.combo) { if (s.slot1 && s.slot2) { if (G.spells.combo(s.slot1, s.slot2)) popSlot('RT'); } else if (s.slot1) castSlot('X', s.slot1); }
     }
-    pl.update(dt, ui.dialogueActive() ? { moveX: 0, moveY: 0, pressed: {}, held: {} } : input, cam.yaw, G);
+    G.ray.update(dt);
+    if (G.ray.riding) G.ray.ride(dt, ui.dialogueActive() || G.cut ? { moveX: 0, moveY: 0, pressed: {}, held: {} } : input, cam);
+    else pl.update(dt, ui.dialogueActive() ? { moveX: 0, moveY: 0, pressed: {}, held: {} } : input, cam.yaw, G);
     if (G.cut) updateCutscene(dt);
     if (G.ferry) updateFerry(dt);
     // falling and fainting
@@ -656,7 +660,7 @@ async function boot() {
   makeFerry(world.docks[s.checkpoint] ? s.checkpoint : s.checkpoint === 'arena' ? 'hush' : 'home'); G.region = s.checkpoint;
   s.up = s.up || {}; if (params.get('up')) for (const u of UPGRADES) s.up[u.id] = 1;
   G.home.restore(); applyUpgrades(); growHome(false);
-  G.bond = new Bond(G); G.bond.restore(); G.atlas = new Atlas(G, ISLE); G.roadOpen = roadOpen; if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
+  G.bond = new Bond(G); G.bond.restore(); G.atlas = new Atlas(G, ISLE); G.ray = new SkyRay(G); if (params.get('ray')) G.state.ray = 1; G.roadOpen = roadOpen; if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
   if (s.lighthouse) applyLighthouse(true);
   if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }
   ui.motes(s.motes);

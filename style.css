@@ -106,3 +106,11 @@ html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; col
 .key { display: flex; align-items: center; gap: .8vh; } .key canvas { width: 3vh; height: 3vh; }
 #atlas-help { margin-top: auto; }
 .btn.ico { padding: 0 .4vh; } .btn.ico svg { width: 2.5vh; height: 2.5vh; display: block; }
+/* Loft's strength while riding (bottom centre) */
+#raybar { position: absolute; bottom: 1vh; left: 0; width: 34vh; text-align: left; }
+#raybar-name { font-family: Georgia, serif; color: #bfefff; letter-spacing: .2em; font-size: 2vh; text-transform: uppercase; margin-bottom: .5vh; }
+#raybar-track { height: 1.4vh; border-radius: .7vh; background: rgba(8,12,26,.55); border: .2vh solid rgba(255,255,255,.5); overflow: hidden; }
+#raybar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #3aa6d8, #8fe9ff); transition: background .3s; }
+#raybar.lift #raybar-fill { background: linear-gradient(90deg, #ffb24a, #fff0b0); }
+#raybar.low #raybar-fill { animation: raylow .5s infinite alternate; }
+@keyframes raylow { from { opacity: 1; } to { opacity: .35; } }

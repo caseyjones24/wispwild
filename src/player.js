@@ -48,8 +48,18 @@ export class Player {
     return { gy, on };
   }
 
+  // sitting on Loft the skyray: the ray moves us; we only pose and animate
+  ridePose(dt, G, roll = 0, pitch = 0) {
+    this.iframes -= dt; this.lockT -= dt; this.hurtT -= dt; this.gliding = false; this.sail.visible = false;
+    this.root.rotation.y = this.yaw; this.model.rotation.x = -pitch * 0.8; this.model.rotation.z = -roll; this.model.position.y = -0.5; this.model.scale.setScalar(0.78);
+    if (this.lockT <= 0) this.play('Sit_Chair_Idle', 0.2);
+    this.model.visible = !(this.iframes > 0 && this.hurtT > 0 && Math.floor(G.time * 20) % 2 === 0);
+    this.mixer.update(dt); this.look?.update(dt, G);
+  }
+
   update(dt, input, camYaw, G) {
     const p = this.pos, v = this.vel;
+    this.model.position.y = 0; this.model.rotation.z = 0;
     this.iframes -= dt; this.dodgeCd -= dt; this.lockT -= dt; this.hurtT -= dt; this.landT -= dt;
     let mx = input.moveX, my = input.moveY;
     if (this.frozen) { mx = my = 0; }

@@ -45,6 +45,7 @@ export class Atlas {
     if (level === 'hush') { row('Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('Light the four lamps', s.heart3 ? 4 : G.arenaLamps.filter((l) => l.lit).length, 4); row('Defeat the Hush', s.heart3 ? 1 : 0); }
     else if (I[level]?.flag) row('Wake the heartstone', s[I[level].flag] ? 1 : 0);
     const gd = G.guardians?.all.find((g) => g.isle === level); if (gd && s[I[level].flag]) row(`Defeat ${gd.name}`, gd.dead ? 1 : 0);
+    if (level === 'gale' && s.heart4) row('Meet Loft the skyray', s.ray ? 1 : 0);
     const [ba, bb] = G.quests.countOn(level); if (bb) row('Heart blossoms', ba, bb);
     const sp = G.sparks.filter((q) => q.isle === level); if (sp.length) row('Sparklings', sp.filter((q) => q.taken).length, sp.length);
     return { title, rows };
@@ -135,6 +136,7 @@ export class Atlas {
     if (G.ferryStone) add({ x: G.ferryStone.x, z: G.ferryStone.z }, 'ferry', false);
     if (G.voyage?.ship.visible) add(G.voyage.ship.position, 'ship', false);
     if (G.keeper) add(G.keeper.pos, 'sable', false);
+    if (G.ray?.mapMark()) add(G.ray.mapMark(), 'ray', false);
     for (const m of mk) { if (m.x < L.x0 || m.x > L.x1 || m.z < L.z0 || m.z > L.z1) continue; this.mark(ctx, X(m.x), Z(m.z), m, u, pulse); }
     // isle names
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -157,6 +159,7 @@ export class Atlas {
     else if (m.kind === 'guard') { ctx.beginPath(); ctx.arc(0, 0, u * 1.2, 0, 7); ctx.fillStyle = m.done ? '#9fe0a0' : '#e0504a'; ctx.strokeStyle = '#1a0a0a'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#1a0a0a'; ctx.font = `bold ${u * 1.5}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(m.done ? '\u2713' : '!', 0, u * 0.1); }
     else if (m.kind === 'ferry') { ctx.beginPath(); ctx.arc(0, 0, u * 1, 0, 7); ctx.fillStyle = '#7fe6ff'; ctx.strokeStyle = '#0a2a34'; ctx.fill(); ctx.stroke(); }
     else if (m.kind === 'ship') { ctx.fillStyle = '#e8d2a0'; ctx.strokeStyle = '#2a1a08'; ctx.beginPath(); ctx.moveTo(-u * 1.4, -u * 0.2); ctx.lineTo(u * 1.4, -u * 0.2); ctx.lineTo(u * 0.9, u * 0.8); ctx.lineTo(-u * 0.9, u * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -u * 0.2); ctx.lineTo(0, -u * 1.6); ctx.lineTo(u * 0.9, -u * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    else if (m.kind === 'ray') { ctx.fillStyle = '#5fd0ff'; ctx.strokeStyle = '#06202c'; ctx.beginPath(); ctx.moveTo(0, -u * 0.8); ctx.quadraticCurveTo(u * 1.2, -u * 0.5, u * 1.7, u * 0.5); ctx.quadraticCurveTo(u * 0.6, u * 0.2, 0, u * 0.9); ctx.quadraticCurveTo(-u * 0.6, u * 0.2, -u * 1.7, u * 0.5); ctx.quadraticCurveTo(-u * 1.2, -u * 0.5, 0, -u * 0.8); ctx.fill(); ctx.stroke(); }
     else if (m.kind === 'sable') { ctx.beginPath(); ctx.arc(0, 0, u * 0.8, 0, 7); ctx.fillStyle = '#ffd98a'; ctx.strokeStyle = '#2a1a06'; ctx.fill(); ctx.stroke(); }
     ctx.restore();
   }
@@ -168,7 +171,7 @@ export class Atlas {
     const g = here && this.goals(G.level);
     $('atlas-list').innerHTML = g ? `<div class="tk-title">You are on ${g.title}</div>` + this.rowsHtml(g)
       : `<div class="tk-title">Still asleep</div>` + (isles.filter((id) => !s[I[id].flag]).map((id) => `<div class="tk-row"><i></i><b>${I[id].name}</b></div>`).join('') || '<div class="tk-row done"><i>&#10003;</i><b>All awake</b></div>');
-    const key = [['lamp', 'Goal'], ['lampdone', 'Done'], ['heart', 'Heartstone'], ['bloom', 'Heart blossom trial'], ['wisp', 'Wisp to befriend'], ['cache', 'Wayfarer\'s cache'], ['guard', 'Guardian'], ['ship', 'Sky-ship'], ['ferry', 'Ferry stone'], ['sable', 'Sable']];
+    const key = [['lamp', 'Goal'], ['lampdone', 'Done'], ['heart', 'Heartstone'], ['bloom', 'Heart blossom trial'], ['wisp', 'Wisp to befriend'], ['cache', 'Wayfarer\'s cache'], ['guard', 'Guardian'], ['ship', 'Sky-ship'], ['ferry', 'Ferry stone'], ['sable', 'Sable'], ['ray', 'Loft the skyray']];
     $('atlas-key').innerHTML = key.map(([k, t]) => `<div class="key"><canvas data-k="${k}" width="40" height="40"></canvas>${t}</div>`).join('');
     for (const c of $('atlas-key').querySelectorAll('canvas')) { const k = c.dataset.k, ctx = c.getContext('2d'); this.mark(ctx, 20, 20, { kind: k === 'lampdone' ? 'lamp' : k, done: k === 'lampdone', col: '#ff9a4a' }, 8, 1); }
     const more = this.worldsKnown().length > 1;

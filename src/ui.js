@@ -5,6 +5,7 @@ const HEART = (fill) => `<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-9.6-9
 // the controller's View button (two overlapping windows) and the d-pad with its up arm lit
 export const VIEW_BTN = '<span class="btn ico"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="12" height="10" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="9" y="4" width="12" height="10" rx="1.5" fill="#2a3145" stroke="#fff" stroke-width="2"/></svg></span>';
 export const DPAD_UP = '<span class="btn ico"><svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="rgba(255,255,255,.3)"/><path d="M9 2h6v7H9z" fill="#fff"/></svg></span>';
+export const DPAD_DOWN = '<span class="btn ico"><svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="rgba(255,255,255,.3)"/><path d="M9 15h6v7H9z" fill="#fff"/></svg></span>';
 export const WISP_INFO = {
   ember: { name: 'Ember', color: '#ff8a3c', css: 'radial-gradient(#fff6c8, #ffa23c 50%, #e2541c)' },
   gale: { name: 'Gale', color: '#7fe6ff', css: 'radial-gradient(#ffffff, #8fe9ff 50%, #3aa6d8)' },

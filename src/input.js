@@ -4,7 +4,7 @@ const state = {
   moveX: 0, moveY: 0, lookX: 0, lookY: 0,
   held: {}, pressed: {}, _prev: {}, usingPad: false, mouseDX: 0, mouseDY: 0, anyPressed: false,
 };
-const ACTIONS = ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back', 'map'];
+const ACTIONS = ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back', 'map', 'call'];
 const dz = (v, d = 0.18) => { const a = Math.abs(v); return a < d ? 0 : Math.sign(v) * (a - d) / (1 - d); };
 
 export function initInput(canvas, onFirstGesture) {
@@ -28,7 +28,7 @@ export function pollInput() {
     mx = dz(pad.axes[0] || 0); my = dz(pad.axes[1] || 0); lx = dz(pad.axes[2] || 0, 0.14); ly = dz(pad.axes[3] || 0, 0.14);
     if (b(14)) mx = -1; if (b(15)) mx = 1;
     held.jump = b(0); held.dodge = b(1) || b(6); held.spell1 = b(2); held.spell2 = b(3); held.combo = b(7);
-    held.swap1 = b(4); held.swap2 = b(5); held.pause = b(9); held.interact = b(2); held.confirm = b(0); held.back = b(1); held.map = b(8) || b(12); // View, or d-pad up (Edge on Xbox may keep View for itself)
+    held.swap1 = b(4); held.swap2 = b(5); held.pause = b(9); held.interact = b(2); held.confirm = b(0); held.back = b(1); held.call = b(13); held.map = b(8) || b(12); // View, or d-pad up (Edge on Xbox may keep View for itself)
     held.up = b(12) || my < -0.6; held.down = b(13) || my > 0.6;
     if (mx || my || lx || ly || pad.buttons.some((x) => x.pressed)) state.usingPad = true;
   }
@@ -36,7 +36,7 @@ export function pollInput() {
   const kx = (k('KeyD') || k('ArrowRight') ? 1 : 0) - (k('KeyA') || k('ArrowLeft') ? 1 : 0), ky = (k('KeyS') || k('ArrowDown') ? 1 : 0) - (k('KeyW') || k('ArrowUp') ? 1 : 0);
   if (kx || ky) { const l = Math.hypot(kx, ky); mx = kx / l; my = ky / l; state.usingPad = false; }
   held.jump ||= k('Space'); held.dodge ||= k('ShiftLeft') || k('ShiftRight'); held.spell1 ||= k('KeyJ') || k('Mouse0'); held.spell2 ||= k('KeyK') || k('Mouse2'); held.combo ||= k('KeyL') || k('Mouse1');
-  held.swap1 ||= k('KeyQ'); held.swap2 ||= k('KeyE'); held.pause ||= k('Escape') || k('KeyP'); held.interact ||= k('KeyF'); held.confirm ||= k('Enter') || k('Space'); held.back ||= k('Backspace'); held.map ||= k('KeyM') || k('Tab');
+  held.swap1 ||= k('KeyQ'); held.swap2 ||= k('KeyE'); held.pause ||= k('Escape') || k('KeyP'); held.interact ||= k('KeyF'); held.confirm ||= k('Enter') || k('Space'); held.back ||= k('Backspace'); held.map ||= k('KeyM') || k('Tab'); held.call ||= k('KeyR');
   held.up ||= k('ArrowUp') || k('KeyW'); held.down ||= k('ArrowDown') || k('KeyS');
   const m = Math.hypot(mx, my); if (m > 1) { mx /= m; my /= m; }
   state.moveX = mx; state.moveY = my;

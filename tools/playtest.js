@@ -463,6 +463,14 @@ const { chromium } = require('playwright');
     const p0 = G.player.pos.clone(); __sim(30, { axes: { moveY: -1 } }); o.frozen = G.player.pos.distanceTo(p0) < 0.01;
     __sim(1, { press: ['swap2'] }); o.next = document.getElementById('atlas-title').textContent; __sim(1, { press: ['back'] }); o.closed = !G.atlas.open; return o; });
   check('map opens, holds the game still, pages through the worlds and closes; the checklist shows the isle', r.track && r.open && r.title === 'Wispwild' && r.frozen && r.next !== 'Wispwild' && r.closed, JSON.stringify(r));
+  // Loft the skyray: meet it on Galecrest, fly, tire, rise on a vent, jump off, call it back, land
+  r = await ev(() => { const G = __G, pl = G.player, R = G.ray, o = {}; G.state.ray = 0; o.waits = R.waiting();
+    pl.teleport(R.rest.clone().setX(R.rest.x + 2).setY(G.groundAt(R.rest.x + 2, R.rest.z) + 0.1)); __sim(30); const q = R.interact(pl.pos); o.prompt = !!q; if (q) q.act(); __sim(5); o.met = !!G.state.ray && R.riding;
+    const y0 = pl.pos.y; __sim(60, { axes: { moveY: 0.6 } }); o.climbs = pl.pos.y > y0 + 3; __sim(240); o.tires = R.stam < 0.9;
+    const v = G.vents.find((v) => v.on && v.always); R.pos.set(v.pos.x, v.pos.y + 5, v.pos.z); R.sp = 8; __sim(30); o.rises = R.stam > 0.95;
+    __sim(1, { press: ['dodge'] }); __sim(2); o.off = !R.riding; __sim(200); __sim(1, { press: ['call'] }); __sim(70); o.called = R.riding;
+    for (let i = 0; i < 900 && R.riding; i++) __sim(1, { axes: { moveY: -0.5 } }); __sim(40); o.landed = !R.riding && pl.grounded; return o; });
+  check('Loft the skyray: met on Galecrest, climbs, tires, rises on a vent, jump off, called back, lands', r.waits && r.prompt && r.met && r.climbs && r.tires && r.rises && r.off && r.called && r.landed, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
