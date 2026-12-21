@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { P, PA, PW, groundAt, colliders, POND, HUSH_TIERS, CRESTS, ARENA_R, ROADS, islandScale, placeProp, levelAt, LEVEL_OF } from './world.js';
 import { placeNew } from './levels.js';
 import { patchLit, patchTree } from './shaders.js';
-import { burst, spawn, glowSprite, GLOW } from './fx.js';
+import { burst, spawn, glowSprite, GLOW, lightBeam } from './fx.js';
 import { sfx } from './audio.js';
 import { WISP_INFO } from './ui.js';
 
@@ -29,6 +29,7 @@ export class Wisp {
     this.obj = new THREE.Group(); this.obj.position.copy(pos);
     this.glow = glowSprite(this.color, 3.2, 0.75); this.obj.add(this.glow);
     this.face = new THREE.Sprite(new THREE.SpriteMaterial({ map: faceTexture(WISP_INFO[kind].color), transparent: true, depthWrite: false, fog: false })); this.face.scale.setScalar(0.78); this.face.renderOrder = 21; this.obj.add(this.face);
+    this.beam = lightBeam(this.color, 14, 0.8); this.beam.position.y = -1.6; this.obj.add(this.beam); // a column of its colour, so a wild wisp can be found from afar
     scene.add(this.obj); this.evo = false;
   }
   // The second form: a brighter glow and a halo ring that turns around the face.
@@ -47,6 +48,7 @@ export class Wisp {
     if (this.ring && this.evo) { this.ring.rotation.y += dt * 2.2; this.ring.rotation.z = Math.sin(this.t) * 0.4; }
     const p = this.obj.position, blink = (this.t % 3.7) < 0.12 ? 0.15 : 1;
     if (this.friend) {
+      this.beam.visible = false;
       if (!this.obj.userData.global) { this.obj.userData.global = true; this.obj.traverse((x) => x.layers.set(0)); } // a companion goes everywhere with you, whatever isle it came from
       // companions sit in a small, dim crown above the player's head so they never cover the view; they flare when their spell is cast
       const pl = G.player, n = Math.max(1, G.friendCount ?? 1), a = G.time * 0.8 + this.slot * (6.283 / n), r = 0.75;
@@ -566,6 +568,7 @@ export function populate(G, assets, rand) {
       r.islets.forEach((isl, k) => {
         const nx = (r.islets[k + 1] || r.islets[k - 1]), dx = (nx.cx - isl.cx) * (r.islets[k + 1] ? 1 : -1), dz = (nx.cz - isl.cz) * (r.islets[k + 1] ? 1 : -1), l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l;
         const vx = isl.cx + ux * 1.6, vz = isl.cz + uz * 1.6, v = new Vent(new THREE.Vector3(vx, groundAt(vx, vz, isl.cy + 5), vz), 16, s, false, r.from === 'cinder'); v.road = r; G.roadVents.push(v); G.vents.push(v);
+        if (k === 0 || k === r.islets.length - 1) { v.beam = lightBeam(FLAG[r.to], 20, 1.4); v.beam.position.copy(v.pos); v.beam.visible = false; v.beam.material.uniforms.uA.value = 1.7; s.add(v.beam); } // the ends of a road are lit, so you can see where it starts
         const px = isl.cx - uz * 3.4, pz = isl.cz + ux * 3.4, py = groundAt(px, pz, isl.cy + 5), pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.4, 5), wood); pole.position.set(px, py + 1.7, pz); pole.castShadow = true; s.add(pole);
         const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.7), patchLit(new THREE.MeshLambertMaterial({ color: FLAG[r.to], side: THREE.DoubleSide }))); flag.position.set(px + ux * 0.65, py + 3, pz + uz * 0.65); flag.rotation.y = Math.atan2(-uz, ux); s.add(flag);
         if (k === Math.floor(r.islets.length / 2)) {

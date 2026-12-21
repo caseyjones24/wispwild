@@ -1,6 +1,7 @@
 // The floating islands: shapes, ground height queries, terrain meshes, trees, rocks, buildings.
 import * as THREE from 'three';
 import { U, patchLit, patchTree, makeGrass, makeWater } from './shaders.js';
+import { glowSprite } from './fx.js';
 
 // ---------- deterministic noise ----------
 export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -342,6 +343,31 @@ function placeModel(scene, model, pos, scale, rotY = 0, shadow = true) {
 export function placeProp(scene, model, id, lx, lz, s, ry = 0, cr = 0) { const p = P(id, lx, lz, -0.05); const o = placeModel(scene, model, p, s, ry); if (cr) colliders.push({ x: p.x, z: p.z, r: cr, top: p.y + 6 }); return o; }
 export const world = { windmill: null, lighthouse: null, water: null, grassMeshes: [], decoClouds: [] };
 
+// Grow grass for up to `ms` milliseconds: the island nearest (x, z) first. With `near`, instead finish at once every island
+// whose edge is closer than that (the island you start on, or one you are about to step onto).
+export function growGrass(ms, x, z, near = 0) {
+  const all = near > 0;
+  const jobs = world.grassJobs; if (!jobs || !jobs.length) return false; const t0 = performance.now();
+  while (jobs.length) {
+    let bi = 0, bd = 1e9; for (let i = 0; i < jobs.length; i++) { const j = jobs[i], d = Math.hypot(j.isl.cx - x, j.isl.cz - z) - j.isl.R * j.S; if (d < bd) { bd = d; bi = i; } }
+    if (all && bd > near) return true;
+    const j = jobs[bi], isl = j.isl, R = j.R, S = j.S;
+    while (j.n < j.count) {
+      j.n++;
+      const a = R() * 6.28, r = Math.sqrt(R()) * edgeR(isl, a) * 0.985, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
+      const s = surface(isl, lx, lz); if (R() > s.grow) continue;
+      const tall = fbm(lx * 0.15 + 5, lz * 0.15 + isl.seed);
+      j.blades.push({ x: isl.cx + lx * S, y: isl.cy + localH(isl, lx, lz) - 0.03, z: isl.cz + lz * S, h: 0.24 + tall * 0.5 + R() * 0.16, ang: R() * 6.28, r: s.color.r, g: s.color.g, b: s.color.b });
+      if (!all && (j.n & 255) === 0 && performance.now() - t0 > ms) return true;
+    }
+    // one grass mesh per island, so far-away islands can be switched off
+    const gm = makeGrass(j.blades); gm.userData = { x: isl.cx, z: isl.cz, R: isl.R * S }; world.scene.add(gm); world.grassMeshes.push(gm); world.onGrass?.(gm);
+    jobs.splice(bi, 1);
+    if (!all && performance.now() - t0 > ms) return true;
+  }
+  return false;
+}
+
 export function buildWorld(scene, assets, quality) {
   let R = rng(1234);
   for (const isl of ISLANDS) scene.add(buildIsland(isl));
@@ -402,8 +428,10 @@ export function buildWorld(scene, assets, quality) {
     for (let n = 0, tries = 0; n < count && tries < count * 20; tries++) {
       const a = R() * 6.28, r = Math.sqrt(R()) * isl.R * 0.93, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
       if (r > edgeR(isl, a) - 1.5 || distToPaths(isl, lx, lz) < 2 || (id === 'main' && Math.hypot(lx, lz) < 9) || (id === 'mist' && Math.hypot(lx, lz) < 5) || (id === 'hush' && Math.hypot(lx, lz) < 9) || ((id === 'gale' || id === 'dusk') && Math.hypot(lx, lz - (id === 'dusk' ? 4 : 0)) < 7)) continue;
-      const big = R() < 0.22, s = big ? 9 + R() * 9 : 3 + R() * 4, p = P(id, lx, lz, -0.1);
-      RS(id)[Math.floor(R() * 5)].push(M(p, s, R() * 6.28, big ? 1.6 : 1.2));
+      const big = R() < 0.22, s = big ? 9 + R() * 9 : 3 + R() * 4, p = P(id, lx, lz, -0.1), kind = Math.floor(R() * 5), m = M(p, s, R() * 6.28, big ? 1.6 : 1.2);
+      // Sable's camp at home stays open: the tent and the first wisp must be seen. The roll is still made, so other islands keep their layout.
+      if (id === 'home' && (Math.hypot(lx - 6, lz + 4) < 7.5 || (big && Math.hypot(lx, lz) < 13))) { n++; continue; }
+      RS(id)[kind].push(m);
       if (big) colliders.push({ x: p.x, z: p.z, r: s * 0.13, top: p.y + s * 0.11, cr: s * 0.2, ctop: p.y + s * 0.3 }); // cr/ctop: the rock as the camera sees it
       n++;
     }
@@ -418,18 +446,13 @@ export function buildWorld(scene, assets, quality) {
   // ----- grass -----
   const density = [0.6, 1.5, 2.3][quality], Rm = R; world.grassMeshes = [];
   R = rng(555); // grass and decoration use their own sequence so the layout is the same at every quality level
+  // Grass is grown a little at a time after loading (growGrass, from the main loop), nearest island first, so the
+  // page never freezes building blades for isles far away. Each island has its own seed, so the order does not matter.
+  world.grassJobs = []; world.scene = scene;
   for (const isl of ISLANDS) {
     if (!isl.grass) continue;
-    const blades = [];
-    const S = isl.S || 1, count = Math.round(isl.R * isl.R * S * S * Math.PI * 7.5 * density);
-    for (let n = 0; n < count; n++) {
-      const a = R() * 6.28, r = Math.sqrt(R()) * edgeR(isl, a) * 0.985, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
-      const s = surface(isl, lx, lz); if (R() > s.grow) continue;
-      const tall = fbm(lx * 0.15 + 5, lz * 0.15 + isl.seed) ;
-      blades.push({ x: isl.cx + lx * S, y: isl.cy + localH(isl, lx, lz) - 0.03, z: isl.cz + lz * S, h: 0.24 + tall * 0.5 + R() * 0.16, ang: R() * 6.28, r: s.color.r, g: s.color.g, b: s.color.b });
-    }
-    // one grass mesh per island, so far-away islands can be switched off
-    const gm = makeGrass(blades); gm.userData = { x: isl.cx, z: isl.cz, R: isl.R * S }; scene.add(gm); world.grassMeshes.push(gm);
+    const S = isl.S || 1;
+    world.grassJobs.push({ isl, S, R: rng(555 + isl.seed * 7919), n: 0, count: Math.round(isl.R * isl.R * S * S * Math.PI * 7.5 * density), blades: [] });
   }
 
   // flowers: small bright dots, instanced
@@ -483,7 +506,8 @@ export function buildWorld(scene, assets, quality) {
   const side = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
   for (const sgn of [-1, 1]) {
     const posts = 7;
-    for (let i = 0; i <= posts; i++) { const p = a.clone().lerp(b, i / posts).addScaledVector(side, sgn * 1.75); const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), woodD); post.position.copy(p); post.position.y += 0.6; post.castShadow = true; bridge.add(post); }
+    for (let i = 0; i <= posts; i++) { const p = a.clone().lerp(b, i / posts).addScaledVector(side, sgn * 1.75); const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), woodD); post.position.copy(p); post.position.y += 0.6; post.castShadow = true; bridge.add(post);
+      if (i % 2 === 0) { const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.32, 0.26), new THREE.MeshBasicMaterial({ color: 0xffd27a })); lamp.position.copy(p); lamp.position.y += 1.55; bridge.add(lamp); const gl = glowSprite(0xffb050, 2.2, 0.85); gl.position.copy(lamp.position); bridge.add(gl); } } // lanterns along the way, lit even while the world sleeps
     const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, len, 5), woodD); rope.position.copy(a).lerp(b, 0.5).addScaledVector(side, sgn * 1.75); rope.position.y += 1.2; rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); bridge.add(rope);
   }
   scene.add(bridge);

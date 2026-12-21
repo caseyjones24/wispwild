@@ -63,3 +63,19 @@ export function glowSprite(color, size, opacity = 1) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW.tex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   s.scale.setScalar(size); return s;
 }
+
+// A beacon: a tall, soft column of light that shows where to go from across an isle (a wisp not yet befriended,
+// the ferry stone, the start of a wind road). It fades toward the top and breathes slowly. Not part of the colour
+// effect on purpose: it is a light, so it keeps its colour while the world sleeps.
+const beaconT = { value: 0 };
+export function tickBeacons(dt) { beaconT.value += dt; }
+export function lightBeam(color, h = 16, r = 0.9) {
+  const geo = new THREE.CylinderGeometry(r * 0.55, r, h, 16, 1, true); geo.translate(0, h / 2, 0);
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: { uCol: { value: new THREE.Color(color) }, uT: beaconT, uA: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 w = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-w.xyz); gl_Position = projectionMatrix * w; }',
+    fragmentShader: `uniform vec3 uCol; uniform float uT, uA; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main(){ float edge = pow(abs(dot(vN, vV)), 1.5); float up = pow(1.0 - vUv.y, 1.4); float wave = 0.75 + 0.25 * sin(uT * 2.0 - vUv.y * 9.0);
+        gl_FragColor = vec4(uCol * edge * up * wave * 0.55 * uA, 1.0); }` });
+  const m = new THREE.Mesh(geo, mat); m.renderOrder = 18; m.frustumCulled = true; return m;
+}

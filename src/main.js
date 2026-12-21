@@ -8,8 +8,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { U, SKY, makeSky, makeCloudSea, patchLit } from './shaders.js';
 const patchLitMat = (color) => patchLit(new THREE.MeshLambertMaterial({ color, flatShading: true }));
-import { buildWorld, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp, regionAt, CINDER_ISLES } from './world.js';
-import { initFx, updateFx, setFxScale, burst, glowSprite, spawn } from './fx.js';
+import { buildWorld, growGrass, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp, regionAt, CINDER_ISLES } from './world.js';
+import { initFx, updateFx, setFxScale, burst, glowSprite, spawn, lightBeam, tickBeacons } from './fx.js';
 import { initAudio, updateAudio, sfx, setAwake, setMusic } from './audio.js';
 import { initInput, pollInput, consumeMouse, input, rumble } from './input.js';
 import { ui, WISP_INFO } from './ui.js';
@@ -28,7 +28,7 @@ import { Bond } from './bond.js';
 import { CIsles } from './cisles.js';
 import { Voyage } from './voyage.js';
 import { Home } from './home.js';
-import { showLevel, levelFor, lookOf } from './levels.js';
+import { showLevel, levelFor, lookOf, placeNew } from './levels.js';
 
 const params = new URLSearchParams(location.search);
 const SAVE_KEY = 'wispwild-save-v1', QUALITY_KEY = 'wispwild-quality';
@@ -363,7 +363,8 @@ function openCache(c) {
 }
 function updateRoads(dt) {
   const pl = G.player.pos;
-  for (const v of G.roadVents) { const open = roadOpen(v.road); if (open) v.timer = 1; const d = Math.hypot(pl.x - v.pos.x, pl.z - v.pos.z);
+  if (G.ferryStone) G.ferryStone.beam.visible = !G.ferry && !!(G.state.heart && G.state.lighthouse);
+  for (const v of G.roadVents) { const open = roadOpen(v.road); if (open) v.timer = 1; if (v.beam) v.beam.visible = open; const d = Math.hypot(pl.x - v.pos.x, pl.z - v.pos.z);
     if (d < 4 && Math.abs(pl.y - v.pos.y) < 3) G.hintOnce(open ? 'road' : 'road-asleep', open ? 'A wind road. Step into the vent, ride the air up, then hold <span class="btn a">A</span> to glide to the next islet.' : 'This vent is asleep. The wind road wakes once the ferry reaches the isles at both ends, and you can glide.', 9); }
 }
 
@@ -392,7 +393,8 @@ function makeFerry(at) {
   const geo = new THREE.CylinderGeometry(2.6, 1.3, 1.1, 9); geo.translate(0, -0.55, 0);
   const mesh = new THREE.Mesh(geo, patchLitMat(0x8d7f78)); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
   const glow = glowSprite(0x7fe6ff, 7, 0.5); glow.position.y = -1.3; mesh.add(glow);
-  const p = FERRY_POS()[at]; G.ferryStone = { x: p.x, z: p.z, r: 2.6, top: p.y, bottom: p.y - 1.2, solid: true, at, mesh, glow, vx: 0, vz: 0 }; mesh.position.copy(p); G.platforms.push(G.ferryStone);
+  const beam = lightBeam(0x7fe6ff, 18, 1.6); beam.position.y = -0.2; mesh.add(beam); // seen from across the isle once the stone is awake
+  const p = FERRY_POS()[at]; G.ferryStone = { x: p.x, z: p.z, r: 2.6, top: p.y, bottom: p.y - 1.2, solid: true, at, mesh, glow, beam, vx: 0, vz: 0 }; mesh.position.copy(p); G.platforms.push(G.ferryStone);
 }
 // ---------- moving between levels ----------
 // Walking or gliding into another level: a soft flash of its fog colour and its title.
@@ -567,7 +569,7 @@ function update(dt) {
   for (const b of G.springs) b.update(dt, G); for (const b of G.seeds) b.update(dt, G); for (const b of G.chimes) b.update(dt, G); for (const b of G.vents) b.update(dt, G); for (const b of G.pyres) b.update(dt, G); for (const b of G.lanterns) b.update(dt, G); for (const b of G.sparks) b.update(dt, G); G.heart4.update(dt, G); G.heart5.update(dt, G); for (const b of G.arenaLamps) b.update(dt, G); G.heart3.update(dt, G);
   G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); G.wonders.update(dt); G.cinder.update(dt); G.cisles.update(dt); if (G.solarT > 0 && !G.cut && (G.solarT -= dt) <= 0) solarPanel(); for (const m of G.extras) m.update(dt); G.voyage.update(dt); G.home.update(dt); updateRoads(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
-  updateFx(dt); updateLook(dt); updateCamera(dt); if (G.camView) { camera.position.copy(G.camView.pos); camera.lookAt(G.camView.at); } // a fixed view, such as through a telescope
+  updateFx(dt); tickBeacons(dt); updateLook(dt); updateCamera(dt); if (G.camView) { camera.position.copy(G.camView.pos); camera.lookAt(G.camView.at); } // a fixed view, such as through a telescope
   U.uPlayer.value.copy(pl.pos);
   ui.update(dt, input); ui.hearts(pl.hp, pl.maxHp); { const ga = G.guardians.active; if (ga) ui.boss(ga.frac, ga.name.replace(/^the /, 'The ')); else ui.boss(G.hush.dead || G.hush.state === 'sleep' ? null : G.hush.hp / G.hush.maxHp); }
   const sp = G.spells, key = s.slot1 && s.slot2 ? comboKey(s.slot1, s.slot2) : null;
@@ -607,7 +609,8 @@ function startPlay() {
 // ---------- boot ----------
 async function boot() {
   resize(); setupComposer(); resize();
-  const manager = new THREE.LoadingManager(); manager.onProgress = (_u, a, b) => ui.loadProgress(a / b);
+  const manager = new THREE.LoadingManager(); manager.onProgress = (_u, a, b) => ui.loadProgress(0.6 * a / b);
+  const step = (f) => { ui.loadProgress(f); return new Promise((r) => setTimeout(r, 0)); }; // let the bar redraw between the long steps
   const loader = new GLTFLoader(manager), get = (u) => loader.loadAsync(u);
   const worldNames = ['tree_single_A', 'tree_single_B', 'rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E', 'cloud_big', 'cloud_small', 'waterlily_A', 'waterplant_A', 'building_home_A_blue', 'building_home_B_blue', 'building_windmill_blue', 'building_well_blue', 'building_destroyed', 'barrel', 'crate_A_big', 'tent', 'flag_blue', 'sack', 'wheelbarrow'];
   const [mage, keeper, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), get('assets/models/chars/Rogue_Hooded.glb'), ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
@@ -625,13 +628,13 @@ async function boot() {
   if (params.get('cp')) G.state.checkpoint = params.get('cp');
   if (params.get('awake')) Object.assign(G.state, { braziers: [1, 1, 1], heart: true, lighthouse: true });
   initFx(scene); setFxScale(innerHeight * renderer.getPixelRatio());
-  buildWorld(scene, assets, quality);
+  await step(0.64); buildWorld(scene, assets, quality); await step(0.8);
   G.player = new Player(mage); scene.add(G.player.root);
   G.motes = new Motes(scene); G.spells = new Spells(G);
-  populate(G, assets, rng(99));
+  populate(G, assets, rng(99)); await step(0.88);
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
   G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.tide = new Tide(G); G.guardians = new Guardians(G); G.allLamps.push(...G.guardians.by.rime.bowls); G.keepsakes = new Keepsakes(G); G.extras = [G.rime, G.clock, G.tide, G.guardians, G.keepsakes]; G.voyage = new Voyage(G); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
-  G.home = new Home(G);
+  await step(0.94); G.home = new Home(G);
   // restore saved progress
   const s = G.state; slotWisps(); G.player.maxHp = s.maxHp; G.player.hp = s.maxHp;
   for (const i in s.motesTaken) G.motes.kill(+i);
@@ -655,6 +658,7 @@ async function boot() {
   const tp = params.get('tp'); if (tp) { const [x, y, z] = tp.split(',').map(Number); G.player.teleport(new THREE.Vector3(x, y, z)); }
   if (params.get('yaw')) cam.yaw = +params.get('yaw'); if (params.get('pitch')) cam.pitch = +params.get('pitch');
   G.player.root.userData.global = true; G.ferryStone.mesh.userData.global = true; sky.userData.global = true; cloudSea.userData.global = true;
+  world.onGrass = (gm) => placeNew(gm); growGrass(0, G.player.pos.x, G.player.pos.z, 12); // the grass you start on; the rest grows in the background
   G.region = regionAt(G.player.pos.x, G.player.pos.z, G.player.pos.y) || G.region; showLevel(G, levelFor(G.region));
   updateCamera(0, true); G.mode = 'title'; G.ready = true; ui.titleReady(); localStorage.removeItem(BOOT_KEY);
   if (crashed) ui.hint('The last visit did not finish loading, so picture quality is now Low. You can raise it in the pause menu.', 10);
@@ -666,6 +670,7 @@ async function boot() {
     requestAnimationFrame(frame);
     const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw));
     if (!params.get('sim')) { pollInput(); update(dt); }
+    if (world.grassJobs.length) { const q = G.player.pos; growGrass(0, q.x, q.z, 14); growGrass(G.mode === 'play' ? 3 : 8, q.x, q.z); } // never let grass pop in at your feet
     const mv = G.mapView; if (renderPass) { renderPass.scene = mv ? mv.scene : scene; renderPass.camera = mv ? mv.camera : camera; }
     if (composer) composer.render(); else renderer.render(mv ? mv.scene : scene, mv ? mv.camera : camera);
     // if the console can't keep up, quietly lower the internal resolution
