@@ -7,6 +7,7 @@ import { rumble } from './input.js';
 import { HeroLook } from './hero.js';
 
 const SPRINT = 1.5; // how much faster a sprint is than a run
+const LONG_V = 15.5, LONG_UP = 9.5, KICK_UP = 12.6, KICK_OUT = 8.5, POUND_V = 40, POUND_R = 3.4; // long jump, wall kick, ground pound
 const RUN = 8.4, GLIDE_SPEED = 11, JUMP_V = 13.4, G_UP = 31, G_DOWN = 44, GLIDE_SINK = 2.3, DODGE_V = 18;
 const v3 = new THREE.Vector3();
 
@@ -58,6 +59,13 @@ export class Player {
     this.mixer.update(dt); this.look?.update(dt, G);
   }
 
+  touchWall(nx, nz, r) { if (!this.grounded && r > 0.35 && this.vel.y < 6) { this.wallN = { x: nx, z: nz }; this.wallT = 0.2; this.longJ = false; } } // something you can kick off
+  poundLand(G, gy) { // the shockwave: throws foes (and flips shelled ones), and anything listening for a heavy landing hears it
+    const p = this.pos; this.pound = 0; this.landT = 0.25; this.dodgeCd = 0.3; sfx('land'); sfx('dodge'); rumble(0.8, 0.5, 140); G.shake(0.4);
+    burst(v3.set(p.x, gy + 0.1, p.z), { n: 26, color: 0xf3ead0, speed: 7, life: 0.5, size: 0.45, flat: true });
+    for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < POUND_R && Math.abs(g.pos.y - gy) < 2.5) { if ('flipped' in g) g.thrown = true; g.damage(1, p, G, 10, true); }
+    for (const m of [G.quests, G.home, ...(G.extras || [])]) m?.pound?.(p, POUND_R);
+  }
   update(dt, input, camYaw, G) {
     const p = this.pos, v = this.vel;
     this.model.position.y = 0; this.model.rotation.z = 0;
@@ -72,6 +80,10 @@ export class Player {
     if (this.standingOn && this.standingOn.solid) { p.x += (this.standingOn.vx || 0) * dt; p.z += (this.standingOn.vz || 0) * dt; }
 
     // --- dodge / air dash ---
+    if (!this.frozen && input.pressed.dodge && !this.grounded && wl < 0.001 && !this.pound && this.airT > 0.1) { // ground pound: dodge in the air with the stick let go
+      this.pound = 1; this.poundT = 0.16; this.longJ = false; v.set(0, 0, 0); this.oneShot('Jump_Idle', 0.2, 1); sfx('dodge'); input.pressed.dodge = false;
+    }
+    if (this.pound) { this.poundT -= dt; v.x = v.z = 0; v.y = this.poundT > 0 ? 0 : -POUND_V; }
     if (!this.frozen && input.pressed.dodge && this.dodgeCd <= 0 && (this.grounded || !this.airDodged)) {
       const dx = wl > 0.001 ? wx : Math.sin(this.yaw), dzz = wl > 0.001 ? wz : Math.cos(this.yaw);
       v.x = dx * DODGE_V; v.z = dzz * DODGE_V; if (!this.grounded) { v.y = Math.max(v.y, 3.5); this.airDodged = true; }
@@ -85,9 +97,9 @@ export class Player {
     if (mag < 0.2) this.stillT = (this.stillT || 0) + dt; else this.stillT = 0; if (this.stillT > 0.25 || this.frozen) this.sprint = false;
 
     // --- horizontal movement ---
-    const maxSp = (this.gliding ? GLIDE_SPEED : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1);
-    if (this.dodgeT <= 0) {
-      const acc = this.grounded ? 70 : (this.gliding ? 30 : 26);
+    const maxSp = this.longJ ? LONG_V : (this.gliding ? GLIDE_SPEED : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1);
+    if (this.dodgeT <= 0 && !this.pound) {
+      const acc = this.grounded ? 70 : this.longJ ? 7 : (this.gliding ? 30 : 26);
       const tx = wx * mag * maxSp, tz = wz * mag * maxSp;
       const ddx = tx - v.x, ddz = tz - v.z, dl = Math.hypot(ddx, ddz), stepA = (mag > 0.01 || this.grounded ? acc : 6) * dt;
       if (dl <= stepA) { v.x = tx; v.z = tz; } else { v.x += ddx / dl * stepA; v.z += ddz / dl * stepA; }
@@ -97,11 +109,22 @@ export class Player {
     // --- jump ---
     if (!this.frozen && input.pressed.jump) this.jumpBuf = 0.13;
     this.jumpBuf -= dt; this.coyote -= dt;
-    if (this.jumpBuf > 0 && this.coyote > 0) {
+    this.wallT -= dt;
+    if (this.jumpBuf > 0 && this.coyote > 0 && this.dodgeT > 0 && this.grounded) { // long jump: jump out of a dodge
+      const dx = Math.sin(this.yaw), dz = Math.cos(this.yaw); v.x = dx * LONG_V; v.z = dz * LONG_V; v.y = LONG_UP; this.dodgeT = 0; this.longJ = true; this.launched = true;
+      this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null; this.play('Jump_Idle', 0.05, true, 1); this.lockT = 0.3; sfx('jump'); sfx('dodge');
+      burst(p, { n: 14, color: 0xfff3d0, speed: 3.5, life: 0.4, size: 0.34, flat: true });
+    }
+    else if (this.jumpBuf > 0 && !this.grounded && this.wallT > 0 && this.coyote <= 0 && !this.frozen && !this.pound) { // wall kick: jump just as you touch a wall in the air
+      const n = this.wallN; v.x = n.x * KICK_OUT; v.z = n.z * KICK_OUT; v.y = KICK_UP; this.yaw = Math.atan2(n.x, n.z); this.wallT = 0; this.jumpBuf = 0; this.longJ = false;
+      this.airDodged = false; this.launched = true; this.kickT = 0.28; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.16; sfx('jump'); rumble(0.2, 0.2, 60);
+      burst(v3.set(p.x - n.x * 0.4, p.y + 1, p.z - n.z * 0.4), { n: 10, color: 0xf3ead0, speed: 3, life: 0.35, size: 0.3 });
+    }
+    else if (this.jumpBuf > 0 && this.coyote > 0) {
       v.y = JUMP_V; this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null;
       this.play('Jump_Start', 0.05, true, 1.6); this.lockT = 0.16; sfx('jump'); burst(p, { n: 8, color: 0xfff3d0, speed: 2.5, life: 0.35, size: 0.3, flat: true });
     }
-    else if (this.jumpBuf > 0 && !this.grounded && this.canDouble && !this.doubled && this.coyote <= 0 && this.airT > 0.08 && !this.frozen) { // feather step: a second jump in mid-air
+    else if (this.jumpBuf > 0 && !this.grounded && !this.pound && this.canDouble && !this.doubled && this.coyote <= 0 && this.airT > 0.08 && !this.frozen) { // feather step: a second jump in mid-air
       v.y = 11.8; this.jumpBuf = 0; this.doubled = true; this.launched = false; this.gliding = false; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.14; sfx('jump'); sfx('pop');
       burst(p, { n: 16, color: 0xfff0c8, speed: 4, life: 0.45, size: 0.35, flat: true });
     }
@@ -109,12 +132,12 @@ export class Player {
 
     // --- gravity, glide, updrafts ---
     const wasGliding = this.gliding;
-    this.gliding = !this.grounded && this.canGlide && input.held.jump && v.y < 1 && this.dodgeT <= 0 && !this.frozen && this.airT > 0.12;
+    this.gliding = !this.grounded && this.canGlide && input.held.jump && v.y < 1 && this.dodgeT <= 0 && !this.frozen && this.airT > 0.12 && !this.pound && !this.longJ;
     if (this.gliding && !wasGliding) sfx('glide');
     if (!this.grounded) {
       this.airT += dt;
       if (this.gliding && v.y <= -GLIDE_SINK) v.y += (-GLIDE_SINK - v.y) * Math.min(1, dt * 12); // the sail catches the air
-      else v.y -= (v.y > 0 ? G_UP : G_DOWN) * dt;
+      else if (!this.pound) v.y -= (v.y > 0 ? G_UP : G_DOWN) * dt;
       if (this.lift > 0) { v.y += (this.lift - v.y) * Math.min(1, dt * 6); }
       if (v.y < -45) v.y = -45;
       if (v.y < 0) this.launched = false;
@@ -127,11 +150,11 @@ export class Player {
     // --- obstacles ---
     for (const c of colliders) {
       if (p.y > c.top || c.camOnly) continue; const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + 0.45, d2 = dx * dx + dz * dz;
-      if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; }
+      if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; this.touchWall(dx / d, dz / d, c.r); }
     }
     for (const c of G.platforms) { // sides of pillars
       if (!c.solid || p.y > c.top - 0.45 || p.y < (c.bottom ?? -1e9)) continue; const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + 0.4, d2 = dx * dx + dz * dz;
-      if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; }
+      if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; this.touchWall(dx / d, dz / d, c.r); }
     }
 
     // --- ground ---
@@ -145,6 +168,8 @@ export class Player {
       if (!wasGrounded) {
         const hard = v.y < -16; if (this.airT > 0.25) { sfx('land'); burst(v3.set(p.x, gy + 0.1, p.z), { n: hard ? 16 : 8, color: 0xf3ead0, speed: hard ? 4 : 2.4, life: 0.4, size: 0.34, flat: true }); if (hard) { rumble(0.5, 0.3, 90); G.shake(0.25); } this.landT = 0.12; }
       }
+      if (this.pound) this.poundLand(G, gy);
+      this.longJ = false;
       p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.doubled = false; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false;
       if (on && on.vy) p.y = on.top;
     } else { if (wasGrounded) this.airT = 0; this.grounded = false; this.standingOn = null; }
