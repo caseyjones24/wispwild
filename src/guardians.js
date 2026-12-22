@@ -8,7 +8,7 @@
 //     hide is too wet for fire: gust it dry, then ember.
 // Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
 import * as THREE from 'three';
-import { P, groundAt, ISLANDS, WF, WO, TR, LD, SD, SW, SP, MF, colliders } from './world.js';
+import { P, groundAt, ISLANDS, WF, WO, TR, LD, SD, SW, SP, MF, GL, GLISS, colliders } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -1393,9 +1393,76 @@ class Masquer extends Guardian {
     if (this.open && !wantWater && (wantFire || k === 'ember' || k === 'gale')) consider(this.hitSphere().clone(), 0.6); }
 }
 
+// ---------- Glissmere: the Floe Tusker ----------
+// An old bull of the mere on the cracked rink. Its hide turns every blow. It eyes you, then charges in a straight line and
+// slides on until it reaches the rink's edge or a rock. Ember melts cracked ice into open water: a charge across a hole and
+// it founders, stuck to the shoulders for FOUND_T seconds while anything hurts it (a ground pound beside it twice); then it
+// heaves out and the hole freezes over.
+const TK_V = 16, TK_EYE = 1.5, FOUND_T = 6;
+class Tusker extends Guardian {
+  constructor(G) {
+    super(G, 'gliss', 'the Floe Tusker', 'gliss', 9, 3); this.heartKey = 'heart34'; this.intro = 'Old bull of the frozen mere';
+    this.hint = 'Blows glance off its hide. Ember melts the cracked ice into holes: stand where its charge must cross one.';
+    const c = new THREE.Vector3(GLISS.x + GL.guard.x, 0, GLISS.z + GL.guard.z); c.y = groundAt(c.x, c.z, GLISS.y + 10); this.home = c; this.pos.copy(c); this.yaw = 0; this.mode = 'sleep'; this.modeT = 0; this.shotT = 2; this.dir = new THREE.Vector3();
+    const L = (col, o = {}) => patchLit(new THREE.MeshLambertMaterial({ color: col, flatShading: true, ...o })), hide = L(0x6a7a8a), dark = L(0x3a4450), ivory = L(0xf0ead8), frost = L(0xdff2fc, { emissive: 0x1a3040 });
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const b = this.body = new THREE.Group(); this.obj.add(b);
+    const trunk = add(b, new THREE.SphereGeometry(1.6, 12, 9), hide, 0, 1.6, -0.4); trunk.scale.set(1.15, 0.95, 1.6);
+    const head = this.head = add(b, new THREE.SphereGeometry(1.05, 10, 8), hide, 0, 2.1, 2.0); head.scale.set(1, 0.9, 0.95);
+    add(b, new THREE.SphereGeometry(0.55, 8, 6), dark, 0, 1.75, 2.85).scale.set(1.3, 0.8, 0.8); // the muzzle
+    this.tusks = [-1, 1].map((e) => { const t = add(b, new THREE.ConeGeometry(0.18, 2.2, 6), ivory, e * 0.45, 0.9, 3.0); t.rotation.x = Math.PI - 0.25; return t; });
+    for (const e of [-1, 1]) add(b, new THREE.SphereGeometry(0.5, 7, 5), dark, e * 1.5, 0.45, 0.9).scale.set(0.8, 0.35, 1.5); // flippers
+    for (let k = 0; k < 6; k++) { const s = add(b, new THREE.ConeGeometry(0.22, 0.8, 5), frost, (k % 2 ? 0.35 : -0.35), 3.0 - Math.abs(k - 2.5) * 0.12, 1.0 - k * 0.7); s.rotation.x = -0.3; } // frost along its back
+    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.11, 6, 5), new THREE.MeshBasicMaterial({ color: 0x9adfff }), e * 0.45, 2.45, 2.8));
+    this.glow = glowSprite(0xbfe8ff, 0.01, 0.7); this.glow.position.y = 2.2; this.obj.add(this.glow);
+    this.sleepPose();
+  }
+  rink() { return this.G.gliss?.rinks.arena; }
+  sleepPose() { this.mode = 'sleep'; this.pos.copy(this.home); this.yaw = 0; this.obj.position.copy(this.pos); this.obj.rotation.set(0, 0, 0); this.body.position.y = 0; this.eyes.forEach((e) => e.visible = false); this.obj.visible = !this.dead; }
+  get open() { return this.mode === 'founder'; }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + (this.open ? 0.9 : 2.0), this.pos.z); }
+  close() { if (this.open) this.modeT = Math.max(this.modeT, FOUND_T - 0.4); }
+  wake() { super.wake(); this.mode = 'eye'; this.modeT = 0; this.shotT = 1.8; this.eyes.forEach((e) => e.visible = true); }
+  // is (x, z) still on its rink and clear of rock, studs and pillars?
+  free(x, z) { const R = this.rink(), m = 2.0; if (!R || x < R.x0 + m || z < R.z0 + m || x > R.x0 + R.cols * 3 - m || z > R.z0 + R.nr * 3 - m) return false; const Gl = this.G.gliss;
+    const i = Math.floor((x - R.x0) / 3), j = Math.floor((z - R.z0) / 3); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (Gl.kind(R, i + a, j + b) !== '#') continue; const q = Gl.cellPos(R, i + a, j + b); if (Math.hypot(q.x - x, q.z - z) < 3.2) return false; }
+    for (const u of Gl.studs) if (u.h > 0.3 && Math.hypot(u.x - x, u.z - z) < 3.0) return false; for (const q of this.G.spells.pillars) if (q.life > 0 && Math.hypot(q.x - x, q.z - z) < q.r + 1.8) return false; return true; }
+  update(dt) {
+    if (this.dead) { this.obj.visible = false; return; }
+    if (!this.tick(dt)) { this.obj.position.copy(this.pos); return; }
+    const G = this.G, pl = G.player, p = this.pos, R = this.rink(), Gl = G.gliss; this.modeT += dt;
+    const want = Math.atan2(pl.pos.x - p.x, pl.pos.z - p.z);
+    if (this.mode === 'eye') { let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += Math.max(-3 * dt, Math.min(3 * dt, d)); this.body.position.y = Math.abs(Math.sin(this.t * 6)) * 0.1;
+      if ((this.shotT -= dt) <= 0) { this.shotT = 2.6; this.shoot(v3b.set(p.x, p.y + 2.2, p.z).clone(), pl.pos.clone().setY(pl.pos.y + 0.8), 15, 0xcfefff, 0.15); }
+      this.touch(2.8, 3.2);
+      if (this.modeT > TK_EYE && Math.abs(d) < 0.2) { this.mode = 'charge'; this.modeT = 0; this.dir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); sfx('horn'); G.shake(0.3); rumble(0.5, 0.4, 200); } }
+    else if (this.mode === 'charge') { const nx = p.x + this.dir.x * TK_V * dt, nz = p.z + this.dir.z * TK_V * dt; this.body.position.y = Math.abs(Math.sin(this.t * 14)) * 0.15;
+      if (!this.free(nx, nz) || this.modeT > 4) { this.mode = 'skid'; this.modeT = 0; sfx('thud'); G.shake(0.35); burst(v3b.set(p.x, p.y + 0.4, p.z).clone(), { n: 30, color: 0xe8f8ff, speed: 6, life: 0.6, size: 0.5, flat: true }); }
+      else { p.x = nx; p.z = nz; if (Math.random() < dt * 30) spawn(v3b.set(p.x, p.y + 0.2, p.z), { x: -this.dir.x * 3, y: 1.5, z: -this.dir.z * 3 }, { color: 0xe8f8ff, life: 0.5, size: 0.45 }); }
+      const c = Gl?.cellAt(p.x, p.z, p.y); if (c && Gl.kind(c.R, c.i, c.j) === '~') { const q = Gl.cellPos(c.R, c.i, c.j); p.x = q.x; p.z = q.z; this.cell = c; this.mode = 'founder'; this.modeT = 0; this.took = 0;
+        sfx('splash'); sfx('hit'); G.shake(0.6); rumble(0.9, 0.6, 300); burst(q.setY(p.y + 0.5), { n: 60, color: 0xcfefff, speed: 8, life: 1, size: 0.6, up: 4 });
+        G.ui.banner('it went through the ice', 'It founders!', 'Hit it now'); G.hintOnce('gliss-guard-open', 'Stuck in the hole: anything hurts it now, a ground pound beside it twice.', 7); }
+      else this.touch(2.8, 3.2); }
+    else if (this.mode === 'skid') { this.body.position.y = 0; if (this.modeT > 0.9) { this.mode = 'eye'; this.modeT = 0; } }
+    else if (this.mode === 'founder') { this.body.position.y = -1.3 + Math.sin(this.t * 3) * 0.12; this.body.rotation.z = Math.sin(this.t * 4) * 0.08;
+      if (Math.random() < dt * 8) spawn(v3b.set(p.x + (Math.random() - 0.5) * 3, p.y + 0.2, p.z + (Math.random() - 0.5) * 3), { x: 0, y: 2, z: 0 }, { color: 0xcfefff, life: 0.6, size: 0.4 });
+      if (this.modeT > FOUND_T) { this.mode = 'eye'; this.modeT = 0; this.shotT = 1.2; this.body.rotation.z = 0; const c = this.cell; if (c) { const n = Gl.idx(c.R, c.i, c.j); if (c.R.t[n] > 0) c.R.t[n] = 0.001; } // it heaves out and the hole freezes over
+        this.ringOut(p.clone(), 0xbfe8ff, 9); sfx('thunder'); } }
+    this.pose();
+  }
+  pose() { const o = this.obj; o.position.copy(this.pos); o.rotation.y = this.yaw; this.glow.scale.setScalar(this.open ? 5 : 0.01); }
+  fireAt(pos, r) { if (this.G.level !== 'gliss' || !this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; if (this.open) this.hurt(1, pos.clone()); else this.clang(pos.clone()); return true; }
+  waterAt(pos, r) { return this.G.level === 'gliss' && this.awake && pos.distanceTo(this.hitSphere()) < 2.6 + r; }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 9 && (dx * f.x + dz * f.z) / (d || 1) > 0.4) this.hurt(1, this.hitSphere().clone()); }
+  pound(q) { if (this.open && Math.hypot(q.x - this.pos.x, q.z - this.pos.z) < 5.5) this.hurt(2, q.clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.4; }
+  targets(consider, wantFire, wantWater) { if (!this.awake || this.G.level !== 'gliss') return; const k = this.G.spells.kind;
+    if (this.open && !wantWater && (wantFire || k === 'ember' || k === 'gale')) consider(this.hitSphere().clone(), 0.6); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G), new Daubgiant(G), new CanopyKing(G), new Hornback(G), new Masquer(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G), new Daubgiant(G), new CanopyKing(G), new Hornback(G), new Masquer(G), new Tusker(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

@@ -105,6 +105,7 @@ const STYLES = {
   year: { tr: 5, beat: 0.48, dens: 0.85, voice: 'triangle' },
   wool: { tr: 5, beat: 0.55, dens: 0.55, voice: 'sine' }, // a slow shepherd's air
   sway: { tr: 2, beat: 0.5, dens: 0.75, voice: 'triangle' }, // a lilt, like a swing
+  gliss: { tr: 9, beat: 0.5, dens: 0.55, voice: 'sine' }, // a slow glassy waltz over the ice
   mum: { tr: 2, beat: 0.34, dens: 0.75, voice: 'triangle' }, // a reel on the green, played on a fiddle and a drum
   span: { tr: -3, beat: 0.42, dens: 0.6, voice: 'square' }, // a brisk upland air, wire humming
   slip: { tr: 3, beat: 0.46, dens: 0.8, voice: 'triangle' }, // warm and plucked, a potter's wheel

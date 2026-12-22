@@ -62,6 +62,7 @@ export class Spells {
       const t = this.aim(G.level === 'tee' ? 13 : 8, false); let x = pl.pos.x, z = pl.pos.z, under = true; // Teeterfall's pans are further apart than Terra's usual reach
       if (t) { this.faceTo(t); x = t.x; z = t.z; under = false; }
       if (t && G.extras.some((m) => m.terraAt?.(t))) { pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(1); return true; } // a stone into a pan
+      if (!t && G.extras.some((m) => m.terraHere?.(pl.pos))) { pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(0.4); return true; } // Glissmere: a stud under you
       const gy = groundAt(x, z, pl.pos.y + 0.5);
       if (gy === -Infinity || pl.pos.y - gy > 14) { this.cd.terra = 0.3; burst(pl.pos, { n: 8, color: 0xb6e36a, speed: 2, life: 0.4, size: 0.3 }); return false; } // nothing to raise
       this.stone(x, gy, z); pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(under ? 0.4 : 1); // the Acorn Charm: twice as long

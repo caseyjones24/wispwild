@@ -74,6 +74,7 @@ export class Player {
     if (G.kilnMitts) { G.spells.fireAt(v3.set(p.x, gy + 0.6, p.z), 2.6, 1); burst(v3.set(p.x, gy + 0.2, p.z), { n: 30, color: 0xff7a2a, speed: 6, life: 0.6, size: 0.6, flat: true }); } /* the Kiln Mitts: the ground round you catches */
     if (G.charms?.on('lodec')) for (const g of G.gloomlings) { if (g.dead) continue; const dx = p.x - g.pos.x, dz = p.z - g.pos.z, d = Math.hypot(dx, dz); if (d < 10 && d > R * 0.6 && Math.abs(g.pos.y - gy) < 3) { const k = (d - R * 0.5) / d; burst(v3.set(g.pos.x, g.pos.y + 0.8, g.pos.z), { n: 8, color: 0x9ac8ff, speed: 3, life: 0.4, size: 0.35 }); g.pos.x += dx * k; g.pos.z += dz * k; } } // the Lode Charm: drawn in first
     for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < R && Math.abs(g.pos.y - gy) < 2.5) { if ('flipped' in g) g.thrown = true; g.damage(1, p, G, 10, true); }
+    if (G.charms?.on('floe')) for (const g of G.gloomlings) { if (g.dead || g.boss) continue; if (Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < R * 1.8 && Math.abs(g.pos.y - gy) < 3) g.freeze(G); } /* the Floe Charm: whatever the blast left standing freezes */
     for (const m of [G.quests, G.home, G.missions, ...(G.extras || [])]) m?.pound?.(p, R);
   }
   update(dt, input, camYaw, G) {
@@ -115,7 +116,7 @@ export class Player {
     const maxSp = this.flingV > 0 && !this.grounded ? Math.max(maxSp0, this.flingV) : maxSp0;
     if (this.cannonT > 0 && !this.grounded) this.cannonT -= dt; // a catapult throw flies true: no steering until you land
     if (this.dodgeT <= 0 && !this.pound && !(this.cannonT > 0 && !this.grounded)) {
-      const acc = this.grounded ? 70 : this.longJ ? 7 : this.flingV > 0 ? 10 : (this.gliding ? 30 : 26);
+      const acc = this.grounded ? 70 * (G.slipK ?? 1) /* Glissmere's ice */ : this.longJ ? 7 : this.flingV > 0 ? 10 : (this.gliding ? 30 : 26);
       const tx = wx * mag * maxSp, tz = wz * mag * maxSp;
       const ddx = tx - v.x, ddz = tz - v.z, dl = Math.hypot(ddx, ddz), stepA = (mag > 0.01 || this.grounded ? acc : this.flingV > 0 ? 1.5 : 6) * dt;
       if (dl <= stepA) { v.x = tx; v.z = tz; } else { v.x += ddx / dl * stepA; v.z += ddz / dl * stepA; }

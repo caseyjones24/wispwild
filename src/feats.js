@@ -17,6 +17,7 @@ const FEATS = {
   tide: { name: 'Three pillars on the sunken stones', test: (G) => G.tide.stumps.length && G.tide.stumps.every((st) => G.platforms.some((q) => q.base !== undefined && Math.hypot(q.x - st.pos.x, q.z - st.pos.z) < 1.6)) },
   storm: { name: 'Three thunderclouds at once', test: (G) => G.storm.clouds.filter((c) => c.thunder > 0).length >= 3 },
   tee: { name: 'The heaviest throw', test: (G) => G.tee.fullThrow !== undefined && G.player.grounded && G.time - G.tee.fullThrow > 0.3 && G.time - G.tee.fullThrow < 8 }, // on landing, so the celebration does not freeze the throw
+  gliss: { name: 'Brought up short', test: (G) => !!G.gliss.feat }, // a stud raised in a sliding block's path stops it
   mum: { name: 'In step', test: (G) => !!G.mum.feat }, // three mummers walking with you at once
   span: { name: 'Full tilt', test: (G) => !!G.span.feat }, // thrown off the hill line at full speed: the tower raised all the way and the line taut
   sway: { name: 'Treetop run', test: (G) => G.sway.chain >= 5 }, // five lianas without touching the ground

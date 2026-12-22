@@ -56,6 +56,9 @@ const FOLK = {
   wendel: { world: 'wool', name: 'Wendel, the shepherd', tint: 0x8a7a5a, side: 1, quest: 'Bring Wendel\'s three strays home',
     hello: ['Three of my lumbs got over the wall into the far corner, and they will not come back the way they went.', 'They keep a step away from you, so walk round behind them. A gust moves them along, water draws them to drink. The gap is at the wall\'s east end; my pen is here.'],
     thanks: ['All three home, and not a tuft lost! You would make a fine shepherd. Take this: it was tangled in the wool.'] },
+  ivo: { world: 'gliss', name: 'Ivo, the ice-cutter', tint: 0x4a7ac8, side: 1, quest: 'Fill the three bays of Ivo\'s ice-house',
+    hello: ['Every block I cut this winter, and not one in its bay. The ice-house is round the shore to the west, past the old bull\'s ground.', 'Three bays in the back wall, snow on their floors, so a block stops dead in one. Shove a block and it slides till it meets something. Line each one up first: a wall, a rock, another block.'],
+    thanks: ['All three in their bays, and square! That will see the village through to the thaw. Take this; I found it frozen in a block.'] },
   marlo: { world: 'mum', name: 'Marlo, the troupe master', tint: 0xc84a4a, side: -1, quest: 'Put Marlo\'s three players on their marks',
     hello: ['My players have gone to bronze, every one, and on a first night. Three marks on the stage past the maypole, three players in the wings.', 'A little fire wakes them and they follow your feet; a splash of water and they hold their places. The gold masks copy you, the silver one mirrors you, and the end one was always contrary.'],
     thanks: ['Places! All three on their marks, and not one of them missed a cue. Take this, from the takings box.'] },
@@ -327,6 +330,7 @@ export class Folk {
     if (G.level === 'tind' && this.hives) this.hivesTick(dt);
     if (G.level === 'wool' && G.wool && !this.done('wendel') && G.state.wool.pen) { G.state.folk.talked.wendel = 1; this.finish('wendel'); } // Wendel's strays, home
     if (G.level === 'span' && G.span && !this.done('posy') && G.state.span.posy.every(Boolean)) { G.state.folk.talked.posy = 1; this.finish('posy'); } // Posy's parcels, all three delivered
+    if (G.level === 'gliss' && G.gliss && !this.done('ivo') && G.state.gliss.ivo) { G.state.folk.talked.ivo = 1; this.finish('ivo'); } // Ivo's three bays, all filled
     if (G.level === 'mum' && G.mum && !this.done('marlo') && G.state.mum.stage) { G.state.folk.talked.marlo = 1; this.finish('marlo'); } // Marlo's players, all three on their marks
     if (G.level === 'sway' && G.sway && !this.done('pim') && G.state.sway.pim) { G.state.folk.talked.pim = 1; this.finish('pim'); } // Pim's planks, all three level
     if (G.level === 'slip' && G.slip && !this.done('ottilie') && G.state.slip.ott) { G.state.folk.talked.ottilie = 1; this.finish('ottilie'); } // Ottilie's jugs, all three fired
