@@ -29,7 +29,7 @@ export class Moon {
     this.ghost = new THREE.MeshBasicMaterial({ color: 0x8ab0ff, transparent: true, opacity: 0.16, depthWrite: false });
     this.solidM = patchLit(new THREE.MeshLambertMaterial({ color: 0xdfe6f4, emissive: 0x2a3a6a, flatShading: true }));
     const padM = patchLit(new THREE.MeshLambertMaterial({ color: 0x9a9aa8, flatShading: true }));
-    this.lamps = []; this.bridges = []; this.pads = [];
+    this.lamps = []; this.bridges = []; this.pads = []; this.sets = []; this.padM = padM;
     const mkLamp = (id, p, sc = 1) => { const b = new Brazier(id, p, s); b.obj.scale.setScalar(sc); b.top.y = p.y + 2.6 * sc; b.obj.userData.level = 'moon'; b.isle = 'moon'; b.mid = id; this.lamps.push(b); return b; };
     const pad = (p, r = 2.2) => { const m = lv(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.6, 1.4, 9), padM)); m.position.copy(p).setY(p.y - 0.7); G.platforms.push({ x: p.x, z: p.z, r, top: p.y, bottom: p.y - 1.4, solid: true }); this.pads.push(m); return p; };
     // ----- the three bridges -----
@@ -68,6 +68,10 @@ export class Moon {
     this.t = 0;
   }
   lights() { return this.lamps; }
+  // for the Lantern Well (well.js): lamps, pads and runs of ghost slabs built with the same rule
+  lamp(id, p, sc = 1) { const b = new Brazier(id, p, this.G.scene); b.obj.scale.setScalar(sc); b.top.y = p.y + 2.6 * sc; b.obj.userData.level = 'moon'; b.isle = 'moon'; b.mid = id; this.lamps.push(b); this.G.allLamps.push(b); return b; }
+  pad(p, r = 2.2) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.6, 1.4, 9), this.padM); m.userData.level = 'moon'; this.G.scene.add(m); m.position.copy(p).setY(p.y - 0.7); this.G.platforms.push({ x: p.x, z: p.z, r, top: p.y, bottom: p.y - 1.4, solid: true }); this.pads.push(m); return m; }
+  slabRun(points, yaw) { const set = { slabs: points.map((p, i) => { const m = new THREE.Mesh(this.slabGeo, this.ghost); m.userData.level = 'moon'; this.G.scene.add(m); m.position.copy(p).setY(p.y - 0.15); m.rotation.y = yaw ? yaw(i) : 0; return { m, p, plat: { x: p.x, z: p.z, r: 1.35, top: p.y, bottom: p.y - 0.4, solid: true }, on: false }; }) }; this.sets.push(set); return set; }
   restore() { const M = this.G.state.moon; for (const l of this.lamps) if (M.lamps[l.mid]) l.light(this.G, true); this.bridges.forEach((b, k) => { if (M.beacons[k]) b.beacon.light(this.G, true); }); this.heart.setProgress(M.beacons.filter(Boolean).length); }
   kindle(l) { const G = this.G; l.light(G, true); l.grow = 0; sfx('brazier'); burst(l.top, { n: 40, color: 0xffb060, speed: 7, life: 1, size: 0.5, up: 3 }); G.state.moon.lamps[l.mid] = 1;
     if (l.beaconOf !== undefined) { const M = G.state.moon; M.beacons[l.beaconOf] = 1; const n = M.beacons.filter(Boolean).length; this.heart.setProgress(n); sfx('heart'); rumble(0.7, 0.6, 300);
@@ -75,11 +79,12 @@ export class Moon {
     G.save(); }
   litAt(p) { // is this point in any light?
     for (const l of this.lamps) if (l.lit && Math.hypot(p.x - l.pos.x, p.z - l.pos.z) < LIGHT_R * Math.min(1, 0.35 + l.grow * 1.3) && Math.abs(p.y - l.pos.y) < 9) return true;
-    for (const b of this.bridges) if (b.lantern && b.lantern.lit) { const q = b.lantern.g.position; if (Math.hypot(p.x - q.x, p.z - q.z) < LANTERN_R) return true; }
+    for (const b of [...this.bridges, ...this.sets]) if (b.lantern && b.lantern.lit) { const q = b.lantern.g.position; if (Math.hypot(p.x - q.x, p.z - q.z) < LANTERN_R && Math.abs(p.y - q.y) < 9) return true; }
+    const pl = this.G.player.pos; if (this.G.state.well?.done && Math.hypot(p.x - pl.x, p.z - pl.z) < 5.5 && Math.abs(p.y - pl.y) < 4) return true; // the Moonlight Lantern
     return false; }
   fireAt(pos, r) { if (this.G.level !== 'moon') return false; let hit = false; for (const l of this.lamps) if (!l.lit && l.top.distanceTo(pos) < r + 1.6) { this.kindle(l); hit = true; } return hit; }
   waterAt() { return false; }
-  gust(pl, f) { if (this.G.level !== 'moon') return; for (const b of this.bridges) { const L = b.lantern; if (!L) continue; const q = L.g.position, dx = q.x - pl.pos.x, dz = q.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > 12 || (dx * f.x + dz * f.z) / d < 0.5) continue;
+  gust(pl, f) { if (this.G.level !== 'moon') return; for (const b of [...this.bridges, ...this.sets]) { const L = b.lantern; if (!L) continue; const q = L.g.position, dx = q.x - pl.pos.x, dz = q.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > 12 || Math.abs(q.y - 4 - pl.pos.y) > 8 || (dx * f.x + dz * f.z) / d < 0.5) continue;
     const sign = Math.sign(f.x * b.dir.x + f.z * b.dir.z) || 1; L.want = Math.max(0.02, Math.min(0.98, L.want + sign * 6 / b.len)); sfx('windmill'); } }
   targets(consider, wantFire) { if (this.G.level !== 'moon' || !wantFire) return; for (const l of this.lamps) if (!l.lit) consider(l.top, l.beaconOf !== undefined ? 0.1 : 0.2); }
   solidHit() { return false; }
@@ -87,7 +92,7 @@ export class Moon {
   update(dt) {
     const G = this.G; this.t += dt; G.gravK = G.level === 'moon' ? MOON_GRAV : G.charms?.on('moon') ? 0.82 : 1; if (G.level !== 'moon') return;
     for (const l of this.lamps) l.update(dt, G);
-    for (const b of this.bridges) {
+    for (const b of [...this.bridges, ...this.sets]) {
       if (b.lantern) { const L = b.lantern; L.t += (L.want - L.t) * Math.min(1, dt * 1.6); const p = b.a.clone().lerp(b.b, L.t); L.g.position.set(p.x, p.y + 4 + Math.sin(this.t * 2) * 0.15, p.z); L.g.rotation.y += dt; }
       for (const sl of b.slabs) { const on = this.litAt(sl.p); if (on !== sl.on) { sl.on = on; sl.m.material = on ? this.solidM : this.ghost; const i = G.platforms.indexOf(sl.plat); if (on && i < 0) G.platforms.push(sl.plat); if (!on && i >= 0) G.platforms.splice(i, 1); } }
     }

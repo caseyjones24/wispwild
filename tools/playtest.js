@@ -510,6 +510,16 @@ const { chromium } = require('playwright');
     const top = S.steps.at(-1).p; T.tp(S.C.x + 2, S.y0 + 41.5, S.C.z + 2); __sim(30); o.guards = S.guards.length; for (const g of S.guards) g.die(G); __sim(20);
     const it = S.interact(S.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); o.prompt = !!it; it?.act(); __sim(300); o.done = !!G.state.spire.done && G.glideMul < 1; return o; });
   check('the Windward Spire: torches and hot air, saplings, pinwheels raise a stair, the garrison falls, the chest gives the cloak', r.level && r.f1 && r.lift && r.grown && r.stair && r.guards === 6 && r.prompt && r.done, JSON.stringify(r));
+  // the Lantern Well under Hollowmoon: the hanging lamp holds the spiral, the lantern run, the deep lamps, the chest; then your own light holds a ghost slab
+  r = await ev(() => { const G = __G, W = G.well, M = G.moon, pl = G.player, o = {}; G.peace = true; const V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune'];
+    if (G.level !== 'moon') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'moon') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    const L1 = W.C.clone().addScaledVector(new pl.pos.constructor(0.7071, 0, 0.7071), -8); T.tp(L1.x, W.y1 + 0.5, L1.z); __sim(30); o.landed = Math.abs(pl.pos.y - W.y1) < 0.5 && G.level === 'moon';
+    G.spells.fireAt(W.lamp1.top.clone(), 1); G.spells.fireAt(W.lamp2.top.clone(), 1); __sim(300); o.spiral = M.sets[0].slabs.every((sl) => sl.on);
+    const run = M.sets[1]; for (let k = 0; k < 12; k++) { const q = run.lantern.g.position; T.tp(q.x, run.a.y + (run.b.y - run.a.y) * run.lantern.t + 0.3, q.z); __sim(5); M.gust(pl, { x: run.dir.x, y: 0, z: run.dir.z }); __sim(40); } o.run = run.lantern.t > 0.9;
+    for (const l of W.lamps3) G.spells.fireAt(l.top.clone(), 1); __sim(20); o.chest = W.chest.visible; for (const g of W.guards) g.die(G); __sim(10);
+    const it = W.interact(W.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); it?.act(); __sim(300); o.done = !!G.state.well.done;
+    for (const l of M.lamps) if (l.lit) l.snuff(); const s0 = M.bridges[0].slabs[5]; T.tp(s0.p.x, s0.p.y + 0.3, s0.p.z); __sim(30); o.carry = Math.abs(pl.pos.y - s0.p.y) < 0.5; return o; });
+  check('the Lantern Well: the hanging lamp holds the spiral, the lantern run, three deep lamps, the chest, then your own light holds a ghost slab', r.landed && r.spiral && r.run && r.chest && r.done && r.carry, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
