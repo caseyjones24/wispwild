@@ -67,7 +67,12 @@ export const ui = {
   },
   // ----- title -----
   loadProgress(f) { $('load-fill').style.width = Math.round(f * 100) + '%'; },
-  titleReady() { $('load-bar').classList.add('hidden'); $('title-start').classList.remove('hidden'); },
+  titleReady() { $('load-bar').classList.add('hidden'); $('load-note').classList.add('hidden'); $('title-menu').classList.remove('hidden'); },
+  titleMenu(items, sel, onPick) { // the start screen's list: a soft wisp marks the chosen line
+    const m = $('title-menu'); m.innerHTML = items.map((it, i) => `<div class="tm-item${i === sel ? ' sel' : ''}${it.dim ? ' dim' : ''}" data-i="${i}">${it.label}${it.sub ? `<span class="tm-sub">${it.sub}</span>` : ''}</div>`).join('');
+    m.querySelectorAll('.tm-item').forEach((e) => { e.onmouseenter = () => onPick(+e.dataset.i, false); e.onclick = () => onPick(+e.dataset.i, true); });
+  },
+  titleControls(on) { const c = $('title-controls'); if (on) c.innerHTML = '<h3>Controls</h3>' + $('pause-controls').innerHTML; c.classList.toggle('hidden', !on); $('title-menu').classList.toggle('hidden', on); },
   hideTitle() { $('title').classList.add('out'); },
   // ----- pause -----
   pause: { open: false, sel: 0, items: [] },
@@ -82,3 +87,10 @@ export const ui = {
   },
   error(msg) { const e = $('err'); e.textContent = msg; e.classList.remove('hidden'); },
 };
+
+// drifting lights behind the start screen, in the four wisp colours
+{ const box = document.getElementById('title-motes'), cols = ['255,170,90', '150,230,255', '190,235,120', '120,170,255', '255,230,170'];
+  if (box) for (let i = 0; i < 26; i++) { const d = document.createElement('div'), c = cols[i % cols.length], sz = 0.5 + Math.random() * 1.3;
+    d.className = 'tmote'; Object.assign(d.style, { left: (Math.random() * 100) + 'vw', width: sz + 'vh', height: sz + 'vh', background: `radial-gradient(rgba(${c},1), rgba(${c},.35) 40%, rgba(${c},0) 70%)`,
+      boxShadow: `0 0 ${sz * 2}vh ${sz * 0.6}vh rgba(${c},.35)`, animationDuration: (14 + Math.random() * 16) + 's', animationDelay: (-Math.random() * 30) + 's' });
+    d.style.setProperty('--sx', ((Math.random() - 0.5) * 16) + 'vw'); box.appendChild(d); } }

@@ -50,6 +50,49 @@ export class Atlas {
     const sp = G.sparks.filter((q) => q.isle === level); if (sp.length) row('Sparklings', sp.filter((q) => q.taken).length, sp.length);
     return { title, rows };
   }
+  lamps(id) { // the three goals of an isle, with where they are
+    const G = this.G, s = G.state, I = this.ISLE;
+    if (G.lampsOf[id]) return G.lampsOf[id].map((b, i) => ({ pos: b.pos, done: !!s[I[id].lampKey][i] }));
+    if (id === 'cinder') return G.cinder.vents.map((v, i) => ({ pos: v.pos, done: !!s.cinder.vents[i] }));
+    const ci = { cspout: [G.cisles.forges, 'forge'], craft: [G.cisles.bells, 'bells'], chollow: [G.cisles.nests, 'nests'] }[id];
+    if (ci) return ci[0].map((f, i) => ({ pos: f.pos, done: !!s.cisles[ci[1]][i] }));
+    const ex = { rime: [G.rime.fires, 'fires'], clock: [G.clock.clocks, 'clocks'], tide: [G.tide.shrines, 'shrines'] }[id];
+    return ex ? ex[0].map((f, i) => ({ pos: f.pos, done: !!s[id][ex[1]][i] })) : [];
+  }
+  // ----- the next step of the story, wherever it is: a nudge, not a route -----
+  next() {
+    const G = this.G, s = G.state, I = this.ISLE, lv = G.level, pl = G.player.pos, W = s.wonders || {};
+    const near = (list) => list.filter((q) => !q.done).sort((a, b) => Math.hypot(a.pos.x - pl.x, a.pos.z - pl.z) - Math.hypot(b.pos.x - pl.x, b.pos.z - pl.z))[0]?.pos;
+    const isle = (id, how, at) => { // the usual three goals then the heartstone, or how to get there first
+      if (lv !== id) return { t: how, at, lv: 'go' };
+      const ls = this.lamps(id), n = ls.filter((q) => q.done).length;
+      if (n < 3) return { t: `${TASK[id]} &nbsp;${n} / 3`, at: near(ls), lv: id };
+      return { t: 'Wake the heartstone', at: G.heartOf[id].pos, lv: id };
+    };
+    const ferry = { x: G.ferryStone.x, z: G.ferryStone.z };
+    if (!s.wisps.length) return { t: 'Something is glowing near Sable\'s tent', at: G.wisps.ember.obj.position };
+    if (!s.heart) {
+      for (const k of WISP_ON.main) if (!s.wisps.includes(k) && lv === 'main') return { t: `A ${k === 'gale' ? 'Gale' : 'Terra'} wisp is hiding on Emberfall`, at: G.wisps[k].obj.position };
+      return isle('main', 'Cross the bridge to Emberfall', G.heartOf.main.pos);
+    }
+    if (!s.lighthouse) return { t: s.motes >= 25 ? 'Bring your motes to Sable' : `Gather motes for Sable's lantern &nbsp;${s.motes} / 25`, at: G.keeper.pos };
+    if (!s.wisps.includes('tide')) return lv === 'mist' ? { t: 'A Tide wisp is waiting on Mistmere', at: G.wisps.tide.obj.position } : { t: 'Ride the ferry stone to Mistmere', at: ferry };
+    for (const id of ['mist', 'gale', 'dusk']) if (!s[I[id].flag]) return isle(id, `Ride the ferry stone to ${I[id].name}`, ferry);
+    if (!s.heart3) return lv === 'hush' ? { t: 'Climb Hushpeak and face the Hush', at: G.arenaLamps[0].pos } : { t: 'Ride the ferry stone to Hushpeak', at: ferry };
+    if (!W.cinder) { const st = G.wonders.stones, n = st.filter((q) => q.lit).length;
+      if (n < 5) return { t: `Duskmoor's star stones are dark &nbsp;${n} / 5`, at: near(st.map((q) => ({ pos: q.pos, done: q.lit }))) };
+      return { t: 'Look through the old telescope on Duskmoor', at: G.wonders.door }; }
+    if (!s.ship) return { t: 'Tell Sable what the telescope showed', at: G.keeper.pos };
+    const sail = (w) => ({ t: `Sail the sky-ship to ${w}`, at: G.voyage.ship.visible ? G.voyage.ship.position : null });
+    if (worldOfLevel(lv) !== 'cinder' && !s.heart6) return sail('Cinderglass');
+    if (!s.heart6) return isle('cinder', 'Return to the Cinderglass hub', G.heartOf.cinder.pos);
+    for (const id of CINDER_ISLES) if (id !== 'cinder' && !s[I[id].flag]) return worldOfLevel(lv) !== 'cinder' ? sail('Cinderglass') : isle(id, `Follow the heat road to ${I[id].name}`, G.heartOf[id].pos);
+    for (const id of ['rime', 'clock', 'tide']) if (!s[I[id].flag]) return lv !== id ? sail(I[id].name) : isle(id, '', null);
+    const gd = G.guardians.all.find((g) => !g.dead); if (gd) return { t: `${gd.name[0].toUpperCase() + gd.name.slice(1)} still waits on ${I[gd.isle].name}`, at: lv === gd.isle ? gd.home : null };
+    const left = G.quests.all.length - G.quests.count(); if (left) return { t: `${left} heart blossoms still sleep`, at: null };
+    return null;
+  }
+  near(p) { const q = surfaceAt(p.x, p.z); return q ? LEVEL_OF(q.id) : null; } // the level a point is on
   lampsDone(id) {
     const s = this.G.state;
     if (this.ISLE[id]?.lampKey) return sum(s[this.ISLE[id].lampKey]);
@@ -67,9 +110,10 @@ export class Atlas {
     this.tk.classList.toggle('hidden', !on); if (!on) return;
     if ((this.t -= dt) > 0) return; this.t = 0.25;
     const g = this.goals(G.level); if (!g) return;
-    const key = g.title + JSON.stringify(g.rows); if (key === this.lastKey) return;
+    const nx = this.next(), nt = nx && nx.lv !== G.level ? nx.t : ''; // the nudge shows only when it points past this isle's own list
+    const key = g.title + JSON.stringify(g.rows); if (key === this.lastKey && nt === this.lastNext) return; this.lastNext = nt;
     const was = this.lastKey && this.lastKey.startsWith(g.title) ? JSON.parse(this.lastKey.slice(g.title.length)) : null; this.lastKey = key;
-    this.tk.innerHTML = `<div class="tk-title">${g.title}</div>` + this.rowsHtml(g);
+    this.tk.innerHTML = `<div class="tk-title">${g.title}</div>` + this.rowsHtml(g) + (nt ? `<div class="tk-next"><span>Next</span>${nt}</div>` : '');
     if (was) g.rows.forEach((r, i) => { if (was[i] && r.n > was[i].n) this.tk.children[i + 1]?.classList.add('pop'); });
   }
 
@@ -137,6 +181,7 @@ export class Atlas {
     if (G.voyage?.ship.visible) add(G.voyage.ship.position, 'ship', false);
     if (G.keeper) add(G.keeper.pos, 'sable', false);
     if (G.ray?.mapMark()) add(G.ray.mapMark(), 'ray', false);
+    const nx = this.next(); if (nx?.at && worldOfLevel(this.near(nx.at)) === this.world) add(nx.at, 'next', false);
     for (const m of mk) { if (m.x < L.x0 || m.x > L.x1 || m.z < L.z0 || m.z > L.z1) continue; this.mark(ctx, X(m.x), Z(m.z), m, u, pulse); }
     // isle names
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -160,6 +205,7 @@ export class Atlas {
     else if (m.kind === 'ferry') { ctx.beginPath(); ctx.arc(0, 0, u * 1, 0, 7); ctx.fillStyle = '#7fe6ff'; ctx.strokeStyle = '#0a2a34'; ctx.fill(); ctx.stroke(); }
     else if (m.kind === 'ship') { ctx.fillStyle = '#e8d2a0'; ctx.strokeStyle = '#2a1a08'; ctx.beginPath(); ctx.moveTo(-u * 1.4, -u * 0.2); ctx.lineTo(u * 1.4, -u * 0.2); ctx.lineTo(u * 0.9, u * 0.8); ctx.lineTo(-u * 0.9, u * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -u * 0.2); ctx.lineTo(0, -u * 1.6); ctx.lineTo(u * 0.9, -u * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     else if (m.kind === 'ray') { ctx.fillStyle = '#5fd0ff'; ctx.strokeStyle = '#06202c'; ctx.beginPath(); ctx.moveTo(0, -u * 0.8); ctx.quadraticCurveTo(u * 1.2, -u * 0.5, u * 1.7, u * 0.5); ctx.quadraticCurveTo(u * 0.6, u * 0.2, 0, u * 0.9); ctx.quadraticCurveTo(-u * 0.6, u * 0.2, -u * 1.7, u * 0.5); ctx.quadraticCurveTo(-u * 1.2, -u * 0.5, 0, -u * 0.8); ctx.fill(); ctx.stroke(); }
+    else if (m.kind === 'next') { const r = u * (1.7 + pulse * 0.5); ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, q = k % 2 ? r * 0.45 : r; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); } ctx.closePath(); ctx.fillStyle = '#ffe680'; ctx.shadowColor = '#ffd040'; ctx.shadowBlur = u * 2.5; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#3a2a00'; ctx.stroke(); }
     else if (m.kind === 'sable') { ctx.beginPath(); ctx.arc(0, 0, u * 0.8, 0, 7); ctx.fillStyle = '#ffd98a'; ctx.strokeStyle = '#2a1a06'; ctx.fill(); ctx.stroke(); }
     ctx.restore();
   }
@@ -171,7 +217,8 @@ export class Atlas {
     const g = here && this.goals(G.level);
     $('atlas-list').innerHTML = g ? `<div class="tk-title">You are on ${g.title}</div>` + this.rowsHtml(g)
       : `<div class="tk-title">Still asleep</div>` + (isles.filter((id) => !s[I[id].flag]).map((id) => `<div class="tk-row"><i></i><b>${I[id].name}</b></div>`).join('') || '<div class="tk-row done"><i>&#10003;</i><b>All awake</b></div>');
-    const key = [['lamp', 'Goal'], ['lampdone', 'Done'], ['heart', 'Heartstone'], ['bloom', 'Heart blossom trial'], ['wisp', 'Wisp to befriend'], ['cache', 'Wayfarer\'s cache'], ['guard', 'Guardian'], ['ship', 'Sky-ship'], ['ferry', 'Ferry stone'], ['sable', 'Sable'], ['ray', 'Loft the skyray']];
+    const nx = this.next(); if (nx) $('atlas-list').innerHTML += `<div class="tk-next"><span>Next</span>${nx.t}</div>`;
+    const key = [['next', 'Next'], ['lamp', 'Goal'], ['lampdone', 'Done'], ['heart', 'Heartstone'], ['bloom', 'Heart blossom trial'], ['wisp', 'Wisp to befriend'], ['cache', 'Wayfarer\'s cache'], ['guard', 'Guardian'], ['ship', 'Sky-ship'], ['ferry', 'Ferry stone'], ['sable', 'Sable'], ['ray', 'Loft the skyray']];
     $('atlas-key').innerHTML = key.map(([k, t]) => `<div class="key"><canvas data-k="${k}" width="40" height="40"></canvas>${t}</div>`).join('');
     for (const c of $('atlas-key').querySelectorAll('canvas')) { const k = c.dataset.k, ctx = c.getContext('2d'); this.mark(ctx, 20, 20, { kind: k === 'lampdone' ? 'lamp' : k, done: k === 'lampdone', col: '#ff9a4a' }, 8, 1); }
     const more = this.worldsKnown().length > 1;

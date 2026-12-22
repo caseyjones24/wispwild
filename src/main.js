@@ -231,6 +231,7 @@ function keeperLines() {
   if (s.motes >= 25 && !s.lighthouse) return [['You are carrying a pocketful of light. Twenty-five motes would be enough to wake my lantern.', 'Hold still. This will only tingle a little.'], relight];
   if (s.sparkTier < SPARK_REWARDS.length && Object.keys(s.sparks).length >= SPARK_REWARDS[s.sparkTier][0]) { const r = SPARK_REWARDS[s.sparkTier]; return [[r[1], `They brought you something. ${r[2]}.`], () => { s.sparkTier++; r[3](s); applyUpgrades(); sfx('wisp'); ui.banner('the sparklings thank you', r[2].split(':')[0], r[2].split(':')[1] || ''); save(); }]; }
   if (s.wonders?.cinder && !s.ship) return [['You saw it through the old telescope? A world of fire, hanging in our sky. Ilo always swore it was real.', 'Ilo was a wayfarer. Those caches on the wind roads were theirs. And so is the sky-ship moored off the west cliff.', 'Nobody has sailed it since Ilo left. Take the helm. I think it has been waiting for you.'], () => { s.ship = 1; G.voyage.reveal(false); save(); }];
+  if (s.heart3 && !s.wonders?.cinder) return [['Dawn. I did not think I would see one again.', 'Ilo, the wayfarer, used to say the old telescope on Duskmoor could see past our sky, on a night when all five of its star stones burn.', 'I never believed it. But then I never believed in dawn either.']];
   if (s.heart3) return [['Dawn. I did not think I would see one again.', 'Every isle is awake, and the lantern has nothing left to search for. So it just shines. Thank you, little light-bringer.']];
   if (s.heart5) return [['Four isles awake. Even the moor. I can hardly believe it.', 'The lantern has found the last isle. Hushpeak. Whatever swallowed the light is sitting at the top of it.', 'The ferry stone knows the way now. Take every wisp you have. And visit Pip first.']];
   if (s.heart4) return [['Listen. You can hear the chimes of Galecrest from here now.', 'The lantern has found Duskmoor, to the south. The dark is thickest there. Even your wisps will struggle to push it back.', 'There are old lanterns along its paths. They do not burn for long. Move from light to light, and do not linger in the dark.']];
@@ -530,8 +531,8 @@ function update(dt) {
   G.time += dt; U.uTime.value = G.time; if (G.mode === 'play' && !ui.pause.open) G.state.playSecs = (G.state.playSecs || 0) + dt;
   const pl = G.player, s = G.state;
   if (G.mode === 'title') {
-    cam.yaw += dt * 0.07; pl.update(dt, { moveX: 0, moveY: 0, pressed: {}, held: {} }, cam.yaw, G);
-    if (G.ready && (input.pressed.confirm || input.pressed.jump || input.pressed.pause)) startPlay();
+    G.dtLast = dt; cam.yaw += dt * 0.07; pl.update(dt, { moveX: 0, moveY: 0, pressed: {}, held: {} }, cam.yaw, G); G.camView = titleView(G.time);
+    if (G.ready) updateTitle(input);
   } else if (G.voyage.map) {
     G.voyage.updateMap(dt); ui.prompt(null); updateAudio(); return;
   } else if (G.atlas.open) {
@@ -580,6 +581,10 @@ function update(dt) {
   G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); G.wonders.update(dt); G.cinder.update(dt); G.cisles.update(dt); if (G.solarT > 0 && !G.cut && (G.solarT -= dt) <= 0) solarPanel(); for (const m of G.extras) m.update(dt); G.voyage.update(dt); G.home.update(dt); updateRoads(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
   updateFx(dt); tickBeacons(dt); updateLook(dt); updateCamera(dt); if (G.camView) { camera.position.copy(G.camView.pos); camera.lookAt(G.camView.at); } // a fixed view, such as through a telescope
+  else if (G.titleBlend > 0 && TITLE.view) { // glide from the start screen's view down to the play camera
+    G.titleBlend = Math.max(0, G.titleBlend - dt / 1.6); const k = G.titleBlend * G.titleBlend * (3 - 2 * G.titleBlend), v = TITLE.view;
+    const at = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(10).add(camera.position);
+    camera.position.lerp(v.pos, k); camera.lookAt(at.lerp(v.at, k)); }
   U.uPlayer.value.copy(pl.pos);
   ui.update(dt, input); G.atlas.update(dt, !ui.dialogueActive() && !G.cut && !G.camView && !G.ferry); ui.hearts(pl.hp, pl.maxHp); { const ga = G.guardians.active; if (ga) ui.boss(ga.frac, ga.name.replace(/^the /, 'The ')); else ui.boss(G.hush.dead || G.hush.state === 'sleep' ? null : G.hush.hp / G.hush.maxHp); }
   const sp = G.spells, key = s.slot1 && s.slot2 ? comboKey(s.slot1, s.slot2) : null;
@@ -604,7 +609,51 @@ function openPause() {
     { label: () => sure ? 'Press again to erase your save' : 'Start a new game', act: () => { if (!sure) { sure = true; return; } localStorage.removeItem(SAVE_KEY); location.reload(); } },
   ]);
 }
+// ---------- the start screen ----------
+const TITLE = { sel: 0, sure: false, controls: false, items: [] };
+function titleView(t) { // a slow wide orbit with you off to the right, so the title has the left of the screen
+  const p = G.player.pos, a = t * 0.045 + 2.2, R = 15, pos = new THREE.Vector3(p.x + Math.sin(a) * R, 0, p.z + Math.cos(a) * R);
+  const clear = (h) => { for (let i = 1; i <= 14; i++) { const f = i / 14, x = p.x + (pos.x - p.x) * f, z = p.z + (pos.z - p.z) * f, y = p.y + 1.4 + (h - 1.4) * f; // can you be seen from this height?
+    if (y < groundAt(x, z, y + 2) + 0.4) return false; for (const c of colliders) { const r = (c.cr ?? c.r) + 0.9 + f * f * 3.5; if (y < (c.ctop ?? c.top) + 1.5 && (x - c.x) ** 2 + (z - c.z) ** 2 < r * r) return false; } } return true; };
+  let h = 5.5; while (h < 18 && !clear(h)) h += 1.5; // rise over trees and buildings rather than hide you
+  TITLE.h = TITLE.h == null ? h : TITLE.h + (h - TITLE.h) * Math.min(1, (G.dtLast || 0.016) * 1.2); pos.y = Math.max(p.y + TITLE.h, groundAt(pos.x, pos.z, p.y + 20) + 3);
+  const fx = -Math.sin(a), fz = -Math.cos(a), at = new THREE.Vector3(p.x + fz * 5.5, p.y + 2.4, p.z - fx * 5.5); // a point to your left, so you stand right of centre
+  return (TITLE.view = { pos, at });
+}
+function saveLine() {
+  const s = G.state, hearts = Object.values(ISLE).filter((i) => s[i.flag]).length, worlds = 1 + ['cinder', 'rime', 'clock', 'tide'].filter((w) => s.wonders?.[w]).length;
+  const m = Math.round((s.playSecs || 0) / 60), time = m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+  const at = s.checkpoint === 'home' || !ISLE[s.checkpoint] ? 'Lantern Rest' : ISLE[s.checkpoint].name;
+  return [at, hearts ? `${hearts} heart${hearts > 1 ? 's' : ''} awake` : null, worlds > 1 ? `${worlds} worlds` : null, time].filter(Boolean).join(' &nbsp;&middot;&nbsp; ');
+}
+function titleItems() {
+  const has = G.state.wisps.length > 0;
+  return [
+    has && { label: 'Continue', sub: saveLine(), act: startPlay },
+    { label: !has ? 'Begin' : TITLE.sure ? 'Erase your journey? Press again' : 'New journey', sub: has && TITLE.sure ? 'Your save will be gone for good' : null,
+      act: () => { if (!has) return startPlay(); if (!TITLE.sure) { TITLE.sure = true; return; } localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('wispwild-begin', '1'); location.reload(); } },
+    { label: 'Controls', act: () => { TITLE.controls = true; ui.titleControls(true); } },
+    { label: `Picture quality: ${QNAMES[quality]}`, sub: 'Low is smoothest. Changing it reloads the page.', act: () => { localStorage.setItem(QUALITY_KEY, (quality + 1) % 3); location.reload(); } },
+  ].filter(Boolean);
+}
+function drawTitle() { const s = G.state; document.querySelector('.title-over').textContent = s.solar ? 'five worlds, all awake' : s.heart3 ? 'a world that found its light' : s.heart ? 'a world finding its light' : 'a world waiting for its light';
+  TITLE.items = titleItems(); TITLE.sel = Math.min(TITLE.sel, TITLE.items.length - 1); ui.titleMenu(TITLE.items, TITLE.sel, pickTitle); }
+function pickTitle(i, go) {
+  if (G.mode !== 'title' || TITLE.controls) return;
+  if (i !== TITLE.sel) { TITLE.sel = i; if (TITLE.items[i] && !/^Erase/.test(TITLE.items[i].label)) TITLE.sure = false; sfx('ui'); drawTitle(); }
+  if (go) { initAudio(); sfx('ui'); TITLE.items[i].act(); if (G.mode === 'title') drawTitle(); }
+}
+function updateTitle(inp) {
+  const P = inp.pressed;
+  if (TITLE.controls) { if (P.back || P.confirm || P.jump || P.pause || P.dodge) { TITLE.controls = false; ui.titleControls(false); sfx('ui'); } return; }
+  const n = TITLE.items.length;
+  if (P.down || P.up) { TITLE.sel = (TITLE.sel + (P.down ? 1 : n - 1)) % n; TITLE.sure = false; sfx('ui'); drawTitle(); }
+  if (P.confirm || P.jump || P.pause) pickTitle(TITLE.sel, true);
+  if (P.back && TITLE.sure) { TITLE.sure = false; drawTitle(); }
+}
+
 function startPlay() {
+  G.camView = null; G.titleBlend = TITLE.view ? 1 : 0; ui.titleControls(false);
   initAudio(); G.mode = 'play'; ui.hideTitle(); ui.showHud(true); cam.idle = 0; sfx('wisp');
   const s = G.state;
   if (s.checkpoint === 'cinder') ui.objective(s.heart6 ? 'The Glass Heart is awake. Roads of hot air lead west, east and north.' : `Seal the three ash vents of Cinderglass &nbsp; ${sum(s.cinder.vents)} / 3`, 10);
@@ -673,10 +722,10 @@ async function boot() {
   G.player.root.userData.global = true; G.ferryStone.mesh.userData.global = true; sky.userData.global = true; cloudSea.userData.global = true;
   world.onGrass = (gm) => placeNew(gm); growGrass(0, G.player.pos.x, G.player.pos.z, 12); // the grass you start on; the rest grows in the background
   G.region = regionAt(G.player.pos.x, G.player.pos.z, G.player.pos.y) || G.region; showLevel(G, levelFor(G.region));
-  updateCamera(0, true); G.mode = 'title'; G.ready = true; ui.titleReady(); localStorage.removeItem(BOOT_KEY);
+  updateCamera(0, true); G.mode = 'title'; G.ready = true; ui.titleReady(); drawTitle(); localStorage.removeItem(BOOT_KEY);
   if (crashed) ui.hint('The last visit did not finish loading, so picture quality is now Low. You can raise it in the pause menu.', 10);
   initInput(canvas, () => { if (G.mode === 'play') initAudio(); });
-  if (params.get('autostart')) startPlay();
+  if (params.get('autostart') || sessionStorage.getItem('wispwild-begin')) { sessionStorage.removeItem('wispwild-begin'); startPlay(); }
 
   let last = performance.now(), fpsT = 0, frames = 0, low = 0;
   function frame(now) {
