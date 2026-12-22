@@ -12,7 +12,7 @@
 //   South: a stone hut with a cracked door; a boulder gusted off the summit breaks it, and the heart blossom is inside.
 // State key `roll` ({ gongs: [..], nets: [..] }).
 import * as THREE from 'three';
-import { P, groundAt, colliders, ISLANDS } from './world.js';
+import { P, groundAt, rampAt, colliders, ISLANDS } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn } from './fx.js';
 import { sfx } from './audio.js';
@@ -27,7 +27,7 @@ const v3 = new THREE.Vector3(), AX = new THREE.Vector3(), Q = new THREE.Quaterni
 export class Roll {
   constructor(G) {
     this.G = G; const s = G.scene, st = G.state; st.roll = st.roll || {}; const S = st.roll; S.gongs = S.gongs || [0, 0, 0]; S.nets = S.nets || [];
-    this.t = 0; this.boulders = []; this.muds = []; this.gates = []; this.nets = []; this.gongs = []; this.chain = 0;
+    this.t = 0; this.boulders = []; this.muds = []; this.gates = []; this.nets = []; this.gongs = []; this.chain = 0; this.decks = []; this.xg = []; // decks: flat discs a dungeon adds for boulders to roll on; xg: a dungeon's own gongs
     const lv = this.lv = (o) => { o.userData.level = 'roll'; s.add(o); return o; };
     this.rockM = patchLit(new THREE.MeshLambertMaterial({ color: 0x8e887a, flatShading: true })); this.darkM = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a564c, flatShading: true }));
     this.woodM = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5636, flatShading: true })); this.bronzeM = patchLit(new THREE.MeshLambertMaterial({ color: 0xc08a4a, flatShading: true }));
@@ -36,14 +36,7 @@ export class Roll {
     const snap = this.snap = (p) => { p.y = groundAt(p.x, p.z, p.y + 8); return p; };
     this.y0 = snap(P('roll', 0, 40)).y;
     // ----- the gongs: a bronze disc in a wooden frame, a lamp on top -----
-    const gong = (p, face) => { const g = lv(new THREE.Group()); g.position.copy(p); g.rotation.y = Math.atan2(face.x, face.z); const side = new THREE.Vector3(face.z, 0, -face.x);
-      for (const e of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.4, 0.35), this.woodM); post.position.set(e * 1.9, 2.2, 0); g.add(post); }
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.35, 0.4), this.woodM); bar.position.y = 4.3; g.add(bar);
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.18, 24), this.bronzeM); disc.rotation.x = Math.PI / 2; disc.position.y = 2.4; g.add(disc);
-      const boss = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), this.bronzeM); boss.position.set(0, 2.4, 0.12); g.add(boss);
-      const col = { x: p.x, z: p.z, r: 1.3, top: p.y + 4.4 }; colliders.push(col);
-      const lamp = new Brazier('roll' + this.gongs.length, p.clone().setY(p.y + 4.5), s); lamp.obj.userData.level = 'roll';
-      const G1 = { i: this.gongs.length, pos: p, face: face.clone(), side, g, disc, col, lamp, swing: 0, rung: false }; this.gongs.push(G1); return G1; };
+    const gong = (p, face) => { const G1 = this.makeGong(p, face, 'roll' + this.gongs.length); G1.i = this.gongs.length; this.gongs.push(G1); return G1; };
     // ----- east: a chocked boulder on the hill, a plank gate at the foot, the gong beyond -----
     gong(snap(P('roll', 34, 0)), new THREE.Vector3(-1, 0, 0)); this.gate(snap(P('roll', 19, 0)), new THREE.Vector3(1, 0, 0));
     this.east = this.addBoulder(snap(P('roll', 8, 0)), { chock: new THREE.Vector3(1, 0, 0) });
@@ -82,8 +75,8 @@ export class Roll {
   // a boulder resting in its cradle; o.chock: the downhill direction, where a wooden chock holds it
   addBoulder(p, o = {}) { const G = this.G, m = this.lv(new THREE.Mesh(this.bGeo, this.rockM)); m.castShadow = true; m.rotation.set(Math.random() * 3, Math.random() * 3, 0);
     const b = { i: this.boulders.length, cradle: p.clone(), pos: p.clone().setY(p.y + BR), vel: new THREE.Vector3(), m, state: 'rest', gone: 0, air: false, lastSp: 0, chockDir: o.chock || null, chock: null, lane: o.lane || null };
-    b.plat = { x: p.x, z: p.z, r: 1.15, top: b.pos.y + BR * 0.92, bottom: b.pos.y + 0.1, solid: true, vx: 0, vz: 0, vy: 0 }; G.platforms.push(b.plat);
-    if (o.chock) { const c = this.lv(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 0.9), this.woodM)); const cp = p.clone().addScaledVector(o.chock, BR + 0.35); cp.y = groundAt(cp.x, cp.z, cp.y + 3) + 0.35; c.position.copy(cp); c.rotation.y = Math.atan2(o.chock.x, o.chock.z); c.rotation.x = -0.35;
+    b.plat = { x: p.x, z: p.z, r: 1.15, top: b.pos.y + BR * 0.8, bottom: b.pos.y + 0.1, solid: true, vx: 0, vz: 0, vy: 0 }; G.platforms.push(b.plat);
+    if (o.chock) { const c = this.lv(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 0.9), this.woodM)); const cp = p.clone().addScaledVector(o.chock, BR + 0.35); cp.y = this.floor(cp.x, cp.z, p.y + 2) + 0.35; c.position.copy(cp); c.rotation.y = Math.atan2(o.chock.x, o.chock.z); c.rotation.x = -0.35;
       b.chock = { m: c, pos: cp, burnt: false }; b.state = 'held'; }
     m.position.copy(b.pos); this.boulders.push(b); return b; }
   // a plank gate across a boulder's way; fire burns it
@@ -97,11 +90,21 @@ export class Roll {
     for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4, l = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, BR + 0.3, 4), this.ropeM); l.position.set(Math.cos(a) * 1.2, -BR / 2, Math.sin(a) * 1.2); l.rotation.z = Math.cos(a) * 0.4; l.rotation.x = -Math.sin(a) * 0.4; g.add(l); }
     for (const e of [-1, 1]) { const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, w + 0.4, 4), this.ropeM); rope.rotation.z = Math.PI / 2; rope.position.set(0, -0.05, e * 1.6); g.add(rope); }
     const n = { i: this.nets.length, pos: p, top: p.y, g, b: null, plat: { x: p.x, z: p.z, r: 1.9, top: p.y, bottom: p.y - 0.4, solid: false } }; G.platforms.push(n.plat); this.nets.push(n); return n; }
+  // a gong frame with its lamp; the world's three are in `gongs`, a dungeon's own go in `xg` with an onRing
+  makeGong(p, face, id) { const s = this.G.scene, lv = this.lv, g = lv(new THREE.Group()); g.position.copy(p); g.rotation.y = Math.atan2(face.x, face.z); const side = new THREE.Vector3(face.z, 0, -face.x);
+      for (const e of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.4, 0.35), this.woodM); post.position.set(e * 1.9, 2.2, 0); g.add(post); }
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.35, 0.4), this.woodM); bar.position.y = 4.3; g.add(bar);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.18, 24), this.bronzeM); disc.rotation.x = Math.PI / 2; disc.position.y = 2.4; g.add(disc);
+      const boss = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8), this.bronzeM); boss.position.set(0, 2.4, 0.12); g.add(boss);
+      const col = { x: p.x, z: p.z, r: 1.3, top: p.y + 4.4 }; colliders.push(col);
+      const lamp = new Brazier(id, p.clone().setY(p.y + 4.5), s); lamp.obj.userData.level = 'roll';
+      return { i: -1, pos: p, face: face.clone(), side, g, disc, col, lamp, swing: 0, rung: false }; }
   lights() { return this.lamps; }
   restore() { const G = this.G, S = G.state.roll; this.gongs.forEach((g, i) => { if (S.gongs[i]) { g.rung = true; g.lamp.light(G, true); } }); this.heart.setProgress(S.gongs.filter(Boolean).length);
     let k = 0; for (const n of this.nets) if (S.nets[n.i]) { const b = this.west[k++]; if (b) this.catchIn(b, n, true); } }
   // the ground under a boulder: the islands, and nets that hold a boulder
-  floor(x, z, y) { let f = groundAt(x, z, y + 1); for (const n of this.nets) if (n.b && Math.hypot(x - n.pos.x, z - n.pos.z) < 2.5 && n.top > f) f = n.top; return f; }
+  floor(x, z, y) { let f = Math.max(groundAt(x, z, y + 1), rampAt(x, z, y + 0.3)); for (const n of this.nets) if (n.b && Math.hypot(x - n.pos.x, z - n.pos.z) < 2.5 && n.top > f) f = n.top;
+    for (const d of this.decks) if ((x - d.x) ** 2 + (z - d.z) ** 2 < d.r * d.r && d.top <= y + 1 && d.top > f) f = d.top; return f; }
   release(b) { if (b.state !== 'held') return; b.state = 'rest'; if (b.chock) { b.chock.burnt = true; b.chock.m.visible = false; burst(b.chock.pos, { n: 30, color: 0xff9a40, speed: 5, life: 0.7, size: 0.45, up: 2 }); } sfx('burn'); this.G.hintOnce('roll-chock', 'The chock burns away, and the boulder starts to roll.', 6); }
   catchIn(b, n, quiet) { const S = this.G.state.roll; n.b = b; b.state = 'net'; b.vel.set(0, 0, 0); b.pos.set(n.pos.x, n.top - BR + 0.15, n.pos.z); n.plat.solid = true; n.plat.top = n.top; b.plat.solid = false; S.nets[n.i] = 1; b.m.position.copy(b.pos);
     if (quiet) return; sfx('thud'); rumble(0.6, 0.5, 200); this.G.shake(0.3); burst(b.pos.clone().setY(n.top), { n: 30, color: 0xb8a070, speed: 5, life: 0.6, size: 0.45, up: 2 });
@@ -109,21 +112,22 @@ export class Roll {
   respawn(b) { b.state = b.chock ? 'held' : 'rest'; b.pos.copy(b.cradle).setY(b.cradle.y + BR); b.vel.set(0, 0, 0); b.m.visible = true; b.m.scale.setScalar(0.2); b.plat.solid = true; if (b.chock) { b.chock.burnt = false; b.chock.m.visible = true; }
     burst(b.pos, { n: 24, color: 0xc8c0b0, speed: 4, life: 0.6, size: 0.5, up: 2 }); sfx('pop'); }
   ring(gg, b) { const G = this.G, S = G.state.roll; gg.swing = 1; sfx('gong'); rumble(0.9, 0.7, 300); G.shake(0.5); burst(gg.disc.getWorldPosition(v3).clone(), { n: 60, color: 0xffd090, speed: 9, life: 1, size: 0.5, up: 2 });
+    if (gg.onRing) { if (!gg.rung) { gg.rung = true; gg.lamp.light(G, true); gg.onRing(b); } return; } // a dungeon's gong
     if (G.player.standingOn === b.plat) this.rodeIn = G.time; // the feat: ride one in
     if (gg.rung) return; gg.rung = true; S.gongs[gg.i] = 1; gg.lamp.light(G, true); const n = S.gongs.filter(Boolean).length; this.heart.setProgress(n); sfx('heart');
     if (n < 3) { G.ui.banner('a gong rings out', `${n} of 3`, 'Its light finds the heart'); G.ui.objective(`Ring the three gongs of Tumbledown &nbsp; ${n} / 3`, 9); } else { G.ui.banner('all three ring', 'The Roll Heart stirs', 'Go to the heart'); G.ui.objective('Wake the Roll Heart', 14); } G.save(); }
   breakDoor() { const D = this.door, G = this.G; if (D.broken) return; D.broken = true; D.m.visible = D.crack.visible = false; const k = colliders.indexOf(D.col); if (k >= 0) colliders.splice(k, 1);
     burst(D.pos.clone().setY(D.pos.y + 1.6), { n: 70, color: 0x8e887a, speed: 9, life: 1, size: 0.6, up: 3 }); sfx('thunder'); rumble(1, 0.8, 400); G.shake(0.7); G.quests.solve?.('roll-hut', false); G.ui.hint('The door bursts. Something grows inside.', 5); }
-  mud(x, z) { const G = this.G, y = groundAt(x, z, 1e9); if (y === -Infinity) return; if (this.muds.length >= 4) { const o = this.muds.shift(); G.scene.remove(o.m); }
-    const m = this.lv(new THREE.Mesh(this.mudG, this.mudM)); m.position.set(x, y + 0.06, z); this.muds.push({ x, z, r: 2.8, t: MUD_T, m }); G.hintOnce('roll-mud', 'Water makes mud here. A boulder that rolls into it stops dead.', 6); }
-  inMud(p) { return this.muds.some((u) => u.t > 0.5 && Math.hypot(p.x - u.x, p.z - u.z) < u.r); }
+  mud(x, z, yRef = 1e9) { const G = this.G, y = this.floor(x, z, yRef); if (y === -Infinity) return; if (this.muds.length >= 4) { const o = this.muds.shift(); G.scene.remove(o.m); }
+    const m = this.lv(new THREE.Mesh(this.mudG, this.mudM)); m.position.set(x, y + 0.06, z); this.muds.push({ x, y, z, r: 2.8, t: MUD_T, m }); G.hintOnce('roll-mud', 'Water makes mud here. A boulder that rolls into it stops dead.', 6); }
+  inMud(p) { return this.muds.some((u) => u.t > 0.5 && Math.abs(p.y - u.y) < 3.2 && Math.hypot(p.x - u.x, p.z - u.z) < u.r); }
   // ----- hooks -----
   fireAt(pos, r) { const G = this.G; if (G.level !== 'roll') return false; let hit = false;
     for (const b of this.boulders) if (b.state === 'held' && b.chock && !b.chock.burnt && b.chock.pos.distanceTo(pos) < r + 1.3) { this.release(b); hit = true; }
     for (const gt of this.gates) if (!gt.burnt && gt.top.distanceTo(pos) < r + 2.6) { gt.burnt = true; gt.g.visible = false; for (const c of gt.cols) { const k = colliders.indexOf(c); if (k >= 0) colliders.splice(k, 1); } sfx('burn'); burst(gt.top, { n: 60, color: 0xff9a40, speed: 7, life: 1, size: 0.5, up: 3 }); hit = true; }
     for (const u of this.muds) if (Math.hypot(pos.x - u.x, pos.z - u.z) < u.r + r && Math.abs(pos.y - u.m.position.y) < 2) u.t = Math.min(u.t, 0.6); // fire dries mud
     return hit; }
-  waterAt(pos, r) { const G = this.G; if (G.level !== 'roll') return false; const gy = groundAt(pos.x, pos.z, pos.y + 2); if (pos.y - gy < 3.4) this.mud(pos.x, pos.z); return false; }
+  waterAt(pos, r) { const G = this.G; if (G.level !== 'roll') return false; const gy = this.floor(pos.x, pos.z, pos.y + 1); if (pos.y - gy < 3.4) this.mud(pos.x, pos.z, pos.y + 1); return false; }
   gust(pl, f) { const G = this.G; if (G.level !== 'roll') return; let best = null, bd = 1e9;
     for (const b of this.boulders) { if (b.state === 'net' || b.state === 'gone') continue; const riding = pl.standingOn === b.plat, dx = b.pos.x - pl.pos.x, dz = b.pos.z - pl.pos.z, d = riding ? -1 : Math.hypot(dx, dz);
       if (!riding && !(d < 12 && Math.abs(b.pos.y - pl.pos.y) < 5 && (dx * f.x + dz * f.z) / Math.max(d, 0.01) > 0.55)) continue; if (d < bd) { bd = d; best = b; } } // only the nearest one: you bowl one at a time
@@ -161,7 +165,7 @@ export class Roll {
     const sp0 = Math.hypot(v.x, v.z);
     for (const c of colliders) { if (c.camOnly || p.y - BR * 0.6 > c.top || p.y + BR < (c.bottom ?? -1e9)) continue; const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + BR * 0.85, d = Math.hypot(dx, dz); if (d >= rr || d < 1e-4) continue;
       const nx = dx / d, nz = dz / d, vn = v.x * nx + v.z * nz; p.x = c.x + nx * rr; p.z = c.z + nz * rr;
-      if (vn < 0) { const gg = this.gongs.find((g) => g.col === c); if (gg && sp0 > RING) this.ring(gg, b); else if (c === this.door.col && sp0 > 5) this.breakDoor(); else if (-vn > 4) { sfx('thud'); G.shake(0.2); } v.x -= 1.35 * vn * nx; v.z -= 1.35 * vn * nz; } }
+      if (vn < 0) { const gg = this.gongs.find((g) => g.col === c) || this.xg.find((g) => g.col === c); if (gg && sp0 > RING) this.ring(gg, b); else if (c === this.door.col && sp0 > 5) this.breakDoor(); else if (-vn > 4) { sfx('thud'); G.shake(0.2); } v.x -= 1.35 * vn * nx; v.z -= 1.35 * vn * nz; } }
     for (const q of G.spells.pillars) { if (q.life <= 0 || q.top < p.y - BR * 0.5) continue; const dx = p.x - q.x, dz = p.z - q.z, rr = q.r + BR * 0.9, d = Math.hypot(dx, dz); if (d >= rr || d < 1e-4) continue;
       const nx = dx / d, nz = dz / d, vn = v.x * nx + v.z * nz; p.x = q.x + nx * rr; p.z = q.z + nz * rr; if (vn < 0) { v.x -= 1.15 * vn * nx; v.z -= 1.15 * vn * nz; v.x *= 0.5; v.z *= 0.5; if (-vn > 3) { sfx('thud'); G.hintOnce('roll-pillar', 'A Terra pillar stops a boulder like a wall.', 6); } } }
     for (const o of this.boulders) { if (o === b || o.state === 'gone' || o.state === 'net') continue; const dx = p.x - o.pos.x, dz = p.z - o.pos.z, dy = p.y - o.pos.y, d = Math.hypot(dx, dz, dy), rr = 2 * BR; if (d >= rr || d < 1e-4) continue;
@@ -175,16 +179,19 @@ export class Roll {
       for (const g of G.gloomlings) if (!g.dead && g.isle === 'roll' && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < BR + 0.7 && Math.abs(g.pos.y + 0.6 - p.y) < BR + 0.8) g.damage(2, p, G, 12, true); }
     // roll the mesh
     const mx = p.x - ox, mz = p.z - oz, dist = Math.hypot(mx, mz); if (dist > 1e-4 && !b.air) { AX.set(mz, 0, -mx).normalize(); Q.setFromAxisAngle(AX, dist / BR); b.m.quaternion.premultiply(Q); }
-    b.m.position.copy(p); Object.assign(b.plat, { x: p.x, z: p.z, top: p.y + BR * 0.92, bottom: p.y + 0.1, vx: v.x, vz: v.z, vy: (p.y - oy) / Math.max(dt, 1e-3), solid: true });
+    b.m.position.copy(p); Object.assign(b.plat, { x: p.x, z: p.z, top: p.y + BR * 0.8, // a little low, so one jump gets you on top
+      bottom: p.y + 0.1, vx: v.x, vz: v.z, vy: (p.y - oy) / Math.max(dt, 1e-3), solid: true });
     if (sp > 4 && !b.air && Math.random() < dt * sp * 1.5) spawn(v3.set(p.x, p.y - BR + 0.2, p.z), { x: -v.x * 0.15 + (Math.random() - 0.5), y: 1.5, z: -v.z * 0.15 + (Math.random() - 0.5) }, { color: 0xa89878, life: 0.5, size: 0.3, gravity: 6 });
     b.lastSp = sp;
   }
   update(dt) {
     const G = this.G; this.t += dt; this.heart.update(dt, G); for (const l of this.lamps) l.update?.(dt, G);
-    for (const gg of this.gongs) if (gg.swing > 0) { gg.swing = Math.max(0, gg.swing - dt * 0.5); gg.disc.rotation.y = Math.sin(this.t * 14) * 0.25 * gg.swing; }
+    for (const l of this.xg) l.lamp.update?.(dt, G); for (const gg of [...this.gongs, ...this.xg]) if (gg.swing > 0) { gg.swing = Math.max(0, gg.swing - dt * 0.5); gg.disc.rotation.y = Math.sin(this.t * 14) * 0.25 * gg.swing; }
     for (let i = this.muds.length - 1; i >= 0; i--) { const u = this.muds[i]; u.t -= dt; u.m.material.opacity = 0.85; u.m.scale.setScalar(Math.min(1, u.t / 1.2 + 0.05)); if (u.t <= 0) { G.scene.remove(u.m); this.muds.splice(i, 1); } }
     if (G.level !== 'roll') return;
     const n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n; for (let k = 0; k < n; k++) for (const b of this.boulders) this.step(b, h);
+    const pl = G.player, pp = pl.pos; for (const b of this.boulders) { if (b.state === 'gone' || b.state === 'net' || pl.standingOn === b.plat) continue; // a boulder is solid from the side
+      const dx = pp.x - b.pos.x, dz = pp.z - b.pos.z, d = Math.hypot(dx, dz), rr = BR + 0.45; if (d < rr && d > 1e-4 && pp.y < b.pos.y + BR * 0.6 && pp.y > b.pos.y - BR - 1.6) { pp.x = b.pos.x + dx / d * rr; pp.z = b.pos.z + dz / d * rr; } }
     if (Math.random() < dt * 3) { const a = Math.random() * 6.283, d = Math.random() * 30, p = G.player.pos; spawn(v3.set(p.x + Math.cos(a) * d, p.y + 1 + Math.random() * 4, p.z + Math.sin(a) * d), { x: 2.2, y: 0.1, z: 0.6 }, { color: 0xe8e0d0, life: 2.5, size: 0.1 }); }
   }
 }

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   // helper inside page
   await ev(() => { window.T = {
     pos: () => { const q = __G.player.pos; return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2)]; },
-    tp: (x, y, z) => { const V = __G.player.pos.constructor; for (let w = 0; w < 600 && __G.celeb; w++) __sim(1); __G.player.teleport(new V(x, y, z)); __sim(30); }, // a shard celebration freezes play: wait it out first
+    tp: (x, y, z) => { const V = __G.player.pos.constructor; for (let w = 0; w < 600 && __G.celeb; w++) __sim(1); for (let w = 0; w < 60 && __G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); __G.player.teleport(new V(x, y, z)); __sim(30); }, // a shard celebration freezes play, and a thank-you blocks the helm: see both out first
     face: (x, z) => { const q = __G.player.pos; __G.player.yaw = Math.atan2(x - q.x, z - q.z); __cam.yaw = __G.player.yaw - Math.PI; },
     // look at one gloomling alone: the others are parked so they cannot steal the aim
     solo: (g) => { T.parked = __G.gloomlings.filter((x) => x !== g && !x.dead); T.parked.forEach((x) => { x.dead = true; }); },
@@ -727,6 +727,28 @@ const { chromium } = require('playwright');
       for (let f = 0; f < 120 && g.phase !== 'dazed'; f++) { __sim(1); pl.hp = pl.maxHp; } how.push(g.phase); for (let k = 0; k < 3; k++) { G.spells.fireAt(g.hitSphere().clone(), 1); __sim(5); } pl.hp = pl.maxHp; }
     o.how = how.join(','); o.rumble = g.dead && !!s.guard.roll; o.charm = !!G.charms.on('tumble') || (s.charms || []).includes('tumble'); G.peace = true; T.unplain(); return o; });
   check('Tumbledown: a boulder ridden into the east gong (the feat), mud stops the north boulder and a gust bowls it in, three nets and the islet gong, the Roll Heart, the hut door broken for the blossom, Tobin\'s strike, the Rumbleback', r.found && r.there && r.onB && r.east && r.feat && r.mud && r.north && r.nets === '111' && r.west && r.heart && r.door && r.blossom && r.tobin && r.woke && r.armour && r.rumble, JSON.stringify(r));
+  // the Rumble Mill, Tumbledown's dungeon: mud and a gust send the chute boulder into the gong (the portcullis rises); mud at the foot of the
+  // second chute piles the stream up to climb over; mud under the overhang stops the floor's boulder there, a step up to the top
+  r = await ev(async () => { const G = __G, M = G.mill, R = G.roll, pl = G.player, o = {}; G.peace = true; T.plain();
+    const walk = (to, n = 120) => { for (let f = 0; f < n; f++) { T.face(to.x, to.z); const d = Math.hypot(pl.pos.x - to.x, pl.pos.z - to.z); __sim(1, { axes: { moveY: d > 0.5 ? -1 : 0 } }); if (d < 0.6 && pl.grounded) break; } };
+    const shove = (b, to) => { const dx = to.x - b.pos.x, dz = to.z - b.pos.z, d = Math.hypot(dx, dz); T.tp(b.pos.x - dx / d * 3.6, b.pos.y, b.pos.z - dz / d * 3.6); T.face(to.x, to.z); __sim(1); G.spells.cd.gale = 0; G.spells.cast('gale'); };
+    const settle = (b, n = 300) => { for (let f = 0; f < n; f++) { __sim(1); if (f > 30 && Math.hypot(b.vel.x, b.vel.z) < 0.05) break; } };
+    T.tp(M.B1.x - M.dir.x * 3, M.y0 + 1, M.B1.z - M.dir.z * 3 + 4); o.seen = !!G.state.mill.seen; o.shut = !G.state.mill.gate;
+    const u1 = M.dir.clone().negate(), mp = M.B1.clone().addScaledVector(u1, 2.5); R.mud(mp.x, mp.z, M.y0 + 2); G.spells.fireAt(M.first.chock.pos.clone(), 1); settle(M.first); o.mud = R.inMud(M.first.pos);
+    shove(M.first, M.gong.pos); for (let f = 0; f < 200 && !G.state.mill.gate; f++) __sim(1); o.gate = !!G.state.mill.gate; __sim(100);
+    T.tp(M.B1.x, M.y0 + 1, M.B1.z); walk(M.f1, 200); o.f1 = Math.abs(pl.pos.y - M.f1.y) < 0.3;
+    const u2 = M.u2, foot = M.B2.clone().addScaledVector(u2, 0.5), sd = new pl.pos.constructor(-u2.z, 0, u2.x); T.tp(M.B2.x + sd.x * 3.2 + u2.x * 1.5, M.f1.y + 0.5, M.B2.z + sd.z * 3.2 + u2.z * 1.5); R.mud(foot.x, foot.z, M.f1.y + 2); __sim(420);
+    o.pile = M.stream.filter((b) => b.state === 'rest' && R.inMud(b.pos)).length; T.tp(M.B2.x + u2.x * 1.8, M.f1.y + 0.5, M.B2.z + u2.z * 1.8);
+    for (let f = 0; f < 300; f++) { T.face(M.A2.x, M.A2.z); __sim(1, { axes: { moveY: -1 }, press: f % 14 === 2 ? ['jump'] : [] }); pl.hp = pl.maxHp; if (pl.pos.y > M.f2.y - 0.3 && pl.grounded) break; } o.f2 = Math.abs(pl.pos.y - M.f2.y) < 0.3;
+    const L = M.lens, b3 = M.last; R.mud(L.x, L.z, M.f2.y + 2); shove(b3, L); settle(b3, 200); o.step = Math.hypot(b3.pos.x - L.x, b3.pos.z - L.z) < 1;
+    const back = b3.pos.clone().addScaledVector(M.dirT, -2.6); T.tp(back.x, M.f2.y + 0.5, back.z); T.face(b3.pos.x, b3.pos.z); __sim(1, { press: ['jump'], held: ['jump'] });
+    for (let f = 0; f < 90; f++) { __sim(1, { axes: { moveY: Math.hypot(pl.pos.x - b3.pos.x, pl.pos.z - b3.pos.z) > 0.4 ? -1 : 0 }, held: f < 30 ? ['jump'] : [] }); if (pl.standingOn === b3.plat) break; }
+    const ctr = b3.pos.clone().addScaledVector(M.dirT, 0.8); for (let f = 0; f < 30; f++) { T.face(ctr.x, ctr.z); __sim(1, { axes: { moveY: Math.hypot(pl.pos.x - ctr.x, pl.pos.z - ctr.z) > 0.3 ? -1 : 0 } }); } o.onStep = pl.standingOn === b3.plat;
+    T.face(M.T.x, M.T.z); __sim(1, { press: ['jump'], held: ['jump'] }); for (let f = 0; f < 60; f++) { __sim(1, { axes: { moveY: -0.5 }, held: ['jump'] }); if (f > 10 && pl.grounded) break; } o.top = Math.abs(pl.pos.y - M.T.y) < 0.3;
+    __sim(30); o.guards = M.guards.length === 6; for (const g of M.guards) g.dead = true; __sim(10);
+    const c = M.chest.position; T.tp(c.x + 1.5, c.y + 0.5, c.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    o.done = !!G.state.mill.done && G.dodgeMul > 1.3; const sh = G.missions.shards['roll-mill']; o.shard = !!G.state.solved['m-' + sh.id]; T.unplain(); return o; });
+  check('the Rumble Mill: mud and a gust ring the gong, the portcullis rises; mud piles the stream up to climb; a boulder stopped under the overhang is the step to the top; the garrison, the Millstone Greaves', r.seen && r.shut && r.mud && r.gate && r.f1 && r.pile >= 1 && r.f2 && r.step && r.onStep && r.top && r.guards && r.done && r.shard, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

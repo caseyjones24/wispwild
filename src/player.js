@@ -86,7 +86,7 @@ export class Player {
     if (this.pound) { this.poundT -= dt; v.x = v.z = 0; v.y = this.poundT > 0 ? 0 : -POUND_V; }
     if (!this.frozen && input.pressed.dodge && this.dodgeCd <= 0 && (this.grounded || (this.airDodges || 0) < (G.sash ? 2 : 1))) { // the Tumbler's Sash: two in the air
       const dx = wl > 0.001 ? wx : Math.sin(this.yaw), dzz = wl > 0.001 ? wz : Math.cos(this.yaw);
-      v.x = dx * DODGE_V; v.z = dzz * DODGE_V; if (!this.grounded) { v.y = Math.max(v.y, 3.5); this.airDodged = true; this.airDodges = (this.airDodges || 0) + 1; }
+      v.x = dx * DODGE_V * (G.dodgeMul || 1); v.z = dzz * DODGE_V * (G.dodgeMul || 1); if (!this.grounded) { v.y = Math.max(v.y, 3.5); this.airDodged = true; this.airDodges = (this.airDodges || 0) + 1; }
       this.yaw = Math.atan2(dx, dzz); this.dodgeT = 0.3; this.dodgeCd = !this.grounded && G.sash ? 0.32 : 0.65; this.iframes = Math.max(this.iframes, 0.38);
       this.oneShot('Dodge_Forward', 0.34, 1.5); sfx('dodge'); burst(p.clone().setY(p.y + 0.6), { n: 10, color: 0xcfe8ff, speed: 3, life: 0.4, size: 0.35 }); this.bowled = new Set();
     }
