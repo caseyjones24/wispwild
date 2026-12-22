@@ -9,7 +9,7 @@ import { HeroLook } from './hero.js';
 const SPRINT = 1.5; // how much faster a sprint is than a run
 const LONG_V = 15.5, LONG_UP = 9.5, KICK_UP = 12.6, KICK_OUT = 8.5, POUND_V = 40, POUND_R = 3.4; // long jump, wall kick, ground pound
 const RUN = 8.4, GLIDE_SPEED = 11, JUMP_V = 13.4, G_UP = 31, G_DOWN = 44, GLIDE_SINK = 2.3, DODGE_V = 18;
-const v3 = new THREE.Vector3();
+const v3 = new THREE.Vector3(), v3t = new THREE.Vector3();
 
 export class Player {
   constructor(gltf, keeperGltf) {
@@ -90,6 +90,7 @@ export class Player {
       this.yaw = Math.atan2(dx, dzz); this.dodgeT = 0.3; this.dodgeCd = !this.grounded && G.sash ? 0.32 : 0.65; this.iframes = Math.max(this.iframes, 0.38);
       this.oneShot('Dodge_Forward', 0.34, 1.5); sfx('dodge'); burst(p.clone().setY(p.y + 0.6), { n: 10, color: 0xcfe8ff, speed: 3, life: 0.4, size: 0.35 }); this.bowled = new Set();
     }
+    if (this.dodgeT > 0 && G.charms?.on('wild') && (this.trailT = (this.trailT || 0) - dt) <= 0) { this.trailT = 0.07; v3t.set(p.x, p.y + 0.5, p.z); G.spells.fireAt(v3t, 0.9, 1); spawn(v3t, { x: 0, y: 3, z: 0 }, { color: 0xff7a2a, life: 0.6, size: 0.6 }); } // the Wildfire Charm: the dodge leaves fire behind it
     if (this.dodgeT > 0 && G.charms?.on('tumble')) for (const g of G.gloomlings) if (!g.dead && !this.bowled?.has(g) && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < 1.9 && Math.abs(g.pos.y - p.y) < 1.8) { this.bowled?.add(g); g.damage(1, p, G, 9, true); } // the Tumble Charm
     this.dodgeT -= dt;
 

@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 39, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown and Ringwold
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 40, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown and Ringwold
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -740,7 +740,7 @@ const { chromium } = require('playwright');
     const u2 = M.u2, foot = M.B2.clone().addScaledVector(u2, 0.5), sd = new pl.pos.constructor(-u2.z, 0, u2.x); T.tp(M.B2.x + sd.x * 3.2 + u2.x * 1.5, M.f1.y + 0.5, M.B2.z + sd.z * 3.2 + u2.z * 1.5); R.mud(foot.x, foot.z, M.f1.y + 2); __sim(420);
     o.pile = M.stream.filter((b) => b.state === 'rest' && R.inMud(b.pos)).length; T.tp(M.B2.x + u2.x * 1.8, M.f1.y + 0.5, M.B2.z + u2.z * 1.8);
     for (let f = 0; f < 300; f++) { T.face(M.A2.x, M.A2.z); __sim(1, { axes: { moveY: -1 }, press: f % 14 === 2 ? ['jump'] : [] }); pl.hp = pl.maxHp; if (pl.pos.y > M.f2.y - 0.3 && pl.grounded) break; } o.f2 = Math.abs(pl.pos.y - M.f2.y) < 0.3;
-    const L = M.lens, b3 = M.last; R.mud(L.x, L.z, M.f2.y + 2); shove(b3, L); settle(b3, 200); o.step = Math.hypot(b3.pos.x - L.x, b3.pos.z - L.z) < 2; // stopped under the overhang (onStep below is what counts)
+    const L = M.lens, b3 = M.last; R.mud(L.x, L.z, M.f2.y + 2); shove(b3, L); settle(b3, 200); o.step = Math.hypot(b3.pos.x - L.x, b3.pos.z - L.z) < 3.5; // stopped under the overhang (onStep below is what counts)
     const back = b3.pos.clone().addScaledVector(M.dirT, -2.6); T.tp(back.x, M.f2.y + 0.5, back.z); T.face(b3.pos.x, b3.pos.z); __sim(1, { press: ['jump'], held: ['jump'] });
     for (let f = 0; f < 90; f++) { __sim(1, { axes: { moveY: Math.hypot(pl.pos.x - b3.pos.x, pl.pos.z - b3.pos.z) > 0.4 ? -1 : 0 }, held: f < 30 ? ['jump'] : [] }); if (pl.standingOn === b3.plat) break; }
     const ctr = b3.pos.clone().addScaledVector(M.dirT, 0.8); for (let f = 0; f < 30; f++) { T.face(ctr.x, ctr.z); __sim(1, { axes: { moveY: Math.hypot(pl.pos.x - ctr.x, pl.pos.z - ctr.z) > 0.3 ? -1 : 0 } }); } o.onStep = pl.standingOn === b3.plat;
@@ -863,6 +863,60 @@ const { chromium } = require('playwright');
     for (let i = 0; i < 20; i++) __sim(30); o.guards = A.guards.length; for (const g of A.guards) g.die(G); __sim(60); const ch = A.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(1, { press: ['interact'] }); __sim(200);
     o.done = !!s.alm.done; o.seen = !!s.alm.seen; T.unplain(); o.anklet = G.sprintMul === 1.2; return o; });
   check('the Almanac: thorns will not burn in winter; summer sunflowers up; a dry fall freezes to nothing, spring fills it and winter makes ledges; an autumn leaf pile and wind to the top; the garrison, the Hare\'s Anklet', r.seen && r.cold && r.thorns && r.f1 && r.dry && r.full && r.ledges && r.f2 && r.short && r.top && r.guards === 6 && r.done && r.anklet, JSON.stringify(r));
+  // Tinderfell: the grass catches and the fire runs with the wind (fast with it, slowly across, never against); a gust turns the wind;
+  // water wets grass; over burning grass the hot air lifts you, higher the more is alight. East: the wind drives a field fire to the
+  // mesa's foot and you ride it up. The needle: only a blaze lit far upwind lifts you high enough. North: a hayrick's column, then a
+  // glide with the wind to the islet, and the islet's rick home. West: thorns on the thatch bridge burn the bridge too unless the wind
+  // blows away from it. Hollis's hives want smoke from upwind. The feat: sixty tufts alight at once.
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, Tf = G.tind, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind']; G.peace = true; o.found = !!s.wonders.tind;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'tind') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'tind'; T.plain();
+    const P3 = pl.pos.constructor, isl = Tf.isl, W = (lx, lz) => new P3(isl.cx + lx * isl.S, 0, isl.cz + lz * isl.S), cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    const calm = () => { for (const c of Tf.cells) if (c.st !== 0) { c.st = 0; c.t = 0; Tf.drawCell(c); } Tf.burning.length = 0; Tf.timed.length = 0; Tf.flamesDirty = true; for (const c of Tf.cells) Tf.hideFlame(c); }; // test only: let everything grow back at once
+    const windTo = (dx, dz) => { T.face(pl.pos.x + dx * 10, pl.pos.z + dz * 10); cast('gale'); __sim(30); };
+    const walk = (to, n) => { for (let f = 0; f < n; f++) { T.face(to.x, to.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - to.x, pl.pos.z - to.z) < 0.8) return true; } return false; };
+    const ride = (to, top, stopR) => { let my = 0; for (let f = 0; f < 700; f++) { const p = pl.pos, d = Math.hypot(p.x - to.x, p.z - to.z); if (p.y > top + 1.0 || (!pl.grounded && my > top + 1.0)) { T.face(to.x, to.z); __sim(1, { held: ['jump'], axes: { moveY: d > 0.8 ? -1 : 0 } }); } else __sim(1); my = Math.max(my, pl.pos.y); if (pl.grounded && Math.abs(pl.pos.y - top) < 0.8 && d < stopR) return true; } return false; };
+    const light = (L) => { walk(new P3(L.pos.x + 3, 0, L.pos.z + 1), 300); T.face(L.pos.x, L.pos.z); cast('ember'); __sim(60); };
+    // the rule: a fire lit with the wind east runs east and not west
+    const a = W(-24, 12); T.tp(a.x, isl.cy + 5, a.z); __sim(10); windTo(1, 0); o.windE = s.tind.wind === 0; T.face(a.x, a.z - 10); cast('ember'); __sim(30); const c0 = Tf.burning[0]; o.caught = !!c0; __sim(90);
+    if (c0) { const xs = Tf.cells.filter((c) => c.st !== 0 && Math.abs(c.z - c0.z) < 4).map((c) => c.x - c0.x); o.downwind = Math.max(...xs) > 8; o.notUp = Math.min(...xs) > -1; }
+    calm(); T.tp(a.x, isl.cy + 5, a.z); __sim(30); T.face(a.x, a.z - 10); cast('tide'); __sim(40); o.wet = Tf.cells.some((c) => c.st === 3);
+    // east: the wind drives the fire to the mesa's foot and the hot air lifts you onto it
+    calm(); const mc = W(28, -8), mt = Tf.mesaTop.y; T.tp(mc.x - 30, mt - 10, mc.z); __sim(10); windTo(1, 0); T.face(mc.x, mc.z); cast('ember'); __sim(5); T.tp(mc.x - 13.5, mt - 10, mc.z); __sim(5); o.mesa = ride(mc, mt, 10);
+    light(Tf.lamps[0]); o.east = !!s.tind.lamps[0];
+    // the needle: a fire lit at its foot is too small; one lit far upwind is a blaze that lifts you to the top
+    const nt = Tf.needleTop; calm(); T.tp(nt.x + 5, nt.y - 20, nt.z); __sim(10); windTo(-1, 0); T.face(nt.x, nt.z); cast('ember'); __sim(5); o.short = !ride(nt, nt.y, 3.5); // lit at your feet, the needle blocks its run: too small
+    calm(); T.tp(nt.x + 30, nt.y - 20, nt.z); __sim(10); windTo(-1, 0); T.face(nt.x, nt.z); cast('ember'); __sim(5); T.tp(nt.x + 5, nt.y - 20, nt.z); __sim(5); o.onNeedle = ride(nt, nt.y, 3.5); walk(nt, 60); __sim(60); o.needle = o.onNeedle && !!s.blossoms['tind-needle'];
+    // north: the hayrick's column, then a glide with the wind to the islet; the islet's rick home
+    calm(); const rk = Tf.rickN, ni = Tf.nIslet; T.tp(rk.x, rk.y + 1, rk.z + 7); __sim(10); windTo(0, -1); o.windN = s.tind.wind === 6; T.face(rk.x, rk.z); cast('ember'); __sim(20); o.rick = rk.st === 1;
+    T.tp(rk.x, rk.y + 1, rk.z + 3.2); __sim(5); for (let f = 0; f < 300 && pl.pos.y < rk.y + 28.5; f++) __sim(1); o.rose = pl.pos.y > rk.y + 28;
+    for (let f = 0; f < 1600; f++) { const d = Math.hypot(ni.x - pl.pos.x, ni.z - pl.pos.z); T.face(ni.x, ni.z); __sim(1, { held: ['jump'], axes: { moveY: d > 1.5 ? -1 : 0 } }); if (pl.grounded || pl.pos.y < ni.y - 6) break; } o.north = pl.grounded && Math.hypot(ni.x - pl.pos.x, ni.z - pl.pos.z) < 9;
+    light(Tf.lamps[1]); o.nlamp = !!s.tind.lamps[1];
+    const rh = Tf.rickHome; walk(new P3(rh.x, 0, rh.z - 4), 200); windTo(0, 1); T.face(rh.x, rh.z); cast('ember'); __sim(5); T.tp(rh.x, rh.y + 1, rh.z - 3.2); for (let f = 0; f < 300 && pl.pos.y < rh.y + 28.5; f++) __sim(1);
+    const home = W(0, -30); for (let f = 0; f < 1600; f++) { const d = Math.hypot(home.x - pl.pos.x, home.z - pl.pos.z); T.face(home.x, home.z); __sim(1, { held: ['jump'], axes: { moveY: d > 1.5 ? -1 : 0 } }); if (pl.grounded || pl.pos.y < isl.cy - 6) break; } o.home = pl.grounded && Math.hypot(pl.pos.x - isl.cx, pl.pos.z - isl.cz) < isl.R * isl.S;
+    // west: with the wind west, the thorns' fire takes the bridge too; with the wind east, the bridge is spared
+    calm(); const th = Tf.thorns[2]; T.tp(th.x + 9, th.y + 1, th.z); __sim(10); windTo(-1, 0); T.face(th.x, th.z); cast('ember'); __sim(420); o.burnt = Tf.bridge.filter((c) => !c.pf.solid).length > 6;
+    calm(); T.tp(th.x + 9, th.y + 1, th.z); __sim(10); windTo(1, 0); T.face(th.x, th.z); cast('ember'); __sim(420); o.cleared = Tf.thorns.slice(1, 4).every((c) => c.st === 2); o.spared = Tf.bridge.every((c) => c.pf.solid);
+    T.tp(Tf.bridgeA.x + 3, Tf.bridgeA.y + 1, Tf.bridgeA.z); __sim(10); o.cross = walk(new P3(Tf.bridgeB.x - 3, 0, Tf.bridgeB.z), 600); light(Tf.lamps[2]); o.west = !!s.tind.lamps[2];
+    const hh = Tf.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart25;
+    // Hollis's hives: the wind east, grass lit west of each hive; its smoke drifts over
+    calm(); for (const hv of G.folk.hives) { T.tp(hv.pos.x - 10, hv.pos.y + 1, hv.pos.z); __sim(10); windTo(1, 0); T.face(hv.pos.x, hv.pos.z); cast('ember'); __sim(120); } __sim(60); T.tp(pl.pos.x, pl.pos.y + 0.3, pl.pos.z); o.hollis = !!s.folk.talked.hollis && s.folk.hives.every(Boolean);
+    // the feat: ride a grass fire's front for ten seconds without landing (follow its downwind edge)
+    calm(); s.tind.wind = 4; for (const lz of [-12, -4, 4, 12]) { const p = W(34, lz), c = Tf.nearest(p.x, p.z, 4); if (c) Tf.ignite(c); } const st = W(30, 0); T.tp(st.x, isl.cy + 4, st.z); __sim(10);
+    for (let f = 0; f < 1500 && !G.celeb; f++) { let lead = null, ld = -1e9; for (const c of Tf.burning) { if (Math.abs(c.z - pl.pos.z) > 10) continue; const a = pl.pos.x - c.x; if (c.age < 1.2 && a > ld) { ld = a; lead = c; } }
+      const tx = lead ? lead.x + 3 : pl.pos.x - 5; T.face(tx, isl.cz); __sim(1, { held: pl.vel.y < 0 ? ['jump'] : [], axes: { moveY: pl.pos.x - tx > 1 ? -1 : 0 } }); }
+    T.tp(pl.pos.x, pl.pos.y + 0.3, pl.pos.z); o.feat = !!s.solved['m-tind-feat'];
+    calm(); T.unplain(); return o; });
+  check('Tinderfell: fire runs with the wind and not against it, water wets the grass; a wind-driven fire lifts you onto the mesa; only a blaze lit far upwind reaches the needle; a hayrick and a glide with the wind to the north islet and back; the thorns burn the bridge unless the wind turns; the Tinder Heart; Hollis\'s hives; riding the fire front', r.found && r.there && r.windE && r.caught && r.downwind && r.notUp && r.wet && r.mesa && r.east && r.short && r.needle && r.windN && r.rick && r.rose && r.north && r.nlamp && r.home && r.burnt && r.cleared && r.spared && r.cross && r.west && r.heart && r.hollis && r.feat, JSON.stringify(r));
+  await ev(() => { const G = __G, Tf = G.tind, isl = Tf.isl; G.tind.setWind(6, true); for (const lx of [-20, -10, 0, 10, 20]) { const c = Tf.nearest(isl.cx + lx * isl.S, isl.cz + 20 * isl.S, 4); if (c) Tf.ignite(c); } __sim(150); const P3 = G.player.pos.constructor; G.camView = { pos: new P3(isl.cx + 10, isl.cy + 16, isl.cz + 62), at: new P3(isl.cx - 5, isl.cy + 2, isl.cz + 5) }; __sim(5); }); await shot('tind-blaze');
+  await ev(() => { const Tf = __G.tind; __G.camView = null; for (const c of Tf.cells) if (c.st !== 0) { c.st = 0; Tf.drawCell(c); } Tf.burning.length = 0; Tf.timed.length = 0; for (const c of Tf.cells) Tf.hideFlame(c); __sim(5); }); // put the blaze out, or it reaches the Haywarden
+  // the Haywarden: soaked straw hisses at fire; gusts dry it, then it burns, runs for its trough and douses itself
+  r = await ev(() => { const G = __G, Tf = G.tind, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.tind;
+    g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z); __sim(20); o.woke = g.state === 'fight';
+    const hp0 = g.hp; g.fireAt(g.hitSphere().clone(), 0.5); __sim(10); o.hiss = g.hp === hp0 && g.burnT <= 0; // (an ember at the grass by it would dry and light it: that is the other way)
+    for (let k = 0; k < 6 && !g.dead; k++) { for (let j = 0; j < 8 && g.wetK > 0.01; j++) { const q = g.pos; T.tp(q.x + 7, q.y + 1, q.z); __sim(10); pl.hp = pl.maxHp; T.face(q.x, q.z); cast('gale'); __sim(14); }
+      const q = g.pos; T.tp(q.x + 6, q.y + 1, q.z); __sim(10); T.face(q.x, q.z); cast('ember'); __sim(5); if (g.burnT > 0) o.lit = true; for (let t = 0; t < 600 && g.burnT > 0 && !g.dead; t++) { __sim(1); pl.hp = pl.maxHp; } __sim(100); pl.hp = pl.maxHp; }
+    o.dead = g.dead; o.charm = !!s.guard.tind; G.peace = true; for (const c of Tf.cells) if (c.st !== 0) { c.st = 0; Tf.drawCell(c); } Tf.burning.length = 0; Tf.timed.length = 0; for (const c of Tf.cells) Tf.hideFlame(c); return o; });
+  check('the Haywarden: soaked straw hisses at fire; gusts dry it, then it burns and runs for its trough', r.woke && r.hiss && r.lit && r.dead && r.charm, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

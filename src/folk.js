@@ -21,7 +21,7 @@ import { rumble } from './input.js';
 import { Keeper } from './entities.js';
 import { villagerModel } from './home.js';
 
-const v3 = new THREE.Vector3();
+const v3 = new THREE.Vector3(), v3f = new THREE.Vector3();
 const FOLK = {
   ferro: { world: 'cinder', name: 'Ferro, the glassblower', tint: 0xc86a3a, side: 1, quest: 'Help Ferro set her glass',
     hello: ['Mind the lava, stranger. I am Ferro. I make glass out here, when my kiln will let me.', 'It has gone cold. Glass wants fire to soften it and water to set it, and the water has to come while it still glows.', 'Do that for me and I will give you the best thing I ever pulled out of it.'],
@@ -53,6 +53,9 @@ const FOLK = {
   wenna: { world: 'ring', name: 'Wenna, the lily keeper', tint: 0x7a6aa8, side: 1, quest: 'Water Wenna\'s moon-lilies',
     hello: ['My moon-lilies are in the glasshouse, and its door rusted shut before I was born. They are so thirsty.', 'There is an eye ring by the path, and its twin hangs inside over the beds. Water in at one comes out of the other. Three lilies, three splashes.'],
     thanks: ['Listen to them drink. Three moon-lilies open at once! You have a steady hand. Here, I found this under the beds.'] },
+  hollis: { world: 'tind', name: 'Hollis, the beekeeper', tint: 0xa08040, side: 1, quest: 'Smoke Hollis\'s three hives',
+    hello: ['My bees have been cross since the heath went grey. Three hives in the grass west of here, and not a drop of honey.', 'Smoke calms them. Light the grass upwind of a hive and let the smoke drift over it. Not the hive itself, mind! Turn the wind if you must.'],
+    thanks: ['Listen to them hum, sleepy as you like. Honey by morning! Take this, I found it in the comb.'] },
   aldo: { world: 'year', name: 'Aldo, the orchard keeper', tint: 0x7a5a3a, side: -1, quest: 'Give Aldo\'s apple tree a year',
     hello: ['My apple tree has slept since the long winter came. Not a blossom, not an apple.', 'Give it a year: spring for the blossom, then summer for the fruit, then autumn to ripen it. In that order, mind. Anything else and it starts again.'],
     thanks: ['Listen to them drop! A whole basket, and red as embers. Here, this was in the roots when I planted it.'] },
@@ -150,6 +153,15 @@ export class Folk {
       const heap = new THREE.Group(); heap.position.y = 0.35; bk.add(heap); for (let k = 0; k < 7; k++) { const a = k * 0.9, m2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshLambertMaterial({ color: 0xd8302a })); m2.position.set(Math.cos(a) * 0.25, (k > 4) * 0.2, Math.sin(a) * 0.25); heap.add(m2); } heap.visible = false;
       this.orch = { T, crown, leaf, bl, apples, am, heap, basket: B, n: 0, fall: -1 };
       G.year.onSeason.push((sea) => this.orchard(sea)); }
+    // Hollis's hives: smoke drifting over a hive (fire upwind of it) calms it
+    { const p = this.people.hollis, m = G.voyage.moors.tind, sd = new THREE.Vector3(-m.dir.z, 0, m.dir.x).multiplyScalar(p.d.side), F = G.state.folk; F.hives = F.hives || [0, 0, 0];
+      const straw = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8a050, flatShading: true }));
+      this.hives = [[6, -9], [11, -3], [5, 2]].map(([a, b], i) => { const h = p.pos.clone().addScaledVector(sd, a).addScaledVector(m.dir, b); h.y = groundAt(h.x, h.z, h.y + 6); const g = lv(new THREE.Group(), 'tind'); g.position.copy(h);
+        const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.9, 7), wood); stump.position.y = 0.45; g.add(stump);
+        for (let k = 0; k < 5; k++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.75 - k * 0.13, 0.17, 5, 12), straw); ring.rotation.x = Math.PI / 2; ring.position.y = 1.05 + k * 0.25; g.add(ring); }
+        const door = new THREE.Mesh(new THREE.CircleGeometry(0.16, 8), new THREE.MeshBasicMaterial({ color: 0x1a1208 })); door.position.set(0, 1.05, 0.8); g.add(door);
+        const glow = glowSprite(0xffd060, 0.01, 0.8); glow.position.y = 1.4; g.add(glow); colliders.push({ x: h.x, z: h.z, r: 0.8, top: h.y + 2.2 });
+        return { i, pos: h.clone().setY(h.y + 1.3), g, glow }; }); }
     // Tamsin's pots: water grows a seedling; the middle pot is under thorns
     { const P0 = this.people.tamsin.prop, side = P0.clone().sub(this.people.tamsin.pos).setY(0).normalize(), perp = new THREE.Vector3(-side.z, 0, side.x), pot = patchLit(new THREE.MeshLambertMaterial({ color: 0xb0603a, flatShading: true }));
       const leaf = patchLit(new THREE.MeshLambertMaterial({ color: 0x5ab040, flatShading: true })), thornM = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a2a3a, flatShading: true }));
@@ -225,6 +237,14 @@ export class Folk {
     if (sea === want) { O.n++; if (G.player.pos.distanceTo(O.T) < 40) G.ui.hint(['', 'The apple tree blossoms.', 'Little green apples!', 'The apples blush red, and fall.'][O.n], 4); if (O.n === 3) O.fall = 0; }
     else { const was = O.n; O.n = sea === 'spring' ? 1 : 0; if (was > O.n && G.player.pos.distanceTo(O.T) < 40) G.hintOnce('aldo-again', 'Out of order: the apple tree starts its year again. Spring, then summer, then autumn.', 6); } }
   openLily(l, quiet) { l.open = true; l.bud.visible = false; l.fl.visible = true; l.st.rotation.z = 0; if (!quiet) { sfx('tide'); sfx('chime'); burst(l.p, { n: 30, color: 0xe8e0ff, speed: 4, life: 0.7, size: 0.4, up: 2 }); } }
+  angry(h) { const G = this.G, F = G.state.folk; F.hives[h.i] = 0; sfx('hit'); burst(h.pos.clone(), { n: 40, color: 0xffd040, speed: 7, life: 0.8, size: 0.3 }); if (G.player.pos.distanceTo(h.pos) < 7) G.player.hurt(h.pos.clone(), G);
+    G.ui.hint('Not the hive itself! The bees boil out, furious. Burn the grass upwind of it and let the smoke drift over.', 6); }
+  hivesTick(dt) { const G = this.G, F = G.state.folk; for (const h of this.hives) { const on = F.hives[h.i] || this.done('hollis');
+      h.glow.scale.setScalar(on ? 1.6 + Math.sin(G.time * 3 + h.i) * 0.3 : 0.01);
+      if (!on && Math.random() < dt * 14) spawn(v3f.set(h.pos.x + (Math.random() - 0.5) * 2.4, h.pos.y + Math.random() * 1.6, h.pos.z + (Math.random() - 0.5) * 2.4), { x: (Math.random() - 0.5) * 6, y: (Math.random() - 0.5) * 3, z: (Math.random() - 0.5) * 6 }, { color: 0xffd040, life: 0.4, size: 0.16 }); // angry bees
+      if (on || this.done('hollis') || !G.tind?.smokes(h.pos, 9)) continue;
+      F.hives[h.i] = 1; sfx('chime'); burst(h.pos.clone(), { n: 30, color: 0xd8c8a8, speed: 3, life: 1.2, size: 0.7, up: 2 }); const n = F.hives.filter(Boolean).length;
+      if (n < 3) G.ui.hint(`The smoke drifts over a hive and the bees go quiet. ${n} of 3.`, 4); else { G.state.folk.talked.hollis = 1; this.finish('hollis'); } G.save(); } }
   restore() { const F = this.G.state.folk; if (this.done('aldo') && this.orch) { this.orch.n = 3; this.orch.fall = 9; } if (this.done('wenna')) this.lilies.forEach((l) => this.openLily(l, true)); if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); if (this.done('iris')) this.irises.forEach((c, i) => { const k = ['fire', 'water', 'wind'][i]; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); }); }
   done(id) { return !!this.G.state.solved[`m-${FOLK[id].world}-folk-${id}`]; }
   finish(id) { if ((this.fin ||= {})[id]) return; this.fin[id] = 1; const p = this.people[id], G = this.G; G.ui.say(p.d.name, p.d.thanks, () => G.missions.win(p.d.world, 'folk-' + id, p.pos.clone().setY(p.pos.y + 0.6))); }
@@ -241,6 +261,7 @@ export class Folk {
   fireAt(pos, r) {
     const G = this.G; let hit = false;
     if (G.level === 'cinder' && !this.done('ferro') && this.kiln.top.distanceTo(pos) < r + 1.8) { this.kiln.hot = 6; sfx('brazier'); hit = true; }
+    if (G.level === 'tind' && this.hives && !this.done('hollis')) for (const h of this.hives) if (h.pos.distanceTo(pos) < r + 1.4) { this.angry(h); hit = true; }
     if (G.level === 'bloom') for (const pt of this.pots) if (pt.thorns?.visible && pt.p.distanceTo(pos) < r + 1.4) { pt.thorns.visible = false; sfx('burn'); burst(pt.p, { n: 24, color: 0xff7020, speed: 4, life: 0.6, size: 0.4, up: 2 }); hit = true; }
     if (G.level === 'moon' && !this.done('luma')) for (const l of this.mlamps) if (l.t <= 0 && l.top.distanceTo(pos) < r + 1.2) { l.t = 7; sfx('chime'); hit = true;
       if (this.mlamps.every((x) => x.t > 0)) { G.state.folk.talked.luma = 1; sfx('heart'); burst(this.people.luma.prop.clone().setY(this.people.luma.prop.y + 2), { n: 80, color: 0xc8d8ff, speed: 8, life: 1.2, size: 0.5 }); this.finish('luma'); } }
@@ -277,6 +298,7 @@ export class Folk {
   update(dt) {
     const G = this.G, pl = G.player.pos; for (const p of Object.values(this.people)) if (G.level === p.d.world) p.k.update(dt, G);
     if (G.level === 'roll' && this.lane) this.updateLane(dt);
+    if (G.level === 'tind' && this.hives) this.hivesTick(dt);
     if (G.level === 'year' && this.orch) { const O = this.orch, sea = G.state.year.season; O.leaf.color.setHex({ spring: 0x9ae070, summer: 0x4a9a3a, autumn: 0xe07a2a, winter: 0xe8f0f8 }[sea]); O.crown.scale.setScalar(sea === 'winter' && O.n === 0 ? 0.5 : 1);
       O.bl.visible = O.n === 1; O.am.color.setHex(O.n >= 3 ? 0xd8302a : 0x8ac040); O.apples.forEach((a) => a.visible = O.n >= 2 && O.fall < 1.2);
       if (O.fall >= 0 && O.fall < 9) { O.fall += dt; const k = Math.min(1, O.fall / 1.2); O.apples.forEach((a, i) => { a.position.y = -0.4 + (i % 2) * 0.3 - k * k * 3.2; });

@@ -827,9 +827,75 @@ class Frostbark extends Guardian {
   targets(consider, wantFire) { if (!this.awake) return; if (!this.armored && (wantFire || this.G.spells.kind === 'ember')) consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Tinderfell: the Haywarden, a straw giant kept soaked by its trough ----------
+// Wet straw will not burn: ember only hisses. Gusts dry it a third at a time, or a running grass fire dries and lights it at
+// once. Alight, it burns a heart away every 1.4 s, any blow hurts it and it sets the grass under it alight while it runs
+// for its trough; there (or once it has taken three) it douses itself and is soaked again. Water on it puts it out.
+class Haywarden extends Guardian {
+  constructor(G) {
+    super(G, 'tind', 'the Haywarden', 'tind', 9, 3); this.heartKey = 'heart25'; this.intro = 'It keeps the heath from burning';
+    this.hint = 'Soaked straw will not burn. Dry it first: gust it, or drive a grass fire into it. Then set it alight.';
+    this.home = P('tind', -20, 22); this.pos.copy(this.home); this.yaw = 0; this.shotT = 2.5; this.ringT = 6; this.wetK = 1; this.burnT = 0; this.tickT = 0; this.dryT = 0;
+    this.trough = P('tind', -26, 27); this.trough.y = groundAt(this.trough.x, this.trough.z, this.trough.y + 6);
+    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })); this.strawM = L(0x5a5030); this.sackM = L(0x8a7a5a); const wood = L(0x6a4a30), hat = L(0x4a3a2a);
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const b = this.body = new THREE.Group(); this.obj.add(b);
+    add(b, new THREE.CylinderGeometry(0.25, 0.3, 6.2, 6), wood, 0, 3.1, 0); // the pole it hangs on
+    add(b, new THREE.ConeGeometry(1.7, 3.6, 9), this.strawM, 0, 2.2, 0).rotation.x = Math.PI; // a straw skirt
+    add(b, new THREE.CylinderGeometry(1.0, 1.3, 2.2, 9), this.sackM, 0, 4.3, 0); // the coat
+    add(b, new THREE.SphereGeometry(0.95, 10, 8), this.sackM, 0, 6.1, 0); // the sack head
+    add(b, new THREE.CylinderGeometry(1.8, 1.8, 0.12, 14), hat, 0, 6.8, 0); add(b, new THREE.ConeGeometry(0.9, 1.4, 10), hat, 0, 7.5, 0);
+    this.arms = add(b, new THREE.CylinderGeometry(0.16, 0.16, 5.4, 5), wood, 0, 5.0, 0); this.arms.rotation.z = Math.PI / 2;
+    for (const e of [-1, 1]) { const t = add(b, new THREE.ConeGeometry(0.5, 1.4, 6), this.strawM, e * 2.9, 5.0, 0); t.rotation.z = e * Math.PI / 2; }
+    for (const e of [-1, 1]) add(b, new THREE.SphereGeometry(0.15, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffa040 }), e * 0.36, 6.2, 0.86);
+    this.glow = glowSprite(0xff7a20, 0.01, 0.9); this.glow.position.y = 4; b.add(this.glow);
+    // its trough
+    const tr = this.troughM = lvl(new THREE.Group(), 'tind'); tr.position.copy(this.trough); G.scene.add(tr); add(tr, new THREE.BoxGeometry(3.4, 0.9, 1.6), wood, 0, 0.45, 0);
+    const wm = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.2), patchLit(new THREE.MeshLambertMaterial({ color: 0x4a8ab8 }))); wm.rotation.x = -Math.PI / 2; wm.position.y = 0.82; tr.add(wm);
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.yaw = 0; this.wetK = 1; this.burnT = 0; this.obj.position.copy(this.pos); this.obj.rotation.y = 0; this.obj.visible = !this.dead; this.paint(); }
+  paint() { const k = this.burnT > 0 ? 0 : this.wetK; this.strawM.color.setHex(0xe0c060).lerp(v3c.setHex(0x5a5030), k); this.glow.scale.setScalar(this.burnT > 0 ? 7 : 0.01); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 3.8, this.pos.z); }
+  ignite() { const G = this.G; if (this.burnT > 0) return; this.wetK = 0; this.burnT = 7; this.tickT = 0.4; this.took = 0; sfx('brazier'); burst(this.hitSphere().clone(), { n: 50, color: 0xff8a30, speed: 8, life: 0.8, size: 0.6, up: 3 }); G.ui.hint('It is alight! Anything hurts it now.', 3); }
+  douse(by) { const G = this.G; this.burnT = 0; this.wetK = 1; this.took = 0; this.soakT = 3; sfx('splash'); burst(this.hitSphere().clone(), { n: 40, color: 0xc8d8e8, speed: 6, life: 0.8, size: 0.6, up: 3 }); if (by === 'trough') G.ui.hint('It soaks itself in its trough. Dry it again.', 3); }
+  close() { this.burnT = Math.min(this.burnT, 0.05); }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, T = G.tind;
+    const toP = v3.set(pl.pos.x - p.x, 0, pl.pos.z - p.z), dP = toP.length() || 1;
+    if (this.burnT > 0) { this.burnT -= dt; // alight: it runs for the trough, setting the grass alight as it goes
+      const tt = v3b.set(this.trough.x - p.x, 0, this.trough.z - p.z), dT = tt.length() || 1; this.yaw += Math.atan2(Math.sin(Math.atan2(tt.x, tt.z) - this.yaw), Math.cos(Math.atan2(tt.x, tt.z) - this.yaw)) * Math.min(1, dt * 4);
+      if (dT > 1.8) { p.x += tt.x / dT * 3.2 * dt; p.z += tt.z / dT * 3.2 * dt; p.y = groundAt(p.x, p.z, p.y + 2); }
+      if ((this.tickT -= dt) <= 0) { this.tickT = 1.4; this.hurt(1, this.hitSphere().clone()); }
+      T?.igniteAt(p, 2.4); if (Math.random() < dt * 40) spawn(v3.set(p.x + (Math.random() - 0.5) * 2, p.y + 2 + Math.random() * 4, p.z + (Math.random() - 0.5) * 2), { x: 0, y: 4, z: 0 }, { color: Math.random() < 0.5 ? 0xffb040 : 0xff6020, life: 0.6, size: 0.6 });
+      if (!this.dead && (dT < 1.9 || this.burnT <= 0)) this.douse('trough'); }
+    else { let d = Math.atan2(toP.x, toP.z) - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += Math.max(-2 * dt, Math.min(2 * dt, d));
+      if (dP > 4.5) { const nx = p.x + toP.x / dP * 1.6 * dt, nz = p.z + toP.z / dP * 1.6 * dt, gy = groundAt(nx, nz, p.y + 2); if (gy > p.y - 2 && Math.hypot(nx - this.home.x, nz - this.home.z) < 12) { p.x = nx; p.z = nz; p.y = gy; } }
+      if ((this.soakT = (this.soakT || 0) - dt) <= 0 && T?.burningAt(p, 2.2)) { G.hintOnce('tind-guard-fire', 'The grass fire dries it and lights it at once!', 4); this.ignite(); }
+      else {
+        if ((this.shotT -= dt) <= 0) { this.shotT = 2.4; const f = v3b.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.shoot(new THREE.Vector3(p.x + f.x * 2, p.y + 5, p.z + f.z * 2), new THREE.Vector3(pl.pos.x + pl.vel.x * 0.4, pl.pos.y + 0.8, pl.pos.z + pl.vel.z * 0.4), 15, 0x6a5030, 0.35); }
+        if ((this.ringT -= dt) <= 0) { this.ringT = dP < 9 ? 4.5 : 7; this.ringOut(p.clone(), 0x8a7040, 8); }
+        if (this.wetK < 1 && (this.dryT -= dt) <= 0 && this.wetK > 0) this.wetK = Math.min(1, this.wetK + dt * 0.04); } // it slowly drinks the damp back up
+      if (Math.random() < dt * 8 * this.wetK) spawn(v3.set(p.x + (Math.random() - 0.5) * 2.4, p.y + 3 + Math.random() * 2, p.z + (Math.random() - 0.5) * 2.4), { x: 0, y: -3, z: 0 }, { color: 0x9ac0e0, life: 0.5, size: 0.25 }); } // dripping
+    this.paint(); this.body.rotation.z = Math.sin(this.t * (this.burnT > 0 ? 9 : 1.5)) * (this.burnT > 0 ? 0.12 : 0.05);
+    this.obj.position.copy(p); this.obj.rotation.y = this.yaw; this.touch(1.9, 7);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false;
+    if (this.burnT > 0) this.hurt(2, pos.clone()); else if (this.wetK > 0.05) { this.clang(pos.clone()); burst(pos.clone(), { n: 12, color: 0xd8e0e8, speed: 3, life: 0.7, size: 0.6, up: 2 }); this.G.hintOnce('tind-guard-wet', 'It hisses: the straw is soaked through. Dry it first.', 5); } else { this.ignite(); this.hurt(1, pos.clone()); }
+    return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.burnT > 0) { this.douse(); this.G.ui.hint('You put it out, and soaked it again.', 3); } else { this.wetK = 1; this.clang(pos.clone()); } return true; }
+  gust(pl, f) { if (!this.awake || this.burnT > 0) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz), reach = this.G.state.evo?.gale ? 16 : 12;
+    if (d > reach || (d > 3 && (dx * f.x + dz * f.z) / d < 0.5)) return; this.wetK = Math.max(0, this.wetK - 0.34); this.dryT = 4; burst(this.hitSphere().clone(), { n: 24, color: 0xc8d8e8, speed: 6, life: 0.6, size: 0.5 });
+    if (this.wetK <= 0.01) { this.wetK = 0; this.G.ui.hint('Dry as tinder. Now fire!', 3); } else this.G.ui.hint('The wind dries its straw a little.', 2); }
+  pound(p) { if (this.awake && this.burnT > 0 && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 3.8) this.hurt(1, p); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.0; }
+  targets(consider, wantFire, wantWater) { if (!this.awake) return; const k = this.G.spells.kind; if ((wantFire || k === 'ember') && (this.wetK <= 0.05 || this.burnT > 0)) consider(this.hitSphere().clone(), 0.5); else if (!wantFire && !wantWater && k === 'gale' && this.wetK > 0.05) consider(this.hitSphere().clone(), 0.5); }
+}
+const v3c = new THREE.Color();
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

@@ -12,6 +12,7 @@ export const CHARMS = {
   seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
   moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
   feather: { guard: 'storm', name: 'Storm Feather', from: 'the Thunderhawk', desc: 'Your gust-hop throws you much higher', color: '#bfd8ff' },
+  wild: { guard: 'tind', name: 'Wildfire Charm', from: 'the Haywarden', desc: 'Your dodge leaves a trail of fire', color: '#ff7a30' },
   acorn: { guard: 'year', name: 'Acorn Charm', from: 'the Frostbark', desc: 'Terra pillars stand twice as long', color: '#e0a040' },
   halo: { guard: 'ring', name: 'Halo Charm', from: 'the Ringhorn', desc: 'Once every 30 seconds, a blow that would cost a heart is turned aside', color: '#b8a8ff' },
   tumble: { guard: 'roll', name: 'Tumble Charm', from: 'the Rumbleback', desc: 'Your dodge bowls gloomlings over', color: '#d8a070' },

@@ -102,7 +102,8 @@ const STYLES = {
   echo: { tr: 2, beat: 0.6, dens: 0.6, voice: 'sine' }, // slow and hollow
   bub: { tr: 7, beat: 0.5, dens: 0.7, voice: 'sine' }, // floating
   tee: { tr: 4, beat: 0.38, dens: 1.0, voice: 'triangle' },
-  year: { tr: 5, beat: 0.48, dens: 0.85, voice: 'triangle' }, // a turning folk round
+  year: { tr: 5, beat: 0.48, dens: 0.85, voice: 'triangle' },
+  tind: { tr: 2, beat: 0.4, dens: 1.0, voice: 'sawtooth' }, // a crackling reel // a turning folk round
   ring: { tr: 2, beat: 0.52, dens: 0.7, voice: 'triangle' }, // a hushed round, like bells far off
   roll: { tr: -3, beat: 0.46, dens: 0.8, voice: 'sine' }, // a slow highland air // a jaunty market tune
   cap: { tr: 5, beat: 0.42, dens: 0.9, voice: 'triangle' }, // bouncy
