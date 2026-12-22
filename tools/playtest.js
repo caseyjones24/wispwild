@@ -597,6 +597,13 @@ const { chromium } = require('playwright');
     o.ledge = bounceTo(S[3], S[4].base); for (let k = 0; k < 3; k++) G.spells.waterAt(Cp.capAt(S[4]), 0.5); o.north = bounceTo(S[4], L[2].pos) && pound(L[2]); o.lamps = s.cap.lamps.join('');
     const hh = Cp.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart19; T.unplain(); return o; });
   check('Capwood: a grown cap bounces you onto the mesa, a tilted cap throws you to the islet, a burnt puffcap lets you through to grow a bud, three glowcaps, the Cap Heart', r.found && r.there && r.east && r.fling && r.west && r.blocked && r.through && r.ledge && r.north && r.lamps === '111' && r.heart, JSON.stringify(r));
+  r = await ev(() => { const G = __G, F = G.folk, Cp = G.cap, pl = G.player, o = {}; G.peace = false; const g = G.guardians.by.cap; g.since = G.time - 30; const h = g.home; T.tp(h.x + 7, h.y + 0.5, h.z); o.woke = g.state === 'fight';
+    G.spells.waterAt(g.hitSphere().clone(), 1); o.armour = g.hp === g.maxHp;
+    for (let k = 0; k < 6 && !g.dead; k++) { for (let b = 0; b < 3; b++) { G.spells.fireAt(g.hitSphere().clone(), 1); __sim(36); pl.hp = pl.maxHp; } g.pound(g.pos.clone()); __sim(5); G.spells.fireAt(g.hitSphere().clone(), 1); __sim(330); pl.hp = pl.maxHp; }
+    o.dead = g.dead; o.owned = !!G.state.guard.cap; G.peace = true;
+    const B = F.basket; for (const m of F.fcaps) { const away = m.base.clone().sub(B).setY(0).normalize(); pl.teleport(m.base.clone().addScaledVector(away, 3).setY(m.base.y + 0.5), 0); __sim(3); T.face(B.x, B.z); Cp.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) }); }
+    __sim(5); o.fennel = !!G.state.folk.talked.fennel; return o; });
+  check('the Sporeking: its cap turns blows until ember burns it bare; Fennel\'s caps tilted at her basket', r.woke && r.armour && r.dead && r.owned && r.fennel, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

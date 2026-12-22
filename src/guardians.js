@@ -511,9 +511,55 @@ class Choir extends Guardian {
   targets(consider) { if (this.awake) consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Capwood: the Sporeking ----------
+// A giant mushroom that hops at you. Its cap is armour, and a trampoline: land on it and it throws you off. Ember burns
+// the cap down a size at a time; bare-headed it reels for a few seconds and anything hurts it (a ground pound most).
+// Then the cap grows back, bigger the angrier it gets. Tide makes it grow, so do not.
+class Sporeking extends Guardian {
+  constructor(G) {
+    super(G, 'cap', 'the Sporeking', 'cap', 8, 3); this.heartKey = 'heart19'; this.intro = 'Its cap is its crown'; this.hint = 'Its cap turns every blow. Burn it down with ember, then strike its bare head.';
+    this.home = P('cap', 0, -10); this.pos.copy(this.home); this.size = 3; this.bare = 0; this.burnT = 0; this.hopT = 2; this.vy = 0; this.air = false; this.shotT = 3; this.k = 3;
+    const stalk = patchLit(new THREE.MeshLambertMaterial({ color: 0xe8dcc8, flatShading: true })); this.capM = new THREE.MeshLambertMaterial({ color: 0xc03a5a, emissive: 0x1a0408, flatShading: true });
+    const g = this.obj; this.stalk = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.3, 3, 10), stalk); this.stalk.position.y = 1.5; g.add(this.stalk);
+    for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0x1a0a10 })); e.position.set(sd * 0.4, 2.2, 0.95); g.add(e); }
+    this.head = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 8), stalk); this.head.position.y = 3; g.add(this.head);
+    this.capMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 8, 0, 6.283, 0, Math.PI / 2), this.capM); this.capMesh.position.y = 3.2; g.add(this.capMesh);
+    for (let k = 0; k < 7; k++) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.14, 8), new THREE.MeshBasicMaterial({ color: 0xfff0e0 })); const a = k * 0.9; d.position.set(Math.cos(a) * 0.6, 0.72, Math.sin(a) * 0.6); d.lookAt(Math.cos(a) * 2, 2.4, Math.sin(a) * 2); this.capMesh.add(d); }
+    this.plat = { x: 0, z: 0, r: 2, top: -999, bottom: -1000, solid: true, bounce: 20 }; G.platforms.push(this.plat);
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5); this.size = 3; this.bare = 0; this.k = 3; this.air = false; this.vy = 0; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; this.plat.solid = false; this.plat.top = -999; }
+  get open() { return this.bare > 0; }
+  close() { this.bare = Math.min(this.bare, 0.3); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 3, this.pos.z); }
+  burn(at) { if (this.burnT > 0 || this.size === 0) return; this.burnT = 0.5; this.size--; sfx('burn'); burst(at, { n: 30, color: 0xff7a30, speed: 6, life: 0.6, size: 0.5, up: 2 });
+    if (this.size === 0) { this.bare = 5; this.took = 0; sfx('clang'); this.G.ui.banner('its cap is gone', 'Now!', 'Strike its bare head'); } }
+  update(dt) {
+    if (!this.tick(dt)) { if (!this.dead) { this.plat.solid = false; this.plat.top = -999; } return; } const G = this.G, pl = G.player, p = this.pos; this.burnT -= dt;
+    if (this.bare > 0) { this.bare -= dt; if (this.bare <= 0) { this.size = 3; sfx('tide'); this.ringOut(p, 0xd8a0ff, 9); } }
+    else { // hop at the player; land with a ring
+      const gy = groundAt(p.x, p.z, p.y + 3);
+      if (!this.air && (this.hopT -= dt) <= 0) { this.hopT = 2.6; this.air = true; this.vy = 13; const dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz) || 1; this.hv = { x: dx / d * Math.min(7, d / 1.6), z: dz / d * Math.min(7, d / 1.6) }; }
+      if (this.air) { this.vy -= 22 * dt; p.x += this.hv.x * dt; p.z += this.hv.z * dt; p.y += this.vy * dt; const g2 = groundAt(p.x, p.z, p.y + 3); if (p.y <= g2 && this.vy < 0) { p.y = g2; this.air = false; this.ringOut(p, 0xd8a0ff, 8); G.shake(0.3); } }
+      else p.y = gy;
+      if ((this.shotT -= dt) <= 0) { this.shotT = 3; for (const a of [-0.3, 0, 0.3]) { const dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, c = Math.cos(a), sn = Math.sin(a); this.shoot(this.hitSphere().clone().setY(p.y + 4), v3.set(p.x + (dx * c - dz * sn), pl.pos.y + 1, p.z + (dx * sn + dz * c)), 10, 0xd8a0ff, 0.6); } } }
+    const hp = Math.hypot(p.x - this.home.x, p.z - this.home.z); if (hp > 18) { p.x = this.home.x + (p.x - this.home.x) * 18 / hp; p.z = this.home.z + (p.z - this.home.z) * 18 / hp; }
+    this.k += (this.size - this.k) * Math.min(1, dt * 6); const cr = 0.6 + this.k * 0.75; this.capMesh.scale.set(cr, cr * 0.6, cr); this.capMesh.visible = this.k > 0.08;
+    Object.assign(this.plat, { x: p.x, z: p.z, r: cr * 0.95, top: p.y + 3.2 + cr * 0.6, solid: this.size > 0, bounce: 14 + this.size * 4 }); this.plat.bottom = this.plat.top - 0.4;
+    this.capM.emissive.setHex(this.hitT > 0 ? 0x8a2a3a : this.bare > 0 ? 0x000000 : 0x1a0408); this.head.material.emissive?.setHex?.(this.bare > 0 && this.hitT > 0 ? 0x6a4a3a : 0);
+    this.obj.position.copy(p); this.obj.rotation.y = Math.atan2(pl.pos.x - p.x, pl.pos.z - p.z); this.obj.rotation.z = this.bare > 0 ? Math.sin(this.t * 6) * 0.15 : 0; this.touch(1.4, 3);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.open) this.hurt(1, pos); else this.burn(pos); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.open) this.hurt(1, pos); else if (this.size < 3) { this.size++; sfx('tide'); this.G.hintOnce('king-grow', 'Water only makes its cap grow back.', 5); } else this.clang(pos); return true; }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) this.hurt(1, this.hitSphere().clone()); }
+  pound(p) { if (this.awake && this.open && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 3) this.hurt(2, this.hitSphere().clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2; }
+  targets(consider, wantFire) { if (this.awake && (wantFire || this.open)) consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

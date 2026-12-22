@@ -23,7 +23,7 @@ const v3 = new THREE.Vector3();
 export class Cap {
   constructor(G) {
     this.G = G; const s = G.scene, st = G.state; st.cap = st.cap || {}; const S = st.cap; S.lamps = S.lamps || [0, 0, 0]; S.sizes = S.sizes || []; S.dirs = S.dirs || [];
-    this.C = P('cap', 0, 0); this.t = 0; this.shrooms = [];
+    this.C = P('cap', 0, 0); this.t = 0; this.shrooms = []; this.chain = new Set();
     const lv = this.lv = (o) => { o.userData.level = 'cap'; s.add(o); return o; };
     this.stalkM = patchLit(new THREE.MeshLambertMaterial({ color: 0xe8dcc8, flatShading: true })); this.rockM = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a4250, flatShading: true }));
     const W = (a, dx, dz) => a.clone().add(new THREE.Vector3(dx, 0, dz)), snap = (p) => { p.y = groundAt(p.x, p.z, p.y + 8); return p; };
@@ -99,8 +99,12 @@ export class Cap {
   solidHit() { return false; }
   interact() { return null; }
   update(dt) {
-    const G = this.G; this.t += dt; this.heart.update(dt, G); if (G.level !== 'cap') return;
-    for (const m of this.shrooms) if (m.plat.bounceT > 0) m.plat.bounceT -= dt;
+    const G = this.G; this.t += dt; this.heart.update(dt, G);
+    if (G.charms?.on('spore')) { const pl = G.player, p = pl.pos; if (pl.vel.y < -2 && !pl.grounded) for (const g of G.gloomlings) { if (g.dead || g.boss) continue; const dy = p.y - g.pos.y; if (Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < 1.3 && dy > 0.4 && dy < 1.9) { // the Spore charm: a stomp
+      g.damage(1, g.pos.clone(), G, 1); if (!g.dead) { g.stun = Math.max(g.stun || 0, 1.2); } pl.vel.y = 15; pl.launched = true; pl.airDodged = false; sfx('pop'); burst(p, { n: 16, color: 0xd8a0ff, speed: 4, life: 0.4, size: 0.4, flat: true }); break; } } }
+    if (G.level !== 'cap') return;
+    { const pl = G.player; for (const m of this.shrooms) { if (m.plat.bounceT > 0.3 && !m.counted) { m.counted = true; this.chain.add(m.i); } if (m.plat.bounceT > 0) m.plat.bounceT -= dt; else m.counted = false; }
+      if (pl.grounded && !(pl.standingOn && this.shrooms.some((m) => m.plat === pl.standingOn))) this.chain.clear(); } // the feat: three different caps without touching the ground
     for (const m of this.shrooms) { // ease the look towards the size; the platform changes at once
       m.k += (m.size - m.k) * Math.min(1, dt * 6); const s = m.k, h = 0.5 + s * 1.033, cr = 0.5 + s * 0.6; m.stalk.scale.set(0.6 + s * 0.3, h, 0.6 + s * 0.3); m.stalk.position.y = h / 2; m.cap.scale.set(cr, cr * 0.55, cr); m.cap.position.y = h;
       const sq = m.plat.bounceT > 0 ? 0.8 : 1; m.cap.scale.y *= sq; }

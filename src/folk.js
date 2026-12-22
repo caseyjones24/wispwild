@@ -3,6 +3,7 @@
 //   Ferro, Cinderglass: her glass kiln. Fire makes the glass glow; water while it glows sets it. Too slow and it cools.
 //   Brannoch, Rimehollow: his door is frozen shut under three slabs of ice. Fire melts them.
 //   Pell, Clockroot: her music box only plays while its spring is wound. Three gusts on the crank, quickly.
+//   Fennel, Capwood: three little caps to tilt (gust) so they point at her basket.
 //   Wynn, Echovale: two bells far apart to ring in the same breath (an echo stone beside one of them).
 //   Iris, Prismhold: three window crystals, each to hold a different spell (fire, water, wind) at once.
 //   Marrow, Tidewell: three bottles wash up on the sandbars at low tide. Grab them before the sea takes them back.
@@ -43,6 +44,9 @@ const FOLK = {
   corra: { world: 'storm', name: 'Corra, the rain-keeper', tint: 0x6a8ab0, side: -1, quest: 'Bring rain to Corra\'s three planters',
     hello: ['Up here even the rain is lazy. My three planters have not had a shower in weeks.', 'A cloud with a little water in it will rain wherever you push it. Not a thundercloud, mind. Those just scorch things.'],
     thanks: ['Listen to that! Proper rain. Here, the storm left this on my roof the night the sun went dim.'] },
+  fennel: { world: 'cap', name: 'Fennel, the spore-gatherer', tint: 0x8a5a9a, side: 1, quest: 'Tilt Fennel\'s three caps at her basket',
+    hello: ['Spores, spores everywhere but in my basket. My three little caps keep flinging them the wrong way.', 'A good gust tilts a cap. Tilt all three to point at my basket and the spores will come to me for once.'],
+    thanks: ['Oh, look at them all fly in! A full basket. Here, I found this at the bottom of it. It does not look like a spore.'] },
   wynn: { world: 'echo', name: 'Wynn, the bell-ringer', tint: 0x5a8a7a, side: -1, quest: 'Ring Wynn\'s two bells as one',
     hello: ['Two bells, and they were cast to ring together. One here, one out in the valley. Nobody can be in both places at once.', 'Nobody but an echo. That stone by my bell remembers a gust. Ring them both in the same breath and I will give you what I found in the old belfry.'],
     thanks: ['There! One voice from two bells. I have waited my whole life to hear that. Here, take this.'] },
@@ -135,6 +139,10 @@ export class Folk {
         const beam = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.3, 0.4), wood); beam.position.y = 3.2; g.add(beam); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.8, 1.1, 12, 1, true), bronze); b.position.y = 2.4; g.add(b);
         colliders.push({ x: p.x, z: p.z, r: 1.2, top: p.y + 3.3 }); return { p, top: p.clone().setY(p.y + 2.4), b, t: 0, swing: 0 }; };
       this.bells = [bell(P0.clone().addScaledVector(toC, 3)), bell(P0.clone().addScaledVector(toC, 40))]; const sp = P0.clone().addScaledVector(toC, -2.5).add(new THREE.Vector3(-toC.z, 0, toC.x).multiplyScalar(2.5)); sp.y = groundAt(sp.x, sp.z, sp.y + 6); this.G.echo.addStone(sp); }
+    // Fennel's basket and three little caps round it, Capwood's own
+    { const P0 = this.people.fennel.prop, wk = patchLit(new THREE.MeshLambertMaterial({ color: 0xa07a4a, flatShading: true })); const g = lv(new THREE.Group(), 'cap'); g.position.copy(P0);
+      const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.6, 0.8, 10, 1, true), wk); bk.position.y = 0.4; g.add(bk); colliders.push({ x: P0.x, z: P0.z, r: 0.8, top: P0.y + 0.8 }); this.basket = P0;
+      this.fcaps = [0, 1, 2].map((i) => { const a = i * 2.094 + 0.5, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 4.2, 0, Math.sin(a) * 4.2)); p.y = groundAt(p.x, p.z, p.y + 4); return this.G.cap.addShroom(p, 1); }); }
     this.moth = null; this.mothT = 40;
   }
   irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
@@ -196,6 +204,8 @@ export class Folk {
     if (G.level === 'storm') for (const q of this.planters) q.sp.scale.setScalar(q.sp.scale.x + ((q.grown ? 1 : 0.15) - q.sp.scale.x) * Math.min(1, dt * 3));
     if (G.level === 'bloom') for (const pt of this.pots) { const want = pt.grown || this.done('tamsin') ? 1 : 0.15; pt.sprout.scale.setScalar(pt.sprout.scale.x + (want - pt.sprout.scale.x) * Math.min(1, dt * 3)); }
     if (G.level === 'moon') for (const l of this.mlamps) { const on = l.t > 0 || this.done('luma'); if (l.t > 0) l.t -= dt; l.glow.scale.setScalar(on ? 3 + Math.sin(G.time * 5) : 0.01); l.bulb.material.color.setHex(on ? 0xe8f0ff : 0x3a3a50); }
+    if (G.level === 'cap' && !this.done('fennel') && this.fcaps.every((m) => m.dir && m.size > 0 && (m.dir.x * (this.basket.x - m.base.x) + m.dir.z * (this.basket.z - m.base.z)) / Math.hypot(this.basket.x - m.base.x, this.basket.z - m.base.z) > 0.9)) {
+      G.state.folk.talked.fennel = 1; burst(this.basket.clone().setY(this.basket.y + 1), { n: 60, color: 0xd8a0ff, speed: 6, life: 1, size: 0.4, up: 2 }); sfx('chime'); this.finish('fennel'); }
     if (G.level === 'echo') for (const bl of this.bells) { if (bl.t > 0) bl.t -= dt; bl.swing *= Math.max(0, 1 - dt * 1.5); bl.b.rotation.z = Math.sin(G.time * 9) * 0.4 * bl.swing; }
     const b = this.box; if (b.t > 0) { b.t -= dt; this.crank.rotation.x += dt * 8; if (b.t <= 0) b.winds = 0; } if (b.play > 0) { b.play -= dt; this.crank.rotation.x += dt * 4; }
     // bottles: out at low tide only
