@@ -926,7 +926,7 @@ class Gloamhound extends Guardian {
   sleepPose() { this.pos.copy(this.home); this.dazT = 0; this.coolT = 0; this.howlT = 0; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; if (this.body) { this.body.rotation.x = 0; this.body.position.y = -1.0; this.shroud.visible = true; } }
   hitSphere() { return v3b.set(this.pos.x, this.pos.y + 2.6, this.pos.z); }
   close() { this.howl(); }
-  howl() { const G = this.G; this.dazT = 0; this.took = 0; this.coolT = 3; this.howlT = 0.8; G.wool?.scare(this.pos, 12, 1.2); // a short bolt: a puddle nearby calls them back this.ringOut(this.pos.clone(), 0x8a6aff, 9); sfx('thunder'); G.shake(0.5); rumble(0.8, 0.5, 400);
+  howl() { const G = this.G; this.dazT = 0; this.took = 0; this.coolT = 3; this.howlT = 0.8; G.wool?.scare(this.pos, 12, 1.2); /* a short bolt: a puddle nearby calls them back */ this.ringOut(this.pos.clone(), 0x8a6aff, 9); sfx('thunder'); G.shake(0.5); rumble(0.8, 0.5, 400);
     G.ui.hint('It howls, and the flock scatters. Bring them back.', 3); }
   update(dt) {
     if (this.dead) { this.obj.visible = false; return; }
