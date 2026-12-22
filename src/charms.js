@@ -29,7 +29,7 @@ export class Charms {
     sfx('ui'); this.G.applyUpgrades(); this.hud(); this.G.save();
   }
   update(dt) { const pl = this.G.player; if (!this.on('seed') || pl.hp >= pl.maxHp || pl.hp <= 0) { this.grow = 0; return; } if ((this.grow = (this.grow || 0) + dt) > 40) { this.grow = 0; pl.hp += 1; sfx('chime'); this.G.ui.hint('The Seed Charm grows a heart back.', 3); } }
-  apply() { if (this.on('pearl')) this.G.magnet += 5; if (this.on('scarab')) this.G.runMul = (this.G.runMul || 1) * 1.15; if (this.on('feather')) this.G.hopV = (this.G.hopV || 10.5) * 1.35; if (this.G.state.forge?.done) this.G.cdRate = (this.G.cdRate || 1) * 1.25; } // the Forge Gauntlet // called at the end of applyUpgrades
+  apply() { if (this.on('pearl')) this.G.magnet += 5; if (this.on('scarab')) this.G.runMul = (this.G.runMul || 1) * 1.15; if (this.on('feather')) this.G.hopV = (this.G.hopV || 10.5) * 1.35; if (this.G.state.grotto?.done) this.G.magnet += 6; if (this.G.state.forge?.done) this.G.cdRate = (this.G.cdRate || 1) * 1.25; } // the Forge Gauntlet // called at the end of applyUpgrades
   found(guardId) { // a guardian was just beaten
     const k = BY_GUARD[guardId]; if (!k) return; const c = CHARMS[k], w = this.G.state.charms;
     if (w.length < MAX_WORN && !w.includes(k)) w.push(k);

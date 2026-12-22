@@ -569,6 +569,19 @@ const { chromium } = require('playwright');
     T.tp(Vt.C.x - 3, Vt.y0 + 24.5, Vt.C.z); __sim(30); o.guards = Vt.guards.length; for (const g of Vt.guards) g.die(G); __sim(20); const hp0 = G.state.maxHp;
     const it = Vt.interact(Vt.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); it?.act(); __sim(300); o.done = !!G.state.vault.done && G.state.maxHp === hp0 + 1; return o; });
   check('the Frost Vault: always cold, a bowl and ice ledges up a frost pillar, fire melts the ice wall, the garrison, the Hearth Amulet', r.walkedIn && r.cold && r.bowl && r.climbed && r.melted && r.guards === 6 && r.done, JSON.stringify(r));
+  // the Sunken Grotto east of Tidewell: the conch calls the tide up the shaft, the raft rides it, three horns call the great tide, the garrison, the Lodestone Pearl
+  r = await ev(() => { const G = __G, Gr = G.grotto, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
+    if (G.level !== 'tide') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'tide') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    const gu = () => Gr.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) });
+    T.tp(Gr.from.x, Gr.from.y + 0.5, Gr.from.z); __sim(20); for (let i = 0; i < 500; i++) { T.face(Gr.C.x, Gr.C.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - Gr.C.x, pl.pos.z - Gr.C.z) < 10) break; }
+    o.walkedIn = Math.abs(pl.pos.y - Gr.y0) < 1 && !!G.state.grotto.seen;
+    const c = Gr.conch.p, off = c.clone().sub(Gr.C).setY(0).normalize().multiplyScalar(3); T.tp(c.x + off.x, Gr.y0 + 0.5, c.z + off.z); __sim(10); T.face(c.x, c.z); gu();
+    const sd = new pl.pos.constructor(-Gr.dir.z, 0, Gr.dir.x); T.tp(Gr.C.x + sd.x * 6, Gr.y0 + 0.5, Gr.C.z + sd.z * 6); __sim(5);
+    for (let i = 0; i < 120; i++) { T.face(Gr.C.x, Gr.C.z); __sim(1, { axes: { moveY: Math.hypot(pl.pos.x - Gr.C.x, pl.pos.z - Gr.C.z) > 0.5 ? -1 : 0 } }); } __sim(420); o.rode = pl.pos.y > Gr.y0 + 11;
+    for (const h of Gr.horns) { const d = h.p.clone().sub(Gr.C).setY(0).normalize(); T.tp(Gr.C.x + d.x * 6.2, Gr.y0 + 12.3, Gr.C.z + d.z * 6.2); __sim(8); T.face(h.p.x, h.p.z); gu(); __sim(20); } o.surge = Gr.surge > 0;
+    T.tp(Gr.C.x, Gr.wy + 1, Gr.C.z); __sim(320); o.high = pl.pos.y > Gr.y0 + 23.5; const Tp = Gr.topAt; for (let i = 0; i < 120; i++) { T.face(Tp.x, Tp.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - Tp.x, pl.pos.z - Tp.z) < 3) break; }
+    __sim(20); o.guards = Gr.guards.length; for (const g of Gr.guards) g.die(G); __sim(20); const m0 = G.magnet; const it = Gr.interact(Gr.chest.position.clone()); it?.act(); __sim(300); o.done = !!G.state.grotto.done && G.magnet === m0 + 6; return o; });
+  check('the Sunken Grotto: the conch calls the tide up the shaft, the raft rides it, three horns call the great tide, the garrison, the Lodestone Pearl', r.walkedIn && r.rode && r.surge && r.high && r.guards === 6 && r.done, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
