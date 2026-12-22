@@ -149,7 +149,7 @@ export class Player {
 
     // --- obstacles ---
     for (const c of colliders) {
-      if (p.y > c.top || c.camOnly) continue; const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + 0.45, d2 = dx * dx + dz * dz;
+      if (p.y > c.top || c.camOnly || p.y < (c.bottom ?? -1e9)) continue; const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + 0.45, d2 = dx * dx + dz * dz;
       if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; this.touchWall(dx / d, dz / d, c.r); }
     }
     for (const c of G.platforms) { // sides of pillars

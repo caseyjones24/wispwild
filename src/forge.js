@@ -62,7 +62,7 @@ export class Forge {
     { const wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x3a2a2a, flatShading: true })), gold = new THREE.MeshLambertMaterial({ color: 0xff9a4a, emissive: 0x4a1a04 });
       const box = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1, 1.2), wood); box.position.y = 0.5; this.chest.add(box); this.lid = new THREE.Group(); this.lid.position.set(0, 1, -0.6); this.chest.add(this.lid);
       const lid = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.4, 1.2), wood); lid.position.set(0, 0.2, 0.6); this.lid.add(lid); const band = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.12, 1.26), gold); band.position.set(0, 0.42, 0.6); this.lid.add(band);
-      this.glow = glowSprite(0xffb060, 0.01, 0.8); this.glow.position.y = 1.4; this.chest.add(this.glow); colliders.push({ x: C.x, z: C.z, r: 1.1, top: yc + 1.2 }); }
+      this.glow = glowSprite(0xffb060, 0.01, 0.8); this.glow.position.y = 1.4; this.chest.add(this.glow); colliders.push({ x: C.x, z: C.z, r: 1.1, top: yc + 1.2, bottom: yc - 1 }); }
     this.guards = []; this.blast = 0; this.t = 0; this.safe = null; this.burnT = 0;
     G.missions.extra('cinder', 'forge', 'Fire the Ember Forge', () => !!G.state.forge.seen);
   }
