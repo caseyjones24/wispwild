@@ -7,6 +7,7 @@
 //   Tidewell: a Terra pillar standing on each of the three sunken stones at once.
 //   Ringwold: three passes through the two rings of the endless lane within eight seconds.
 //   Yearwood: all four seasons, one after another, within fifteen seconds.
+//   Weirholm: out to the west islet on the flume raft and home on its steam, without setting foot on the islet.
 // Shards through G.missions.extra/win (key 'feat'), so they save like any mission.
 const FEATS = {
   rime: { name: 'Every fire bowl burning at once', test: (G) => G.rime.bowls.length && G.rime.bowls.every((b) => b.lit) },
@@ -16,6 +17,7 @@ const FEATS = {
   tide: { name: 'Three pillars on the sunken stones', test: (G) => G.tide.stumps.length && G.tide.stumps.every((st) => G.platforms.some((q) => q.base !== undefined && Math.hypot(q.x - st.pos.x, q.z - st.pos.z) < 1.6)) },
   storm: { name: 'Three thunderclouds at once', test: (G) => G.storm.clouds.filter((c) => c.thunder > 0).length >= 3 },
   tee: { name: 'The heaviest throw', test: (G) => G.tee.fullThrow !== undefined && G.player.grounded && G.time - G.tee.fullThrow > 0.3 && G.time - G.tee.fullThrow < 8 }, // on landing, so the celebration does not freeze the throw
+  weir: { name: 'Out by water, home by steam', test: (G) => G.weir.roundAt !== undefined && G.time - G.weir.roundAt < 3 }, // the flume out, the steam home, never a foot on the islet
   tind: { name: 'Ride the fire', test: (G) => G.tind.surfAt !== undefined && G.time - G.tind.surfAt < 3 }, // ten seconds aloft on a grass fire's hot air, in one flight
   year: { name: 'Turn the whole year', test: (G) => G.year.fourAt !== undefined && G.time - G.year.fourAt < 3 }, // all four seasons within fifteen seconds
   ring: { name: 'Run the endless lane', test: (G) => G.ring.looped !== undefined && G.time - G.ring.looped < 3 }, // three passes through the facing rings in eight seconds

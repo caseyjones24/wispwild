@@ -8,7 +8,7 @@
 //     hide is too wet for fire: gust it dry, then ember.
 // Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
 import * as THREE from 'three';
-import { P, groundAt, ISLANDS } from './world.js';
+import { P, groundAt, ISLANDS, WF, colliders } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -893,9 +893,72 @@ class Haywarden extends Guardian {
 }
 const v3c = new THREE.Color();
 
+// ---------- Weirholm: the Millwheel, a waterwheel that woke ----------
+// Two channels of its own run from basins either side to stone towers that pour onto its paddles. While water turns it,
+// its paddles throw off every blow. Dam both channels (a Terra stone in each mouth) and it stops: then ember hurts it, and a
+// ground pound beside it hurts twice as much. Stopped too long (or hit three times), it heaves and breaks both dams. Water
+// on it while it is stopped turns it again for a moment.
+const MILL_OPEN = 6.5;
+class Millwheel extends Guardian {
+  constructor(G) {
+    super(G, 'weir', 'the Millwheel', 'weir', 9, 3); this.heartKey = 'heart26'; this.intro = 'It turns the water of the whole hill';
+    this.hint = 'Its paddles throw off every blow while the water turns it. Dam both of its channels with Terra.';
+    this.home = P('weir', WF.guard.x, WF.guard.z); this.pos.copy(this.home); this.spin = 1; this.openT = 0; this.kick = 0; this.shotT = 2.4; this.ringT = 6; this.ang = 0;
+    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })), wood = L(0x6a4a2a), stone = L(0x8a8e88), moss = L(0x4a7a3a), water = new THREE.MeshLambertMaterial({ color: 0x5aa8e8, emissive: 0x123a5a, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const o = this.obj; this.wheel = new THREE.Group(); this.wheel.position.y = 4.6; o.add(this.wheel);
+    for (const zz of [-0.9, 0.9]) add(this.wheel, new THREE.TorusGeometry(3.4, 0.22, 6, 24), wood, 0, 0, zz);
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, pad = add(this.wheel, new THREE.BoxGeometry(1.3, 0.16, 2.0), wood, Math.cos(a) * 3.5, Math.sin(a) * 3.5, 0); pad.rotation.z = a;
+      if (k % 2 === 0) { const sp = add(this.wheel, new THREE.BoxGeometry(3.4, 0.18, 0.18), wood, Math.cos(a) * 1.7, Math.sin(a) * 1.7, 0); sp.rotation.z = a; } }
+    add(this.wheel, new THREE.CylinderGeometry(0.9, 0.9, 2.2, 10), moss, 0, 0, 0).rotation.x = Math.PI / 2;
+    this.eyes = []; for (const zz of [-1.12, 1.12]) for (const e of [-1, 1]) { const m = add(o, new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: 0x9ae8ff }), e * 0.38, 4.85, zz); this.eyes.push(m); }
+    for (const zz of [-1.5, 1.5]) { add(o, new THREE.BoxGeometry(0.5, 4.8, 0.5), stone, 0, 2.4, zz); add(o, new THREE.BoxGeometry(2.6, 0.5, 0.6), stone, 0, 0.25, zz); }
+    // its two channels: a basin, a trough, a tower with a spout over the paddles
+    this.chans = [-1, 1].map((e) => { const loc = (x, y = 0) => this.home.clone().add(v3.set(x * e, 0, 0)).setY(groundAt(this.home.x + x * e, this.home.z, this.home.y + 6) + y);
+      const basin = loc(11.5), dam = loc(8.6), tower = loc(4.2), g = lvl(new THREE.Group(), 'weir'); G.scene.add(g);
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 0.8, 12), stone); b.position.copy(basin).setY(basin.y + 0.4); g.add(b); const bw = new THREE.Mesh(new THREE.CircleGeometry(1.3, 12), water); bw.rotation.x = -Math.PI / 2; bw.position.copy(basin).setY(basin.y + 0.75); g.add(bw);
+      const len = basin.distanceTo(tower), mid = basin.clone().lerp(tower, 0.5); const tr = new THREE.Mesh(new THREE.BoxGeometry(len, 0.5, 1.9), stone); tr.position.copy(mid).setY(mid.y + 0.05); g.add(tr);
+      const wm = new THREE.Mesh(new THREE.BoxGeometry(len, 0.14, 1.3), water); wm.position.copy(mid).setY(mid.y + 0.34); g.add(wm);
+      const tw = new THREE.Mesh(new THREE.BoxGeometry(1.6, 9, 1.6), stone); tw.position.copy(tower).setY(tower.y + 4.5); g.add(tw); colliders.push({ x: tower.x, z: tower.z, r: 1.1, top: tower.y + 9 });
+      const spout = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 1.1), stone); spout.position.copy(tower).add(v3.set(-e * 1.6, 8.7, 0)); g.add(spout);
+      const fall = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.2), water); fall.position.copy(tower).add(v3.set(-e * 2.8, 8.0, 0)); fall.rotation.y = Math.PI / 2; g.add(fall);
+      return { e, basin, dam, tower, water: wm, fall, flow: 1 }; });
+    for (const z of [-1.5, 1.5]) colliders.push({ x: this.home.x, z: this.home.z + z, r: 0.5, top: this.home.y + 4.8 });
+    this.sleepPose();
+  }
+  dammed(c) { const ps = this.G.spells?.pillars || []; return ps.find((p) => p.life > 0 && Math.hypot(p.x - c.dam.x, p.z - c.dam.z) < p.r + 0.5 && Math.abs(p.base - c.dam.y) < 3) || null; }
+  get open() { return this.awake && this.spin < 0.15; }
+  sleepPose() { this.pos.copy(this.home); this.spin = 1; this.openT = 0; this.kick = 0; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; for (const c of this.chans || []) { c.water.visible = c.fall.visible = !this.dead; } }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 4.6, this.pos.z); }
+  close() { this.heave(); }
+  heave() { const G = this.G; for (const c of this.chans) { const p = this.dammed(c); if (p) p.life = 0.05; } this.openT = 0; this.took = 0; this.kick = 1.2; this.ringOut(this.pos.clone(), 0x6ab8e8, 9); sfx('thud'); G.shake(0.6); rumble(0.9, 0.6, 400);
+    G.ui.hint('It heaves, and the dams crumble. The water turns it again.', 3); }
+  update(dt) {
+    if (this.dead) { this.obj.visible = false; for (const c of this.chans) c.water.visible = c.fall.visible = false; }
+    const G = this.G, here = G.level === 'weir';
+    if (here && this.chans) { let n = 0; for (const c of this.chans) { c.flow = this.dammed(c) ? 0 : 1; n += c.flow; c.water.visible = c.flow > 0 && !this.dead; c.fall.visible = c.water.visible; c.fall.scale.y = 1 + Math.sin(G.time * 13 + c.e) * 0.05; }
+      this.kick = Math.max(0, this.kick - dt); const want = Math.max(n / 2, this.kick > 0 ? 1 : 0); this.spin += Math.max(-dt * 1.2, Math.min(dt * 2, want - this.spin)); this.ang += this.spin * dt * 2.2; this.wheel.rotation.z = this.ang; }
+    if (!this.tick(dt)) return; const pl = G.player, p = this.pos, d = Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z);
+    const open = this.spin < 0.15; for (const m of this.eyes) m.material.color.setHex(open ? 0xffd27a : 0x9ae8ff);
+    if (open) { this.openT += dt; G.hintOnce('weir-guard-open', 'It has stopped! Ember now, or a ground pound beside it.', 5); if (this.openT > MILL_OPEN) this.heave(); }
+    else { this.openT = 0;
+      if ((this.shotT -= dt) <= 0) { this.shotT = 2.3; this.shoot(new THREE.Vector3(p.x, p.y + 8.2, p.z), new THREE.Vector3(pl.pos.x + pl.vel.x * 0.4, pl.pos.y + 0.8, pl.pos.z + pl.vel.z * 0.4), 15, 0x5ab0f0, 0.4); }
+      if ((this.ringT -= dt) <= 0) { this.ringT = d < 10 ? 4.5 : 7; this.ringOut(p.clone(), 0x6ab8e8, 8); }
+      for (const c of this.chans) if (c.flow && Math.random() < dt * 14) spawn(v3.copy(p).add(v3b.set(-c.e * 1.4, 7.6, (Math.random() - 0.5) * 1.4)), { x: -c.e * 2 + (Math.random() - 0.5) * 3, y: 1 + Math.random() * 2, z: (Math.random() - 0.5) * 3 }, { color: 0xd8eeff, life: 0.6, size: 0.35 }); }
+    this.touch(3.0, 8.4);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 3.6 + r) return false; if (this.open) this.hurt(1, pos.clone()); else this.clang(pos.clone()); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 3.6 + r) return false; if (this.open) { this.kick = 2.5; this.G.ui.hint('Water turns it again! Not water.', 3); } return true; }
+  pound(p) { if (this.open && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 5.2) this.hurt(2, p.clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 3.2; }
+  targets(consider, wantFire) { if (!this.awake) return; const k = this.G.spells.kind, pl = this.G.player.pos;
+    if ((wantFire || k === 'ember') && this.open) consider(this.hitSphere().clone(), 0.5);
+    if (k === 'terra') for (const c of this.chans) { const dd = Math.hypot(c.dam.x - pl.x, c.dam.z - pl.z); if (!this.dammed(c) && dd > 1.2 && dd < 8) consider(c.dam.clone(), 0.35); } }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

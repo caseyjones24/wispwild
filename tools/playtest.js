@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 40, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown and Ringwold
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 41, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown and Ringwold
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -938,6 +938,47 @@ const { chromium } = require('playwright');
     __sim(30); o.guards = Gr.guards.length; for (const g of Gr.guards) g.die(G); __sim(30); const ch = Gr.chest.position; T.tp(ch.x, ch.y + 0.5, ch.z + 2); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
     o.done = !!G.state.gran.done && !!G.kite; const sh = G.missions.shards['tind-gran']; o.shard = !!sh && !!G.state.solved['m-' + sh.id]; T.unplain(); return o; });
   check('the Granary: a field fire to the first floor; a fuse that burns only with the wind lights the kiln; its hot air to the second floor; smoke drowses the hornets and the straw\'s hot air carries you to the top; the garrison; the Kiln Kite', r.lit && r.f1 && r.head && r.kiln && r.f2 && r.calm && r.top && r.unstung && r.guards === 6 && r.done && r.shard, JSON.stringify(r));
+  // Weirholm: the spring splits its water evenly among the open channels; a Terra stone in a channel's mouth dams it and stands
+  // while water presses on it (three at most: a fourth sinks the oldest; the test clears them between puzzles, as an evolved Crag holds four). East: all the water fills the lock and its float lifts
+  // you to the beacon. North: the wheel lowers the drawbridge to the sea stack only with all the water, so the spill is dammed
+  // too, and the stopped falls opens its alcove (a blossom). West: a gust opens the sluice gate; the flume raft to the islet, the
+  // beacon and the pool lit from the raft; its steam home without a foot on the islet (the feat). Brook's troughs want the south
+  // channel to run alone.
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, Wr = G.weir, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir']; G.peace = true; o.found = !!s.wonders.weir;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'weir') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'weir'; T.plain();
+    const P3 = pl.pos.constructor, cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, E = (id) => Wr.edge(id), q = (id) => E(id).q, sp = Wr.spring, atSpring = new P3(sp.x - 2, sp.y, sp.z + 2.5), n1 = Wr.nodes.n1.p, atN1 = new P3(n1.x + 2.5, n1.y, n1.z - 1.5);
+    const clear = () => { for (const p of G.spells.pillars) p.life = Math.min(p.life, 0.01); __sim(90); }, dam = (id, from) => { const d = E(id).dam; T.tp(from.x, from.y + 0.5, from.z); __sim(5); T.face(d.x, d.z); __sim(2); cast('terra'); __sim(30); return !!Wr.dammed(E(id)); };
+    __sim(200); o.split = Math.abs(q('e') - 1 / 3) < 0.02 && Math.abs(q('s') - 1 / 3) < 0.02 && q('w') === 0;
+    // east: the lock
+    clear(); o.dams = dam('n', atSpring) && dam('s', atSpring); __sim(240); o.east = q('e') > 0.98; const lc = Wr.lockC; T.tp(lc.x, lc.y + 0.5, lc.z + 6); T.runTo(lc.x, lc.z, 200); o.aboard = pl.standingOn === Wr.floatPf;
+    for (let i = 0; i < 900 && Wr.lockLevel < 21.9; i++) __sim(1); o.lock = pl.pos.y > lc.y + 21; const l0 = Wr.lamps[0].lamp.top; T.runTo(l0.x - 1.2, l0.z, 120); T.face(l0.x, l0.z); cast('ember'); __sim(30); o.l0 = !!s.weir.lamps[0];
+    // north: the wheel wants all of the water, so the spill is dammed too
+    clear(); dam('e', atSpring); dam('s', atSpring); dam('ns', atN1); __sim(300); o.wheel = q('nw') > 0.98 && !Wr.dammed(E('n')); o.bridge = Wr.bridgeA >= 1;
+    const b = Wr.blossomAt; T.tp(Wr.fallsAt.x, Wr.fallsAt.y + 0.5, Wr.fallsAt.z - 3); T.runTo(b.x, b.z, 150); __sim(20); o.alcove = !!s.blossoms['weir-falls'];
+    const hg = Wr.hinge, be = Wr.bridgeEnd; T.tp(hg.x, hg.y + 0.5, hg.z + 3); o.cross = T.runTo(be.x, be.z - 2, 500); const l1 = Wr.lamps[1].lamp.top; T.runTo(l1.x, l1.z + 2, 100); T.face(l1.x, l1.z); cast('ember'); __sim(30); o.l1 = !!s.weir.lamps[1];
+    // west: open the gate, all the water down the flume, ride the raft out; the beacon and the steam from the raft, and home by air
+    const g = Wr.gateAt; T.tp(g.x + 4, g.y + 0.5, g.z + 1); T.face(g.x, g.z); cast('gale'); __sim(20); o.gate = !!s.weir.gate;
+    clear(); dam('n', atSpring); dam('s', atSpring); dam('e', atSpring); __sim(240); o.flume = q('w') > 0.98;
+    const rf = Wr.raft; T.tp(rf.pos.x, rf.pos.y + 1.2, rf.pos.z); __sim(10); for (let t = 0; t < 1500 && rf.s < Wr.flumeLen + 3.3; t++) __sim(1); o.raft = pl.standingOn === rf.pf && Math.hypot(pl.pos.x - Wr.poolC.x, pl.pos.z - Wr.poolC.z) < 2;
+    const l2 = Wr.lamps[2].lamp.top; T.face(l2.x, l2.z); cast('ember'); __sim(30); o.l2 = !!s.weir.lamps[2]; for (let i = 0; i < 300 && Wr.poolLevel < 0.65; i++) __sim(1);
+    T.face(Wr.poolC.x - 5, Wr.poolC.z); cast('ember'); __sim(5); o.steam = Wr.steamT > 0; let top = 0; for (let i = 0; i < 400 && pl.pos.y < Wr.poolC.y + 32; i++) { __sim(1); top = Math.max(top, pl.pos.y); } o.rise = top > Wr.poolC.y + 28;
+    const home = Wr.c; for (let f = 0; f < 2400 && !(pl.grounded && !pl.standingOn); f++) { T.face(home.x, home.z); __sim(1, { held: pl.vel.y < 0 ? ['jump'] : [], axes: { moveY: -1 } }); }
+    __sim(30); for (let w = 0; w < 900 && G.celeb; w++) __sim(1); o.feat = !!s.solved['m-weir-feat'];
+    // the heart
+    const hh = Wr.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart26;
+    // Brook: the south channel alone fills all three troughs
+    clear(); dam('e', atSpring); dam('n', atSpring); dam('w', atSpring); __sim(200); o.south = q('s') > 0.98; for (let i = 0; i < 900 && !s.weir.troughs.every(Boolean); i++) __sim(1); T.tp(pl.pos.x, pl.pos.y + 0.3, pl.pos.z); o.brook = !!s.solved['m-weir-folk-brook'];
+    T.unplain(); return o; });
+  check('Weirholm: the spring splits evenly; Terra stones dam channels; all the water fills the lock to its beacon; the wheel lowers the drawbridge to the sea stack; the stopped spill opens its alcove; the sluice gate and the flume raft to the west islet; steam home without a foot on the islet; the Weir Heart; Brook\'s troughs', r.found && r.there && r.split && r.dams && r.east && r.aboard && r.lock && r.l0 && r.wheel && r.bridge && r.alcove && r.cross && r.l1 && r.gate && r.flume && r.raft && r.l2 && r.steam && r.rise && r.feat && r.heart && r.south && r.brook, JSON.stringify(r));
+  await ev(() => { const G = __G, Wr = G.weir, P3 = G.player.pos.constructor, c = Wr.c; G.camView = { pos: new P3(c.x + 40, c.y + 30, c.z + 70), at: new P3(c.x - 4, c.y + 8, c.z - 6) }; __sim(5); }); await shot('weir-hill');
+  await ev(() => { __G.camView = null; __sim(2); });
+  // the Millwheel: its own two channels turn it and its paddles throw off every blow; dam both and it stops, then ember; it heaves and breaks the dams
+  r = await ev(() => { const G = __G, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.weir;
+    g.since = G.time - 30; T.tp(g.home.x, g.home.y + 1, g.home.z + 9); __sim(20); o.woke = g.state === 'fight'; T.face(g.home.x, g.home.z); const hp0 = g.hp; cast('ember'); __sim(20); o.shrug = g.hp === hp0;
+    for (let k = 0; k < 6 && !g.dead; k++) { for (const c of g.chans) if (!g.dammed(c)) { T.tp(c.dam.x - c.e * 2, c.dam.y + 0.5, c.dam.z + 4); T.face(c.dam.x, c.dam.z); __sim(2); cast('terra'); pl.hp = pl.maxHp; __sim(20); }
+      for (let i = 0; i < 120 && !g.open; i++) __sim(1); if (g.open) o.stopped = true; T.tp(g.home.x, g.home.y + 0.5, g.home.z + 7); pl.hp = pl.maxHp; for (let i = 0; i < 8 && g.open && !g.dead; i++) { T.face(g.home.x, g.home.z); cast('ember'); __sim(16); } pl.hp = pl.maxHp; __sim(90); }
+    o.dead = g.dead; o.charm = !!s.guard.weir; G.peace = true; return o; });
+  check('the Millwheel: its own water turns it and blows glance off; dam both its channels and it stops, then ember', r.woke && r.shrug && r.stopped && r.dead && r.charm, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

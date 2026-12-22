@@ -27,6 +27,7 @@ export const MISSIONS = {
   clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' , sky: 'Ride Loft round the towers' },
   bub: { tokens: 'Eight pearls in the shallows', chief: 'The Bubble Chief on the sand bar', stones: 'Stones under the coral', tok: 'star', col: 0x9ae8ff, flag: 'heart20', sky: 'Ride Loft over the bubbles' },
   tee: { tokens: 'Eight brass weights in the meadow', chief: 'The Teeter Chief by the windmill', stones: 'Stones under the hay', tok: 'star', col: 0xe8c060, flag: 'heart21', sky: 'Ride Loft over the scales' },
+  weir: { tokens: 'Eight drops in the high places', chief: 'The Sluice Chief on the terraces', stones: 'Stones in the stream beds', tok: 'star', col: 0x5ab0e8, flag: 'heart26', sky: 'Ride Loft down the falls' },
   tind: { tokens: 'Eight embers in the high places', chief: 'The Smoulder Chief in the stubble', stones: 'Stones under the ash', tok: 'star', col: 0xff7a30, flag: 'heart25', sky: 'Ride Loft over the burning heath' },
   year: { tokens: 'Eight acorns from the tall places', chief: 'The Bramble Chief in the old wood', stones: 'Stones under the leaves', tok: 'star', col: 0xe0a040, flag: 'heart24', sky: 'Ride Loft through the four seasons' },
   ring: { tokens: 'Eight moonstones on the moor', chief: 'The Ring Chief by the standing stones', stones: 'Stones among the heather', tok: 'star', col: 0xb8a8ff, flag: 'heart23', sky: 'Ride Loft over the rings' },

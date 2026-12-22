@@ -53,6 +53,9 @@ const FOLK = {
   wenna: { world: 'ring', name: 'Wenna, the lily keeper', tint: 0x7a6aa8, side: 1, quest: 'Water Wenna\'s moon-lilies',
     hello: ['My moon-lilies are in the glasshouse, and its door rusted shut before I was born. They are so thirsty.', 'There is an eye ring by the path, and its twin hangs inside over the beds. Water in at one comes out of the other. Three lilies, three splashes.'],
     thanks: ['Listen to them drink. Three moon-lilies open at once! You have a steady hand. Here, I found this under the beds.'] },
+  brook: { world: 'weir', name: 'Brook, the goatherd', tint: 0x6a8a5a, side: -1, quest: 'Fill Brook\'s three goat troughs',
+    hello: ['My goats are thirsty, and the troughs at the end of the south channel only ever get a trickle.', 'The spring splits its water among every channel that runs, and the south one splits again three ways. Send more water south and all three will fill.'],
+    thanks: ['Listen to them slurp! Three full troughs. You have a way with water. Here, this was in the bottom of one.'] },
   hollis: { world: 'tind', name: 'Hollis, the beekeeper', tint: 0xa08040, side: 1, quest: 'Smoke Hollis\'s three hives',
     hello: ['My bees have been cross since the heath went grey. Three hives in the grass west of here, and not a drop of honey.', 'Smoke calms them. Light the grass upwind of a hive and let the smoke drift over it. Not the hive itself, mind! Turn the wind if you must.'],
     thanks: ['Listen to them hum, sleepy as you like. Honey by morning! Take this, I found it in the comb.'] },
@@ -299,6 +302,7 @@ export class Folk {
     const G = this.G, pl = G.player.pos; for (const p of Object.values(this.people)) if (G.level === p.d.world) p.k.update(dt, G);
     if (G.level === 'roll' && this.lane) this.updateLane(dt);
     if (G.level === 'tind' && this.hives) this.hivesTick(dt);
+    if (G.level === 'weir' && G.weir && !this.done('brook') && G.state.weir.troughs.every(Boolean)) { G.state.folk.talked.brook = 1; this.finish('brook'); } // Brook's troughs, all full
     if (G.level === 'year' && this.orch) { const O = this.orch, sea = G.state.year.season; O.leaf.color.setHex({ spring: 0x9ae070, summer: 0x4a9a3a, autumn: 0xe07a2a, winter: 0xe8f0f8 }[sea]); O.crown.scale.setScalar(sea === 'winter' && O.n === 0 ? 0.5 : 1);
       O.bl.visible = O.n === 1; O.am.color.setHex(O.n >= 3 ? 0xd8302a : 0x8ac040); O.apples.forEach((a) => a.visible = O.n >= 2 && O.fall < 1.2);
       if (O.fall >= 0 && O.fall < 9) { O.fall += dt; const k = Math.min(1, O.fall / 1.2); O.apples.forEach((a, i) => { a.position.y = -0.4 + (i % 2) * 0.3 - k * k * 3.2; });

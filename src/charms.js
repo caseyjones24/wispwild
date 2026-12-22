@@ -2,7 +2,7 @@
 // Each bends one rule rather than adding numbers. The effects live where the rule does:
 // slag in spells.js (ember bolts), brass in spells.js (gale cooldown), rime in spells.js (waterAt) and rime.js (cold),
 // pearl in skyray.js (strength) and apply() here (mote magnet), seed in update() here, moon in moon.js (G.gravK),
-// halo in player.js (hurt), acorn in spells.js (Terra).
+// halo in player.js (hurt), acorn and mill in spells.js (Terra).
 import { sfx } from './audio.js';
 
 export const CHARMS = {
@@ -12,6 +12,7 @@ export const CHARMS = {
   seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
   moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
   feather: { guard: 'storm', name: 'Storm Feather', from: 'the Thunderhawk', desc: 'Your gust-hop throws you much higher', color: '#bfd8ff' },
+  mill: { guard: 'weir', name: 'Weir Charm', from: 'the Millwheel', desc: 'You can raise one more Terra pillar at a time', color: '#5ab0e8' },
   wild: { guard: 'tind', name: 'Wildfire Charm', from: 'the Haywarden', desc: 'Your dodge leaves a trail of fire', color: '#ff7a30' },
   acorn: { guard: 'year', name: 'Acorn Charm', from: 'the Frostbark', desc: 'Terra pillars stand twice as long', color: '#e0a040' },
   halo: { guard: 'ring', name: 'Halo Charm', from: 'the Ringhorn', desc: 'Once every 30 seconds, a blow that would cost a heart is turned aside', color: '#b8a8ff' },

@@ -62,7 +62,7 @@ export class Spells {
       if (t && G.extras.some((m) => m.terraAt?.(t))) { pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(1); return true; } // a stone into a pan
       const gy = groundAt(x, z, pl.pos.y + 0.5);
       if (gy === -Infinity || pl.pos.y - gy > 14) { this.cd.terra = 0.3; burst(pl.pos, { n: 8, color: 0xb6e36a, speed: 2, life: 0.4, size: 0.3 }); return false; } // nothing to raise
-      this.raisePillar(x, gy, z, 4.7, evo ? 2.3 : 1.75, (evo ? 16 : 11) * (G.charms?.on('acorn') ? 2 : 1), evo ? 4 : 3); // the Acorn Charm: twice as long pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(under ? 0.4 : 1);
+      this.raisePillar(x, gy, z, 4.7, evo ? 2.3 : 1.75, (evo ? 16 : 11) * (G.charms?.on('acorn') ? 2 : 1), (evo ? 4 : 3) + (G.charms?.on('mill') ? 1 : 0)); pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(under ? 0.4 : 1); // the Acorn Charm: twice as long
       if (!under) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - x, g.pos.z - z) < (evo ? 3 : 2.4) && Math.abs(g.pos.y - gy) < 3) { g.damage(2, v3.set(x, 0, z), G, 2); if (!g.dead) { g.vel.set(0, 15, 0); g.air = true; } }
       if (evo) { // Crag: a ring of force throws nearby foes back
         burst(v3.set(x, gy + 0.3, z), { n: 40, color: 0xe4ff9a, speed: 11, life: 0.5, size: 0.5, flat: true });
