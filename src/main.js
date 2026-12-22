@@ -39,6 +39,7 @@ import { Prism } from './prism.js';
 import { Echo } from './echo.js';
 import { Cap } from './cap.js';
 import { Bub } from './bub.js';
+import { Backdrop } from './backdrop.js';
 import { Feats } from './feats.js';
 import { Spire } from './spire.js';
 import { Well } from './well.js';
@@ -225,6 +226,7 @@ function updateCamera(dt, snap = false) {
   if (G.shakeAmt > 0) { camPos.x += (Math.random() - 0.5) * G.shakeAmt; camPos.y += (Math.random() - 0.5) * G.shakeAmt; G.shakeAmt = Math.max(0, G.shakeAmt - dt * 1.6); }
   camera.position.copy(camPos); camera.lookAt(cam.target.x, cam.target.y + up * up * 11, cam.target.z); // aim high when looking up
   sky.position.copy(camera.position); cloudSea.position.x = camera.position.x; cloudSea.position.z = camera.position.z; // the cloud sea is endless: it follows you to other worlds
+  G.backdrop?.update(dt);
 }
 
 // ---------- story beats ----------
@@ -769,7 +771,7 @@ async function boot() {
   G.motes = new Motes(scene); G.spells = new Spells(G);
   populate(G, assets, rng(99)); await step(0.88);
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
-  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.tide = new Tide(G); G.guardians = new Guardians(G); G.allLamps.push(...G.guardians.by.rime.bowls); G.keepsakes = new Keepsakes(G); G.bloom = new Bloom(G); G.moon = new Moon(G); G.allLamps.push(...G.moon.lights()); G.dune = new Dune(G); G.storm = new Storm(G); G.prism = new Prism(G); G.echo = new Echo(G); G.cap = new Cap(G); G.bub = new Bub(G); G.allLamps.push(...G.dune.lights(), ...G.storm.lights(), ...G.prism.lights(), ...G.echo.lights(), ...G.cap.lights(), ...G.bub.lights()); G.sun = new Sun(G); G.allLamps.push(...G.sun.lights()); G.extras = [G.rime, G.clock, G.tide, G.bloom, G.moon, G.dune, G.storm, G.prism, G.echo, G.cap, G.bub, G.guardians, G.keepsakes, G.sun]; G.voyage = new Voyage(G); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
+  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.tide = new Tide(G); G.guardians = new Guardians(G); G.allLamps.push(...G.guardians.by.rime.bowls); G.keepsakes = new Keepsakes(G); G.bloom = new Bloom(G); G.moon = new Moon(G); G.allLamps.push(...G.moon.lights()); G.dune = new Dune(G); G.storm = new Storm(G); G.prism = new Prism(G); G.echo = new Echo(G); G.cap = new Cap(G); G.bub = new Bub(G); G.allLamps.push(...G.dune.lights(), ...G.storm.lights(), ...G.prism.lights(), ...G.echo.lights(), ...G.cap.lights(), ...G.bub.lights()); G.sun = new Sun(G); G.allLamps.push(...G.sun.lights()); G.extras = [G.rime, G.clock, G.tide, G.bloom, G.moon, G.dune, G.storm, G.prism, G.echo, G.cap, G.bub, G.guardians, G.keepsakes, G.sun]; G.voyage = new Voyage(G); G.backdrop = new Backdrop(G, scene, sky, sunDir); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
   await step(0.94); G.home = new Home(G);
   // restore saved progress
   const s = G.state; slotWisps(); G.player.maxHp = s.maxHp; G.player.hp = s.maxHp;

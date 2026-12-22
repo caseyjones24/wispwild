@@ -62,12 +62,12 @@ export function makeSky(sunDir) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: {
-      uGlobal: U.uGlobal, uTime: U.uTime, uDim: { value: 1 }, uSun: { value: sunDir.clone().normalize() },
+      uGlobal: U.uGlobal, uTime: U.uTime, uDim: { value: 1 }, uSunK: { value: 1 }, uSun: { value: sunDir.clone().normalize() },
       aTop: { value: SKY.asleepTop }, aHor: { value: SKY.asleepHor }, bTop: { value: SKY.awakeTop }, bHor: { value: SKY.awakeHor },
     },
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position,1.0); gl_Position = p.xyww; }`,
     fragmentShader: /* glsl */`
-      uniform float uGlobal, uTime, uDim; uniform vec3 uSun, aTop, aHor, bTop, bHor; varying vec3 vDir;
+      uniform float uGlobal, uTime, uDim, uSunK; uniform vec3 uSun, aTop, aHor, bTop, bHor; varying vec3 vDir;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
       void main(){
         vec3 d = normalize(vDir);
@@ -79,7 +79,7 @@ export function makeSky(sunDir) {
         vec3 c = mix(a, b, uGlobal);
         float s = max(dot(d, uSun), 0.0);
         vec3 sunC = mix(vec3(0.75,0.8,0.95), vec3(1.0,0.86,0.6), uGlobal);
-        c += sunC * (pow(s, 600.0) * 2.5 + pow(s, 14.0) * mix(0.18, 0.5, uGlobal));
+        c += sunC * (pow(s, 600.0) * 1.2 * uSunK + pow(s, 14.0) * mix(0.18, 0.5, uGlobal) * (0.4 + 0.6 * uSunK)); // the sun's glow (the disc itself is drawn by backdrop.js)
         // faint stars while the world sleeps
         vec2 sp = floor(d.xz / max(d.y, 0.05) * 60.0);
         float st = step(0.9965, hash(sp)) * smoothstep(0.1, 0.5, d.y) * (0.5 + 0.5 * sin(uTime * 2.0 + hash(sp + 3.0) * 20.0));

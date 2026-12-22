@@ -11,7 +11,7 @@ const v3 = new THREE.Vector3();
 const lv = (o) => { o.userData.level = 'home'; return o; };
 const CINDER_HEARTS = ['heart6', 'heart7', 'heart8', 'heart9'];
 // id, name, colour, when it is awake, its guardian (or the Hush for home), where its plinth stands (degrees round the orrery)
-const WORLDS = [
+export const WORLDS = [
   { id: 'wisp', name: 'Wispwild', col: 0x6fb4ff, awake: (s) => !!s.heart3, guard: (s) => !!s.heart3, gname: 'the Hush', deg: -17 },
   { id: 'cinder', name: 'Cinderglass', col: 0xff7a30, awake: (s) => CINDER_HEARTS.every((k) => s[k]), guard: (s) => !!s.guard?.cinder, gname: 'the Slag Titan', deg: 11 },
   { id: 'rime', name: 'Rimehollow', col: 0xc8e8ff, awake: (s) => !!s.heart10, guard: (s) => !!s.guard?.rime, gname: 'the Rimewarden', deg: 39 },
@@ -26,7 +26,7 @@ const WORLDS = [
   { id: 'cap', name: 'Capwood', col: 0xc07ad8, awake: (s) => !!s.heart19, guard: (s) => !!s.guard?.cap, gname: 'the Sporeking', deg: 291 },
   { id: 'bub', name: 'Bubblemere', col: 0x9ae8ff, awake: (s) => !!s.heart20, guard: (s) => !!s.guard?.bub, gname: 'the Brine Maw', deg: 319 },
 ];
-const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide, bloom: (s) => !!s.wonders?.bloom, moon: (s) => !!s.wonders?.moon, prism: (s) => !!s.wonders?.prism, echo: (s) => !!s.wonders?.echo, cap: (s) => !!s.wonders?.cap, bub: (s) => !!s.wonders?.bub, dune: (s) => !!s.wonders?.dune, storm: (s) => !!s.wonders?.storm };
+export const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide, bloom: (s) => !!s.wonders?.bloom, moon: (s) => !!s.wonders?.moon, prism: (s) => !!s.wonders?.prism, echo: (s) => !!s.wonders?.echo, cap: (s) => !!s.wonders?.cap, bub: (s) => !!s.wonders?.bub, dune: (s) => !!s.wonders?.dune, storm: (s) => !!s.wonders?.storm };
 
 export class Keepsakes {
   constructor(G) {
