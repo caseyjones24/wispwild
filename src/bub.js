@@ -86,6 +86,7 @@ export class Bub {
     const G = this.G; this.t += dt; this.heart.update(dt, G); for (const l of this.lamps) l.update?.(dt, G); if (G.player.grounded) G.player.bubbleHop = false;
     for (const w of this.wells) { w.puff = Math.max(0, w.puff - dt); const sq = 1 + w.puff * 0.8; for (const a of w.arms) a.scale.set(1, sq, 1); }
     for (const b of [...this.bubbles]) {
+      if (b.held) { b.life = LIFE; b.vel.set(0, 0, 0); b.pos.copy(b.held); Object.assign(b.plat, { x: b.pos.x, z: b.pos.z, top: b.pos.y + BR * 0.8, bottom: b.pos.y + BR * 0.4, vx: 0, vz: 0, vy: 0 }); b.mesh.position.copy(b.pos); continue; } // a cradle holds it
       const top = b.w.pos.y + b.w.h; if (b.pos.y < top) b.pos.y = Math.min(top, b.pos.y + RISE * dt); const vy = b.pos.y < top ? RISE : 0;
       b.pos.x += b.vel.x * dt; b.pos.z += b.vel.z * dt; const k = Math.exp(-DRAG * dt); b.vel.x *= k; b.vel.z *= k; b.life -= dt;
       const gy = groundAt(b.pos.x, b.pos.z, b.pos.y); if (b.pos.y - BR < gy) b.pos.y = gy + BR;
