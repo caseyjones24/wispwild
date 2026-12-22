@@ -71,7 +71,7 @@ export class Bloom {
     const b = m.bud, side = i % 2 ? 1 : -1, perp = new THREE.Vector3(-m.dir.z, 0, m.dir.x), y = b.p.y + 0.9 + i * LEAF_DY, top = m.top + 0.2;
     const last = y >= top - 0.3, p = b.p.clone().addScaledVector(perp, last ? 0 : side * 0.75).addScaledVector(m.dir, last ? -1.2 : 0); p.y = Math.min(y, top);
     const leaf = new THREE.Mesh(this.leafGeo, this.leafM); leaf.position.copy(p); leaf.rotation.y = Math.atan2(perp.x, perp.z) * side; leaf.userData.level = 'bloom'; this.G.scene.add(leaf); placeNew(leaf); b.leaves.push(leaf);
-    const pl = { x: p.x, z: p.z, r: 1.15, top: p.y, bottom: p.y - 0.6 }; this.G.platforms.push(pl); b.plats.push(pl); return last;
+    const pl = { x: p.x, z: p.z, r: 1.15, top: p.y, bottom: p.y - 0.4, solid: true }; this.G.platforms.push(pl); b.plats.push(pl); return last;
   }
   open(m, quiet) { const G = this.G, B = G.state.bloom; B.flowers[m.k] = 1; m.petals.forEach((p) => p.material.color.setHex(0xffc030)); m.glow.scale.setScalar(4); m.opened = true;
     if (quiet) return; const n = B.flowers.filter(Boolean).length; this.heart.setProgress(n); sfx('heart'); sfx('chime'); rumble(0.7, 0.6, 300); burst(m.head.getWorldPosition(v3).clone(), { n: 70, color: 0xffd040, speed: 7, life: 1.1, size: 0.55 });

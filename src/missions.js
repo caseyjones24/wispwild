@@ -25,6 +25,7 @@ export const MISSIONS = {
   chollow: { tokens: 'Eight coals in the hollow', chief: 'The Hollow Chief under the nests', stones: 'Stones the cinderlings guard', tok: 'ember', col: 0xff4a20, flag: 'heart9' },
   rime: { tokens: 'Eight frost flowers', chief: 'The Frost Chief in the snow', stones: 'Stones frozen in the drifts', tok: 'flake', col: 0xcff0ff, flag: 'heart10' },
   clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' },
+  moon: { tokens: 'Eight moonstones in the dust', chief: 'The Hollow Chief in the crater', stones: 'Stones that float', tok: 'star', col: 0xc8d8ff, flag: 'heart14' },
   bloom: { tokens: 'Eight seeds in the canopy', chief: 'The Thorn Chief in the ferns', stones: 'Stones under the roots', tok: 'flake', col: 0x9aff6a, flag: 'heart13' },
   tide: { tokens: 'Eight shells above the tide line', chief: 'The Brine Chief on the beach', stones: 'Stones the sea buried', tok: 'pearl', col: 0xffc8d8, flag: 'heart12', thief: 'Catch Nab, the gull thief' },
 };

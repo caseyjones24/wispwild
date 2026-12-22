@@ -137,7 +137,7 @@ export class Player {
     if (!this.grounded) {
       this.airT += dt;
       if (this.gliding && v.y <= -GLIDE_SINK) v.y += (-GLIDE_SINK - v.y) * Math.min(1, dt * 12); // the sail catches the air
-      else if (!this.pound) v.y -= (v.y > 0 ? G_UP : G_DOWN) * dt;
+      else if (!this.pound) v.y -= (v.y > 0 ? G_UP : G_DOWN) * (G.gravK || 1) * dt; // lighter on the moon
       if (this.lift > 0) { v.y += (this.lift - v.y) * Math.min(1, dt * 6); }
       if (v.y < -45) v.y = -45;
       if (v.y < 0) this.launched = false;
