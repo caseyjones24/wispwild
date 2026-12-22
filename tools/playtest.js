@@ -542,6 +542,18 @@ const { chromium } = require('playwright');
     T.tp(Tw.C.x - 3, Tw.y0 + 36.5, Tw.C.z); __sim(30); o.guards = Tw.guards.length; for (const g of Tw.guards) g.die(G); __sim(20);
     const it = Tw.interact(Tw.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); it?.act(); __sim(300); o.done = !!G.state.tower.done; return o; });
   check('the Clocktower: a gear bridge, a lift, pistons and cog steps, the garrison, the Wayfarer\'s Compass', r.bridge && r.lift && r.pistons && r.cogs && r.guards === 6 && r.done, JSON.stringify(r));
+  // the Ember Forge by the Cinderglass hub: lava burns, water cools a path, fire and bellows lift you, water sets the lavafalls to climb, the garrison, the gauntlet
+  r = await ev(() => { const G = __G, Fg = G.forge, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
+    if (G.level !== 'cinder') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'cinder') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    T.tp(Fg.from.x, Fg.from.y + 0.5, Fg.from.z); __sim(20); const hp = pl.hp; for (let i = 0; i < 400; i++) { T.face(Fg.C.x, Fg.C.z); __sim(1, { axes: { moveY: -1 } }); if (pl.hp < hp) break; } o.burns = pl.hp < hp; pl.hp = pl.maxHp;
+    for (const c of Fg.cells) G.spells.waterAt(c.p.clone().setY(c.p.y + 0.5), 0.5); __sim(5); const hp2 = pl.hp;
+    for (let i = 0; i < 400; i++) { T.face(Fg.forgeAt.x, Fg.forgeAt.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - Fg.forgeAt.x, pl.pos.z - Fg.forgeAt.z) < 3.5) break; } o.cooled = pl.hp === hp2 && Math.hypot(pl.pos.x - Fg.forgeAt.x, pl.pos.z - Fg.forgeAt.z) < 4;
+    G.spells.fireAt(Fg.top.clone(), 1); const B = Fg.bellowsAt, away = B.clone().sub(Fg.forgeAt).setY(0).normalize().multiplyScalar(3); T.tp(B.x + away.x, Fg.y0 + 0.5, B.z + away.z); __sim(10); T.face(B.x, B.z); Fg.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) });
+    T.tp(Fg.forgeAt.x, Fg.y0 + 2.2, Fg.forgeAt.z); for (let i = 0; i < 200; i++) __sim(1, { held: ['jump'] }); o.lifted = pl.pos.y > Fg.y0 + 12;
+    for (const f of Fg.falls) G.spells.waterAt(f.p.clone().setY(f.p.y + 1.5), 1); __sim(5); o.falls = Fg.falls.every((f) => f.frozen > 0 && G.platforms.includes(f.plat));
+    T.tp(Fg.C.x - 3, Fg.y0 + 24.5, Fg.C.z); __sim(30); o.guards = Fg.guards.length; for (const g of Fg.guards) g.die(G); __sim(20);
+    const it = Fg.interact(Fg.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); it?.act(); __sim(300); o.done = !!G.state.forge.done && G.cdRate >= 1.25; return o; });
+  check('the Ember Forge: lava burns, water cools a path, fire and bellows lift you, lavafalls set to stone, the garrison, the Forge Gauntlet', r.burns && r.cooled && r.lifted && r.falls && r.guards === 6 && r.done, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
