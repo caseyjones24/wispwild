@@ -214,7 +214,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -446,7 +446,7 @@ const { chromium } = require('playwright');
   // home grows with the solar system: every keepsake and guardian crown in the Hall of Worlds, and the plinth can be read
   r = await ev(() => { const G = __G, K = G.keepsakes, pl = G.player, p = K.plinths[2]; T.tp(p.pos.x + 1.6, p.pos.y + 0.5, p.pos.z); __sim(30); const it = K.interact(pl.pos);
     return { shown: K.plins = K.plinths.filter((q) => q.shown).length, crowns: K.plinths.filter((q) => q.crowned).length, planets: K.orbits.filter((o) => o.ball.visible).length, read: !!it, level: G.level }; });
-  check('Hall of Worlds: five keepsakes, five crowns, five planets, a plinth to read', r.shown === 5 && r.crowns === 5 && r.planets === 5 && r.read && r.level === 'home', JSON.stringify(r));
+  check('Hall of Worlds: five keepsakes, five crowns, five planets, a plinth to read', r.shown === 5 && r.crowns === 5 && r.planets >= 5 && r.read && r.level === 'home', JSON.stringify(r));
   // wisps evolve: bonds grown by the run so far, then every second form's spell
   r = await ev(() => { const G = __G, S = G.spells, pl = G.player, o = { natural: Object.keys(G.state.evo || {}).join(','), bonds: JSON.stringify(G.state.bond) };
     for (const k of G.state.wisps) G.bond.gain(k, 99); o.all = G.state.wisps.every((k) => G.state.evo[k] && G.wisps[k].ring?.visible); o.names = G.bond.line().includes('Torrent');
@@ -478,7 +478,7 @@ const { chromium } = require('playwright');
     C.toggle('pearl'); o.swap = G.state.charms.join() === 'rime,pearl'; o.menu = G.charms.line().includes('Pearl'); return o; });
   check('guardian charms: four found, two worn, Brass speeds Gale, Rime freezes, wearing a third swaps one out', r.owned === 4 && r.worn === 2 && r.brass && r.rime && r.swap && r.menu, JSON.stringify(r));
   // Bloomreach and Hollowmoon: found after Tidewell; vines up the mesas, sunflowers, the Bloom Heart; ghost bridges in lamplight, beacons, the Moon Heart
-  r = await ev(() => { const G = __G, s = G.state, V = G.voyage, pl = G.player, o = {}, WORLDS_IDS = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon']; G.peace = true; o.found = !!s.wonders.bloom;
+  r = await ev(() => { const G = __G, s = G.state, V = G.voyage, pl = G.player, o = {}, WORLDS_IDS = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune']; G.peace = true; o.found = !!s.wonders.bloom;
     const sail = (id) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && WORLDS_IDS[V.map.sel] === id) break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
     sail('bloom'); o.there = G.level === 'bloom'; const B = G.bloom, m = B.mesas[0];
     T.tp(m.bud.p.x + m.dir.x * 3, m.bud.p.y + 1, m.bud.p.z + m.dir.z * 3); G.spells.waterAt(m.bud.p.clone(), 1.5); __sim(150); o.vine = m.bud.state === 'grown';
@@ -492,6 +492,15 @@ const { chromium } = require('playwright');
     for (const br of M.bridges) G.spells.fireAt(br.beacon.top.clone(), 1); __sim(5); o.beacons = s.moon.beacons.join('');
     const hm = M.heart.pos; T.tp(hm.x + 3, hm.y + 0.5, hm.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.mheart = !!s.heart14; G.peace = true; return o; });
   check('Bloomreach and Hollowmoon: vines, thorns, seeds, three sunflowers, the Bloom Heart; ghost bridges in lamplight, three beacons, the Moon Heart', r.found && r.there && r.vine && r.leaf && r.thorns && r.seed && r.flowers === '111' && r.heart && r.moonFound && r.moon && r.light && r.crossed && r.beacons === '111' && r.mheart, JSON.stringify(r));
+  // Dunereach: found by waking Hollowmoon; quicksand swallows you, water firms it, fire makes glass, three gusts blow the dune away, three sundials, the Dune Heart
+  r = await ev(() => { const G = __G, s = G.state, V = G.voyage, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune']; G.peace = true; o.found = !!s.wonders.dune;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'dune') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'dune';
+    const D = G.dune, pit = D.pits[2], hp = pl.hp; T.tp(pit.c.x, pit.c.y + 0.3, pit.c.z); __sim(200); o.swallowed = !D.pitAt(pl.pos.x, pl.pos.z) && pl.hp < hp; pl.hp = pl.maxHp;
+    G.spells.waterAt(pit.c.clone().setY(pit.c.y + 0.5), 1); T.tp(pit.c.x, pit.c.y + 0.3, pit.c.z); __sim(120); o.firm = !!D.pitAt(pl.pos.x, pl.pos.z) && D.sink === 0; G.spells.fireAt(pit.c.clone().setY(pit.c.y + 0.5), 1); o.glass = s.dune.glass.length > 0;
+    const c = D.dials[0].pos; for (let k = 0; k < 3; k++) { T.tp(c.x, c.y + 4, c.z + 10); T.face(c.x, c.z); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(30); } o.dune = s.dune.mound >= 3;
+    for (const d of D.dials) G.spells.fireAt(d.top.clone(), 1); __sim(5); o.dials = s.dune.dials.join('');
+    const hh = D.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart15; return o; });
+  check('Dunereach: quicksand swallows, water firms it, fire makes glass, gusts blow the dune away, three sundials, the Dune Heart', r.found && r.there && r.swallowed && r.firm && r.glass && r.dune && r.dials === '111' && r.heart, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

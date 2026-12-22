@@ -350,9 +350,48 @@ class Shade extends Guardian {
   targets(consider, wantFire) { if (this.G.level !== 'moon') return; if (wantFire) for (const l of this.lamps) if (!l.lit && (this.awake || this.G.state.heart14)) consider(l.top, 0.25); if (this.awake && this.open) consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Dunereach: the Sandwyrm ----------
+// It swims under the sand, a moving mound, and bursts up to snap and spit sand when it is close. Fire and blows find only
+// sand. Water on its mound firms the sand round it: it is stuck half out, and anything hurts it until it digs free.
+class Sandwyrm extends Guardian {
+  constructor(G) {
+    super(G, 'dune', 'the Sandwyrm', 'dune', 8, 4); this.heartKey = 'heart15'; this.intro = 'Wet sand holds it'; this.hint = 'It is under the sand. Water its mound and the sand will hold it.';
+    this.home = P('dune', 0, -12); this.pos.copy(this.home); this.mode = 'swim'; this.modeT = 3; this.stuck = 0; this.shotT = 2;
+    const hide = patchLit(new THREE.MeshLambertMaterial({ color: 0xa8743a, emissive: 0x201008, flatShading: true })), sand = patchLit(new THREE.MeshLambertMaterial({ color: 0xe0b878, flatShading: true }));
+    const g = this.obj; this.mound = new THREE.Mesh(new THREE.SphereGeometry(2.4, 12, 6, 0, 6.283, 0, 1.4), sand); this.mound.scale.y = 0.5; g.add(this.mound);
+    this.body = new THREE.Group(); g.add(this.body); this.hide = hide;
+    for (let k = 0; k < 5; k++) { const seg = new THREE.Mesh(new THREE.SphereGeometry(1.3 - k * 0.12, 10, 8), hide); seg.position.set(0, 1 + k * 1.2, -k * 0.35); this.body.add(seg); }
+    const head = new THREE.Group(); head.position.set(0, 6.4, -1.4); this.body.add(head); const jaw = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2, 6), hide); jaw.rotation.x = Math.PI / 2; jaw.position.z = 1.2; head.add(jaw);
+    for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff6a2a })); e.position.set(sd * 0.6, 0.5, 0.6); head.add(e); }
+    this.head = head; this.rise = 0; this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5); this.mode = 'swim'; this.stuck = 0; this.rise = 0; this.obj.position.copy(this.pos); this.body.position.y = -7; this.obj.visible = !this.dead; }
+  get open() { return this.stuck > 0; }
+  close() { this.stuck = Math.min(this.stuck, 0.4); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + this.rise * 4 + 1, this.pos.z); }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz) || 1;
+    let want = 0;
+    if (this.stuck > 0) { this.stuck -= dt; want = 0.6; if (this.stuck <= 0) { this.mode = 'swim'; this.modeT = 2; this.ringOut(p, 0xe0b070, 8); sfx('burn'); } }
+    else if (this.mode === 'swim') { want = 0; const sp = 6.5 * dt; p.x += dx / d * sp; p.z += dz / d * sp; if (Math.random() < dt * 30) spawn(v3.set(p.x + (Math.random() - 0.5) * 2, p.y + 0.4, p.z + (Math.random() - 0.5) * 2), { x: 0, y: 2, z: 0 }, { color: 0xe0c080, life: 0.6, size: 0.4 });
+      if ((this.modeT -= dt) <= 0 && d < 7) { this.mode = 'up'; this.modeT = 2.6; sfx('thunder'); G.shake(0.4); this.ringOut(p, 0xe0b070, 10); } }
+    else { want = 1; if ((this.shotT -= dt) <= 0) { this.shotT = 1.1; this.shoot(this.head.getWorldPosition(v3).clone(), v3b.set(pl.pos.x, pl.pos.y + 1, pl.pos.z).clone(), 12, 0xd8a050, 0.6); } if ((this.modeT -= dt) <= 0) { this.mode = 'swim'; this.modeT = 3 + Math.random() * 2; } }
+    const hp = Math.hypot(p.x - this.home.x, p.z - this.home.z); if (hp > 24) { p.x = this.home.x + (p.x - this.home.x) * 24 / hp; p.z = this.home.z + (p.z - this.home.z) * 24 / hp; }
+    p.y = groundAt(p.x, p.z, p.y + 5); this.rise += (want - this.rise) * Math.min(1, dt * 5); this.body.position.y = -7 + this.rise * 7; this.body.rotation.y = Math.atan2(dx, dz); this.body.rotation.z = this.stuck > 0 ? Math.sin(this.t * 20) * 0.05 : 0;
+    this.hide.emissive.setHex(this.hitT > 0 ? 0x8a4a10 : this.stuck > 0 ? 0x3a2a08 : 0x201008); this.mound.scale.set(1, 0.5 + this.rise * 0.2, 1); this.mound.material.color.setHex(this.stuck > 0 ? 0x7a5a38 : 0xe0b878);
+    this.obj.position.copy(p); if (this.rise > 0.4) this.touch(2.2, 7);
+  }
+  waterAt(pos, r) { if (!this.awake) return false; if (Math.hypot(pos.x - this.pos.x, pos.z - this.pos.z) > 3 + r || pos.y > this.pos.y + 3 + this.rise * 6) return false;
+    if (this.open) { this.hurt(1, pos); return true; } this.stuck = 6.5; this.took = 0; this.mode = 'stuck'; sfx('splash'); sfx('clang'); this.G.ui.banner('the sand sets', 'Now!', 'It is stuck fast'); return true; }
+  fireAt(pos, r) { if (!this.awake) return false; if (pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; if (this.open) this.hurt(1, pos); else this.clang(pos); return true; }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) this.hurt(1, this.hitSphere().clone()); }
+  pound(p) { if (this.awake && this.open && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 4.5) this.hurt(2, this.hitSphere().clone()); }
+  targets(consider, wantFire, wantWater) { if (!this.awake) return; if (this.open || wantWater) consider(this.hitSphere().clone().setY(this.pos.y + 0.6 + this.rise * 3), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

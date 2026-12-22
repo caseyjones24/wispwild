@@ -35,6 +35,9 @@ const FOLK = {
   luma: { world: 'moon', name: 'Luma, the lamplighter', tint: 0x8a8ac8, side: -1, quest: 'Light Luma\'s three moon lamps at once',
     hello: ['Hush, careful where you step. Out here, only what is lit is there.', 'My three lamps are moon lamps. They burn quick and go out. Light all three at once and the old path shows its shape for a moment. I have never managed it alone.'],
     thanks: ['There! Did you see it? The whole path, for one breath. Take this. It fell out of the sky the night the sun dimmed.'] },
+  sef: { world: 'dune', name: 'Sef, the caravan guide', tint: 0xc0905a, side: 1, quest: 'Dig out Sef\'s caravan',
+    hello: ['A sandstorm came through in the night and buried my whole caravan. Three chests under three drifts.', 'Sand moves for the wind, not for a shovel. If you can call a gale, call it.'],
+    thanks: ['Ha! Not a grain inside. Take this, it was the one thing I never sold. It is warm like the sun used to be.'] },
 };
 
 class Moth { // a fat little moth full of motes
@@ -99,9 +102,13 @@ export class Folk {
       this.mlamps = [0, 1, 2].map((i) => { const a = i / 3 * 6.283, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 3.2, 0, Math.sin(a) * 3.2)); p.y = groundAt(p.x, p.z, p.y + 4); const g = lv(new THREE.Group(), 'moon'); g.position.copy(p);
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2, 6), rod); pole.position.y = 1; g.add(pole); const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: 0x3a3a50 })); bulb.position.y = 2.2; g.add(bulb);
         const glow = glowSprite(0xc8d8ff, 0.01, 0.8); glow.position.y = 2.2; g.add(glow); colliders.push({ x: p.x, z: p.z, r: 0.2, top: p.y + 2 }); return { top: p.clone().setY(p.y + 2.2), bulb, glow, t: 0 }; }); }
+    // Sef's chests under three drifts: three gusts each
+    { const P0 = this.people.sef.prop, sand = patchLit(new THREE.MeshLambertMaterial({ color: 0xe0b878, flatShading: true })), wood2 = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5030, flatShading: true }));
+      this.drifts = [0, 1, 2].map((i) => { const a = i * 2.1 + 0.4, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 3.4, 0, Math.sin(a) * 3.4)); p.y = groundAt(p.x, p.z, p.y + 4); const g = lv(new THREE.Group(), 'dune'); g.position.copy(p);
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(1, 0.7, 0.7), wood2); chest.position.y = 0.35; g.add(chest); const heap = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 6, 0, 6.283, 0, 1.5), sand); heap.scale.y = 0.8; g.add(heap); return { p, heap, n: 0 }; }); }
     this.moth = null; this.mothT = 40;
   }
-  restore() { const F = this.G.state.folk; if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); }
+  restore() { const F = this.G.state.folk; if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); }
   done(id) { return !!this.G.state.solved[`m-${FOLK[id].world}-folk-${id}`]; }
   finish(id) { const p = this.people[id], G = this.G; G.ui.say(p.d.name, p.d.thanks, () => G.missions.win(p.d.world, 'folk-' + id, p.pos.clone().setY(p.pos.y + 0.6))); }
   interact(pl) {
@@ -135,6 +142,7 @@ export class Folk {
   gust(pl, f) {
     const G = this.G, b = this.box;
     if (G.level === 'clock' && !this.done('pell') && b.pos.distanceTo(pl.pos) < 10) { b.winds++; b.t = 4; sfx('windmill'); if (b.winds >= 3) { b.play = 6; b.winds = 0; G.state.folk.talked.pell = 1; [0, 4, 7, 12, 7, 4, 0].forEach((n, i) => setTimeout(() => sfx('twinkle'), i * 180)); this.finish('pell'); } else G.ui.hint(`The spring tightens &nbsp;${b.winds} / 3`, 2); }
+    if (G.level === 'dune' && !this.done('sef')) for (const d of this.drifts) { if (d.n >= 3) continue; const dx = d.p.x - pl.pos.x, dz = d.p.z - pl.pos.z, dd = Math.hypot(dx, dz) || 1; if (dd < 9 && (dx * f.x + dz * f.z) / dd > 0.6) { d.n++; d.heap.scale.setScalar(1 - d.n / 3); d.heap.scale.y *= 0.8; d.heap.visible = d.n < 3; sfx('gust'); burst(d.p.clone().setY(d.p.y + 1), { n: 30, color: 0xe0c080, speed: 5, life: 0.8, size: 0.5, up: 1 }); G.state.folk.talked.sef = 1; if (this.drifts.every((x) => x.n >= 3)) this.finish('sef'); break; } }
     const m = this.moth; if (m && !m.dead) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) m.pop(); }
   }
   solidHit() { return false; }

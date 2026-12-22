@@ -90,7 +90,7 @@ export class Dune {
     for (const d of this.dials) d.glow.scale.setScalar(d.lit ? 4 + Math.sin(this.t * 3) * 0.3 : 0.01);
     // quicksand
     const pit = this.pitAt(p.x, p.z), inSand = pit && !pl.standingOn && p.y < pit.c.y + 0.4 && !this.firmAt(p.x, p.z);
-    if (inSand) { G.sandMul = 0.35; this.sink += dt; if (Math.random() < dt * 20) spawn(v3.set(p.x + (Math.random() - 0.5), pit.c.y + 0.2, p.z + (Math.random() - 0.5)), { x: 0, y: 1, z: 0 }, { color: 0xc8a070, life: 0.5, size: 0.35 });
+    if (inSand) { G.sandMul = G.charms?.on('scarab') ? 0.8 : 0.35; this.sink += dt; if (Math.random() < dt * 20) spawn(v3.set(p.x + (Math.random() - 0.5), pit.c.y + 0.2, p.z + (Math.random() - 0.5)), { x: 0, y: 1, z: 0 }, { color: 0xc8a070, life: 0.5, size: 0.35 });
       G.hintOnce('dune-sink', 'Quicksand! Get out, or firm it with water.', 5);
       if (this.sink > SINK_SECS) { this.sink = 0; pl.hurt(p, G); const dest = this.safe || P('dune', 0, 36); pl.teleport(dest.clone().setY(dest.y + 0.3)); pl.vel.set(0, 0, 0); G.ui.flash(0.4, '#e0c080'); G.snapCamera?.(); sfx('fall'); } }
     else { G.sandMul = 1; this.sink = Math.max(0, this.sink - dt * 2); if (pl.grounded && !pit && !pl.standingOn) (this.safe = this.safe || new THREE.Vector3()).copy(p); }

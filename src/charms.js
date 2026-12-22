@@ -10,6 +10,7 @@ export const CHARMS = {
   rime: { guard: 'rime', name: 'Rime Charm', from: 'the Rimewarden', desc: 'Tide freezes foes at once, and the cold bites half as hard', color: '#c8ecff' },
   seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
   moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
+  scarab: { guard: 'dune', name: 'Scarab Charm', from: 'the Sandwyrm', desc: 'You run faster, and quicksand barely slows you', color: '#ffc060' },
   pearl: { guard: 'tide', name: 'Pearl Charm', from: 'the Leviathan', desc: 'Loft flies twice as long, and motes drift to you from farther away', color: '#f4e4ff' },
 };
 const MAX_WORN = 2;
@@ -27,7 +28,7 @@ export class Charms {
     sfx('ui'); this.G.applyUpgrades(); this.hud(); this.G.save();
   }
   update(dt) { const pl = this.G.player; if (!this.on('seed') || pl.hp >= pl.maxHp || pl.hp <= 0) { this.grow = 0; return; } if ((this.grow = (this.grow || 0) + dt) > 40) { this.grow = 0; pl.hp += 1; sfx('chime'); this.G.ui.hint('The Seed Charm grows a heart back.', 3); } }
-  apply() { if (this.on('pearl')) this.G.magnet += 5; } // called at the end of applyUpgrades
+  apply() { if (this.on('pearl')) this.G.magnet += 5; if (this.on('scarab')) this.G.runMul = (this.G.runMul || 1) * 1.15; } // called at the end of applyUpgrades
   found(guardId) { // a guardian was just beaten
     const k = BY_GUARD[guardId]; if (!k) return; const c = CHARMS[k], w = this.G.state.charms;
     if (w.length < MAX_WORN && !w.includes(k)) w.push(k);
