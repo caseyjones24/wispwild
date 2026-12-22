@@ -159,12 +159,12 @@ export class Wonders {
     let hit = false; const G = this.G;
     for (const l of this.lanterns) if (l.top.distanceTo(pos) < r + 1.5 && l.ignite(G)) hit = true;
     for (const t of this.stones) if (!t.lit && t.top.distanceTo(pos) < r + 1.6) { this.lightStone(t, false); hit = true; }
-    if (this.inLake(pos, r + 2)) { this.scare = 5; hit = true; }
+    if (this.inLake(pos, r + 2) && pos.y < this.lakeY() + 1.2) this.scare = 5; // fire on the water sends the fish deep (but does not stop the bolt)
     return hit;
   }
   waterAt(pos, r) {
     let hit = false; for (const l of this.lanterns) if (near(l.pos, pos, r + 1.4) && Math.abs(l.pos.y - pos.y) < 4 && l.douse()) hit = true;
-    if (this.inLake(pos, r + 1) && this.scare <= 0 && this.leaps.length < 4) { for (let k = 0; k < 3; k++) this.leap(true, pos, k * 0.25); hit = true; }
+    if (this.inLake(pos, r + 1) && pos.y < this.lakeY() + 1.2 && this.scare <= 0 && this.leaps.length < 4) for (let k = 0; k < 3; k++) this.leap(true, pos, k * 0.25);
     return hit;
   }
   gust(pl, f) {

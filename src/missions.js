@@ -15,10 +15,10 @@ import { placeNew } from './levels.js';
 import { SUN_GATE } from './voyage.js';
 
 export const MISSIONS = {
-  main: { tokens: 'Eight embers in high places', chief: 'The Ash Chief by the old mill', stones: 'Stamp on the humming stones', tok: 'ember', col: 0xff8a3a, flag: 'heart' },
-  mist: { tokens: 'Eight pearls along the water', chief: 'The Mire Chief in the reeds', stones: 'Three stones sunk in the mud', tok: 'pearl', col: 0xe8f4ff, flag: 'heart2' },
-  gale: { tokens: 'Eight feathers on the wind', chief: 'The Cliff Chief keeps watch', stones: 'Stones the wind cannot move', tok: 'feather', col: 0xbfefff, flag: 'heart4' },
-  dusk: { tokens: 'Eight stars fallen on the moor', chief: 'The Dusk Chief in the deep dark', stones: 'Wake the sleeping stones', tok: 'star', col: 0xfff0a0, flag: 'heart5' },
+  main: { tokens: 'Eight embers in high places', chief: 'The Ash Chief by the old mill', stones: 'Stamp on the humming stones', tok: 'ember', col: 0xff8a3a, flag: 'heart', sky: 'Ride Loft through the ember rings' },
+  mist: { tokens: 'Eight pearls along the water', chief: 'The Mire Chief in the reeds', stones: 'Three stones sunk in the mud', tok: 'pearl', col: 0xe8f4ff, flag: 'heart2', sky: 'Ride Loft through the mist rings' },
+  gale: { tokens: 'Eight feathers on the wind', chief: 'The Cliff Chief keeps watch', stones: 'Stones the wind cannot move', tok: 'feather', col: 0xbfefff, flag: 'heart4', sky: 'Ride Loft round the windy crown' },
+  dusk: { tokens: 'Eight stars fallen on the moor', chief: 'The Dusk Chief in the deep dark', stones: 'Wake the sleeping stones', tok: 'star', col: 0xfff0a0, flag: 'heart5', sky: 'Ride Loft under the stars' },
   cinder: { tokens: 'Eight glass drops in the ash', chief: 'The Slag Chief on the black ridge', stones: 'Crack the cooling stones', tok: 'glass', col: 0xff6a3a, flag: 'heart6' },
   cspout: { tokens: 'Eight sparks over the spouts', chief: 'The Spout Chief among the fountains', stones: 'Stones between the fountains', tok: 'ember', col: 0xffb040, flag: 'heart7' },
   craft: { tokens: 'Eight cinders adrift', chief: 'The Drift Chief on the far shore', stones: 'Stones on the pumice shore', tok: 'glass', col: 0xffd0a0, flag: 'heart8' },
@@ -79,7 +79,7 @@ class Thief {
 export class Missions {
   constructor(G) {
     this.G = G; const s = G.scene, st = G.state; st.missions = st.missions || {}; const M = st.missions; for (const k of ['tokens', 'chief', 'stones', 'seen']) M[k] = M[k] || {};
-    this.tokens = {}; this.stones = {}; this.chiefs = {}; this.chiefAt = {}; this.shards = {};
+    this.tokens = {}; this.stones = {}; this.sky = {}; this.extras = {}; this.chiefs = {}; this.chiefAt = {}; this.shards = {};
     for (const id of ISLES) {
       const isl = ISLANDS.find((i) => i.id === id), R = isl.R, r = rng(9000 + isl.seed * 31), m = MISSIONS[id];
       const ok = (p) => (!G.cinder || !G.cinder.cellsNear(p.x, p.z, 2.6).length) && (id !== 'tide' || p.y > isl.cy + TSEA.high + 0.6); // never on lava or below the high tide
@@ -89,6 +89,10 @@ export class Missions {
       this.stones[id] = M.stones[id].map((b, i) => { const p = spot(0.25, 0.75, 0); const o = this.stone(m, p); return { p, o, broken: !!b }; });
       this.chiefAt[id] = spot(0.3, 0.6, 0);
       for (const k of this.kinds(id)) this.shards[`${id}-${k}`] = this.shard(id, k);
+      if (m.sky) { // ten rings in a loop over the isle, rising and falling, for Loft
+        const ringMat = () => new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }), a0 = r() * 6.283, dir = r() < 0.5 ? 1 : -1;
+        this.sky[id] = { on: false, i: 0, t: 0, rings: Array.from({ length: 10 }, (_, k) => { const a = a0 + dir * k / 10 * 6.283, rr = R * isl.S * (0.45 + 0.2 * Math.sin(k * 1.7)), p = new THREE.Vector3(isl.cx + Math.cos(a) * rr, isl.cy + 15 + 9 * Math.sin(k * 0.9 + 1) + r() * 3, isl.cz + Math.sin(a) * rr);
+          const o = new THREE.Mesh(this.ringGeo || (this.ringGeo = new THREE.TorusGeometry(3.2, 0.28, 8, 36)), ringMat()); o.position.copy(p); o.lookAt(isl.cx + Math.cos(a + dir * 0.3) * rr, p.y, isl.cz + Math.sin(a + dir * 0.3) * rr); o.userData.level = id; this.G.scene.add(o); placeNew(o); o.visible = false; return { p, o }; }) }; }
       if (m.thief) this.perches = Array.from({ length: 9 }, (_, i) => spot(0.3 + (i % 3) * 0.17, 0.4 + (i % 3) * 0.17, 0.05)).sort((a, b) => Math.atan2(a.z - isl.cz, a.x - isl.cx) - Math.atan2(b.z - isl.cz, b.x - isl.cx));
     }
     st.shards = st.shards || {}; this.gate = SUN_GATE;
@@ -110,10 +114,12 @@ export class Missions {
     const g = new THREE.Group(), gold = new THREE.MeshBasicMaterial({ color: 0xffd25a }), dark = new THREE.MeshBasicMaterial({ color: 0x5a3a08, side: THREE.BackSide });
     for (const [sx, sy] of [[1, 1.6], [1.6, 1]]) { const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), gold); m.scale.set(sx * 0.55, sy * 0.95, 0.35); g.add(m); const e = m.clone(); e.material = dark; e.scale.multiplyScalar(1.12); g.add(e); }
     const core = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff6d8 })); g.add(core);
-    g.visible = false; this.G.scene.add(g); placeNew(g); return { id: `${id}-${k}`, isle: id, k, o: g, p: new THREE.Vector3(), shown: false };
+    g.visible = false; this.G.scene.add(g); placeNew(g); return { id: `${id}-${k}`, isle: id, k, o: g, p: new THREE.Vector3(), shown: false, name: MISSIONS[id]?.[k] };
   }
   showShard(sh, at, quiet) { sh.p.copy(at); sh.o.position.copy(at); sh.o.visible = true; sh.shown = true; if (!quiet) { sfx('wisp'); burst(at, { n: 60, color: 0xffd25a, speed: 7, life: 1.1, size: 0.55 }); } }
-  kinds(id) { return MISSIONS[id].thief ? ['tokens', 'chief', 'stones', 'thief'] : ['tokens', 'chief', 'stones']; }
+  // a shard from somewhere else (a villager's favour): named, listed on its isle's checklist, won with win(id, k, at)
+  extra(id, k, name, open = () => true) { const sh = this.shards[`${id}-${k}`] = this.shard(id, k); sh.name = name; (this.extras[id] = this.extras[id] || []).push({ k, name, open }); if (this.G.state.solved[`m-${sh.id}`] && !this.G.state.shards[sh.id]) this.showShard(sh, P(id, 0, 0, 2.2), true); return sh; }
+  kinds(id) { const m = MISSIONS[id]; return ['tokens', 'chief', 'stones', ...(m.thief ? ['thief'] : []), ...(m.sky ? ['sky'] : [])]; }
   gust(pl, f) { if (this.thief && this.G.level === 'tide' && this.open('tide')) this.thief.gust(pl, f); }
   count() { return Object.keys(this.G.state.shards || {}).length; }
   total() { return Object.keys(this.shards).length; }
@@ -128,9 +134,10 @@ export class Missions {
     this.showShard(this.shards[`${id}-${k}`], this.v.copy(at).setY(at.y + 1.8)); G.ui.hint('A sun shard', 4); G.save();
   }
   rows(id) { // for the checklist
-    if (!MISSIONS[id] || !this.open(id)) return [];
+    const ex = (this.extras[id] || []).filter((e) => e.open()).map((e) => ({ t: e.name, n: this.done(id, e.k) ? 1 : 0, of: 1 }));
+    if (!MISSIONS[id] || !this.open(id)) return ex; const sky = MISSIONS[id].sky && this.G.state.ray ? [{ t: MISSIONS[id].sky, n: this.done(id, 'sky') ? 1 : 0, of: 1 }] : [];
     const t = this.G.state.missions.tokens[id], s = this.G.state.missions.stones[id], m = MISSIONS[id];
-    return [{ t: m.tokens, n: this.done(id, 'tokens') ? 8 : t.reduce((a, c) => a + c, 0), of: 8 }, { t: m.chief, n: this.done(id, 'chief') ? 1 : 0, of: 1 }, { t: m.stones, n: this.done(id, 'stones') ? 3 : s.reduce((a, c) => a + c, 0), of: 3 }].concat(m.thief ? [{ t: m.thief, n: this.done(id, 'thief') ? 1 : 0, of: 1 }] : []);
+    return [{ t: m.tokens, n: this.done(id, 'tokens') ? 8 : t.reduce((a, c) => a + c, 0), of: 8 }, { t: m.chief, n: this.done(id, 'chief') ? 1 : 0, of: 1 }, { t: m.stones, n: this.done(id, 'stones') ? 3 : s.reduce((a, c) => a + c, 0), of: 3 }].concat(m.thief ? [{ t: m.thief, n: this.done(id, 'thief') ? 1 : 0, of: 1 }] : [], sky, ex);
   }
   get active() { const c = this.chiefs[this.G.level]; return c && !c.dead && c.awake ? c : null; }
   pound(p, r) { // a ground pound breaks a humming stone you land on or beside
@@ -139,6 +146,17 @@ export class Missions {
       this.breakStone(s); this.G.state.missions.stones[id][i] = 1; const n = this.G.state.missions.stones[id].reduce((a, c) => a + c, 0);
       if (n === 3) this.win(id, 'stones', s.p); else this.G.ui.hint(`${MISSIONS[id].stones} &nbsp; ${n} / 3`, 4); this.G.save(); } });
   }
+  updateSky(id, dt) { // the ring course: fly through the first ring on Loft to start; 45 seconds for all ten
+    const G = this.G, k = this.sky[id], done = this.done(id, 'sky'), met = !!G.state.ray, pl = G.player.pos, LIMIT = 45;
+    k.rings.forEach((g, i) => { g.o.visible = met && !done && (k.on ? i >= k.i : true); g.o.material.opacity = k.on ? (i === k.i ? 0.95 : 0.25) : i === 0 ? 0.9 : 0.15; g.o.scale.setScalar(k.on && i === k.i ? 1 + Math.sin(G.time * 6) * 0.05 : i === 0 && !k.on ? 1.2 : 0.85); });
+    if (done || !met) return; const riding = G.ray?.riding, cur = k.rings[k.on ? k.i : 0];
+    if (riding && cur.p.distanceTo(this.v.set(pl.x, pl.y + 0.6, pl.z)) < 3.6) {
+      if (!k.on) { k.on = true; k.i = 0; k.t = 0; G.ui.banner('a ring course', MISSIONS[id].sky, `${LIMIT} seconds`); }
+      k.i++; sfx('chime'); burst(cur.p, { n: 30, color: 0xffd27a, speed: 6, life: 0.6, size: 0.5 });
+      if (k.i >= k.rings.length) { k.on = false; this.win(id, 'sky', cur.p); return; } G.ui.hint(`${k.i} / ${k.rings.length} &nbsp; ${Math.ceil(LIMIT - k.t)} s`, 2);
+    }
+    if (k.on) { k.t += dt; if (k.t > LIMIT || (!riding && k.t > 2)) { k.on = false; sfx('fall'); G.ui.hint(riding ? 'Out of time. The first ring is waiting.' : 'The course ends when you leave Loft.', 4); } }
+  }
   breakStone(s, quiet) {
     s.broken = true; s.o.visible = false; const i = this.G.platforms.indexOf(s.o.userData.plat); if (i >= 0) this.G.platforms.splice(i, 1);
     if (!quiet) { sfx('terra'); sfx('chime'); this.G.shake(0.3); burst(this.v.copy(s.p).setY(s.p.y + 1), { n: 30, color: 0x9a96a0, speed: 6, life: 0.7, size: 0.5 }); }
@@ -146,7 +164,7 @@ export class Missions {
   update(dt) {
     const G = this.G, id = G.level, st = G.state;
     for (const k in this.shards) { const sh = this.shards[k]; if (!sh.shown || st.shards[k]) continue; sh.o.rotation.y += dt * 2.6; sh.o.position.y = sh.p.y + Math.sin(G.time * 2) * 0.25;
-      const pl = G.player.pos; if (!G.cut && Math.hypot(pl.x - sh.o.position.x, pl.y + 1 - sh.o.position.y, pl.z - sh.o.position.z) < 1.8) { st.shards[k] = 1; sh.o.visible = false; G.save(); G.celebrate('Sun shard', MISSIONS[sh.isle][sh.k], `${this.count()} of ${this.total()}`); } }
+      const pl = G.player.pos; if (!G.cut && Math.hypot(pl.x - sh.o.position.x, pl.y + 1 - sh.o.position.y, pl.z - sh.o.position.z) < 1.8) { st.shards[k] = 1; sh.o.visible = false; G.save(); G.celebrate('Sun shard', sh.name, `${this.count()} of ${this.total()}`); } }
     if (!MISSIONS[id]) return;
     const on = this.open(id);
     for (const t of this.tokens[id]) t.o.visible = on && !t.got;
@@ -162,6 +180,7 @@ export class Missions {
     const c = this.chiefs[id]; if (c && !c.dead && !c.awake && !G.celeb && Math.hypot(pl.x - c.pos.x, pl.z - c.pos.z) < 14) { c.awake = true; sfx('horn'); G.ui.banner('a chief stands its ground', c.name, 'Throw it onto its back first'); }
     if (c && !c.awake) c.stun = 1; // it waits
     if (c && c.dead && !this.done(id, 'chief')) this.win(id, 'chief', c.pos);
+    if (this.sky[id]) this.updateSky(id, dt);
     if (MISSIONS[id].thief && !this.done(id, 'thief')) { if (!this.thief) this.thief = new Thief(G, this.perches); if (this.thief.update(dt) === 'caught') { sfx('pop'); this.win(id, 'thief', this.thief.pos); } }
   }
 }
