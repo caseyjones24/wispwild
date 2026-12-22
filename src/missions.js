@@ -7,19 +7,27 @@
 // State keys: `missions` { tokens: { main: [0/1 x8] }, stones: { main: [0/1 x3] }, seen: { main: 1 } } and `shards` { 'main-chief': 1 } (taken),
 // `solved['m-main-chief']` (the shard has appeared).
 import * as THREE from 'three';
-import { P, rng, surfaceAt, ISLANDS } from './world.js';
+import { P, rng, surfaceAt, ISLANDS, TSEA } from './world.js';
 import { Gloomling } from './entities.js';
 import { burst } from './fx.js';
 import { sfx } from './audio.js';
 import { placeNew } from './levels.js';
+import { SUN_GATE } from './voyage.js';
 
-const ISLES = ['main', 'mist', 'gale', 'dusk'];
 export const MISSIONS = {
   main: { tokens: 'Eight embers in high places', chief: 'The Ash Chief by the old mill', stones: 'Stamp on the humming stones', tok: 'ember', col: 0xff8a3a, flag: 'heart' },
   mist: { tokens: 'Eight pearls along the water', chief: 'The Mire Chief in the reeds', stones: 'Three stones sunk in the mud', tok: 'pearl', col: 0xe8f4ff, flag: 'heart2' },
   gale: { tokens: 'Eight feathers on the wind', chief: 'The Cliff Chief keeps watch', stones: 'Stones the wind cannot move', tok: 'feather', col: 0xbfefff, flag: 'heart4' },
   dusk: { tokens: 'Eight stars fallen on the moor', chief: 'The Dusk Chief in the deep dark', stones: 'Wake the sleeping stones', tok: 'star', col: 0xfff0a0, flag: 'heart5' },
+  cinder: { tokens: 'Eight glass drops in the ash', chief: 'The Slag Chief on the black ridge', stones: 'Crack the cooling stones', tok: 'glass', col: 0xff6a3a, flag: 'heart6' },
+  cspout: { tokens: 'Eight sparks over the spouts', chief: 'The Spout Chief among the fountains', stones: 'Stones between the fountains', tok: 'ember', col: 0xffb040, flag: 'heart7' },
+  craft: { tokens: 'Eight cinders adrift', chief: 'The Drift Chief on the far shore', stones: 'Stones on the pumice shore', tok: 'glass', col: 0xffd0a0, flag: 'heart8' },
+  chollow: { tokens: 'Eight coals in the hollow', chief: 'The Hollow Chief under the nests', stones: 'Stones the cinderlings guard', tok: 'ember', col: 0xff4a20, flag: 'heart9' },
+  rime: { tokens: 'Eight frost flowers', chief: 'The Frost Chief in the snow', stones: 'Stones frozen in the drifts', tok: 'flake', col: 0xcff0ff, flag: 'heart10' },
+  clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' },
+  tide: { tokens: 'Eight shells above the tide line', chief: 'The Brine Chief on the beach', stones: 'Stones the sea buried', tok: 'pearl', col: 0xffc8d8, flag: 'heart12', thief: 'Catch Nab, the gull thief' },
 };
+const ISLES = Object.keys(MISSIONS);
 
 // A gloomling twice the size that does not run from light and takes a real fight
 class Chief extends Gloomling {
@@ -28,25 +36,67 @@ class Chief extends Gloomling {
   landed() { if (this.thrown) { this.flipped = 3; this.stun = 3; this.thrown = false; sfx('land'); } }
 }
 
+// Nab the gull: it stole a sun shard and hops from perch to perch round Tidewell, always just ahead of you.
+// Wind is the rule: a gust that catches it knocks it down, dazed, and then you can grab it.
+class Thief {
+  constructor(G, perches) {
+    this.G = G; this.perches = perches; this.at = 0; this.pos = perches[0].clone(); this.from = this.pos.clone(); this.to = this.pos.clone(); this.state = 'perch'; this.t = 0; this.seen = false;
+    const g = new THREE.Group(), white = new THREE.MeshLambertMaterial({ color: 0xf2f4f6 }), grey = new THREE.MeshLambertMaterial({ color: 0x8a96a2 }), beak = new THREE.MeshLambertMaterial({ color: 0xf0b030 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), white); body.scale.set(0.8, 0.75, 1.3); body.position.y = 0.55; g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), white); head.position.set(0, 0.95, 0.5); g.add(head);
+    const b = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 6), beak); b.rotation.x = Math.PI / 2; b.position.set(0, 0.9, 0.86); g.add(b);
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), new THREE.MeshBasicMaterial({ color: 0x101010 })); e.position.set(sx * 0.17, 1.02, 0.68); g.add(e); }
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.31, 10, 6, 0, 6.283, 0, 1.2), new THREE.MeshLambertMaterial({ color: 0x2a2a34 })); cap.position.set(0, 0.98, 0.48); cap.rotation.x = -0.4; g.add(cap); // a little bandit cap
+    this.wings = [-1, 1].map((sx) => { const w = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.5), grey); w.geometry.translate(sx * 0.65, 0, 0); w.position.set(sx * 0.3, 0.7, 0); g.add(w); return w; });
+    const loot = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: 0xffd25a })); loot.position.set(0, 0.78, 1.05); g.add(loot); this.loot = loot;
+    g.scale.setScalar(1.3); g.position.copy(this.pos); G.scene.add(g); placeNew(g); g.userData.level = 'tide'; this.o = g;
+  }
+  hop() { // to whichever of the next three perches is farthest from you
+    const pl = this.G.player.pos; let best = -1, bd = -1;
+    for (let k = 1; k <= 3; k++) { const i = (this.at + k) % this.perches.length, q = this.perches[i], d = Math.hypot(q.x - pl.x, q.z - pl.z); if (d > bd) { bd = d; best = i; } }
+    this.at = best; this.from.copy(this.pos); this.to.copy(this.perches[best]); this.state = 'fly'; this.t = 0; this.dur = Math.max(1.2, this.from.distanceTo(this.to) / 10); sfx('gust', 0.5);
+  }
+  gust(pl, f) {
+    if (this.state === 'dazed' || this.state === 'caught') return false; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz);
+    if (d > 14 || Math.abs(this.pos.y - pl.pos.y) > 8 || (dx * f.x + dz * f.z) / d < 0.6) return false;
+    this.state = 'fall'; this.t = 0; this.from.copy(this.pos); this.to.copy(this.pos).addScaledVector(f, 2.5); this.to.y = this.G.groundAt(this.to.x, this.to.z, this.pos.y + 1); sfx('hit'); return true;
+  }
+  update(dt) {
+    const G = this.G, pl = G.player.pos, o = this.o; this.t += dt; const d = Math.hypot(pl.x - this.pos.x, pl.z - this.pos.z);
+    if (!this.seen && d < 18) { this.seen = true; sfx('horn'); G.ui.banner('a thief!', 'Nab the gull', 'It has a sun shard'); }
+    if (this.state === 'perch') { if (d < 8.5 && this.seen) this.hop(); this.wings.forEach((w, j) => w.rotation.z = (j ? -1 : 1) * 0.1); }
+    else if (this.state === 'fly') { const u = Math.min(1, this.t / this.dur); this.pos.lerpVectors(this.from, this.to, u); this.pos.y += Math.sin(u * Math.PI) * 5;
+      o.rotation.y = Math.atan2(this.to.x - this.from.x, this.to.z - this.from.z); this.wings.forEach((w, j) => w.rotation.z = (j ? -1 : 1) * Math.sin(this.t * 14) * 0.7); if (u >= 1) { this.state = 'perch'; this.t = 0; } }
+    else if (this.state === 'fall') { const u = Math.min(1, this.t / 0.6); this.pos.lerpVectors(this.from, this.to, u); o.rotation.z = u * 1.4; if (u >= 1) { this.state = 'dazed'; this.t = 0; burst(this.pos, { n: 16, color: 0xffffff, speed: 3, life: 0.6, size: 0.3 }); } }
+    else if (this.state === 'dazed') { o.rotation.z = 1.4; if (Math.random() < dt * 6) burst(this.v ? this.v.copy(this.pos).setY(this.pos.y + 1.4) : (this.v = this.pos.clone()), { n: 1, color: 0xfff0a0, speed: 1, life: 0.5, size: 0.25 });
+      if (d < 1.8 && Math.abs(pl.y - this.pos.y) < 2) { this.state = 'caught'; this.t = 0; this.loot.visible = false; return 'caught'; }
+      if (this.t > 4.5) { o.rotation.z = 0; this.hop(); } }
+    else if (this.state === 'caught') { this.pos.y += dt * 6; this.wings.forEach((w, j) => w.rotation.z = (j ? -1 : 1) * Math.sin(this.t * 16) * 0.7); o.rotation.z = 0; if (this.t > 3) { o.visible = false; this.state = 'gone'; } }
+    o.position.copy(this.pos); return null;
+  }
+}
+
 export class Missions {
   constructor(G) {
     this.G = G; const s = G.scene, st = G.state; st.missions = st.missions || {}; const M = st.missions; for (const k of ['tokens', 'chief', 'stones', 'seen']) M[k] = M[k] || {};
     this.tokens = {}; this.stones = {}; this.chiefs = {}; this.chiefAt = {}; this.shards = {};
     for (const id of ISLES) {
       const isl = ISLANDS.find((i) => i.id === id), R = isl.R, r = rng(9000 + isl.seed * 31), m = MISSIONS[id];
-      const spot = (minR, maxR, up) => { for (let k = 0; k < 60; k++) { const a = r() * 6.283, d = R * (minR + r() * (maxR - minR)), p = P(id, Math.cos(a) * d, Math.sin(a) * d, up), q = surfaceAt(p.x, p.z); if (q && q.id === id && Math.abs(q.y + up - p.y) < 0.2) return p; } return P(id, 0, 0, up); };
+      const ok = (p) => (!G.cinder || !G.cinder.cellsNear(p.x, p.z, 2.6).length) && (id !== 'tide' || p.y > isl.cy + TSEA.high + 0.6); // never on lava or below the high tide
+      const spot = (minR, maxR, up) => { for (let k = 0; k < 90; k++) { const a = r() * 6.283, d = R * (minR + r() * (maxR - minR)), p = P(id, Math.cos(a) * d, Math.sin(a) * d, up), q = surfaceAt(p.x, p.z); if (q && q.id === id && Math.abs(q.y + up - p.y) < 0.2 && ok(q)) return p; } return P(id, 0, 0, up); };
       M.tokens[id] = M.tokens[id] || [0, 0, 0, 0, 0, 0, 0, 0]; M.stones[id] = M.stones[id] || [0, 0, 0];
       this.tokens[id] = M.tokens[id].map((got, i) => { const p = spot(0.2, 0.82, i < 3 ? 2.5 : 1); const o = this.token(m, p); o.visible = false; return { p, o, got: !!got }; });
       this.stones[id] = M.stones[id].map((b, i) => { const p = spot(0.25, 0.75, 0); const o = this.stone(m, p); return { p, o, broken: !!b }; });
       this.chiefAt[id] = spot(0.3, 0.6, 0);
-      for (const k of ['tokens', 'chief', 'stones']) this.shards[`${id}-${k}`] = this.shard(id, k);
+      for (const k of this.kinds(id)) this.shards[`${id}-${k}`] = this.shard(id, k);
+      if (m.thief) this.perches = Array.from({ length: 9 }, (_, i) => spot(0.3 + (i % 3) * 0.17, 0.4 + (i % 3) * 0.17, 0.05)).sort((a, b) => Math.atan2(a.z - isl.cz, a.x - isl.cx) - Math.atan2(b.z - isl.cz, b.x - isl.cx));
     }
-    st.shards = st.shards || {};
+    st.shards = st.shards || {}; this.gate = SUN_GATE;
     this.v = new THREE.Vector3();
   }
   token(m, p) { // a little thing in the isle's colour: an ember, a pearl, a feather, a star
     const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: m.col });
-    const geo = m.tok === 'feather' ? new THREE.ConeGeometry(0.14, 0.75, 6) : m.tok === 'star' ? new THREE.OctahedronGeometry(0.32) : m.tok === 'pearl' ? new THREE.SphereGeometry(0.27, 12, 8) : new THREE.TetrahedronGeometry(0.34);
+    const geo = m.tok === 'cog' ? new THREE.TorusGeometry(0.26, 0.1, 5, 8) : m.tok === 'flake' ? new THREE.OctahedronGeometry(0.34, 0) : m.tok === 'glass' ? new THREE.ConeGeometry(0.22, 0.6, 5) : m.tok === 'feather' ? new THREE.ConeGeometry(0.14, 0.75, 6) : m.tok === 'star' ? new THREE.OctahedronGeometry(0.32) : m.tok === 'pearl' ? new THREE.SphereGeometry(0.27, 12, 8) : new THREE.TetrahedronGeometry(0.34);
     const mesh = new THREE.Mesh(geo, mat); g.add(mesh); const rim = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x241a10, side: THREE.BackSide })); rim.scale.setScalar(1.25); g.add(rim);
     g.position.copy(p); this.G.scene.add(g); placeNew(g); return g;
   }
@@ -63,13 +113,15 @@ export class Missions {
     g.visible = false; this.G.scene.add(g); placeNew(g); return { id: `${id}-${k}`, isle: id, k, o: g, p: new THREE.Vector3(), shown: false };
   }
   showShard(sh, at, quiet) { sh.p.copy(at); sh.o.position.copy(at); sh.o.visible = true; sh.shown = true; if (!quiet) { sfx('wisp'); burst(at, { n: 60, color: 0xffd25a, speed: 7, life: 1.1, size: 0.55 }); } }
+  kinds(id) { return MISSIONS[id].thief ? ['tokens', 'chief', 'stones', 'thief'] : ['tokens', 'chief', 'stones']; }
+  gust(pl, f) { if (this.thief && this.G.level === 'tide' && this.open('tide')) this.thief.gust(pl, f); }
   count() { return Object.keys(this.G.state.shards || {}).length; }
   total() { return Object.keys(this.shards).length; }
   open(id) { return !!this.G.state[MISSIONS[id].flag]; }
   done(id, k) { return !!this.G.state.solved[`m-${id}-${k}`]; }
   restore() {
     const st = this.G.state;
-    for (const id of ISLES) { for (const s of this.stones[id]) if (s.broken) this.breakStone(s, true); for (const k of ['tokens', 'chief', 'stones']) { const sh = this.shards[`${id}-${k}`]; if (st.solved[`m-${sh.id}`] && !st.shards[sh.id]) this.showShard(sh, P(id, 0, 0, 2.2), true); } }
+    for (const id of ISLES) { for (const s of this.stones[id]) if (s.broken) this.breakStone(s, true); for (const k of this.kinds(id)) { const sh = this.shards[`${id}-${k}`]; if (st.solved[`m-${sh.id}`] && !st.shards[sh.id]) this.showShard(sh, P(id, 0, 0, 2.2), true); } }
   }
   win(id, k, at) { // a mission is done: its sun shard appears where it ended
     const G = this.G; if (G.state.solved[`m-${id}-${k}`]) return; G.state.solved[`m-${id}-${k}`] = 1;
@@ -78,7 +130,7 @@ export class Missions {
   rows(id) { // for the checklist
     if (!MISSIONS[id] || !this.open(id)) return [];
     const t = this.G.state.missions.tokens[id], s = this.G.state.missions.stones[id], m = MISSIONS[id];
-    return [{ t: m.tokens, n: this.done(id, 'tokens') ? 8 : t.reduce((a, c) => a + c, 0), of: 8 }, { t: m.chief, n: this.done(id, 'chief') ? 1 : 0, of: 1 }, { t: m.stones, n: this.done(id, 'stones') ? 3 : s.reduce((a, c) => a + c, 0), of: 3 }];
+    return [{ t: m.tokens, n: this.done(id, 'tokens') ? 8 : t.reduce((a, c) => a + c, 0), of: 8 }, { t: m.chief, n: this.done(id, 'chief') ? 1 : 0, of: 1 }, { t: m.stones, n: this.done(id, 'stones') ? 3 : s.reduce((a, c) => a + c, 0), of: 3 }].concat(m.thief ? [{ t: m.thief, n: this.done(id, 'thief') ? 1 : 0, of: 1 }] : []);
   }
   get active() { const c = this.chiefs[this.G.level]; return c && !c.dead && c.awake ? c : null; }
   pound(p, r) { // a ground pound breaks a humming stone you land on or beside
@@ -110,5 +162,6 @@ export class Missions {
     const c = this.chiefs[id]; if (c && !c.dead && !c.awake && !G.celeb && Math.hypot(pl.x - c.pos.x, pl.z - c.pos.z) < 14) { c.awake = true; sfx('horn'); G.ui.banner('a chief stands its ground', c.name, 'Throw it onto its back first'); }
     if (c && !c.awake) c.stun = 1; // it waits
     if (c && c.dead && !this.done(id, 'chief')) this.win(id, 'chief', c.pos);
+    if (MISSIONS[id].thief && !this.done(id, 'thief')) { if (!this.thief) this.thief = new Thief(G, this.perches); if (this.thief.update(dt) === 'caught') { sfx('pop'); this.win(id, 'thief', this.thief.pos); } }
   }
 }

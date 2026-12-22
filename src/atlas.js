@@ -89,7 +89,8 @@ export class Atlas {
     if (!s.heart6) return isle('cinder', 'Return to the Cinderglass hub', G.heartOf.cinder.pos);
     for (const id of CINDER_ISLES) if (id !== 'cinder' && !s[I[id].flag]) return worldOfLevel(lv) !== 'cinder' ? sail('Cinderglass') : isle(id, `Follow the heat road to ${I[id].name}`, G.heartOf[id].pos);
     for (const id of ['rime', 'clock', 'tide']) if (!s[I[id].flag]) return lv !== id ? sail(I[id].name) : isle(id, '', null);
-    const mi = ['main', 'mist', 'gale', 'dusk'].find((id) => G.missions?.rows(id).some((r) => r.n < r.of)); if (mi) return { t: `Missions wait on ${I[mi].name}`, at: lv === mi ? null : null };
+    const M = G.missions; if (M && M.count() >= M.gate) return G.state.sunOpen ? { t: 'Sail into the sun and find Orrin', at: null } : { t: `The sun's gate can open &nbsp;${M.count()} sun shards`, at: null };
+    const ids = Object.keys(I).filter((id) => M?.rows(id).some((r) => r.n < r.of)), mi = ids.includes(lv) ? lv : ids[0]; if (mi) return { t: `Sun shards wait on ${I[mi].name} &nbsp;${M.count()} / ${M.gate}`, at: null, lv: mi };
     const gd = G.guardians.all.find((g) => !g.dead); if (gd) return { t: `${gd.name[0].toUpperCase() + gd.name.slice(1)} still waits on ${I[gd.isle].name}`, at: lv === gd.isle ? gd.home : null };
     const left = G.quests.all.length - G.quests.count(); if (left) return { t: `${left} heart blossoms still sleep`, at: null };
     return null;

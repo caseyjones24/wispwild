@@ -52,7 +52,7 @@ export class Spells {
       for (const m of this.meteors) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z; if (Math.hypot(dx, dz) < 10) { m.dir.set(f.x, 0, f.z); m.speed += 6; } }
       const wm = world.windmill; if (wm && Math.hypot(wm.position.x - pl.pos.x, wm.position.z - pl.pos.z) < 20) G.spinWindmill();
       for (const m of G.mills) if (Math.hypot(m.x - pl.pos.x, m.z - pl.pos.z) < 18) { m.spin = 16; m.vent.timer = 14; sfx('windmill'); G.hintOnce('mill', 'The windmill drives the vent beside it, but only while it spins. Hurry.', 7); } // wind turns mills, mills drive vents
-      G.quests.gust(pl, f); G.wonders.gust(pl, f); G.cisles.gust(pl, f); for (const m of G.extras) m.gust?.(pl, f); G.home.gust(pl, f); // spins pinwheels, blows torches out
+      G.quests.gust(pl, f); G.wonders.gust(pl, f); G.cisles.gust(pl, f); for (const m of G.extras) m.gust?.(pl, f); G.home.gust(pl, f); G.missions?.gust(pl, f); // spins pinwheels, blows torches out
       for (const c of G.chimes) { const dx = c.pos.x - pl.pos.x, dz = c.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (!c.lit && d < 14 && Math.abs(c.pos.y - pl.pos.y) < 9 && (d < 3 || (dx * f.x + dz * f.z) / d > 0.3)) c.ring(G); } // and rings chimes
       if (!pl.grounded && (+pl.gustJumped || 0) < (evo ? 2 : 1)) { pl.gustJumped = (+pl.gustJumped || 0) + 1; /* Tempest hops twice */ pl.vel.y = Math.max(pl.vel.y, G.hopV || 10.5); pl.launched = true; burst(pl.pos, { n: 14, color: 0xcff6ff, speed: 5, life: 0.4, size: 0.4, flat: true }); } // gust-hop
     } else if (kind === 'terra') {
