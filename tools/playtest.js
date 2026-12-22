@@ -582,6 +582,18 @@ const { chromium } = require('playwright');
     T.tp(Gr.C.x, Gr.wy + 1, Gr.C.z); __sim(320); o.high = pl.pos.y > Gr.y0 + 23.5; const Tp = Gr.topAt; for (let i = 0; i < 120; i++) { T.face(Tp.x, Tp.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - Tp.x, pl.pos.z - Tp.z) < 3) break; }
     __sim(20); o.guards = Gr.guards.length; for (const g of Gr.guards) g.die(G); __sim(20); const m0 = G.magnet; const it = Gr.interact(Gr.chest.position.clone()); it?.act(); __sim(300); o.done = !!G.state.grotto.done && G.magnet === m0 + 6; return o; });
   check('the Sunken Grotto: the conch calls the tide up the shaft, the raft rides it, three horns call the great tide, the garrison, the Lodestone Pearl', r.walkedIn && r.rode && r.surge && r.high && r.guards === 6 && r.done, JSON.stringify(r));
+  // the Thornkeep south of Bloomreach: burn the thorns, water the bud, climb the vine, gust seeds into the pot, water it, climb, the garrison, the Heartwood Seed
+  r = await ev(() => { const G = __G, K = G.thornkeep, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true; const P3 = (x, y, z) => new pl.pos.constructor(x, y, z);
+    if (G.level !== 'bloom') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'bloom') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    const climb = (plats) => { for (const lp of plats) for (let f = 0; f < 60; f++) { T.face(lp.x, lp.z); const d = Math.hypot(pl.pos.x - lp.x, pl.pos.z - lp.z); if (f === 1) __sim(1, { press: ['jump'], held: ['jump'] }); else __sim(1, { axes: { moveY: d > 0.35 ? -1 : 0 }, held: ['jump'] }); if (f > 6 && pl.grounded) break; } };
+    T.tp(K.from.x, K.from.y + 0.5, K.from.z); __sim(20); for (let i = 0; i < 500; i++) { T.face(K.C.x, K.C.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - K.C.x, pl.pos.z - K.C.z) < 11) break; } o.walkedIn = !!K.S.seen;
+    const b0 = K.buds[0], b2 = K.buds[1]; G.spells.waterAt(b0.p.clone().setY(b0.p.y + 0.6), 1); o.thornsBlock = b0.state === 'bud';
+    G.spells.fireAt(b0.p.clone().setY(b0.p.y + 1), 1); G.spells.fireAt(b0.p.clone().setY(b0.p.y + 1), 1); G.spells.waterAt(b0.p.clone().setY(b0.p.y + 0.6), 1); __sim(240);
+    T.tp(b0.p.x - K.dir.x * 2, b0.p.y + 0.3, b0.p.z - K.dir.z * 2); __sim(10); climb(b0.plats); o.floor1 = pl.pos.y > K.y0 + 11.5;
+    const pf = K.puff, back = pf.p.clone().sub(b2.p).setY(0).normalize(); T.tp(pf.p.x + back.x * 2, pf.p.y + 0.3, pf.p.z + back.z * 2); __sim(10); T.face(b2.p.x, b2.p.z); K.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) }); __sim(240); o.planted = !!K.S.planted;
+    G.spells.waterAt(b2.p.clone().setY(b2.p.y + 0.6), 1); __sim(240); const f0 = b2.plats[0]; T.tp(f0.x, f0.top + 0.3, f0.z); __sim(10); climb(b2.plats.slice(1)); o.top = pl.pos.y > K.y0 + 23.5;
+    __sim(30); o.guards = K.guards.length; for (const g of K.guards) g.die(G); __sim(20); const h0 = G.state.maxHp; K.interact(K.chest.position.clone())?.act(); __sim(300); o.done = !!K.S.done && G.state.maxHp === h0 + 1; return o; });
+  check('the Thornkeep: thorns block the bud until burned, a vine up, seeds blown into the pot, a second vine, the garrison, the Heartwood Seed', r.walkedIn && r.thornsBlock && r.floor1 && r.planted && r.top && r.guards === 6 && r.done, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
