@@ -29,6 +29,12 @@ const FOLK = {
   marrow: { world: 'tide', name: 'Marrow, the beachcomber', tint: 0x4a8a8a, side: -1, quest: 'Find Marrow\'s three bottles',
     hello: ['Every low tide the sandbars come up with something. This week it is my letters, three bottles of them, that the sea stole off my porch.', 'They only show at low tide, mind. When the water comes back it takes them again.'],
     thanks: ['All three! The sea gave you something for your trouble too, by the look of it. Here.'] },
+  tamsin: { world: 'bloom', name: 'Tamsin, the gardener', tint: 0x6aa04a, side: 1, quest: 'Grow Tamsin\'s three seedlings',
+    hello: ['Oh! A visitor, and a wet one I hope. My seedlings have not had a drop since the gloom came.', 'Three pots. Water makes them shoot up here, you will see. The middle one has gone to thorns, mind. Burn those off first.'],
+    thanks: ['Look at them go! Here, one of them grew this in its heart. I think it was waiting for you.'] },
+  luma: { world: 'moon', name: 'Luma, the lamplighter', tint: 0x8a8ac8, side: -1, quest: 'Light Luma\'s three moon lamps at once',
+    hello: ['Hush, careful where you step. Out here, only what is lit is there.', 'My three lamps are moon lamps. They burn quick and go out. Light all three at once and the old path shows its shape for a moment. I have never managed it alone.'],
+    thanks: ['There! Did you see it? The whole path, for one breath. Take this. It fell out of the sky the night the sun dimmed.'] },
 };
 
 class Moth { // a fat little moth full of motes
@@ -80,6 +86,19 @@ export class Folk {
     { const glass = new THREE.MeshStandardMaterial({ color: 0x6ad8a0, transparent: true, opacity: 0.75, roughness: 0.1 }); const spots = [TBARS[0][2], TBARS[1][2], TBARS[0][3]];
       this.bottles = spots.map(([x, z], i) => { const p = P('tide', x, z, 0.25), g = lv(new THREE.Group(), 'tide'); g.position.copy(p); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.6, 8), glass); b.rotation.z = 1.3; g.add(b);
         const n = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.22, 6), glass); n.position.set(-0.38, 0.08, 0); n.rotation.z = 1.3; g.add(n); g.add(glowSprite(0xbfffe0, 1.2, 0.4)); return { p, g, i }; }); }
+    // Tamsin's pots: water grows a seedling; the middle pot is under thorns
+    { const P0 = this.people.tamsin.prop, side = P0.clone().sub(this.people.tamsin.pos).setY(0).normalize(), perp = new THREE.Vector3(-side.z, 0, side.x), pot = patchLit(new THREE.MeshLambertMaterial({ color: 0xb0603a, flatShading: true }));
+      const leaf = patchLit(new THREE.MeshLambertMaterial({ color: 0x5ab040, flatShading: true })), thornM = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a2a3a, flatShading: true }));
+      this.pots = [-1, 0, 1].map((k) => { const p = P0.clone().addScaledVector(perp, k * 1.8); p.y = groundAt(p.x, p.z, p.y + 4); const g = lv(new THREE.Group(), 'bloom'); g.position.copy(p);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.32, 0.6, 8), pot); m.position.y = 0.3; g.add(m); const sprout = new THREE.Group(); sprout.position.y = 0.6; g.add(sprout);
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1, 5), leaf); st.position.y = 0.5; sprout.add(st); for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.28, 6, 4), leaf); l.scale.set(1, 0.3, 0.6); l.position.set(Math.cos(i * 2.1) * 0.25, 0.4 + i * 0.25, Math.sin(i * 2.1) * 0.25); sprout.add(l); }
+        sprout.scale.setScalar(0.15); let thorns = null; if (k === 0) { thorns = new THREE.Group(); for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.9, 4), thornM); t.position.set(Math.cos(i) * 0.3, 0.9, Math.sin(i) * 0.3); t.rotation.set(Math.sin(i) * 0.5, 0, Math.cos(i) * 0.5); thorns.add(t); } g.add(thorns); }
+        colliders.push({ x: p.x, z: p.z, r: 0.45, top: p.y + 0.6 }); return { p: p.clone().setY(p.y + 0.6), sprout, thorns, grown: false, k: 0 }; }); }
+    // Luma's moon lamps: each burns 7 seconds once lit
+    { const P0 = this.people.luma.prop, rod = new THREE.MeshLambertMaterial({ color: 0x5a5a70 });
+      this.mlamps = [0, 1, 2].map((i) => { const a = i / 3 * 6.283, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 3.2, 0, Math.sin(a) * 3.2)); p.y = groundAt(p.x, p.z, p.y + 4); const g = lv(new THREE.Group(), 'moon'); g.position.copy(p);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2, 6), rod); pole.position.y = 1; g.add(pole); const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.3), new THREE.MeshBasicMaterial({ color: 0x3a3a50 })); bulb.position.y = 2.2; g.add(bulb);
+        const glow = glowSprite(0xc8d8ff, 0.01, 0.8); glow.position.y = 2.2; g.add(glow); colliders.push({ x: p.x, z: p.z, r: 0.2, top: p.y + 2 }); return { top: p.clone().setY(p.y + 2.2), bulb, glow, t: 0 }; }); }
     this.moth = null; this.mothT = 40;
   }
   restore() { const F = this.G.state.folk; if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); }
@@ -98,6 +117,9 @@ export class Folk {
   fireAt(pos, r) {
     const G = this.G; let hit = false;
     if (G.level === 'cinder' && !this.done('ferro') && this.kiln.top.distanceTo(pos) < r + 1.8) { this.kiln.hot = 6; sfx('brazier'); hit = true; }
+    if (G.level === 'bloom') for (const pt of this.pots) if (pt.thorns?.visible && pt.p.distanceTo(pos) < r + 1.4) { pt.thorns.visible = false; sfx('burn'); burst(pt.p, { n: 24, color: 0xff7020, speed: 4, life: 0.6, size: 0.4, up: 2 }); hit = true; }
+    if (G.level === 'moon' && !this.done('luma')) for (const l of this.mlamps) if (l.t <= 0 && l.top.distanceTo(pos) < r + 1.2) { l.t = 7; sfx('chime'); hit = true;
+      if (this.mlamps.every((x) => x.t > 0)) { G.state.folk.talked.luma = 1; sfx('heart'); burst(this.people.luma.prop.clone().setY(this.people.luma.prop.y + 2), { n: 80, color: 0xc8d8ff, speed: 8, life: 1.2, size: 0.5 }); this.finish('luma'); } }
     if (G.level === 'rime' && this.hut.door.distanceTo(pos) < r + 2) { const m = this.slabs.find((x) => x.visible); if (m) { m.visible = false; sfx('ice'); burst(this.hut.door, { n: 24, color: 0xbfe8ff, speed: 4, life: 0.6, size: 0.4, up: 2 }); hit = true; if (this.slabs.every((x) => !x.visible)) G.ui.hint('The door is free. Brannoch is waiting.', 4); } }
     for (const m of [this.moth]) if (m && !m.dead && m.pos.distanceTo(pos) < r + 1.4) { m.pop(); hit = true; }
     return hit;
@@ -105,6 +127,8 @@ export class Folk {
   waterAt(pos, r) {
     const G = this.G; let hit = false;
     if (G.level === 'cinder' && this.kiln.top.distanceTo(pos) < r + 2) { hit = true; if (this.kiln.hot > 0 && !this.done('ferro')) { this.kiln.hot = 0; sfx('splash'); sfx('chime'); burst(this.kiln.top, { n: 40, color: 0xbfefff, speed: 5, life: 0.8, size: 0.5, up: 3 }); G.state.folk.talked.ferro = 1; this.finish('ferro'); } }
+    if (G.level === 'bloom' && !this.done('tamsin')) for (const pt of this.pots) if (!pt.grown && !pt.thorns?.visible && pt.p.distanceTo(pos) < r + 1.4) { pt.grown = true; sfx('tide'); sfx('chime'); hit = true;
+      if (this.pots.every((x) => x.grown)) { G.state.folk.talked.tamsin = 1; this.finish('tamsin'); } }
     if (this.moth && !this.moth.dead && this.moth.pos.distanceTo(pos) < r + 1.4) { this.moth.pop(); hit = true; }
     return hit;
   }
@@ -114,11 +138,15 @@ export class Folk {
     const m = this.moth; if (m && !m.dead) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) m.pop(); }
   }
   solidHit() { return false; }
-  targets(consider) { const m = this.moth; if (m && !m.dead) consider(m.pos.clone(), 0.1); }
+  targets(consider, wantFire, wantWater) { const m = this.moth, G = this.G; if (m && !m.dead) consider(m.pos.clone(), 0.1);
+    if (G.level === 'bloom' && !this.done('tamsin')) for (const pt of this.pots) { if (wantFire && pt.thorns?.visible) consider(pt.p, 0.2); if (wantWater && !pt.grown && !pt.thorns?.visible) consider(pt.p, 0.2); }
+    if (G.level === 'moon' && wantFire && !this.done('luma')) for (const l of this.mlamps) if (l.t <= 0) consider(l.top, 0.2); }
   update(dt) {
     const G = this.G, pl = G.player.pos; for (const p of Object.values(this.people)) if (G.level === p.d.world) p.k.update(dt, G);
     if (this.kiln.hot > 0) { this.kiln.hot -= dt; if (this.kiln.hot <= 0) G.ui.hint('The kiln has cooled. Glass wants water while it glows.', 4); }
     this.kilnGlow.scale.setScalar(this.kiln.hot > 0 ? 3 + Math.sin(G.time * 8) * 0.3 : 0.01); this.kilnMouth.material.color.setHex(this.kiln.hot > 0 ? 0xffa040 : 0x1a1010);
+    if (G.level === 'bloom') for (const pt of this.pots) { const want = pt.grown || this.done('tamsin') ? 1 : 0.15; pt.sprout.scale.setScalar(pt.sprout.scale.x + (want - pt.sprout.scale.x) * Math.min(1, dt * 3)); }
+    if (G.level === 'moon') for (const l of this.mlamps) { const on = l.t > 0 || this.done('luma'); if (l.t > 0) l.t -= dt; l.glow.scale.setScalar(on ? 3 + Math.sin(G.time * 5) : 0.01); l.bulb.material.color.setHex(on ? 0xe8f0ff : 0x3a3a50); }
     const b = this.box; if (b.t > 0) { b.t -= dt; this.crank.rotation.x += dt * 8; if (b.t <= 0) b.winds = 0; } if (b.play > 0) { b.play -= dt; this.crank.rotation.x += dt * 4; }
     // bottles: out at low tide only
     if (G.level === 'tide') { const low = G.tide.phase === 'low' || G.tide.phase === 'falling' && G.tide.tideK?.() < 0.15; const F = G.state.folk;
