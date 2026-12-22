@@ -8,7 +8,7 @@
 //     hide is too wet for fire: gust it dry, then ember.
 // Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
 import * as THREE from 'three';
-import { P, groundAt, ISLANDS, WF, colliders } from './world.js';
+import { P, groundAt, ISLANDS, WF, WO, colliders } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -899,6 +899,62 @@ const v3c = new THREE.Color();
 // ground pound beside it hurts twice as much. Stopped too long (or hit three times), it heaves and breaks both dams. Water
 // on it while it is stopped turns it again for a moment.
 const MILL_OPEN = 6.5;
+// Woolbright, the Gloamhound: a great wolf of gloom that hunts the flock. Its gloom turns every blow. It fears the lumbs'
+// light: while lumbs come near it cowers, and with three of them close round it the gloom burns off (dazzled) and anything
+// hurts it. Then it howls, and the flock scatters. Water at its feet makes a puddle that brings its lumbs in.
+const HOUND_DAZ = 5;
+class Gloamhound extends Guardian {
+  constructor(G) {
+    super(G, 'wool', 'the Gloamhound', 'wool', 9, 3); this.heartKey = 'heart27'; this.intro = 'It hunts the flock in the dark';
+    this.hint = 'Its gloom turns every blow. It fears the lumbs\' light: bring three of them close round it (water at its feet draws them).';
+    this.home = P('wool', WO.guard.x, WO.guard.z); this.pos.copy(this.home); this.dazT = 0; this.coolT = 0; this.howlT = 0; this.shotT = 2.6; this.yaw = 0; this.step = 0;
+    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })), fur = new THREE.MeshLambertMaterial({ color: 0x2a2436, emissive: 0x0a0814, flatShading: true }), dark = L(0x1a1622);
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const o = this.obj, b = this.body = new THREE.Group(); o.add(b);
+    add(b, new THREE.IcosahedronGeometry(1.6, 1), fur, 0, 2.4, 0).scale.set(1, 0.8, 1.7); const head = this.head = new THREE.Group(); head.position.set(0, 3.2, 2.6); b.add(head);
+    add(head, new THREE.IcosahedronGeometry(0.95, 1), fur, 0, 0, 0).scale.set(1, 0.9, 1.1); add(head, new THREE.BoxGeometry(0.7, 0.55, 1.2), fur, 0, -0.25, 0.9);
+    for (const e of [-1, 1]) { add(head, new THREE.ConeGeometry(0.28, 0.8, 4), fur, e * 0.5, 0.85, -0.1).rotation.z = -e * 0.25; }
+    this.eyes = [-1, 1].map((e) => add(head, new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshBasicMaterial({ color: 0xb08aff }), e * 0.36, 0.18, 0.78));
+    this.legs = []; for (const [x, z] of [[-0.8, 1.4], [0.8, 1.4], [-0.8, -1.4], [0.8, -1.4]]) { const g = new THREE.Group(); g.position.set(x, 2.0, z); b.add(g); add(g, new THREE.CylinderGeometry(0.22, 0.16, 2.0, 5), dark, 0, -1.0, 0); this.legs.push(g); }
+    this.tail = add(b, new THREE.ConeGeometry(0.35, 2.2, 5), fur, 0, 2.6, -2.8); this.tail.rotation.x = -2.2;
+    this.shroud = glowSprite(0x3a2a5a, 9, 0.55); this.shroud.position.y = 2.6; this.shroud.material.blending = THREE.NormalBlending; o.add(this.shroud);
+    this.sleepPose();
+  }
+  get dazzled() { return this.awake && this.dazT > 0; }
+  lumbsNear(r) { const W = this.G.wool; if (!W) return 0; let n = 0; for (const l of W.lumbs) if (!l.float && Math.hypot(l.pos.x - this.pos.x, l.pos.z - this.pos.z) < r && Math.abs(l.pos.y - this.pos.y) < 3) n++; return n; }
+  scares(p) { return this.awake && this.howlT > 0 && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 12; } // the lumbs run from its howl
+  sleepPose() { this.pos.copy(this.home); this.dazT = 0; this.coolT = 0; this.howlT = 0; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; if (this.body) { this.body.rotation.x = 0; this.body.position.y = -1.0; this.shroud.visible = true; } }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 2.6, this.pos.z); }
+  close() { this.howl(); }
+  howl() { const G = this.G; this.dazT = 0; this.took = 0; this.coolT = 3; this.howlT = 0.8; G.wool?.scare(this.pos, 12, 1.2); // a short bolt: a puddle nearby calls them back this.ringOut(this.pos.clone(), 0x8a6aff, 9); sfx('thunder'); G.shake(0.5); rumble(0.8, 0.5, 400);
+    G.ui.hint('It howls, and the flock scatters. Bring them back.', 3); }
+  update(dt) {
+    if (this.dead) { this.obj.visible = false; return; }
+    if (!this.tick(dt)) { if (this.body) this.body.position.y = -1.0; return; }
+    const G = this.G, pl = G.player, p = this.pos; this.coolT -= dt; this.howlT -= dt; this.body.position.y += (0 - this.body.position.y) * Math.min(1, dt * 4);
+    const near = this.lumbsNear(5), fear = this.lumbsNear(10) > 0;
+    if (this.dazT <= 0 && this.coolT <= 0 && near >= 3) { this.dazT = HOUND_DAZ; this.took = 0; sfx('chime'); burst(this.hitSphere().clone(), { n: 50, color: 0xfff0c0, speed: 8, life: 0.9, size: 0.6 }); G.hintOnce('wool-guard-open', 'The lumbs\' light burns its gloom away! Hit it now.', 5); }
+    if (this.dazT > 0) { this.dazT -= dt; if (this.dazT <= 0) this.howl(); }
+    this.shroud.visible = this.dazT <= 0; for (const m of this.eyes) m.material.color.setHex(this.dazT > 0 ? 0xffe08a : 0xb08aff);
+    // it cowers while lumbs are near or it is dazzled; otherwise it hunts you
+    const dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz) || 1, hx = this.home.x - p.x, hz = this.home.z - p.z, hd = Math.hypot(hx, hz);
+    let vx = 0, vz = 0; if (this.dazT <= 0 && !fear) { if (d < 18 && hd < 14) { vx = dx / d * 4.6; vz = dz / d * 4.6; } else if (hd > 1) { vx = hx / hd * 3; vz = hz / hd * 3; } }
+    if (d < 3.2) { vx = vz = 0; } p.x += vx * dt; p.z += vz * dt; const gy = groundAt(p.x, p.z, p.y + 3); if (gy > -Infinity) p.y = gy;
+    const want = Math.atan2(vx || dx, vz || dz); this.yaw += Math.atan2(Math.sin(want - this.yaw), Math.cos(want - this.yaw)) * Math.min(1, dt * 5); this.obj.rotation.y = this.yaw;
+    this.step += dt * Math.hypot(vx, vz) * 1.6; this.legs.forEach((g, i) => { g.rotation.x = Math.sin(this.step + (i % 2) * Math.PI) * 0.5; }); this.body.rotation.x = this.dazT > 0 || fear ? -0.18 : 0; this.head.position.y = this.dazT > 0 || fear ? 2.6 : 3.2;
+    this.obj.position.copy(p);
+    if (this.dazT <= 0 && !fear && d > 6 && (this.shotT -= dt) <= 0) { this.shotT = 2.8; this.shoot(new THREE.Vector3(p.x, p.y + 3.4, p.z), new THREE.Vector3(pl.pos.x + pl.vel.x * 0.4, pl.pos.y + 0.8, pl.pos.z + pl.vel.z * 0.4), 15, 0x8a6aff, 0.3); }
+    if (this.dazT <= 0) this.touch(2.8, 4);
+    if (Math.random() < dt * 8 && this.dazT <= 0) spawn(v3.set(p.x + (Math.random() - 0.5) * 3, p.y + 1 + Math.random() * 3, p.z + (Math.random() - 0.5) * 3), { x: 0, y: 1, z: 0 }, { color: 0x4a3a6a, life: 0.8, size: 0.7 });
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.dazT > 0) this.hurt(1, pos.clone()); else this.clang(pos.clone()); return true; }
+  waterAt() { return false; } // a splash goes on to the ground: a puddle at its feet
+  pound(q) { if (this.dazT > 0 && Math.hypot(q.x - this.pos.x, q.z - this.pos.z) < 5) this.hurt(2, q.clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.4; }
+  targets(consider, wantFire, wantWater) { if (!this.awake) return; const k = this.G.spells.kind;
+    if ((wantFire || k === 'ember') && this.dazT > 0) consider(this.hitSphere().clone(), 0.5);
+    if ((wantWater || k === 'tide') && this.dazT <= 0) { const pl = this.G.player.pos, f = v3b.set(this.pos.x, this.pos.y + 0.3, this.pos.z); if (Math.hypot(f.x - pl.x, f.z - pl.z) < 14) consider(f.clone().add(v3.set(pl.x - f.x, 0, pl.z - f.z).normalize().multiplyScalar(2.4)), 0.4); } }
+}
 class Millwheel extends Guardian {
   constructor(G) {
     super(G, 'weir', 'the Millwheel', 'weir', 9, 3); this.heartKey = 'heart26'; this.intro = 'It turns the water of the whole hill';
@@ -958,7 +1014,7 @@ class Millwheel extends Guardian {
 
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

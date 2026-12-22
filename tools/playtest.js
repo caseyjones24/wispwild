@@ -1002,6 +1002,91 @@ const { chromium } = require('playwright');
     __sim(30); o.guards = D.guards.length; for (const gg of D.guards) gg.die(G); __sim(30); const ch = D.chest.position; T.tp(ch.x, ch.y + 0.5, ch.z + 2); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
     o.done = !!s.wstair.done && !!G.gourd; const sh = G.missions.shards['weir-wstair']; o.shard = !!sh && !!s.solved['m-' + sh.id]; for (const p of G.spells.pillars) p.life = Math.min(p.life, 0.01); T.unplain(); return o; });
   check('the Waterstair: all the ground spring\'s water lifts the lock to the first floor; the gate opened and the spouts dammed fill the pool, whose steam rises to the second floor; the wheel winds the lift to the top; the garrison; the Rain Gourd', r.seen && r.split && r.d1 && r.lockQ && r.aboard && r.f1 && r.gate && r.d2 && r.pool && r.steam && r.f2 && r.d3 && r.wheel && r.onLift && r.top && r.guards === 6 && r.done && r.shard, JSON.stringify(r));
+  // Woolbright: lumbs (glowing sheep) come to water (a trough or a puddle) and bolt from fire; a lumb is a soft bounce. The tor:
+  // a puddle draws a lumb to its foot and a bounce off its back reaches the blossom. East: burn the gorse on the ramp, fill the
+  // trough on the mesa; the flock climbs to the cliff's foot and Terra lifts them onto the mesa, four in the fold for the beacon.
+  // North: the fire bowl's hot air floats lumbs up past the crag's rim into its fold. West: burn the wolves' den on the islet,
+  // fill the trough there and the flock crosses the causeway. Wendel's strays: a puddle by the wall's gap, then his trough.
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, Wl = G.wool, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool']; G.peace = true; o.found = !!s.wonders.wool;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'wool') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'wool'; T.plain();
+    const P3 = pl.pos.constructor, cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, grp = (g) => Wl.lumbs.filter((l) => l.grp === g), d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    const settle = () => { for (let i = 0; i < 150 && !pl.grounded; i++) __sim(1); }, wet = (x, z, y) => { G.spells.waterAt(new P3(x, Wl.floorAt(x, z, y + 2), z), 3); }, fill = (t, dx, dz) => { T.tp(t.p.x + dx, t.p.y + 1, t.p.z + dz); settle(); T.face(t.p.x, t.p.z); __sim(2); cast('tide'); __sim(40); return t.until > Wl.t; };
+    // the tor
+    { const tr = Wl.torAt, foot = new P3(tr.x - 3.4, 0, tr.z + 1.2); foot.y = Wl.floorAt(foot.x, foot.z, tr.y + 2); T.tp(foot.x - 3, foot.y + 1, foot.z - 6); __sim(5); wet(foot.x, foot.z, foot.y);
+      let lb = null; for (let i = 0; i < 900 && !lb; i++) { __sim(1); lb = Wl.lumbs.find((l) => d2(l.pos, foot) < 1.6 && !l.float); } o.lumbAtTor = !!lb;
+      if (lb) { __sim(30); T.tp(lb.pos.x, lb.pos.y + 4, lb.pos.z); for (let i = 0; i < 200 && !G.quests.blossoms['wool-tor'].taken; i++) { if (pl.vel.y < 4 && pl.pos.y > tr.y + 5) { T.face(tr.x, tr.z); __sim(1, { axes: { moveY: -1 }, held: ['jump'] }); } else __sim(1, { held: ['jump'] }); } }
+      o.tor = !!G.quests.blossoms['wool-tor'].taken; }
+    // Wendel's strays
+    { const g = Wl.wallGap; T.tp(g.x + 2, g.y + 1, g.z + 6); __sim(5); wet(g.x, g.z + 1.5, g.y); for (let i = 0; i < 600; i++) { __sim(1); if (grp('stray').every((l) => Math.hypot(l.pos.x - g.x, l.pos.z - g.z - 1.5) < 3)) break; }
+      o.atGap = grp('stray').map((l) => Math.round(Math.hypot(l.pos.x - g.x, l.pos.z - g.z) * 10) / 10).join(','); o.troughP = fill(Wl.troughP, -4, 3); for (let i = 0; i < 1200 && !s.wool.pen; i++) __sim(1); o.pen = !!s.wool.pen; o.inPen = Wl.pen.n; }
+    // east
+    { const E = grp('east'), g = Wl.gorse[1].p; T.tp(g.x - 5, g.y + 1, g.z + 4); settle(); T.face(g.x, g.z); __sim(2); cast('ember'); __sim(40); o.gorse = !!s.wool.gorse;
+      o.troughE = fill(Wl.troughE, 3, 1); const sf = Wl.stepFoot; T.tp(sf.x + 4, sf.y + 1, sf.z + 3);
+      for (let i = 0; i < 1500; i++) { __sim(1); if (E.filter((l) => d2(l.pos, sf) < 3.2 && Math.abs(l.pos.y - sf.y) < 1).length >= 3) break; }
+      for (let k = 0; k < 5 && !s.wool.lamps[0]; k++) { if (Wl.troughE.until - Wl.t < 8) { fill(Wl.troughE, 3, 1); T.tp(sf.x + 4, sf.y + 1, sf.z + 3); } const w = Wl.waiting(); if (!w) { __sim(150); continue; } T.face(w.x, w.z); __sim(2); cast('terra'); __sim(200); }
+      for (let i = 0; i < 600 && !s.wool.lamps[0]; i++) __sim(1); o.east = !!s.wool.lamps[0]; }
+    // north: light the bowl, then a puddle beside it on the flock's side
+    { const N = grp('north'), b = Wl.bowlAt; T.tp(b.x + 6, b.y + 1, b.z + 4); settle(); T.face(b.x, b.z); __sim(2); cast('ember'); __sim(30); o.bowl = Wl.bowl.lit;
+      const fx = N.reduce((a, l) => a + l.pos.x, 0) / N.length, fz = N.reduce((a, l) => a + l.pos.z, 0) / N.length, d = Math.hypot(fx - b.x, fz - b.z), ux = (fx - b.x) / d, uz = (fz - b.z) / d, px = b.x + ux * 2.2, pz = b.z + uz * 2.2;
+      T.tp(px + ux * 6, b.y + 1, pz + uz * 6); __sim(2); wet(px, pz, b.y); let up = 0;
+      for (let i = 0; i < 1500 && !s.wool.lamps[1]; i++) { __sim(1); up = Math.max(up, Wl.floating()); if (i % 240 === 239 && !Wl.floating()) wet(px, pz, b.y); }
+      o.floated = up; o.north = !!s.wool.lamps[1]; }
+    // west: the den, its wolves, the trough on the islet
+    { const dn = Wl.denAt; for (let k = 0; k < 3 && !s.wool.den; k++) { T.tp(dn.x + 6, dn.y + 1, dn.z + 3); settle(); T.face(dn.x, dn.z); __sim(2); cast('ember'); __sim(30); } o.den = !!s.wool.den;
+      for (const w of Wl.wolves) for (let k = 0; k < 6 && !w.dead; k++) { T.tp(w.pos.x + 5, w.pos.y + 1, w.pos.z); T.face(w.pos.x, w.pos.z); __sim(2); cast('ember'); __sim(30); pl.hp = pl.maxHp; }
+      o.troughW = fill(Wl.troughW, 4, 2); T.tp(Wl.cwA.x + 26, Wl.cwA.y + 1, Wl.cwA.z + 3);
+      for (let i = 0; i < 2400 && !s.wool.lamps[2]; i++) { __sim(1); if (i === 1500 && !s.wool.lamps[2]) { fill(Wl.troughW, 4, 2); T.tp(Wl.cwA.x + 26, Wl.cwA.y + 1, Wl.cwA.z + 3); } }
+      o.west = !!s.wool.lamps[2]; }
+    const hh = Wl.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart27; T.unplain(); return o; });
+  check('Woolbright: lumbs come to water and bolt from fire; a bounce off a lumb reaches the tor; Terra lifts the flock onto the mesa; the bowl\'s hot air floats them onto the crag; the den burnt, they cross the causeway; Wendel\'s strays penned; the Wool Heart',
+    r.found && r.there && r.tor && r.gorse && r.east && r.bowl && r.north && r.den && r.west && r.pen && r.heart, JSON.stringify(r));
+
+  // the Gloamhound: its gloom turns every blow; three lumbs close round it dazzle it (water at its feet draws them), then ember;
+  // its howl scatters them a short way, and a puddle calls them back
+  r = await ev(() => { const G = __G, pl = G.player, s = G.state, o = {}, Wl = G.wool, P3 = pl.pos.constructor; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.wool;
+    g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z + 6); for (let i = 0; i < 120 && !g.awake; i++) __sim(1); o.woke = g.awake; G.peace = true; T.face(g.pos.x, g.pos.z); const hp0 = g.hp; cast('ember'); __sim(30); o.shrug = g.hp === hp0; o.cycles = [];
+    for (let c = 0; c < 6 && !g.dead; c++) { pl.hp = pl.maxHp;
+      for (let i = 0; i < 900 && g.dazT <= 0; i++) { if (i % 300 === 0) { const q = g.pos; G.spells.waterAt(new P3(q.x + 1.5, Wl.floorAt(q.x + 1.5, q.z, q.y + 2), q.z), 3); } __sim(1); pl.hp = pl.maxHp; }
+      const daz = g.dazT > 0, h0 = g.hp; for (let k = 0; k < 4 && g.dazT > 0 && !g.dead; k++) { const q = g.pos; T.tp(q.x + 7, q.y + 1, q.z + 2); T.face(q.x, q.z); cast('ember'); __sim(25); }
+      o.cycles.push((daz ? 'D' : 'x') + (h0 - g.hp)); for (let i = 0; i < 300 && g.dazT > 0; i++) __sim(1); __sim(60); }
+    o.dead = g.dead; o.charm = !!s.guard.wool; return o; });
+  check('the Gloamhound: its gloom turns blows; three lumbs close round it dazzle it, then ember; its howl scatters them and a puddle calls them back', r.woke && r.shrug && r.dead && r.charm, JSON.stringify(r));
+
+  // the Bellwether Barn east of Woolbright: its lumbs are Woolbright's own. Burn Bell's gorse gate, a puddle under the first
+  // loft's rim draws her there, bounce off her onto the loft; light the hearth and splash beside it, and its hot air floats the
+  // loft's two lumbs (and you) up to the second loft; gust them along the plank into the fold and the stair comes down round
+  // the hay tower to the top. The garrison, the Ramshorn Gloves
+  r = await ev(async () => { const G = __G, D = G.barn, Wl = G.wool, pl = G.player, s = G.state, o = {}, C = D.C; G.peace = true; T.plain();
+    const P3 = pl.pos.constructor, cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, settle = () => { for (let i = 0; i < 150 && !pl.grounded; i++) __sim(1); }, d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    const walk = (to, n, stop) => { for (let f = 0; f < n; f++) { T.face(to.x, to.z); __sim(1, { axes: { moveY: -1 } }); if (stop && stop()) return true; if (Math.hypot(pl.pos.x - to.x, pl.pos.z - to.z) < 0.6) return true; } return false; };
+    const wet = (x, z, y) => G.spells.waterAt(new P3(x, Wl.floorAt(x, z, y + 0.5), z), 3);
+    T.tp(D.from.x, D.from.y + 1, D.from.z); __sim(10); T.face(C.x, C.z); for (let f = 0; f < 300 && !s.barn.seen; f++) __sim(1, { axes: { moveY: -1 } }); o.seen = !!s.barn.seen;
+    // the ground: the gate, Bell to the flagstone, the bounce
+    const g = D.gateAt; T.tp(g.x + 5, g.y + 1, g.z + 2); settle(); T.face(g.x, g.z); __sim(2); cast('ember'); __sim(40); o.gate = !!s.barn.gate;
+    const fl = D.flag; T.tp(fl.x - 3, fl.y + 1, fl.z + 6); settle(); __sim(60); wet(fl.x, fl.z, fl.y); for (let i = 0; i < 900 && d2(D.bell.pos, fl) > 0.9; i++) { __sim(1); if (i === 600) wet(fl.x, fl.z, fl.y); } o.bellAt = Math.round(d2(D.bell.pos, fl) * 10) / 10;
+    { const b = D.bell.pos, f1 = D.f1; pl.teleport(new P3(b.x, b.y + 2.2, b.z)); for (let i = 0; i < 200; i++) { if (pl.pos.y > b.y + 3.5) { T.face(f1.x, f1.z); __sim(1, { axes: { moveY: -1 }, held: ['jump'] }); } else __sim(1, { held: ['jump'] }); if (pl.grounded && i > 10) break; } o.f1 = pl.grounded && Math.abs(pl.pos.y - f1.y) < 0.6; }
+    // the first loft: light the hearth, a puddle beside it, the lumbs float up; ride the hot air
+    { const h = D.hearthAt, f1 = D.f1, L1 = Wl.lumbs.filter((l) => l.grp === 'barn1'); T.tp(f1.x + 3, f1.y + 1, f1.z + 3); settle(); T.face(h.x, h.z); __sim(2); cast('ember'); __sim(30); o.hearth = D.hearth.lit; __sim(120);
+      const fx = L1.reduce((a, l) => a + l.pos.x, 0) / 2, fz = L1.reduce((a, l) => a + l.pos.z, 0) / 2, dd = Math.hypot(fx - h.x, fz - h.z), ux = (fx - h.x) / dd, uz = (fz - h.z) / dd; wet(h.x + ux * 1.9, h.z + uz * 1.9, h.y);
+      let up = 0; for (let i = 0; i < 1500; i++) { __sim(1); up = Math.max(up, L1.filter((l) => l.float).length); if (L1.every((l) => !l.float && l.pos.y > D.f2.y - 0.5)) break;
+        if (i % 300 === 299) { const l = L1.find((q) => !q.float && q.pos.y < D.f2.y - 0.5); if (l) { const e = Math.hypot(l.pos.x - h.x, l.pos.z - h.z) || 1; wet(h.x + (l.pos.x - h.x) / e * 1.9, h.z + (l.pos.z - h.z) / e * 1.9, h.y); } } } // a splash on the side of the one still down
+      o.floated = up; o.onF2 = L1.filter((l) => !l.float && Math.abs(l.pos.y - D.f2.y) < 0.5).length;
+      walk(new P3(h.x - ux * 1.2, 0, h.z - uz * 1.2), 200, () => pl.pos.y > f1.y + 2); for (let i = 0; i < 300 && !(pl.grounded && pl.pos.y > D.f2.y - 0.5); i++) { T.face(D.f2.x, D.f2.z); __sim(1, { axes: { moveY: pl.pos.y > D.f2.y + 1 ? -1 : 0 } }); } o.f2 = pl.grounded && Math.abs(pl.pos.y - D.f2.y) < 0.6; }
+    // the second loft: gust them along the plank into the fold
+    { const L1 = Wl.lumbs.filter((l) => l.grp === 'barn1'), A = D.plankA, B = D.plankB, ux = B.x - A.x, uz = B.z - A.z, ul = Math.hypot(ux, uz);
+      for (let k = 0; k < 30 && !s.barn.stair; k++) { if (L1.some((q) => q.float)) { __sim(60); continue; } const l = L1.filter((q) => Wl.foldOf(q) !== D.fold).sort((a, b) => d2(a.pos, B) - d2(b.pos, B))[0]; if (!l) { __sim(60); continue; }
+        const rx = l.pos.x - A.x, rz = l.pos.z - A.z, lat = Math.abs(rx * uz - rz * ux) / ul, along = (rx * ux + rz * uz) / ul, lined = lat < 1.1 && along > -2.5; // in line with the plank: blow it along
+        const aim = lined ? null : new P3(A.x - ux / ul * 1.2, 0, A.z - uz / ul * 1.2), dl = aim ? d2(l.pos, aim) || 1 : 1;
+        const to = lined ? new P3(l.pos.x - ux / ul * 3, 0, l.pos.z - uz / ul * 3) : new P3(l.pos.x + (l.pos.x - aim.x) / dl * 3, 0, l.pos.z + (l.pos.z - aim.z) / dl * 3);
+        if (d2(to, D.f2) > 5.4 && !lined) { const e = d2(to, D.f2); to.x = D.f2.x + (to.x - D.f2.x) / e * 5.2; to.z = D.f2.z + (to.z - D.f2.z) / e * 5.2; }
+        T.tp(to.x, D.f2.y + 0.5, to.z); __sim(5); T.face(lined ? l.pos.x + ux : l.pos.x, lined ? l.pos.z + uz : l.pos.z); __sim(2); cast('gale'); __sim(90); }
+      o.inFold = D.fold.n; o.stair = !!s.barn.stair; }
+    // up the stair round the hay tower
+    { __sim(120); const a0 = D.segs[0].A; walk(new P3(D.f2.x + (a0.x - D.f2.x) * 0.6, 0, D.f2.z + (a0.z - D.f2.z) * 0.6), 200); walk(new P3(a0.x, 0, a0.z), 100); for (const sg of D.segs) walk(new P3(sg.B.x, 0, sg.B.z), 160); walk(new P3(D.topC.x + 1.5, 0, D.topC.z + 1.5), 200); o.top = pl.grounded && Math.abs(pl.pos.y - D.topC.y) < 0.8; }
+    __sim(30); o.guards = D.guards.length; for (const gg of D.guards) gg.die(G); __sim(30); const ch = D.chest.position; T.tp(ch.x, ch.y + 0.5, ch.z + 2); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    o.done = !!s.barn.done && G.kickMul > 1; const sh = G.missions.shards['wool-barn']; o.shard = !!sh && !!s.solved['m-' + sh.id]; T.unplain(); return o; });
+  check('the Bellwether Barn: the gate burnt, a puddle brings Bell under the loft and a bounce off her reaches it; the hearth floats the lumbs and you to the second loft; gusted along the plank into the fold, the stair comes down; the garrison; the Ramshorn Gloves', r.seen && r.gate && r.f1 && r.hearth && r.f2 && r.stair && r.top && r.guards === 6 && r.done && r.shard, JSON.stringify(r));
+
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

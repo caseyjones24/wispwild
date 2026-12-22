@@ -17,6 +17,7 @@ const FEATS = {
   tide: { name: 'Three pillars on the sunken stones', test: (G) => G.tide.stumps.length && G.tide.stumps.every((st) => G.platforms.some((q) => q.base !== undefined && Math.hypot(q.x - st.pos.x, q.z - st.pos.z) < 1.6)) },
   storm: { name: 'Three thunderclouds at once', test: (G) => G.storm.clouds.filter((c) => c.thunder > 0).length >= 3 },
   tee: { name: 'The heaviest throw', test: (G) => G.tee.fullThrow !== undefined && G.player.grounded && G.time - G.tee.fullThrow > 0.3 && G.time - G.tee.fullThrow < 8 }, // on landing, so the celebration does not freeze the throw
+  wool: { name: 'Seven in the air', test: (G) => G.wool.fiveAt !== undefined && G.wool.t - G.wool.fiveAt < 0.5 }, // seven lumbs afloat at once
   weir: { name: 'Out by water, home by steam', test: (G) => G.weir.roundAt !== undefined && G.time - G.weir.roundAt < 3 }, // the flume out, the steam home, never a foot on the islet
   tind: { name: 'Ride the fire', test: (G) => G.tind.surfAt !== undefined && G.time - G.tind.surfAt < 3 }, // ten seconds aloft on a grass fire's hot air, in one flight
   year: { name: 'Turn the whole year', test: (G) => G.year.fourAt !== undefined && G.time - G.year.fourAt < 3 }, // all four seasons within fifteen seconds

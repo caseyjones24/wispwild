@@ -119,7 +119,7 @@ export class Player {
       burst(p, { n: 14, color: 0xfff3d0, speed: 3.5, life: 0.4, size: 0.34, flat: true });
     }
     else if (this.jumpBuf > 0 && !this.grounded && this.wallT > 0 && this.coyote <= 0 && !this.frozen && !this.pound) { // wall kick: jump just as you touch a wall in the air
-      const n = this.wallN; v.x = n.x * KICK_OUT; v.z = n.z * KICK_OUT; v.y = KICK_UP; this.yaw = Math.atan2(n.x, n.z); this.wallT = 0; this.jumpBuf = 0; this.longJ = false;
+      const n = this.wallN; v.x = n.x * KICK_OUT; v.z = n.z * KICK_OUT; v.y = KICK_UP * (G.kickMul || 1); this.yaw = Math.atan2(n.x, n.z); /* the Ramshorn Gloves */ this.wallT = 0; this.jumpBuf = 0; this.longJ = false;
       this.airDodged = false; this.airDodges = 0; this.launched = true; this.kickT = 0.28; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.16; sfx('jump'); rumble(0.2, 0.2, 60);
       burst(v3.set(p.x - n.x * 0.4, p.y + 1, p.z - n.z * 0.4), { n: 10, color: 0xf3ead0, speed: 3, life: 0.35, size: 0.3 });
     }
