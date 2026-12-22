@@ -152,7 +152,7 @@ export class SkyRay {
     return { html: '<span class="btn x">X</span> Climb onto the skyray', act: () => this.meet() };
   }
   meet() {
-    const G = this.G; G.state.ray = 1; G.save(); G.ui.banner('a friend of the wind', 'Loft the skyray', `Press ${DPAD_DOWN} to call Loft from anywhere`); sfx('heart');
+    const G = this.G; G.state.ray = 1; G.save(); G.ui.banner('a friend of the wind', 'Loft the skyray', `Press ${DPAD_DOWN} to call Loft from anywhere`); sfx('heart'); setTimeout(() => G.ui.hint('Far to the west of Galecrest a pale beam stands in the sky: an old tower no one has climbed in an age. Only wings could reach it.', 12), 6000);
     this.yaw = Math.atan2(G.player.pos.x - this.rest.x, G.player.pos.z - this.rest.z) + Math.PI; G.player.yaw = this.yaw; this.mount();
   }
   mapMark() { return this.waiting() ? this.rest : null; }

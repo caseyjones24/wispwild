@@ -13,6 +13,7 @@ import { sfx } from './audio.js';
 import { rumble } from './input.js';
 import { Heart, Gloomling, Gloomshell } from './entities.js';
 import { placeNew } from './levels.js';
+import { Blossom, Summit } from './quests.js';
 
 const v3 = new THREE.Vector3(), PATCH_R = 2.5, WET_SECS = 12, SINK_SECS = 2.2, MAX_GLASS = 40;
 
@@ -48,6 +49,9 @@ export class Dune {
       const p = P('dune', lx, lz), g = lv(new THREE.Group()); g.position.copy(p);
       if (i % 3) { const h = 1.6 + R() * 1.4, c = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, h, 7), cactus); c.position.y = h / 2; g.add(c); for (const sd of [-1, 1]) if (R() < 0.7) { const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.9, 6), cactus); arm.position.set(sd * 0.55, h * 0.6, 0); g.add(arm); const el = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.6, 6), cactus); el.rotation.z = Math.PI / 2; el.position.set(sd * 0.35, h * 0.45, 0); g.add(el); } colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + h }); }
       else { const h = 5 + R() * 3, t = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, h, 6), trunk); t.position.y = h / 2; t.rotation.z = (R() - 0.5) * 0.3; g.add(t); for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 3.2), frond); f.position.set(0, h, 0); f.rotation.set(1.1, k / 6 * 6.283, 0, 'YXZ'); f.geometry.translate(0, 1.5, 0); g.add(f); } colliders.push({ x: p.x, z: p.z, r: 0.4, top: p.y + h }); } }
+    // a heart blossom on a stone in the middle of the path's quicksand
+    { const Q = G.quests, pit = this.pits[2], p = pit.c.clone().setY(pit.c.y + 0.6), m = lv(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 1, 8), stone)); m.position.copy(p).setY(p.y - 0.5); G.platforms.push({ x: p.x, z: p.z, r: 0.9, top: p.y, bottom: p.y - 0.4, solid: true });
+      Q.blossoms['dune-sink'] = new Blossom('dune-sink', 'dune', p.clone().setY(p.y + 1.3), s); Q.summits.push(new Summit('dune-sink', p, 1)); Q.all = Object.values(Q.blossoms); }
     // the gloom: sandcrawlers
     const foes = [[-12, 22, 0], [14, 24, 0], [-34, -16, 0], [10, -24, 0], [-20, -30, 1], [34, 16, 1]].map(([x, z, k]) => { const g = k ? new Gloomshell(P('dune', x, z), s, 'dune') : new Gloomling(P('dune', x, z), s, 'dune'); g.obj.userData.level = 'dune'; return g; });
     G.gloomlings.push(...foes);

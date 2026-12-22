@@ -52,7 +52,7 @@ export class Spire {
       const box = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1, 1.2), wood); box.position.y = 0.5; this.chest.add(box); this.lid = new THREE.Group(); this.lid.position.set(0, 1, -0.6); this.chest.add(this.lid);
       const lid = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.4, 1.2), wood); lid.position.set(0, 0.2, 0.6); this.lid.add(lid); const band = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.12, 1.26), gold); band.position.set(0, 0.42, 0.6); this.lid.add(band);
       this.chestGlow = glowSprite(0xffe08a, 0.01, 0.8); this.chestGlow.position.y = 1.4; this.chest.add(this.chestGlow); colliders.push({ x: C.x, z: C.z, r: 1.1, top: yc + 1.2 }); }
-    this.guards = []; this.t = 0; this.beam = lightBeam(0xbfe0ff, 70, 1.4); if (this.beam) { this.beam.position.set(C.x, y0, C.z); this.beam.userData.level = 'spire'; this.beam.userData.global = false; s.add(this.beam); }
+    this.guards = []; this.t = 0; this.beam = lightBeam(0xbfe0ff, 70, 1.4); if (this.beam) { this.beam.position.set(C.x, y0, C.z); this.beam.userData.global = true; s.add(this.beam); } // seen from afar, so Loft has somewhere to go
     G.missions.extra('gale', 'spire', 'Climb the Windward Spire', () => !!G.state.spire?.seen);
   }
   restore() { const S = this.G.state.spire; if (S.f1) this.g1.solve(this.G, true); if (S.f3) this.g3.solve(this.G, true); if (S.done) this.openChest(true); }

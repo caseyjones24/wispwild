@@ -15,6 +15,7 @@ import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
 import { Heart, Brazier, Gloomling, Gloomwing } from './entities.js';
+import { Blossom, Summit } from './quests.js';
 
 const v3 = new THREE.Vector3(), LIGHT_R = 14, LANTERN_R = 6.5, STEP = 2.3;
 export const MOON_GRAV = 0.5;
@@ -57,6 +58,10 @@ export class Moon {
     { const pl = lv(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), new THREE.MeshBasicMaterial({ color: 0x3a6ab0 }))); pl.position.set(this.C.x + 220, this.cy + 120, this.C.z - 300); const ring = lv(new THREE.Mesh(new THREE.TorusGeometry(95, 6, 4, 60), new THREE.MeshBasicMaterial({ color: 0x8aa0d0, transparent: true, opacity: 0.4 }))); ring.position.copy(pl.position); ring.rotation.set(1.2, 0.3, 0); }
     // craters: dark rings on the ground
     { const cm = new THREE.MeshBasicMaterial({ color: 0x5a5a6a, transparent: true, opacity: 0.5, depthWrite: false }); const R = mulberry(9); for (let i = 0; i < 14; i++) { const a = R() * 6.283, d = 8 + R() * 30, p = P('moon', Math.cos(a) * d / 1.6, Math.sin(a) * d / 1.6); const m = lv(new THREE.Mesh(new THREE.RingGeometry(1.2 + R() * 2, 2 + R() * 2.4, 18), cm)); m.rotation.x = -Math.PI / 2; m.position.copy(p).setY(p.y + 0.05); } }
+    // three floating stones up to a heart blossom: only the moon's light weight gets you up them
+    { const Q = G.quests, stoneM = patchLit(new THREE.MeshLambertMaterial({ color: 0x9a9ab0, flatShading: true })); let top = null;
+      [[8, 6, 4.5], [12, 2, 9], [9, -3, 13.5]].forEach(([lx, lz, h]) => { const q = P('moon', lx, lz); q.y += h; const m = lv(new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 0), stoneM)); m.position.copy(q).setY(q.y - 0.7); m.scale.y = 0.55; G.platforms.push({ x: q.x, z: q.z, r: 1.5, top: q.y, bottom: q.y - 0.4, solid: true }); top = q; });
+      Q.blossoms['moon-float'] = new Blossom('moon-float', 'moon', top.clone().setY(top.y + 1.3), s); Q.summits.push(new Summit('moon-float', top, 1.4)); Q.all = Object.values(Q.blossoms); }
     // gloomwings drift in the low gravity; a few gloomlings in the dust
     const foes = [[12, 14, 1], [-14, 10, 1], [0, -22, 1], [16, -12, 0], [-16, -10, 0]].map(([x, z, k]) => { const g = k ? new Gloomwing(P('moon', x, z, 3), s, 'moon') : new Gloomling(P('moon', x, z), s, 'moon'); g.obj.userData.level = 'moon'; return g; });
     G.gloomlings.push(...foes);

@@ -14,6 +14,7 @@ import { sfx } from './audio.js';
 import { rumble } from './input.js';
 import { Heart, Gloomling, Gloomshell } from './entities.js';
 import { placeNew } from './levels.js';
+import { Blossom, Summit } from './quests.js';
 
 const v3 = new THREE.Vector3(), MESA_H = 13, MESA_R = 6.5, LEAF_DY = 1.6;
 function rngf(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -59,6 +60,8 @@ export class Bloom {
       const col = petalC[i % 4], pm = patchLit(new THREE.MeshLambertMaterial({ color: col, flatShading: true, side: THREE.DoubleSide })); const head = new THREE.Group(); head.position.y = h; head.rotation.x = (R() - 0.5) * 0.6; g.add(head);
       for (let j = 0; j < 6; j++) { const pe = new THREE.Mesh(new THREE.SphereGeometry(0.9, 6, 4), pm); pe.scale.set(0.5, 0.15, 1); const aa = j / 6 * 6.283; pe.position.set(Math.cos(aa) * 0.8, 0, Math.sin(aa) * 0.8); pe.rotation.y = -aa; head.add(pe); }
       const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), patchLit(new THREE.MeshLambertMaterial({ color: 0xffe060 }))); head.add(c2); colliders.push({ x: p.x, z: p.z, r: 0.4, top: p.y + h }); }
+    // a heart blossom on the west mesa, for whoever burns the thorns and climbs
+    { const m = this.mesas[1], Q = G.quests, p = m.c.clone().addScaledVector(m.dir, -3.4); p.y = m.top; Q.blossoms['bloom-west'] = new Blossom('bloom-west', 'bloom', p.clone().setY(p.y + 1.3), s); Q.summits.push(new Summit('bloom-west', p, 1.8)); Q.all = Object.values(Q.blossoms); }
     // the gloom crawls through the jungle until the heart wakes
     const foes = [[-14, 20, 0], [16, 22, 0], [-30, -14, 0], [30, -16, 0], [10, -38, 0], [-20, 30, 1], [22, -2, 1]].map(([x, z, k]) => { const g = k ? new Gloomshell(P('bloom', x, z), s, 'bloom') : new Gloomling(P('bloom', x, z), s, 'bloom'); g.obj.userData.level = 'bloom'; return g; });
     G.gloomlings.push(...foes);
