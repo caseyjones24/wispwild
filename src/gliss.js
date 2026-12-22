@@ -47,7 +47,7 @@ export class Gliss {
 
     // ----- the rinks: their cells, rocks, plates and blocks -----
     const waters = [], drifts = [], cracks = [];
-    for (const k in GL.rinks) { const D = GL.rinks[k], R = { k, x0: GLISS.x + D.x0, z0: GLISS.z + D.z0, y: lvY[D.lv], cols: D.rows[0].length, nr: D.rows.length, wall: !!D.wall, base: D.rows.map((r) => r.split('')) };
+    for (const k in GL.rinks) { const D = GL.rinks[k], R = { k, x0: GLISS.x + D.x0, z0: GLISS.z + D.z0, y: D.y !== undefined ? GLISS.y + D.y : lvY[D.lv], cols: D.rows[0].length, nr: D.rows.length, wall: !!D.wall, base: D.rows.map((r) => r.split('')) };
       const n = R.cols * R.nr; R.t = new Float32Array(n); R.plug = new Uint8Array(n); this.rinks[k] = R;
       for (let j = 0; j < R.nr; j++) for (let i = 0; i < R.cols; i++) { const c = R.base[j][i], p = this.cellPos(R, i, j);
         if (c === '~' || c === 'o' || c === 'c') waters.push([R, i, j]); if (c === 's') drifts.push([R, i, j]); if (c === 'c') cracks.push([R, i, j]);

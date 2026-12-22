@@ -108,11 +108,11 @@ export class Player {
 
     // --- sprint: click the left stick (or Ctrl) to run faster; it lasts until you stop moving ---
     if (!this.frozen && input.pressed?.run && mag > 0.2) { this.sprint = !this.sprint; if (this.sprint) { sfx('dodge'); burst(v3.set(p.x, p.y + 0.2, p.z), { n: 10, color: 0xf3ead0, speed: 3, life: 0.35, size: 0.35, flat: true }); } }
-    if (mag < 0.2) this.stillT = (this.stillT || 0) + dt; else this.stillT = 0; if (this.stillT > 0.25 || this.frozen) this.sprint = false;
+    if (mag < 0.2) this.stillT = (this.stillT || 0) + dt; else this.stillT = 0; if (this.stillT > 0.25 || this.frozen) this.sprint = false; this.sprintT = this.sprint ? (this.sprintT || 0) + dt : 0; /* the Skater's Blades: a sprint gathers speed */
 
     // --- horizontal movement ---
     if (this.flingV > 0) this.flingV = this.grounded ? 0 : Math.max(0, this.flingV - dt * 0.6); // a liana's let-go keeps its speed for a while
-    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
+    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) * (1 + (G.blades ? Math.min(1, Math.max(0, (this.sprintT || 0) - 1) / 1.5) * 0.25 : 0)) : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
     const maxSp = this.flingV > 0 && !this.grounded ? Math.max(maxSp0, this.flingV) : maxSp0;
     if (this.cannonT > 0 && !this.grounded) this.cannonT -= dt; // a catapult throw flies true: no steering until you land
     if (this.dodgeT <= 0 && !this.pound && !(this.cannonT > 0 && !this.grounded)) {
@@ -210,7 +210,7 @@ export class Player {
     const sq = this.landT > 0 ? 1 - this.landT * 1.6 : 1; this.model.scale.set(0.78 / Math.sqrt(sq), 0.78 * sq, 0.78 / Math.sqrt(sq));
     if (this.lockT <= 0) {
       if (this.grounded) {
-        if (sp > 0.6) { if (this.sprint && sp > RUN && Math.random() < dt * 14) spawn(v3.set(p.x - Math.sin(this.yaw) * 0.5, p.y + 0.1, p.z - Math.cos(this.yaw) * 0.5), { x: 0, y: 0.6, z: 0 }, { color: 0xe8dcc0, life: 0.45, size: 0.35 }); this.play(this.sprint ? 'Running_B' : 'Running_A', 0.12, false, 0.75 + Math.min(sp, RUN * 1.1) / RUN * 0.55); if ((this.stepT -= dt * sp) <= 0) { this.stepT = 2.6; sfx('step'); if (this.wading) burst(p, { n: 5, color: 0xbff4ff, speed: 2, life: 0.4, size: 0.3, flat: true, up: 1 }); else spawn(v3.set(p.x, p.y + 0.1, p.z), { x: 0, y: 0.6, z: 0 }, { color: 0xd8cfb8, life: 0.35, size: 0.3 }); } }
+        if (sp > 0.6) { if (this.sprint && sp > RUN && Math.random() < dt * 14) spawn(v3.set(p.x - Math.sin(this.yaw) * 0.5, p.y + 0.1, p.z - Math.cos(this.yaw) * 0.5), { x: 0, y: 0.6, z: 0 }, { color: G.blades && this.sprintT > 2.5 ? 0xbfe4f6 : 0xe8dcc0, life: 0.45, size: 0.35 }); this.play(this.sprint ? 'Running_B' : 'Running_A', 0.12, false, 0.75 + Math.min(sp, RUN * 1.1) / RUN * 0.55); if ((this.stepT -= dt * sp) <= 0) { this.stepT = 2.6; sfx('step'); if (this.wading) burst(p, { n: 5, color: 0xbff4ff, speed: 2, life: 0.4, size: 0.3, flat: true, up: 1 }); else spawn(v3.set(p.x, p.y + 0.1, p.z), { x: 0, y: 0.6, z: 0 }, { color: 0xd8cfb8, life: 0.35, size: 0.3 }); } }
         else this.play('Idle', 0.2);
       } else this.play('Jump_Idle', 0.15, false, this.gliding ? 0.5 : 1);
     }

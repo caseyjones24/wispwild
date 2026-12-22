@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
     // look at one gloomling alone: the others are parked so they cannot steal the aim
     solo: (g) => { T.parked = __G.gloomlings.filter((x) => x !== g && !x.dead); T.parked.forEach((x) => { x.dead = true; }); },
     // plain movement for scripted jumps: no charms, no cloak, no boots (the bot's timings are tuned for these)
-    plain: () => { const G = __G; T.saved = { charms: G.state.charms.slice(), gm: G.glideMul, gs: G.glideSpeedMul, run: G.runMul, hop: G.hopV, lm: G.longMul, sc: G.springcap }; G.state.charms.length = 0; Object.assign(G, { glideMul: 1, glideSpeedMul: 1, runMul: 1, hopV: 10.5, longMul: 1, springcap: false, slippers: false }); G.player.airJumps = G.player.canDouble ? 1 : 0; },
+    plain: () => { const G = __G; T.saved = { charms: G.state.charms.slice(), gm: G.glideMul, gs: G.glideSpeedMul, run: G.runMul, hop: G.hopV, lm: G.longMul, sc: G.springcap }; G.state.charms.length = 0; Object.assign(G, { glideMul: 1, glideSpeedMul: 1, runMul: 1, hopV: 10.5, longMul: 1, springcap: false, slippers: false, bracers: false, blades: false }); G.player.airJumps = G.player.canDouble ? 1 : 0; },
     unplain: () => { const G = __G, k = T.saved; if (!k) return; G.state.charms.length = 0; G.state.charms.push(...k.charms); Object.assign(G, { glideMul: k.gm, glideSpeedMul: k.gs }); G.applyUpgrades(); T.saved = null; }, // the rest from the save, so a prize won while plain counts
     unsolo: () => { (T.parked || []).forEach((x) => { x.dead = false; }); T.parked = []; },
     runTo: (x, z, max = 600, held = []) => { for (let i = 0; i < max; i++) { const q = __G.player.pos; if (Math.hypot(x - q.x, z - q.z) < 1) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 }, held }); } return false; },
@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip','sway','span','mum'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip','sway','span','mum','gliss'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -1668,12 +1668,48 @@ const { chromium } = require('playwright');
     o.dead = g.dead; for (let w = 0; w < 300 && (G.ui.dialogueActive() || G.celeb); w++) __sim(2, { press: w % 2 ? [] : ['confirm'] }); o.charm = !!s.guard.gliss;
     // the Floe Charm: a ground pound freezes the gloomlings round you
     G.peace = true; const worn = s.charms.slice(); s.charms = ['floe']; G.applyUpgrades(); const hh = Gl.heart.pos; T.tp(hh.x + 6, hh.y + 0.5, hh.z + 6); __sim(10);
-    const foe = G.gloomlings.find((x) => !x.dead && !x.boss && x.level === 'gliss') || G.gloomlings.find((x) => !x.dead && !x.boss); if (foe) { foe.pos.set(pl.pos.x + 2.5, pl.pos.y, pl.pos.z); foe.frozen = 0; __sim(2); }
-    pl.teleport(new pl.pos.constructor(pl.pos.x, pl.pos.y + 6, pl.pos.z), 0); __sim(8); __sim(1, { press: ['dodge'] }); __sim(40); o.frozen = !!foe && foe.frozen > 0; s.charms = worn; G.applyUpgrades(); __sim(10);
+    const GC = G.gloomlings.find((x) => x.constructor.name === 'Gloomling').constructor, foe = new GC(new pl.pos.constructor(pl.pos.x + 2.5, pl.pos.y, pl.pos.z), G.scene, 'gliss'); foe.obj.userData.level = 'gliss'; G.gloomlings.push(foe); __sim(2); /* a fresh one: the heart's wave took the isle's own */
+    pl.teleport(new pl.pos.constructor(pl.pos.x, pl.pos.y + 6, pl.pos.z), 0); __sim(8); __sim(1, { press: ['dodge'] }); __sim(40); o.frozen = !!foe && foe.frozen > 0; foe.dead = true; foe.obj.visible = false; s.charms = worn; G.applyUpgrades(); __sim(10);
     return o; });
   check('the Floe Tusker: blows glance off its hide; melt the cracked ice in its charge and it founders (a ground pound beside it twice); the Floe Charm freezes the gloomlings round a ground pound',
     r.woke && r.shrug && r.opens >= 2 && r.pound >= 2 && r.dead && r.charm && r.frozen, JSON.stringify(r));
 
+  // the Rimelight east of Glissmere: sink the block in a warm spring to plug it, then over the plug to the plate and up the lift;
+  // a stud stops the first floor's block under the gangway, a double jump from it; a stud and two plates grow the stair; the chest and the Skater's Blades
+  r = await ev(async () => {
+    const G = __G, s = G.state, Gl = G.gliss, RL = G.rlight, S = s.rlight, pl = G.player, o = {};
+    o.level = G.level; T.plain(); Gl.reset();
+    const look = (q) => { const p = pl.pos; __cam.yaw = Math.atan2(q.x - p.x, q.z - p.z) - Math.PI; pl.yaw = __cam.yaw + Math.PI; __sim(2); };
+    const gust = (q) => { look(q); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(4); };
+    const at = (R, i, j, dy = 1) => { const c = Gl.cellPos(R, i, j); return c.setY(c.y + dy); };
+    const tpc = (R, i, j, dx = 0, dz = 0) => { const c = at(R, i, j, 0.5); T.tp(c.x + dx, c.y, c.z + dz); };
+    const bk = (R, i, j) => Gl.blocks.find((b) => b.R === R && b.home[0] === i && b.home[1] === j);
+    const slide = (b) => { for (let i = 0; i < 200 && b.dir; i++) __sim(1); return b.i + ',' + b.j; };
+    const shove = (R, b, i, j) => { tpc(R, i, j); __sim(10); gust(Gl.bpos(b).clone()); return slide(b); };
+    const jumpTo = (q, dj = 14) => { const yawTo = () => { __cam.yaw = Math.atan2(q.x - pl.pos.x, q.z - pl.pos.z) - Math.PI; }; yawTo(); __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < dj; i++) { yawTo(); __sim(1, { held: ['jump'], axes: { moveY: -1 } }); }
+      if (dj > 14) __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 40; i++) { yawTo(); __sim(1, { held: ['jump'], axes: { moveY: Math.hypot(q.x - pl.pos.x, q.z - pl.pos.z) > 0.8 ? -0.7 : 0 } }); } __sim(30); };
+    // the ground: sink the block in a warm spring, then over the plug to the plate by the lift; ride the lift up
+    const R0 = Gl.rinks.l0, b0 = bk(R0, 4, 4); o.g1 = shove(R0, b0, 4, 6); __sim(10); o.plug = Gl.kind(R0, 4, 2); for (let i = 0; i < 400 && (b0.sinkT > 0 || b0.gone || b0.i !== 4 || b0.j !== 4); i++) __sim(1); o.back = b0.i + ',' + b0.j;
+    o.g2 = shove(R0, b0, 4, 6); o.g3 = shove(R0, b0, 2, 0); __sim(5); o.p0 = !!RL.plate0.pressed;
+    { const L = RL.lift; T.tp(L.x, L.top + 0.5, L.z); __sim(10); for (let i = 0; i < 400 && L.top < RL.F1 - 0.01; i++) __sim(1); __sim(10); o.lift = !!S.lift; o.atF1 = +(pl.pos.y - RL.F1).toFixed(2); }
+    // the first floor: down, west, down, a stud at the middle of the south edge, east into it
+    const R1 = Gl.rinks.l1, b1 = bk(R1, 2, 0); o.f1 = [shove(R1, b1, 2, -1), shove(R1, b1, 3, 2), shove(R1, b1, 1, 1)];
+    tpc(R1, 3, 6); G.spells.kind = 'terra'; G.spells.cd.terra = 0; G.spells.cast('terra'); __sim(40); o.stud = Gl.studs.length;
+    o.f1.push(shove(R1, b1, 0, 6));
+    { const bp = Gl.bpos(b1).clone(); pl.teleport(bp.clone().setY(bp.y + 2.6)); __sim(20); } jumpTo(RL.gangTip, 22); o.gang = +(pl.pos.y - RL.F2).toFixed(2);
+    T.runTo(RL.gangTip.x, RL.gangTip.z + 9, 300); __sim(10); o.f2 = !!S.f2;
+    // the second floor: the stud route, both plates
+    const R2 = Gl.rinks.l2, bA = bk(R2, 5, 0), bB = bk(R2, 6, 4); o.f2m = [shove(R2, bA, 6, 0), shove(R2, bA, 0, -1)];
+    tpc(R2, 6, 1); G.spells.cd.terra = 0; G.spells.cast('terra'); __sim(40); o.f2m.push(shove(R2, bB, 6, 5), shove(R2, bB, 7, 2)); __sim(10); o.stair = !!S.stair;
+    __sim(200); o.steps = RL.steps.filter((x) => x.on).length;
+    // up the stair
+    { const s0 = RL.steps[0].p; T.tp(s0.x, RL.steps[0].y + 0.5, s0.z); __sim(10); for (const st of RL.steps) T.runTo(st.p.x, st.p.z, 120); T.runTo(RL.topAt.x + 2, RL.topAt.z, 200); __sim(20); o.top = +(pl.pos.y - RL.TOPy).toFixed(2); }
+    __sim(30); o.guards = RL.guards.length; for (const g of RL.guards) if (!g.dead) g.die(G); __sim(30); const ch = RL.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(10); T.face(ch.x, ch.z); __sim(2); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 4 && G.celeb; w++) { __sim(1, { press: ['interact'] }); __sim(60); }
+    o.done = !!s.rlight.done; const sh = G.missions.shards['gliss-rlight']; o.shard = !!sh && !!s.solved['m-' + sh.id]; o.blades = !!G.blades;
+    T.unplain(); return o;
+  });
+  check('the Rimelight: a sunk block plugs a warm spring and the next crosses it to the plate; the lift; a stud stops the block under the gangway and a double jump from it reaches the second floor; two plates grow the stair; the chest, the shard and the Skater\'s Blades',
+    r.level === 'gliss' && r.plug === '=' && r.g3 === '6,0' && r.p0 && r.lift && Math.abs(r.atF1) < 0.3 && r.stud >= 1 && r.f1[3] === '2,6' && Math.abs(r.gang) < 0.3 && r.f2 && r.stair && r.steps === 12 && Math.abs(r.top) < 0.3 && r.guards === 6 && r.done && r.shard && r.blades, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
