@@ -26,7 +26,7 @@ export class Spells {
     if (wantFire) { for (const b of G.fires) if (!b.lit) consider(b.top, 0.05); for (const b of G.brambles) if (b.state === 0) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
     if (wantWater) { for (const sp of G.wells) if (!sp.lit) consider(sp.top, 0.4); for (const sd of G.seeds) if (!sd.grown) consider(sd.pos.clone().setY(sd.pos.y + 0.6), 0.35); /* water is for springs and seeds first, foes second */ for (const b of G.brambles) if (b.state === 1) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
     G.quests.targets(consider, wantFire, wantWater); G.wonders.targets(consider, wantFire, wantWater); G.cinder.targets(consider, wantFire, wantWater); G.cisles.targets(consider, wantFire, wantWater); for (const m of G.extras) m.targets(consider, wantFire, wantWater); G.home.targets(consider, wantFire, wantWater);
-    return best;
+    this.lastAim = best ? best.clone() : null; return best; // what the last cast aimed at (Spanfell: a shot aimed past a line goes past it)
   }
   faceTo(t) { const pl = this.G.player; if (t) pl.yaw = Math.atan2(t.x - pl.pos.x, t.z - pl.pos.z); }
 

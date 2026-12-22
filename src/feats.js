@@ -17,6 +17,7 @@ const FEATS = {
   tide: { name: 'Three pillars on the sunken stones', test: (G) => G.tide.stumps.length && G.tide.stumps.every((st) => G.platforms.some((q) => q.base !== undefined && Math.hypot(q.x - st.pos.x, q.z - st.pos.z) < 1.6)) },
   storm: { name: 'Three thunderclouds at once', test: (G) => G.storm.clouds.filter((c) => c.thunder > 0).length >= 3 },
   tee: { name: 'The heaviest throw', test: (G) => G.tee.fullThrow !== undefined && G.player.grounded && G.time - G.tee.fullThrow > 0.3 && G.time - G.tee.fullThrow < 8 }, // on landing, so the celebration does not freeze the throw
+  span: { name: 'Full tilt', test: (G) => !!G.span.feat }, // thrown off the hill line at full speed: the tower raised all the way and the line taut
   sway: { name: 'Treetop run', test: (G) => G.sway.chain >= 5 }, // five lianas without touching the ground
   slip: { name: 'Caught mid-lean', test: (G) => G.slip.caughtAt !== undefined && G.slip.t - G.slip.caughtAt < 0.5 }, // a column baked while it is still leaning over
   lode: { name: 'Three to one pillar', test: (G) => G.lode.drawAt !== undefined && G.lode.t - G.lode.drawAt < 0.5 }, // one Terra pillar drawing three pieces of iron at once

@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip','sway'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip','sway','span'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -1424,6 +1424,100 @@ const { chromium } = require('playwright');
     T.unplain(); return o; });
   check('the Hollow Oak: water lowers the basket and fire lifts it; douse the brazier, grow its liana and swing to the second floor; fire and water set the planks into a stair; the chest, the shard and the Bark Bracers\' cling',
     r.down < 8.6 && r.inB && r.up > 16 && r.inB2 && r.f1 && r.doused && r.caught && r.f2 && r.on0 && r.on1 && r.on2 && r.top && r.guards === 6 && r.done && r.shard && r.cling > 20, JSON.stringify(r));
+
+  // Spanfell: a high moor strung with old ropeways. Jump into a line to catch a pulley; it runs downhill and you come to rest in its dip
+  // (B drops you). Terra raises a tower a step and you with it; Ember tightens a hemp line, Tide lets it sag. East: raise the tower by the
+  // landing three steps and its line runs down to the mesa. North: two Tides and the line's dip sets you over the sea stack; the stack's own
+  // tower raised three steps runs home; the taut line runs to the pylon (the blossom), whose tower runs home. West: tighten the hill line,
+  // too slow until its tower is raised; its open end throws you to the islet; raised all the way, the feat. Posy's parcels; the heart.
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, S = G.span, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span']; G.peace = true; o.found = !!s.wonders.span;
+    if (G.level !== 'span') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 40; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'span') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    o.there = G.level === 'span'; T.plain();
+    const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    const standOn = (t) => { if (S.cur) S.letGo(false); T.tp(t.base.x, t.y + 0.15, t.base.z); __sim(15); return pl.standingOn?.span === t; };
+    const raise = (t, n) => { for (let k = 0; k < n; k++) { cast('terra'); __sim(100); } return t.k; };
+    const catchLine = (l, to) => { T.face(to.x, to.z); __sim(2); __sim(1, { press: ['jump'], held: ['jump'] }); for (let i = 0; i < 50 && !S.cur; i++) __sim(1, { held: ['jump'] }); return S.cur?.l === l; };
+    const rideOut = (n = 1200) => { for (let i = 0; i < n && S.cur; i++) __sim(1); for (let i = 0; i < 240 && !pl.grounded; i++) __sim(1); __sim(10); };
+    const near = (q, r) => Math.hypot(pl.pos.x - q.x, pl.pos.z - q.z) < r;
+    const light = (i) => { const L = S.lamps[i].lamp.top; for (let k = 0; k < 40 && Math.hypot(pl.pos.x - L.x, pl.pos.z - L.z) < 3.6; k++) { T.face(2 * pl.pos.x - L.x, 2 * pl.pos.z - L.z); __sim(1, { axes: { moveY: -0.5 } }); } T.face(L.x, L.z); __sim(2); cast('ember'); __sim(50); return !!s.span.lamps[i]; };
+    // east: up the tower three steps, then the line runs down to the mesa
+    { o.onE0 = standOn(S.tE0); T.face(S.tE1.base.x, S.tE1.base.z); __sim(2); o.e0k = raise(S.tE0, 3); o.risen = Math.abs(pl.pos.y - S.tE0.y) < 0.3 && pl.standingOn?.span === S.tE0;
+      o.eCaught = catchLine(S.lineE, S.tE1.base); rideOut(); o.mesa = pl.grounded && near(S.tE1.base, 4) && Math.abs(pl.pos.y - S.tE1.y) < 0.5; o.east = o.mesa && light(0); }
+    // north: two Tides let the line sag; its dip sets you down on the stack; the stack's tower raised three steps runs home
+    { const N = S.lineN; o.onN = standOn(S.tN); T.face(S.tP.base.x, S.tP.base.z); __sim(2); for (let k = 0; k < 2; k++) { cast('tide'); __sim(70); } o.sag = N.sag;
+      o.nCaught = catchLine(N, S.tP.base); { let i = 0; for (; i < 900 && S.cur && !(i > 120 && Math.abs(S.cur.v) < 0.2); i++) __sim(1); o.restU = S.cur ? +S.cur.u.toFixed(2) : null; __sim(1, { press: ['dodge'] }); } rideOut(); o.stack = pl.grounded && near(S.lamps[1].pos, 9) && pl.pos.y < 2; o.north = o.stack && light(1);
+      o.onS = standOn(S.tS); T.face(S.tRN.base.x, S.tRN.base.z); __sim(2); raise(S.tS, 3); o.sCaught = catchLine(S.lineS, S.tRN.base); rideOut(); o.home = pl.grounded && near(S.tRN.base, 4);
+      // the blossom: Ember twice and the taut line runs all the way to the pylon; its own tower home
+      standOn(S.tN); T.face(S.tP.base.x, S.tP.base.z); __sim(2); for (let k = 0; k < 2; k++) { cast('ember'); __sim(70); } o.taut = N.sag;
+      catchLine(N, S.tP.base); rideOut(); o.pylon = pl.grounded && near(S.tP.base, 4); T.runTo(S.blossomAt.x, S.blossomAt.z, 200); __sim(30); o.blossom = !!s.blossoms?.['span-pylon'];
+      standOn(S.tPR); T.face(S.tRP.base.x, S.tRP.base.z); __sim(2); raise(S.tPR, 3); catchLine(S.lineP, S.tRP.base); rideOut(); o.pHome = pl.grounded && near(S.tRP.base, 4); }
+    // west: two Embers make the hill line taut; not fast enough until its tower is raised; thrown to the islet; home on the islet's line; the feat
+    { const Wl = S.lineW; o.onW = standOn(S.tW); T.face(S.tW1.base.x, S.tW1.base.z); __sim(2); for (let k = 0; k < 2; k++) { cast('ember'); __sim(70); } o.wSag = Wl.sag;
+      catchLine(Wl, S.tW1.base); rideOut(); o.short = pl.grounded && near(S.tW1.base, 4);
+      standOn(S.tW); T.face(S.tW1.base.x, S.tW1.base.z); __sim(2); raise(S.tW, 1); o.wCaught = catchLine(Wl, S.tW1.base); rideOut(); o.islet = pl.grounded && near(S.lamps[2].pos, 10); o.west = o.islet && light(2);
+      standOn(S.tWR); T.face(S.tWE.base.x, S.tWE.base.z); __sim(2); raise(S.tWR, 1); catchLine(S.lineWR, S.tWE.base); rideOut(); o.wHome = pl.grounded && near(S.tWE.base, 4);
+      standOn(S.tW); T.face(S.tW1.base.x, S.tW1.base.z); __sim(2); raise(S.tW, 2); o.wk = S.tW.k; catchLine(Wl, S.tW1.base); rideOut(); for (let w = 0; w < 400 && G.celeb; w++) __sim(1); o.feat = !!s.solved['m-span-feat']; }
+    // Posy's parcels: a gust sends each; the uphill one needs its mast raised, the slack one two Embers, the last both
+    { const pc = S.postAt, P = S.posy, gustP = (i) => { const c = P[i], m = c.l.a.base, u = c.l.b.base.clone().sub(m).setY(0).normalize(), sd = { x: -u.z, z: u.x }; T.tp(m.x - u.x + sd.x * 2, m.y + 1, m.z - u.z + sd.z * 2); __sim(15); T.face(pl.pos.x + u.x, pl.pos.z + u.z); __sim(2); cast('gale'); __sim(240); return c.done; };
+      const atMast = (i) => { const m = P[i].l.a.base, u = P[i].l.b.base.clone().sub(m).setY(0).normalize(); T.tp(m.x - u.z * 3, m.y + 1, m.z + u.x * 3); __sim(15); T.face(m.x, m.z); __sim(2); };
+      const atLine = (i) => { const l = P[i].l, q = S.at(l, 0.45).clone(), u = l.b.base.clone().sub(l.a.base).setY(0).normalize(); T.tp(q.x - u.z * 5, groundAtP(q) + 1, q.z + u.x * 5); __sim(15); T.face(q.x, q.z); __sim(2); };
+      function groundAtP(q) { return pc.y; }
+      o.p0fail = !gustP(0); atMast(0); cast('terra'); __sim(100); o.m0 = P[0].l.a.k; o.p0 = gustP(0);
+      atLine(1); cast('ember'); __sim(70); cast('ember'); __sim(70); o.l1 = P[1].l.sag; o.p1 = gustP(1);
+      atMast(2); cast('terra'); __sim(100); atLine(2); cast('ember'); __sim(70); o.l2 = [P[2].l.a.k, P[2].l.sag]; o.p2 = gustP(2);
+      for (let i = 0; i < 300 && !G.ui.dialogueActive() && !G.folk.done('posy'); i++) __sim(1); for (let w = 0; w < 60 && G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); for (let w = 0; w < 400 && G.celeb; w++) __sim(1); o.thanked = G.folk.done('posy'); }
+    const hh = S.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart32; T.unplain(); return o; });
+  check('Spanfell: Terra raises a tower and you with it; a line carries you down to the mesa; two Tides and the north line\'s dip sets you over the stack; raised towers run home; the taut line to the pylon blossom; tightened and raised, the hill line throws you to the islet, at full speed the feat; Posy\'s parcels; the heart',
+    r.found && r.there && r.onE0 && r.e0k === 3 && r.risen && r.eCaught && r.mesa && r.east && r.onN && r.sag === 7 && r.nCaught && r.stack && r.north && r.sCaught && r.home && r.taut === 1 && r.pylon && r.blossom && r.pHome && r.onW && r.wSag === 0 && r.short && r.wCaught && r.islet && r.west && r.wHome && r.wk === 3 && r.feat && r.p0fail && r.p0 && r.p1 && r.p2 && r.thanked && r.heart, JSON.stringify(r));
+
+  // the Hornback: blows glance off it on its crag; raise a tower two steps and ride its line in fast, and it is knocked off onto its back
+  r = await ev(async () => { const G = __G, pl = G.player, s = G.state, S = G.span, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.span;
+    const standOn = (t) => { if (S.cur) S.letGo(false); T.tp(t.base.x, t.y + 0.15, t.base.z); __sim(15); return pl.standingOn?.span === t; };
+    const heal = (n) => { for (let i = 0; i < n; i++) { pl.hp = pl.maxHp; __sim(1); } };
+    g.since = G.time - 30; T.tp(g.home.x + 11, g.home.y - 7, g.home.z + 1); for (let i = 0; i < 200 && !g.awake; i++) __sim(1); o.woke = g.awake;
+    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); heal(30); o.shrug = g.hp === g.maxHp; }
+    // too slow: one step raised, the line still runs uphill; then two steps and it runs down fast enough
+    let rams = 0; for (let round = 0; round < 5 && !g.dead; round++) { const t = S.kingTowers[round % 4], l = S.kingLines[round % 4]; for (let i = 0; i < 400 && g.mode !== 'stand'; i++) heal(1);
+      standOn(t); T.face(g.home.x, g.home.z); __sim(2); const k0 = t.k; for (let k = 0; k < 2; k++) { cast('terra'); heal(100); }
+      T.face(g.home.x, g.home.z); __sim(2); __sim(1, { press: ['jump'], held: ['jump'] }); for (let i = 0; i < 50 && !S.cur; i++) __sim(1, { held: ['jump'] }); const caught = S.cur?.l === l;
+      for (let i = 0; i < 600 && S.cur; i++) heal(1); for (let i = 0; i < 90 && g.mode === 'fall'; i++) heal(1); if (g.mode === 'down') rams++; const hp0 = g.hp;
+      if (g.mode === 'down') { const c = S.crag, dx = g.pos.x - c.x, dz = g.pos.z - c.z, dl = Math.hypot(dx, dz) || 1; T.tp(g.pos.x + dx / dl * 6, g.pos.y + 1, g.pos.z + dz / dl * 6); __sim(5); } /* down off the crag after it */
+      if (round === 0 && g.open) { T.tp(g.pos.x + 1.5, g.pos.y + 6, g.pos.z); __sim(3); __sim(1, { press: ['dodge'] }); heal(60); o.pound = hp0 - g.hp; } /* a ground pound beside it: two */
+      for (let k = 0; k < 5 && g.open && !g.dead; k++) { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); heal(22); }
+      (o.rounds ||= []).push([k0, t.k, caught, g.mode, hp0 - g.hp].join(':')); }
+    o.rams = rams; o.dead = g.dead; for (let w = 0; w < 300 && (G.ui.dialogueActive() || G.celeb); w++) __sim(2, { press: w % 2 ? [] : ['confirm'] }); o.charm = !!s.guard.span;
+    // the Horn Charm: a blow does not knock you back
+    G.peace = true; { const hh = S.heart.pos; T.tp(hh.x + 4, hh.y + 0.5, hh.z + 4); } __sim(20); const worn = s.charms.slice(), V3 = pl.pos.constructor, knock = () => { pl.iframes = 0; pl.hp = pl.maxHp; const p0 = pl.pos.clone(); pl.hurt(p0.clone().add(new V3(1, 0, 0)), G); __sim(20); return +Math.hypot(pl.pos.x - p0.x, pl.pos.z - p0.z).toFixed(2); };
+    s.charms = []; G.applyUpgrades(); o.plain = knock(); __sim(60); s.charms = ['horn']; G.applyUpgrades(); o.horn = knock(); o.steady = o.horn < 0.3 && o.plain > 1.5; s.charms = worn; G.applyUpgrades();
+    return o; });
+  check('the Hornback: blows glance off it; ride a crag line in fast and it falls on its back, open to anything (a ground pound twice); it stamps the towers down; the Horn Charm keeps you steady',
+    r.woke && r.shrug && r.rams >= 3 && r.pound === 2 && r.dead && r.charm && r.steady, JSON.stringify(r));
+
+  // the Spindle east of Spanfell: a fast line's bare post flings you up; rest in a line's dip and drop; a gust carries you out of a shallow dip; the Spyglass
+  r = await ev(async () => { const G = __G, S = G.span, D = G.spin, pl = G.player, s = G.state, o = {}; G.peace = true; T.plain(); const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    const y0 = D.y0, standOn = (t) => { if (S.cur) S.letGo(false); T.tp(t.base.x, t.y + 0.15, t.base.z); __sim(15); return pl.standingOn?.span === t; };
+    const raise = (t, n) => { for (let k = 0; k < n; k++) { cast('terra'); __sim(100); } return t.k; };
+    const catchLine = (l, to) => { T.face(to.x, to.z); __sim(2); __sim(1, { press: ['jump'], held: ['jump'] }); for (let i = 0; i < 50 && !S.cur; i++) __sim(1, { held: ['jump'] }); return S.cur?.l === l; };
+    const rideOut = (n = 1200) => { for (let i = 0; i < n && S.cur; i++) __sim(1); for (let i = 0; i < 240 && !pl.grounded; i++) __sim(1); __sim(10); };
+    const rest = () => { let calm = 0; for (let i = 0; i < 900 && S.cur && calm < 40; i++) { __sim(1); calm = Math.abs(S.cur?.v ?? 9) < 0.15 ? calm + 1 : 0; } return S.cur ? +S.cur.u.toFixed(2) : null; };
+    const onDeck = (f, r, h) => pl.grounded && Math.hypot(pl.pos.x - f.x, pl.pos.z - f.z) < r && Math.abs(pl.pos.y - (y0 + h)) < 0.6;
+    // the ground: slack, the line sets you down short of the post; tight and raised twice, the post flings you onto the first floor
+    { const tG = D.tG, L = D.lineG; o.onG = standOn(tG); T.face(D.tO.base.x, D.tO.base.z); __sim(2); o.slackCaught = catchLine(L, D.tO.base); rideOut(); o.short = pl.grounded && pl.pos.y < y0 + 2;
+      standOn(tG); T.face(D.tO.base.x, D.tO.base.z); __sim(2); o.gk = raise(tG, 2); cast('ember'); __sim(80); o.gSag = L.sag; o.gCaught = catchLine(L, D.tO.base); rideOut(); o.f1 = onDeck(D.f1, 4.5, 9); }
+    // the first floor: raise the tower all the way, let the line sag once; rest in the dip over the second floor and drop
+    { const t1 = D.t1, L = D.line1; o.on1 = standOn(t1); T.face(D.pole.base.x, D.pole.base.z); __sim(2); o.k1 = raise(t1, 3); cast('tide'); __sim(80); o.sag1 = L.sag;
+      o.c1 = catchLine(L, D.pole.base); o.u1 = rest(); __sim(1, { press: ['dodge'] }); rideOut(); o.f2 = onDeck(D.f2, 4.5, 17); }
+    // the second floor: raise the tower once; deep in the slack line's dip a gust cannot carry you out; tightened, it can
+    { const t2 = D.t2, L = D.line2; o.on2 = standOn(t2); T.face(D.tP.base.x, D.tP.base.z); __sim(2); o.k2 = raise(t2, 1);
+      o.c2 = catchLine(L, D.tP.base); rest(); for (let g = 0; g < 2 && S.cur; g++) { T.face(D.tP.base.x, D.tP.base.z); __sim(1); cast('gale'); __sim(150); } rest(); o.deep = !!S.cur && S.cur.u < 0.8; if (S.cur) S.letGo(false); rideOut();
+      standOn(t2); T.face(D.tP.base.x, D.tP.base.z); __sim(2); cast('ember'); __sim(80); o.sag2 = L.sag; o.c2b = catchLine(L, D.tP.base); o.u2 = rest(); T.face(D.tP.base.x, D.tP.base.z); __sim(1); cast('gale'); rideOut(); o.top = onDeck(D.topAt, 6, 25); }
+    // the garrison, the chest, the shard and the Spyglass
+    __sim(30); o.guards = D.guards.length; for (const g of D.guards) if (!g.dead) g.die(G); __sim(30); const ch = D.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(10); T.face(ch.x, ch.z); __sim(2); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    o.done = !!s.spin.done; const sh = G.missions.shards['span-spin']; o.shard = !!sh && !!s.solved['m-' + sh.id];
+    { const left = G.sparks.filter((q) => !s.sparks[q.id]).length; G.atlas.show(); __sim(3); o.marks = (G.atlas.marks || []).filter((m) => m.kind === 'spark').length; o.left = left; G.atlas.hide?.(); __sim(1, { press: ['pause'] }); __sim(5); if (G.atlas.open) { G.atlas.open = false; } }
+    T.unplain(); return o; });
+  check('the Spindle: a tight line off a raised tower flings you up from the post; raised all the way and slackened once, rest over the second floor and drop; tightened, a gust carries you out of the dip to the top; the chest, the shard and the Spyglass\'s sparkling marks',
+    r.short && r.gSag === 0 && r.f1 && r.k1 === 3 && r.f2 && r.deep && r.sag2 === 0.5 && r.top && r.guards === 6 && r.done && r.shard && r.marks === r.left && r.left > 0, JSON.stringify(r));
 
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;

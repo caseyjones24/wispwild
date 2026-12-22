@@ -13,6 +13,7 @@ export const CHARMS = {
   seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
   moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
   feather: { guard: 'storm', name: 'Storm Feather', from: 'the Thunderhawk', desc: 'Your gust-hop throws you much higher', color: '#bfd8ff' },
+  horn: { guard: 'span', name: 'Horn Charm', from: 'the Hornback', desc: 'Blows never knock you back', color: '#d8c8a0' },
   crown: { guard: 'sway', name: 'Crown Charm', from: 'the Canopy King', desc: 'You jump higher, and swing harder on a liana', color: '#7ac86a' },
   daub: { guard: 'slip', name: 'Daub Charm', from: 'the Daubgiant', desc: 'A dodge leaves a clay double behind you, and gloomlings go for it', color: '#d0784a' },
   lodec: { guard: 'lode', name: 'Lode Charm', from: 'the Iron Ram', desc: 'A ground pound draws nearby gloomlings in before it throws them', color: '#7a9ad8' },

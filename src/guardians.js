@@ -8,7 +8,7 @@
 //     hide is too wet for fire: gust it dry, then ember.
 // Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
 import * as THREE from 'three';
-import { P, groundAt, ISLANDS, WF, WO, TR, LD, SD, SW, colliders } from './world.js';
+import { P, groundAt, ISLANDS, WF, WO, TR, LD, SD, SW, SP, colliders } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -1268,9 +1268,70 @@ class CanopyKing extends Guardian {
   targets(consider, wantFire, wantWater) { if (!this.awake || !this.open || wantWater) return; const k = this.G.spells.kind; if (wantFire || k === 'ember' || k === 'gale') consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Spanfell: the Hornback ----------
+// A great ram of the high crags, on the crag in its field. Four towers stand round the field and a line runs from each up to a
+// post on the crag (`G.span.kingTowers`, `kingLines`). Blows glance off its horns, and it throws stones. Raise a tower until its
+// line runs down to the crag and ride in: arrive fast (`RAM_V`) while it stands there and you knock it off its crag, onto its
+// back for `HB_DOWN`. Then anything hurts it, a ground pound beside it twice. It climbs back, and as it lands it stamps: every
+// raised tower round the field sinks back down. Standing on the crag with it gets you butted off.
+const RAM_V = 9, HB_DOWN = 6, HB_CLIMB = 1.2;
+class Hornback extends Guardian {
+  constructor(G) {
+    super(G, 'span', 'the Hornback', 'span', 9, 3); this.heartKey = 'heart32'; this.intro = 'Keeper of the high crag';
+    this.hint = 'Blows glance off its horns. Raise a tower until its line runs down to the crag, and ride in fast.';
+    const c = P('span', SP.crag.x, SP.crag.z); c.y = groundAt(c.x, c.z, c.y + 30); this.home = c; this.pos.copy(c); this.yaw = 0; this.mode = 'sleep'; this.modeT = 0; this.shotT = 2; this.from = new THREE.Vector3(); this.to = new THREE.Vector3();
+    const L = (col) => patchLit(new THREE.MeshLambertMaterial({ color: col, flatShading: true })), wool = L(0x9a948a), dark = L(0x4a4440), horn = L(0xd8c8a0);
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const b = this.body = new THREE.Group(); this.obj.add(b);
+    add(b, new THREE.SphereGeometry(1.6, 12, 9), wool, 0, 2.4, 0).scale.set(1, 0.9, 1.4); add(b, new THREE.SphereGeometry(0.75, 10, 8), dark, 0, 3.1, 2.1).scale.set(0.9, 1, 1.2);
+    for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, t = add(b, new THREE.DodecahedronGeometry(0.55, 0), wool, Math.cos(a) * 1.3, 3.1 + Math.sin(a * 2) * 0.2, Math.sin(a) * 1.7); t.rotation.set(a, a, 0); } // tufts of fleece
+    this.horns = [-1, 1].map((e) => { const h = add(b, new THREE.TorusGeometry(0.6, 0.22, 6, 12, 4.4), horn, e * 0.75, 3.55, 1.85); h.rotation.set(0, e * 1.3, 0.4 * e); return h; });
+    this.legs = [[-0.8, 1.2], [0.8, 1.2], [-0.8, -1.2], [0.8, -1.2]].map(([x, z]) => { const g = new THREE.Group(); g.position.set(x, 1.4, z); b.add(g); add(g, new THREE.CylinderGeometry(0.22, 0.28, 1.4, 6), dark, 0, -0.7, 0); return g; });
+    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.12, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffd08a }), e * 0.4, 3.3, 2.75));
+    this.glow = glowSprite(0xffd08a, 0.01, 0.7); this.glow.position.y = 2.4; this.obj.add(this.glow);
+    this.sleepPose();
+  }
+  sleepPose() { this.mode = 'sleep'; this.pos.copy(this.home); this.yaw = 0; this.obj.position.copy(this.pos); this.obj.rotation.set(0, 0, 0); this.body.position.y = -0.9; this.legs.forEach((g) => g.rotation.x = 1.4); this.obj.visible = !this.dead; }
+  reset() { super.reset(); this.G.span?.sink(this.G.span.kingTowers); }
+  get open() { return this.mode === 'down'; }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + (this.mode === 'down' ? 1.4 : 2.6), this.pos.z); }
+  close() { if (this.mode === 'down') this.modeT = Math.min(this.modeT, HB_DOWN - 0.4); }
+  wake() { super.wake(); this.mode = 'stand'; this.modeT = 0; this.shotT = 1.5; }
+  // you rode a crag line in at speed `v`: knocked off its crag (true), or it shrugs
+  rammed(v, l) { if (!this.awake || this.mode !== 'stand') return false; const G = this.G, e = l.B, d = Math.hypot(e.x - this.pos.x, e.z - this.pos.z);
+    if (d > 5) return false; if (v < RAM_V) { G.hintOnce('span-guard-slow', 'Too slow to shift it. Raise the tower higher so the line runs down faster.', 8); return false; }
+    const ax = this.pos.x - l.A.x, az = this.pos.z - l.A.z, al = Math.hypot(ax, az) || 1; this.from.copy(this.pos); this.to.set(this.pos.x + ax / al * (SP.crag.r * 1.6 + 4.5), 0, this.pos.z + az / al * (SP.crag.r * 1.6 + 4.5)); this.to.y = groundAt(this.to.x, this.to.z, this.home.y - 2);
+    this.mode = 'fall'; this.modeT = 0; sfx('thud'); sfx('hit'); G.shake(0.6); rumble(1, 0.7, 300); burst(this.pos.clone().setY(this.pos.y + 2.4), { n: 40, color: 0xffe0a0, speed: 7, life: 0.6, size: 0.5 });
+    G.ui.banner('rammed off its crag', 'It falls!', 'Hit it while it is down'); return true; }
+  update(dt) {
+    if (this.dead) { this.obj.visible = false; return; }
+    if (!this.tick(dt)) { this.obj.position.copy(this.pos); return; }
+    const G = this.G, pl = G.player, p = this.pos; this.modeT += dt;
+    const face = (x, z, k) => { const want = Math.atan2(x - p.x, z - p.z); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += Math.max(-k * dt, Math.min(k * dt, d)); };
+    this.body.position.y = 0; this.obj.rotation.x = 0; this.obj.rotation.z = 0;
+    if (this.mode === 'stand') { p.copy(this.home); face(pl.pos.x, pl.pos.z, 3); this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 2 + i) * 0.1);
+      if ((this.shotT -= dt) <= 0) { this.shotT = 2.6; this.shoot(v3b.set(p.x, p.y + 3.2, p.z).clone(), pl.pos.clone().setY(pl.pos.y + 0.8), 15, 0x9a8a70, 0.25); this.body.rotation.x = -0.3; } else this.body.rotation.x *= 0.9;
+      if (Math.abs(pl.pos.y - p.y) < 2.5) this.touch(2.6, 3.5); } // on its crag with it: butted off
+    else if (this.mode === 'fall') { const s = Math.min(1, this.modeT / 0.9), at = v3.lerpVectors(this.from, this.to, s); at.y += 3 * Math.sin(Math.PI * s); p.copy(at); this.obj.rotation.z = s * 2.6; this.legs.forEach((g) => g.rotation.x = 0.8);
+      if (s >= 1) { this.mode = 'down'; this.modeT = 0; this.took = 0; G.shake(0.5); sfx('thud'); rumble(0.6, 0.5, 200); burst(p.clone().setY(p.y + 0.3), { n: 30, color: 0x8a8070, speed: 5, life: 0.6, size: 0.6, flat: true }); G.hintOnce('span-guard-down', 'On its back! Anything hurts it now; a ground pound beside it hurts twice.', 7); } }
+    else if (this.mode === 'down') { this.obj.rotation.z = 2.6; this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 7 + i) * 0.6); this.touch(2.4, 2.5);
+      if (this.modeT > HB_DOWN) { this.mode = 'climb'; this.modeT = 0; this.from.copy(p); sfx('jump'); } }
+    else if (this.mode === 'climb') { const s = Math.min(1, this.modeT / HB_CLIMB), at = v3.lerpVectors(this.from, this.home, s); at.y += 5 * Math.sin(Math.PI * s); p.copy(at); this.obj.rotation.z = (1 - s) * 2.6; this.legs.forEach((g) => g.rotation.x = -0.6);
+      if (s >= 1) { this.mode = 'stand'; this.modeT = 0; this.shotT = 2; G.span?.sink(G.span.kingTowers); this.ringOut(this.home.clone(), 0xd8c8a0, 9); sfx('thunder'); G.shake(0.5); G.hintOnce('span-guard-stamp', 'It stamps, and every tower round the field sinks back down.', 7); } }
+    this.pose();
+  }
+  pose() { const o = this.obj; o.position.copy(this.pos); o.rotation.y = this.yaw; this.glow.scale.setScalar(this.open ? 4 : 0.01); }
+  fireAt(pos, r) { if (!this.awake || this.mode === 'sleep' || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; if (this.open) this.hurt(1, pos.clone()); else this.clang(pos.clone()); return true; }
+  waterAt(pos, r) { return this.awake && this.open && pos.distanceTo(this.hitSphere()) < 2.6 + r; }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 9 && (dx * f.x + dz * f.z) / (d || 1) > 0.4) this.hurt(1, this.hitSphere().clone()); }
+  pound(q) { if (this.open && Math.hypot(q.x - this.pos.x, q.z - this.pos.z) < 5.5) this.hurt(2, q.clone()); }
+  solidHit(pos) { return this.awake && this.open && pos.distanceTo(this.hitSphere()) < 2.4; }
+  targets(consider, wantFire, wantWater) { if (!this.awake || !this.open || wantWater) return; const k = this.G.spells.kind; if (wantFire || k === 'ember' || k === 'gale') consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G), new Daubgiant(G), new CanopyKing(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G), new Daubgiant(G), new CanopyKing(G), new Hornback(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }
