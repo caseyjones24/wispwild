@@ -113,6 +113,7 @@ export class Folk {
     if (G.level === 'clock' && !this.done('pell') && b.pos.distanceTo(pl.pos) < 10) { b.winds++; b.t = 4; sfx('windmill'); if (b.winds >= 3) { b.play = 6; b.winds = 0; G.state.folk.talked.pell = 1; [0, 4, 7, 12, 7, 4, 0].forEach((n, i) => setTimeout(() => sfx('twinkle'), i * 180)); this.finish('pell'); } else G.ui.hint(`The spring tightens &nbsp;${b.winds} / 3`, 2); }
     const m = this.moth; if (m && !m.dead) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) m.pop(); }
   }
+  solidHit() { return false; }
   targets(consider) { const m = this.moth; if (m && !m.dead) consider(m.pos.clone(), 0.1); }
   update(dt) {
     const G = this.G, pl = G.player.pos; for (const p of Object.values(this.people)) if (G.level === p.d.world) p.k.update(dt, G);
