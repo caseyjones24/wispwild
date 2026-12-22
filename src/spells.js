@@ -31,8 +31,8 @@ export class Spells {
   faceTo(t) { const pl = this.G.player; if (t) pl.yaw = Math.atan2(t.x - pl.pos.x, t.z - pl.pos.z); }
 
   cast(kind) {
-    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1) * (G.charms?.on('prismc') && this.kind && this.kind !== kind ? 0.7 : 1); G.wisps[kind].pulse = 1; this.kind = kind;
-    const evo = !!G.state.evo?.[kind], bond = (n) => G.bond?.gain(kind, n); // evolved forms, and the bond that leads to them
+    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1) * (G.charms?.on('prismc') && this.kind && this.kind !== kind ? 0.7 : 1); G.wisps[kind].pulse = 1; this.kind = kind; G.echo?.cast(kind); // an echo stone hears it
+    const evo = !!G.state.evo?.[kind], bond = (n) => !this.echoing && G.bond?.gain(kind, n); // evolved forms, and the bond that leads to them
     if (kind === 'ember') {
       const t = this.aim(34, true); this.faceTo(t); const f = pl.facing(), from = new THREE.Vector3(pl.pos.x + f.x * 0.9, pl.pos.y + 1.35, pl.pos.z + f.z * 0.9);
       const dir = t ? t.clone().sub(from).normalize() : new THREE.Vector3(f.x, 0.02, f.z).normalize();

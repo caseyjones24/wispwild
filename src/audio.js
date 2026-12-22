@@ -97,6 +97,7 @@ const STYLES = {
   bloom: { tr: 5, beat: 0.46, dens: 1.1, voice: 'sine' }, // lush and bouncing
   storm: { tr: -5, beat: 0.42, dens: 1.1, voice: 'sawtooth' }, // restless, low
   prism: { tr: 7, beat: 0.5, dens: 0.8, voice: 'triangle' }, // high and glassy
+  echo: { tr: 2, beat: 0.6, dens: 0.6, voice: 'sine' }, // slow and hollow
   moon: { tr: -2, beat: 0.7, dens: 0.5, voice: 'sine' }, // slow and weightless
   dune: { tr: 2, beat: 0.52, dens: 0.8, voice: 'triangle' }, // dry and wandering
   sun: { tr: 4, beat: 0.5, dens: 0.9, voice: 'triangle' }, // bright and stately, the end of the road  // slow and swelling, like waves
