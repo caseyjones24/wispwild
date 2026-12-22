@@ -83,7 +83,7 @@ export class Bub {
   solidHit() { return false; }
   interact() { return null; }
   update(dt) {
-    const G = this.G; this.t += dt; this.heart.update(dt, G); for (const l of this.lamps) l.update?.(dt, G);
+    const G = this.G; this.t += dt; this.heart.update(dt, G); for (const l of this.lamps) l.update?.(dt, G); if (G.player.grounded) G.player.bubbleHop = false;
     for (const w of this.wells) { w.puff = Math.max(0, w.puff - dt); const sq = 1 + w.puff * 0.8; for (const a of w.arms) a.scale.set(1, sq, 1); }
     for (const b of [...this.bubbles]) {
       const top = b.w.pos.y + b.w.h; if (b.pos.y < top) b.pos.y = Math.min(top, b.pos.y + RISE * dt); const vy = b.pos.y < top ? RISE : 0;

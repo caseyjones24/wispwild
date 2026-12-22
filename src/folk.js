@@ -3,6 +3,7 @@
 //   Ferro, Cinderglass: her glass kiln. Fire makes the glass glow; water while it glows sets it. Too slow and it cools.
 //   Brannoch, Rimehollow: his door is frozen shut under three slabs of ice. Fire melts them.
 //   Pell, Clockroot: her music box only plays while its spring is wound. Three gusts on the crank, quickly.
+//   Coral, Bubblemere: three chimes on posts; blow a bubble under each and gust it into the bell.
 //   Fennel, Capwood: three little caps to tilt (gust) so they point at her basket.
 //   Wynn, Echovale: two bells far apart to ring in the same breath (an echo stone beside one of them).
 //   Iris, Prismhold: three window crystals, each to hold a different spell (fire, water, wind) at once.
@@ -44,6 +45,9 @@ const FOLK = {
   corra: { world: 'storm', name: 'Corra, the rain-keeper', tint: 0x6a8ab0, side: -1, quest: 'Bring rain to Corra\'s three planters',
     hello: ['Up here even the rain is lazy. My three planters have not had a shower in weeks.', 'A cloud with a little water in it will rain wherever you push it. Not a thundercloud, mind. Those just scorch things.'],
     thanks: ['Listen to that! Proper rain. Here, the storm left this on my roof the night the sun went dim.'] },
+  coral: { world: 'bub', name: 'Coral, the chime-maker', tint: 0x3a8a9a, side: -1, quest: 'Ring Coral\'s three bubble chimes',
+    hello: ['My chimes only sing when a bubble kisses them. I hang them high, and the bubbles never drift the right way.', 'Blow a bubble from the anemone under each chime, then give it a little gust. Three chimes, three songs.'],
+    thanks: ['All three! Listen to them. I found this in a bubble once, and it never popped. It is yours.'] },
   fennel: { world: 'cap', name: 'Fennel, the spore-gatherer', tint: 0x8a5a9a, side: 1, quest: 'Tilt Fennel\'s three caps at her basket',
     hello: ['Spores, spores everywhere but in my basket. My three little caps keep flinging them the wrong way.', 'A good gust tilts a cap. Tilt all three to point at my basket and the spores will come to me for once.'],
     thanks: ['Oh, look at them all fly in! A full basket. Here, I found this at the bottom of it. It does not look like a spore.'] },
@@ -143,6 +147,13 @@ export class Folk {
     { const P0 = this.people.fennel.prop, wk = patchLit(new THREE.MeshLambertMaterial({ color: 0xa07a4a, flatShading: true })); const g = lv(new THREE.Group(), 'cap'); g.position.copy(P0);
       const bk = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.6, 0.8, 10, 1, true), wk); bk.position.y = 0.4; g.add(bk); colliders.push({ x: P0.x, z: P0.z, r: 0.8, top: P0.y + 0.8 }); this.basket = P0;
       this.fcaps = [0, 1, 2].map((i) => { const a = i * 2.094 + 0.5, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 4.2, 0, Math.sin(a) * 4.2)); p.y = groundAt(p.x, p.z, p.y + 4); return this.G.cap.addShroom(p, 1); }); }
+    // Coral's three chimes, each high on a post with an anemone beside it, Bubblemere's own
+    { const P0 = this.people.coral.prop, post = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a8a8e, flatShading: true })), S = this.G.state.folk; S.chimes = S.chimes || [0, 0, 0];
+      this.chimes = [0, 1, 2].map((i) => { const a = i * 2.094 + 0.3, c = P0.clone().add(new THREE.Vector3(Math.cos(a) * 5.5, 0, Math.sin(a) * 5.5)); c.y = groundAt(c.x, c.z, c.y + 4); const g = lv(new THREE.Group(), 'bub'); g.position.copy(c);
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 7.4, 6), post); p.position.y = 3.7; g.add(p); colliders.push({ x: c.x, z: c.z, r: 0.3, top: c.y + 7.4 });
+        const bell = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.1, 10, 1, true), new THREE.MeshLambertMaterial({ color: S.chimes[i] ? 0x9ae8ff : 0x8a9098, emissive: S.chimes[i] ? 0x2a6a80 : 0, side: THREE.DoubleSide })); bell.position.y = 6.3; g.add(bell);
+        const at = c.clone().setY(c.y + 6.3), wp = c.clone().add(new THREE.Vector3(Math.cos(a) * 4.2, 0, Math.sin(a) * 4.2)); wp.y = groundAt(wp.x, wp.z, wp.y + 4);
+        return { i, at, bell, well: this.G.bub.addWell(wp, at.y - wp.y - 1.8) }; }); }
     this.moth = null; this.mothT = 40;
   }
   irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
@@ -204,6 +215,8 @@ export class Folk {
     if (G.level === 'storm') for (const q of this.planters) q.sp.scale.setScalar(q.sp.scale.x + ((q.grown ? 1 : 0.15) - q.sp.scale.x) * Math.min(1, dt * 3));
     if (G.level === 'bloom') for (const pt of this.pots) { const want = pt.grown || this.done('tamsin') ? 1 : 0.15; pt.sprout.scale.setScalar(pt.sprout.scale.x + (want - pt.sprout.scale.x) * Math.min(1, dt * 3)); }
     if (G.level === 'moon') for (const l of this.mlamps) { const on = l.t > 0 || this.done('luma'); if (l.t > 0) l.t -= dt; l.glow.scale.setScalar(on ? 3 + Math.sin(G.time * 5) : 0.01); l.bulb.material.color.setHex(on ? 0xe8f0ff : 0x3a3a50); }
+    if (G.level === 'bub' && !this.done('coral')) { const S = G.state.folk; for (const c of this.chimes) for (const b of [...G.bub.bubbles]) if (b.pos.distanceTo(c.at) < 2.4) { G.bub.pop(b); if (!S.chimes[c.i]) { S.chimes[c.i] = 1; c.bell.material.color.setHex(0x9ae8ff); c.bell.material.emissive.setHex(0x2a6a80); sfx('chime'); G.save(); } }
+      if (S.chimes.every(Boolean)) { G.state.folk.talked.coral = 1; this.finish('coral'); } }
     if (G.level === 'cap' && !this.done('fennel') && this.fcaps.every((m) => m.dir && m.size > 0 && (m.dir.x * (this.basket.x - m.base.x) + m.dir.z * (this.basket.z - m.base.z)) / Math.hypot(this.basket.x - m.base.x, this.basket.z - m.base.z) > 0.9)) {
       G.state.folk.talked.fennel = 1; burst(this.basket.clone().setY(this.basket.y + 1), { n: 60, color: 0xd8a0ff, speed: 6, life: 1, size: 0.4, up: 2 }); sfx('chime'); this.finish('fennel'); }
     if (G.level === 'echo') for (const bl of this.bells) { if (bl.t > 0) bl.t -= dt; bl.swing *= Math.max(0, 1 - dt * 1.5); bl.b.rotation.z = Math.sin(G.time * 9) * 0.4 * bl.swing; }

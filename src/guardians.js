@@ -557,9 +557,53 @@ class Sporeking extends Guardian {
   targets(consider, wantFire) { if (this.awake && (wantFire || this.open)) consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Bubblemere: the Brine Maw ----------
+// A giant clam with two anemones of its own. Shut, it spits bubbles at you; every so often it gapes and breathes in,
+// pulling in whatever floats near (you too, gently). A bubble it swallows chokes it: shell open, pearl bare, and then
+// anything hurts it. So blow a bubble from one of its anemones while it is shut, and be ready when it gapes.
+class Maw extends Guardian {
+  constructor(G) {
+    super(G, 'bub', 'the Brine Maw', 'bub', 6, 3); this.heartKey = 'heart20'; this.intro = 'It breathes in the sea'; this.hint = 'Its shell turns every blow. Feed it a bubble when it gapes.';
+    this.home = P('bub', 16, -12); this.pos.copy(this.home); this.phase = 'shut'; this.phT = 4; this.shotT = 1.5; this.choke = 0; this.gape = 0; this.wells = null;
+    const shellM = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a9aa8, flatShading: true })), g = this.obj;
+    this.lower = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 8, 0, 6.283, Math.PI / 2, Math.PI / 2), shellM); this.lower.scale.y = 0.45; this.lower.position.y = 1.4; g.add(this.lower);
+    this.lid = new THREE.Group(); this.lid.position.set(0, 1.4, -2.6); g.add(this.lid); const up = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 8, 0, 6.283, 0, Math.PI / 2), shellM); up.scale.y = 0.5; up.position.z = 2.6; this.lid.add(up);
+    for (let k = -3; k <= 3; k++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 5.6), shellM); r.position.set(k * 0.75, 1.35 - Math.abs(k) * 0.12, 2.6); r.rotation.y = k * 0.12; this.lid.add(r); }
+    this.pearlM = new THREE.MeshLambertMaterial({ color: 0xf4eef8, emissive: 0x4a3a5a }); this.pearl = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 12), this.pearlM); this.pearl.position.set(0, 1.6, 0.2); g.add(this.pearl);
+    this.glow = glowSprite(0x9ae8ff, 0.01, 0.6); this.glow.position.set(0, 2, 1.5); g.add(this.glow);
+    this.sleepPose();
+  }
+  setup() { if (this.wells || !this.G.bub) return; const B = this.G.bub, h = this.home; this.wells = [[-7, 7], [7, 7]].map(([dx, dz]) => { const p = h.clone().add(new THREE.Vector3(dx, 0, dz)); p.y = groundAt(p.x, p.z, p.y + 6); return B.addWell(p, 2.6); }); }
+  sleepPose() { this.setup(); this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5); this.phase = 'shut'; this.phT = 4; this.choke = 0; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; this.lid.rotation.x = 0; }
+  get open() { return this.choke > 0; }
+  close() { this.choke = Math.min(this.choke, 0.4); }
+  mouth() { return v3b.set(this.pos.x + Math.sin(this.obj.rotation.y) * 2.4, this.pos.y + 1.8, this.pos.z + Math.cos(this.obj.rotation.y) * 2.4); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 1.8, this.pos.z); }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, B = G.bub;
+    if (this.choke > 0) { this.choke -= dt; if (this.choke <= 0) { this.phase = 'shut'; this.phT = 4.5; this.took = 0; this.ringOut(p, 0x9ae8ff, 9); } }
+    else if ((this.phT -= dt) <= 0) { if (this.phase === 'shut') { this.phase = 'gape'; this.phT = 4; sfx('gust'); G.hintOnce('maw-gape', 'It gapes and breathes in. Feed it a bubble!', 6); } else { this.phase = 'shut'; this.phT = 5; } }
+    if (this.choke <= 0) this.obj.rotation.y = Math.atan2(pl.pos.x - p.x, pl.pos.z - p.z);
+    if (this.phase === 'shut' && this.choke <= 0 && (this.shotT -= dt) <= 0) { this.shotT = 1.7; this.shoot(this.mouth().clone(), v3.set(pl.pos.x, pl.pos.y + 1, pl.pos.z), 9, 0x9ae8ff); }
+    if (this.phase === 'gape' && this.choke <= 0) { const m = this.mouth(); // breathing in
+      for (const b of B?.bubbles || []) { const dx = m.x - b.pos.x, dz = m.z - b.pos.z, d = Math.hypot(dx, dz); if (d < 16) { b.vel.x += dx / Math.max(d, 0.1) * 9 * dt; b.vel.z += dz / Math.max(d, 0.1) * 9 * dt; }
+        if (d < 2.6 && Math.abs(b.pos.y - m.y) < 4) { B.pop(b, true); this.choke = 6; this.took = 0; sfx('clang'); G.shake(0.4); burst(m, { n: 40, color: 0xc8f4ff, speed: 6, life: 0.6, size: 0.5 }); G.ui.banner('it chokes', 'Now!', 'Strike the pearl'); break; } }
+      const dx = m.x - pl.pos.x, dz = m.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && d > 1 && pl.grounded) { pl.pos.x += dx / d * 2.2 * dt; pl.pos.z += dz / d * 2.2 * dt; }
+      if (Math.random() < dt * 30) spawn(v3.set(m.x + (Math.random() - 0.5) * 12, m.y + Math.random() * 3, m.z + (Math.random() - 0.5) * 12), { x: (m.x - v3.x) * 0.6, y: 0, z: (m.z - v3.z) * 0.6 }, { color: 0xc8f4ff, life: 0.5, size: 0.25 }); }
+    this.gape += ((this.choke > 0 ? 1.1 : this.phase === 'gape' ? 0.55 : 0) - this.gape) * Math.min(1, dt * 5); this.lid.rotation.x = -this.gape;
+    this.pearlM.emissive.setHex(this.hitT > 0 ? 0xffd27a : this.choke > 0 ? 0x8a7a9a : 0x2a2a3a); this.glow.scale.setScalar(this.choke > 0 ? 5 : 0.01); this.touch(3, 3);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 3.4 + r) return false; if (this.open) this.hurt(1, pos); else this.clang(pos); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 3.4 + r) return false; if (this.open) this.hurt(1, pos); else this.clang(pos); return true; }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) this.hurt(1, this.hitSphere().clone()); }
+  pound(p) { if (this.awake && this.open && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 3.6) this.hurt(2, this.hitSphere().clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.6; }
+  targets(consider, wantFire, wantWater) { if (this.awake && this.open) consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

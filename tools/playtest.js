@@ -628,6 +628,16 @@ const { chromium } = require('playwright');
     G.spells.fireAt(B.kelp.pos.clone(), 1); o.north = ride(W[2], L[2].pos); G.spells.fireAt(L[2].top.clone(), 1); o.lamps = s.bub.lamps.join('');
     const hh = B.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart20; T.unplain(); return o; });
   check('Bubblemere: a bubble carries you up the sea stack, a bubble sailed by gusts to the islet, kelp pops bubbles until it burns, three pearl lamps, the Bubble Heart', r.found && r.there && r.east && r.west && r.kelpPops && r.north && r.lamps === '111' && r.heart, JSON.stringify(r));
+  r = await ev(() => { const G = __G, F = G.folk, B = G.bub, pl = G.player, o = {}, P3 = (x, y, z) => new pl.pos.constructor(x, y, z); G.peace = false; const g = G.guardians.by.bub; g.since = G.time - 30; const h = g.home; T.tp(h.x, h.y + 0.5, h.z + 10); o.woke = g.state === 'fight';
+    G.spells.fireAt(g.hitSphere().clone(), 1); o.armour = g.hp === g.maxHp;
+    for (let k = 0; k < 4 && !g.dead; k++) { for (let f = 0; f < 600 && !(g.phase === 'shut' && g.choke <= 0); f++) { __sim(1); pl.hp = pl.maxHp; }
+      const w = g.wells[k % 2]; B.blow(w); for (let f = 0; f < 900 && g.choke <= 0; f++) { __sim(1); pl.hp = pl.maxHp; if (!w.bubble && g.phase === 'shut') B.blow(w); }
+      g.pound(g.pos.clone()); __sim(10); G.spells.fireAt(g.hitSphere().clone(), 1); __sim(20); pl.hp = pl.maxHp; }
+    o.dead = g.dead; o.owned = !!G.state.guard.bub; G.peace = true;
+    for (const c of F.chimes) { const b = B.blow(c.well); for (let f = 0; f < 200 && b.pos.y < c.well.pos.y + c.well.h - 0.05; f++) __sim(1); const away = b.pos.clone().sub(c.at).setY(0).normalize(); pl.teleport(P3(b.pos.x + away.x * 3, c.well.pos.y + 0.5, b.pos.z + away.z * 3), 0); __sim(3);
+      T.face(c.at.x, c.at.z); B.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) }); for (let f = 0; f < 180 && B.bubbles.includes(b); f++) __sim(1); }
+    o.coral = !!G.state.folk.talked.coral; for (const w of B.wells.slice(0, 4)) B.blow(w); __sim(5); o.feat = !!G.state.solved['m-bub-feat'] || !!G.missions.done?.('bub', 'feat'); for (let w = 0; w < 600 && G.celeb; w++) __sim(1); return o; });
+  check('the Brine Maw: its shell turns blows until it swallows a bubble; Coral\'s three chimes rung by bubbles; four bubbles afloat at once', r.woke && r.armour && r.dead && r.owned && r.coral && r.feat, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
