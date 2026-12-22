@@ -161,7 +161,7 @@ export class Player {
     const { gy, on } = this.floorAt(p.x, p.z, p.y, G);
     const wasGrounded = this.grounded;
     if (v.y <= 0 && on && on.bounce && p.y <= gy + 0.001) { // leaf pads throw you back up
-      p.y = gy; v.y = on.bounce; if (on.fling) { v.x = on.fling.x; v.z = on.fling.z; this.longJ = true; this.yaw = Math.atan2(on.fling.x, on.fling.z); } // a tilted cap throws you sideways too
+      p.y = gy; v.y = on.bounce; if (on.fling) { v.y *= on.fling.up || 1; v.x = on.fling.x; v.z = on.fling.z; this.longJ = true; this.yaw = Math.atan2(on.fling.x, on.fling.z); } // a tilted cap throws you sideways too
       this.doubled = false; this.grounded = false; this.standingOn = null; this.launched = true; this.airDodged = false; this.gustJumped = false; this.airT = 0.2; this.coyote = 0;
       on.bounceT = 0.35; sfx('pop'); burst(v3.set(p.x, gy + 0.1, p.z), { n: 10, color: 0x9be87a, speed: 3, life: 0.4, size: 0.3, flat: true });
     } else
@@ -169,10 +169,11 @@ export class Player {
       if (!wasGrounded) {
         const hard = v.y < -16; if (this.airT > 0.25) { sfx('land'); burst(v3.set(p.x, gy + 0.1, p.z), { n: hard ? 16 : 8, color: 0xf3ead0, speed: hard ? 4 : 2.4, life: 0.4, size: 0.34, flat: true }); if (hard) { rumble(0.5, 0.3, 90); G.shake(0.25); } this.landT = 0.12; }
       }
-      if (this.pound) this.poundLand(G, gy);
+      if (this.pound) { this.poundLand(G, gy); this.spring = !!G.springcap; }
       this.longJ = false;
       p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.doubled = false; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false;
       if (on && on.vy) p.y = on.top;
+      if (this.spring) { this.spring = false; v.y = 15; this.grounded = false; this.standingOn = null; this.launched = true; sfx('pop'); } // the Springcap
     } else { if (wasGrounded) this.airT = 0; this.grounded = false; this.standingOn = null; }
     this.wading = this.grounded && inWater(p.x, p.z, p.y);
 

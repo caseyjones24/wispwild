@@ -3,7 +3,7 @@
 // so it throws you that way too. A puffcap (grey, soft) never bounces: it only grows and shrinks.
 // Three glowcaps light when you ground-pound them:
 //   East, on a mesa: grow the mushroom at its foot to full size and bounce up.
-//   West, on an islet across the gap: grow the edge mushroom and gust it towards the islet: it throws you across.
+//   West, on an islet across the gap: grow the edge mushroom to full size and gust it towards the islet: it throws you across.
 //   North, inside a ring of tall stones: a puffcap fills the only gap; burn it small, step over, then bounce onto the
 //     ledge and grow the bud on the ledge from nothing to bounce onto the pillar.
 // The three glowcaps ready the Cap Heart (`heart19`). State key `cap` ({ lamps: [..], sizes: [..], dirs: [..] }).
@@ -73,11 +73,11 @@ export class Cap {
       plat: { x: base.x, z: base.z, r: 1, top: base.y, bottom: base.y - 0.4, solid: false, bounce: 0 } };
     if (S.dirs[i]) m.dir = new THREE.Vector3(S.dirs[i][0], 0, S.dirs[i][1]); G.platforms.push(m.plat); this.shrooms.push(m); this.shape(m, true); return m; }
   shape(m, now) { const s = m.size, G = this.G; m.shown = now ? s : m.shown; const tilt = m.dir && !m.puff;
-    Object.assign(m.plat, { r: CR[s] * 0.92, top: m.base.y + H[s] + CR[s] * 0.35, solid: s > 0, bounce: m.puff ? 0 : B[s], fling: tilt && s > 0 ? { x: m.dir.x * FLING, z: m.dir.z * FLING } : null }); m.plat.bottom = m.plat.top - 0.4;
+    Object.assign(m.plat, { r: CR[s] * 0.92, top: m.base.y + H[s] + CR[s] * 0.35, solid: s > 0, bounce: m.puff ? 0 : B[s], fling: tilt && s > 0 ? { x: m.dir.x * (5 + 3.5 * s), z: m.dir.z * (5 + 3.5 * s), up: 0.6 } : null }); m.plat.bottom = m.plat.top - 0.4;
     m.col.r = m.puff ? CR[s] : 0.42; m.col.top = m.puff && s >= 2 ? m.plat.top - 0.2 : m.base.y + H[s] - 0.2;
     m.arrow.visible = !!tilt && s > 0; if (m.arrow.visible) { m.arrow.position.set(m.dir.x * (CR[s] + 0.6), H[s] + 0.5, m.dir.z * (CR[s] + 0.6)); m.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), m.dir); }
     G.state.cap.sizes[m.i] = s; G.state.cap.dirs[m.i] = m.dir ? [+m.dir.x.toFixed(3), +m.dir.z.toFixed(3)] : null; }
-  grow(m, d) { const was = m.size; m.size = Math.max(0, Math.min(3, m.size + d)); if (m.size === was) return false; this.shape(m); const at = m.base.clone().setY(m.base.y + H[m.size]);
+  grow(m, d) { const was = m.size; m.size = Math.max(0, Math.min(3, m.size + d)); if (m.size === was) return false; if (m.size === 0 && m.dir) { m.dir = null; if (this.G.state.sporeway) this.G.state.sporeway.straight = 1; } this.shape(m); const at = m.base.clone().setY(m.base.y + H[m.size]);
     sfx(d > 0 ? 'tide' : 'burn'); burst(at, { n: 26, color: d > 0 ? 0x9ad0ff : 0xff8a40, speed: 4, life: 0.6, size: 0.45, up: 2 });
     this.G.hintOnce(d > 0 ? 'cap-grow' : 'cap-shrink', d > 0 ? 'Water makes a cap grow: the bigger it is, the higher it throws you.' : 'Fire shrinks a cap.', 6); this.G.save(); return true; }
   capAt(m) { return m.base.clone().setY(m.base.y + H[m.size] + 0.4); }
@@ -92,7 +92,7 @@ export class Cap {
     return hit; }
   waterAt(pos, r) { if (this.G.level !== 'cap') return false; let hit = false; for (const m of this.shrooms) if (this.capAt(m).distanceTo(pos) < r + CR[m.size] + 0.6) { this.grow(m, 1); hit = true; } return hit; }
   gust(pl, f) { if (this.G.level !== 'cap') return; for (const m of this.shrooms) { if (m.puff || m.size === 0) continue; const q = this.capAt(m), dx = q.x - pl.pos.x, dz = q.z - pl.pos.z, d = Math.hypot(dx, dz);
-    if (d < 9 && Math.abs(q.y - pl.pos.y - 1) < 4 && (d < 2.5 || (dx * f.x + dz * f.z) / d > 0.6)) { m.dir = new THREE.Vector3(f.x, 0, f.z).normalize(); this.shape(m); sfx('gust'); burst(q, { n: 20, color: 0x9ae8ff, speed: 5, life: 0.5, size: 0.4 }); this.G.hintOnce('cap-tilt', 'The gust tilted the cap: now it throws you that way.', 6); this.G.save(); } } }
+    if (d < 9 && Math.abs(q.y - pl.pos.y - 1) < 4 && (d < 2.5 || (dx * f.x + dz * f.z) / d > 0.6)) { m.dir = new THREE.Vector3(f.x, 0, f.z).normalize(); this.shape(m); sfx('gust'); burst(q, { n: 20, color: 0x9ae8ff, speed: 5, life: 0.5, size: 0.4 }); this.G.hintOnce('cap-tilt', 'The gust tilted the cap: now it throws you that way. The bigger the cap, the further it throws.', 6); this.G.save(); } } }
   pound(p) { if (this.G.level !== 'cap') return; for (const l of this.lamps) if (!l.lit && Math.hypot(p.x - l.pos.x, p.z - l.pos.z) < 2 && Math.abs(p.y - l.top.y) < 1.2) this.lightLamp(l); }
   targets(consider, wantFire, wantWater) { if (this.G.level !== 'cap') return; const p = this.G.player.pos;
     for (const m of this.shrooms) { const q = this.capAt(m); if (Math.abs(q.y - p.y) > 7) continue; if (wantWater && m.size < 3) consider(q, 0.12); if (wantFire && m.size > 0 && m.puff) consider(q, 0.15); } }
