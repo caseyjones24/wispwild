@@ -88,8 +88,9 @@ export class Player {
       const dx = wl > 0.001 ? wx : Math.sin(this.yaw), dzz = wl > 0.001 ? wz : Math.cos(this.yaw);
       v.x = dx * DODGE_V; v.z = dzz * DODGE_V; if (!this.grounded) { v.y = Math.max(v.y, 3.5); this.airDodged = true; this.airDodges = (this.airDodges || 0) + 1; }
       this.yaw = Math.atan2(dx, dzz); this.dodgeT = 0.3; this.dodgeCd = !this.grounded && G.sash ? 0.32 : 0.65; this.iframes = Math.max(this.iframes, 0.38);
-      this.oneShot('Dodge_Forward', 0.34, 1.5); sfx('dodge'); burst(p.clone().setY(p.y + 0.6), { n: 10, color: 0xcfe8ff, speed: 3, life: 0.4, size: 0.35 });
+      this.oneShot('Dodge_Forward', 0.34, 1.5); sfx('dodge'); burst(p.clone().setY(p.y + 0.6), { n: 10, color: 0xcfe8ff, speed: 3, life: 0.4, size: 0.35 }); this.bowled = new Set();
     }
+    if (this.dodgeT > 0 && G.charms?.on('tumble')) for (const g of G.gloomlings) if (!g.dead && !this.bowled?.has(g) && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < 1.9 && Math.abs(g.pos.y - p.y) < 1.8) { this.bowled?.add(g); g.damage(1, p, G, 9, true); } // the Tumble Charm
     this.dodgeT -= dt;
 
     // --- sprint: click the left stick (or Ctrl) to run faster; it lasts until you stop moving ---

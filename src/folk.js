@@ -49,6 +49,9 @@ const FOLK = {
   quill: { world: 'tee', name: 'Quill, the weigher', tint: 0x9a7a3a, side: -1, quest: 'Balance Quill\'s market scale',
     hello: ['My market scale has a sack of flour on one pan and nothing on the other. The flour weighs four.', 'Make the empty pan weigh four too, so the beam hangs level, and keep off it while it settles. Not three, not five. Four.'],
     thanks: ['Level as a still pond. You have a weigher\'s eye. Take this, it was at the bottom of the flour.'] },
+  tobin: { world: 'roll', name: 'Tobin, the bowler', tint: 0x7a6a4a, side: 1, quest: 'Bowl a strike on Tobin\'s lane',
+    hello: ['Six pins at the end of my lane, east of here, between the gate and the hut. Nobody has knocked all six down at once since the wind took my last good boulder.', 'Bowl the one at the top of the lane with a gust. All six in one roll, mind, or they stand up again.'],
+    thanks: ['A strike! All six in one go. I have not seen that since I was a boy. Here, take this.'] },
   coral: { world: 'bub', name: 'Coral, the chime-maker', tint: 0x3a8a9a, side: -1, quest: 'Ring Coral\'s three bubble chimes',
     hello: ['My chimes only sing when a bubble kisses them. I hang them high, and the bubbles never drift the right way.', 'Blow a bubble from the anemone under each chime, then give it a little gust. Three chimes, three songs.'],
     thanks: ['All three! Listen to them. I found this in a bubble once, and it never popped. It is yours.'] },
@@ -162,8 +165,25 @@ export class Folk {
     { const T = this.G.tee, P0 = this.people.quill.prop, side = P0.clone().sub(this.people.quill.pos).setY(0).normalize(), along = new THREE.Vector3(-side.z, 0, side.x);
       this.qsc = T.addScale(T.pivotOver(P0.clone().addScaledVector(side, 2.5)), along, { base: [4, 0] }); this.qT = 0;
       const sack = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), patchLit(new THREE.MeshLambertMaterial({ color: 0xe0d4b0, flatShading: true }))); sack.scale.set(1, 1.15, 1); sack.position.y = 0.85; this.qsc.pans[0].g.add(sack); }
+    // Tobin's lane on Tumbledown: a boulder at the top, six pins at the end
+    { const Rl = this.G.roll, A = P('roll', 20, 26), B = P('roll', 30, 16), dir = B.clone().sub(A).setY(0).normalize(), sd = new THREE.Vector3(-dir.z, 0, dir.x), len = Math.hypot(B.x - A.x, B.z - A.z);
+      A.y = groundAt(A.x, A.z, A.y + 6); B.y = groundAt(B.x, B.z, B.y + 6); const L = this.lane = { b: Rl.addBoulder(A, { lane: true }), pins: [], dir, t: 0, end: B };
+      for (const e of [-1, 1]) for (let k = 0; k < 8; k++) { const q = A.clone().addScaledVector(dir, (k + 0.5) * len / 8).addScaledVector(sd, e * 2.4); q.y = groundAt(q.x, q.z, q.y + 4); const r = lv(new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, len / 8 + 0.05), wood), 'roll'); r.position.copy(q).setY(q.y + 0.12); r.rotation.y = Math.atan2(dir.x, dir.z); }
+      const pinM = new THREE.MeshLambertMaterial({ color: 0xf0ece0 }), bandM = new THREE.MeshLambertMaterial({ color: 0xc04030 });
+      [[0], [-0.6, 0.6], [-1.2, 0, 1.2]].forEach((row, ri) => row.forEach((o) => { const h = B.clone().addScaledVector(dir, ri * 1.0).addScaledVector(sd, o); h.y = groundAt(h.x, h.z, h.y + 4); const g = lv(new THREE.Group(), 'roll'); g.position.copy(h);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 1.2, 8), pinM); body.position.y = 0.6; g.add(body); const band = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.2, 0.14, 8), bandM); band.position.y = 0.95; g.add(band);
+        L.pins.push({ g, home: h, up: true, vel: new THREE.Vector3(), t: 0 }); })); this.laneT = 0; }
     this.moth = null; this.mothT = 40;
   }
+  knockPin(q, v) { q.up = false; q.t = 0; q.vel.set(v.x * 0.7 + (Math.random() - 0.5) * 3, 3 + Math.random() * 2, v.z * 0.7 + (Math.random() - 0.5) * 3); sfx('clang'); }
+  updateLane(dt) { const L = this.lane, b = L.b, G = this.G, sp = Math.hypot(b.vel.x, b.vel.z);
+    for (const q of L.pins) { if (q.up) { if (sp > 1 && b.state !== 'gone' && Math.hypot(b.pos.x - q.home.x, b.pos.z - q.home.z) < 1.5 + 0.4) this.knockPin(q, b.vel); continue; }
+      q.t += dt; if (q.t < 0.6) for (const o of L.pins) if (o.up && Math.hypot(o.home.x - q.g.position.x, o.home.z - q.g.position.z) < 1.15) this.knockPin(o, q.vel);
+      const gy = groundAt(q.g.position.x, q.g.position.z, q.g.position.y + 1); q.vel.y -= 20 * dt; q.g.position.addScaledVector(q.vel, dt); if (q.g.position.y < gy) { q.g.position.y = gy; q.vel.multiplyScalar(0.5); q.vel.y = 0; }
+      q.g.rotation.x = Math.min(Math.PI / 2, q.g.rotation.x + dt * 8); q.g.rotation.y += q.vel.length() * dt; }
+    const down = L.pins.filter((q) => !q.up).length; if (!down) return;
+    if (down === L.pins.length) { if (!this.done('tobin')) { G.state.folk.talked.tobin = 1; burst(L.end.clone().setY(L.end.y + 1.5), { n: 70, color: 0xffe8a0, speed: 8, life: 1.2, size: 0.5, up: 3 }); sfx('chime'); G.ui.banner('all six', 'A strike!', 'Tell Tobin'); this.finish('tobin'); } return; }
+    if (b.state === 'gone' || sp < 0.1) { if ((this.laneT += dt) > 2.5) { this.laneT = 0; for (const q of L.pins) { q.up = true; q.g.position.copy(q.home); q.g.rotation.set(0, 0, 0); } if (b.state !== 'gone') G.roll.respawn(b); G.hintOnce('tobin-reset', 'The pins stand up again. All six in one roll.', 5); } } else this.laneT = 0; }
   irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
     const ks = new Set(this.irises.map((x) => x.kind)); if (!ks.has('none') && ks.size === 3) { G.state.folk.talked.iris = 1; sfx('heart'); this.finish('iris'); } else if (ks.size < this.irises.filter((x) => x.kind !== 'none').length + (ks.has('none') ? 1 : 0)) G.hintOnce('iris-same', 'Two crystals hold the same spell. Iris wants three different colours.', 5); }
   restore() { const F = this.G.state.folk; if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); if (this.done('iris')) this.irises.forEach((c, i) => { const k = ['fire', 'water', 'wind'][i]; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); }); }
@@ -215,6 +235,7 @@ export class Folk {
     if (G.level === 'prism' && (wantFire || wantWater) && !this.done('iris')) for (const c of this.irises) if (c.kind !== (wantFire ? 'fire' : 'water')) consider(c.p, 0.15); }
   update(dt) {
     const G = this.G, pl = G.player.pos; for (const p of Object.values(this.people)) if (G.level === p.d.world) p.k.update(dt, G);
+    if (G.level === 'roll' && this.lane) this.updateLane(dt);
     if (this.kiln.hot > 0) { this.kiln.hot -= dt; if (this.kiln.hot <= 0) G.ui.hint('The kiln has cooled. Glass wants water while it glows.', 4); }
     this.kilnGlow.scale.setScalar(this.kiln.hot > 0 ? 3 + Math.sin(G.time * 8) * 0.3 : 0.01); this.kilnMouth.material.color.setHex(this.kiln.hot > 0 ? 0xffa040 : 0x1a1010);
     if (G.level === 'storm' && !this.done('corra') && G.storm) for (const q of this.planters) { if (q.grown) continue; const c = G.storm.clouds.find((c) => Math.hypot(c.pos.x - q.p.x, c.pos.z - q.p.z) < 3 && c.pos.y > q.p.y);

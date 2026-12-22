@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 36, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere and Teeterfall
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 37, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall and Tumbledown
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -697,6 +697,36 @@ const { chromium } = require('playwright');
     const c = K.chest.position; T.tp(c.x + 1.5, c.y + 0.5, c.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
     o.done = !!G.state.scalehouse.done && !!G.sash; const sh = G.missions.shards['tee-scalehouse']; o.shard = !!G.state.solved['m-' + sh.id]; T.unplain(); return o; });
   check('the Scalehouse: boil the drip scale, weigh it down, ride up; the table catapult to the top; the garrison, the Tumbler\'s Sash and a shard', r.seen && r.high && r.boiled && r.onC && r.up && r.table && r.top && r.guards && r.done && r.shard, JSON.stringify(r));
+  // Tumbledown, found by waking Teeterfall: boulders roll downhill and ring gongs. East: burn the gate, ride the boulder down when its chock burns (the feat);
+  // north: mud stops a runaway boulder, a gust bowls it on into the gong; west: bowl boulders into three rope nets, the last across them to the islet gong.
+  // Then the heart, the summit boulder through the hut door (the blossom), Tobin's strike, and the Rumbleback stopped by mud and a pillar
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll']; G.peace = true; T.plain(); o.found = !!s.wonders.roll;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'roll') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'roll';
+    const R = G.roll, P3 = (x, y, z) => new pl.pos.constructor(x, y, z), settle = (bs, n = 500) => { for (let f = 0; f < n; f++) { __sim(1); if (f > 30 && bs.every((b) => b.state !== 'rest' || Math.hypot(b.vel.x, b.vel.z) < 0.05)) break; } };
+    const shove = (b, to) => { const dx = to.x - b.pos.x, dz = to.z - b.pos.z, d = Math.hypot(dx, dz); T.tp(b.pos.x - dx / d * 3.6, b.pos.y, b.pos.z - dz / d * 3.6); __sim(8); T.face(to.x, to.z); __sim(1); G.spells.cd.gale = 0; G.spells.cast('gale'); };
+    // east: ride it in
+    for (const gt of R.gates) G.spells.fireAt(gt.top.clone(), 1); __sim(20); const E = R.east; T.tp(E.pos.x, E.pos.y + 1.6, E.pos.z); __sim(20); o.onB = pl.standingOn === E.plat;
+    G.spells.fireAt(E.chock.pos.clone(), 1); for (let f = 0; f < 500 && !s.roll.gongs[0]; f++) __sim(1); o.east = !!s.roll.gongs[0]; for (let w = 0; w < 900 && G.celeb; w++) __sim(1); __sim(5); await new Promise((res) => setTimeout(res, 80)); __sim(5); o.feat = !!s.solved['m-roll-feat'];
+    // north: mud on the flats, then a gust
+    { const N = R.north, C = R.heart.pos, gN = R.gongs[2], mp = P3(N.cradle.x, 0, C.z - 29 * 1.6); mp.y = R.snap(mp.clone().setY(30)).y; T.tp(mp.x + 4, mp.y + 1, mp.z + 3); __sim(10); R.mud(mp.x, mp.z); R.mud(mp.x, mp.z - 3);
+      G.spells.fireAt(N.chock.pos.clone(), 1); settle([N], 420); o.mud = R.inMud(N.pos); shove(N, gN.pos); for (let f = 0; f < 360 && !s.roll.gongs[2]; f++) __sim(1); o.north = !!s.roll.gongs[2]; for (let w = 0; w < 900 && G.celeb; w++) __sim(1); }
+    // west: three nets, then the islet gong
+    for (let t = 0; t < 8 && !s.roll.gongs[1]; t++) { const net = R.nets.find((n) => !n.b), to = net ? net.pos : R.gongs[1].pos, cand = R.west.filter((b) => b.state === 'rest'); if (!cand.length) { __sim(200); continue; }
+      cand.sort((a, b) => Math.hypot(a.pos.x - to.x, a.pos.z - to.z) - Math.hypot(b.pos.x - to.x, b.pos.z - to.z)); shove(cand[0], to); settle(R.west); }
+    o.nets = s.roll.nets.join(''); o.west = !!s.roll.gongs[1]; for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    const hh = R.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart22;
+    // the hut: bowl the summit boulder through its door
+    { const b = R.summit, H = R.hutAt; shove(b, H); for (let f = 0; f < 300 && !R.door.broken; f++) __sim(1); o.door = R.door.broken; __sim(60); T.tp(H.x, H.y + 1, H.z - 4); __sim(10); T.face(H.x, H.z);
+      for (let f = 0; f < 150 && !G.quests.blossoms['roll-hut'].taken; f++) __sim(1, { axes: { moveY: -1 } }); o.blossom = !!G.quests.blossoms['roll-hut'].taken; for (let w = 0; w < 600 && G.celeb; w++) __sim(1); }
+    // Tobin: all six pins in one roll
+    { const L = G.folk.lane; shove(L.b, L.end); for (let f = 0; f < 300 && !s.folk.talked.tobin; f++) __sim(1); o.tobin = !!s.folk.talked.tobin && L.pins.every((q) => !q.up); for (let f = 0; f < 200; f++) __sim(1, { press: f % 20 === 0 ? ['confirm'] : [] }); }
+    // the Rumbleback: mud in its path, then a pillar
+    G.peace = false; const g = G.guardians.by.roll; g.since = G.time - 30; T.tp(g.home.x, g.home.y + 0.5, g.home.z + 10); __sim(30); o.woke = g.state === 'fight'; G.spells.fireAt(g.hitSphere().clone(), 1); o.armour = g.hp === g.maxHp;
+    const how = []; for (let r2 = 0; r2 < 4 && !g.dead; r2++) { for (let f = 0; f < 600 && g.phase !== 'roll'; f++) { __sim(1); pl.hp = pl.maxHp; } __sim(10);
+      if (r2 % 2 === 0) R.mud(g.pos.x + g.vel.x * 0.4, g.pos.z + g.vel.z * 0.4); else { const t = g.pos.clone().addScaledVector(g.vel, 0.35); G.spells.raisePillar(t.x, g.pos.y, t.z, 4.7, 1.75, 11); }
+      for (let f = 0; f < 120 && g.phase !== 'dazed'; f++) { __sim(1); pl.hp = pl.maxHp; } how.push(g.phase); for (let k = 0; k < 3; k++) { G.spells.fireAt(g.hitSphere().clone(), 1); __sim(5); } pl.hp = pl.maxHp; }
+    o.how = how.join(','); o.rumble = g.dead && !!s.guard.roll; o.charm = !!G.charms.on('tumble') || (s.charms || []).includes('tumble'); G.peace = true; T.unplain(); return o; });
+  check('Tumbledown: a boulder ridden into the east gong (the feat), mud stops the north boulder and a gust bowls it in, three nets and the islet gong, the Roll Heart, the hut door broken for the blossom, Tobin\'s strike, the Rumbleback', r.found && r.there && r.onB && r.east && r.feat && r.mud && r.north && r.nets === '111' && r.west && r.heart && r.door && r.blossom && r.tobin && r.woke && r.armour && r.rumble, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

@@ -655,9 +655,68 @@ class Toad extends Guardian {
   targets(consider) { if (this.awake && this.open) consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Tumbledown: the Rumbleback, a stone armadillo that curls up and rolls like a boulder ----------
+// It obeys the world's rule: mud stops it dead and a Terra pillar stops it like a wall, and either leaves it dazed on its
+// back for a while. Its shell turns every blow while it walks or rolls.
+class Rumbleback extends Guardian {
+  constructor(G) {
+    super(G, 'roll', 'the Rumbleback', 'roll', 6, 3); this.heartKey = 'heart22'; this.intro = 'It rolls like the boulders do'; this.hint = 'Its shell turns every blow. Stop it as it rolls: mud or a Terra pillar in its way, and it tumbles onto its back.';
+    this.home = P('roll', -22, 22); this.pos.copy(this.home); this.phase = 'watch'; this.phT = 2.5; this.shotT = 1.6; this.vel = new THREE.Vector3(); this.flip = 0; this.daze = 0;
+    const shell = patchLit(new THREE.MeshLambertMaterial({ color: 0x8e887a, flatShading: true })), skin = patchLit(new THREE.MeshLambertMaterial({ color: 0xb08a6a, flatShading: true })), band = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a564c, flatShading: true }));
+    this.bellyM = new THREE.MeshLambertMaterial({ color: 0xd8b890, emissive: 0x000000 });
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const w = this.walk = new THREE.Group(); this.obj.add(w);
+    add(w, new THREE.SphereGeometry(1.9, 14, 10, 0, 6.283, 0, Math.PI / 2), shell, 0, 0.55, 0).scale.set(1, 0.95, 1.35);
+    for (let k = -2; k <= 2; k++) add(w, new THREE.TorusGeometry(1.75, 0.12, 5, 18, Math.PI), band, 0, 0.55, k * 0.55).scale.set(1, 1.0, 1);
+    add(w, new THREE.SphereGeometry(1.75, 12, 8), this.bellyM, 0, 0.6, 0).scale.set(1, 0.42, 1.3);
+    const head = add(w, new THREE.SphereGeometry(0.6, 10, 8), skin, 0, 0.75, 2.45); head.scale.set(0.85, 0.75, 1.3); add(w, new THREE.SphereGeometry(0.13, 6, 5), new THREE.MeshBasicMaterial({ color: 0x1a1410 }), 0, 0.75, 3.2);
+    for (const e of [-1, 1]) { add(w, new THREE.ConeGeometry(0.17, 0.55, 6), skin, e * 0.32, 1.3, 2.25); add(w, new THREE.SphereGeometry(0.11, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffc060 }), e * 0.34, 0.98, 2.85);
+      for (const z of [-1.1, 1.1]) add(w, new THREE.CylinderGeometry(0.3, 0.34, 0.6, 6), skin, e * 1.35, 0.3, z); }
+    add(w, new THREE.ConeGeometry(0.32, 1.6, 6), shell, 0, 0.5, -2.7).rotation.x = -Math.PI / 2 - 0.2;
+    const b = this.ball = new THREE.Group(); this.obj.add(b); b.visible = false; b.position.y = 1.9;
+    add(b, new THREE.DodecahedronGeometry(1.9, 1), shell, 0, 0, 0); for (let k = 0; k < 3; k++) { const t = add(b, new THREE.TorusGeometry(1.92, 0.13, 5, 24), band, 0, 0, 0); t.rotation.y = k * Math.PI / 3; }
+    this.glow = glowSprite(0xd8a070, 0.01, 0.6); this.glow.position.set(0, 1, 0); this.obj.add(this.glow);
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.phase = 'watch'; this.phT = 2.5; this.flip = 0; this.daze = 0; this.vel.set(0, 0, 0); this.walk.visible = true; this.ball.visible = false; this.walk.rotation.z = 0; this.walk.position.y = 0; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; }
+  get open() { return this.phase === 'dazed'; }
+  close() { this.daze = Math.min(this.daze, 0.4); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 1.2, this.pos.z); }
+  stopped(why) { const G = this.G; this.phase = 'dazed'; this.daze = 5; this.took = 0; this.vel.set(0, 0, 0); this.ball.visible = false; this.walk.visible = true; sfx('thud'); sfx('clang'); G.shake(0.5); rumble(0.7, 0.6, 250);
+    burst(this.pos.clone().setY(this.pos.y + 1), { n: 40, color: why === 'mud' ? 0x6a4a30 : 0xb6e36a, speed: 7, life: 0.7, size: 0.5, up: 3 }); G.ui.banner(why === 'mud' ? 'stuck in the mud' : 'it hits the pillar', 'It tumbles over!', 'Strike while it is on its back'); }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, R = G.roll;
+    const toP = v3.set(pl.pos.x - p.x, 0, pl.pos.z - p.z), dP = toP.length() || 1;
+    if (this.phase === 'watch') { this.obj.rotation.y = Math.atan2(toP.x, toP.z); if (dP > 6) { const nx = p.x + toP.x / dP * 2.2 * dt, nz = p.z + toP.z / dP * 2.2 * dt, gy = groundAt(nx, nz, p.y + 2); if (gy > p.y - 2) { p.x = nx; p.z = nz; p.y = gy; } }
+      if ((this.shotT -= dt) <= 0) { this.shotT = 1.6; this.shoot(v3b.set(p.x, p.y + 1.6, p.z).clone(), new THREE.Vector3(pl.pos.x, pl.pos.y + 1, pl.pos.z), 10, 0xb8a888, 0.4); }
+      if ((this.phT -= dt) <= 0) { this.phase = 'curl'; this.phT = 0.7; sfx('dodge'); } }
+    else if (this.phase === 'curl') { this.walk.scale.setScalar(Math.max(0.6, this.walk.scale.x - dt)); if (Math.random() < dt * 30) spawn(v3b.set(p.x + (Math.random() - 0.5) * 3, p.y + 0.3, p.z + (Math.random() - 0.5) * 3), { x: 0, y: 2, z: 0 }, { color: 0xb8a888, life: 0.5, size: 0.4 });
+      if ((this.phT -= dt) <= 0) { this.phase = 'roll'; this.phT = 3.2; this.walk.visible = false; this.walk.scale.setScalar(1); this.ball.visible = true; this.vel.set(toP.x / dP * 11, 0, toP.z / dP * 11); sfx('thud'); G.hintOnce('roll-guard', 'It rolls at you like a boulder. What stops a boulder?', 8); } }
+    else if (this.phase === 'roll') { // a slight turn toward you, the world's rule on mud and pillars, the island's edge
+      const want = Math.atan2(toP.x, toP.z), cur = Math.atan2(this.vel.x, this.vel.z); let dA = want - cur; dA = Math.atan2(Math.sin(dA), Math.cos(dA)); const a = cur + Math.max(-0.8 * dt, Math.min(0.8 * dt, dA));
+      this.vel.set(Math.sin(a) * 11, 0, Math.cos(a) * 11); const nx = p.x + this.vel.x * dt, nz = p.z + this.vel.z * dt, gy = groundAt(nx, nz, p.y + 2);
+      if (gy < p.y - 3) { this.vel.multiplyScalar(-1); } else { p.x = nx; p.z = nz; p.y = gy; }
+      const AX = v3b.set(this.vel.z, 0, -this.vel.x).normalize(); this.ball.rotateOnWorldAxis(AX, 11 * dt / 1.9);
+      if (R?.inMud(p)) { this.stopped('mud'); return; }
+      for (const q of G.spells.pillars) if (q.life > 0 && q.top > p.y + 0.5 && Math.hypot(q.x - p.x, q.z - p.z) < q.r + 1.9) { this.stopped('pillar'); return; }
+      if (Math.random() < dt * 20) spawn(v3b.set(p.x, p.y + 0.2, p.z), { x: -this.vel.x * 0.1, y: 1.5, z: -this.vel.z * 0.1 }, { color: 0xa89878, life: 0.5, size: 0.35 });
+      if ((this.phT -= dt) <= 0) { this.phase = 'watch'; this.phT = 2.2; this.ball.visible = false; this.walk.visible = true; } }
+    else if (this.phase === 'dazed') { if ((this.daze -= dt) <= 0) { this.phase = 'watch'; this.phT = 2.5; this.ringOut(p.clone(), 0xd8a070, 9); sfx('clang'); } }
+    this.flip += ((this.phase === 'dazed' ? 1 : 0) - this.flip) * Math.min(1, dt * 8); this.walk.rotation.z = this.flip * Math.PI; this.walk.position.y = this.flip * 1.9;
+    this.bellyM.emissive.setHex(this.hitT > 0 ? 0xffd27a : this.open ? 0x5a4a20 : 0); this.glow.scale.setScalar(this.open ? 5 : 0.01);
+    this.obj.position.copy(p); if (this.phase === 'roll') this.touch(2.3, 3.6); else if (this.phase !== 'dazed') this.touch(2.0, 2.4);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.open) this.hurt(1, pos); else this.clang(pos); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.open) this.hurt(1, pos); else { this.clang(pos); this.G.roll?.mud(this.pos.x + this.vel.x * 0.15, this.pos.z + this.vel.z * 0.15); } return true; }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) this.hurt(1, this.hitSphere().clone()); }
+  pound(p) { if (this.awake && this.open && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 3.6) this.hurt(2, this.hitSphere().clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.2; }
+  targets(consider) { if (!this.awake) return; if (this.open) consider(this.hitSphere().clone(), 0.5); else if (this.phase === 'roll' && this.G.spells.kind === 'terra') consider(this.pos.clone().addScaledVector(this.vel, 0.45), 0.5); else if (this.phase === 'roll') consider(this.hitSphere().clone(), 0.3); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

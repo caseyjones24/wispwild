@@ -74,6 +74,8 @@ export function sfx(name, a = 1) {
     case 'spark': [24, 28, 31, 36, 40].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.9, 'triangle', 0.13, sfxGain, null, 0.9)); break;
     case 'thunder': noise(t + 0.25, 2.4, 260, 50, 0.32 * a, 0.5, 'lowpass'); noise(t + 0.2, 0.3, 900, 200, 0.12 * a, 0.8); break;
     case 'fall': tone(500, t, 0.7, 'sine', 0.14, sfxGain, 110, 0.4); break;
+    case 'thud': tone(70, t, 0.35, 'sine', 0.3, sfxGain, 40, 0.2); noise(t, 0.25, 300, 120, 0.12, 1); break; // a boulder lands or strikes
+    case 'gong': [[-24, 0.32], [-12, 0.16], [-5, 0.09], [2, 0.05]].forEach(([n, v]) => tone(hz(n), t, 3.2, 'sine', v, sfxGain, hz(n) * 0.985, 0.9)); noise(t, 0.3, 1800, 600, 0.06, 2); break;
     case 'horn': tone(hz(-12), t, 1.6, 'triangle', 0.2, sfxGain, hz(-5), 0.7); tone(hz(-5), t + 0.05, 1.5, 'sine', 0.12, sfxGain, hz(0), 0.7); noise(t, 1.2, 600, 300, 0.05, 2); break;
   }
 }
@@ -99,7 +101,8 @@ const STYLES = {
   prism: { tr: 7, beat: 0.5, dens: 0.8, voice: 'triangle' }, // high and glassy
   echo: { tr: 2, beat: 0.6, dens: 0.6, voice: 'sine' }, // slow and hollow
   bub: { tr: 7, beat: 0.5, dens: 0.7, voice: 'sine' }, // floating
-  tee: { tr: 4, beat: 0.38, dens: 1.0, voice: 'triangle' }, // a jaunty market tune
+  tee: { tr: 4, beat: 0.38, dens: 1.0, voice: 'triangle' },
+  roll: { tr: -3, beat: 0.46, dens: 0.8, voice: 'sine' }, // a slow highland air // a jaunty market tune
   cap: { tr: 5, beat: 0.42, dens: 0.9, voice: 'triangle' }, // bouncy
   moon: { tr: -2, beat: 0.7, dens: 0.5, voice: 'sine' }, // slow and weightless
   dune: { tr: 2, beat: 0.52, dens: 0.8, voice: 'triangle' }, // dry and wandering

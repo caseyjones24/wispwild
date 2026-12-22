@@ -12,22 +12,23 @@ const lv = (o) => { o.userData.level = 'home'; return o; };
 const CINDER_HEARTS = ['heart6', 'heart7', 'heart8', 'heart9'];
 // id, name, colour, when it is awake, its guardian (or the Hush for home), where its plinth stands (degrees round the orrery)
 export const WORLDS = [
-  { id: 'wisp', name: 'Wispwild', col: 0x6fb4ff, awake: (s) => !!s.heart3, guard: (s) => !!s.heart3, gname: 'the Hush', deg: -25.7 },
+  { id: 'wisp', name: 'Wispwild', col: 0x6fb4ff, awake: (s) => !!s.heart3, guard: (s) => !!s.heart3, gname: 'the Hush', deg: -22.5 },
   { id: 'cinder', name: 'Cinderglass', col: 0xff7a30, awake: (s) => CINDER_HEARTS.every((k) => s[k]), guard: (s) => !!s.guard?.cinder, gname: 'the Slag Titan', deg: 0 },
-  { id: 'rime', name: 'Rimehollow', col: 0xc8e8ff, awake: (s) => !!s.heart10, guard: (s) => !!s.guard?.rime, gname: 'the Rimewarden', deg: 25.7 },
-  { id: 'clock', name: 'Clockroot', col: 0xd8b060, awake: (s) => !!s.heart11, guard: (s) => !!s.guard?.clock, gname: 'the Brass Sentinel', deg: 51.4 },
-  { id: 'tide', name: 'Tidewell', col: 0x3a9ad8, awake: (s) => !!s.heart12, guard: (s) => !!s.guard?.tide, gname: 'the Leviathan', deg: 77.1 },
-  { id: 'bloom', name: 'Bloomreach', col: 0x6ad050, awake: (s) => !!s.heart13, guard: (s) => !!s.guard?.bloom, gname: 'the Thornmother', deg: 102.9 },
-  { id: 'moon', name: 'Hollowmoon', col: 0xc8d0ff, awake: (s) => !!s.heart14, guard: (s) => !!s.guard?.moon, gname: 'the Pale Shade', deg: 128.6 },
-  { id: 'dune', name: 'Dunereach', col: 0xe0b070, awake: (s) => !!s.heart15, guard: (s) => !!s.guard?.dune, gname: 'the Sandwyrm', deg: 154.3 },
-  { id: 'storm', name: 'Stormcrest', col: 0x8a9ac8, awake: (s) => !!s.heart16, guard: (s) => !!s.guard?.storm, gname: 'the Thunderhawk', deg: 180 },
-  { id: 'prism', name: 'Prismhold', col: 0xb89ae8, awake: (s) => !!s.heart17, guard: (s) => !!s.guard?.prism, gname: 'the Prism Golem', deg: 205.7 },
-  { id: 'echo', name: 'Echovale', col: 0x9af0d8, awake: (s) => !!s.heart18, guard: (s) => !!s.guard?.echo, gname: 'the Hollow Choir', deg: 231.4 },
-  { id: 'cap', name: 'Capwood', col: 0xc07ad8, awake: (s) => !!s.heart19, guard: (s) => !!s.guard?.cap, gname: 'the Sporeking', deg: 257.1 },
-  { id: 'bub', name: 'Bubblemere', col: 0x9ae8ff, awake: (s) => !!s.heart20, guard: (s) => !!s.guard?.bub, gname: 'the Brine Maw', deg: 282.9 },
-  { id: 'tee', name: 'Teeterfall', col: 0xe8c060, awake: (s) => !!s.heart21, guard: (s) => !!s.guard?.tee, gname: 'the Anvil Toad', deg: 308.6 },
+  { id: 'rime', name: 'Rimehollow', col: 0xc8e8ff, awake: (s) => !!s.heart10, guard: (s) => !!s.guard?.rime, gname: 'the Rimewarden', deg: 22.5 },
+  { id: 'clock', name: 'Clockroot', col: 0xd8b060, awake: (s) => !!s.heart11, guard: (s) => !!s.guard?.clock, gname: 'the Brass Sentinel', deg: 45 },
+  { id: 'tide', name: 'Tidewell', col: 0x3a9ad8, awake: (s) => !!s.heart12, guard: (s) => !!s.guard?.tide, gname: 'the Leviathan', deg: 67.5 },
+  { id: 'bloom', name: 'Bloomreach', col: 0x6ad050, awake: (s) => !!s.heart13, guard: (s) => !!s.guard?.bloom, gname: 'the Thornmother', deg: 90 },
+  { id: 'moon', name: 'Hollowmoon', col: 0xc8d0ff, awake: (s) => !!s.heart14, guard: (s) => !!s.guard?.moon, gname: 'the Pale Shade', deg: 112.5 },
+  { id: 'dune', name: 'Dunereach', col: 0xe0b070, awake: (s) => !!s.heart15, guard: (s) => !!s.guard?.dune, gname: 'the Sandwyrm', deg: 135 },
+  { id: 'storm', name: 'Stormcrest', col: 0x8a9ac8, awake: (s) => !!s.heart16, guard: (s) => !!s.guard?.storm, gname: 'the Thunderhawk', deg: 157.5 },
+  { id: 'prism', name: 'Prismhold', col: 0xb89ae8, awake: (s) => !!s.heart17, guard: (s) => !!s.guard?.prism, gname: 'the Prism Golem', deg: 180 },
+  { id: 'echo', name: 'Echovale', col: 0x9af0d8, awake: (s) => !!s.heart18, guard: (s) => !!s.guard?.echo, gname: 'the Hollow Choir', deg: 202.5 },
+  { id: 'cap', name: 'Capwood', col: 0xc07ad8, awake: (s) => !!s.heart19, guard: (s) => !!s.guard?.cap, gname: 'the Sporeking', deg: 225 },
+  { id: 'bub', name: 'Bubblemere', col: 0x9ae8ff, awake: (s) => !!s.heart20, guard: (s) => !!s.guard?.bub, gname: 'the Brine Maw', deg: 247.5 },
+  { id: 'tee', name: 'Teeterfall', col: 0xe8c060, awake: (s) => !!s.heart21, guard: (s) => !!s.guard?.tee, gname: 'the Anvil Toad', deg: 292.5 },
+  { id: 'roll', name: 'Tumbledown', col: 0xd8a070, awake: (s) => !!s.heart22, guard: (s) => !!s.guard?.roll, gname: 'the Rumbleback', deg: 315 },
 ];
-export const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide, bloom: (s) => !!s.wonders?.bloom, moon: (s) => !!s.wonders?.moon, prism: (s) => !!s.wonders?.prism, echo: (s) => !!s.wonders?.echo, cap: (s) => !!s.wonders?.cap, bub: (s) => !!s.wonders?.bub, tee: (s) => !!s.wonders?.tee, dune: (s) => !!s.wonders?.dune, storm: (s) => !!s.wonders?.storm };
+export const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide, bloom: (s) => !!s.wonders?.bloom, moon: (s) => !!s.wonders?.moon, prism: (s) => !!s.wonders?.prism, echo: (s) => !!s.wonders?.echo, cap: (s) => !!s.wonders?.cap, bub: (s) => !!s.wonders?.bub, tee: (s) => !!s.wonders?.tee, roll: (s) => !!s.wonders?.roll, dune: (s) => !!s.wonders?.dune, storm: (s) => !!s.wonders?.storm };
 
 export class Keepsakes {
   constructor(G) {
@@ -63,6 +64,7 @@ export class Keepsakes {
     if (id === 'bloom') { add(k, new THREE.CylinderGeometry(0.04, 0.06, 0.8, 5), new THREE.MeshLambertMaterial({ color: 0x3a7a2a }), 0, 0.4, 0); for (let j = 0; j < 6; j++) { const a = j / 6 * 6.283; add(k, new THREE.SphereGeometry(0.16, 6, 4), glow(0xffc030), Math.cos(a) * 0.2, 0.85, Math.sin(a) * 0.2).scale.set(1, 0.4, 1); } add(k, new THREE.SphereGeometry(0.1, 6, 4), glow(0x5a3a1a), 0, 0.88, 0); }
     if (id === 'moon') { add(k, new THREE.SphereGeometry(0.34, 14, 10), glow(0xdfe6f4), 0, 0.6, 0); add(k, new THREE.TorusGeometry(0.5, 0.03, 4, 30), glow(0x8a9ad0), 0, 0.6, 0).rotation.x = 1.2; }
     if (id === 'dune') { const gl = new THREE.MeshLambertMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.5 }); add(k, new THREE.ConeGeometry(0.3, 0.45, 10), gl, 0, 0.75, 0).rotation.x = Math.PI; add(k, new THREE.ConeGeometry(0.3, 0.45, 10), gl, 0, 0.3, 0); add(k, new THREE.ConeGeometry(0.2, 0.25, 10), glow(0xe0b070), 0, 0.2, 0); add(k, new THREE.CylinderGeometry(0.36, 0.36, 0.06, 10), brass, 0, 0.04, 0); add(k, new THREE.CylinderGeometry(0.36, 0.36, 0.06, 10), brass, 0, 1.0, 0); }
+    if (id === 'roll') { add(k, new THREE.DodecahedronGeometry(0.42, 1), new THREE.MeshLambertMaterial({ color: 0x8e887a, flatShading: true }), 0, 0.42, 0); }
     if (id === 'tee') { add(k, new THREE.CylinderGeometry(0.04, 0.06, 0.7, 6), brass, 0, 0.35, 0); add(k, new THREE.BoxGeometry(0.9, 0.05, 0.05), brass, 0, 0.7, 0); for (const e of [-1, 1]) add(k, new THREE.CylinderGeometry(0.16, 0.11, 0.06, 12), glow(0xe8c060), e * 0.42, 0.5, 0); }
     if (id === 'bub') { const c = add(k, new THREE.SphereGeometry(0.4, 16, 12), new THREE.MeshLambertMaterial({ color: 0xc8f4ff, emissive: 0x2a6a80, transparent: true, opacity: 0.5 }), 0, 0.5, 0); }
     if (id === 'cap') { add(k, new THREE.CylinderGeometry(0.08, 0.12, 0.6, 8), new THREE.MeshLambertMaterial({ color: 0xe8dcc8 }), 0, 0.3, 0); const c = add(k, new THREE.SphereGeometry(0.4, 12, 6, 0, 6.283, 0, Math.PI / 2), glow(0xc07ad8), 0, 0.6, 0); c.scale.y = 0.6; }

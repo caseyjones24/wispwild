@@ -11,6 +11,7 @@ export const CHARMS = {
   seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
   moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
   feather: { guard: 'storm', name: 'Storm Feather', from: 'the Thunderhawk', desc: 'Your gust-hop throws you much higher', color: '#bfd8ff' },
+  tumble: { guard: 'roll', name: 'Tumble Charm', from: 'the Rumbleback', desc: 'Your dodge bowls gloomlings over', color: '#d8a070' },
   anvil: { guard: 'tee', name: 'Anvil Charm', from: 'the Anvil Toad', desc: 'Your ground pound shakes the ground twice as wide', color: '#e8c060' },
   maw: { guard: 'bub', name: 'Maw Charm', from: 'the Brine Maw', desc: 'Cast Tide in the air for a bubble hop, once a jump', color: '#9ae8ff' },
   spore: { guard: 'cap', name: 'Spore Charm', from: 'the Sporeking', desc: 'Land on a foe\'s head to stomp it and bounce high', color: '#d8a0ff' },
