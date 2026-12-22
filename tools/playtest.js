@@ -917,6 +917,27 @@ const { chromium } = require('playwright');
       const q = g.pos; T.tp(q.x + 6, q.y + 1, q.z); __sim(10); T.face(q.x, q.z); cast('ember'); __sim(5); if (g.burnT > 0) o.lit = true; for (let t = 0; t < 600 && g.burnT > 0 && !g.dead; t++) { __sim(1); pl.hp = pl.maxHp; } __sim(100); pl.hp = pl.maxHp; }
     o.dead = g.dead; o.charm = !!s.guard.tind; G.peace = true; for (const c of Tf.cells) if (c.st !== 0) { c.st = 0; Tf.drawCell(c); } Tf.burning.length = 0; Tf.timed.length = 0; for (const c of Tf.cells) Tf.hideFlame(c); return o; });
   check('the Haywarden: soaked straw hisses at fire; gusts dry it, then it burns and runs for its trough', r.woke && r.hiss && r.lit && r.dead && r.charm, JSON.stringify(r));
+  // the Granary east of Tinderfell: a field fire lifts you to the first floor; a fuse that burns only with the wind, turned at each
+  // bend, lights the kiln whose hot air rises to the second floor; hornets sting you off unless smoke from upwind drowses them
+  r = await ev(async () => { const G = __G, Gr = G.gran, Tf = G.tind, pl = G.player, s = G.state, o = {}, C = Gr.C, y0 = Gr.y0; G.peace = true; T.plain(); const P3 = pl.pos.constructor, cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    const windTo = (dx, dz) => { T.face(pl.pos.x + dx * 10, pl.pos.z + dz * 10); cast('gale'); __sim(30); };
+    const ride = (to, top, stopR) => { let my = 0; for (let f = 0; f < 700; f++) { const p = pl.pos, d = Math.hypot(p.x - to.x, p.z - to.z); if (p.y > top + 1.0 || (!pl.grounded && my > top + 1.0)) { T.face(to.x, to.z); __sim(1, { held: ['jump'], axes: { moveY: d > 0.8 ? -1 : 0 } }); } else __sim(1); my = Math.max(my, pl.pos.y); if (pl.grounded && Math.abs(pl.pos.y - top) < 0.8 && d < stopR) return true; } return false; };
+    T.tp(C.x - Gr.dir.x * 22, y0 + 1, C.z - Gr.dir.z * 22); __sim(10); T.face(C.x, C.z); for (let f = 0; f < 200 && !s.gran.seen; f++) __sim(1, { axes: { moveY: -1 } }); o.seen = !!s.gran.seen;
+    // the ground: wind east, the field lit at its west edge; wait at the first floor's west edge
+    const f1 = Gr.f1; T.tp(C.x - 23, y0 + 1, C.z); __sim(10); windTo(1, 0); T.face(C.x, C.z); cast('ember'); __sim(10); o.lit = Tf.burning.length > 0; // from the landing, the field's upwind edge
+    T.tp(f1.x - 9.3, y0 + 1, f1.z); o.f1 = ride(f1, f1.y, 8);
+    // the fuse: lit at its end with the wind west; north at the first bend, east at the second
+    const F = Gr.fuse, head = Gr.fuseHead, idx = () => { let m = -1; F.forEach((c, i) => { if (c.st !== 0) m = Math.max(m, i); }); return m; };
+    T.tp(head.x + 2.5, f1.y + 0.5, head.z); __sim(10); windTo(-1, 0); T.face(head.x, head.z); cast('ember'); __sim(10); o.head = head.st === 1;
+    for (let f = 0; f < 1500 && !s.gran.kiln; f++) { const i = idx(); if (i === 6 && s.tind.wind !== 6) { T.tp(F[8].x, f1.y + 0.5, F[8].z + 3); windTo(0, -1); } if (i === 10 && s.tind.wind !== 0) { T.tp(F[11].x - 3, f1.y + 0.5, F[11].z); windTo(1, 0); } __sim(1); }
+    o.kiln = !!s.gran.kiln;
+    // the kiln's hot air to the second floor
+    const k = Gr.kilnAt, f2 = Gr.f2; T.tp(k.x, k.y + 2.8, k.z); __sim(5); o.f2 = ride(new P3(k.x + 4, 0, k.z), f2.y, 4);
+    // the nest: wind north over the straw, burn it; its smoke drowses the hornets and its hot air carries you to the top
+    const pc = Gr.patchAt, tc = Gr.topC; T.tp(pc.x, pc.y + 0.5, pc.z + 1.5); __sim(10); windTo(0, -1); T.face(pc.x, pc.z); cast('ember'); __sim(30); o.calm = Gr.calmT > 0; T.tp(pc.x, pc.y + 0.5, pc.z); const st0 = Gr.stings || 0; o.top = ride(tc, tc.y, 4.8); o.unstung = (Gr.stings || 0) === st0;
+    __sim(30); o.guards = Gr.guards.length; for (const g of Gr.guards) g.die(G); __sim(30); const ch = Gr.chest.position; T.tp(ch.x, ch.y + 0.5, ch.z + 2); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    o.done = !!G.state.gran.done && !!G.kite; const sh = G.missions.shards['tind-gran']; o.shard = !!sh && !!G.state.solved['m-' + sh.id]; T.unplain(); return o; });
+  check('the Granary: a field fire to the first floor; a fuse that burns only with the wind lights the kiln; its hot air to the second floor; smoke drowses the hornets and the straw\'s hot air carries you to the top; the garrison; the Kiln Kite', r.lit && r.f1 && r.head && r.kiln && r.f2 && r.calm && r.top && r.unstung && r.guards === 6 && r.done && r.shard, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

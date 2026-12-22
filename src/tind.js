@@ -16,7 +16,10 @@ import { Blossom, Summit } from './quests.js';
 
 const CS = 3.0, TICK = 0.1, WET_T = 14, REGROW = 40, WINDV = 3.5, SURF_T = 10;
 const DRY = 0, BURN = 1, ASH = 2, WET = 3;
-const KIND = { grass: { burn: 3, regrow: REGROW }, thorn: { burn: 4.5, regrow: 70 }, thatch: { burn: 2.4, regrow: 18 }, rick: { burn: 12, regrow: 26 } };
+// slow: a multiplier on the spread delay; reach: links only to its own kind, this close; noLift: its fire makes no hot air
+const KIND = { grass: { burn: 3, regrow: REGROW }, thorn: { burn: 4.5, regrow: 70 }, thatch: { burn: 2.4, regrow: 18 }, rick: { burn: 12, regrow: 26 },
+  fuse: { burn: 2.8, regrow: 6, slow: 2.5, reach: 1.9, noLift: true }, straw: { burn: 4, regrow: 15 } };
+const SPARE = 300; // room for cells added later (the Granary's)
 export const WIND_NAME = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
 const windDir = (k) => new THREE.Vector3(Math.cos(k * Math.PI / 4), 0, Math.sin(k * Math.PI / 4));
 const v3 = new THREE.Vector3(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3(), col = new THREE.Color();
@@ -28,7 +31,7 @@ function delayFor(a) { return a >= 0.75 ? 0.32 : a >= 0.25 ? 0.55 : a >= -0.25 ?
 export class Tind {
   constructor(G) {
     this.G = G; const s = G.scene, st = G.state; st.tind = st.tind || {}; const S = st.tind; S.lamps = S.lamps || [0, 0, 0]; if (S.wind === undefined) S.wind = 4;
-    this.t = 0; this.acc = 0; this.cells = []; this.burning = []; this.timed = []; this.lamps = []; this.ricks = []; this.vanes = []; this.onBurn = []; this.pillars = [];
+    this.t = 0; this.acc = 0; this.nT = 0; this.lifts = []; this.cells = []; this.burning = []; this.timed = []; this.lamps = []; this.ricks = []; this.vanes = []; this.onBurn = []; this.pillars = [];
     this.isl = ISLANDS.find((i) => i.id === 'tind'); const isl = this.isl, Sc = isl.S;
     const lv = this.lv = (o) => { o.userData.level = 'tind'; s.add(o); return o; };
     const L = (c, o = {}) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...o }));
@@ -49,7 +52,7 @@ export class Tind {
       const y = groundAt(x, z, isl.cy + 30); if (y === -Infinity || y > isl.cy + TF.base + 3.5) continue; // not on the mesa
       v3.set(x, y, z); if (this.keepOut.some((k) => Math.hypot(x - k.c.x, z - k.c.z) < k.r) || segD(v3, pathA, pathB) < 2.6) continue;
       const c = this.cell('grass', x, y, z, rnd); this.grid.set(key(ix, iz), c.i); c.ix = ix; c.iz = iz; }
-    this.nGrass = this.cells.length;
+    this.nGrass = this.nT;
     // ----- the mesa (east): its cliff is a collider; the first beacon is on top -----
     { const mc = D(TF.mesa.x, TF.mesa.z); colliders.push({ x: mc.x, z: mc.z, r: (TF.mesa.r + 1.2) * Sc - 0.45, top: isl.cy + TF.base + TF.mesa.h - 0.3 });
       this.mesaTop = snap(D(TF.mesa.x, TF.mesa.z)); this.lamp(0, snap(D(TF.mesa.x + 1.5, TF.mesa.z + 1.5)), 'mesa'); }
@@ -88,13 +91,13 @@ export class Tind {
     // ----- tufts and flames, drawn as instances -----
     { const parts = []; for (let k = 0; k < 7; k++) { const a = k * 2.4, r = k ? 0.55 + (k % 3) * 0.35 : 0, h = 0.9 + (k % 4) * 0.25, g = new THREE.ConeGeometry(0.16, h, 4); g.translate(Math.cos(a) * r, h / 2, Math.sin(a) * r); g.rotateZ((k % 2 ? 1 : -1) * 0.12); parts.push(g); }
       const geo = mergeAll(parts), mat = patchLit(new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }));
-      this.tufts = new THREE.InstancedMesh(geo, mat, this.nGrass); this.tufts.userData.level = 'tind'; this.tufts.frustumCulled = false; s.add(this.tufts);
-      for (let i = 0; i < this.nGrass; i++) { const c = this.cells[i]; c.base = (0.85 + c.rnd * 0.5); this.drawTuft(c); }
+      this.tufts = new THREE.InstancedMesh(geo, mat, this.nGrass + SPARE); this.tufts.count = this.nT; this.tufts.userData.level = 'tind'; this.tufts.frustumCulled = false; s.add(this.tufts);
+      for (const c of this.cells) if (c.ti !== undefined) { c.base = (0.85 + c.rnd * 0.5); this.drawTuft(c); }
       const fg = new THREE.ConeGeometry(0.85, 2.4, 6, 1, true); fg.translate(0, 1.2, 0);
       // solid flames, not additive glows: a glow vanishes against a bright heath (the Mistmere lesson)
-      this.flames = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({ color: 0xff5a14, transparent: true, opacity: 0.8, depthWrite: false }), this.cells.length);
-      const cg = new THREE.ConeGeometry(0.5, 1.9, 5); cg.translate(0, 0.95, 0); this.cores = new THREE.InstancedMesh(cg, new THREE.MeshBasicMaterial({ color: 0xffd040 }), this.cells.length);
-      for (const im of [this.flames, this.cores]) { im.userData.level = 'tind'; im.frustumCulled = false; s.add(im); m4.makeScale(0, 0, 0); for (let i = 0; i < this.cells.length; i++) im.setMatrixAt(i, m4); } }
+      this.flames = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({ color: 0xff5a14, transparent: true, opacity: 0.8, depthWrite: false }), this.cells.length + SPARE);
+      const cg = new THREE.ConeGeometry(0.5, 1.9, 5); cg.translate(0, 0.95, 0); this.cap = this.cells.length + SPARE; this.cores = new THREE.InstancedMesh(cg, new THREE.MeshBasicMaterial({ color: 0xffd040 }), this.cap);
+      for (const im of [this.flames, this.cores]) { im.userData.level = 'tind'; im.frustumCulled = false; s.add(im); m4.makeScale(0, 0, 0); for (let i = 0; i < this.cap; i++) im.setMatrixAt(i, m4); im.count = this.cells.length; } }
     // ----- weathervanes: by the landing and on the heart's knoll -----
     for (const at of [D(5, 33), D(-4, 9)]) { const b = snap(at), g = lv(new THREE.Group()); g.position.copy(b);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.6, 5), this.darkM); pole.position.y = 1.8; g.add(pole);
@@ -108,7 +111,13 @@ export class Tind {
     this.hud();
   }
   // ----- parts -----
-  cell(kind, x, y, z, rnd) { const c = { i: this.cells.length, kind, x, y, z, rnd, st: DRY, t: 0, age: 0, nb: [] }; this.cells.push(c); return c; }
+  cell(kind, x, y, z, rnd) { const c = { i: this.cells.length, kind, x, y, z, rnd, st: DRY, t: 0, age: 0, nb: [] }; if (kind === 'grass') c.ti = this.nT++; this.cells.push(c); return c; }
+  // a cell added after the isle was built (a dungeon's): grass joins the tufts and the grid; other kinds bring their own mesh
+  // (o.mesh) and platform (o.pf). Call relink() once they are all in.
+  addCell(kind, x, y, z, o = {}) { if (this.cells.length >= this.cap) return null; const c = this.cell(kind, x, y, z, o.rnd ?? Math.random()); Object.assign(c, o);
+    if (kind === 'grass') { if (c.ti >= this.tufts.instanceMatrix.count) { this.nT--; this.cells.pop(); return null; } c.base = 0.85 + c.rnd * 0.5; this.tufts.count = this.nT; const isl = this.isl, k = Math.round((x - isl.cx) / CS) * 1000 + Math.round((z - isl.cz) / CS); if (!this.grid.has(k)) this.grid.set(k, c.i); }
+    m4.makeScale(0, 0, 0); this.flames.setMatrixAt(c.i, m4); this.cores.setMatrixAt(c.i, m4); this.flames.count = this.cores.count = this.cells.length; this.drawCell(c); return c; }
+  relink() { this.link(); }
   rick(base) { const g = this.lv(new THREE.Group()); g.position.copy(base);
     const body = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.4, 3.2, 10), this.strawM); body.position.y = 1.6; g.add(body);
     const top = new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.0, 10), this.strawM); top.position.y = 4.2; g.add(top);
@@ -118,19 +127,20 @@ export class Tind {
   link() { const C = this.cells, near = CS * 1.6;
     for (const a of C) { a.nb = []; }
     for (let i = 0; i < C.length; i++) { const a = C[i]; for (let j = i + 1; j < C.length; j++) { const b = C[j]; if (Math.abs(a.y - b.y) > 2.6) continue; const dx = b.x - a.x, dz = b.z - a.z; if (Math.abs(dx) > near + 3 || Math.abs(dz) > near + 3) continue;
-      const d = Math.hypot(dx, dz), reach = near + (a.kind === 'rick' || b.kind === 'rick' ? 2 : 0) - (a.kind === 'thatch' && b.kind === 'thatch' ? 0.4 : 0); if (d > reach || d < 0.01) continue;
+      const ka = KIND[a.kind], kb = KIND[b.kind]; if ((ka.reach || kb.reach) && a.kind !== b.kind) continue;
+      const d = Math.hypot(dx, dz), reach = ka.reach || (near + (a.kind === 'rick' || b.kind === 'rick' ? 2 : 0) - (a.kind === 'thatch' && b.kind === 'thatch' ? 0.4 : 0)); if (d > reach || d < 0.01) continue;
       a.nb.push({ j, x: dx / d, z: dz / d, d: Math.max(1, d / CS) }); b.nb.push({ j: i, x: -dx / d, z: -dz / d, d: Math.max(1, d / CS) }); } } }
   // the tuft nearest a point (grass only), or null
   nearest(x, z, r = CS) { const isl = this.isl, ix = Math.round((x - isl.cx) / CS), iz = Math.round((z - isl.cz) / CS); let best = null, bd = r;
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const i = this.grid.get((ix + a) * 1000 + iz + b); if (i === undefined) continue; const c = this.cells[i], d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; best = c; } }
     return best; }
   // ----- drawing -----
-  drawTuft(c) { if (c.i >= this.nGrass) return; const k = c.st === ASH ? Math.max(0.18, Math.min(1, c.t / REGROW)) : 1, sc = c.base;
-    q4.setFromAxisAngle(v3.set(0, 1, 0), c.rnd * 6.283); s3.set(sc, sc * (c.st === ASH ? Math.min(0.22, k * 0.6) + (k >= 1 ? 1 : 0) : c.st === WET ? 0.9 : 1), sc); m4.compose(v3.set(c.x, c.y - 0.05, c.z), q4, s3); this.tufts.setMatrixAt(c.i, m4);
+  drawTuft(c) { if (c.ti === undefined) return; const k = c.st === ASH ? Math.max(0.18, Math.min(1, c.t / REGROW)) : 1, sc = c.base;
+    q4.setFromAxisAngle(v3.set(0, 1, 0), c.rnd * 6.283); s3.set(sc, sc * (c.st === ASH ? Math.min(0.22, k * 0.6) + (k >= 1 ? 1 : 0) : c.st === WET ? 0.9 : 1), sc); m4.compose(v3.set(c.x, c.y - 0.05, c.z), q4, s3); this.tufts.setMatrixAt(c.ti, m4);
     if (c.st === ASH) col.copy(COL.ash); else if (c.st === WET) col.copy(COL.wet); else if (c.st === BURN) col.setHex(0x8a3a18); else col.copy(COL.dry).lerp(COL.dry2, c.rnd);
-    this.tufts.setColorAt(c.i, col); this.dirty = true; }
-  drawCell(c) { if (c.i < this.nGrass) return this.drawTuft(c);
-    if (c.kind === 'thatch') { c.mesh.visible = c.st !== ASH; c.mesh.material = c.st === WET ? this.wetThatch || (this.wetThatch = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a7a40, flatShading: true }))) : c.st === BURN ? this.burnThatch || (this.burnThatch = new THREE.MeshLambertMaterial({ color: 0x6a2a10, emissive: 0x401000 })) : c.mesh.userData.m0 || (c.mesh.userData.m0 = c.mesh.material); c.pf.solid = c.st !== ASH; }
+    this.tufts.setColorAt(c.ti, col); this.dirty = true; }
+  drawCell(c) { if (c.ti !== undefined) return this.drawTuft(c);
+    if ((c.kind === 'thatch' || c.kind === 'fuse' || c.kind === 'straw') && c.mesh) { c.mesh.visible = c.st !== ASH; c.mesh.material = c.st === WET ? this.wetThatch || (this.wetThatch = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a7a40, flatShading: true }))) : c.st === BURN ? this.burnThatch || (this.burnThatch = new THREE.MeshLambertMaterial({ color: 0x6a2a10, emissive: 0x401000 })) : c.mesh.userData.m0 || (c.mesh.userData.m0 = c.mesh.material); if (c.pf) c.pf.solid = c.st !== ASH; }
     if (c.kind === 'thorn') { c.mesh.visible = c.st !== ASH; c.col.top = c.st === ASH ? -1e9 : c.y + 7; }
     if (c.kind === 'rick') { c.mesh.visible = c.st !== ASH; c.col.top = c.st === ASH ? -1e9 : c.y + 4.6; } }
   // ----- the fire -----
@@ -146,19 +156,20 @@ export class Tind {
     this.pillars = (this.G.spells?.pillars || []).filter((p) => p.life > 0 && Math.abs(p.base - this.isl.cy - TF.base) < 30);
     for (let k = this.burning.length - 1; k >= 0; k--) { const c = this.burning[k]; c.age += TICK;
       if (this.blocked(c) || c.age >= KIND[c.kind].burn) { this.burning.splice(k, 1); c.st = ASH; c.t = 0; this.timed.push(c); this.drawCell(c); this.hideFlame(c); continue; }
-      for (const n of c.nb) { const o = this.cells[n.j]; if (o.st !== DRY) continue; if (c.age >= delayFor(n.x * w.x + n.z * w.z) * n.d) out.push(o); } }
+      for (const n of c.nb) { const o = this.cells[n.j]; if (o.st !== DRY) continue; if (c.age >= delayFor(n.x * w.x + n.z * w.z) * n.d * (KIND[c.kind].slow || 1)) out.push(o); } }
     for (const o of out) this.ignite(o, true);
     for (let k = this.timed.length - 1; k >= 0; k--) { const c = this.timed[k];
       if (c.st === WET) { c.t -= TICK; if (c.t <= 0) { c.st = DRY; this.timed.splice(k, 1); this.drawCell(c); } }
-      else if (c.st === ASH) { if (c.kind === 'thorn' && this.G.state.tind.lamps[2]) continue; c.t += TICK; const rg = KIND[c.kind].regrow; if (c.i < this.nGrass && Math.floor(c.t / 4) !== Math.floor((c.t - TICK) / 4)) this.drawCell(c);
+      else if (c.st === ASH) { if (c.kind === 'thorn' && this.G.state.tind.lamps[2]) continue; c.t += TICK; const rg = KIND[c.kind].regrow; if (c.ti !== undefined && Math.floor(c.t / 4) !== Math.floor((c.t - TICK) / 4)) this.drawCell(c);
         if (c.t >= rg && !this.underPlayer(c)) { c.st = DRY; this.timed.splice(k, 1); this.drawCell(c); if (c.kind !== 'grass') burst(v3.set(c.x, c.y + 1, c.z), { n: 14, color: 0xd8b860, speed: 2, life: 0.6, size: 0.4 }); } }
       else this.timed.splice(k, 1); } }
   underPlayer(c) { const p = this.G.player.pos; return Math.hypot(p.x - c.x, p.z - c.z) < 2.6 && Math.abs(p.y - c.y) < 3; }
   // how high the hot air over a point reaches (or 0 if there is none): more fire round you, a taller column
-  liftTop(x, z, y) { let n = 0, near = Infinity, rick = null;
-    for (const c of this.burning) { if (Math.abs(c.y - y) > 40) continue; const d = Math.hypot(c.x - x, c.z - z); if (c.kind === 'rick' && d < 3.4) rick = c; if (d < 7) n++; if (d < near) near = d; }
+  liftTop(x, z, y) { let n = 0, near = Infinity, rick = null, nc = null;
+    for (const L of this.lifts) if (L.on() && Math.hypot(x - L.x, z - L.z) < L.r && y > L.y0 - 0.5 && y < L.top + 2) { this.fromRick = true; return L.top; } // a dungeon's chimney
+    for (const c of this.burning) { if (Math.abs(c.y - y) > 40 || KIND[c.kind].noLift || c.y > y + 1.5) continue; const d = Math.hypot(c.x - x, c.z - z); if (c.kind === 'rick' && d < 3.4) rick = c; if (d < 7) n++; if (d < near) { near = d; nc = c; } }
     this.fromRick = !!rick; if (rick) return rick.y + 30;
-    if (near > 3.0) return 0; return groundAt(x, z, y + 1) + Math.min(34, 5 + 1.8 * n); }
+    if (near > 3.0) return 0; return nc.y + Math.min(34, 5 + 1.8 * n); } // from the fire's own height (a fire up on a floor lifts from there)
   // is there fire upwind of a point, close enough for its smoke to reach it?
   smokes(pos, R = 9) { const w = this.windV(); for (const c of this.burning) { const dx = pos.x - c.x, dz = pos.z - c.z, d = Math.hypot(dx, dz); if (d < R && d > 0.5 && (dx * w.x + dz * w.z) / d > 0.6 && Math.abs(pos.y - c.y) < 5) return true; } return false; }
   burningAt(pos, r = 1.8) { for (const c of this.burning) if (Math.hypot(c.x - pos.x, c.z - pos.z) < r && Math.abs(c.y - pos.y) < 3) return c; return null; }
@@ -175,7 +186,7 @@ export class Tind {
   fireAt(pos, r) { if (!this.here()) return false; let hit = false;
     for (const l of this.lamps) if (!l.lamp.lit && l.lamp.top.distanceTo(pos) < r + 1.2) { this.lightLamp(l.i); return true; }
     for (const c of this.ricks) if (c.st === DRY && Math.hypot(c.x - pos.x, c.z - pos.z) < r + 2.6 && pos.y > c.y - 0.5 && pos.y < c.y + 5.5) { this.ignite(c); G_hint(this.G); return true; }
-    for (const c of this.cells) { if (c.st !== DRY || c.kind === 'rick') continue; const d = Math.hypot(c.x - pos.x, c.z - pos.z); const dy = pos.y - c.y; if (d < r + (c.kind === 'thorn' ? 2 : 1.6) && (c.kind === 'thorn' ? Math.abs(dy - 1.6) < 3 : dy < 0.3 && dy > -1.2)) { if (this.ignite(c)) hit = true; } } // a bolt lights grass only down at its roots, so one aimed past it flies on
+    for (const c of this.cells) { if (c.st !== DRY || c.kind === 'rick' || c.noLight) continue; const d = Math.hypot(c.x - pos.x, c.z - pos.z); const dy = pos.y - c.y; if (d < r + (c.kind === 'thorn' ? 2 : 1.6) && (c.kind === 'thorn' ? Math.abs(dy - 1.6) < 3 : dy < 0.3 && dy > -1.2)) { if (this.ignite(c)) hit = true; } } // a bolt lights grass only down at its roots, so one aimed past it flies on
     if (hit) this.G.hintOnce('tind-fire', 'The grass is alight, and the fire runs with the wind. Over burning grass the hot air lifts you: the more of it alight, the higher.', 9);
     return hit; }
   waterAt(pos, r) { if (!this.here()) return false; let hit = false;
