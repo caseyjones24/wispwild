@@ -68,6 +68,7 @@ export function sfx(name, a = 1) {
     case 'ice': [24, 31, 36, 43].forEach((n, i) => tone(hz(n), t + i * 0.04, 0.5, 'sine', 0.09, sfxGain, null, 0.8)); noise(t, 0.4, 5000, 2500, 0.08, 3); break;
     case 'clang': tone(900, t, 0.18, 'square', 0.07, sfxGain, 600, 0.4); tone(1350, t, 0.12, 'triangle', 0.08, sfxGain, null, 0.4); break;
     case 'buy': [12, 19, 24].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.5, 'triangle', 0.14, sfxGain, null, 0.5)); break;
+    case 'fanfare': [[0, 0, .18], [4, .16, .18], [7, .32, .18], [12, .48, .5], [7, .98, .16], [12, 1.14, .16], [16, 1.3, .16], [19, 1.46, 1.4], [24, 1.46, 1.4]].forEach(([n, d, l]) => { tone(hz(n), t + d, l + 0.3, 'triangle', 0.17, sfxGain, null, 1); tone(hz(n - 12), t + d, l + 0.2, 'sine', 0.12, sfxGain, null, 1); }); noise(t + 1.46, 1.2, 4000, 1500, 0.05, 1); break;
     case 'chime': [24, 31, 28, 36].forEach((n, i) => tone(hz(n), t + i * 0.13, 2.2, 'sine', 0.16, sfxGain, null, 1)); break;
     case 'twinkle': { const v = Math.max(0.01, Math.min(1, a)) * 0.09; tone(hz(36 + Math.floor(Math.random() * 5) * 2), t, 0.35, 'sine', v, sfxGain, null, 0.8); tone(hz(43), t + 0.09, 0.3, 'sine', v * 0.7, sfxGain, null, 0.8); break; }
     case 'spark': [24, 28, 31, 36, 40].forEach((n, i) => tone(hz(n), t + i * 0.07, 0.9, 'triangle', 0.13, sfxGain, null, 0.9)); break;

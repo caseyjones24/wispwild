@@ -28,6 +28,7 @@ import { Bond } from './bond.js';
 import { Atlas, worldOfLevel } from './atlas.js';
 import { SkyRay } from './skyray.js';
 import { Charms } from './charms.js';
+import { Missions } from './missions.js';
 import { CIsles } from './cisles.js';
 import { Voyage } from './voyage.js';
 import { Home } from './home.js';
@@ -227,11 +228,11 @@ function befriend(kind) {
 }
 function keeperLines() {
   const s = G.state, n = s.braziers.reduce((a, c) => a + c, 0);
-  if (!s.wisps.length) return [['You are awake. Good. I was starting to think the quiet had taken you too.', 'The light went out of the isles, and the colour went with it. Everything sleeps now.', 'There is one small light left, over by my tent. It lets nobody near it. But it has been watching you.']];
+  if (!s.wisps.length) return [['You are awake. Good. I was starting to think the quiet had taken you too.', 'The light went out of the isles, and the colour went with it. Everything sleeps now.', 'The sun has been fading for years. Orrin, my oldest friend, sailed off to find out why. That was a long time ago, and Orrin never came back.', 'There is one small light left, over by my tent. It lets nobody near it. But it has been watching you.']];
   if (s.motes >= 25 && !s.lighthouse) return [['You are carrying a pocketful of light. Twenty-five motes would be enough to wake my lantern.', 'Hold still. This will only tingle a little.'], relight];
   if (s.sparkTier < SPARK_REWARDS.length && Object.keys(s.sparks).length >= SPARK_REWARDS[s.sparkTier][0]) { const r = SPARK_REWARDS[s.sparkTier]; return [[r[1], `They brought you something. ${r[2]}.`], () => { s.sparkTier++; r[3](s); applyUpgrades(); sfx('wisp'); ui.banner('the sparklings thank you', r[2].split(':')[0], r[2].split(':')[1] || ''); save(); }]; }
-  if (s.wonders?.cinder && !s.ship) return [['You saw it through the old telescope? A world of fire, hanging in our sky. Ilo always swore it was real.', 'Ilo was a wayfarer. Those caches on the wind roads were theirs. And so is the sky-ship moored off the west cliff.', 'Nobody has sailed it since Ilo left. Take the helm. I think it has been waiting for you.'], () => { s.ship = 1; G.voyage.reveal(false); save(); }];
-  if (s.heart3 && !s.wonders?.cinder) return [['Dawn. I did not think I would see one again.', 'Ilo, the wayfarer, used to say the old telescope on Duskmoor could see past our sky, on a night when all five of its star stones burn.', 'I never believed it. But then I never believed in dawn either.']];
+  if (s.wonders?.cinder && !s.ship) return [['You saw it through the old telescope? A world of fire, hanging in our sky. Orrin always swore it was real.', 'Orrin was a wayfarer. Those caches on the wind roads were theirs. And so is the sky-ship moored off the west cliff.', 'Nobody has sailed it since Orrin left. Take the helm. I think it has been waiting for you.'], () => { s.ship = 1; G.voyage.reveal(false); save(); }];
+  if (s.heart3 && !s.wonders?.cinder) return [['Dawn. I did not think I would see one again.', 'Orrin, the wayfarer, used to say the old telescope on Duskmoor could see past our sky, on a night when all five of its star stones burn.', 'I never believed it. But then I never believed in dawn either.']];
   if (s.heart3) return [['Dawn. I did not think I would see one again.', 'Every isle is awake, and the lantern has nothing left to search for. So it just shines. Thank you, little light-bringer.']];
   if (s.heart5) return [['Four isles awake. Even the moor. I can hardly believe it.', 'The lantern has found the last isle. Hushpeak. Whatever swallowed the light is sitting at the top of it.', 'The ferry stone knows the way now. Take every wisp you have. And visit Pip first.']];
   if (s.heart4) return [['Listen. You can hear the chimes of Galecrest from here now.', 'The lantern has found Duskmoor, to the south. The dark is thickest there. Even your wisps will struggle to push it back.', 'There are old lanterns along its paths. They do not burn for long. Move from light to light, and do not linger in the dark.']];
@@ -355,7 +356,7 @@ const CACHE_NOTES = {
 function openCache(c) {
   const s = G.state; s.caches[c.to] = 1; c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false;
   sfx('spark'); burst(c.pos.clone().setY(c.pos.y + 1), { n: 40, color: 0xffd27a, speed: 6, life: 0.9, size: 0.45, up: 2 }); G.addMotes(15); save();
-  ui.say(`A wayfarer's note (${Object.keys(s.caches).length} of ${G.caches.length})`, CACHE_NOTES[c.to].concat(['15 motes are tucked under the note. It is signed: Ilo.']));
+  ui.say(`A wayfarer's note (${Object.keys(s.caches).length} of ${G.caches.length})`, CACHE_NOTES[c.to].concat(['15 motes are tucked under the note. It is signed: Orrin.']));
 }
 function updateRoads(dt) {
   const pl = G.player.pos;
@@ -534,7 +535,7 @@ function update(dt) {
     if (input.pressed.pause && !G.cut) { openPause(); return; }
     if (input.pressed.map && !G.cut && !G.ferry && !G.voyage.travel && !ui.dialogueActive()) { G.atlas.show(); return; }
     if (input.pressed.call) G.ray.call();
-    const talking = ui.dialogueActive(); pl.frozen = talking || !!G.cut || !!G.ferry || !!G.voyage.travel;
+    const talking = ui.dialogueActive(); pl.frozen = talking || !!G.cut || !!G.ferry || !!G.voyage.travel || !!G.celeb;
     let it = null;
     if (!talking && !G.cut && !G.ferry && !G.camView && !G.voyage.travel) { it = pl.grounded ? findInteract() : null; ui.prompt(it ? it.html : null); if (it && (input.pressed.interact)) { it.act(); input.pressed.spell1 = false; input.pressed.confirm = false; input.pressed.jump = false; } }
     else ui.prompt(null);
@@ -569,15 +570,20 @@ function update(dt) {
   for (const k in G.wisps) G.wisps[k].update(dt, G);
   G.motes.update(dt, G); for (const b of G.braziers) b.update(dt, G); for (const b of G.brambles) b.update(dt, G); for (const g of G.gloomlings) g.update(dt, G);
   for (const b of G.springs) b.update(dt, G); for (const b of G.seeds) b.update(dt, G); for (const b of G.chimes) b.update(dt, G); for (const b of G.vents) b.update(dt, G); for (const b of G.pyres) b.update(dt, G); for (const b of G.lanterns) b.update(dt, G); for (const b of G.sparks) b.update(dt, G); G.heart4.update(dt, G); G.heart5.update(dt, G); for (const b of G.arenaLamps) b.update(dt, G); G.heart3.update(dt, G);
-  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); G.wonders.update(dt); G.cinder.update(dt); G.cisles.update(dt); if (G.solarT > 0 && !G.cut && (G.solarT -= dt) <= 0) solarPanel(); for (const m of G.extras) m.update(dt); G.voyage.update(dt); G.home.update(dt); updateRoads(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
+  G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); G.quests.update(dt); G.missions.update(dt); G.wonders.update(dt); G.cinder.update(dt); G.cisles.update(dt); if (G.solarT > 0 && !G.cut && (G.solarT -= dt) <= 0) solarPanel(); for (const m of G.extras) m.update(dt); G.voyage.update(dt); G.home.update(dt); updateRoads(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
   updateFx(dt); tickBeacons(dt); updateLook(dt); updateCamera(dt); if (G.camView) { camera.position.copy(G.camView.pos); camera.lookAt(G.camView.at); } // a fixed view, such as through a telescope
+  else if (G.celeb) { // a sun shard: the camera comes round to face you while you cheer
+    const c = G.celeb; c.t += dt; const a = pl.yaw + 0.45 - c.t * 0.12, R = 6.2 - Math.min(1, c.t) * 1.2, p = pl.pos;
+    camera.position.set(p.x + Math.sin(a) * R, p.y + 1.8, p.z + Math.cos(a) * R); camera.lookAt(p.x, p.y + 1.2, p.z);
+    if (c.t > 0.5 && !c.shown) { c.shown = true; ui.banner(`<span style="font-family:var(--sc);font-weight:700;font-style:normal;font-size:4.4vh;color:#ffd25a">${c.small}</span>`, c.big, `<span style="font-family:var(--disp);font-size:3.4vh">${c.sub}</span>`); }
+    if (c.t > 4.2) { G.celeb = null; cam.yaw = pl.yaw + Math.PI; ui.showHud(true); } }
   else if (G.titleBlend > 0 && TITLE.view) { // glide from the start screen's view down to the play camera
     G.titleBlend = Math.max(0, G.titleBlend - dt / 1.6); const k = G.titleBlend * G.titleBlend * (3 - 2 * G.titleBlend), v = TITLE.view;
     const at = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(10).add(camera.position);
     camera.position.lerp(v.pos, k); camera.lookAt(at.lerp(v.at, k)); }
   U.uPlayer.value.copy(pl.pos);
-  ui.update(dt, input); G.atlas.update(dt, !ui.dialogueActive() && !G.cut && !G.camView && !G.ferry); ui.hearts(pl.hp, pl.maxHp); { const ga = G.guardians.active; if (ga) ui.boss(ga.frac, ga.name.replace(/^the /, 'The ')); else ui.boss(G.hush.dead || G.hush.state === 'sleep' ? null : G.hush.hp / G.hush.maxHp); }
+  ui.update(dt, input); G.atlas.update(dt, !ui.dialogueActive() && !G.cut && !G.camView && !G.ferry); ui.hearts(pl.hp, pl.maxHp); { const ga = G.guardians.active, ch = G.missions?.active; if (ga) ui.boss(ga.frac, ga.name.replace(/^the /, 'The ')); else if (ch) ui.boss(Math.max(0, ch.hp / ch.maxHp), ch.name); else ui.boss(G.hush.dead || G.hush.state === 'sleep' ? null : G.hush.hp / G.hush.maxHp); }
   const sp = G.spells, key = s.slot1 && s.slot2 ? comboKey(s.slot1, s.slot2) : null;
   ui.slots(s.slot1, s.slot2, key, s.slot1 ? sp.cd[s.slot1] / COOLDOWN[s.slot1] : 0, s.slot2 ? sp.cd[s.slot2] / COOLDOWN[s.slot2] : 0, sp.cd.combo / COOLDOWN.combo);
   updateAudio(); if (saveT > 0 && (saveT -= dt) <= 0) save();
@@ -585,12 +591,16 @@ function update(dt) {
 function popSlot(id) { const e = document.getElementById('slot-' + id); if (e) { e.classList.remove('fire'); void e.offsetWidth; e.classList.add('fire'); } }
 function castSlot(id, kind) { if (G.spells.cast(kind)) popSlot(id); }
 
+function celebrate(small, big, sub) { // the moment of getting something that matters
+  const pl = G.player; G.celeb = { t: 0, small, big, sub }; pl.vel.set(0, 0, 0); ui.showHud(false); pl.play('Cheer', 0.15, true, 1); pl.lockT = 4; sfx('fanfare'); rumble(0.6, 0.4, 300);
+  burst(pl.pos.clone().setY(pl.pos.y + 1.6), { n: 80, color: 0xffd25a, speed: 6, life: 1.4, size: 0.5 }); G.shake?.(0.15);
+}
 function placeName(id) { return id === 'home' || !ISLE[id] ? 'Lantern Rest' : ISLE[id].name; }
 function playTime() { const m = Math.round((G.state.playSecs || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; }
 function journeyPage() { // where you are in the story, isle by isle
   const s = G.state, nx = G.atlas.next(), W = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow', clock: 'Clockroot', tide: 'Tidewell' };
   const frac = (a, b) => b ? `<span class="${a >= b ? 'ok' : a ? '' : 'dim'}">${a} / ${b}</span>` : '<span class="dim">&ndash;</span>';
-  let html = nx ? `<div class="pg-next">${nx.t.replace(/&nbsp;/g, ' ')}</div>` : '';
+  let html = (nx ? `<div class="pg-next">${nx.t.replace(/&nbsp;/g, ' ')}</div>` : '') + `<div class="pg-h">Sun shards &nbsp;${G.missions.count()} / ${G.missions.total()}</div>`;
   for (const w of Object.keys(W)) {
     const ids = (w === 'wisp' ? ['home'] : []).concat(ORDER.filter((id) => known(id) && worldOfLevel(id) === w)); if (!ids.length || (w !== 'wisp' && !ids.some((id) => id !== 'home'))) continue;
     html += `<div class="pg-h">${W[w]}</div><table class="pg-t"><tr><th>Isle</th><th>Heart</th><th class="n">Blossoms</th><th class="n">Sparklings</th></tr>`;
@@ -723,7 +733,7 @@ async function boot() {
   for (const id of ORDER) if (s[ISLE[id].flag]) { const h = G.heartOf[id]; h.awake = true; h.wave = WAVE[id]; for (const g of G.gloomlings) if (g.isle === id) { g.dead = true; g.obj.visible = false; } }
   makeFerry(world.docks[s.checkpoint] ? s.checkpoint : s.checkpoint === 'arena' ? 'hush' : 'home'); G.region = s.checkpoint;
   s.up = s.up || {}; if (params.get('up')) for (const u of UPGRADES) s.up[u.id] = 1;
-  G.home.restore(); applyUpgrades(); growHome(false);
+  G.home.restore(); applyUpgrades(); growHome(false); G.missions = new Missions(G); G.missions.restore(); G.isleName = (id) => ISLE[id]?.name || id; G.celebrate = celebrate;
   G.bond = new Bond(G); G.bond.restore(); G.atlas = new Atlas(G, ISLE); G.ray = new SkyRay(G); G.charms = new Charms(G); applyUpgrades(); if (params.get('ray')) G.state.ray = 1; G.roadOpen = roadOpen; if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
   if (s.lighthouse) applyLighthouse(true);
   if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }

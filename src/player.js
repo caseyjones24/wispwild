@@ -64,7 +64,7 @@ export class Player {
     const p = this.pos; this.pound = 0; this.landT = 0.25; this.dodgeCd = 0.3; sfx('land'); sfx('dodge'); rumble(0.8, 0.5, 140); G.shake(0.4);
     burst(v3.set(p.x, gy + 0.1, p.z), { n: 26, color: 0xf3ead0, speed: 7, life: 0.5, size: 0.45, flat: true });
     for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < POUND_R && Math.abs(g.pos.y - gy) < 2.5) { if ('flipped' in g) g.thrown = true; g.damage(1, p, G, 10, true); }
-    for (const m of [G.quests, G.home, ...(G.extras || [])]) m?.pound?.(p, POUND_R);
+    for (const m of [G.quests, G.home, G.missions, ...(G.extras || [])]) m?.pound?.(p, POUND_R);
   }
   update(dt, input, camYaw, G) {
     const p = this.pos, v = this.vel;

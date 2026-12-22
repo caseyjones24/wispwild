@@ -46,6 +46,7 @@ export class Atlas {
     else if (I[level]?.flag) row('Wake the heartstone', s[I[level].flag] ? 1 : 0);
     const gd = G.guardians?.all.find((g) => g.isle === level); if (gd && s[I[level].flag]) row(`Defeat ${gd.name}`, gd.dead ? 1 : 0);
     if (level === 'gale' && s.heart4) row('Meet Loft the skyray', s.ray ? 1 : 0);
+    for (const m of G.missions?.rows(level) || []) row(m.t, m.n, m.of);
     const [ba, bb] = G.quests.countOn(level); if (bb) row('Heart blossoms', ba, bb);
     const sp = G.sparks.filter((q) => q.isle === level); if (sp.length) row('Sparklings', sp.filter((q) => q.taken).length, sp.length);
     return { title, rows };
@@ -88,6 +89,7 @@ export class Atlas {
     if (!s.heart6) return isle('cinder', 'Return to the Cinderglass hub', G.heartOf.cinder.pos);
     for (const id of CINDER_ISLES) if (id !== 'cinder' && !s[I[id].flag]) return worldOfLevel(lv) !== 'cinder' ? sail('Cinderglass') : isle(id, `Follow the heat road to ${I[id].name}`, G.heartOf[id].pos);
     for (const id of ['rime', 'clock', 'tide']) if (!s[I[id].flag]) return lv !== id ? sail(I[id].name) : isle(id, '', null);
+    const mi = ['main', 'mist', 'gale', 'dusk'].find((id) => G.missions?.rows(id).some((r) => r.n < r.of)); if (mi) return { t: `Missions wait on ${I[mi].name}`, at: lv === mi ? null : null };
     const gd = G.guardians.all.find((g) => !g.dead); if (gd) return { t: `${gd.name[0].toUpperCase() + gd.name.slice(1)} still waits on ${I[gd.isle].name}`, at: lv === gd.isle ? gd.home : null };
     const left = G.quests.all.length - G.quests.count(); if (left) return { t: `${left} heart blossoms still sleep`, at: null };
     return null;

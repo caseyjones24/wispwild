@@ -1,4 +1,4 @@
-// The sky-ship and the star map. Ilo the wayfarer left a ship moored below Lantern Rest; once the telescope on
+// The sky-ship and the star map. Orrin the wayfarer left a ship moored below Lantern Rest; once the telescope on
 // Duskmoor has found Cinderglass, Sable points you to it. Take the helm and a map of the sky opens: a sun, the worlds
 // that circle it, and the ones nobody has found yet. Pick a world and the ship carries you there.
 import * as THREE from 'three';
@@ -11,6 +11,7 @@ import { showLevel, levelFor, lookOf } from './levels.js';
 
 const v3 = new THREE.Vector3();
 // The worlds of the star map, inner to outer. `home` is the isle the ship moors at.
+export const SUN_GATE = 30; // sun shards that open the sun's gate, where Orrin went
 export const WORLDS = [
   { id: 'clock', name: 'Clockroot', sub: 'Where the old machines still turn', r: 20, a: 4.6, size: 2.1, col: 0x9aa05a, home: 'clock' },
   { id: 'wisp', name: 'Wispwild', sub: 'Floating isles of grass and light. Home.', r: 34, a: 0.9, size: 3.2, col: 0x6fb4ff, home: 'home' },
@@ -84,7 +85,7 @@ export class Voyage {
   }
   reveal(quiet) {
     this.ship.visible = true; this.planks.visible = true; this.moorAt(this.G.state.shipAt || 'home'); showLevel(this.G, this.G.level);
-    if (!quiet) { sfx('heart'); this.G.ui.objective('Ilo\'s sky-ship is moored off the west cliff of Lantern Rest', 14); }
+    if (!quiet) { sfx('heart'); this.G.ui.objective('Orrin\'s sky-ship is moored off the west cliff of Lantern Rest', 14); }
   }
   restore() { const s = this.G.state; if (s.ship) this.reveal(true); else { this.planks.visible = false; this.deck.forEach((d) => { d.top = -1e4; d.bottom = -1e4 - 1; }); } }
   helmPos() { return this.ship.userData.helm.getWorldPosition(v3).clone(); }
@@ -126,6 +127,8 @@ export class Voyage {
   }
   closeMap() { const M = this.mapData; M.panel.style.display = 'none'; M.top.style.display = 'none'; this.G.mapView = null; this.G.ui.showHud(true); this.map = null; }
   drawPanel() {
+    if (this.map.sel < 0) { const n = this.G.missions?.count() || 0; // the sun itself: always on the map, the end of the road
+      this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">The Sun</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 1vh">Fading. Orrin sailed in to find out why and never came back.</div><div style="font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh">Its gate opens to ${SUN_GATE} sun shards &nbsp;&middot;&nbsp; you have ${n}</div><div style="font:2.4vh sans-serif"><span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`; return; }
     const w = WORLDS[this.map.sel], here = w.id === worldOf(this.G.region), k = this.known(w);
     const name = k ? w.name : '? ? ?', sub = k ? w.sub : 'Somewhere out here. Nobody has found it yet.';
     const act = !k ? '' : here ? 'You are here' : `<span class="btn a">A</span> Sail to ${w.name}`;
@@ -134,15 +137,15 @@ export class Voyage {
   updateMap(dt) {
     const M = this.mapData, m = this.map; m.t += dt; this.t += dt;
     const x = input.moveX || 0, dir = x > 0.5 && m.lastX <= 0.5 ? 1 : x < -0.5 && m.lastX >= -0.5 ? -1 : 0; m.lastX = x;
-    if (dir) { m.sel = (m.sel + dir + WORLDS.length) % WORLDS.length; sfx('ui'); this.drawPanel(); }
+    if (dir) { m.sel = (m.sel + 1 + dir + WORLDS.length + 1) % (WORLDS.length + 1) - 1; sfx('ui'); this.drawPanel(); } // -1 is the sun
     for (const p of M.planets) { const a = p.w.a + this.t * (6 / p.w.r) * 0.02; p.g.position.set(Math.cos(a) * p.w.r, 0, Math.sin(a) * p.w.r); p.ball.rotation.y += dt * 0.2; const k = this.known(p.w); p.ball.material.color.setHex(k ? 0xffffff : 0x34324a); p.halo.material.opacity = k ? 0.35 : 0.12; }
-    const cur = M.planets[m.sel], here = M.planets[WORLDS.findIndex((w) => w.id === worldOf(this.G.region))];
+    const cur = m.sel < 0 ? { g: { position: new THREE.Vector3() }, w: { size: 5.6, id: 'sun' } } : M.planets[m.sel], here = M.planets[WORLDS.findIndex((w) => w.id === worldOf(this.G.region))];
     M.sel.position.copy(cur.g.position); M.sel.scale.setScalar(cur.w.size * 1.7 + Math.sin(m.t * 4) * 0.15);
     const sa = this.t * 1.5; M.shipMark.position.copy(here.g.position).add(v3.set(Math.cos(sa) * here.w.size * 2.4, 1, Math.sin(sa) * here.w.size * 2.4)); M.shipMark.rotation.z = -sa;
     const want = cur.g.position.clone().multiplyScalar(0.85), wantCam = want.clone().add(v3.set(0, 26, 44)).lerp(new THREE.Vector3(0, 90, 120), 0.35);
     const k = Math.min(1, dt * 3); M.look.lerp(want, k); M.camPos.lerp(wantCam, k); M.cam.position.copy(M.camPos); M.cam.lookAt(M.look);
     if (input.pressed.back || input.pressed.pause) { this.closeMap(); sfx('ui'); return; }
-    if ((input.pressed.jump || input.pressed.confirm || input.pressed.interact) && this.known(cur.w) && cur.w.id !== worldOf(this.G.region)) { this.closeMap(); this.sail(cur.w); }
+    if ((input.pressed.jump || input.pressed.confirm || input.pressed.interact) && m.sel >= 0 && this.known(cur.w) && cur.w.id !== worldOf(this.G.region)) { this.closeMap(); this.sail(cur.w); }
   }
 
   // ---------- travel ----------
