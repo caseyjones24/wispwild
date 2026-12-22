@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip','sway','span'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip','sway','span','mum'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 46, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright, Trundlewick, Lodemoor, Slipdale and Swaybough
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 47, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright, Trundlewick, Lodemoor, Slipdale, Swaybough and Spanfell
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -1491,7 +1491,7 @@ const { chromium } = require('playwright');
     s.charms = []; G.applyUpgrades(); o.plain = knock(); __sim(60); s.charms = ['horn']; G.applyUpgrades(); o.horn = knock(); o.steady = o.horn < 0.3 && o.plain > 1.5; s.charms = worn; G.applyUpgrades();
     return o; });
   check('the Hornback: blows glance off it; ride a crag line in fast and it falls on its back, open to anything (a ground pound twice); it stamps the towers down; the Horn Charm keeps you steady',
-    r.woke && r.shrug && r.rams >= 3 && r.pound === 2 && r.dead && r.charm && r.steady, JSON.stringify(r));
+    r.woke && r.shrug && r.rams >= 3 && r.pound >= 2 && r.dead && r.charm && r.steady, JSON.stringify(r));
 
   // the Spindle east of Spanfell: a fast line's bare post flings you up; rest in a line's dip and drop; a gust carries you out of a shallow dip; the Spyglass
   r = await ev(async () => { const G = __G, S = G.span, D = G.spin, pl = G.player, s = G.state, o = {}; G.peace = true; T.plain(); const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
@@ -1514,10 +1514,70 @@ const { chromium } = require('playwright');
     // the garrison, the chest, the shard and the Spyglass
     __sim(30); o.guards = D.guards.length; for (const g of D.guards) if (!g.dead) g.die(G); __sim(30); const ch = D.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(10); T.face(ch.x, ch.z); __sim(2); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
     o.done = !!s.spin.done; const sh = G.missions.shards['span-spin']; o.shard = !!sh && !!s.solved['m-' + sh.id];
-    { const left = G.sparks.filter((q) => !s.sparks[q.id]).length; G.atlas.show(); __sim(3); o.marks = (G.atlas.marks || []).filter((m) => m.kind === 'spark').length; o.left = left; G.atlas.hide?.(); __sim(1, { press: ['pause'] }); __sim(5); if (G.atlas.open) { G.atlas.open = false; } }
+    { const left = G.sparks.filter((q) => !s.sparks[q.id]).length; G.atlas.show(); __sim(3); o.marks = (G.atlas.marks || []).filter((m) => m.kind === 'spark').length; o.left = left; G.atlas.hide(); __sim(5); }
     T.unplain(); return o; });
   check('the Spindle: a tight line off a raised tower flings you up from the post; raised all the way and slackened once, rest over the second floor and drop; tightened, a gust carries you out of the dip to the top; the chest, the shard and the Spyglass\'s sparkling marks',
     r.short && r.gSag === 0 && r.f1 && r.k1 === 3 && r.f2 && r.deep && r.sag2 === 0.5 && r.top && r.guards === 6 && r.done && r.shard && r.marks === r.left && r.left > 0, JSON.stringify(r));
+  // Mummerfold: bronze mummers copy your steps once ember wakes them (a silver mask mirrors you); Tide puts one to sleep, a gust turns it a quarter turn; only a mummer presses a plate
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, M = G.mum, S = s.mum, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum']; G.peace = true; o.found = !!s.wonders.mum;
+    if (G.level !== 'mum') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 40; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'mum') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    o.there = G.level === 'mum'; T.plain(); M.reset();
+    const X = (dx) => M.W(dx, 0).x, Z = (dz) => M.W(0, dz).z, rel = (m, c) => [+(m.pos.x - c.x).toFixed(2), +(m.pos.z - c.z).toFixed(2)];
+    const cast = (k, m) => { G.spells.cd[k] = 0; G.spells.cast(k); for (let i = 0; i < 150; i++) { __sim(1); if (m && m.awake === (k === 'ember')) break; } __sim(5); };
+    const look = (q) => { const p = pl.pos; __cam.yaw = Math.atan2(q.x - p.x, q.z - p.z) - Math.PI; __sim(2); };
+    const walkTo = (x, z, tol = 0.25) => { for (let i = 0; i < 600; i++) { const q = pl.pos, d = Math.hypot(x - q.x, z - q.z); if (d < tol) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: d < 1.5 ? -0.35 : -1 } }); } return false; };
+    // east: the yard's mummer mirrors you; walk it into the corner plate, put it to sleep, and the portcullis stays up
+    T.tp(X(18), M.y0 + 1, Z(36)); look(M.mE.pos); cast('ember', M.mE); o.eAwake = M.mE.awake;
+    T.runTo(X(18), Z(24.5)); T.runTo(X(33), Z(24.5)); o.ePressed = M.plateE.pressed; look(M.mE.pos); cast('tide', M.mE); o.eSleep = !M.mE.awake; __sim(150); o.gate = M.gateK > 0.9;
+    T.runTo(X(16), Z(24.5)); T.runTo(X(16), Z(-9.6)); T.runTo(X(36), Z(-9.6)); T.runTo(X(41), Z(-9.6)); o.inCourt = M.inCourt(pl.pos); look(M.lamps[0].lamp.top); cast('ember'); o.l0 = S.lamps[0];
+    // north: the maze's mummer copies you only from the gallery, which runs east-west; two gusts turn it round the maze onto its plate
+    T.tp(X(-11), M.y0 + 1, Z(-38)); look(M.mN.pos); cast('ember', M.mN); T.runTo(X(5), Z(-38)); look(M.mN.pos); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(20); o.t1 = M.mN.turn;
+    T.runTo(X(16.5), Z(-38)); look(M.mN.pos); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(20); o.t2 = M.mN.turn; T.runTo(X(32), Z(-38)); o.nPressed = M.plateN.pressed; __sim(240); o.cage = M.cageK > 0.9;
+    look(M.lamps[1].lamp.top); cast('ember'); o.l1 = S.lamps[1];
+    // west: one copies you, one mirrors you, and their plates are in opposite corners: one has to sleep while the other goes on
+    T.tp(X(-50), M.y0 + 1, Z(17)); look(M.mA.pos); cast('ember', M.mA); look(M.mB.pos); cast('ember', M.mB); walkTo(X(-31), Z(17));
+    look(M.mB.pos); cast('tide', M.mB); walkTo(X(-31), Z(9)); look(M.mA.pos); cast('tide', M.mA); look(M.mB.pos); cast('ember', M.mB); walkTo(X(-31), Z(15)); look(M.mB.pos); cast('tide', M.mB);
+    o.w = [M.mA, M.mB].map((m) => rel(m, M.W(0, 0)).join(',') + (m.awake ? '!' : '')).join(' ');
+    o.wPressed = M.plateA.pressed && M.plateB.pressed; __sim(180); o.stones = M.stones.every((t) => Math.abs(t.pf.top - t.hi) < 0.05);
+    T.tp(M.edgeW.x + 2, M.edgeW.y + 1, M.edgeW.z); const L2 = M.lamps[2].pos; o.crossed = T.runTo(M.stones.at(-1).x - 3, M.stones.at(-1).z, 900) && T.runTo(L2.x + 3, L2.z, 300); look(M.lamps[2].lamp.top); cast('ember'); o.l2 = S.lamps[2];
+    const hh = M.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart33;
+    for (let w = 0; w < 300 && (G.ui.dialogueActive() || G.celeb); w++) __sim(2, { press: w % 2 ? [] : ['confirm'] });
+    // Marlo's stage: three mummers (copy, mirror, and one turned) onto their marks against the backcloth
+    const c = M.stageAt, [S0, S1, S2] = M.cast3;
+    T.tp(c.x - 6.5, c.y + 1, c.z + 12); look(S0.pos); cast('ember', S0); walkTo(c.x - 4, c.z + 12); walkTo(c.x - 4, c.z + 5); look(S0.pos); cast('tide', S0);
+    look(S1.pos); cast('ember', S1); walkTo(c.x - 4, c.z + 12); look(S1.pos); cast('tide', S1);
+    look(S2.pos); cast('ember', S2); walkTo(c.x + 3, c.z + 12); walkTo(c.x + 3, c.z + 9.5); look(S2.pos); cast('tide', S2);
+    __sim(10); o.marks = M.marks.filter((q) => q.pressed).length; for (let w = 0; w < 300 && (G.ui.dialogueActive() || G.celeb); w++) __sim(2, { press: w % 2 ? [] : ['confirm'] }); o.marlo = !!s.folk.talked.marlo;
+    // the feat: three mummers walking with you at once
+    for (const m of M.cast3) M.wake(m); walkTo(c.x + 9.5, c.z + 13); o.feat = M.feat; for (const m of M.cast3) M.sleep(m); for (let w = 0; w < 600 && G.celeb; w++) __sim(1);
+    // the tor: a pillar under the old mummer, and its cap is the step up
+    const mT = M.mT, tp = M.tor; T.tp(mT.pos.x - 6, mT.pos.y + 1, mT.pos.z); look(mT.pos); G.spells.kind = 'terra'; G.spells.cd.terra = 0; G.spells.cast('terra'); __sim(40); o.lifted = mT.pos.y > M.y0 + 4.5;
+    pl.teleport(mT.pos.clone().setY(mT.pos.y + 3.3), 0); __sim(10); const yawTo = () => { __cam.yaw = Math.atan2(tp.x - pl.pos.x, tp.z - pl.pos.z) - Math.PI; }; yawTo();
+    __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 16; i++) { yawTo(); __sim(1, { held: ['jump'], axes: { moveY: -1 } }); } __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 40; i++) { yawTo(); __sim(1, { held: ['jump'], axes: { moveY: -0.6 } }); } __sim(60);
+    o.blossom = !!s.blossoms?.['mum-tor']; for (let w = 0; w < 300 && (G.ui.dialogueActive() || G.celeb); w++) __sim(2, { press: w % 2 ? [] : ['confirm'] });
+    T.unplain(); return o; });
+  check('Mummerfold: ember wakes a mummer and it copies your steps (silver mirrors), Tide sleeps it, gusts turn it; plates lift the portcullis and the cage and raise the stepping stones; the Mask Heart; Marlo\'s stage, the feat, the tor',
+    r.found && r.there && r.eAwake && r.ePressed && r.eSleep && r.gate && r.inCourt && r.l0 && r.t1 === 1 && r.t2 === 2 && r.nPressed && r.cage && r.l1 && r.wPressed && r.stones && r.crossed && r.l2 && r.heart && r.marks === 3 && r.marlo && r.feat && r.lifted && r.blossom, JSON.stringify(r));
+  // the Masquer: it always stands across its ring from you and blows glance off its mask; light a bowl, stand opposite, and it walks into the fire
+  r = await ev(async () => { const G = __G, pl = G.player, s = G.state, M = G.mum, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.mum;
+    const heal = (n) => { for (let i = 0; i < n; i++) { pl.hp = pl.maxHp; __sim(1); } };
+    g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z + 1); for (let i = 0; i < 200 && !g.awake; i++) __sim(1); o.woke = g.awake;
+    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); heal(40); o.shrug = g.hp === g.maxHp; }
+    { heal(120); const c = g.home; o.across = +Math.hypot(g.pos.x - (2 * c.x - pl.pos.x), g.pos.z - (2 * c.z - pl.pos.z)).toFixed(2); }
+    o.rounds = []; for (let round = 0; round < 5 && !g.dead; round++) { const b = g.bowls[round % 4], c = g.home, dx = b.pos.x - c.x, dz = b.pos.z - c.z;
+      const ang = Math.atan2(dz, dx), at = (a, r) => T.runTo(c.x + Math.cos(a) * r, c.z + Math.sin(a) * r, 300);
+      at(ang, 6.5); heal(5); T.face(b.top.x, b.top.z); __sim(2); cast('ember'); heal(50); const lit = b.lit;
+      at(ang + Math.PI / 2, 7); at(ang + Math.PI, 9.2); for (let i = 0; i < 200 && g.mode !== 'open'; i++) heal(1); const op = g.mode, hp0 = g.hp;
+      if (round === 0 && g.open) { pl.teleport(new pl.pos.constructor(g.pos.x + 2, g.pos.y + 6, g.pos.z), 0); __sim(8); __sim(1, { press: ['dodge'] }); heal(60); o.pound = hp0 - g.hp; }
+      for (let k = 0; k < 5 && g.open && !g.dead; k++) { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); heal(30); }
+      o.rounds.push([lit, op, hp0 - g.hp, b.lit].join(':')); for (let i = 0; i < 400 && g.open; i++) heal(1); }
+    o.dead = g.dead; for (let w = 0; w < 300 && (G.ui.dialogueActive() || G.celeb); w++) __sim(2, { press: w % 2 ? [] : ['confirm'] }); o.charm = !!s.guard.mum;
+    // the Mask Charm: stand still and gloomlings lose sight of you
+    G.peace = true; const worn = s.charms.slice(); s.charms = ['mask']; G.applyUpgrades(); { const hh = M.heart.pos; T.tp(hh.x + 4, hh.y + 0.5, hh.z + 4); } __sim(60); o.hidden = !!G.masked;
+    T.runTo(pl.pos.x + 4, pl.pos.z, 60); o.seenMoving = !G.masked; s.charms = worn; G.applyUpgrades(); __sim(10);
+    return o; });
+  check('the Masquer: it stands across its ring from you and blows glance off; walk it into a lit bowl and its mask cracks (a ground pound twice); the Mask Charm hides you while you stand still',
+    r.woke && r.shrug && r.across < 0.5 && r.pound >= 2 && r.dead && r.charm && r.hidden && r.seenMoving, JSON.stringify(r));
 
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;

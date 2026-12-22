@@ -8,7 +8,7 @@
 //     hide is too wet for fire: gust it dry, then ember.
 // Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
 import * as THREE from 'three';
-import { P, groundAt, ISLANDS, WF, WO, TR, LD, SD, SW, SP, colliders } from './world.js';
+import { P, groundAt, ISLANDS, WF, WO, TR, LD, SD, SW, SP, MF, colliders } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -1329,9 +1329,73 @@ class Hornback extends Guardian {
   targets(consider, wantFire, wantWater) { if (!this.awake || !this.open || wantWater) return; const k = this.G.spells.kind; if (wantFire || k === 'ember' || k === 'gale') consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Mummerfold: the Masquer ----------
+// A giant bronze mummer in a ring of four fire bowls of its own (`bowls`) in the north-west field. Like every mummer it copies
+// you, but mirrored through the middle of its ring: it walks to the point across the ring from you (`MQ_R` at most from the
+// middle). Blows glance off its mask, and it throws masks of its own. Light a bowl, then walk to the bowl across the ring: it
+// walks into the fire, its mask cracks, and for `MQ_OPEN` anything hurts it, a ground pound beside it twice. The bowl it
+// stepped in goes out. Water puts a bowl out.
+const MQ_R = 11, MQ_V = 7.5, MQ_OPEN = 5.5, MQ_BOWL = 10.5;
+class Masquer extends Guardian {
+  constructor(G) {
+    super(G, 'mum', 'the Masquer', 'mum', 9, 3); this.heartKey = 'heart33'; this.intro = 'Leader of the bronze troupe';
+    this.hint = 'Blows glance off its mask. It always stands across its ring from you. Light a bowl, and stand where it must step into the fire.';
+    const c = P('mum', MF.guard.x, MF.guard.z); c.y = groundAt(c.x, c.z, c.y + 20); this.home = c; this.pos.copy(c); this.yaw = 0; this.mode = 'sleep'; this.modeT = 0; this.shotT = 2;
+    const L = (col) => patchLit(new THREE.MeshLambertMaterial({ color: col, flatShading: true })), bronze = L(0x8a6a3a), robe = L(0x5a3a3a), gold = L(0xe8c060), dark = L(0x2a2018);
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const b = this.body = new THREE.Group(); this.obj.add(b);
+    add(b, new THREE.CylinderGeometry(0.9, 2.0, 3.8, 10), robe, 0, 1.9, 0); add(b, new THREE.SphereGeometry(0.95, 12, 9), bronze, 0, 4.6, 0);
+    this.arms = [-1, 1].map((e) => { const g = new THREE.Group(); g.position.set(e * 1.2, 3.6, 0); b.add(g); add(g, new THREE.CylinderGeometry(0.28, 0.36, 2.4, 6), bronze, 0, -1.1, 0.2).rotation.x = -0.3; return g; });
+    this.mask = add(b, new THREE.SphereGeometry(0.85, 12, 9, 0, 6.283, 0, 1.6), gold, 0, 4.65, 0.4); this.mask.rotation.x = Math.PI / 2; this.mask.scale.set(1, 0.5, 1.1);
+    this.cracks = [0.4, -0.5, 1.2].map((a) => { const k = add(b, new THREE.BoxGeometry(0.06, 0.9, 0.06), dark, Math.sin(a) * 0.3, 4.7, 0.92); k.rotation.z = a; k.visible = false; return k; });
+    add(b, new THREE.CylinderGeometry(1.5, 1.5, 0.3, 14), bronze, 0, 5.6, 0); add(b, new THREE.CylinderGeometry(0.7, 0.8, 0.8, 10), bronze, 0, 6.0, 0);
+    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.12, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffc860 }), e * 0.3, 4.8, 1.25));
+    this.glow = glowSprite(0xffd070, 0.01, 0.7); this.glow.position.y = 4.4; this.obj.add(this.glow);
+    this.bowls = [0, 1, 2, 3].map((k) => { const a = k * Math.PI / 2, q = new THREE.Vector3(c.x + Math.cos(a) * MQ_BOWL, 0, c.z + Math.sin(a) * MQ_BOWL); q.y = groundAt(q.x, q.z, c.y + 4); const bw = new Brazier('masq' + k, q, G.scene); bw.obj.userData.level = 'mum'; bw.isle = 'mum'; G.allLamps.push(bw); return bw; });
+    const stM = L(0x9a8c78); for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283, st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), stM); st.position.set(c.x + Math.cos(a) * 14.5, groundAt(c.x + Math.cos(a) * 14.5, c.z + Math.sin(a) * 14.5, c.y + 4) + 0.2, c.z + Math.sin(a) * 14.5); st.scale.y = 0.6; lvl(st, 'mum'); G.scene.add(st); }
+    this.sleepPose();
+  }
+  sleepPose() { this.mode = 'sleep'; this.pos.copy(this.home); this.yaw = 0; this.obj.position.copy(this.pos); this.obj.rotation.set(0, 0, 0); this.body.position.y = 0; this.cracks.forEach((k) => k.visible = false); this.eyes.forEach((e) => e.visible = false); this.obj.visible = !this.dead; }
+  reset() { super.reset(); for (const b of this.bowls) b.snuff(); }
+  get open() { return this.mode === 'open'; }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 3.2, this.pos.z); }
+  close() { if (this.open) this.modeT = Math.max(this.modeT, MQ_OPEN - 0.4); }
+  wake() { super.wake(); this.mode = 'walk'; this.modeT = 0; this.shotT = 1.5; this.eyes.forEach((e) => e.visible = true); }
+  // where it wants to stand: across the ring from you
+  across() { const p = this.G.player.pos, c = this.home; let x = c.x - (p.x - c.x), z = c.z - (p.z - c.z); const d = Math.hypot(x - c.x, z - c.z); if (d > MQ_R) { x = c.x + (x - c.x) / d * MQ_R; z = c.z + (z - c.z) / d * MQ_R; } return [x, z]; }
+  update(dt) {
+    for (const b of this.bowls) b.update?.(dt, this.G);
+    if (this.dead) { this.obj.visible = false; return; }
+    if (!this.tick(dt)) { this.obj.position.copy(this.pos); return; }
+    const G = this.G, pl = G.player, p = this.pos; this.modeT += dt;
+    const want = Math.atan2(pl.pos.x - p.x, pl.pos.z - p.z); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += Math.max(-4 * dt, Math.min(4 * dt, d));
+    if (this.mode === 'walk') { const [x, z] = this.across(), dx = x - p.x, dz = z - p.z, dl = Math.hypot(dx, dz), st = Math.min(dl, MQ_V * dt); if (dl > 1e-3) { p.x += dx / dl * st; p.z += dz / dl * st; } p.y = groundAt(p.x, p.z, p.y + 2);
+      this.body.position.y = st > 0.01 ? Math.abs(Math.sin(this.t * 7)) * 0.2 : 0; this.arms.forEach((a, i) => a.rotation.x = Math.sin(this.t * 7 + i * Math.PI) * 0.4 * Math.min(1, st / (MQ_V * dt + 1e-6)));
+      if ((this.shotT -= dt) <= 0) { this.shotT = 2.8; this.shoot(v3b.set(p.x, p.y + 4.6, p.z).clone(), pl.pos.clone().setY(pl.pos.y + 0.8), 14, 0xe8c060, 0.2); }
+      this.touch(2.4, 6);
+      for (const b of this.bowls) if (b.lit && Math.hypot(b.pos.x - p.x, b.pos.z - p.z) < 2.0) { b.snuff(); this.mode = 'open'; this.modeT = 0; this.took = 0; sfx('hit'); sfx('brazier'); G.shake(0.5); rumble(0.9, 0.6, 300);
+        burst(p.clone().setY(p.y + 3), { n: 50, color: 0xff9a40, speed: 8, life: 0.9, size: 0.6, up: 3 }); G.ui.banner('it stepped in the fire', 'Its mask cracks!', 'Hit it now'); G.hintOnce('mum-guard-open', 'Its mask is cracked: anything hurts it now, a ground pound beside it twice.', 7); break; } }
+    else if (this.mode === 'open') { this.body.position.y = 0; this.arms.forEach((a, i) => a.rotation.x = -1.2 + Math.sin(this.t * 9 + i) * 0.2); this.body.rotation.z = Math.sin(this.t * 3) * 0.08;
+      if (Math.random() < dt * 10) spawn(p.clone().setY(p.y + 1), { x: (Math.random() - 0.5) * 2, y: 3, z: (Math.random() - 0.5) * 2 }, { color: 0xff8a40, life: 0.7, size: 0.5 });
+      if (this.modeT > MQ_OPEN) { this.mode = 'walk'; this.modeT = 0; this.shotT = 1.2; this.body.rotation.z = 0; this.ringOut(p.clone(), 0xe8c060, 9); sfx('thunder'); } }
+    this.pose();
+  }
+  pose() { const o = this.obj; o.position.copy(this.pos); o.rotation.y = this.yaw; this.glow.scale.setScalar(this.open ? 5 : 0.01); this.cracks.forEach((k) => k.visible = this.open); }
+  fireAt(pos, r) { if (this.G.level !== 'mum' || this.dead) return false;
+    for (const b of this.bowls) if (!b.lit && pos.distanceTo(b.top) < 1.6 + r) { b.light(this.G, true); sfx('brazier'); burst(b.top.clone(), { n: 30, color: 0xffa050, speed: 6, life: 0.8, size: 0.5, up: 2 }); if (!this.awake) return true; this.G.hintOnce('mum-guard-bowl', 'A lit bowl. It always stands across the ring from you: go to the bowl opposite this one.', 8); return true; }
+    if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.open) this.hurt(1, pos.clone()); else this.clang(pos.clone()); return true; }
+  waterAt(pos, r) { if (this.G.level !== 'mum' || this.dead) return false; for (const b of this.bowls) if (b.lit && pos.distanceTo(b.top) < 1.8 + r) { b.snuff(); sfx('splash'); return true; } return this.awake && this.open && pos.distanceTo(this.hitSphere()) < 2.8 + r; }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 9 && (dx * f.x + dz * f.z) / (d || 1) > 0.4) this.hurt(1, this.hitSphere().clone()); }
+  pound(q) { if (this.open && Math.hypot(q.x - this.pos.x, q.z - this.pos.z) < 5.5) this.hurt(2, q.clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.6; }
+  targets(consider, wantFire, wantWater) { if (!this.awake || this.G.level !== 'mum') return; const k = this.G.spells.kind, p = this.G.player.pos;
+    if (wantFire || k === 'ember') for (const b of this.bowls) if (!b.lit && Math.hypot(b.top.x - p.x, b.top.z - p.z) < 24) consider(b.top.clone(), 0.45);
+    if (this.open && !wantWater && (wantFire || k === 'ember' || k === 'gale')) consider(this.hitSphere().clone(), 0.6); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G), new Daubgiant(G), new CanopyKing(G), new Hornback(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G), new Daubgiant(G), new CanopyKing(G), new Hornback(G), new Masquer(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

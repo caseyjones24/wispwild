@@ -56,6 +56,9 @@ const FOLK = {
   wendel: { world: 'wool', name: 'Wendel, the shepherd', tint: 0x8a7a5a, side: 1, quest: 'Bring Wendel\'s three strays home',
     hello: ['Three of my lumbs got over the wall into the far corner, and they will not come back the way they went.', 'They keep a step away from you, so walk round behind them. A gust moves them along, water draws them to drink. The gap is at the wall\'s east end; my pen is here.'],
     thanks: ['All three home, and not a tuft lost! You would make a fine shepherd. Take this: it was tangled in the wool.'] },
+  marlo: { world: 'mum', name: 'Marlo, the troupe master', tint: 0xc84a4a, side: -1, quest: 'Put Marlo\'s three players on their marks',
+    hello: ['My players have gone to bronze, every one, and on a first night. Three marks on the stage past the maypole, three players in the wings.', 'A little fire wakes them and they follow your feet; a splash of water and they hold their places. The gold masks copy you, the silver one mirrors you, and the end one was always contrary.'],
+    thanks: ['Places! All three on their marks, and not one of them missed a cue. Take this, from the takings box.'] },
   posy: { world: 'span', name: 'Posy, the post-runner', tint: 0xb08a6a, side: 1, quest: 'Send Posy\'s three parcels down their lines',
     hello: ['Three parcels for three cottages, and not one line I can trust. One runs uphill, one sags like a hammock and the last does both.', 'Terra lifts my post masts, fire tightens hemp. Then a puff of wind from behind sends a parcel on its way.'],
     thanks: ['All three delivered, and nothing broken! You have the knack of the wire. This was in the dead-letter sack.'] },
@@ -324,6 +327,7 @@ export class Folk {
     if (G.level === 'tind' && this.hives) this.hivesTick(dt);
     if (G.level === 'wool' && G.wool && !this.done('wendel') && G.state.wool.pen) { G.state.folk.talked.wendel = 1; this.finish('wendel'); } // Wendel's strays, home
     if (G.level === 'span' && G.span && !this.done('posy') && G.state.span.posy.every(Boolean)) { G.state.folk.talked.posy = 1; this.finish('posy'); } // Posy's parcels, all three delivered
+    if (G.level === 'mum' && G.mum && !this.done('marlo') && G.state.mum.stage) { G.state.folk.talked.marlo = 1; this.finish('marlo'); } // Marlo's players, all three on their marks
     if (G.level === 'sway' && G.sway && !this.done('pim') && G.state.sway.pim) { G.state.folk.talked.pim = 1; this.finish('pim'); } // Pim's planks, all three level
     if (G.level === 'slip' && G.slip && !this.done('ottilie') && G.state.slip.ott) { G.state.folk.talked.ottilie = 1; this.finish('ottilie'); } // Ottilie's jugs, all three fired
     if (G.level === 'lode' && G.lode && !this.done('hobb') && G.state.lode.hobb) { G.state.folk.talked.hobb = 1; this.finish('hobb'); } // Hobb's chests, home in his barrow
