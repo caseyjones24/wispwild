@@ -6,6 +6,7 @@ import { sfx } from './audio.js';
 import { rumble } from './input.js';
 import { HeroLook } from './hero.js';
 
+const SPRINT = 1.5; // how much faster a sprint is than a run
 const RUN = 8.4, GLIDE_SPEED = 11, JUMP_V = 13.4, G_UP = 31, G_DOWN = 44, GLIDE_SINK = 2.3, DODGE_V = 18;
 const v3 = new THREE.Vector3();
 
@@ -79,8 +80,12 @@ export class Player {
     }
     this.dodgeT -= dt;
 
+    // --- sprint: click the left stick (or Ctrl) to run faster; it lasts until you stop moving ---
+    if (!this.frozen && input.pressed?.run && mag > 0.2) { this.sprint = !this.sprint; if (this.sprint) { sfx('dodge'); burst(v3.set(p.x, p.y + 0.2, p.z), { n: 10, color: 0xf3ead0, speed: 3, life: 0.35, size: 0.35, flat: true }); } }
+    if (mag < 0.2) this.stillT = (this.stillT || 0) + dt; else this.stillT = 0; if (this.stillT > 0.25 || this.frozen) this.sprint = false;
+
     // --- horizontal movement ---
-    const maxSp = (this.gliding ? GLIDE_SPEED : RUN * (G.runMul || 1)) * (this.wading ? 0.6 : 1);
+    const maxSp = (this.gliding ? GLIDE_SPEED : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1);
     if (this.dodgeT <= 0) {
       const acc = this.grounded ? 70 : (this.gliding ? 30 : 26);
       const tx = wx * mag * maxSp, tz = wz * mag * maxSp;
@@ -156,7 +161,7 @@ export class Player {
     const sq = this.landT > 0 ? 1 - this.landT * 1.6 : 1; this.model.scale.set(0.78 / Math.sqrt(sq), 0.78 * sq, 0.78 / Math.sqrt(sq));
     if (this.lockT <= 0) {
       if (this.grounded) {
-        if (sp > 0.6) { this.play('Running_A', 0.12, false, 0.75 + sp / RUN * 0.55); if ((this.stepT -= dt * sp) <= 0) { this.stepT = 2.6; sfx('step'); if (this.wading) burst(p, { n: 5, color: 0xbff4ff, speed: 2, life: 0.4, size: 0.3, flat: true, up: 1 }); else spawn(v3.set(p.x, p.y + 0.1, p.z), { x: 0, y: 0.6, z: 0 }, { color: 0xd8cfb8, life: 0.35, size: 0.3 }); } }
+        if (sp > 0.6) { if (this.sprint && sp > RUN && Math.random() < dt * 14) spawn(v3.set(p.x - Math.sin(this.yaw) * 0.5, p.y + 0.1, p.z - Math.cos(this.yaw) * 0.5), { x: 0, y: 0.6, z: 0 }, { color: 0xe8dcc0, life: 0.45, size: 0.35 }); this.play(this.sprint ? 'Running_B' : 'Running_A', 0.12, false, 0.75 + Math.min(sp, RUN * 1.1) / RUN * 0.55); if ((this.stepT -= dt * sp) <= 0) { this.stepT = 2.6; sfx('step'); if (this.wading) burst(p, { n: 5, color: 0xbff4ff, speed: 2, life: 0.4, size: 0.3, flat: true, up: 1 }); else spawn(v3.set(p.x, p.y + 0.1, p.z), { x: 0, y: 0.6, z: 0 }, { color: 0xd8cfb8, life: 0.35, size: 0.3 }); } }
         else this.play('Idle', 0.2);
       } else this.play('Jump_Idle', 0.15, false, this.gliding ? 0.5 : 1);
     }

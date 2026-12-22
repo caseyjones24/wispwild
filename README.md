@@ -100,6 +100,7 @@ A complete game with a beginning, five islands and an ending, plus side content 
 | Swap wisps | LB and RB | Q and E |
 | Talk, befriend | X | F |
 | Pause | Menu | Esc |
+| Sprint | Click the left stick (lasts until you stop) | Ctrl or C |
 | Map | View or d-pad up | M or Tab |
 | Call Loft the skyray | d-pad down | R |
 

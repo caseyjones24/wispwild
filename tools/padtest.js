@@ -18,6 +18,8 @@ const { chromium } = require('playwright');
   const y0 = await p.evaluate(() => __G.player.pos.y); await p.evaluate(() => { __pad.buttons[0] = { pressed: true, value: 1 }; }); await p.waitForTimeout(1200);
   console.log('jump rise', (await p.evaluate(() => __G.player.pos.y) - y0).toFixed(2), 'airborne', await p.evaluate(() => !__G.player.grounded));
   await p.evaluate(() => { __pad.buttons[0] = { pressed: false, value: 0 }; }); await p.waitForTimeout(1500);
+  await p.evaluate(() => { __pad.axes[1] = -1; }); await p.waitForTimeout(300); await press(10, 300); const spr = await p.evaluate(() => __G.player.sprint); await p.evaluate(() => { __pad.axes[1] = 0; }); await p.waitForTimeout(600);
+  console.log('sprint: left stick click starts it', spr, 'stopping ends it', !(await p.evaluate(() => __G.player.sprint)));
   const mapOpen = () => p.evaluate(() => __G.atlas.open);
   await press(8, 400); const v = await mapOpen(); await press(1, 400); const vc = !(await mapOpen());
   await press(12, 400); const d = await mapOpen(); await press(12, 400); const dc = !(await mapOpen());

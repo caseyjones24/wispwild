@@ -44,7 +44,7 @@ export class HeroLook {
     for (const o of [this.orb, this.orbCore]) { o.userData.global = true; o.frustumCulled = false; }
     this.col = new THREE.Color(0xbfefff); this.want = new THREE.Color();
     // scarf: two tails of a few points each, moved by gravity, your speed and a flutter, held at a fixed length
-    this.tails = [-1, 1].map((sd) => ({ sd, n: 8, len: sd < 0 ? 0.12 : 0.1, p: [], q: [] }));
+    this.tails = [-1, 1].map((sd) => ({ sd, n: 4, len: sd < 0 ? 0.12 : 0.1, p: [], q: [] }));
     const n = this.tails[0].n, verts = this.tails.length * n * 2;
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(verts * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(verts * 3), 3));
     const idx = []; this.tails.forEach((_, t) => { const o = t * n * 2; for (let i = 0; i < n - 1; i++) { const a = o + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }); geo.setIndex(idx);
@@ -84,7 +84,7 @@ export class HeroLook {
       for (let i = 0; i < T.n; i++) { // a flat strip, its width across your shoulders, narrowing to the tip
         const p = T.p[i], s = i / (T.n - 1), wd = 0.14 * (1 - s * 0.45), j = (o + i * 2) * 3;
         pos[j] = p.x - rx * wd; pos[j + 1] = p.y; pos[j + 2] = p.z - rz * wd; pos[j + 3] = p.x + rx * wd; pos[j + 4] = p.y; pos[j + 5] = p.z + rz * wd;
-        v3.set(0.11, 0.16, 0.32).lerp(v2.set(this.col.r, this.col.g, this.col.b), Math.pow(s, 1.6)).multiplyScalar(1 + Math.pow(s, 3) * 1.4); // midnight at the neck, wisp light at the tips
+        v3.set(0.11, 0.16, 0.32).lerp(v2.set(this.col.r, this.col.g, this.col.b).multiplyScalar(0.4), Math.pow(s, 1.6) * 0.6); // midnight with a hint of the wisp's colour: short and quiet, so it does not pull the eye
         cols[j] = cols[j + 3] = v3.x; cols[j + 1] = cols[j + 4] = v3.y; cols[j + 2] = cols[j + 5] = v3.z;
       }
     });
