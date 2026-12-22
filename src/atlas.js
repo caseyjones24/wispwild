@@ -186,7 +186,7 @@ export class Atlas {
     // isle names
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const i of L.isl) { const lv = LEVEL_OF(i.id); if (lv.startsWith('road-') || (i.R < 10 && i.id !== 'keep') || i.id === 'arena') continue; const name = LABEL[i.id] || (I[i.id] && I[i.id].name); if (!name) continue;
-      const big = i.R * (i.S || 1) > 30, y = Z(i.cz - i.R * (i.S || 1) * 0.55); ctx.font = `${(big ? 2.6 : 2) * u}px Georgia, serif`;
+      const big = i.R * (i.S || 1) > 30, y = Z(i.cz - i.R * (i.S || 1) * 0.55); ctx.font = `${(big ? 2.6 : 2) * u}px Alegreya, Georgia, serif`;
       ctx.lineWidth = u * 0.6; ctx.strokeStyle = 'rgba(8,10,22,.85)'; ctx.strokeText(name, X(i.cx), y); ctx.fillStyle = s[I[i.id]?.flag] || i.id === 'home' || i.id === 'keep' ? '#ffe7b0' : '#c9cfe0'; ctx.fillText(name, X(i.cx), y); }
     // you
     if (worldOfLevel(G.level) === this.world) { const p = G.player.pos, yw = window.__cam?.yaw ?? G.player.yaw, f = Math.atan2(-Math.sin(yw), Math.cos(yw)); // the way the camera faces

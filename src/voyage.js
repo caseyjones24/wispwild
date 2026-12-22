@@ -113,9 +113,9 @@ export class Voyage {
     });
     const sel = new THREE.Mesh(new THREE.TorusGeometry(1, 0.09, 6, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 2, 2.2) })); sel.rotation.x = Math.PI / 2; sc.add(sel);
     const shipMark = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.2, 0.8) })); shipMark.rotation.x = Math.PI / 2; sc.add(shipMark); shipMark.add(glowSprite(0xffd890, 3, 0.8));
-    const panel = document.createElement('div'); panel.style.cssText = 'position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);text-align:center;color:#eef2ff;text-shadow:0 0 1vh #000;pointer-events:none;font-family:Georgia,serif;display:none;z-index:30;min-width:60vw';
+    const panel = document.createElement('div'); panel.style.cssText = 'position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);text-align:center;color:#eef2ff;text-shadow:0 .2vh .8vh #000;pointer-events:none;font-family:Alegreya,Georgia,serif;display:none;z-index:30;min-width:60vw';
     document.body.appendChild(panel);
-    const top = document.createElement('div'); top.style.cssText = 'position:fixed;left:50%;top:6vh;transform:translateX(-50%);color:#cfd8ff;letter-spacing:0.5vh;font:2.2vh Georgia,serif;text-transform:uppercase;display:none;z-index:30;pointer-events:none'; top.textContent = 'The star map'; document.body.appendChild(top);
+    const top = document.createElement('div'); top.style.cssText = 'position:fixed;left:50%;top:6vh;transform:translateX(-50%);color:#f1e4c2;font:700 3vh "Alegreya SC",Georgia,serif;display:none;z-index:30;pointer-events:none'; top.textContent = 'The star map'; document.body.appendChild(top);
     return { sc, cam, planets, sel, shipMark, panel, top, look: new THREE.Vector3(), camPos: new THREE.Vector3(0, 80, 110) };
   }
   known(w) { return !w.locked && (w.id === 'wisp' || !!this.G.state.wonders?.[w.id]); }
@@ -129,7 +129,7 @@ export class Voyage {
     const w = WORLDS[this.map.sel], here = w.id === worldOf(this.G.region), k = this.known(w);
     const name = k ? w.name : '? ? ?', sub = k ? w.sub : 'Somewhere out here. Nobody has found it yet.';
     const act = !k ? '' : here ? 'You are here' : `<span class="btn a">A</span> Sail to ${w.name}`;
-    this.mapData.panel.innerHTML = `<div style="font-size:6vh;letter-spacing:0.2vh">${name}</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 2.4vh">${sub}</div><div style="font:2.4vh sans-serif">${act} &nbsp;&nbsp; <span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`;
+    this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">${name}</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 2.4vh">${sub}</div><div style="font:2.4vh sans-serif">${act} &nbsp;&nbsp; <span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`;
   }
   updateMap(dt) {
     const M = this.mapData, m = this.map; m.t += dt; this.t += dt;

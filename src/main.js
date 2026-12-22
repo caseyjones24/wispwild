@@ -288,24 +288,15 @@ function solarFinale() {
   burst(G.player.pos.clone().setY(G.player.pos.y + 2), { n: 160, color: 0xffe8a0, speed: 12, life: 2.2, size: 0.8, up: 6 });
   save(); G.solarT = 2.5;
 }
+function endPage(lines, facts) { return lines.map((l) => `<p class="pg-next">${l}</p>`).join('') + `<p class="pg-foot">${facts}</p>`; }
 function solarPanel() {
-  const s = G.state, mins = Math.max(1, Math.round((s.playSecs || 0) / 60)), bl = Object.keys(s.blossoms || {}).length;
-  ui.openPause([
-    { label: () => 'Wispwild, Cinderglass, Rimehollow, Clockroot and Tidewell: every world around the sun is awake.', act: () => {} },
-    { label: () => `${WORLD_HEARTS.length} hearts awake &nbsp;&middot;&nbsp; ${bl} heart blossoms &nbsp;&middot;&nbsp; ${s.motes} motes &nbsp;&middot;&nbsp; about ${mins} min`, act: () => {} },
-    { label: () => 'Thank you for playing Wispwild', act: () => {} },
-    { label: () => 'Keep exploring', act: () => ui.closePause() },
-  ], 'Five Worlds', false); ui.pause.sel = 3; ui.drawPause();
+  const s = G.state, bl = Object.keys(s.blossoms || {}).length, page = () => endPage(['Wispwild, Cinderglass, Rimehollow, Clockroot and Tidewell. Every world around the sun is awake.', 'Thank you for playing.'], `${WORLD_HEARTS.length} hearts &nbsp;&middot;&nbsp; ${bl} heart blossoms &nbsp;&middot;&nbsp; ${s.motes} motes &nbsp;&middot;&nbsp; ${playTime()}`);
+  ui.openPause([{ label: () => 'Keep exploring', act: () => ui.closePause(), page }], 'Five Worlds', false);
 }
 function showEnding() {
-  const s = G.state, mins = Math.max(1, Math.round((s.playSecs || 0) / 60)), ups = Object.keys(s.up).length;
-  save();
-  ui.openPause([
-    { label: () => 'The Hush is gone and every isle is awake.', act: () => {} },
-    { label: () => `${s.wisps.length} wisps &nbsp;&middot;&nbsp; ${s.motes} motes in hand &nbsp;&middot;&nbsp; ${ups} of ${UPGRADES.length} upgrades &nbsp;&middot;&nbsp; about ${mins} min`, act: () => {} },
-    { label: () => 'Thank you for playing Wispwild', act: () => {} },
-    { label: () => 'Keep exploring', act: () => ui.closePause() },
-  ], 'Dawn', false); ui.pause.sel = 3; ui.drawPause();
+  const s = G.state, ups = Object.keys(s.up).length; save();
+  const page = () => endPage(['The Hush is gone, and every isle is awake.', 'Sable is watching the sunrise from the lighthouse. There are still trials to finish and far lights in the sky.'], `${s.wisps.length} wisps &nbsp;&middot;&nbsp; ${s.motes} motes &nbsp;&middot;&nbsp; ${ups} of ${UPGRADES.length} upgrades &nbsp;&middot;&nbsp; ${playTime()}`);
+  ui.openPause([{ label: () => 'Keep exploring', act: () => ui.closePause(), page }], 'Dawn', false);
 }
 
 // What Sable gives when enough sparklings are home: [count needed, what Sable says, reward text, what it does]

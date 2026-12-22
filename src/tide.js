@@ -96,8 +96,8 @@ export class Tide {
 
   // ---------- the tide gauge ----------
   hud() {
-    const bar = document.createElement('div'); bar.style.cssText = 'position:absolute;left:0;top:10.5vh;display:none;align-items:center;gap:1vh;font:2.2vh sans-serif;color:#e0f6ff;text-shadow:0 0 0.6vh #000';
-    bar.innerHTML = '<span style="font-size:3vh">&#8776;</span><div style="width:18vh;height:1.3vh;border-radius:1vh;background:rgba(10,20,40,.55);overflow:hidden;box-shadow:0 0 0 0.2vh rgba(220,240,255,.5)"><div class="tfill" style="height:100%;width:0;background:linear-gradient(90deg,#3a9ad8,#9ae8ff)"></div></div><span class="tlab"></span>';
+    const bar = document.createElement('div'); bar.style.cssText = 'position:absolute;left:0;top:10.5vh;display:none;align-items:center;gap:1vh;font:2.2vh sans-serif;color:#e0f6ff;text-shadow:0 1px 3px #000';
+    bar.innerHTML = '<span style="font-size:3vh">&#8776;</span><div style="width:18vh;height:1.2vh;background:rgba(11,13,22,.75);overflow:hidden;border:.2vh solid rgba(241,228,194,.45)"><div class="tfill" style="height:100%;width:0;background:#4fa6d6"></div></div><span class="tlab"></span>';
     (document.getElementById('hud') || document.body).appendChild(bar); this.bar = bar; this.fill = bar.querySelector('.tfill'); this.lab = bar.querySelector('.tlab');
   }
 

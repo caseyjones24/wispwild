@@ -110,8 +110,8 @@ export class Rime {
 
   // ---------- the warmth bar and the frost at the edges of the screen ----------
   hud() {
-    const bar = document.createElement('div'); bar.style.cssText = 'position:absolute;left:0;top:10.5vh;display:none;align-items:center;gap:1vh;font:2.2vh sans-serif;color:#dff2ff;text-shadow:0 0 0.6vh #000';
-    bar.innerHTML = '<span style="font-size:3vh">&#10052;</span><div style="width:18vh;height:1.3vh;border-radius:1vh;background:rgba(10,20,40,.55);overflow:hidden;box-shadow:0 0 0 0.2vh rgba(220,240,255,.5)"><div class="rfill" style="height:100%;width:100%;background:linear-gradient(90deg,#7fd0ff,#ffd38a)"></div></div>';
+    const bar = document.createElement('div'); bar.style.cssText = 'position:absolute;left:0;top:10.5vh;display:none;align-items:center;gap:1vh;font:2.2vh sans-serif;color:#dff2ff;text-shadow:0 1px 3px #000';
+    bar.innerHTML = '<span style="font-size:3vh">&#10052;</span><div style="width:18vh;height:1.2vh;background:rgba(11,13,22,.75);overflow:hidden;border:.2vh solid rgba(241,228,194,.45)"><div class="rfill" style="height:100%;width:100%;background:#e8a03c"></div></div>';
     (document.getElementById('hud') || document.body).appendChild(bar); this.bar = bar; this.fill = bar.querySelector('.rfill');
     const fr = document.createElement('div'); fr.style.cssText = 'position:fixed;inset:0;pointer-events:none;opacity:0;z-index:4;background:radial-gradient(ellipse at center, rgba(200,230,255,0) 45%, rgba(210,235,255,.55) 78%, rgba(235,248,255,.95) 100%)';
     document.body.appendChild(fr); this.frost = fr;
@@ -217,7 +217,7 @@ export class Rime {
     if (!busy && this.inLake(p.x, p.z) && !pl.standingOn && p.y < this.lake.y + 0.2) { sfx('splash'); burst(v3.set(p.x, this.lake.y, p.z), { n: 30, color: 0xcfeaff, speed: 5, life: 0.8, size: 0.5, up: 3 }); this.chill('The water is ice-cold. Freeze a way across with Tide.', this.safe); }
 
     this.bar.style.display = awake ? 'none' : 'flex'; this.fill.style.width = `${Math.max(0, this.warmth) * 100}%`;
-    this.fill.style.background = this.warmth < 0.3 ? 'linear-gradient(90deg,#7fd0ff,#bfe6ff)' : 'linear-gradient(90deg,#7fd0ff,#ffd38a)';
+    this.fill.style.background = this.warmth < 0.3 ? '#9fd6f2' : '#e8a03c'; // cold blue when it runs low
     const cold = Math.max(0, 1 - this.warmth / 0.6); this.frost.style.opacity = (cold * cold * 0.9).toFixed(3);
   }
   chill(msg, to) {
