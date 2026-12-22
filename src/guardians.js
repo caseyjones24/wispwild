@@ -8,7 +8,7 @@
 //     hide is too wet for fire: gust it dry, then ember.
 // Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
 import * as THREE from 'three';
-import { P, groundAt, ISLANDS, WF, WO, TR, LD, colliders } from './world.js';
+import { P, groundAt, ISLANDS, WF, WO, TR, LD, SD, colliders } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -1143,9 +1143,65 @@ class Ram extends Guardian {
     if ((wantWater || k === 'tide') && !this.open) for (const m of this.stones()) if (m.hot && Math.hypot(m.pos.x - p.x, m.pos.z - p.z) < 22) consider(this.G.lode.aimPt(m), 0.45); }
 }
 
+// ---------- Slipdale: the Daubgiant ----------
+// A giant of soft clay by its slip pool. Every blow sinks into soft clay and does nothing. Ember bakes it hard (`BAKE_T`):
+// then it is brittle, and anything cracks it (a ground pound beside it twice). It lumbers back to its pool to soften itself;
+// Tide on it softens it at once. Soft, it throws clods and stamps.
+const BAKE_T = 6;
+class Daubgiant extends Guardian {
+  constructor(G) {
+    super(G, 'slip', 'the Daubgiant', 'slip', 9, 3); this.heartKey = 'heart30'; this.intro = 'Soft as river clay';
+    this.hint = 'Every blow sinks into soft clay. Bake it hard first: then it cracks.';
+    this.home = P('slip', SD.guard.x, SD.guard.z); this.pool = P('slip', SD.pool.x, SD.pool.z); this.pos.copy(this.home); this.yaw = 0; this.bakeT = 0; this.shotT = 2; this.stompT = 5;
+    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })); this.mat = L(0x948f86); const dark = L(0x4a3e36);
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const b = this.body = new THREE.Group(); this.obj.add(b);
+    add(b, new THREE.SphereGeometry(1.7, 12, 9), this.mat, 0, 2.6, 0).scale.set(1, 1.15, 0.85); add(b, new THREE.SphereGeometry(1.0, 10, 8), this.mat, 0, 4.6, 0.1);
+    this.arms = [-1, 1].map((e) => { const g = new THREE.Group(); g.position.set(e * 1.8, 3.4, 0); b.add(g); add(g, new THREE.CylinderGeometry(0.45, 0.6, 2.4, 8), this.mat, 0, -1.2, 0); add(g, new THREE.SphereGeometry(0.7, 8, 6), this.mat, 0, -2.5, 0); return g; });
+    this.legs = [-1, 1].map((e) => { const g = new THREE.Group(); g.position.set(e * 0.8, 1.4, 0); b.add(g); add(g, new THREE.CylinderGeometry(0.55, 0.7, 1.4, 8), this.mat, 0, -0.7, 0); return g; });
+    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.17, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffc070 }), e * 0.38, 4.75, 0.9));
+    add(b, new THREE.BoxGeometry(0.7, 0.12, 0.1), dark, 0, 4.25, 0.95);
+    // its slip pool: a round of wet grey clay
+    { const pm = lvl(new THREE.Mesh(new THREE.CircleGeometry(SD.pool.r * 1.6, 20), new THREE.MeshLambertMaterial({ color: 0x6a6a68 })), 'slip'); pm.rotation.x = -Math.PI / 2; pm.position.copy(this.pool).setY(this.pool.y + 0.06); G.scene.add(pm); }
+    this.glow = glowSprite(0xff9a50, 0.01, 0.7); this.glow.position.y = 3; this.obj.add(this.glow);
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.pos.x, this.pos.z, this.pos.y + 4); this.bakeT = 0; this.look(); this.obj.position.copy(this.pos); this.obj.rotation.set(0, 0, 0); this.body.scale.set(1, 0.92, 1); this.obj.visible = !this.dead; }
+  get open() { return this.bakeT > 0; }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 3.0, this.pos.z); }
+  close() { this.bakeT = Math.min(this.bakeT, 0.4); }
+  look() { this.mat.color.setHex(this.bakeT > 0 ? 0xc0643a : 0x948f86); }
+  bake() { const G = this.G; this.bakeT = BAKE_T; this.took = 0; this.look(); sfx('brazier'); burst(this.hitSphere().clone(), { n: 50, color: 0xff9a50, speed: 7, life: 0.8, size: 0.55, up: 2 }); G.ui.banner('baked hard', 'Brittle!', 'Crack it before it softens'); G.hintOnce('slip-guard-open', 'Baked hard and brittle: hit it now, or pound the ground beside it. It will make for its pool.', 6); }
+  soften(quiet) { this.bakeT = 0; this.look(); if (!quiet) { sfx('splash'); burst(this.hitSphere().clone(), { n: 30, color: 0xd8e8f0, speed: 5, life: 0.7, size: 0.5 }); } }
+  update(dt) {
+    if (this.dead) { this.obj.visible = false; return; }
+    if (!this.tick(dt)) { this.obj.position.copy(this.pos); return; }
+    const G = this.G, pl = G.player, p = this.pos, toP = v3.set(pl.pos.x - p.x, 0, pl.pos.z - p.z), dP = toP.length() || 1;
+    const move = (vx, vz) => { const nx = p.x + vx * dt, nz = p.z + vz * dt, gy = groundAt(nx, nz, p.y + 2); if (gy === -Infinity || gy < p.y - 2.5 || Math.hypot(nx - this.home.x, nz - this.home.z) > 22) return false; p.x = nx; p.z = nz; p.y = gy; return true; };
+    const face = (x, z, k) => { const want = Math.atan2(x, z); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += Math.max(-k * dt, Math.min(k * dt, d)); };
+    const walk = (k) => { this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * k + i * Math.PI) * 0.5); this.arms.forEach((g, i) => g.rotation.x = -Math.sin(this.t * k + i * Math.PI) * 0.4); };
+    if (this.open) { // baked: stiff and slow, it makes for its pool to soften
+      this.bakeT -= dt; const tx = this.pool.x - p.x, tz = this.pool.z - p.z, d = Math.hypot(tx, tz); face(tx, tz, 2); if (d > 1.5) move(tx / d * 1.6, tz / d * 1.6); walk(4);
+      if (Math.random() < dt * 6) spawn(v3b.set(p.x + (Math.random() - 0.5) * 2, p.y + 3 + Math.random() * 2, p.z + (Math.random() - 0.5) * 2), { x: 0, y: 1.2, z: 0 }, { color: 0xff9a50, life: 0.6, size: 0.4 });
+      if (d < 1.8 && this.bakeT > 0.6) { this.bakeT = 0.6; G.hintOnce('slip-guard-pool', 'Back in its pool, the clay goes soft again.', 5); }
+      if (this.bakeT <= 0) { this.soften(); this.shotT = 1.5; } }
+    else { face(toP.x, toP.z, 2.5); if (dP > 6) move(Math.sin(this.yaw) * 2.6, Math.cos(this.yaw) * 2.6); walk(5);
+      if ((this.shotT -= dt) <= 0) { this.shotT = 2.4; const from = v3b.set(p.x, p.y + 4.4, p.z).clone(); this.shoot(from, pl.pos.clone().setY(pl.pos.y + 0.8), 13, 0x8a7a68, 0.25); this.arms[1].rotation.x = -2; }
+      if ((this.stompT -= dt) <= 0) { this.stompT = 6.5; this.ringOut(p.clone(), 0xb09a7e, 8); G.shake(0.4); } }
+    this.touch(2.0, 5.0); this.pose();
+  }
+  pose() { const o = this.obj; o.position.copy(this.pos); o.rotation.set(0, this.yaw, 0); this.glow.scale.setScalar(this.open ? 4 : 0.01); this.body.position.y = this.open ? 0 : Math.sin(this.t * 3) * 0.06; }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.open) this.hurt(1, pos.clone()); else this.bake(); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.open) { this.soften(); this.G.hintOnce('slip-guard-wet', 'Water softens it again. Not that!', 5); } return true; }
+  gust(pl, f) { if (!this.awake) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 9 && (dx * f.x + dz * f.z) / (d || 1) > 0.4) { if (this.open) this.hurt(1, this.hitSphere().clone()); else this.clang(this.hitSphere().clone()); } }
+  pound(q) { if (this.open && Math.hypot(q.x - this.pos.x, q.z - this.pos.z) < 5.5) this.hurt(2, q.clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.4; }
+  targets(consider, wantFire, wantWater) { if (!this.awake) return; const k = this.G.spells.kind; if (wantFire || k === 'ember' || (this.open && k === 'gale')) consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G), new Daubgiant(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

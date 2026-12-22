@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 44, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright, Trundlewick and Lodemoor
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 45, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright, Trundlewick, Lodemoor and Slipdale
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -1241,6 +1241,94 @@ const { chromium } = require('playwright');
     const fr = D.from; T.tp(fr.x - D.dir.x * 30, fr.y + 1, fr.z - D.dir.z * 30); const nx0 = __G.atlas.next, goal = __G.lode.lamps?.[0]?.pos || __G.lode.heart.pos; __G.atlas.next = () => ({ at: goal.clone(), text: 'test' }); D.guideT = 0; /* a goal on this world, whatever the story says */ __sim(60); o.beam = D.guideBeam.visible; __G.atlas.next = nx0; T.unplain(); return o; });
   check('the Lodestar: heat the stone under the lift only once the socket\'s fire is out; a pillar on the ring draws the hanging slabs into a stair; the ladder of sockets round the needle, the burning arm cooled first; the garrison; the Lodestar Brooch\'s beam',
     r.seen && r.stuck && r.bCool && r.up && r.f1 && r.stair && r.s0 && r.s1 && r.f2 && r.r2Cool && r.rungs === 3 && r.top && r.guards === 6 && r.done && r.shard && r.beam, JSON.stringify(r));
+
+  // Slipdale: soft clay columns lean a step for each gust until they rest on something, bake hard with ember, soften with
+  // Tide, give under you while soft, and Terra raises one on an empty bed. East: walk on a soft one and it slumps; raise it,
+  // bake it mid-lean (the feat), soften it, lean it onto the mesa's rim, bake, walk up. North: raise one at the edge and lay it
+  // across to the islet. West: soften the baked one, stand it up, lean it onto the stack; on the stack raise one and lay it out
+  // over the islet; the islet's own leans back onto the stack. The blossom: exactly two steps over. Ottilie's jugs; the heart.
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, Sl = G.slip, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip']; G.peace = true; o.found = !!s.wonders.slip;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'slip') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'slip'; T.plain();
+    const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, P3 = pl.pos.constructor;
+    const walkAlong = (c, goal, ok, n = 600) => { const a = c.ramp.a, b = c.ramp.b, L = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L; T.tp(a.x - ux * 4.5, c.bed.y + 1, a.z - uz * 4.5); __sim(10);
+      for (let i = 0; i < n && !ok(); i++) { const t = pl.pos, k = (t.x - a.x) * ux + (t.z - a.z) * uz; T.face(k < L + 1 ? a.x + ux * (k + 3) : goal.x, k < L + 1 ? a.z + uz * (k + 3) : goal.z); __sim(1, { axes: { moveY: -1 } }); } return ok(); };
+    const lightAt = (i) => { const l = Sl.lamps[i], d = Math.hypot(pl.pos.x - l.pos.x, pl.pos.z - l.pos.z); if (d < 6) { const ux = (pl.pos.x - l.pos.x) / (d || 1), uz = (pl.pos.z - l.pos.z) / (d || 1); for (let j = 0; j < 120 && Math.hypot(pl.pos.x - l.pos.x, pl.pos.z - l.pos.z) < 6.5; j++) { T.face(pl.pos.x + ux, pl.pos.z + uz); __sim(1, { axes: { moveY: -1 } }); } }
+      T.face(l.pos.x, l.pos.z); __sim(2); cast('ember'); __sim(60); return !!s.slip.lamps[i]; };
+    const gusts = (c, n) => { for (let k = 0; k < n; k++) { cast('gale'); __sim(50); } return c.lean; }, at = (c, back, side = 0) => { T.tp(c.bed.x - c.dir.x * back + c.dir.z * side, c.bed.y + 1, c.bed.z - c.dir.z * back - c.dir.x * side); __sim(10); T.face(c.bed.x, c.bed.z); __sim(2); };
+    const onTop = (I, r) => () => pl.grounded && pl.pos.y > I.cy - 0.3 && Math.hypot(pl.pos.x - I.cx, pl.pos.z - I.cz) < r;
+    // east
+    { const c = Sl.colE; at(c, 5); gusts(c, 2); o.walkable = c.ramp.w > 0; const a = c.ramp.a; T.tp(a.x - c.dir.x * 1.5, c.bed.y + 1, a.z - c.dir.z * 1.5); __sim(10);
+      for (let i = 0; i < 200 && c.state === 'up'; i++) { T.face(Sl.mesa.x, Sl.mesa.z); __sim(1, { axes: { moveY: -1 } }); } o.slump = c.state === 'mound';
+      __sim(30); at(c, 5); cast('terra'); __sim(60); o.raised = c.state === 'up' && c.k === 1 && c.lean === 0;
+      cast('gale'); __sim(3); const mid = c.moving; cast('ember'); for (let i = 0; i < 30 && c.soft; i++) __sim(1); o.caught = mid && !c.soft && c.lean > 0.02 && c.lean < Math.PI / 8 - 0.02;
+      for (let i = 0; i < 200 && !s.solved['m-slip-feat']; i++) __sim(1); o.feat = !!s.solved['m-slip-feat']; for (let w = 0; w < 400 && G.celeb; w++) __sim(1);
+      at(c, 5); const l0 = c.lean; cast('gale'); __sim(20); o.hard = Math.abs(c.lean - l0) < 0.01; cast('tide'); __sim(40); o.softened = c.soft; gusts(c, 3); o.rest = c.rest; cast('ember'); __sim(40);
+      o.east = walkAlong(c, Sl.mesa, () => pl.grounded && pl.pos.y > Sl.mesaTop - 0.3 && !Sl.riding(c)) && lightAt(0); }
+    // north
+    { const c = Sl.colN; at(c, 5); cast('terra'); __sim(60); gusts(c, 4); o.nRest = c.rest; cast('ember'); __sim(40); const L = Sl.lamps[1].pos;
+      o.north = walkAlong(c, L, () => pl.grounded && pl.pos.z < L.z + 12 && !Sl.riding(c)) && lightAt(1); }
+    // west
+    { const c = Sl.colW, SI = Sl.stackI; at(c, -6); cast('tide'); __sim(40); o.wSoft = c.soft; cast('gale'); __sim(50); o.wUp = c.lean < 0.02;
+      gusts(c, 4); o.wRest = c.rest && c.dir.x < -0.9; cast('ember'); __sim(40); o.stack = walkAlong(c, new P3(SI.cx, 0, SI.cz), onTop(SI, 5.5));
+      const cs = Sl.colS; at(cs, 3.5); cast('terra'); __sim(60); at(cs, 3.5); gusts(cs, 4); cast('ember'); __sim(40); const L = Sl.lamps[2].pos;
+      o.out = walkAlong(cs, L, () => pl.grounded && pl.pos.y < cs.bed.y - 5 && Math.hypot(pl.pos.x - L.x, pl.pos.z - L.z) < 12, 700); o.west = lightAt(2);
+      const cb = Sl.colB; at(cb, 5); gusts(cb, 3); o.bRest = cb.rest; cast('ember'); __sim(40); o.back = walkAlong(cb, new P3(SI.cx, 0, SI.cz), onTop(SI, 5.5)); }
+    // the blossom: two steps, no more
+    { const c = Sl.colX; at(c, 5); gusts(c, 2); cast('ember'); __sim(40); o.two = Math.abs(c.lean - Math.PI / 4) < 0.02; walkAlong(c, Sl.blossomAt, () => !!s.blossoms?.['slip-high'], 400); o.blossom = !!s.blossoms?.['slip-high']; }
+    // Ottilie: wet, throw, fire
+    { const wh = Sl.ott; for (const w of wh) { const ix = Sl.isl.cx - w.pos.x, iz = Sl.isl.cz - w.pos.z, il = Math.hypot(ix, iz); T.tp(w.pos.x + ix / il * 4, w.pos.y + 0.5, w.pos.z + iz / il * 4); /* from the island side */ __sim(10); T.face(w.pos.x, w.pos.z); __sim(2); cast('tide'); __sim(40); cast('gale'); __sim(40); cast('ember'); __sim(40); }
+      o.jugs = wh.filter((w) => w.st === 'fired').length; o.ott = !!s.slip.ott; for (let i = 0; i < 300 && !G.ui.dialogueActive() && !G.folk.done('ottilie'); i++) __sim(1); for (let w = 0; w < 60 && G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); for (let w = 0; w < 400 && G.celeb; w++) __sim(1); o.thanked = G.folk.done('ottilie'); }
+    const hh = Sl.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart30; T.unplain(); return o; });
+  check('Slipdale: a gust leans soft clay until it rests on something, ember bakes it (once mid-lean: the feat), Tide softens it, it slumps under you, Terra raises one on a bed; columns onto the mesa, across to the north islet, onto the stack and out to the west islet and back; the blossom at two steps; Ottilie\'s jugs; the Kiln Heart',
+    r.found && r.there && r.walkable && r.slump && r.raised && r.caught && r.feat && r.hard && r.softened && r.rest && r.east && r.nRest && r.north && r.wSoft && r.wUp && r.wRest && r.stack && r.out && r.west && r.bRest && r.back && r.two && r.blossom && r.jugs === 3 && r.thanked && r.heart, JSON.stringify(r));
+
+  // the Daubgiant: blows sink into soft clay; ember bakes it hard and brittle, then anything cracks it; Tide softens it again
+  r = await ev(async () => { const G = __G, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.slip;
+    g.since = G.time - 30; T.tp(g.home.x + 10, g.home.y + 1, g.home.z + 2); for (let i = 0; i < 150 && !g.awake; i++) __sim(1); o.woke = g.awake;
+    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('gale'); __sim(30); o.shrug = g.hp === g.maxHp; }
+    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(25); o.baked = g.open; T.face(g.hitSphere().x, g.hitSphere().z); __sim(2); cast('tide'); __sim(30); o.wet = !g.open && g.hp === g.maxHp; }
+    let bakes = 0; for (let c = 0; c < 8 && !g.dead; c++) { pl.hp = pl.maxHp; const hs = g.hitSphere(); T.tp(hs.x + 7, g.pos.y + 1, hs.z + 1); __sim(3); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(25); if (g.open) bakes++;
+      for (let k = 0; k < 4 && g.open && !g.dead; k++) { const h2 = g.hitSphere(); T.face(h2.x, h2.z); __sim(2); cast('ember'); __sim(25); pl.hp = pl.maxHp; } for (let k = 0; k < 300 && g.open; k++) { __sim(1); pl.hp = pl.maxHp; } }
+    o.bakes = bakes; o.dead = g.dead; o.charm = !!s.guard.slip;
+    // the Daub Charm: a dodge leaves a clay double, and a gloomling near it goes for it
+    const worn = s.charms.slice(); s.charms = ['daub']; const { Gloomling } = await import('./src/entities.js'), sp = g.home.clone().setX(g.home.x + 30); sp.y = G.groundAt ? G.groundAt(sp.x, sp.z, sp.y + 4) : sp.y;
+    const gl = new Gloomling(sp, G.scene, 'slip'); gl.fearless = true; gl.obj.userData.level = 'slip'; G.gloomlings.push(gl); G.peace = false; /* fearless: the woken isle is all light */
+    pl.hp = pl.maxHp; T.tp(gl.pos.x + 6, gl.pos.y + 1, gl.pos.z); __sim(10); __sim(1, { press: ['dodge'], axes: { moveX: 1 } }); __sim(1); o.decoy = !!G.decoy; const dp = G.decoy?.pos.clone(); T.tp(gl.pos.x + 14, gl.pos.y + 1, gl.pos.z + 9);
+    __sim(50); pl.hp = pl.maxHp; o.drawn = dp ? Math.hypot(gl.pos.x - dp.x, gl.pos.z - dp.z) < 2 && Math.hypot(gl.pos.x - pl.pos.x, gl.pos.z - pl.pos.z) > 8 : false; /* at the double, not at you */ gl.dead = true; gl.obj.visible = false;
+    G.peace = true; s.charms = worn; return o; });
+  check('the Daubgiant: blows sink into soft clay; ember bakes it brittle and anything cracks it; Tide softens it; the Daub Charm\'s clay double draws gloomlings',
+    r.woke && r.shrug && r.baked && r.wet && r.bakes >= 3 && r.dead && r.charm && r.decoy && r.drawn, JSON.stringify(r));
+
+  // the Bottle Kiln: the hearth sets soft clay near it in a few breaths. Raise a column by it and wait: it sets upright.
+  // Soften it, put the fire out, lean it onto the first floor's rim at leisure, and the rekindled hearth sets it there.
+  // Ride a column raised under your own feet up to the second floor. Leaned at the chimney, the column rests on the baked
+  // post in its way; soften the post and knock it flat, and the column leans on onto the chimney's rim. The Kiln Mitts.
+  r = await ev(async () => { const G = __G, s = G.state, D = G.skiln, Sl = G.slip, pl = G.player, o = {}, y0 = D.y0; G.peace = true; T.plain(); const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    const walkAlong = (c, goal, ok, n = 600) => { const a = c.ramp.a, b = c.ramp.b, L = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L; T.tp(a.x - ux * 4.5, c.bed.y + 1, a.z - uz * 4.5); __sim(10);
+      for (let i = 0; i < n && !ok(); i++) { const t = pl.pos, k = (t.x - a.x) * ux + (t.z - a.z) * uz; T.face(k < L + 1 ? a.x + ux * (k + 3) : goal.x, k < L + 1 ? a.z + uz * (k + 3) : goal.z); __sim(1, { axes: { moveY: -1 } }); } return ok(); };
+    // the hearth
+    { const c = D.colG; T.tp(c.bed.x - c.dir.x * 4, c.bed.y + 1, c.bed.z - c.dir.z * 4); __sim(10); T.face(c.bed.x, c.bed.z); __sim(2); cast('terra'); for (let i = 0; i < 500 && c.soft; i++) __sim(1); o.setUp = !c.soft && c.lean < 0.02;
+      cast('tide'); __sim(40); const h = D.hearth.top; T.tp(h.x - D.dir.x * 5, h.y + 1, h.z - D.dir.z * 5); __sim(10); T.face(h.x, h.z); __sim(2); cast('tide'); __sim(40); o.out = !D.hearth.lit && c.soft; /* the column stands between you and the hearth: douse it from the side */
+      T.tp(c.bed.x - c.dir.x * 4, c.bed.y + 1, c.bed.z - c.dir.z * 4); __sim(10);
+      for (let k = 0; k < 3; k++) { T.face(c.bed.x, c.bed.z); __sim(2); cast('gale'); __sim(90); } o.rest = c.rest && c.soft && c.lean > 0.8; for (let i = 0; i < 1200 && c.soft; i++) __sim(1); o.relit = D.hearth.lit && !c.soft && c.lean > 0.8;
+      o.f1 = walkAlong(c, D.f1, () => pl.grounded && Math.abs(pl.pos.y - (y0 + 8)) < 0.4 && Math.hypot(pl.pos.x - D.f1.x, pl.pos.z - D.f1.z) < 6.5 && !Sl.riding(c)); __sim(5); o.seen = !!s.skiln.seen; }
+    // the first floor: a column raised under your feet
+    { const c = D.colR; for (let i = 0; i < 300 && Math.hypot(pl.pos.x - c.bed.x, pl.pos.z - c.bed.z) > 0.4; i++) { T.face(c.bed.x, c.bed.z); __sim(1, { axes: { moveY: -1 } }); } __sim(5);
+      cast('terra'); for (let i = 0; i < 80 && c.state !== 'up'; i++) __sim(1); o.lifted = c.state === 'up' && pl.pos.y > y0 + 14.8; const f2 = D.f2; for (let i = 0; i < 40; i++) { T.face(f2.x, f2.z); __sim(1, { axes: { moveY: -1 } }); } __sim(30);
+      o.f2 = pl.grounded && Math.abs(pl.pos.y - (y0 + 15)) < 0.4; }
+    // the second floor: the post stops it short; soften the post, knock it flat, lean on
+    { const P = D.post, c = D.colT, behind = () => { T.tp(c.bed.x - D.dir.x * 4, y0 + 16, c.bed.z - D.dir.z * 4); __sim(10); T.face(c.bed.x, c.bed.z); __sim(2); };
+      behind(); for (let k = 0; k < 3; k++) { cast('gale'); __sim(50); } o.blocked = c.rest && c.lean > 0.3 && c.lean < 0.7 && c.ramp.w < 0;
+      T.tp(P.bed.x - D.side.x * 4, y0 + 16, P.bed.z - D.side.z * 4); __sim(10); T.face(P.bed.x, P.bed.z); __sim(2); cast('tide'); __sim(40); o.pSoft = P.soft; for (let k = 0; k < 4; k++) { cast('gale'); __sim(50); } o.flat = P.lean > 1.3;
+      behind(); for (let k = 0; k < 2; k++) { cast('gale'); __sim(50); } o.onChim = c.rest && c.lean > 0.75 && c.lean < 0.95; cast('ember'); __sim(40);
+      o.top = walkAlong(c, D.chim, () => pl.grounded && pl.pos.y > y0 + 22.7 && !Sl.riding(c)); }
+    __sim(30); o.guards = D.guards.length; for (const g of D.guards) if (!g.dead) g.die(G); __sim(30); const ch = D.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(10); T.face(ch.x, ch.z); __sim(2); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    o.done = !!s.skiln.done && G.kilnMitts; const sh = G.missions.shards['slip-skiln']; o.shard = !!sh && !!s.solved['m-' + sh.id];
+    // the Kiln Mitts: a ground pound sets the ground alight
+    { const f0 = G.spells.fireAt; let hits = 0; G.spells.fireAt = function (...a) { hits++; return f0.apply(this, a); }; const fr = D.from; T.tp(fr.x, fr.y + 1, fr.z); __sim(20); __sim(1, { press: ['jump'], held: ['jump'] }); __sim(14, { held: ['jump'] }); __sim(1, { press: ['dodge'] }); __sim(60); G.spells.fireAt = f0; o.mitts = hits > 0; }
+    T.unplain(); return o; });
+  check('the Bottle Kiln: the hearth sets a column upright unless you are quick; soften it, douse the fire, lean it and the rekindled hearth sets it on the rim; ride a column raised under your feet; the baked post stops the column short until it is softened and knocked flat; the Kiln Mitts',
+    r.setUp && r.out && r.rest && r.relit && r.f1 && r.seen && r.lifted && r.f2 && r.blocked && r.pSoft && r.flat && r.onChim && r.top && r.guards === 6 && r.done && r.shard && r.mitts, JSON.stringify(r));
 
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;

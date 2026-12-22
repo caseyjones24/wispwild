@@ -63,6 +63,7 @@ export class Player {
   poundLand(G, gy) { // the shockwave: throws foes (and flips shelled ones), and anything listening for a heavy landing hears it
     const p = this.pos, R = POUND_R * (G.charms?.on('anvil') ? 2 : 1); this.pound = 0; this.landT = 0.25; this.dodgeCd = 0.3; sfx('land'); sfx('dodge'); rumble(0.8, 0.5, 140); G.shake(0.4); // the Anvil Charm: twice as wide
     burst(v3.set(p.x, gy + 0.1, p.z), { n: 26, color: 0xf3ead0, speed: 7, life: 0.5, size: 0.45, flat: true });
+    if (G.kilnMitts) { G.spells.fireAt(v3.set(p.x, gy + 0.6, p.z), 2.6, 1); burst(v3.set(p.x, gy + 0.2, p.z), { n: 30, color: 0xff7a2a, speed: 6, life: 0.6, size: 0.6, flat: true }); } /* the Kiln Mitts: the ground round you catches */
     if (G.charms?.on('lodec')) for (const g of G.gloomlings) { if (g.dead) continue; const dx = p.x - g.pos.x, dz = p.z - g.pos.z, d = Math.hypot(dx, dz); if (d < 10 && d > R * 0.6 && Math.abs(g.pos.y - gy) < 3) { const k = (d - R * 0.5) / d; burst(v3.set(g.pos.x, g.pos.y + 0.8, g.pos.z), { n: 8, color: 0x9ac8ff, speed: 3, life: 0.4, size: 0.35 }); g.pos.x += dx * k; g.pos.z += dz * k; } } // the Lode Charm: drawn in first
     for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < R && Math.abs(g.pos.y - gy) < 2.5) { if ('flipped' in g) g.thrown = true; g.damage(1, p, G, 10, true); }
     for (const m of [G.quests, G.home, G.missions, ...(G.extras || [])]) m?.pound?.(p, R);
@@ -88,6 +89,7 @@ export class Player {
     if (!this.frozen && input.pressed.dodge && this.dodgeCd <= 0 && (this.grounded || (this.airDodges || 0) < (G.sash ? 2 : 1))) { // the Tumbler's Sash: two in the air
       const dx = wl > 0.001 ? wx : Math.sin(this.yaw), dzz = wl > 0.001 ? wz : Math.cos(this.yaw);
       v.x = dx * DODGE_V * (G.dodgeMul || 1); v.z = dzz * DODGE_V * (G.dodgeMul || 1); if (!this.grounded) { v.y = Math.max(v.y, 3.5); this.airDodged = true; this.airDodges = (this.airDodges || 0) + 1; }
+      if (G.charms?.on('daub')) G.charms.decoy(p); /* the Daub Charm leaves a clay double */
       this.yaw = Math.atan2(dx, dzz); this.dodgeT = 0.3; this.dodgeCd = !this.grounded && G.sash ? 0.32 : 0.65; this.iframes = Math.max(this.iframes, 0.38);
       this.oneShot('Dodge_Forward', 0.34, 1.5); sfx('dodge'); burst(p.clone().setY(p.y + 0.6), { n: 10, color: 0xcfe8ff, speed: 3, life: 0.4, size: 0.35 }); this.bowled = new Set();
     }

@@ -341,18 +341,19 @@ export class Gloomling {
   update(dt, G) {
     if (this.dead) return; this.timers(dt); const p = this.pos, pl = G.player;
     if (!this.fall(dt, G)) {
-      const dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz); let mx = 0, mz = 0, sp = 0;
+      const dk = G.decoy && G.decoy.t > 0 && Math.hypot(G.decoy.pos.x - p.x, G.decoy.pos.z - p.z) < 16 ? G.decoy.pos : null, tq = dk || pl.pos; /* the Daub Charm's clay double draws them */
+      const dx = tq.x - p.x, dz = tq.z - p.z, d = Math.hypot(dx, dz); let mx = 0, mz = 0, sp = 0;
       const lightPush = this.fearless ? null : G.lightPushAt(p.x, p.z);
       if (this.stun > 0) sp = 0;
       else if (lightPush) { mx = lightPush.x; mz = lightPush.z; sp = 5; }                                  // light drives them out
-      else if (!G.peace && d < 16 && Math.abs(pl.pos.y - p.y) < 6 && (this.fearless || !G.inLight(pl.pos.x, pl.pos.z, 1.5))) { mx = dx / d; mz = dz / d; sp = this.speed; }
+      else if (!G.peace && d < 16 && Math.abs(tq.y - p.y) < 6 && (this.fearless || !G.inLight(tq.x, tq.z, 1.5))) { mx = dx / d; mz = dz / d; sp = this.speed; }
       else { this.wander += (Math.random() - 0.5) * dt * 3; const hx = this.home.x - p.x, hz = this.home.z - p.z, hd = Math.hypot(hx, hz); if (hd > 6) { mx = hx / hd; mz = hz / hd; } else { mx = Math.cos(this.wander); mz = Math.sin(this.wander); } sp = 1.3; }
       if (this.soak > 0) { sp *= 0.4; if (Math.random() < dt * 8) spawn(v3.set(p.x, p.y + 1.2, p.z), { x: 0, y: -1, z: 0 }, { color: 0x8fd0ff, life: 0.5, size: 0.25, gravity: 8 }); } // soaked gloomlings are slow
       const nx = p.x + mx * sp * dt, nz = p.z + mz * sp * dt;
       if (groundAt(nx, nz, p.y + 1.5) > -1e8 && !(sp < 5 && !this.fearless && G.inLight(nx, nz, 0)) && !(this.avoid && this.avoid(nx, nz))) { p.x = nx; p.z = nz; } // never walk off the edge or into light
       p.y = groundAt(p.x, p.z, p.y + 1.5);
       if (sp > 0) this.obj.rotation.y = Math.atan2(mx, mz);
-      if (!G.peace && this.stun <= 0 && d < (this.reach ?? 1.45) && Math.abs(pl.pos.y - p.y) < 1.7) pl.hurt(p, G);
+      if (!G.peace && !dk && this.stun <= 0 && d < (this.reach ?? 1.45) && Math.abs(pl.pos.y - p.y) < 1.7) pl.hurt(p, G);
     }
     if (this.dead) return;
     this.pose(dt);

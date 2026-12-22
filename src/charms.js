@@ -3,6 +3,7 @@
 // slag in spells.js (ember bolts), brass in spells.js (gale cooldown), rime in spells.js (waterAt) and rime.js (cold),
 // pearl in skyray.js (strength) and apply() here (mote magnet), seed in update() here, moon in moon.js (G.gravK),
 // halo in player.js (hurt), acorn and mill in spells.js (Terra).
+import * as THREE from 'three';
 import { sfx } from './audio.js';
 
 export const CHARMS = {
@@ -12,6 +13,7 @@ export const CHARMS = {
   seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
   moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
   feather: { guard: 'storm', name: 'Storm Feather', from: 'the Thunderhawk', desc: 'Your gust-hop throws you much higher', color: '#bfd8ff' },
+  daub: { guard: 'slip', name: 'Daub Charm', from: 'the Daubgiant', desc: 'A dodge leaves a clay double behind you, and gloomlings go for it', color: '#d0784a' },
   lodec: { guard: 'lode', name: 'Lode Charm', from: 'the Iron Ram', desc: 'A ground pound draws nearby gloomlings in before it throws them', color: '#7a9ad8' },
   kettle: { guard: 'trun', name: 'Kettle Charm', from: 'the Old Hauler', desc: 'Tide then Ember within a breath: a puff of steam lifts you, once a jump', color: '#d08a50' },
   fleece: { guard: 'wool', name: 'Fleece Charm', from: 'the Gloamhound', desc: 'The colour around you reaches 60% further', color: '#f0dca0' },
@@ -42,8 +44,12 @@ export class Charms {
     const w = this.G.state.charms; if (w.includes(k)) w.splice(w.indexOf(k), 1); else { if (w.length >= MAX_WORN) w.shift(); w.push(k); }
     sfx('ui'); this.G.applyUpgrades(); this.hud(); this.G.save();
   }
-  update(dt) { const pl = this.G.player; if (!this.on('seed') || pl.hp >= pl.maxHp || pl.hp <= 0) { this.grow = 0; return; } if ((this.grow = (this.grow || 0) + dt) > 40) { this.grow = 0; pl.hp += 1; sfx('chime'); this.G.ui.hint('The Seed Charm grows a heart back.', 3); } }
-  apply() { if (this.on('pearl')) this.G.magnet += 5; if (this.on('scarab')) this.G.runMul = (this.G.runMul || 1) * 1.15; if (this.on('feather')) this.G.hopV = (this.G.hopV || 10.5) * 1.35; if (this.G.state.grotto?.done) this.G.magnet += 6; if (this.G.state.gyre?.done) this.G.player.airJumps = (this.G.player.airJumps || 0) + 1; /* the Gyre Band */ this.G.longMul = this.G.state.pyramid?.done ? 1.25 : 1; this.G.springcap = !!this.G.state.sporeway?.done; this.G.sash = !!this.G.state.scalehouse?.done; this.G.dodgeMul = this.G.state.mill?.done ? 1.33 : 1; this.G.moteMul = this.G.state.kaleido?.done ? 2 : 1; this.G.sprintMul = this.G.state.alm?.done ? 1.2 : 1; /* the Hare's Anklet */ this.G.kite = !!this.G.state.gran?.done; this.G.gourd = !!this.G.state.wstair?.done; this.G.kickMul = this.G.state.barn?.done ? 1.3 : 1; this.G.reachMul = this.G.state.round?.done ? 1.25 : 1; this.G.lodestar = !!this.G.state.lstar?.done; /* the Lodestar Brooch */ /* the Rain Gourd */ /* the Kiln Kite */ if (this.G.state.forge?.done) this.G.cdRate = (this.G.cdRate || 1) * 1.25; } // the Forge Gauntlet // called at the end of applyUpgrades
+  // the Daub Charm's clay double: stands where you dodged from for a few seconds, and gloomlings near it go for it instead
+  decoy(p) { const G = this.G; if (!this.dec) { const m = new THREE.MeshLambertMaterial({ color: 0xc0643a, flatShading: true }), g = this.dec = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, 1.3, 8), m); b.position.y = 0.65; g.add(b); const h = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), m); h.position.y = 1.55; g.add(h); const hood = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.6, 8), m); hood.position.y = 1.85; g.add(hood); g.userData.global = true; G.scene.add(g); }
+    this.dec.position.copy(p); this.dec.visible = true; this.dec.scale.setScalar(1); G.decoy = { pos: p.clone(), t: 4 }; }
+  update(dt) { const G0 = this.G; if (G0.decoy) { G0.decoy.t -= dt; if (this.dec) this.dec.rotation.y += dt * 0.5; if (G0.decoy.t <= 0) { if (this.dec) this.dec.visible = false; G0.decoy = null; } }
+    const pl = this.G.player; if (!this.on('seed') || pl.hp >= pl.maxHp || pl.hp <= 0) { this.grow = 0; return; } if ((this.grow = (this.grow || 0) + dt) > 40) { this.grow = 0; pl.hp += 1; sfx('chime'); this.G.ui.hint('The Seed Charm grows a heart back.', 3); } }
+  apply() { if (this.on('pearl')) this.G.magnet += 5; if (this.on('scarab')) this.G.runMul = (this.G.runMul || 1) * 1.15; if (this.on('feather')) this.G.hopV = (this.G.hopV || 10.5) * 1.35; if (this.G.state.grotto?.done) this.G.magnet += 6; if (this.G.state.gyre?.done) this.G.player.airJumps = (this.G.player.airJumps || 0) + 1; /* the Gyre Band */ this.G.longMul = this.G.state.pyramid?.done ? 1.25 : 1; this.G.springcap = !!this.G.state.sporeway?.done; this.G.sash = !!this.G.state.scalehouse?.done; this.G.dodgeMul = this.G.state.mill?.done ? 1.33 : 1; this.G.moteMul = this.G.state.kaleido?.done ? 2 : 1; this.G.sprintMul = this.G.state.alm?.done ? 1.2 : 1; /* the Hare's Anklet */ this.G.kite = !!this.G.state.gran?.done; this.G.gourd = !!this.G.state.wstair?.done; this.G.kickMul = this.G.state.barn?.done ? 1.3 : 1; this.G.reachMul = this.G.state.round?.done ? 1.25 : 1; this.G.lodestar = !!this.G.state.lstar?.done; this.G.kilnMitts = !!this.G.state.skiln?.done; /* the Kiln Mitts */ /* the Lodestar Brooch */ /* the Rain Gourd */ /* the Kiln Kite */ if (this.G.state.forge?.done) this.G.cdRate = (this.G.cdRate || 1) * 1.25; } // the Forge Gauntlet // called at the end of applyUpgrades
   found(guardId) { // a guardian was just beaten
     const k = BY_GUARD[guardId]; if (!k) return; const c = CHARMS[k], w = this.G.state.charms;
     if (w.length < MAX_WORN && !w.includes(k)) w.push(k);

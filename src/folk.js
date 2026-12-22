@@ -56,6 +56,9 @@ const FOLK = {
   wendel: { world: 'wool', name: 'Wendel, the shepherd', tint: 0x8a7a5a, side: 1, quest: 'Bring Wendel\'s three strays home',
     hello: ['Three of my lumbs got over the wall into the far corner, and they will not come back the way they went.', 'They keep a step away from you, so walk round behind them. A gust moves them along, water draws them to drink. The gap is at the wall\'s east end; my pen is here.'],
     thanks: ['All three home, and not a tuft lost! You would make a fine shepherd. Take this: it was tangled in the wool.'] },
+  ottilie: { world: 'slip', name: 'Ottilie, the potter', tint: 0xb0705a, side: 1, quest: 'Throw and fire three jugs on Ottilie\'s wheels',
+    hello: ['Three lumps of clay on my wheels, dry as old bread, and my arms too stiff to throw them.', 'Wet a lump and a gust will spin the wheel and pull it up into a jug. Then fire it. Fire it before it is thrown and you have a brick.'],
+    thanks: ['Three jugs, and not a crack in them! The last one rang when I tapped it, and this fell out.'] },
   hobb: { world: 'lode', name: 'Hobb, the smith', tint: 0x6a7a9a, side: 1, quest: 'Bring Hobb\'s three tool chests to his barrow',
     hello: ['My forge is lit, so the stone in my barrow is no use to me: a hot stone pulls nothing. And the wind has had my three tool chests off across the moor.', 'Cool the stone and it will draw in any chest near enough to feel it. The ones further off you will have to nudge closer first.'],
     thanks: ['All three, and not a dent! This rattled out of the bottom of the last one. It shines like no metal I know.'] },
@@ -120,6 +123,7 @@ export class Folk {
       const k = new Keeper(villagerModel(G, d.tint), pos, s); k.model.userData.level = d.world; const prop = pos.clone().addScaledVector(side, 2.6).addScaledVector(m.dir, -0.6); prop.y = groundAt(prop.x, prop.z, prop.y + 6);
       this.people[id] = { id, d, k, pos, prop, sh: G.missions.extra(d.world, 'folk-' + id, d.quest, () => !!G.state.folk.talked[id]) };
     }
+    G.slip?.ottSetup(this.people.ottilie.prop); // Ottilie's three wheels by the landing
     G.lode?.hobbSetup(this.people.hobb.prop); // Hobb's barrow stone and his three chests live with the moor's iron
     // Ferro's kiln: a squat dome with a mouth; glows when fired
     { const P0 = this.people.ferro.prop, g = lv(new THREE.Group(), 'cinder'); g.position.copy(P0); const dome = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 8, 0, 6.283, 0, 1.6), stone); g.add(dome);
@@ -313,6 +317,7 @@ export class Folk {
     if (G.level === 'roll' && this.lane) this.updateLane(dt);
     if (G.level === 'tind' && this.hives) this.hivesTick(dt);
     if (G.level === 'wool' && G.wool && !this.done('wendel') && G.state.wool.pen) { G.state.folk.talked.wendel = 1; this.finish('wendel'); } // Wendel's strays, home
+    if (G.level === 'slip' && G.slip && !this.done('ottilie') && G.state.slip.ott) { G.state.folk.talked.ottilie = 1; this.finish('ottilie'); } // Ottilie's jugs, all three fired
     if (G.level === 'lode' && G.lode && !this.done('hobb') && G.state.lode.hobb) { G.state.folk.talked.hobb = 1; this.finish('hobb'); } // Hobb's chests, home in his barrow
     if (G.level === 'trun' && G.trun && !this.done('bram') && G.state.trun.bram) { G.state.folk.talked.bram = 1; this.finish('bram'); } // Bram's cart, home in the shed
     if (G.level === 'weir' && G.weir && !this.done('brook') && G.state.weir.troughs.every(Boolean)) { G.state.folk.talked.brook = 1; this.finish('brook'); } // Brook's troughs, all full
