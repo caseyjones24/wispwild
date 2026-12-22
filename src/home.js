@@ -46,7 +46,7 @@ export const TRIAL_NAMES = { 'main-torch': 'Emberfall torches', 'main-plates': '
   'main-tower': 'Emberfall watchtower', 'mist-grove': 'Mistmere thirsty grove', 'gale-boulders': 'Galecrest boulders', 'dusk-bowls': 'Duskmoor fire bowls',
   'main-lantern': 'Emberfall Great Ember Tree', 'mist-fish': 'Mistmere fishing', 'gale-harp': 'Galecrest wind harp', 'dusk-stars': 'Duskmoor star stones', 'cinder-ridge': 'Cinderglass ridge', 'rime-spire': 'Rimehollow ice spire', 'clock-bell': 'Clockroot tower bell', 'tide-stack': 'Tidewell sea stack', 'cspout-chimney': 'Spoutfield chimney', 'craft-isle': 'Pumice Drift islet', 'chollow-spire': 'Cinder Hollow spire' };
 
-function villagerModel(G, tint) {
+export function villagerModel(G, tint) {
   const scn = cloneSkinned(G.assets.keeper.scene); scn.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData = {}; o.material.color.set(tint); } });
   return { scene: scn, animations: G.assets.keeper.animations };
 }

@@ -20,7 +20,7 @@ const orbGeo = new THREE.SphereGeometry(0.5, 10, 8), ringGeo = new THREE.TorusGe
 const lvl = (o, l) => { o.userData.level = l; return o; };
 
 // ---------- shared: health, waking, shots, ground waves, the reward ----------
-class Guardian {
+export class Guardian {
   constructor(G, id, name, isle, hp, cap) {
     this.G = G; this.id = id; this.name = name; this.isle = isle; this.maxHp = this.hp = hp; this.cap = cap; this.state = 'sleep'; this.t = 0; this.took = 0; this.hitT = 0;
     this.home = P(isle, 0, 0); this.pos = this.home.clone(); this.orbs = []; this.rings = []; this.obj = lvl(new THREE.Group(), isle); G.scene.add(this.obj);

@@ -5,9 +5,9 @@ import { sfx } from './audio.js';
 import { VIEW_BTN, DPAD_UP } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
-const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow', clock: 'Clockroot', tide: 'Tidewell' };
-const WORLD_IDS = ['wisp', 'cinder', 'rime', 'clock', 'tide'];
-export const worldOfLevel = (l) => { if (!l) return 'wisp'; if (l.startsWith('road-')) l = l.slice(5); return CINDER_ISLES.includes(l) ? 'cinder' : ['rime', 'clock', 'tide'].includes(l) ? l : 'wisp'; };
+const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow', clock: 'Clockroot', tide: 'Tidewell', sun: 'The Sun' };
+const WORLD_IDS = ['wisp', 'cinder', 'rime', 'clock', 'tide', 'sun'];
+export const worldOfLevel = (l) => { if (!l) return 'wisp'; if (l === 'sun') return 'sun'; if (l.startsWith('road-')) l = l.slice(5); return CINDER_ISLES.includes(l) ? 'cinder' : ['rime', 'clock', 'tide'].includes(l) ? l : 'wisp'; };
 // land colour of each level when awake (asleep land is grey)
 const TINT = { home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
   cinder: [222, 104, 60], cspout: [230, 132, 64], craft: [214, 150, 96], chollow: [200, 92, 70], rime: [222, 238, 255], clock: [204, 162, 96], tide: [232, 212, 154] };
@@ -39,13 +39,14 @@ export class Atlas {
       if (c) row('Open the wayfarer\'s cache', s.caches[to] ? 1 : 0);
       return { title: 'Wind road', rows };
     }
-    const title = LABEL[level] || I[level]?.name || level;
+    const title = LABEL[level] || I[level]?.name || (level === 'sun' ? 'The Sun' : level);
     for (const k of WISP_ON[level] || []) row(`Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) ? 1 : 0);
     if (TASK[level]) row(TASK[level], this.lampsDone(level), 3);
     if (level === 'hush') { row('Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('Light the four lamps', s.heart3 ? 4 : G.arenaLamps.filter((l) => l.lit).length, 4); row('Defeat the Hush', s.heart3 ? 1 : 0); }
     else if (I[level]?.flag) row('Wake the heartstone', s[I[level].flag] ? 1 : 0);
     const gd = G.guardians?.all.find((g) => g.isle === level); if (gd && s[I[level].flag]) row(`Defeat ${gd.name}`, gd.dead ? 1 : 0);
     if (level === 'gale' && s.heart4) row('Meet Loft the skyray', s.ray ? 1 : 0);
+    if (level === 'sun') { const su = s.sun || {}; row('Light the three sun lamps', (su.lamps || []).reduce((a, c) => a + c, 0), 3); row('Free Orrin', su.done ? 1 : 0); }
     for (const m of G.missions?.rows(level) || []) row(m.t, m.n, m.of);
     const [ba, bb] = G.quests.countOn(level); if (bb) row('Heart blossoms', ba, bb);
     const sp = G.sparks.filter((q) => q.isle === level); if (sp.length) row('Sparklings', sp.filter((q) => q.taken).length, sp.length);
@@ -121,7 +122,7 @@ export class Atlas {
   }
 
   // ----- the map -----
-  worldsKnown() { const w = this.G.state.wonders || {}; return WORLD_IDS.filter((id) => id === 'wisp' || w[id]); }
+  worldsKnown() { const w = this.G.state.wonders || {}; return WORLD_IDS.filter((id) => id === 'wisp' || w[id] || (id === 'sun' && this.G.state.sunOpen)); }
   show() {
     this.open = true; this.world = worldOfLevel(this.G.level); this.ov.classList.remove('hidden'); sfx('ui'); this.draw(0);
   }

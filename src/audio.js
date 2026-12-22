@@ -93,7 +93,8 @@ const STYLES = {
   cspout: { tr: -1, beat: 0.44, dens: 1.1, voice: 'triangle' }, // quick, like the fountains
   craft: { tr: -6, beat: 0.58, dens: 0.75, voice: 'sine' },   // slow drifting
   clock: { tr: 0, beat: 0.4, dens: 1.2, voice: 'triangle' },  // brisk, like a ticking escapement
-  tide: { tr: 2, beat: 0.6, dens: 0.8, voice: 'sine' },  // slow and swelling, like waves
+  tide: { tr: 2, beat: 0.6, dens: 0.8, voice: 'sine' },
+  sun: { tr: 4, beat: 0.5, dens: 0.9, voice: 'triangle' }, // bright and stately, the end of the road  // slow and swelling, like waves
   rime: { tr: 7, beat: 0.66, dens: 0.6, voice: 'sine' },     // high, sparse, like bells in the cold
   chollow: { tr: -8, beat: 0.46, dens: 0.95, voice: 'triangle' }, // low and restless
 };

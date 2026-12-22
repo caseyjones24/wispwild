@@ -19,7 +19,8 @@ export const WORLDS = [
   { id: 'tide', name: 'Tidewell', sub: 'The sea that breathes', r: 66, a: 5.6, size: 3.0, col: 0x3a8ad8, home: 'tide' },
   { id: 'rime', name: 'Rimehollow', sub: 'Snow and silence under the aurora', r: 82, a: 2.0, size: 2.6, col: 0xc8e8ff, home: 'rime' },
 ];
-const worldOf = (region) => CINDER_ISLES.includes(region) ? 'cinder' : ['rime', 'clock'].includes(region) ? region : region === 'tide' ? 'tide' : 'wisp';
+const SUN_W = { id: 'sun', name: 'The Sun', home: 'sun' };
+const worldOf = (region) => region === 'sun' ? 'sun' : CINDER_ISLES.includes(region) ? 'cinder' : ['rime', 'clock'].includes(region) ? region : region === 'tide' ? 'tide' : 'wisp';
 
 function planetTexture(col, seed, kind) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); let a = seed; const R = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
@@ -61,7 +62,7 @@ export class Voyage {
   constructor(G) {
     this.G = G; this.ship = buildShip(); this.ship.visible = false; G.scene.add(this.ship);
     this.deck = [-4.5, -1.5, 1.5, 4.5].map(() => ({ x: 0, z: 0, r: 2.9, top: 0, bottom: -1, solid: true, mesh: this.ship })); G.platforms.push(...this.deck);
-    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1) };
+    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1), sun: this.mooring('sun', 0, 1) };
     const pm = new THREE.MeshLambertMaterial({ color: 0x8a6444 }); this.planks = new THREE.Group(); G.scene.add(this.planks); this.plankMat = patchLit(pm);
     this.map = null; this.t = 0; this.travel = null;
   }
@@ -128,7 +129,8 @@ export class Voyage {
   closeMap() { const M = this.mapData; M.panel.style.display = 'none'; M.top.style.display = 'none'; this.G.mapView = null; this.G.ui.showHud(true); this.map = null; }
   drawPanel() {
     if (this.map.sel < 0) { const n = this.G.missions?.count() || 0; // the sun itself: always on the map, the end of the road
-      this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">The Sun</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 1vh">Fading. Orrin sailed in to find out why and never came back.</div><div style="font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh">Its gate opens to ${SUN_GATE} sun shards &nbsp;&middot;&nbsp; you have ${n}</div><div style="font:2.4vh sans-serif"><span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`; return; }
+      const here = worldOf(this.G.region) === 'sun', open = n >= SUN_GATE, act = here ? 'You are here &nbsp;&nbsp; ' : open ? '<span class="btn a">A</span> Sail into the sun &nbsp;&nbsp; ' : '';
+      this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">The Sun</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 1vh">${this.G.state.sun?.done ? 'Burning again. Orrin is home.' : 'Fading. Orrin sailed in to find out why and never came back.'}</div><div style="font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh">${open ? 'The gate is open' : `Its gate opens to ${SUN_GATE} sun shards`} &nbsp;&middot;&nbsp; you have ${n}</div><div style="font:2.4vh sans-serif">${act}<span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`; return; }
     const w = WORLDS[this.map.sel], here = w.id === worldOf(this.G.region), k = this.known(w);
     const name = k ? w.name : '? ? ?', sub = k ? w.sub : 'Somewhere out here. Nobody has found it yet.';
     const act = !k ? '' : here ? 'You are here' : `<span class="btn a">A</span> Sail to ${w.name}`;
@@ -139,12 +141,13 @@ export class Voyage {
     const x = input.moveX || 0, dir = x > 0.5 && m.lastX <= 0.5 ? 1 : x < -0.5 && m.lastX >= -0.5 ? -1 : 0; m.lastX = x;
     if (dir) { m.sel = (m.sel + 1 + dir + WORLDS.length + 1) % (WORLDS.length + 1) - 1; sfx('ui'); this.drawPanel(); } // -1 is the sun
     for (const p of M.planets) { const a = p.w.a + this.t * (6 / p.w.r) * 0.02; p.g.position.set(Math.cos(a) * p.w.r, 0, Math.sin(a) * p.w.r); p.ball.rotation.y += dt * 0.2; const k = this.known(p.w); p.ball.material.color.setHex(k ? 0xffffff : 0x34324a); p.halo.material.opacity = k ? 0.35 : 0.12; }
-    const cur = m.sel < 0 ? { g: { position: new THREE.Vector3() }, w: { size: 5.6, id: 'sun' } } : M.planets[m.sel], here = M.planets[WORLDS.findIndex((w) => w.id === worldOf(this.G.region))];
+    const cur = m.sel < 0 ? { g: { position: new THREE.Vector3() }, w: { size: 5.6, id: 'sun' } } : M.planets[m.sel], hi = WORLDS.findIndex((w) => w.id === worldOf(this.G.region)), here = hi < 0 ? { g: { position: new THREE.Vector3() }, w: { size: 5.6 } } : M.planets[hi];
     M.sel.position.copy(cur.g.position); M.sel.scale.setScalar(cur.w.size * 1.7 + Math.sin(m.t * 4) * 0.15);
     const sa = this.t * 1.5; M.shipMark.position.copy(here.g.position).add(v3.set(Math.cos(sa) * here.w.size * 2.4, 1, Math.sin(sa) * here.w.size * 2.4)); M.shipMark.rotation.z = -sa;
     const want = cur.g.position.clone().multiplyScalar(0.85), wantCam = want.clone().add(v3.set(0, 26, 44)).lerp(new THREE.Vector3(0, 90, 120), 0.35);
     const k = Math.min(1, dt * 3); M.look.lerp(want, k); M.camPos.lerp(wantCam, k); M.cam.position.copy(M.camPos); M.cam.lookAt(M.look);
     if (input.pressed.back || input.pressed.pause) { this.closeMap(); sfx('ui'); return; }
+    if ((input.pressed.jump || input.pressed.confirm || input.pressed.interact) && m.sel < 0 && (this.G.missions?.count() || 0) >= SUN_GATE && worldOf(this.G.region) !== 'sun') { this.closeMap(); this.sail(SUN_W); return; }
     if ((input.pressed.jump || input.pressed.confirm || input.pressed.interact) && m.sel >= 0 && this.known(cur.w) && cur.w.id !== worldOf(this.G.region)) { this.closeMap(); this.sail(cur.w); }
   }
 
@@ -162,6 +165,7 @@ export class Voyage {
       G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
       if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective('Seal the three ash vents of Cinderglass &nbsp; 0 / 3', 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
       if (tr.w.id === 'clock' && !G.state.seen.clock) { G.state.seen.clock = 1; G.ui.objective('Wind the three clocks of Clockroot &nbsp; 0 / 3', 14); G.ui.hint('Wind turns the old gears here, and the gears drive the machines. They only run while the gear spins.', 13); }
+      if (tr.w.id === 'sun' && !G.state.seen.sun) { G.state.seen.sun = 1; G.state.sunOpen = 1; G.ui.objective('Light the three sun lamps &nbsp; 0 / 3', 14); }
       if (tr.w.id === 'tide' && !G.state.seen.tide) { G.state.seen.tide = 1; G.ui.objective('Sound the three conch shrines of Tidewell &nbsp; 0 / 3', 14); G.ui.hint('The sea here rises and falls. Low tide uncovers the sandbars; deep water sweeps you back to shore. Watch the gauge.', 13); }
       if (tr.w.id === 'rime' && !G.state.seen.rime) { G.state.seen.rime = 1; G.ui.objective('Light the three watchfires of Rimehollow &nbsp; 0 / 3', 14); G.ui.hint('It is bitterly cold here. Away from fire your warmth drains, faster in the blizzard. Water freezes where it lands.', 13); }
       G.save();
