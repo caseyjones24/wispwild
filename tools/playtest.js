@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 47, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright, Trundlewick, Lodemoor, Slipdale, Swaybough and Spanfell
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 48, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright, Trundlewick, Lodemoor, Slipdale, Swaybough, Spanfell and Mummerfold
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -1029,7 +1029,7 @@ const { chromium } = require('playwright');
     { const N = grp('north'), b = Wl.bowlAt; T.tp(b.x + 6, b.y + 1, b.z + 4); settle(); T.face(b.x, b.z); __sim(2); cast('ember'); __sim(30); o.bowl = Wl.bowl.lit;
       const fx = N.reduce((a, l) => a + l.pos.x, 0) / N.length, fz = N.reduce((a, l) => a + l.pos.z, 0) / N.length, d = Math.hypot(fx - b.x, fz - b.z), ux = (fx - b.x) / d, uz = (fz - b.z) / d, px = b.x + ux * 2.2, pz = b.z + uz * 2.2;
       T.tp(px + ux * 6, b.y + 1, pz + uz * 6); __sim(2); wet(px, pz, b.y); let up = 0;
-      for (let i = 0; i < 1500 && !s.wool.lamps[1]; i++) { __sim(1); up = Math.max(up, Wl.floating()); if (i % 240 === 239 && !Wl.floating()) wet(px, pz, b.y); }
+      for (let i = 0; i < 2700 && !s.wool.lamps[1]; i++) { __sim(1); up = Math.max(up, Wl.floating()); if (i % 240 === 239 && !Wl.floating()) wet(px, pz, b.y); } // the lumbs wander: give them time
       o.floated = up; o.north = !!s.wool.lamps[1]; }
     // west: the den, its wolves, the trough on the islet
     { const dn = Wl.denAt; for (let k = 0; k < 3 && !s.wool.den; k++) { T.tp(dn.x + 6, dn.y + 1, dn.z + 3); settle(); T.face(dn.x, dn.z); __sim(2); cast('ember'); __sim(30); } o.den = !!s.wool.den;
@@ -1578,6 +1578,36 @@ const { chromium } = require('playwright');
     return o; });
   check('the Masquer: it stands across its ring from you and blows glance off; walk it into a lit bowl and its mask cracks (a ground pound twice); the Mask Charm hides you while you stand still',
     r.woke && r.shrug && r.across < 0.5 && r.pound >= 2 && r.dead && r.charm && r.hidden && r.seenMoving, JSON.stringify(r));
+  // the Playhouse east of Mummerfold: walk the track's mummer a stage's width at a time; sleep it, a pillar under it; turn the canopied one so the walk to the lift drives it onto its plate; a square walked on the lift with a gust at each corner
+  r = await ev(async () => { const G = __G, P = G.play, M = G.mum, pl = G.player, s = G.state, o = {}; G.peace = true; T.plain(); M.reset(); const C = P.C, y0 = P.y0;
+    const cast = (k, m) => { G.spells.cd[k] = 0; G.spells.cast(k); for (let i = 0; i < 150; i++) { __sim(1); if (m && m.awake === (k === 'ember')) break; } __sim(5); };
+    const look = (q) => { const p = pl.pos; __cam.yaw = Math.atan2(q.x - p.x, q.z - p.z) - Math.PI; __sim(2); };
+    const walkTo = (x, z, tol = 0.25) => { for (let i = 0; i < 600; i++) { const q = pl.pos, d = Math.hypot(x - q.x, z - q.z); if (d < tol) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: d < 1.5 ? -0.35 : -1 } }); } return false; };
+    const at = (dx, dz) => [C.x + dx, C.z + dz], go = (dx, dz, tol) => walkTo(C.x + dx, C.z + dz, tol);
+    // the ground: the track's mummer copies you only on the little stage; across it, off it, round, and on again
+    T.tp(...[C.x - 14.7, y0 + 1, C.z + 6]); look(P.m0.pos); cast('ember', P.m0); o.a0 = P.m0.awake; o.passes = 0;
+    for (let k = 0; k < 4 && P.m0.pos.x < C.x + 5.2; k++) { o.passes++; go(-14.7, 6); go(-9.2, 6); go(-7, 6); go(-7, 10.5); go(-17.5, 10.5); go(-17.5, 6); }
+    o.x0 = +(P.m0.pos.x - C.x).toFixed(2); go(-2, -4); look(P.m0.pos); cast('tide', P.m0); o.s0 = !P.m0.awake;
+    const m0 = P.m0; pl.teleport(new pl.pos.constructor(m0.pos.x, m0.pos.y + 3.3, m0.pos.z), 0); __sim(20); o.onCap = pl.standingOn === m0.pf;
+    G.spells.cd.terra = 0; G.spells.cast('terra'); __sim(60); o.capY = +(m0.pos.y + 3 - y0).toFixed(2);
+    __cam.yaw = -Math.PI / 2; __sim(2); __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 60 && !(pl.grounded && i > 5); i++) __sim(1, { held: ['jump'], axes: { moveY: -0.6 } }); __sim(10);
+    o.f1 = pl.grounded && Math.abs(pl.pos.y - (y0 + 10)) < 0.5;
+    // the first floor: the canopy keeps the rain off; one gust and the walk to the lift drives it into its plate's corner
+    go(7.6, -9); look(P.m1.pos); cast('ember', P.m1); look(P.m1.pos); cast('tide'); o.dry = P.m1.awake; look(P.m1.pos); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(20); o.t1 = P.m1.turn;
+    go(15.45, 0.2, 0.3); o.p1 = P.plate1.pressed; for (let i = 0; i < 300 && P.lift1.top < y0 + 18.95; i++) __sim(1); __sim(10); o.f2 = Math.abs(pl.pos.y - (y0 + 19)) < 0.5;
+    // the second floor: a square on the lift, a gust at each corner
+    go(12, 2); look(P.m2.pos); cast('ember', P.m2); go(9.4, 3.6, 0.2); go(9.4, 7.4, 0.2); look(P.m2.pos); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(15); o.t2 = P.m2.turn;
+    go(5.6, 7.4, 0.2); look(P.m2.pos); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(15); go(5.6, 3.6, 0.2); __sim(60); o.k = +((P.m2.pos.z - P.z2a) / (P.z2b - P.z2a)).toFixed(2); o.liftY = +(P.lift2.top - y0).toFixed(2);
+    go(2.2, 1.6); __sim(20); o.top = pl.grounded && Math.abs(pl.pos.y - (y0 + 27)) < 0.5;
+    // the garrison, the chest, the shard and the Slippers
+    __sim(30); o.guards = P.guards.length; for (const g of P.guards) if (!g.dead) g.die(G); __sim(30); const ch = P.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(10); T.face(ch.x, ch.z); __sim(2); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 4 && G.celeb; w++) { __sim(1, { press: ['interact'] }); __sim(60); }
+    o.done = !!s.play.done; const sh = G.missions.shards['mum-play']; o.shard = !!sh && !!s.solved['m-' + sh.id]; o.slip = !!G.slippers;
+    // the Slippers: a jump just as you land goes higher
+    { T.tp(C.x - 18, y0 + 1, C.z - 4); __sim(20); const hi = () => { let top = pl.pos.y; for (let i = 0; i < 150; i++) { __sim(1, i < 14 ? { held: ['jump'] } : {}); top = Math.max(top, pl.pos.y); if (pl.grounded && i > 4) break; } return top; };
+      const g0 = pl.pos.y; __sim(1, { press: ['jump'], held: ['jump'] }); const h1 = hi() - g0; __sim(1, { press: ['jump'], held: ['jump'] }); const h2 = hi() - g0; o.h = [+h1.toFixed(2), +h2.toFixed(2)]; }
+    T.unplain(); return o; });
+  check('the Playhouse: the track\'s mummer walked a stage\'s width at a time, put to sleep and raised on a pillar; the canopied mummer turned so the walk to the lift drives it onto its plate; a square on the lift; the chest, the shard and the Dancer\'s Slippers',
+    r.a0 && r.x0 > 5 && r.s0 && r.onCap && r.capY > 7.3 && r.f1 && r.dry && r.t1 === 1 && r.p1 && r.f2 && r.t2 === 1 && r.k > 0.99 && r.top && r.guards === 6 && r.done && r.shard && r.slip && r.h[1] > r.h[0] + 0.4, JSON.stringify(r));
 
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;

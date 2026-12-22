@@ -79,7 +79,7 @@ export class Player {
   update(dt, input, camYaw, G) {
     const p = this.pos, v = this.vel;
     this.model.position.y = 0; this.model.rotation.z = 0;
-    this.iframes -= dt; this.dodgeCd -= dt; this.lockT -= dt; this.hurtT -= dt; this.landT -= dt;
+    this.iframes -= dt; this.dodgeCd -= dt; this.lockT -= dt; this.hurtT -= dt; this.landT -= dt; this.hopWin = (this.hopWin || 0) - dt;
     let mx = input.moveX, my = input.moveY;
     if (this.frozen) { mx = my = 0; }
     const mag = Math.min(1, Math.hypot(mx, my));
@@ -137,7 +137,9 @@ export class Player {
       burst(v3.set(p.x - n.x * 0.4, p.y + 1, p.z - n.z * 0.4), { n: 10, color: 0xf3ead0, speed: 3, life: 0.35, size: 0.3 });
     }
     else if (this.jumpBuf > 0 && this.coyote > 0) {
-      v.y = JUMP_V * (G.charms?.on('crown') ? 1.12 : 1); this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null; /* the Crown Charm: a higher jump */
+      const ch = this.chainN = G.slippers && this.hopWin > 0 ? Math.min(2, (this.chainN || 0) + 1) : 0; this.jumped = true; // the Dancer's Slippers: a jump just as you land from one goes higher, twice
+      v.y = JUMP_V * (G.charms?.on('crown') ? 1.12 : 1) * (1 + ch * 0.18); this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null; /* the Crown Charm: a higher jump */
+      if (ch) { burst(v3.set(p.x, p.y + 0.2, p.z), { n: 10 + ch * 8, color: 0xffd070, speed: 3 + ch, life: 0.45, size: 0.34, flat: true }); sfx('chime'); }
       this.play('Jump_Start', 0.05, true, 1.6); this.lockT = 0.16; sfx('jump'); burst(p, { n: 8, color: 0xfff3d0, speed: 2.5, life: 0.35, size: 0.3, flat: true });
     }
     else if (this.jumpBuf > 0 && !this.grounded && !this.pound && (this.airJumps ?? (this.canDouble ? 1 : 0)) > (this.jumpsUsed || 0) && this.coyote <= 0 && this.airT > 0.08 && !this.frozen) { // feather step: a second jump in mid-air
@@ -185,7 +187,7 @@ export class Player {
       on.bounceT = 0.35; sfx('pop'); burst(v3.set(p.x, gy + 0.1, p.z), { n: 10, color: 0x9be87a, speed: 3, life: 0.4, size: 0.3, flat: true });
     } else
     if (v.y <= 0 && (p.y <= gy + 0.001 || (wasGrounded && p.y - gy < 0.55))) {
-      if (!wasGrounded) {
+      if (!wasGrounded) { this.hopWin = this.jumped ? 0.22 : 0; this.jumped = false;
         const hard = v.y < -16; if (this.airT > 0.25) { sfx('land'); burst(v3.set(p.x, gy + 0.1, p.z), { n: hard ? 16 : 8, color: 0xf3ead0, speed: hard ? 4 : 2.4, life: 0.4, size: 0.34, flat: true }); if (hard) { rumble(0.5, 0.3, 90); G.shake(0.25); } this.landT = 0.12; }
       }
       if (this.pound) { this.poundLand(G, gy); this.spring = !!G.springcap; }

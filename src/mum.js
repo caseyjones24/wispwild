@@ -32,7 +32,7 @@ const rect = (x0, x1, z0, z1) => ({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), 
 export class Mum {
   constructor(G) {
     this.G = G; const s = G.scene, st = G.state; st.mum = st.mum || {}; const S = st.mum; S.lamps = S.lamps || [0, 0, 0]; S.stage = S.stage || 0;
-    this.t = 0; this.lamps = []; this.mums = []; this.plates = []; this.feat = false; this.last = null; this.walking = 0;
+    this.t = 0; this.lamps = []; this.mums = []; this.plates = []; this.decks = []; /* floors a mummer stands on: discs { x, z, r, top } (the Playhouse) */ this.feat = false; this.last = null; this.walking = 0;
     const isl = this.isl = ISLANDS.find((i) => i.id === 'mum'), Sc = isl.S, WI = ISLANDS.find((i) => i.id === 'mumW');
     const lv = this.lv = (o) => { o.userData.level = 'mum'; s.add(o); return o; };
     const L = (c, o = {}) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...o }));
@@ -160,9 +160,9 @@ export class Mum {
   // ----- the rule -----
   // how a mummer copies a step of yours: mirrored if its mask is silver, then turned a quarter turn left for each turn it has had
   map(m, dx, dz) { let x = dx, z = dz; if (m.mirror === 'x') x = -x; else if (m.mirror === 'z') z = -z; for (let k = 0; k < (m.turn & 3); k++) { const t = x; x = z; z = -t; } return [x, z]; }
-  under(x, z, yRef) { let y = groundAt(x, z, yRef + 1.2); for (const p of this.G.spells.pillars) if (p.life > 0 && Math.hypot(x - p.x, z - p.z) < p.r - 0.2 && p.top < yRef + 1.6) y = Math.max(y, p.top); return y; }
+  under(x, z, yRef) { let y = groundAt(x, z, yRef + 1.2); for (const d of this.decks) if (d.top < yRef + 1.2 && Math.hypot(x - d.x, z - d.z) < d.r) y = Math.max(y, d.top); for (const p of this.G.spells.pillars) if (p.life > 0 && Math.hypot(x - p.x, z - p.z) < p.r - 0.2 && p.top < yRef + 1.6) y = Math.max(y, p.top); return y; }
   can(m, x, z) { const G = this.G, y = m.pos.y;
-    if (m.pen && !m.pen.some((r) => x >= r.x0 + PEN_M && x <= r.x1 - PEN_M && z >= r.z0 + PEN_M && z <= r.z1 - PEN_M)) return false;
+    if (m.pen && !m.pen.some((r) => r.r ? Math.hypot(x - r.x, z - r.z) <= r.r - PEN_M : x >= r.x0 + PEN_M && x <= r.x1 - PEN_M && z >= r.z0 + PEN_M && z <= r.z1 - PEN_M)) return false;
     const gy = this.under(x, z, y); if (gy === -Infinity || gy > y + 0.7 || gy < y - 1.2) return false;
     for (const c of m.near) if (c.top > y + 0.4 && (c.bottom ?? -1e9) < y + SH && Math.hypot(x - c.x, z - c.z) < c.r + SR) return false;
     for (const o of this.mums) { if (o === m || Math.abs(o.pos.y - y) > SH) continue; const d = Math.hypot(x - o.pos.x, z - o.pos.z); if (d < 2 * SR && d < Math.hypot(m.pos.x - o.pos.x, m.pos.z - o.pos.z)) return false; }
@@ -173,6 +173,8 @@ export class Mum {
     if (m.mirror) this.G.hintOnce('mum-mirror', 'A silver mask copies you mirrored: step toward it and it steps toward you.', 9); }
   sleep(m) { if (!m.awake) return; m.awake = false; sfx('splash'); burst(m.pos.clone().setY(m.pos.y + 2), { n: 24, color: 0xcfe6ff, speed: 4, life: 0.6, size: 0.45 }); }
   turn(m) { m.turn = (m.turn + 1) & 3; sfx('dodge'); burst(m.pos.clone().setY(m.pos.y + 1.6), { n: 18, color: 0xcff6ff, speed: 5, life: 0.4, size: 0.4, flat: true }); this.G.hintOnce('mum-turn', 'A quarter turn: the way it copies you has turned with it.', 8); }
+  // a zone is a rect, or a circle { x, z, r, y } you stand in (y: within 2 of that height)
+  inZone(Z, p) { if (Z.y !== undefined && Math.abs(p.y - Z.y) > 2) return false; return Z.r ? Math.hypot(p.x - Z.x, p.z - Z.z) < Z.r : p.x >= Z.x0 && p.x <= Z.x1 && p.z >= Z.z0 && p.z <= Z.z1; }
   body(m) { return v3.set(m.pos.x, m.pos.y + 1.6, m.pos.z); }
   lampOpen(i) { return i === 0 ? this.gateK > 0.8 || this.inCourt(this.G.player.pos) : i === 1 ? this.cageK > 0.8 : true; }
   inCourt(p) { return Math.hypot(p.x - this.court.x, p.z - this.court.z) < this.courtR - 0.6; }
@@ -192,7 +194,8 @@ export class Mum {
     for (const l of this.lamps) if (!S.lamps[l.i] && this.lampOpen(l.i) && pos.distanceTo(l.lamp.top) < 1.6 + r) { this.lightLamp(l.i); return true; }
     if (this.walls(pos)) return true;
     const m = this.nearest(pos, 1.4 + r, (m) => !m.awake); if (m) { this.wake(m); return true; } return !!this.nearest(pos, 1.4 + r); }
-  waterAt(pos, r) { if (!this.here()) return false; const m = this.nearest(pos, 1.7 + r, (m) => m.awake); if (m) { this.sleep(m); return true; } return !!this.nearest(pos, 1.7 + r); }
+  waterAt(pos, r) { if (!this.here()) return false; const m = this.nearest(pos, 1.7 + r, (m) => m.awake && !m.dry); if (m) { this.sleep(m); return true; }
+    const d = this.nearest(pos, 1.7 + r, (m) => m.dry); if (d) { this.G.hintOnce('mum-dry', 'The canopy keeps the rain off this one: it will not sleep.', 8); burst(this.body(d).clone(), { n: 14, color: 0xcfe6ff, speed: 3, life: 0.4, size: 0.3 }); return true; } return !!this.nearest(pos, 1.7 + r); }
   // the nearest mummer within r of pos (that `ok` allows)
   nearest(pos, r, ok) { let best = null, bd = r; for (const m of this.mums) { if (ok && !ok(m)) continue; const d = pos.distanceTo(this.body(m)); if (d < bd) { bd = d; best = m; } } return best; }
   solidHit(pos) { if (!this.here()) return false; if (this.walls(pos)) return true; for (const m of this.mums) if (pos.distanceTo(this.body(m)) < 1.3) return true; return false; }
@@ -203,7 +206,7 @@ export class Mum {
     const near = (q, r, dy = 10) => Math.hypot(q.x - p.x, q.z - p.z) < r && Math.abs(q.y - p.y) < dy;
     if (k === 'ember' || k === 'fire') { for (const l of this.lamps) if (!S.lamps[l.i] && this.lampOpen(l.i) && near(l.lamp.top, 26, 12)) consider(l.lamp.top.clone(), 0.5);
       for (const m of this.mums) if (!m.awake && near(m.pos, 30)) consider(this.body(m).clone(), 0.3 + this.aimK(m)); }
-    if (k === 'tide' || k === 'water') for (const m of this.mums) if (m.awake && near(m.pos, 26)) consider(this.body(m).clone(), 0.4 + this.aimK(m));
+    if (k === 'tide' || k === 'water') for (const m of this.mums) if (m.awake && !m.dry && near(m.pos, 26)) consider(this.body(m).clone(), 0.4 + this.aimK(m));
     if (k === 'gale') for (const m of this.mums) if (near(m.pos, GUST_R, 8) && this.look(m.pos) > 0.9) consider(this.body(m).clone(), 0.5);
     if (k === 'terra') for (const m of this.mums) if (!m.awake && near(m.pos, 12, 3) && Math.hypot(m.pos.x - p.x, m.pos.z - p.z) > 2.5) consider(m.pos.clone().setY(m.pos.y + 0.2), 0.35 + this.aimK(m)); } // a pillar under a sleeping mummer lifts it
   pound() {}
@@ -232,12 +235,12 @@ export class Mum {
     this.walking = stepping ? Math.min(1, this.walking + dt * 6) : Math.max(0, this.walking - dt * 4);
     // the mummers
     let moving = 0;
-    for (const m of this.mums) { if (!m.near) { const b = (m.pen || [rect(m.home.x - 40, m.home.x + 40, m.home.z - 40, m.home.z + 40)]).reduce((a, r) => rect(Math.min(a.x0, r.x0), Math.max(a.x1, r.x1), Math.min(a.z0, r.z0), Math.max(a.z1, r.z1)));
+    for (const m of this.mums) { if (!m.near) { const b = (m.pen || [rect(m.home.x - 40, m.home.x + 40, m.home.z - 40, m.home.z + 40)]).map((r) => r.r ? rect(r.x - r.r, r.x + r.r, r.z - r.r, r.z + r.r) : r).reduce((a, r) => rect(Math.min(a.x0, r.x0), Math.max(a.x1, r.x1), Math.min(a.z0, r.z0), Math.max(a.z1, r.z1)));
         m.near = colliders.filter((c) => !c.mum && !c.pen && c.x > b.x0 - c.r - 2 && c.x < b.x1 + c.r + 2 && c.z > b.z0 - c.r - 2 && c.z < b.z1 + c.r + 2); }
       // up onto a pillar raised under it, or down
       const gy = this.under(m.pos.x, m.pos.z, m.pos.y); if (gy > m.pos.y - 0.01) { m.pos.y = gy; m.vy = 0; } else if (gy > -Infinity) { m.vy -= FALL_G * dt; m.pos.y = Math.max(gy, m.pos.y + m.vy * dt); if (m.pos.y === gy) m.vy = 0; }
       m.moved = false;
-      if (m.awake && stepping && pl.standingOn !== m.pf && (m.zone ? p.x >= m.zone.x0 && p.x <= m.zone.x1 && p.z >= m.zone.z0 && p.z <= m.zone.z1 : Math.hypot(p.x - m.pos.x, p.z - m.pos.z) < COPY_R) && Math.abs(p.y - m.pos.y) < 12) {
+      if (m.awake && stepping && pl.standingOn !== m.pf && (m.zone ? this.inZone(m.zone, p) : Math.hypot(p.x - m.pos.x, p.z - m.pos.z) < COPY_R) && Math.abs(p.y - m.pos.y) < 12) {
         const [mx, mz] = this.map(m, dx, dz), x0 = m.pos.x, z0 = m.pos.z;
         if (this.can(m, m.pos.x + mx, m.pos.z)) m.pos.x += mx; if (this.can(m, m.pos.x, m.pos.z + mz)) m.pos.z += mz;
         m.moved = Math.hypot(m.pos.x - x0, m.pos.z - z0) > 1e-4; if (m.moved) { moving++; m.pos.y = Math.max(m.pos.y, this.under(m.pos.x, m.pos.z, m.pos.y)); } }
