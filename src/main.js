@@ -40,6 +40,7 @@ import { Spire } from './spire.js';
 import { Well } from './well.js';
 import { Tower } from './tower.js';
 import { Forge } from './forge.js';
+import { Vault } from './vault.js';
 import { CIsles } from './cisles.js';
 import { Voyage } from './voyage.js';
 import { Home } from './home.js';
@@ -761,7 +762,7 @@ async function boot() {
   for (const id of ORDER) if (s[ISLE[id].flag]) { const h = G.heartOf[id]; h.awake = true; h.wave = WAVE[id]; for (const g of G.gloomlings) if (g.isle === id) { g.dead = true; g.obj.visible = false; } }
   makeFerry(world.docks[s.checkpoint] ? s.checkpoint : s.checkpoint === 'arena' ? 'hush' : 'home'); G.region = s.checkpoint;
   s.up = s.up || {}; if (params.get('up')) for (const u of UPGRADES) s.up[u.id] = 1;
-  G.home.restore(); applyUpgrades(); growHome(false); G.missions = new Missions(G); G.missions.restore(); G.folk = new Folk(G); G.folk.restore(); G.extras.push(G.folk); G.feats = new Feats(G); G.extras.push(G.feats); G.spire = new Spire(G); G.spire.restore(); G.extras.push(G.spire); G.well = new Well(G); G.well.restore(); G.extras.push(G.well); G.tower = new Tower(G); G.tower.restore(); G.extras.push(G.tower); G.forge = new Forge(G); G.forge.restore(); G.extras.push(G.forge); G.isleName = (id) => ISLE[id]?.name || id; G.celebrate = celebrate; G.onSunRekindled = sunEnding; if (params.get('shards')) for (let k = 0; k < +params.get('shards'); k++) s.shards['test-' + k] = 1;
+  G.home.restore(); applyUpgrades(); growHome(false); G.missions = new Missions(G); G.missions.restore(); G.folk = new Folk(G); G.folk.restore(); G.extras.push(G.folk); G.feats = new Feats(G); G.extras.push(G.feats); G.spire = new Spire(G); G.spire.restore(); G.extras.push(G.spire); G.well = new Well(G); G.well.restore(); G.extras.push(G.well); G.tower = new Tower(G); G.tower.restore(); G.extras.push(G.tower); G.forge = new Forge(G); G.forge.restore(); G.extras.push(G.forge); G.vault = new Vault(G); G.vault.restore(); G.extras.push(G.vault); G.isleName = (id) => ISLE[id]?.name || id; G.celebrate = celebrate; G.onSunRekindled = sunEnding; if (params.get('shards')) for (let k = 0; k < +params.get('shards'); k++) s.shards['test-' + k] = 1;
   G.bond = new Bond(G); G.bond.restore(); G.atlas = new Atlas(G, ISLE); G.ray = new SkyRay(G); G.charms = new Charms(G); applyUpgrades(); if (params.get('ray')) G.state.ray = 1; G.roadOpen = roadOpen; if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
   if (s.lighthouse) applyLighthouse(true);
   if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }

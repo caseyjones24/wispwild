@@ -554,6 +554,21 @@ const { chromium } = require('playwright');
     T.tp(Fg.C.x - 3, Fg.y0 + 24.5, Fg.C.z); __sim(30); o.guards = Fg.guards.length; for (const g of Fg.guards) g.die(G); __sim(20);
     const it = Fg.interact(Fg.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); it?.act(); __sim(300); o.done = !!G.state.forge.done && G.cdRate >= 1.25; return o; });
   check('the Ember Forge: lava burns, water cools a path, fire and bellows lift you, lavafalls set to stone, the garrison, the Forge Gauntlet', r.burns && r.cooled && r.lifted && r.falls && r.guards === 6 && r.done, JSON.stringify(r));
+  // the Frost Vault north-west of Rimehollow: cold even when the isle is warm, a bowl and ice ledges up a frost pillar, fire melts the ice wall, the garrison, one more heart
+  r = await ev(() => { const G = __G, Vt = G.vault, R = G.rime, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
+    if (G.level !== 'rime') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'rime') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    T.tp(Vt.from.x, Vt.from.y + 0.5, Vt.from.z); __sim(20); for (let i = 0; i < 500; i++) { T.face(Vt.C.x, Vt.C.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - Vt.C.x, pl.pos.z - Vt.C.z) < 9) break; }
+    o.walkedIn = Math.abs(pl.pos.y - Vt.y0) < 1 && Math.hypot(pl.pos.x - Vt.C.x, pl.pos.z - Vt.C.z) < 9.5; __sim(240); o.cold = R.warmth < 0.95;
+    const P0 = Vt.pillars[0], w = P0.w; G.spells.fireAt(P0.bowl.top.clone(), 1); o.bowl = P0.bowl.lit;
+    T.tp(w.x + (P0.bowl.pos.x - w.x) * 0.75, w.base + 0.3, w.z + (P0.bowl.pos.z - w.z) * 0.75); __sim(10);
+    for (let k = 0; k < 10; k++) { if (pl.pos.y > Vt.y0 + 10) break; const d = Math.hypot(pl.pos.x - w.x, pl.pos.z - w.z), dx = (w.x - pl.pos.x) / d, dz = (w.z - pl.pos.z) / d; G.spells.waterAt(new pl.pos.constructor(w.x - dx * w.r, pl.pos.y + 2.2, w.z - dz * w.r), 0.6); __sim(5);
+      const led = R.ice.filter((q) => Math.abs(q.top - (pl.pos.y + 2.2)) < 1.5).sort((a, b) => b.top - a.top)[0]; if (!led) break; T.face(led.x, led.z); __sim(1, { press: ['jump'], held: ['jump'] });
+      for (let f = 0; f < 50; f++) { T.face(led.x, led.z); __sim(1, { axes: { moveY: Math.hypot(pl.pos.x - led.x, pl.pos.z - led.z) > 0.3 ? -1 : 0 }, held: ['jump'] }); if (pl.grounded && f > 4) break; } }
+    o.climbed = pl.pos.y > Vt.y0 + 9;
+    for (let k = 0; k < 3; k++) G.spells.fireAt(Vt.block.m.position.clone(), 1); o.melted = !Vt.block.m.visible;
+    T.tp(Vt.C.x - 3, Vt.y0 + 24.5, Vt.C.z); __sim(30); o.guards = Vt.guards.length; for (const g of Vt.guards) g.die(G); __sim(20); const hp0 = G.state.maxHp;
+    const it = Vt.interact(Vt.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); it?.act(); __sim(300); o.done = !!G.state.vault.done && G.state.maxHp === hp0 + 1; return o; });
+  check('the Frost Vault: always cold, a bowl and ice ledges up a frost pillar, fire melts the ice wall, the garrison, the Hearth Amulet', r.walkedIn && r.cold && r.bowl && r.climbed && r.melted && r.guards === 6 && r.done, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

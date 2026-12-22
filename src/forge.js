@@ -28,7 +28,7 @@ export class Forge {
     this.lavaM = new THREE.MeshBasicMaterial({ color: 0xff6a20 }); this.crustM = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a3a3a, flatShading: true }));
     // the way across from the hub: three basalt stepping stones
     const hub = ISLANDS.find((i) => i.id === 'cinder'), dir = this.dir = new THREE.Vector3(C.x - hub.cx, 0, C.z - hub.cz).normalize();
-    let reach = 0; for (let d = 20; d < hub.R * hub.S + 4; d += 0.5) { const q = new THREE.Vector3(hub.cx, 0, hub.cz).addScaledVector(dir, d); if (isFinite(groundAt(q.x, q.z, hub.cy + 14))) reach = d; } // the hub's real edge that way
+    let reach = 0; for (let d = 20; d < hub.R * hub.S + 4; d += 0.5) { const q = new THREE.Vector3(hub.cx, 0, hub.cz).addScaledVector(dir, d); if (groundAt(q.x, q.z, hub.cy + 14) > hub.cy - 2.5) reach = d; } // the top, not the skirt under the edge // the hub's real edge that way
     const a = new THREE.Vector3(hub.cx, 0, hub.cz).addScaledVector(dir, reach - 1.5), b = C.clone().addScaledVector(dir, -I.R + 1.5); a.y = groundAt(a.x, a.z, hub.cy + 12); if (!isFinite(a.y)) a.y = hub.cy; this.from = a;
     const ns = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 2.9); for (let k = 1; k < ns; k++) { const p = a.clone().lerp(b, k / ns); p.y = a.y + (y0 - a.y) * k / ns + 0.2; const m = lv(new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.2, 1.4, 7), basalt)); m.position.copy(p).setY(p.y - 0.7); G.platforms.push({ x: p.x, z: p.z, r: 1.6, top: p.y, bottom: p.y - 0.4, solid: true }); }
     // ----- the floors -----

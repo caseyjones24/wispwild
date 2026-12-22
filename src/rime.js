@@ -205,7 +205,8 @@ export class Rime {
 
     // warmth
     const busy = pl.frozen || G.cut || G.voyage?.travel || G.mode !== 'play';
-    if (awake) this.warmth = 1;
+    const deep = !!this.deepCold?.(p); // the Frost Vault stays cold
+    if (awake && !deep) this.warmth = 1;
     else if (!busy) {
       if (this.heat(p)) { this.warmth = Math.min(1, this.warmth + dt * 0.6); if (pl.grounded) (this.warmSpot ??= p.clone()).copy(p); }
       else this.warmth -= dt / WARM_SECS * (this.gusting && !sheltered ? GUST_DRAIN : 1) * (this.G.charms?.on('rime') ? 0.5 : 1);
@@ -216,7 +217,7 @@ export class Rime {
     if (pl.grounded && !pl.standingOn && !this.inLake(p.x, p.z) && p.y > this.lake.y + 0.4) (this.safe ??= p.clone()).copy(p);
     if (!busy && this.inLake(p.x, p.z) && !pl.standingOn && p.y < this.lake.y + 0.2) { sfx('splash'); burst(v3.set(p.x, this.lake.y, p.z), { n: 30, color: 0xcfeaff, speed: 5, life: 0.8, size: 0.5, up: 3 }); this.chill('The water is ice-cold. Freeze a way across with Tide.', this.safe); }
 
-    this.bar.style.display = awake ? 'none' : 'flex'; this.fill.style.width = `${Math.max(0, this.warmth) * 100}%`;
+    this.bar.style.display = awake && !deep ? 'none' : 'flex'; this.fill.style.width = `${Math.max(0, this.warmth) * 100}%`;
     this.fill.style.background = this.warmth < 0.3 ? '#9fd6f2' : '#e8a03c'; // cold blue when it runs low
     const cold = Math.max(0, 1 - this.warmth / 0.6); this.frost.style.opacity = (cold * cold * 0.9).toFixed(3);
   }
