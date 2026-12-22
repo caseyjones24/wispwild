@@ -18,7 +18,7 @@ export class Spells {
 
   // Pick what the player most likely means: something in front, close to where they face.
   aim(range, wantFire, wantWater = false) {
-    const G = this.G, pl = G.player, f = pl.facing(), fx = f.x, fz = f.z; let best = null, bestScore = 0.55;
+    const G = this.G, pl = G.player, f = pl.facing(), fx = f.x, fz = f.z; let best = null, bestScore = 0.55; range *= G.reachMul || 1; // the Engineer's Goggles
     // Steep angles are penalised, so something high overhead never wins over a foe in front at your own level.
     const consider = (pos, bonus = 0) => { const dx = pos.x - pl.pos.x, dz = pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > range || d < 0.01) return; const dot = (dx * fx + dz * fz) / d, dy = pos.y - (pl.pos.y + 1), steep = Math.max(0, Math.atan2(Math.abs(dy), d) - 0.45);
       if (steep > 0.75) return; const sc = dot + bonus - d / range * 0.25 + (d < 7 && Math.abs(dy) < 3 ? 0.35 : 0) - steep * 1.4; if (sc > bestScore) { bestScore = sc; best = pos; } };

@@ -1126,6 +1126,36 @@ const { chromium } = require('playwright');
     o.derails = derails; o.dead = g.dead; o.charm = !!s.guard.trun; return o; });
   check('the Old Hauler: its plate turns blows; a Terra pillar on its rails derails it, then ember', r.woke && r.shrug && r.derails >= 3 && r.dead && r.charm, JSON.stringify(r));
 
+  // the Roundhouse east of Trundlewick: its carts are Trundlewick's own. Burn the brake cord from the cage and the cart
+  // running down the chute hoists you to the first floor (and steamed back up, it brings the cage down); steam the spiral
+  // cart and stop it beside the second floor with Terra on the corbel (unstopped, it runs off the broken end); a gust alone
+  // cannot get the kettle-less wagon up the ramp, but the kettle cart steamed into it can, and the lip throws you onto the
+  // water tower; the garrison, the Engineer's Goggles
+  r = await ev(async () => { const G = __G, R = G.round, Tr = G.trun, pl = G.player, s = G.state, o = {}, P3 = pl.pos.constructor, y0 = R.y0, C = R.C; G.peace = true; T.plain();
+    const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, settle = () => { for (let i = 0; i < 150 && !pl.grounded; i++) __sim(1); };
+    const walk = (to, n = 120) => { for (let f = 0; f < n; f++) { T.face(to.x, to.z); const d = Math.hypot(pl.pos.x - to.x, pl.pos.z - to.z); __sim(1, { axes: { moveY: d > 0.5 ? -1 : 0 } }); if (d < 0.6 && pl.grounded) break; } };
+    const board = (c, ahead) => { T.tp(c.pos.x, c.pos.y + 1.6, c.pos.z); settle(); const a = Tr.at(c.rail, Math.max(0, Math.min(c.rail.len, c.s + ahead)), new P3()); T.face(a.x, a.z); __cam.yaw = pl.yaw - Math.PI; __sim(2); return Tr.riding(c); };
+    { const dx = R.from.x - C.x, dz = R.from.z - C.z, d = Math.hypot(dx, dz) || 1; T.tp(C.x + dx / d * 19, y0 + 2, C.z + dz / d * 19); settle(); walk(new P3(C.x + dx / d * 10, 0, C.z + dz / d * 10), 200); } o.seen = !!s.round.seen;
+    // the cage goes up empty if you burn the cord from outside it; steam the cart back up and it comes down
+    { T.tp(R.stake.x + 3, y0 + 1, R.stake.z + 3); settle(); T.face(R.stakeTop.x, R.stakeTop.z); __sim(2); cast('ember'); __sim(400); o.empty = R.cagePf.top - y0 > 8.5; const H = R.hoist, kp = Tr.kettleAt(H).clone();
+      T.tp(H.pos.x + 2.5, H.pos.y + 1, H.pos.z + 2); settle(); T.face(kp.x, kp.z); __sim(2); cast('tide'); __sim(40); cast('ember'); for (let i = 0; i < 900 && !R.tied; i++) __sim(1); __sim(60); o.down = R.tied && R.cagePf.top - y0 < 0.5; }
+    // the hoist: in the cage, burn the cord
+    { const cg = R.cageAt; T.tp(cg.x, y0 + 1.5, cg.z); settle(); T.face(R.stakeTop.x, R.stakeTop.z); __sim(2); cast('ember'); __sim(400); walk(new P3(C.x + (cg.x - C.x) * 0.45, 0, C.z + (cg.z - C.z) * 0.45), 160); o.f1 = pl.grounded && Math.abs(pl.pos.y - (y0 + 9)) < 0.6; }
+    // the spiral: unstopped, the cart runs off the broken end; stopped by a pillar on the corbel, it waits beside the second floor
+    const L = R.lift; { board(L, 6); cast('tide'); __sim(40); cast('ember'); let off = false; for (let i = 0; i < 900 && !off; i++) { __sim(1); off = L.off; } o.broken = off; __sim(240); o.fell = pl.pos.y < y0 + 4 && !L.off && Math.abs(L.s - L.home.s) < 0.3;
+      const cg = R.cageAt; T.tp(C.x + (cg.x - C.x) * 0.45, y0 + 10, C.z + (cg.z - C.z) * 0.45); settle(); }
+    { board(L, 6); cast('tide'); __sim(40); o.lFull = !!L.water; cast('ember'); __sim(5); o.lSteam = L.steamT > 0; let cs = -1;
+      for (let i = 0; i < 900; i++) { __sim(1); const cb = R.corbel, d = Math.hypot(cb.x - pl.pos.x, cb.z - pl.pos.z); if (cs < 0 && L.s < R.corbelS && d < 7.5 && Math.abs(cb.y - pl.pos.y) < 3) { cs = L.s; T.face(cb.x, cb.z); cast('terra'); } if (cs >= 0 && Math.abs(L.v) < 0.05 && i > 20) break; if (L.off) break; }
+      o.stopped = !L.off && L.s > R.levelS - 3 && L.s < R.corbelS; walk(new P3(C.x + (pl.pos.x - C.x) * 0.5, 0, C.z + (pl.pos.z - C.z) * 0.5), 120); o.f2 = pl.grounded && Math.abs(pl.pos.y - (y0 + 18)) < 0.6; }
+    // the wagon: a gust alone does not get it up the ramp; the kettle cart steamed into it does, and the lip throws you
+    const W = R.wagon, K = R.kettleCart; { board(W, 6); cast('gale'); let th = false; for (let i = 0; i < 300; i++) { __sim(1); if (pl.cannonT > 0) th = true; } o.gustNo = !th && W.s < W.rail.len - 2; for (let i = 0; i < 400 && (Math.abs(W.s - W.home.s) > 0.3 || Math.abs(K.s - K.home.s) > 0.3); i++) __sim(1); }
+    { board(W, 6); const kk = Tr.kettleAt(K).clone(); T.face(kk.x, kk.z); __sim(2); cast('tide'); __sim(40); o.kFull = !!K.water; cast('ember'); let th = false; for (let i = 0; i < 400; i++) { __sim(1); if (pl.cannonT > 0) th = true; if (th && pl.grounded) break; }
+      o.thrown = th; o.top = pl.grounded && Math.abs(pl.pos.y - R.W.y) < 0.6; }
+    __sim(30); o.guards = R.guards.length; for (const gg of R.guards) gg.die(G); __sim(30); const ch = R.chest.position; T.tp(ch.x, ch.y + 0.5, ch.z + 2); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    o.done = !!s.round.done && G.reachMul > 1; const sh = G.missions.shards['trun-round']; o.shard = !!sh && !!s.solved['m-' + sh.id]; T.unplain(); return o; });
+  check('the Roundhouse: the cord burnt from the cage hoists you, and steam brings the cage back; Terra on the corbel stops the spiral cart beside the second floor, and unstopped it runs off the broken end; a gust cannot push the wagon up the ramp, the kettle cart knocked into it does, and the lip throws you onto the water tower; the garrison; the Engineer\'s Goggles',
+    r.seen && r.empty && r.down && r.f1 && r.broken && r.fell && r.lFull && r.lSteam && r.stopped && r.f2 && r.gustNo && r.kFull && r.thrown && r.top && r.guards === 6 && r.done && r.shard, JSON.stringify(r));
+
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

@@ -24,7 +24,7 @@ import { Blossom } from './quests.js';
 
 const GR = 16, FRIC = 0.35, STATIC = 0.08, STEAM_T = 22, STEAM_V = 9, STEAM_A = 12, PUSH = 7, VMAX = 22, KICK_UP = 14, KICK_H = 12, THROW_V = 12.5,
   RAIL_H = 0.35, FLOOR = 0.6, CART_R = 1.15, STEP = 1.0;
-export const RAIL = { STEAM_T, PUSH, KICK_UP };
+export const RAIL = { STEAM_T, PUSH, KICK_UP, GR, RAIL_H, FLOOR, CART_R };
 const v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), q4 = new THREE.Quaternion(), m4 = new THREE.Matrix4(), sc3 = new THREE.Vector3(), up3 = new THREE.Vector3(0, 1, 0);
 
 export class Trun {
@@ -106,7 +106,7 @@ export class Trun {
     const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
     const r = { id, pts, cum, len: cum[cum.length - 1], a: null, b: null }; this.rails[id] = r; return r; }
   // sleepers, rails, posts under raised track, piers on floating rocks over the void (the trestle's broken span hangs apart)
-  drawRails(list) { const G = this.G, lv = this.lv, gy = this.gy, N = this.trestle; { const sl = [], rl = [], po = [], rk = [], span = [];
+  drawRails(list, o = {}) { const G = this.G, lv = this.lv, gy = this.gy, N = this.trestle; { const sl = [], rl = [], po = [], rk = [], span = [];
       for (const r of list) { const pts = r.pts;
         for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], mid = v3.copy(a).add(b).multiplyScalar(0.5), d = v4.copy(b).sub(a), len = d.length(); if (len < 1e-4) continue;
           const yaw = Math.atan2(d.x, d.z), pitch = -Math.asin(d.y / len), sMid = (r.cum[i] + r.cum[i + 1]) / 2, inGap = r === N && !!this.gap && sMid > this.gap.s0 && sMid < this.gap.s1;
@@ -115,7 +115,7 @@ export class Trun {
           for (const e of [-0.62, 0.62]) { const p = mid.clone().addScaledVector(side, e); p.y += 0.07; const m = new THREE.Matrix4().compose(p, qq, new THREE.Vector3(1, 1, len + 0.02)); (list || rl).push(list ? { k: 'r', m } : m); }
           { const p = mid.clone(); p.y -= 0.12; const m = new THREE.Matrix4().compose(p, qq, new THREE.Vector3(1, 1, 1)); (list || sl).push(list ? { k: 's', m } : m); }
           // posts under raised track (every 4 along), or a pier to a floating rock where there is no ground
-          if (i % 4 === 0 && !inGap) { const g = gy(mid.x, mid.z), base = g === -Infinity || g < mid.y - 14 ? null : g;
+          if (i % 4 === 0 && !inGap && !o.noPosts) { const g = gy(mid.x, mid.z), base = g === -Infinity || g < mid.y - 14 ? null : g;
             if (base !== null && mid.y - base > 0.9) for (const e of [-0.8, 0.8]) { const p = mid.clone().addScaledVector(side, e), h = mid.y - 0.2 - base; po.push(new THREE.Matrix4().compose(v3.set(p.x, base + h / 2, p.z), q4.identity(), sc3.set(1, h, 1))); }
             else if (base === null && i % 8 === 0 && !(r === N && Math.abs(sMid - this.gap.mid) <= 6)) { const h = 5; po.push(new THREE.Matrix4().compose(v3.set(mid.x, mid.y - 0.2 - h / 2, mid.z), q4.identity(), sc3.set(1.3, h, 1.3)));
               rk.push(new THREE.Matrix4().compose(v3.set(mid.x, mid.y - 0.2 - h - 0.8, mid.z), q4.setFromEuler(new THREE.Euler(i, i * 0.7, 0)), sc3.set(1.6, 1.2, 1.6))); } } } }
@@ -155,9 +155,10 @@ export class Trun {
     const kettle = new THREE.Mesh(C.kettle, this.brassM); kettle.position.set(0, 1.05, 0.72); body.add(kettle); const chim = new THREE.Mesh(C.chim, this.darkM); chim.position.set(0, 1.7, 0.72); body.add(chim);
     const fire = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, 0.12), this.fireM); fire.position.set(0, 0.85, 1.12); fire.visible = false; body.add(fire); const glow = glowSprite(0xffa040, 2.2, 0.8); glow.position.set(0, 1, 1.2); glow.visible = false; body.add(glow);
     const water = new THREE.Mesh(new THREE.CircleGeometry(0.3, 10), this.waterM); water.rotation.x = -Math.PI / 2; water.position.set(0, 1.47, 0.72); water.visible = false; body.add(water);
+    if (o.flat) kettle.visible = chim.visible = false; // a wagon: no kettle
     if (o.parcels) for (const [x, z, h] of [[-0.4, -0.5, 0.5], [0.4, -0.3, 0.4], [0, -0.1, 0.35]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.6, h, 0.55), this.woodM); b.position.set(x, 0.63 + h / 2 + (z > -0.2 ? 0.45 : 0), z); body.add(b); }
     const pf = { x: 0, z: 0, r: CART_R, top: 0, bottom: 0, solid: true, vx: 0, vz: 0, cart: true }; if (!o.parcels) G.platforms.push(pf);
-    const c = { key, rail: r, s, v: 0, held: true, home: { rail: r, s }, water: 0, steamT: 0, dir: 1, mesh: g, body, wheels, kettle, fire, glow, waterM: water, pf, off: false, pos: new THREE.Vector3(), prev: new THREE.Vector3(), yaw: 0, rideT: 0, roll: 0, parcels: !!o.parcels };
+    const c = { key, rail: r, s, v: 0, held: true, home: { rail: r, s }, water: 0, steamT: 0, dir: 1, mesh: g, body, wheels, kettle, fire, glow, waterM: water, pf, off: false, pos: new THREE.Vector3(), prev: new THREE.Vector3(), yaw: 0, rideT: 0, roll: 0, parcels: !!o.parcels, flat: !!o.flat };
     this.carts.push(c); this.place(c); c.prev.copy(c.pos); return c; }
   place(c) { this.at(c.rail, c.s, c.pos); const t = this.tan(c.rail, c.s, v4); c.yaw = Math.atan2(t.x, t.z); c.mesh.position.copy(c.pos); c.mesh.rotation.set(0, 0, 0); c.mesh.rotation.order = 'YXZ'; c.mesh.rotation.y = c.yaw; c.mesh.rotation.x = -Math.asin(Math.max(-1, Math.min(1, t.y)));
     const pf = c.pf; pf.x = c.pos.x; pf.z = c.pos.z; pf.top = c.pos.y + FLOOR; pf.bottom = pf.top - 0.45; }
@@ -174,10 +175,10 @@ export class Trun {
     G.hintOnce('trun-steam', 'Under steam! It runs until the end of the line, and climbs any grade.', 8); }
   endOpen(r, end) { const c = r[end]; return !!c && c !== 'kick' && !c.kick; }
   hitBuffer(c, kick) { const G = this.G, pl = G.player, sp = Math.abs(c.v), t = this.tan(c.rail, c.s, v4).multiplyScalar(Math.sign(c.v) || 1);
-    if (this.riding(c) && (kick ? sp > 3 : sp > THROW_V)) { const h = kick ? Math.min(sp, kick.h ?? KICK_H) / (Math.hypot(t.x, t.z) || 1) : sp * 0.55; pl.vel.set(t.x * h, kick ? kick.up ?? KICK_UP : 8, t.z * h); pl.grounded = false; pl.standingOn = null; pl.launched = true; if (kick) { pl.cannonT = 2; this.kickAt = this.t; this.kickV = sp; sfx('gust'); } c.rideT = 0; }
+    if (this.riding(c) && (kick ? sp > 3 : sp > THROW_V)) { const h = kick ? (kick.fixed ? kick.h : Math.min(sp, kick.h ?? KICK_H)) / (Math.hypot(t.x, t.z) || 1) : sp * 0.55; pl.vel.set(t.x * h, kick ? kick.up ?? KICK_UP : 8, t.z * h); pl.grounded = false; pl.standingOn = null; pl.launched = true; if (kick) { pl.cannonT = 2; this.kickAt = this.t; this.kickV = sp; sfx('gust'); } c.rideT = 0; }
     if (sp > 2) { sfx('thud'); burst(this.at(c.rail, c.s, v3).clone().setY(c.pos.y + 0.8), { n: 10, color: 0xd0c0a0, speed: 3, life: 0.5, size: 0.4 }); if (sp > 6) G.shake(0.2); }
     const rode = this.mine(c) && !c.parcels; c.v = !rode && Math.abs(c.v) > 1 ? -c.v * 0.15 : 0; c.steamT = 0; if (rode) c.held = true; } // a rider sets the brake; an empty cart bounces back
-  derail(c) { const G = this.G; c.off = true; c.fallT = 2.6; const t = this.tan(c.rail, c.s, v4); c.fv = new THREE.Vector3(t.x * c.v, 2, t.z * c.v); c.steamT = c.fireT = 0; c.pf.top = -1e9; c.pf.bottom = -1e9 - 1; c.rideT = 0; sfx('thud'); G.hintOnce('trun-fell', 'The span gave way. Prop it from the stump below first: Terra.', 8); }
+  derail(c, hint) { const G = this.G; c.off = true; c.fallT = 2.6; const t = this.tan(c.rail, c.s, v4); c.fv = new THREE.Vector3(t.x * c.v, 2, t.z * c.v); c.steamT = c.fireT = 0; c.pf.top = -1e9; c.pf.bottom = -1e9 - 1; c.rideT = 0; sfx('thud'); if (hint) G.hintOnce(hint[0], hint[1], 9); else G.hintOnce('trun-fell', 'The span gave way. Prop it from the stump below first: Terra.', 8); }
   stepCart(c, dt) { const G = this.G, S = G.state.trun;
     if (c.off) { c.fv.y -= 30 * dt; c.pos.addScaledVector(c.fv, dt); c.mesh.position.copy(c.pos); c.mesh.rotation.z += dt * 2; if ((c.fallT -= dt) <= 0) { c.off = false; c.rail = c.home.rail; c.s = c.home.s; c.v = 0; c.held = true; c.water = 0; c.steamT = c.fireT = 0; this.place(c); burst(c.pos.clone().setY(c.pos.y + 1), { n: 20, color: 0xffd8a0, speed: 4, life: 0.6, size: 0.5 }); } return; }
     let r = c.rail; const t = this.tan(r, c.s, v4), slope = t.y; let a = -GR * slope;
@@ -188,6 +189,7 @@ export class Trun {
     if (Math.abs(c.v) > 0.05) { const ahead = this.at(r, Math.max(0, Math.min(r.len, c.s + Math.sign(c.v) * 1.6)), v3); for (const p of G.spells?.pillars || []) if (p.life > 0 && Math.hypot(ahead.x - p.x, ahead.z - p.z) < p.r + 0.4 && p.top > ahead.y + 0.6 && p.top - 6 < ahead.y + 1) { this.hitBuffer(c, false); break; } }
     c.s += c.v * dt;
     for (let guard = 0; guard < 4 && (c.s > r.len || c.s < 0); guard++) { const end = c.s > r.len ? 'b' : 'a', ov = end === 'b' ? c.s - r.len : -c.s; let cn = r[end]; if (cn && cn.sw !== undefined) cn = cn.opts[S.sw[cn.sw] || 0];
+      if (cn?.broken) { c.s = end === 'b' ? r.len : 0; this.derail(c, cn.hint); return; } // the line ends in mid-air
       if (!cn || cn === 'kick' || cn.kick) { c.s = end === 'b' ? r.len : 0; this.hitBuffer(c, cn === 'kick' ? {} : cn?.kick || false); break; } // a buffer, or a kicker ({ up, h } for its own throw)
       const sp = Math.abs(c.v); r = c.rail = cn.rail; if (cn.end === 'a') { c.s = ov; c.v = sp; } else { c.s = r.len - ov; c.v = -sp; } if (c.steamT > 0) c.dir = Math.sign(c.v); }
     if (r === this.trestle && !this.propped() && c.s > this.gap.s0 + 0.5 && c.s < this.gap.s1 - 0.5) { this.derail(c); return; }
@@ -204,10 +206,10 @@ export class Trun {
   here() { return this.G.level === 'trun'; }
   fireAt(pos, r) { if (!this.here()) return false; const G = this.G, S = G.state.trun; let hit = false;
     for (const l of this.lamps) if (!S.lamps[l.i] && pos.distanceTo(l.lamp.top) < 1.6 + r) { this.lightLamp(l.i); hit = true; }
-    if (!hit) for (const c of this.carts) if (!c.off && pos.distanceTo(this.kettleAt(c)) < 1.5 + r && !(c.steamT > 0) && (!this.mine(c) || c.water)) { if (!(c.fireT > 0) || c.water) this.boil(c, G.player.pos); hit = true; break; } // from your own cart a bolt passes the kettle unless it is full // a bolt from your own cart passes its kettle unless it is ready to boil
+    if (!hit) for (const c of this.carts) if (!c.off && !c.flat && pos.distanceTo(this.kettleAt(c)) < 1.5 + r && !(c.steamT > 0) && (!this.mine(c) || c.water)) { if (!(c.fireT > 0) || c.water) this.boil(c, G.player.pos); hit = true; break; } // from your own cart a bolt passes the kettle unless it is full // a bolt from your own cart passes its kettle unless it is ready to boil
     return hit; }
   waterAt(pos, r) { if (!this.here()) return false; const G = this.G; let hit = false;
-    for (const c of this.carts) if (!c.off && pos.distanceTo(this.kettleAt(c)) < 1.7 + r && !(c.steamT > 0) && (!this.mine(c) || !c.water)) { // water on a hot kettle is steam at once; on a cold one it waits
+    for (const c of this.carts) if (!c.off && !c.flat && pos.distanceTo(this.kettleAt(c)) < 1.7 + r && !(c.steamT > 0) && (!this.mine(c) || !c.water)) { // water on a hot kettle is steam at once; on a cold one it waits
       if (c.fireT > 0) { c.water = 1; this.boil(c, G.player.pos); } else if (!c.water) { c.water = 1; sfx('splash'); burst(this.kettleAt(c).clone(), { n: 16, color: 0x8ad0ff, speed: 3, life: 0.6, size: 0.4 }); G.hintOnce('trun-fill', 'The kettle is full. Now light it with Ember.', 7); } hit = true; break; }
     return hit; }
   gust(pl, f) { if (!this.here() || this.G.ray?.riding) return; const G = this.G, S = G.state.trun, p = pl.pos;
@@ -222,10 +224,10 @@ export class Trun {
     this.G.spells.stone(st.x, st.y, st.z); this.G.hintOnce('trun-prop', 'The pillar props the span. Quick, while it stands: ride a cart over.', 8); return true; }
   targets(consider, wantFire, wantWater) { if (!this.here()) return; const G = this.G, p = G.player.pos, k = wantFire ? 'ember' : wantWater ? 'tide' : G.spells.kind, S = G.state.trun;
     const near = (q, r) => Math.hypot(q.x - p.x, q.z - p.z) < r && Math.abs(q.y - p.y) < 7;
-    if (k === 'ember' || k === 'fire') { for (const l of this.lamps) if (!S.lamps[l.i] && near(l.lamp.top, 14)) consider(l.lamp.top.clone(), 0.3); for (const c of this.carts) if (!c.off && c.water && !(c.fireT > 0) && near(c.pos, 12)) consider(this.kettleAt(c).clone(), this.mine(c) ? 1.6 : 0.35); } // your own ready kettle, even behind you
-    if (k === 'tide' || k === 'water') for (const c of this.carts) if (!c.off && !(c.steamT > 0) && (!c.water || c.fireT > 0) && near(c.pos, 12)) consider(this.kettleAt(c).clone(), this.mine(c) && c.fireT > 0 ? 1.6 : 0.3);
+    if (k === 'ember' || k === 'fire') { for (const l of this.lamps) if (!S.lamps[l.i] && near(l.lamp.top, 14)) consider(l.lamp.top.clone(), 0.3); for (const c of this.carts) if (!c.off && !c.flat && c.water && !(c.fireT > 0) && near(c.pos, 12)) consider(this.kettleAt(c).clone(), this.mine(c) ? 1.6 : 0.35); } // your own ready kettle, even behind you
+    if (k === 'tide' || k === 'water') for (const c of this.carts) if (!c.off && !c.flat && !(c.steamT > 0) && (!c.water || c.fireT > 0) && near(c.pos, 12)) consider(this.kettleAt(c).clone(), this.mine(c) ? 1.6 : 0.3); // your own kettle first while you ride
     if (k === 'terra' && !S.mended && !this.propped() && near(this.stump, 10)) consider(this.stump.clone(), 0.6); }
-  solidHit() { return false; }
+  solidHit(pos) { if (!this.here()) return false; for (const c of this.carts) if (!c.off && !c.flat && !(this.mine(c) && c.water) && pos.distanceTo(this.kettleAt(c)) < 1.1) return true; return false; } // a splash stops at a kettle (one up on a floor, too)
   pound() {}
   interact() { return null; }
   lights() { return this.lamps.map((l) => l.lamp); }
