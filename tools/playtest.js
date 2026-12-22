@@ -301,7 +301,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 27, JSON.stringify(r));
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 31, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach and Stormcrest
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -520,6 +520,16 @@ const { chromium } = require('playwright');
     const it = W.interact(W.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); it?.act(); __sim(300); o.done = !!G.state.well.done;
     for (const l of M.lamps) if (l.lit) l.snuff(); const s0 = M.bridges[0].slabs[5]; T.tp(s0.p.x, s0.p.y + 0.3, s0.p.z); __sim(30); o.carry = Math.abs(pl.pos.y - s0.p.y) < 0.5; return o; });
   check('the Lantern Well: the hanging lamp holds the spiral, the lantern run, three deep lamps, the chest, then your own light holds a ghost slab', r.landed && r.spiral && r.run && r.chest && r.done && r.carry, JSON.stringify(r));
+  // Stormcrest: found by waking Dunereach; a fire bowl's hot air lifts a cloud you ride, three soakings make a thundercloud, gusts sail it over each rod, the Storm Heart
+  r = await ev(() => { const G = __G, s = G.state, V = G.voyage, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true; o.found = !!s.wonders.storm;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'storm') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'storm';
+    const S = G.storm, gust = () => S.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) });
+    const run = (bi, ci, ri) => { const b = S.bowls[bi], c = S.clouds[ci], r = S.rods[ri]; G.spells.fireAt(b.top.clone(), 1); for (let k = 0; k < 3; k++) G.spells.waterAt(c.pos.clone(), 1);
+      T.tp(c.pos.x, c.pos.y + 1, c.pos.z); __sim(30); for (let k = 0; k < 8; k++) { if (Math.hypot(b.pos.x - c.pos.x, b.pos.z - c.pos.z) < 3.5) break; T.face(b.pos.x, b.pos.z); gust(); __sim(50); }
+      __sim(480); for (let k = 0; k < 20; k++) { if (r.lit) break; T.face(r.pos.x, r.pos.z); gust(); __sim(45); } __sim(30); return r.lit && pl.standingOn === c.plat; };
+    o.rides = [run(0, 0, 0), run(1, 1, 1), run(2, 2, 2)].map(Number).join(''); o.rods = s.storm.rods.join('');
+    const hh = S.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart16; return o; });
+  check('Stormcrest: hot air lifts a cloud you ride, a thundercloud sailed over each of three rods, the Storm Heart', r.found && r.there && r.rides === '111' && r.rods === '111' && r.heart, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

@@ -21,6 +21,7 @@ export const WORLDS = [
   { id: 'bloom', name: 'Bloomreach', sub: 'The world that grows', r: 96, a: 1.1, size: 2.8, col: 0x5ad060, home: 'bloom' },
   { id: 'moon', name: 'Hollowmoon', sub: 'Where light holds you up', r: 108, a: 3.9, size: 1.8, col: 0xc8d0e8, home: 'moon' },
   { id: 'dune', name: 'Dunereach', sub: 'Where the sand moves', r: 120, a: 0.2, size: 3.0, col: 0xe0b070, home: 'dune' },
+  { id: 'storm', name: 'Stormcrest', sub: 'Where the clouds carry you', r: 132, a: 2.7, size: 2.9, col: 0x8a9ac8, home: 'storm', ring: true },
 ];
 const SUN_W = { id: 'sun', name: 'The Sun', home: 'sun' };
 const worldOf = (region) => region === 'sun' ? 'sun' : CINDER_ISLES.includes(region) ? 'cinder' : SOLO.includes(region) ? region : 'wisp';
@@ -67,7 +68,7 @@ export class Voyage {
   constructor(G) {
     this.G = G; this.ship = buildShip(); this.ship.visible = false; G.scene.add(this.ship);
     this.deck = [-4.5, -1.5, 1.5, 4.5].map(() => ({ x: 0, z: 0, r: 2.9, top: 0, bottom: -1, solid: true, mesh: this.ship })); G.platforms.push(...this.deck);
-    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1), sun: this.mooring('sun', 0, 1), bloom: this.mooring('bloom', 0, 1), moon: this.mooring('moon', 0, 1), dune: this.mooring('dune', 0, 1) };
+    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1), sun: this.mooring('sun', 0, 1), bloom: this.mooring('bloom', 0, 1), moon: this.mooring('moon', 0, 1), dune: this.mooring('dune', 0, 1), storm: this.mooring('storm', 0, 1) };
     const pm = new THREE.MeshLambertMaterial({ color: 0x8a6444 }); this.planks = new THREE.Group(); G.scene.add(this.planks); this.plankMat = patchLit(pm);
     this.map = null; this.t = 0; this.travel = null;
   }
@@ -170,6 +171,7 @@ export class Voyage {
       G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
       if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective('Seal the three ash vents of Cinderglass &nbsp; 0 / 3', 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
       if (tr.w.id === 'clock' && !G.state.seen.clock) { G.state.seen.clock = 1; G.ui.objective('Wind the three clocks of Clockroot &nbsp; 0 / 3', 14); G.ui.hint('Wind turns the old gears here, and the gears drive the machines. They only run while the gear spins.', 13); }
+      if (tr.w.id === 'storm' && !G.state.seen.storm) { G.state.seen.storm = 1; G.ui.objective('Strike the three lightning rods of Stormcrest &nbsp; 0 / 3', 14); G.ui.hint('Clouds hold you up here. Wind pushes them, hot air lifts them, and three soakings make a thundercloud.', 13); }
       if (tr.w.id === 'dune' && !G.state.seen.dune) { G.state.seen.dune = 1; G.ui.objective('Wake the three sundials of Dunereach &nbsp; 0 / 3', 14); G.ui.hint('Mind the quicksand. Water firms it for a while; fire bakes wet sand into glass. Wind moves dunes.', 13); }
       if (tr.w.id === 'moon' && !G.state.seen.moon) { G.state.seen.moon = 1; G.ui.objective('Light the three moon beacons &nbsp; 0 / 3', 14); G.ui.hint('You weigh half as much here. The pale bridges are only solid where light falls on them.', 13); }
       if (tr.w.id === 'bloom' && !G.state.seen.bloom) { G.state.seen.bloom = 1; G.ui.objective('Open the three sunflowers of Bloomreach &nbsp; 0 / 3', 14); G.ui.hint('Things grow fast here. Water wakes a vine bud; fire burns vines and thorns; wind carries seeds.', 13); }
