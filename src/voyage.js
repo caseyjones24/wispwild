@@ -24,6 +24,7 @@ export const WORLDS = [
   { id: 'storm', name: 'Stormcrest', sub: 'Where the clouds carry you', r: 132, a: 2.7, size: 2.9, col: 0x8a9ac8, home: 'storm', ring: true },
   { id: 'prism', name: 'Prismhold', sub: 'Where the crystals remember', r: 144, a: 5.0, size: 2.5, col: 0xb89ae8, home: 'prism' },
   { id: 'echo', name: 'Echovale', sub: 'Where every spell is cast twice', r: 156, a: 0.9, size: 2.6, col: 0x9af0d8, home: 'echo' },
+  { id: 'cap', name: 'Capwood', sub: 'Where the mushrooms throw you', r: 168, a: 3.6, size: 2.7, col: 0xc07ad8, home: 'cap' },
 ];
 const SUN_W = { id: 'sun', name: 'The Sun', home: 'sun' };
 const worldOf = (region) => region === 'sun' ? 'sun' : CINDER_ISLES.includes(region) ? 'cinder' : SOLO.includes(region) ? region : 'wisp';
@@ -70,7 +71,7 @@ export class Voyage {
   constructor(G) {
     this.G = G; this.ship = buildShip(); this.ship.visible = false; G.scene.add(this.ship);
     this.deck = [-4.5, -1.5, 1.5, 4.5].map(() => ({ x: 0, z: 0, r: 2.9, top: 0, bottom: -1, solid: true, mesh: this.ship })); G.platforms.push(...this.deck);
-    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1), sun: this.mooring('sun', 0, 1), bloom: this.mooring('bloom', 0, 1), moon: this.mooring('moon', 0, 1), dune: this.mooring('dune', 0, 1), storm: this.mooring('storm', 0, 1), prism: this.mooring('prism', 0, 1), echo: this.mooring('echo', 0, 1) };
+    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1), sun: this.mooring('sun', 0, 1), bloom: this.mooring('bloom', 0, 1), moon: this.mooring('moon', 0, 1), dune: this.mooring('dune', 0, 1), storm: this.mooring('storm', 0, 1), prism: this.mooring('prism', 0, 1), echo: this.mooring('echo', 0, 1), cap: this.mooring('cap', 0, 1) };
     const pm = new THREE.MeshLambertMaterial({ color: 0x8a6444 }); this.planks = new THREE.Group(); G.scene.add(this.planks); this.plankMat = patchLit(pm);
     this.map = null; this.t = 0; this.travel = null;
   }
@@ -173,6 +174,7 @@ export class Voyage {
       G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
       if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective('Seal the three ash vents of Cinderglass &nbsp; 0 / 3', 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
       if (tr.w.id === 'clock' && !G.state.seen.clock) { G.state.seen.clock = 1; G.ui.objective('Wind the three clocks of Clockroot &nbsp; 0 / 3', 14); G.ui.hint('Wind turns the old gears here, and the gears drive the machines. They only run while the gear spins.', 13); }
+      if (tr.w.id === 'cap' && !G.state.seen.cap) { G.state.seen.cap = 1; G.ui.objective('Light the three glowcaps of Capwood &nbsp; 0 / 3', 14); G.ui.hint('Mushroom caps throw you. Tide grows a cap (a higher bounce), ember shrinks it, a gust tilts it so it throws you that way.', 14); }
       if (tr.w.id === 'echo' && !G.state.seen.echo) { G.state.seen.echo = 1; G.ui.objective('Light the three echo lamps of Echovale &nbsp; 0 / 3', 14); G.ui.hint('Stand on an echo stone and cast: a few seconds later the stone casts the same spell again, from there. Be in two places at once.', 14); }
       if (tr.w.id === 'prism' && !G.state.seen.prism) { G.state.seen.prism = 1; G.ui.objective('Light the three prism lamps of Prismhold &nbsp; 0 / 3', 14); G.ui.hint('Every crystal here keeps the last spell that touched it: ember lifts, gale blows, tide spouts, and a Terra pillar beside one grows it a column.', 14); }
       if (tr.w.id === 'storm' && !G.state.seen.storm) { G.state.seen.storm = 1; G.ui.objective('Strike the three lightning rods of Stormcrest &nbsp; 0 / 3', 14); G.ui.hint('Clouds hold you up here. Wind pushes them, hot air lifts them, and three soakings make a thundercloud.', 13); }
