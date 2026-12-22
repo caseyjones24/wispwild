@@ -3,6 +3,7 @@
 //   Ferro, Cinderglass: her glass kiln. Fire makes the glass glow; water while it glows sets it. Too slow and it cools.
 //   Brannoch, Rimehollow: his door is frozen shut under three slabs of ice. Fire melts them.
 //   Pell, Clockroot: her music box only plays while its spring is wound. Three gusts on the crank, quickly.
+//   Iris, Prismhold: three window crystals, each to hold a different spell (fire, water, wind) at once.
 //   Marrow, Tidewell: three bottles wash up on the sandbars at low tide. Grab them before the sea takes them back.
 // And anywhere awake, now and then: a mote moth. It flits off; any spell or a touch bursts it into motes.
 // State key `folk` ({ talked: { ferro: 1 }, bottles: [0/1 x3] }).
@@ -41,8 +42,12 @@ const FOLK = {
   corra: { world: 'storm', name: 'Corra, the rain-keeper', tint: 0x6a8ab0, side: -1, quest: 'Bring rain to Corra\'s three planters',
     hello: ['Up here even the rain is lazy. My three planters have not had a shower in weeks.', 'A cloud with a little water in it will rain wherever you push it. Not a thundercloud, mind. Those just scorch things.'],
     thanks: ['Listen to that! Proper rain. Here, the storm left this on my roof the night the sun went dim.'] },
+  iris: { world: 'prism', name: 'Iris, the glazier', tint: 0x9a7ac8, side: 1, quest: 'Colour Iris\'s three window crystals',
+    hello: ['Every crystal here keeps the last spell that touched it. I am making a window out of three of them.', 'But a window of one colour is no window at all. Give each of the three a different spell: one fire, one water, one wind.'],
+    thanks: ['Oh, look at the light through that! Three colours at once. Here, this was in the middle of the biggest crystal when I cut it open.'] },
 };
 
+const IRIS_COL = { none: 0x6a6480, fire: 0xff7a30, water: 0x3a8ad8, wind: 0x9ae8ff };
 class Moth { // a fat little moth full of motes
   constructor(G, at) {
     this.G = G; this.pos = at.clone(); this.t = 0; this.life = 25; this.dir = Math.random() * 6.28; this.dead = false; this.level = G.level;
@@ -114,9 +119,17 @@ export class Folk {
       this.planters = [0, 1, 2].map((i) => { const a = i * 2.1 + 1, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 4.5, 0, Math.sin(a) * 4.5)); p.y = groundAt(p.x, p.z, p.y + 4); const g = lv(new THREE.Group(), 'storm'); g.position.copy(p);
         const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 1), box); b.position.y = 0.3; g.add(b); const sp = new THREE.Group(); sp.position.y = 0.6; g.add(sp); for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.9, 5), sprout); l.position.set((k - 1.5) * 0.35, 0.4, 0); sp.add(l); } sp.scale.setScalar(0.15);
         colliders.push({ x: p.x, z: p.z, r: 0.8, top: p.y + 0.6 }); return { p, sp, grown: false }; }); }
+    // Iris's three window crystals: each takes the last spell; three different at once finishes it
+    { const P0 = this.people.iris.prop;
+      this.irises = [0, 1, 2].map((i) => { const a = i * 2.1 + 0.6, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 3, 0, Math.sin(a) * 3)); p.y = groundAt(p.x, p.z, p.y + 4); const g = lv(new THREE.Group(), 'prism'); g.position.copy(p);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.5, 6), stone); base.position.y = 0.25; g.add(base); const mat = new THREE.MeshLambertMaterial({ color: IRIS_COL.none, emissive: 0x100818, flatShading: true });
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), mat); gem.position.y = 1.2; gem.scale.y = 1.6; g.add(gem); colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + 0.5 });
+        return { p: p.clone().setY(p.y + 1.2), gem, mat, kind: 'none' }; }); }
     this.moth = null; this.mothT = 40;
   }
-  restore() { const F = this.G.state.folk; if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); }
+  irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
+    const ks = new Set(this.irises.map((x) => x.kind)); if (!ks.has('none') && ks.size === 3) { G.state.folk.talked.iris = 1; sfx('heart'); this.finish('iris'); } else if (ks.size < this.irises.filter((x) => x.kind !== 'none').length + (ks.has('none') ? 1 : 0)) G.hintOnce('iris-same', 'Two crystals hold the same spell. Iris wants three different colours.', 5); }
+  restore() { const F = this.G.state.folk; if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); if (this.done('iris')) this.irises.forEach((c, i) => { const k = ['fire', 'water', 'wind'][i]; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); }); }
   done(id) { return !!this.G.state.solved[`m-${FOLK[id].world}-folk-${id}`]; }
   finish(id) { const p = this.people[id], G = this.G; G.ui.say(p.d.name, p.d.thanks, () => G.missions.win(p.d.world, 'folk-' + id, p.pos.clone().setY(p.pos.y + 0.6))); }
   interact(pl) {
@@ -136,6 +149,7 @@ export class Folk {
     if (G.level === 'moon' && !this.done('luma')) for (const l of this.mlamps) if (l.t <= 0 && l.top.distanceTo(pos) < r + 1.2) { l.t = 7; sfx('chime'); hit = true;
       if (this.mlamps.every((x) => x.t > 0)) { G.state.folk.talked.luma = 1; sfx('heart'); burst(this.people.luma.prop.clone().setY(this.people.luma.prop.y + 2), { n: 80, color: 0xc8d8ff, speed: 8, life: 1.2, size: 0.5 }); this.finish('luma'); } }
     if (G.level === 'rime' && this.hut.door.distanceTo(pos) < r + 2) { const m = this.slabs.find((x) => x.visible); if (m) { m.visible = false; sfx('ice'); burst(this.hut.door, { n: 24, color: 0xbfe8ff, speed: 4, life: 0.6, size: 0.4, up: 2 }); hit = true; if (this.slabs.every((x) => !x.visible)) G.ui.hint('The door is free. Brannoch is waiting.', 4); } }
+    if (G.level === 'prism') for (const c of this.irises) if (c.p.distanceTo(pos) < r + 1.2) { this.irisSet(c, 'fire'); hit = true; }
     for (const m of [this.moth]) if (m && !m.dead && m.pos.distanceTo(pos) < r + 1.4) { m.pop(); hit = true; }
     return hit;
   }
@@ -144,6 +158,7 @@ export class Folk {
     if (G.level === 'cinder' && this.kiln.top.distanceTo(pos) < r + 2) { hit = true; if (this.kiln.hot > 0 && !this.done('ferro')) { this.kiln.hot = 0; sfx('splash'); sfx('chime'); burst(this.kiln.top, { n: 40, color: 0xbfefff, speed: 5, life: 0.8, size: 0.5, up: 3 }); G.state.folk.talked.ferro = 1; this.finish('ferro'); } }
     if (G.level === 'bloom' && !this.done('tamsin')) for (const pt of this.pots) if (!pt.grown && !pt.thorns?.visible && pt.p.distanceTo(pos) < r + 1.4) { pt.grown = true; sfx('tide'); sfx('chime'); hit = true;
       if (this.pots.every((x) => x.grown)) { G.state.folk.talked.tamsin = 1; this.finish('tamsin'); } }
+    if (G.level === 'prism') for (const c of this.irises) if (c.p.distanceTo(pos) < r + 1.2) { this.irisSet(c, 'water'); hit = true; }
     if (this.moth && !this.moth.dead && this.moth.pos.distanceTo(pos) < r + 1.4) { this.moth.pop(); hit = true; }
     return hit;
   }
@@ -151,12 +166,14 @@ export class Folk {
     const G = this.G, b = this.box;
     if (G.level === 'clock' && !this.done('pell') && b.pos.distanceTo(pl.pos) < 10) { b.winds++; b.t = 4; sfx('windmill'); if (b.winds >= 3) { b.play = 6; b.winds = 0; G.state.folk.talked.pell = 1; [0, 4, 7, 12, 7, 4, 0].forEach((n, i) => setTimeout(() => sfx('twinkle'), i * 180)); this.finish('pell'); } else G.ui.hint(`The spring tightens &nbsp;${b.winds} / 3`, 2); }
     if (G.level === 'dune' && !this.done('sef')) for (const d of this.drifts) { if (d.n >= 3) continue; const dx = d.p.x - pl.pos.x, dz = d.p.z - pl.pos.z, dd = Math.hypot(dx, dz) || 1; if (dd < 9 && (dx * f.x + dz * f.z) / dd > 0.6) { d.n++; d.heap.scale.setScalar(1 - d.n / 3); d.heap.scale.y *= 0.8; d.heap.visible = d.n < 3; sfx('gust'); burst(d.p.clone().setY(d.p.y + 1), { n: 30, color: 0xe0c080, speed: 5, life: 0.8, size: 0.5, up: 1 }); G.state.folk.talked.sef = 1; if (this.drifts.every((x) => x.n >= 3)) this.finish('sef'); break; } }
+    if (G.level === 'prism' && !this.done('iris')) { let best = null, bd = 1e9; for (const c of this.irises) { const dx = c.p.x - pl.pos.x, dz = c.p.z - pl.pos.z, dd = Math.hypot(dx, dz) || 1; if (dd < 9 && (dx * f.x + dz * f.z) / dd > 0.6 && dd < bd) { bd = dd; best = c; } } if (best) this.irisSet(best, 'wind'); }
     const m = this.moth; if (m && !m.dead) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) m.pop(); }
   }
   solidHit() { return false; }
   targets(consider, wantFire, wantWater) { const m = this.moth, G = this.G; if (m && !m.dead) consider(m.pos.clone(), 0.1);
     if (G.level === 'bloom' && !this.done('tamsin')) for (const pt of this.pots) { if (wantFire && pt.thorns?.visible) consider(pt.p, 0.2); if (wantWater && !pt.grown && !pt.thorns?.visible) consider(pt.p, 0.2); }
-    if (G.level === 'moon' && wantFire && !this.done('luma')) for (const l of this.mlamps) if (l.t <= 0) consider(l.top, 0.2); }
+    if (G.level === 'moon' && wantFire && !this.done('luma')) for (const l of this.mlamps) if (l.t <= 0) consider(l.top, 0.2);
+    if (G.level === 'prism' && (wantFire || wantWater) && !this.done('iris')) for (const c of this.irises) if (c.kind !== (wantFire ? 'fire' : 'water')) consider(c.p, 0.15); }
   update(dt) {
     const G = this.G, pl = G.player.pos; for (const p of Object.values(this.people)) if (G.level === p.d.world) p.k.update(dt, G);
     if (this.kiln.hot > 0) { this.kiln.hot -= dt; if (this.kiln.hot <= 0) G.ui.hint('The kiln has cooled. Glass wants water while it glows.', 4); }
