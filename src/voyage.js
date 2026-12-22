@@ -11,7 +11,7 @@ import { showLevel, levelFor, lookOf } from './levels.js';
 
 const v3 = new THREE.Vector3();
 // The worlds of the star map, inner to outer. `home` is the isle the ship moors at.
-export const SUN_GATE = 30; // sun shards that open the sun's gate, where Orrin went
+export const SUN_GATE = 40; // sun shards that open the sun's gate, where Orrin went
 export const WORLDS = [
   { id: 'clock', name: 'Clockroot', sub: 'Where the old machines still turn', r: 20, a: 4.6, size: 2.1, col: 0x9aa05a, home: 'clock' },
   { id: 'wisp', name: 'Wispwild', sub: 'Floating isles of grass and light. Home.', r: 34, a: 0.9, size: 3.2, col: 0x6fb4ff, home: 'home' },
