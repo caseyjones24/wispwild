@@ -25,6 +25,7 @@ export const MISSIONS = {
   chollow: { tokens: 'Eight coals in the hollow', chief: 'The Hollow Chief under the nests', stones: 'Stones the cinderlings guard', tok: 'ember', col: 0xff4a20, flag: 'heart9' },
   rime: { tokens: 'Eight frost flowers', chief: 'The Frost Chief in the snow', stones: 'Stones frozen in the drifts', tok: 'flake', col: 0xcff0ff, flag: 'heart10' , sky: 'Ride Loft through the aurora' },
   clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' , sky: 'Ride Loft round the towers' },
+  prism: { tokens: 'Eight shards of coloured glass', chief: 'The Prism Chief among the crystals', stones: 'Stones the crystals sing to', tok: 'star', col: 0xe0c8ff, flag: 'heart17', sky: 'Ride Loft round the crystals' },
   storm: { tokens: 'Eight sparks in the wind', chief: 'The Gale Chief on the moor', stones: 'Stones that hum before thunder', tok: 'star', col: 0xbfd8ff, flag: 'heart16', sky: 'Ride Loft through the storm' },
   dune: { tokens: 'Eight scarabs in the dunes', chief: 'The Sand Chief in the sinks', stones: 'Stones under the sand', tok: 'star', col: 0xffc060, flag: 'heart15' , sky: 'Ride Loft along the dunes' },
   moon: { tokens: 'Eight moonstones in the dust', chief: 'The Hollow Chief in the crater', stones: 'Stones that float', tok: 'star', col: 0xc8d8ff, flag: 'heart14' },

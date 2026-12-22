@@ -53,7 +53,7 @@ export class Pyramid extends Dungeon {
   waterAt(pos, r) { if (!this.here()) return false; let hit = false; for (const s of this.shelves) if (!s.glass && pos.distanceTo(s.at) < r + 1.8) { if (s.t <= 0) sfx('splash'); s.t = WET_SECS; s.m.material = this.wetM; this.setShelf(s, true); hit = true; }
     if (hit) this.G.hintOnce('pyr-wet', 'Wet sand holds, for a while. Fire bakes it into glass.', 6); return hit; }
   fireAt(pos, r) { if (!this.here()) return false; let hit = false; for (const s of this.shelves) if (!s.glass && s.t > 0 && pos.distanceTo(s.at) < r + 1.8) { this.bake(s); hit = true; } return hit; }
-  gust(pl, f) { if (!this.here()) return; for (const d of this.drifts) { if (this.S.drifts[d.i]) continue; const dx = d.at.x - pl.pos.x, dz = d.at.z - pl.pos.z, dd = Math.hypot(dx, dz); if (dd < 11 && Math.abs(d.at.y - pl.pos.y) < 5 && (dd < 3.5 || (dx * f.x + dz * f.z) / dd > 0.6)) { this.blow(d); return; } } }
+  gust(pl, f) { if (!this.here()) return; for (const d of this.drifts) { if (this.S.drifts[d.i]) continue; const dx = d.at.x - pl.pos.x, dz = d.at.z - pl.pos.z, dd = Math.hypot(dx, dz); if (dd < 11 && Math.abs(d.at.y - pl.pos.y) < 8 && (dd < 3.5 || (dx * f.x + dz * f.z) / dd > 0.6)) { this.blow(d); return; } } }
   targets(consider, wantFire, wantWater) { if (!this.here()) return; const p = this.G.player.pos; if (Math.hypot(p.x - this.C.x, p.z - this.C.z) > 30) return;
     if (wantWater) for (const s of this.shelves) if (!s.glass && s.t <= 0 && s.at.y > p.y - 1 && s.at.y < p.y + 4) consider(s.at, 0.2);
     if (wantFire) for (const s of this.shelves) if (!s.glass && s.t > 0 && Math.abs(s.at.y - p.y) < 4) consider(s.at, 0.25);

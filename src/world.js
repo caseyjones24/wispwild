@@ -33,7 +33,8 @@ export const SPIRE = { x: -300, y: 44, z: -60 }; // the Windward Spire, west of 
 export const DUNE = { x: 2300, y: 6, z: 2300 }; // the desert world of quicksand
 export const DPITS = [{ x: 24, z: -8, r: 10 }, { x: -27, z: 8, r: 6 }, { x: 0, z: 19, r: 3.6 }]; // Dunereach's quicksand: the east lake, the west pool, one on the path
 export const STORM = { x: 0, y: 20, z: 3200 + 900 }; // the sky of weather, out past Clockroot
-export const SOLO = ['rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm']; // the worlds of one isle each, with their own rule module
+export const PRISM = { x: 3300, y: 8, z: -3300 }; // the world of crystals that keep the last spell
+export const SOLO = ['rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism']; // the worlds of one isle each, with their own rule module
 export const SUN = { x: 2300, y: 30, z: -2300 }; // the sun itself: a crown of gold stone on its dimming surface, where Orrin went
 export const SCOURTS = [{ x: 0, z: -27, a: 0 }, { x: 23.4, z: 13.5, a: 2.094 }, { x: -23.4, z: 13.5, a: 4.189 }]; // the three mirror courts, in design coordinates
 export const TIDE = { x: 0, y: 4, z: -3200 }; // the sea world: a basin whose sea breathes in and out
@@ -119,6 +120,10 @@ export const ISLANDS = [
   // Stormcrest: a high slate isle, rough moorland, a low rise for the heart; and a small islet far to the west for the third rod
   { id: 'storm', S: SC, cx: STORM.x, cy: STORM.y, cz: STORM.z, R: 44, depth: 34, seed: 181, wob: 0.1, grass: 0, pal: 'storm',
     h: (x, z) => (fbm(x * 0.07 + 3, z * 0.07 + 17) - 0.5) * 3 + 0.9 * sstep(30, 42, Math.hypot(x, z)) + 1.4 * g(x, z, 6), paths: [] },
+  // Prismhold: violet stone, low rolling ground, a rise for the heart; an islet far to the west for the second lamp
+  { id: 'prism', S: SC, cx: PRISM.x, cy: PRISM.y, cz: PRISM.z, R: 44, depth: 32, seed: 191, wob: 0.08, grass: 0, pal: 'prism',
+    h: (x, z) => (fbm(x * 0.06 + 9, z * 0.06 + 4) - 0.5) * 2.4 + 0.9 * sstep(30, 42, Math.hypot(x, z)) + 1.2 * g(x, z, 6), paths: [] },
+  { id: 'prismW', cx: PRISM.x - 126, cy: PRISM.y + 3, cz: PRISM.z + 2, R: 8, depth: 14, seed: 193, wob: 0.1, grass: 0, pal: 'prism', h: (x, z) => 0.5 * g(x, z, 4), paths: [] },
   { id: 'stormW', cx: STORM.x - 118, cy: STORM.y + 8, cz: STORM.z + 6, R: 8, depth: 14, seed: 183, wob: 0.1, grass: 0, pal: 'storm', h: (x, z) => 0.6 * g(x, z, 4), paths: [] },
   // Dunereach: long dune ridges, flat sinks where the quicksand lies, a low rise for the heart
   { id: 'dune', S: SC, cx: DUNE.x, cy: DUNE.y, cz: DUNE.z, R: 44, depth: 28, seed: 161, wob: 0.06, grass: 0, pal: 'dune',
@@ -179,12 +184,12 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
 export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
-export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
+export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
 export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
   const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
   return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);
@@ -282,7 +287,7 @@ export function rampAt(x, z, yRef) {
 
 // ---------- colours ----------
 const C = (h) => new THREE.Color(h);
-const PAL = { slate: C(0x6a7484), slateDark: C(0x4a5262), stormMoss: C(0x4a7a5a), sand: C(0xd8b47a), sandDark: C(0xb08a58), moonDust: C(0x7e8292), moonDark: C(0x4a4e62), moonPale: C(0xa8acbc), jungle: C(0x3f9a3a), jungleB: C(0x2c7a40), earth: C(0x9a6a3a), sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
+const PAL = { amethyst: C(0x7a6a9a), amethystD: C(0x4e4270), prismTeal: C(0x5aa8a8), slate: C(0x6a7484), slateDark: C(0x4a5262), stormMoss: C(0x4a7a5a), sand: C(0xd8b47a), sandDark: C(0xb08a58), moonDust: C(0x7e8292), moonDark: C(0x4a4e62), moonPale: C(0xa8acbc), jungle: C(0x3f9a3a), jungleB: C(0x2c7a40), earth: C(0x9a6a3a), sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
 function distToPaths(isl, lx, lz) {
   let best = 1e9;
   for (const p of isl.paths) for (let i = 0; i < p.length - 1; i++) {
@@ -325,6 +330,9 @@ function surface(isl, lx, lz) {
   }
   if (isl.pal === 'tide') { // dry sand above the high tide, wet sand between the tides, a green-blue bed below, grey rock on the rim and stacks
     const hy = isl.h(lx, lz); tmpC.copy(PAL.sand).lerp(PAL.wetSand, 1 - sstep(TSEA.high - 0.2, TSEA.high + 0.6, hy)).lerp(PAL.seabed, 1 - sstep(TSEA.low - 0.6, TSEA.low + 0.4, hy)).lerp(PAL.weed, (1 - sstep(TSEA.low - 0.6, TSEA.low, hy)) * sstep(0.55, 0.75, n) * 0.7).lerp(PAL.shoreRock, Math.max(rocky * 0.9, sstep(2.6, 3.4, hy) * sstep(30, 33, Math.hypot(lx, lz)), sstep(3.2, 4, hy))); grow = 0;
+  }
+  if (isl.pal === 'prism') { // violet stone, teal in the hollows, dark on the slopes
+    tmpC.copy(PAL.amethyst).lerp(PAL.prismTeal, (1 - sstep(0.3, 0.55, n)) * 0.5).lerp(PAL.amethystD, rocky * 0.9).lerp(PAL.amethyst, pth * 0.7); grow = 0;
   }
   if (isl.pal === 'storm') { // dark moss in the hollows, slate on the rises and the slopes
     tmpC.copy(PAL.stormMoss).lerp(PAL.slate, sstep(0.45, 0.75, n) * 0.6).lerp(PAL.slateDark, rocky * 0.9).lerp(PAL.slate, pth * 0.7); grow = 0;
@@ -386,6 +394,7 @@ function buildIsland(isl, collide = true) {
     if (isl.pal === 'dune') { c.lerp(PAL.sandDark, 0.5); }
     if (isl.pal === 'moon') { c.lerp(PAL.moonDark, 0.6); }
     if (isl.pal === 'storm') { c.lerp(PAL.slateDark, 0.6); }
+    if (isl.pal === 'prism') { c.lerp(PAL.amethystD, 0.6); }
     if (isl.pal === 'bloom') { c.lerp(PAL.earth, 0.4).lerp(PAL.jungle, k <= 1 ? 0.5 : 0); }
     if (isl.pal === 'sun') { c.lerp(PAL.sunVein, 0.45).lerp(PAL.sunStone, k <= 1 ? 0.6 : 0); }
     if (isl.pal === 'tide') { c.lerp(PAL.shoreRock, 0.6).lerp(PAL.sand, k <= 1 ? 0.4 : 0); }

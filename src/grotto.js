@@ -1,7 +1,7 @@
 // The Sunken Grotto: a dungeon on an islet east of Tidewell, built on the tide. A shaft of sea water runs up through the
 // middle, and a driftwood raft floats on it.
-//   The ground floor: the shaft's water follows the real tide, so at high tide the raft is already up at the first floor.
-//     The conch by the shaft calls the tide up at once: gust it.
+//   The ground floor: the conch by the shaft calls the tide up it a few seconds later (for longer at high tide): gust it,
+//     then get on the raft.
 //   The first floor: a ring of ledges round the shaft, with gaps to jump. Three horns stand on it; gust all three within
 //     a few seconds and the great tide fills the shaft to the top, raft and all.
 //   The top: the garrison, and a chest with the Lodestone Pearl (motes come to you from much farther) and a sun shard.
@@ -72,7 +72,7 @@ export class Grotto {
     this.guards = [mk(Gloomshell, 0.4, 3.5), mk(Gloomshell, 3.3, 3.5), mk(Gloomling, 1.8, 4), mk(Gloomling, 4.9, 4), mk(Gloomwing, 1, 5, 3), mk(Gloomwing, 4.2, 5, 3)];
     G.ui.banner('the top of the grotto', 'The drowned garrison', 'Clear them all'); sfx('thunder'); }
   blow(h) { const G = this.G; h.t = this.t; sfx('chime'); burst(h.p.clone().setY(h.p.y + 1.5), { n: 30, color: 0x8af0ff, speed: 4, life: 0.8, size: 0.5, up: 2 }); rumble(0.4, 0.3, 200);
-    if (h === this.conch) { this.call = CALL_SECS; G.hintOnce('grotto-call', 'The conch calls the tide. Get on the raft before the water comes up the shaft!', 7); return; }
+    if (h === this.conch) { this.call = CALL_SECS + (G.tide && G.tide.tideK(G.time) > 0.5 ? 10 : 0); this.callT = 0; G.hintOnce('grotto-call', 'The conch calls the tide. Get on the raft before the water comes up the shaft!', 7); return; }
     const n = this.horns.filter((q) => this.t - q.t < HORN_WINDOW).length; if (n < 3) { G.ui.hint(`Horn ${n} of 3. Sound them all quickly.`, 3); return; }
     this.surge = SURGE_SECS; for (const q of this.horns) q.t = -99; sfx('splash'); sfx('thunder'); G.ui.banner('the horns answer', 'The great tide', 'The shaft floods to the top'); }
   gust(pl, f) { if (this.G.level !== 'tide') return; for (const h of [this.conch, ...this.horns]) { const dx = h.p.x - pl.pos.x, dz = h.p.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 10 && Math.abs(h.p.y - pl.pos.y) < 3.5 && (d < 2.5 || (dx * f.x + dz * f.z) / d > 0.6)) this.blow(h); } }
@@ -84,8 +84,8 @@ export class Grotto {
     const G = this.G; if (G.level !== 'tide') return; this.t += dt; const p = G.player.pos, S = G.state.grotto, y0 = this.y0, near = Math.hypot(p.x - this.C.x, p.z - this.C.z) < 13;
     if (!S.seen && near && p.y > y0 - 1) { S.seen = 1; G.ui.banner('east of Tidewell', 'The Sunken Grotto', 'Call the tide up the shaft'); G.hintOnce('grotto-in', 'The shaft rises with the tide. Gust the conch to call it now.', 9); G.save(); }
     // the shaft's water: the real tide, the conch's call, or the great tide
-    if (this.call > 0) this.call -= dt; if (this.surge > 0) { this.surge -= dt; if (this.surge <= 0) sfx('splash'); }
-    const k = G.tide ? G.tide.tideK(G.time) : 0, want = this.surge > 0 ? y0 + FLOOR[2] - 0.1 : this.call > 0 && this.call < CALL_SECS - 3 ? y0 + FLOOR[1] + 0.4 : y0 - 0.6 + k * (FLOOR[1] + 1);
+    if (this.call > 0) { this.call -= dt; this.callT += dt; } if (this.surge > 0) { this.surge -= dt; if (this.surge <= 0) sfx('splash'); }
+    const want = this.surge > 0 ? y0 + FLOOR[2] - 0.1 : this.call > 0 && this.callT > 3 ? y0 + FLOOR[1] + 0.4 : y0 - 0.6;
     const step = Math.sign(want - this.wy) * Math.min(Math.abs(want - this.wy), dt * (want > this.wy ? 2.6 : 2.2)); this.wy += step;
     this.water.position.y = this.wy; this.raft.position.y = this.wy + 0.1 + Math.sin(this.t * 1.7) * 0.05; this.raftP.top = this.wy + 0.5; this.raftP.bottom = this.wy + 0.1; this.raftP.vy = step / Math.max(dt, 1e-4);
     for (const h of [this.conch, ...this.horns]) h.gl.scale.setScalar(h === this.conch ? (this.call > 0 ? 3 : 0.01) : (this.t - h.t < HORN_WINDOW || this.surge > 0 ? 3 : 0.01));
