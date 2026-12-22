@@ -501,6 +501,15 @@ const { chromium } = require('playwright');
     for (const d of D.dials) G.spells.fireAt(d.top.clone(), 1); __sim(5); o.dials = s.dune.dials.join('');
     const hh = D.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart15; return o; });
   check('Dunereach: quicksand swallows, water firms it, fire makes glass, gusts blow the dune away, three sundials, the Dune Heart', r.found && r.there && r.swallowed && r.firm && r.glass && r.dune && r.dials === '111' && r.heart, JSON.stringify(r));
+  // the Windward Spire: torches light the brazier and its hot air lifts you, saplings, pinwheels raise a stair, the garrison, the chest and the cloak
+  r = await ev(() => { const G = __G, S = G.spire, pl = G.player, o = {}; G.peace = true; T.tp(S.C.x, S.y0 + 1, S.C.z + 7); __sim(30); o.level = G.level === 'spire';
+    for (const c of S.torches) G.spells.fireAt(c.top.clone(), 1); __sim(5); o.f1 = !!G.state.spire.f1;
+    T.tp(S.brazier.position.x + 0.5, S.brazier.position.y + 1.5, S.brazier.position.z); for (let i = 0; i < 200; i++) __sim(1, { held: ['jump'] }); o.lift = pl.pos.y > S.y0 + 14;
+    for (const sp of S.saplings) G.spells.waterAt(sp.top.clone(), 1); __sim(60); o.grown = S.saplings.every((sp) => sp.grown);
+    for (const c of S.wheels) { const f = c.pos.clone().sub(S.C).setY(0).normalize(); pl.pos.copy(S.C).setY(S.y0 + 27.6); S.gust(pl, f); } __sim(5); o.stair = !!G.state.spire.f3 && S.steps.every((st) => G.platforms.includes(st.plat));
+    const top = S.steps.at(-1).p; T.tp(S.C.x + 2, S.y0 + 41.5, S.C.z + 2); __sim(30); o.guards = S.guards.length; for (const g of S.guards) g.die(G); __sim(20);
+    const it = S.interact(S.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); o.prompt = !!it; it?.act(); __sim(300); o.done = !!G.state.spire.done && G.glideMul < 1; return o; });
+  check('the Windward Spire: torches and hot air, saplings, pinwheels raise a stair, the garrison falls, the chest gives the cloak', r.level && r.f1 && r.lift && r.grown && r.stair && r.guards === 6 && r.prompt && r.done, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
