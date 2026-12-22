@@ -174,7 +174,7 @@ export class Player {
       }
       if (this.pound) { this.poundLand(G, gy); this.spring = !!G.springcap; }
       this.longJ = false;
-      p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.airDodges = 0; this.doubled = false; this.jumpsUsed = 0; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false; this.cannonT = 0;
+      p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.steamHop = false; this.airDodged = false; this.airDodges = 0; this.doubled = false; this.jumpsUsed = 0; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false; this.cannonT = 0;
       if (on && on.vy) p.y = on.top;
       if (this.spring) { this.spring = false; v.y = 15; this.grounded = false; this.standingOn = null; this.launched = true; sfx('pop'); } // the Springcap
     } else { if (wasGrounded) this.airT = 0; this.grounded = false; this.standingOn = null; }

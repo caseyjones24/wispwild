@@ -8,7 +8,7 @@
 //     hide is too wet for fire: gust it dry, then ember.
 // Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
 import * as THREE from 'three';
-import { P, groundAt, ISLANDS, WF, WO, colliders } from './world.js';
+import { P, groundAt, ISLANDS, WF, WO, TR, colliders } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -1012,9 +1012,73 @@ class Millwheel extends Guardian {
     if (k === 'terra') for (const c of this.chans) { const dd = Math.hypot(c.dam.x - pl.x, c.dam.z - pl.z); if (!this.dammed(c) && dd > 1.2 && dd < 8) consider(c.dam.clone(), 0.35); } }
 }
 
+// Trundlewick, the Old Hauler: an iron engine that runs its own loop of track and will not stop. Its plate turns every blow
+// and it runs down whatever stands on its rails. A Terra pillar on the rails derails it: it lies on its side for HAUL_OFF
+// seconds and then anything hurts it (a ground pound beside it twice). Then it heaves itself back onto the rails.
+const HAUL_OFF = 6;
+class Hauler extends Guardian {
+  constructor(G) {
+    super(G, 'trun', 'the Old Hauler', 'trun', 9, 3); this.heartKey = 'heart28'; this.intro = 'It runs its loop and will not stop';
+    this.hint = 'Its iron plate turns every blow, and nothing stops it head on. Raise a Terra pillar on its rails.';
+    this.home = P('trun', TR.guard.x, TR.guard.z); this.pos.copy(this.home); this.R = TR.loopR * 1.6; this.a = 0; this.spd = 0; this.offT = 0; this.shotT = 2.5; this.ringT = 5; this.tip = 0;
+    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })), iron = L(0x3a3a44), rust = L(0x8a4a30), brass = L(0xc8a050), dark = L(0x1e1c22);
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const o = this.obj, b = this.body = new THREE.Group(); o.add(b);
+    add(b, new THREE.BoxGeometry(2.6, 1.0, 5.2), iron, 0, 1.0, 0); add(b, new THREE.CylinderGeometry(1.15, 1.15, 3.4, 12), rust, 0, 2.3, 0.6).rotation.x = Math.PI / 2; // the boiler
+    add(b, new THREE.BoxGeometry(2.4, 2.4, 1.6), iron, 0, 2.6, -1.8); add(b, new THREE.BoxGeometry(2.6, 0.3, 1.9), dark, 0, 3.9, -1.8); // the cab
+    this.chim = add(b, new THREE.CylinderGeometry(0.32, 0.5, 1.6, 8), dark, 0, 3.9, 1.6); add(b, new THREE.CylinderGeometry(0.62, 0.36, 0.4, 8), dark, 0, 4.8, 1.6);
+    const cc = add(b, new THREE.ConeGeometry(1.3, 1.1, 4), brass, 0, 0.7, 2.9); cc.rotation.x = Math.PI / 2; cc.rotation.y = Math.PI / 4; cc.scale.set(1, 1, 0.6); // the cowcatcher
+    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.26, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd27a }), e * 0.6, 2.4, 2.35));
+    this.wheels = []; for (const z of [-1.7, 0, 1.7]) for (const e of [-1, 1]) { const w = add(b, new THREE.CylinderGeometry(0.7, 0.7, 0.3, 12), dark, e * 1.25, 0.7, z); w.rotation.z = Math.PI / 2; this.wheels.push(w); }
+    this.fire = glowSprite(0xff8a30, 3, 0.9); this.fire.position.set(0, 1.6, -2.7); b.add(this.fire);
+    // its loop: sleepers and two rails, part of the isle (drawn even while it sleeps)
+    { const g = lvl(new THREE.Group(), 'trun'); G.scene.add(g); const n = 44, sg = new THREE.BoxGeometry(2.0, 0.16, 0.5), rg = new THREE.BoxGeometry(0.13, 0.14, 1);
+      for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, x = this.home.x + Math.cos(a) * this.R, z = this.home.z + Math.sin(a) * this.R, y = groundAt(x, z, this.home.y + 4) + 0.23;
+        const sl = new THREE.Mesh(sg, L(0x6a4a32)); sl.position.set(x, y, z); sl.rotation.y = -a; g.add(sl);
+        for (const e of [-0.62, 0.62]) { const rr = this.R + e, len = rr * Math.PI * 2 / n + 0.05, r = new THREE.Mesh(rg, L(0x9a9aa4)); r.position.set(this.home.x + Math.cos(a + Math.PI / n) * rr, y + 0.19, this.home.z + Math.sin(a + Math.PI / n) * rr); r.rotation.y = -(a + Math.PI / n); r.scale.z = len; g.add(r); } } }
+    this.sleepPose();
+  }
+  get off() { return this.awake && this.offT > 0; }
+  at(a, out) { const x = this.home.x + Math.cos(a) * this.R, z = this.home.z + Math.sin(a) * this.R; return out.set(x, groundAt(x, z, this.home.y + 4), z); }
+  sleepPose() { this.a = Math.PI * 0.5; this.spd = 0; this.offT = 0; this.tip = 0; this.at(this.a, this.pos); this.pose(); this.obj.visible = !this.dead; }
+  pose() { const o = this.obj; o.position.copy(this.pos); o.rotation.set(0, 0, 0); o.rotation.order = 'YXZ'; o.rotation.y = -this.a; // its front (+z) faces the way it runs
+    this.body.rotation.z = this.tip * 1.35; this.body.position.x = this.tip * 1.6; this.body.position.y = -this.tip * 0.2; }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 2.0, this.pos.z); }
+  close() { this.rerail(); }
+  rerail() { const G = this.G; this.offT = 0; this.took = 0; this.spd = 2; this.ringOut(this.pos.clone(), 0xffa040, 9); sfx('thud'); G.shake(0.6); rumble(0.9, 0.6, 400); G.ui.hint('It heaves itself back onto the rails.', 3); }
+  derail(p) { const G = this.G; this.offT = HAUL_OFF; this.took = 0; this.spd = 0; p.life = Math.min(p.life, 0.05); sfx('thud'); sfx('clang'); G.shake(0.8); rumble(1, 0.8, 500);
+    burst(this.hitSphere().clone(), { n: 60, color: 0xd8c0a0, speed: 9, life: 1, size: 0.6 }); G.hintOnce('trun-guard-open', 'Off the rails! Hit it now, or pound the ground beside it.', 5); }
+  update(dt) {
+    if (this.dead) { this.obj.visible = false; return; }
+    if (!this.tick(dt)) { this.tip += (0 - this.tip) * Math.min(1, dt * 4); this.pose(); return; }
+    const G = this.G, pl = G.player;
+    if (this.offT > 0) { this.offT -= dt; this.tip += (1 - this.tip) * Math.min(1, dt * 6); if (this.offT <= 0) this.rerail(); }
+    else { this.tip += (0 - this.tip) * Math.min(1, dt * 5); this.spd = Math.min(11, this.spd + dt * 2.2); const da = this.spd * dt / this.R; this.a += da; this.at(this.a, this.pos);
+      for (const w of this.wheels) w.rotation.x += this.spd * dt / 0.7;
+      // a pillar on its rails ahead
+      const fx = -Math.sin(this.a), fz = Math.cos(this.a);
+      for (const p of G.spells?.pillars || []) { if (!(p.life > 0)) continue; const dx = p.x - this.pos.x, dz = p.z - this.pos.z, along = dx * fx + dz * fz, rr = Math.hypot(p.x - this.home.x, p.z - this.home.z);
+        if (Math.abs(rr - this.R) < p.r + 0.7 && along > 0 && along < 3.4 && Math.abs(dx * fz - dz * fx) < p.r + 1.4) { this.derail(p); break; } }
+      if ((this.shotT -= dt) <= 0) { this.shotT = 2.6; this.shoot(this.pos.clone().setY(this.pos.y + 4.8), new THREE.Vector3(pl.pos.x + pl.vel.x * 0.5, pl.pos.y + 0.6, pl.pos.z + pl.vel.z * 0.5), 13, 0xff7a30, 0.5); }
+      if ((this.ringT -= dt) <= 0) { this.ringT = 7; this.ringOut(this.pos.clone(), 0xffa040, 8); }
+      if (Math.random() < dt * 14) spawn(v3.copy(this.pos).add(v3b.set(-Math.sin(this.a) * 1.6, 5, Math.cos(this.a) * 1.6)), { x: (Math.random() - 0.5), y: 3 + Math.random() * 2, z: (Math.random() - 0.5) }, { color: 0x6a6460, life: 1.2, size: 0.9 });
+      this.touch(2.6, 4.4); }
+    this.pose(); for (const m of this.eyes) m.material.color.setHex(this.offT > 0 ? 0xff7a50 : 0xffd27a);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 3.0 + r) return false; if (this.offT > 0) this.hurt(1, pos.clone()); else this.clang(pos.clone()); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 3.0 + r) return false; if (this.offT > 0) this.hurt(1, pos.clone()); else this.clang(pos.clone()); return true; }
+  pound(q) { if (this.offT > 0 && Math.hypot(q.x - this.pos.x, q.z - this.pos.z) < 5) this.hurt(2, q.clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.6; }
+  // Terra aims at the rails ahead of it, at the point nearest you
+  railAhead() { const pl = this.G.player.pos; let best = null, bd = 1e9; for (let k = 3; k <= 26; k++) { const q = this.at(this.a + k / this.R, new THREE.Vector3()), d = Math.hypot(q.x - pl.x, q.z - pl.z); if (d > 1.6 && d < bd) { bd = d; best = q; } } return bd < 8 ? best : null; }
+  targets(consider, wantFire, wantWater) { if (!this.awake) return; const k = this.G.spells.kind;
+    if ((wantFire || wantWater || k === 'ember' || k === 'tide') && this.offT > 0) consider(this.hitSphere().clone(), 0.5);
+    if (k === 'terra' && this.offT <= 0) { const q = this.railAhead(); if (q) consider(q, 0.6); } }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Hauler(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

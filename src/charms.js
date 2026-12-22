@@ -12,6 +12,7 @@ export const CHARMS = {
   seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
   moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
   feather: { guard: 'storm', name: 'Storm Feather', from: 'the Thunderhawk', desc: 'Your gust-hop throws you much higher', color: '#bfd8ff' },
+  kettle: { guard: 'trun', name: 'Kettle Charm', from: 'the Old Hauler', desc: 'Tide then Ember within a breath: a puff of steam lifts you, once a jump', color: '#d08a50' },
   fleece: { guard: 'wool', name: 'Fleece Charm', from: 'the Gloamhound', desc: 'The colour around you reaches 60% further', color: '#f0dca0' },
   mill: { guard: 'weir', name: 'Weir Charm', from: 'the Millwheel', desc: 'You can raise one more Terra pillar at a time', color: '#5ab0e8' },
   wild: { guard: 'tind', name: 'Wildfire Charm', from: 'the Haywarden', desc: 'Your dodge leaves a trail of fire', color: '#ff7a30' },

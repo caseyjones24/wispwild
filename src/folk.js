@@ -56,6 +56,9 @@ const FOLK = {
   wendel: { world: 'wool', name: 'Wendel, the shepherd', tint: 0x8a7a5a, side: 1, quest: 'Bring Wendel\'s three strays home',
     hello: ['Three of my lumbs got over the wall into the far corner, and they will not come back the way they went.', 'They keep a step away from you, so walk round behind them. A gust moves them along, water draws them to drink. The gap is at the wall\'s east end; my pen is here.'],
     thanks: ['All three home, and not a tuft lost! You would make a fine shepherd. Take this: it was tangled in the wool.'] },
+  bram: { world: 'trun', name: 'Bram, the porter', tint: 0x8a5a3a, side: -1, quest: 'Bring Bram\'s cart home to the shed',
+    hello: ['My parcel cart lost its brake and ran off down the yard. It sits at the end of the siding now, and it will not climb back by itself.', 'Steam would carry it up to the depot, and from there it rolls down on its own. Mind the points: the shed is at the end of the line that runs south.'],
+    thanks: ['Home in the shed, every parcel dry! This came loose from the bottom of a crate. I think it is more yours than mine.'] },
   brook: { world: 'weir', name: 'Brook, the goatherd', tint: 0x6a8a5a, side: -1, quest: 'Fill Brook\'s three goat troughs',
     hello: ['My goats are thirsty, and the troughs at the end of the south channel only ever get a trickle.', 'The spring splits its water among every channel that runs, and the south one splits again three ways. Send more water south and all three will fill.'],
     thanks: ['Listen to them slurp! Three full troughs. You have a way with water. Here, this was in the bottom of one.'] },
@@ -306,6 +309,7 @@ export class Folk {
     if (G.level === 'roll' && this.lane) this.updateLane(dt);
     if (G.level === 'tind' && this.hives) this.hivesTick(dt);
     if (G.level === 'wool' && G.wool && !this.done('wendel') && G.state.wool.pen) { G.state.folk.talked.wendel = 1; this.finish('wendel'); } // Wendel's strays, home
+    if (G.level === 'trun' && G.trun && !this.done('bram') && G.state.trun.bram) { G.state.folk.talked.bram = 1; this.finish('bram'); } // Bram's cart, home in the shed
     if (G.level === 'weir' && G.weir && !this.done('brook') && G.state.weir.troughs.every(Boolean)) { G.state.folk.talked.brook = 1; this.finish('brook'); } // Brook's troughs, all full
     if (G.level === 'year' && this.orch) { const O = this.orch, sea = G.state.year.season; O.leaf.color.setHex({ spring: 0x9ae070, summer: 0x4a9a3a, autumn: 0xe07a2a, winter: 0xe8f0f8 }[sea]); O.crown.scale.setScalar(sea === 'winter' && O.n === 0 ? 0.5 : 1);
       O.bl.visible = O.n === 1; O.am.color.setHex(O.n >= 3 ? 0xd8302a : 0x8ac040); O.apples.forEach((a) => a.visible = O.n >= 2 && O.fall < 1.2);

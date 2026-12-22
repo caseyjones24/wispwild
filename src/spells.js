@@ -33,6 +33,8 @@ export class Spells {
   cast(kind) {
     if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1) * (G.charms?.on('prismc') && this.kind && this.kind !== kind ? 0.7 : 1); G.wisps[kind].pulse = 1; this.kind = kind; G.echo?.cast(kind);
     if (kind === 'tide' && !this.echoing && G.charms?.on('maw') && !pl.grounded && !pl.bubbleHop && !G.ray?.riding) { pl.bubbleHop = true; pl.vel.y = Math.max(pl.vel.y, 9.5); pl.gliding = false; burst(pl.pos, { n: 18, color: 0xc8f4ff, speed: 3, life: 0.5, size: 0.4 }); } // the Maw charm: a bubble hop // an echo stone hears it
+    if (!this.echoing && G.charms?.on('kettle') && !G.ray?.riding) { if (pl.grounded) pl.steamHop = false; // the Kettle charm: Tide, then Ember within 1.5 s, is a puff of steam under you
+      if (kind === 'tide') this.tideAt = G.time; else if (kind === 'ember' && G.time - (this.tideAt ?? -9) < 1.5 && !pl.steamHop) { this.tideAt = -9; pl.steamHop = !pl.grounded; pl.vel.y = Math.max(pl.vel.y, 15); pl.grounded = false; pl.standingOn = null; pl.gliding = false; burst(pl.pos, { n: 26, color: 0xf0f0f0, speed: 4, life: 0.7, size: 0.6, up: 2 }); sfx('gust'); } }
     const evo = !!G.state.evo?.[kind], bond = (n) => !this.echoing && G.bond?.gain(kind, n); // evolved forms, and the bond that leads to them
     if (kind === 'ember') {
       const t = this.aim(34, true); this.faceTo(t); const f = pl.facing(), from = new THREE.Vector3(pl.pos.x + f.x * 0.9, pl.pos.y + 1.35, pl.pos.z + f.z * 0.9);

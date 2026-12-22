@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 42, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm and Woolbright
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 43, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright and Trundlewick
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -1086,6 +1086,45 @@ const { chromium } = require('playwright');
     __sim(30); o.guards = D.guards.length; for (const gg of D.guards) gg.die(G); __sim(30); const ch = D.chest.position; T.tp(ch.x, ch.y + 0.5, ch.z + 2); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
     o.done = !!s.barn.done && G.kickMul > 1; const sh = G.missions.shards['wool-barn']; o.shard = !!sh && !!s.solved['m-' + sh.id]; T.unplain(); return o; });
   check('the Bellwether Barn: the gate burnt, a puddle brings Bell under the loft and a bounce off her reaches it; the hearth floats the lumbs and you to the second loft; gusted along the plank into the fold, the stair comes down; the garrison; the Ramshorn Gloves', r.seen && r.gate && r.f1 && r.hearth && r.f2 && r.stair && r.top && r.guards === 6 && r.done && r.shard, JSON.stringify(r));
+  // Trundlewick: carts roll on the rails under their own weight; a gust shoves one or throws the points; Tide fills a kettle,
+  // Ember boils it and the cart runs under steam up any grade. East: steam up the incline to the beacon; gust the cart back
+  // down, throw the points at the top, steam up again and the kicker throws you onto the needle (the blossom). North: Terra
+  // props the broken span, a gust starts the cart over the trestle to the islet. West: gust both points of the yard and ride
+  // the trunk down onto the viaduct. Bram's runaway cart: steam it up from the siding and it rolls home to the shed
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, Tr = G.trun, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun']; G.peace = true; o.found = !!s.wonders.trun;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'trun') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'trun'; T.plain();
+    const P3 = pl.pos.constructor, cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, settle = () => { for (let i = 0; i < 150 && !pl.grounded; i++) __sim(1); };
+    const fill = (c) => { const kp = Tr.kettleAt(c).clone(); T.tp(c.pos.x + 2.5, c.pos.y + 1, c.pos.z + 2); settle(); T.face(kp.x, kp.z); __sim(2); cast('tide'); __sim(40); return !!c.water; };
+    const board = (c, ahead) => { pl.teleport(new P3(c.pos.x, c.pos.y + 1.5, c.pos.z)); settle(); const a = Tr.at(c.rail, Math.max(0, Math.min(c.rail.len, c.s + ahead)), new P3()); T.face(a.x, a.z); __cam.yaw = pl.yaw - Math.PI; __sim(2); return pl.standingOn === c.pf; };
+    const ride = (c, max, stop) => { let still = 0; for (let i = 0; i < max; i++) { __sim(1); if (stop && stop()) break; still = Math.abs(c.v) < 0.05 ? still + 1 : 0; if (i > 90 && still > 20) break; } }; /* until it has stood still a moment (not just turned on a slope) */
+    const lever = (i) => { const L = Tr.levers[i]; T.tp(L.pos.x + 2.5, L.pos.y + 1, L.pos.z + 2.5); settle(); T.face(L.pos.x, L.pos.z); __sim(2); cast('gale'); __sim(20); };
+    const light = (i) => { const L = Tr.lamps[i]; T.face(L.lamp.top.x, L.lamp.top.z); __sim(2); cast('ember'); __sim(60); return !!s.trun.lamps[i]; };
+    // east: the incline under steam
+    { const c = Tr.carts[0]; o.eFill = fill(c); o.eOn = board(c, 6); cast('ember'); __sim(10); o.eSteam = c.steamT > 0; ride(c, 900); o.eTop = c.rail.id === 'T'; o.east = light(0);
+      // back down, throw the points at the top, up again onto the kicker
+      lever(2); o.sw2 = s.trun.sw[2]; { const q = c.pos, t = Tr.tan(c.rail, c.s, new P3()); T.tp(q.x + t.x * 2.6, q.y + 1, q.z + t.z * 2.6); settle(); T.face(q.x, q.z); __sim(2); cast('gale'); } /* from behind it, down the incline */ ride(c, 900); o.eDown = c.rail.id + '@' + Math.round(c.s);
+      o.hot = c.fireT > 0; if (!o.hot) fill(c); board(c, 6); cast(o.hot ? 'tide' : 'ember'); __sim(10); o.eSteam2 = c.steamT > 0; /* water on a hot kettle is steam at once */ ride(c, 900, () => Tr.kickAt !== undefined); for (let i = 0; i < 200 && !G.quests.blossoms['trun-needle'].taken; i++) __sim(1); o.needle = !!G.quests.blossoms['trun-needle'].taken; }
+    // north: prop the span, ride over the trestle
+    { const c = Tr.carts[1], st = Tr.stump, e = Tr.nEdge; T.tp(e.x, e.y + 1, e.z + 1.5); settle(); T.face(st.x, st.z); __sim(2); cast('terra'); __sim(20); o.prop = Tr.propped();
+      o.nOn = board(c, 5); cast('gale'); __sim(5); ride(c, 1500, () => c.off || c.s > c.rail.len - 0.5); o.nFell = c.off; o.north = light(1); o.mended = !!s.trun.mended; }
+    // west: both points, the trunk, the viaduct
+    { lever(0); lever(1); o.sw = s.trun.sw.slice(0, 2).join(''); const c = Tr.carts[2]; o.wOn = board(c, 5); cast('gale'); __sim(3); const seen = []; ride(c, 2400, () => { if (seen[seen.length - 1] !== c.rail.id) seen.push(c.rail.id); return false; }); o.wPath = seen.join('>'); o.west = light(2);
+      fill(c); board(c, -5); cast('ember'); __sim(10); ride(c, 2400); o.wHome = c.rail.id === 'Y'; }
+    // Bram's cart: the points back to the shed and the siding, steam it up, it rolls home
+    { lever(0); lever(1); const b = Tr.carts[3]; fill(b); const kp = Tr.kettleAt(b); T.face(kp.x, kp.z); __sim(2); cast('ember'); for (let i = 0; i < 3600 && !s.trun.bram; i++) __sim(1); o.bram = !!s.trun.bram; for (let i = 0; i < 300 && !G.ui.dialogueActive(); i++) __sim(1); for (let w = 0; w < 60 && G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); o.thanked = G.folk.done('bram'); }
+    const hh = Tr.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart28; T.unplain(); return o; });
+  check('Trundlewick: steam up the incline; the points at the top send the next run over the kicker onto the needle; Terra props the trestle; both points of the yard onto the viaduct; Bram\'s cart home; the Rail Heart',
+    r.found && r.there && r.eSteam && r.eTop && r.east && r.needle && r.prop && !r.nFell && r.north && r.mended && r.west && r.wHome && r.bram && r.thanked && r.heart, JSON.stringify(r));
+
+  // the Old Hauler: it runs its loop and turns every blow; a Terra pillar on its rails derails it, then ember
+  r = await ev(() => { const G = __G, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.trun;
+    g.since = G.time - 30; T.tp(g.home.x, g.home.y + 1, g.home.z + g.R + 3); for (let i = 0; i < 150 && !g.awake; i++) __sim(1); o.woke = g.awake; G.peace = true;
+    for (let i = 0; i < 120; i++) __sim(1); { const hs = g.hitSphere(), h0 = g.hp; T.face(hs.x, hs.z); cast('ember'); __sim(30); o.shrug = g.hp === h0; }
+    let derails = 0; for (let k = 0; k < 12 && !g.dead; k++) { pl.hp = pl.maxHp;
+      if (g.offT <= 0) { let q = null; for (let i = 0; i < 600 && !(q = g.railAhead()); i++) { __sim(1); pl.hp = pl.maxHp; } if (!q) continue; T.face(q.x, q.z); __sim(1); cast('terra'); for (let i = 0; i < 300 && g.offT <= 0; i++) { __sim(1); pl.hp = pl.maxHp; } if (g.offT > 0) derails++; }
+      if (g.offT > 0) for (let n = 0; n < 4 && g.offT > 0 && !g.dead; n++) { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(1); cast('ember'); __sim(25); pl.hp = pl.maxHp; } }
+    o.derails = derails; o.dead = g.dead; o.charm = !!s.guard.trun; return o; });
+  check('the Old Hauler: its plate turns blows; a Terra pillar on its rails derails it, then ember', r.woke && r.shrug && r.derails >= 3 && r.dead && r.charm, JSON.stringify(r));
 
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
