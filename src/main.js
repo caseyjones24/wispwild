@@ -33,6 +33,7 @@ import { Sun } from './sun.js';
 import { Folk } from './folk.js';
 import { Bloom } from './bloom.js';
 import { Moon } from './moon.js';
+import { Dune } from './dune.js';
 import { CIsles } from './cisles.js';
 import { Voyage } from './voyage.js';
 import { Home } from './home.js';
@@ -149,6 +150,7 @@ const ISLE = {
   rime: { name: 'Rimehollow', flag: 'heart10', wave: 82, goal: 'Light the three watchfires of Rimehollow' },
   clock: { name: 'Clockroot', flag: 'heart11', wave: 76, goal: 'Wind the three clocks of Clockroot' },
   tide: { name: 'Tidewell', flag: 'heart12', wave: 80, goal: 'Sound the three conch shrines of Tidewell' },
+  dune: { name: 'Dunereach', flag: 'heart15', wave: 86, goal: 'Wake the three sundials of Dunereach' },
   moon: { name: 'Hollowmoon', flag: 'heart14', wave: 86, goal: 'Light the three moon beacons of Hollowmoon' },
   bloom: { name: 'Bloomreach', flag: 'heart13', wave: 84, goal: 'Open the three sunflowers of Bloomreach' },
 };
@@ -204,7 +206,7 @@ function updateCamera(dt, snap = false) {
 }
 
 // ---------- story beats ----------
-const SPAWN = { moon: () => P('moon', 0, 22), bloom: () => P('bloom', 0, 38), sun: () => P('sun', 0, 40), home: () => P('home', 3, 8), main: () => P('main', 0, 47), mist: () => P('mist', -38, 0), hush: () => P('hush', -28, 0), arena: () => P('arena', 0, 13), gale: () => P('gale', 34, 0), dusk: () => P('dusk', 0, -35), cinder: () => P('cinder', 0, 36), cspout: () => P('cspout', 27, 0), craft: () => P('craft', -38, 0), chollow: () => P('chollow', 0, 34), rime: () => P('rime', 3, 36), clock: () => P('clock', 3, 33), tide: () => P('tide', 3, 38) };
+const SPAWN = { dune: () => P('dune', 0, 38), moon: () => P('moon', 0, 22), bloom: () => P('bloom', 0, 38), sun: () => P('sun', 0, 40), home: () => P('home', 3, 8), main: () => P('main', 0, 47), mist: () => P('mist', -38, 0), hush: () => P('hush', -28, 0), arena: () => P('arena', 0, 13), gale: () => P('gale', 34, 0), dusk: () => P('dusk', 0, -35), cinder: () => P('cinder', 0, 36), cspout: () => P('cspout', 27, 0), craft: () => P('craft', -38, 0), chollow: () => P('chollow', 0, 34), rime: () => P('rime', 3, 36), clock: () => P('clock', 3, 33), tide: () => P('tide', 3, 38) };
 function respawn(full) {
   const pl = G.player; G.ray?.drop(); ui.flash(1, '#0b0f1a');
   if (full) { pl.hp = pl.maxHp; G.hush.reset(G); for (const g of G.guardians.all) if (g.awake) g.reset(); for (const g of G.gloomlings) if (g.add && !g.dead) { g.dead = true; g.obj.visible = false; } pl.teleport(SPAWN[G.state.checkpoint](), Math.PI); ui.hint('The wisps carry you back to safe ground.', 4); }
@@ -339,7 +341,8 @@ function updateCutscene(dt) {
     else if (c.isle === 'rime') { G.addMotes(50); G.state.wonders.clock = 1; ui.objective('Rimehollow is awake. A new world shines on the star map: Clockroot', 14); ui.hint('The Rime Heart gives you 50 motes, and its light finds a small world close to the sun. Take the Wayfarer\'s helm.', 12); }
     else if (c.isle === 'clock') { G.addMotes(50); G.state.wonders.tide = 1; ui.objective('Clockroot is awake. A new world shines on the star map: Tidewell', 14); ui.hint('The Root Heart gives you 50 motes. Its clocks all point the same way: to a blue world far from the sun.', 12); }
     else if (c.isle === 'bloom') { G.addMotes(60); G.state.wonders.moon = 1; ui.objective('Bloomreach is awake. A new world shines on the star map: Hollowmoon', 14); ui.hint('The Bloom Heart gives you 60 motes, and its light finds a pale moon hiding in the dark.', 12); }
-    else if (c.isle === 'moon') { G.addMotes(60); ui.objective('Hollowmoon is awake', 14); ui.hint('The Moon Heart gives you 60 motes. Its light reaches all the way to the sun.', 12); }
+    else if (c.isle === 'moon') { G.addMotes(60); G.state.wonders.dune = 1; ui.objective('Hollowmoon is awake. A new world shines on the star map: Dunereach', 14); ui.hint('The Moon Heart gives you 60 motes. In its light a desert world shows on the star map.', 12); }
+    else if (c.isle === 'dune') { G.addMotes(60); ui.objective('Dunereach is awake', 14); ui.hint('The Dune Heart gives you 60 motes.', 10); }
     else if (c.isle === 'tide') { G.addMotes(50); G.state.wonders.bloom = 1; ui.hint('The Tide Heart\'s light finds a green world out past the others: Bloomreach. It is on the star map now.', 12); if (!solarDone()) { ui.objective('Tidewell is awake. Only the Hush still holds a world in the dark', 14); ui.hint('Every world but one is awake. The Hush waits on Hushpeak, back in Wispwild.', 12); } }
     else if (!main && !dawn) { ui.objective(`${ISLE[c.isle].name} is awake. The dark is not gone yet.`, 14); ui.hint('The lantern has found another isle. Talk to Sable at Lantern Rest.', 12); }
     if (dawn) { U.uGlobal.value = 1; ui.objective('Every isle is awake', 14); if (solarDone()) solarFinale(); else showEnding(); }
@@ -693,6 +696,7 @@ function startPlay() {
   initAudio(); G.mode = 'play'; ui.hideTitle(); ui.showHud(true); cam.idle = 0; sfx('wisp');
   const s = G.state;
   if (s.checkpoint === 'cinder') ui.objective(s.heart6 ? 'The Glass Heart is awake. Roads of hot air lead west, east and north.' : `Seal the three ash vents of Cinderglass &nbsp; ${sum(s.cinder.vents)} / 3`, 10);
+  else if (s.checkpoint === 'dune') ui.objective(s.heart15 ? 'Dunereach is awake' : `Wake the three sundials of Dunereach &nbsp; ${sum(s.dune.dials)} / 3`, 10);
   else if (s.checkpoint === 'moon') ui.objective(s.heart14 ? 'Hollowmoon is awake' : `Light the three moon beacons &nbsp; ${sum(s.moon.beacons)} / 3`, 10);
   else if (s.checkpoint === 'bloom') ui.objective(s.heart13 ? 'Bloomreach is awake' : `Open the three sunflowers of Bloomreach &nbsp; ${sum(s.bloom.flowers)} / 3`, 10);
   else if (s.checkpoint === 'tide') ui.objective(s.heart12 ? 'Tidewell is awake' : `Sound the three conch shrines of Tidewell &nbsp; ${sum(s.tide.shrines)} / 3`, 10);
@@ -724,7 +728,7 @@ async function boot() {
   if (+params.get('awake') > 4) G.state.heart3 = true;
   if (params.get('ship')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1 }, ship: 1 }); // test: the telescope has found Cinderglass and the ship is yours
   if (params.get('rime')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1, rime: 1 }, ship: 1 }); // test: Rimehollow is on the star map
-  if (params.get('worlds')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1, rime: 1, clock: 1, tide: 1, bloom: 1, moon: 1 }, ship: 1 }); // test: every world is on the star map
+  if (params.get('worlds')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1, rime: 1, clock: 1, tide: 1, bloom: 1, moon: 1, dune: 1 }, ship: 1 }); // test: every world is on the star map
   if (params.get('cp')) G.state.checkpoint = params.get('cp');
   if (params.get('awake')) Object.assign(G.state, { braziers: [1, 1, 1], heart: true, lighthouse: true });
   initFx(scene); setFxScale(innerHeight * renderer.getPixelRatio());
@@ -733,12 +737,12 @@ async function boot() {
   G.motes = new Motes(scene); G.spells = new Spells(G);
   populate(G, assets, rng(99)); await step(0.88);
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
-  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.tide = new Tide(G); G.guardians = new Guardians(G); G.allLamps.push(...G.guardians.by.rime.bowls); G.keepsakes = new Keepsakes(G); G.bloom = new Bloom(G); G.moon = new Moon(G); G.allLamps.push(...G.moon.lights()); G.sun = new Sun(G); G.allLamps.push(...G.sun.lights()); G.extras = [G.rime, G.clock, G.tide, G.bloom, G.moon, G.guardians, G.keepsakes, G.sun]; G.voyage = new Voyage(G); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
+  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.tide = new Tide(G); G.guardians = new Guardians(G); G.allLamps.push(...G.guardians.by.rime.bowls); G.keepsakes = new Keepsakes(G); G.bloom = new Bloom(G); G.moon = new Moon(G); G.allLamps.push(...G.moon.lights()); G.dune = new Dune(G); G.allLamps.push(...G.dune.lights()); G.sun = new Sun(G); G.allLamps.push(...G.sun.lights()); G.extras = [G.rime, G.clock, G.tide, G.bloom, G.moon, G.dune, G.guardians, G.keepsakes, G.sun]; G.voyage = new Voyage(G); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
   await step(0.94); G.home = new Home(G);
   // restore saved progress
   const s = G.state; slotWisps(); G.player.maxHp = s.maxHp; G.player.hp = s.maxHp;
   for (const i in s.motesTaken) G.motes.kill(+i);
-  G.heartOf = { main: G.heart, mist: G.heart2, gale: G.heart4, dusk: G.heart5, hush: G.heart3, cinder: G.cinder.heart, ...G.cisles.hearts, rime: G.rime.heart, clock: G.clock.heart, tide: G.tide.heart, bloom: G.bloom.heart, moon: G.moon.heart }; G.lampsOf = { main: G.braziers, mist: G.springs, gale: G.chimes, dusk: G.pyres };
+  G.heartOf = { main: G.heart, mist: G.heart2, gale: G.heart4, dusk: G.heart5, hush: G.heart3, cinder: G.cinder.heart, ...G.cisles.hearts, rime: G.rime.heart, clock: G.clock.heart, tide: G.tide.heart, bloom: G.bloom.heart, moon: G.moon.heart, dune: G.dune.heart }; G.lampsOf = { main: G.braziers, mist: G.springs, gale: G.chimes, dusk: G.pyres };
   for (const id in G.lampsOf) { const arr = s[ISLE[id].lampKey]; G.lampsOf[id].forEach((b, i) => { if (arr[i]) b.kindle(G, true); }); G.heartOf[id].setProgress(sum(arr)); }
   for (const sp of G.sparks) if (s.sparks[sp.id]) sp.take(); ui.sparks(Object.keys(s.sparks).length, G.sparks.length);
   for (const b of G.brambles) if ([s.braziers[1], s.springs[2], s.pyres[1]][b.group]) { b.state = 1; b.t = 2; }
