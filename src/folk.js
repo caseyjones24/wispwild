@@ -56,6 +56,9 @@ const FOLK = {
   wendel: { world: 'wool', name: 'Wendel, the shepherd', tint: 0x8a7a5a, side: 1, quest: 'Bring Wendel\'s three strays home',
     hello: ['Three of my lumbs got over the wall into the far corner, and they will not come back the way they went.', 'They keep a step away from you, so walk round behind them. A gust moves them along, water draws them to drink. The gap is at the wall\'s east end; my pen is here.'],
     thanks: ['All three home, and not a tuft lost! You would make a fine shepherd. Take this: it was tangled in the wool.'] },
+  pim: { world: 'sway', name: 'Pim, the bridgewright', tint: 0x6a9a5a, side: 1, quest: 'Level the three planks of Pim\'s bridge',
+    hello: ['My bridge home! Every plank hangs on a vine of its own, and the vines have grown every which way. One too high, two too low.', 'Water grows a vine longer and lowers its plank; fire burns it shorter and lifts it. Level with the ends, mind, or I trip in the dark.'],
+    thanks: ['Level as a table! I can walk home tonight. Here, this rolled out of the woodpile.'] },
   ottilie: { world: 'slip', name: 'Ottilie, the potter', tint: 0xb0705a, side: 1, quest: 'Throw and fire three jugs on Ottilie\'s wheels',
     hello: ['Three lumps of clay on my wheels, dry as old bread, and my arms too stiff to throw them.', 'Wet a lump and a gust will spin the wheel and pull it up into a jug. Then fire it. Fire it before it is thrown and you have a brick.'],
     thanks: ['Three jugs, and not a crack in them! The last one rang when I tapped it, and this fell out.'] },
@@ -317,6 +320,7 @@ export class Folk {
     if (G.level === 'roll' && this.lane) this.updateLane(dt);
     if (G.level === 'tind' && this.hives) this.hivesTick(dt);
     if (G.level === 'wool' && G.wool && !this.done('wendel') && G.state.wool.pen) { G.state.folk.talked.wendel = 1; this.finish('wendel'); } // Wendel's strays, home
+    if (G.level === 'sway' && G.sway && !this.done('pim') && G.state.sway.pim) { G.state.folk.talked.pim = 1; this.finish('pim'); } // Pim's planks, all three level
     if (G.level === 'slip' && G.slip && !this.done('ottilie') && G.state.slip.ott) { G.state.folk.talked.ottilie = 1; this.finish('ottilie'); } // Ottilie's jugs, all three fired
     if (G.level === 'lode' && G.lode && !this.done('hobb') && G.state.lode.hobb) { G.state.folk.talked.hobb = 1; this.finish('hobb'); } // Hobb's chests, home in his barrow
     if (G.level === 'trun' && G.trun && !this.done('bram') && G.state.trun.bram) { G.state.folk.talked.bram = 1; this.finish('bram'); } // Bram's cart, home in the shed

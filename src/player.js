@@ -59,6 +59,14 @@ export class Player {
     this.mixer.update(dt); this.look?.update(dt, G);
   }
 
+  // hanging on a liana (Swaybough): the liana moves us; we lean along the rope, arms up
+  hangPose(dt, G, pitch = 0, roll = 0) {
+    this.iframes -= dt; this.lockT -= dt; this.hurtT -= dt; this.dodgeCd -= dt; this.gliding = false; this.sail.visible = false; this.grounded = false; this.standingOn = null;
+    this.root.rotation.y = this.yaw; this.model.rotation.set(pitch, 0, roll); this.model.position.y = 0; this.model.scale.setScalar(0.78);
+    if (this.lockT <= 0) this.play('Jump_Idle', 0.15);
+    this.model.visible = !(this.iframes > 0 && this.hurtT > 0 && Math.floor(G.time * 20) % 2 === 0);
+    this.mixer.update(dt); this.look?.update(dt, G);
+  }
   touchWall(nx, nz, r) { if (!this.grounded && r > 0.35 && this.vel.y < 6) { this.wallN = { x: nx, z: nz }; this.wallT = 0.2; this.longJ = false; } } // something you can kick off
   poundLand(G, gy) { // the shockwave: throws foes (and flips shelled ones), and anything listening for a heavy landing hears it
     const p = this.pos, R = POUND_R * (G.charms?.on('anvil') ? 2 : 1); this.pound = 0; this.landT = 0.25; this.dodgeCd = 0.3; sfx('land'); sfx('dodge'); rumble(0.8, 0.5, 140); G.shake(0.4); // the Anvil Charm: twice as wide
@@ -102,12 +110,14 @@ export class Player {
     if (mag < 0.2) this.stillT = (this.stillT || 0) + dt; else this.stillT = 0; if (this.stillT > 0.25 || this.frozen) this.sprint = false;
 
     // --- horizontal movement ---
-    const maxSp = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
+    if (this.flingV > 0) this.flingV = this.grounded ? 0 : Math.max(0, this.flingV - dt * 0.6); // a liana's let-go keeps its speed for a while
+    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
+    const maxSp = this.flingV > 0 && !this.grounded ? Math.max(maxSp0, this.flingV) : maxSp0;
     if (this.cannonT > 0 && !this.grounded) this.cannonT -= dt; // a catapult throw flies true: no steering until you land
     if (this.dodgeT <= 0 && !this.pound && !(this.cannonT > 0 && !this.grounded)) {
-      const acc = this.grounded ? 70 : this.longJ ? 7 : (this.gliding ? 30 : 26);
+      const acc = this.grounded ? 70 : this.longJ ? 7 : this.flingV > 0 ? 10 : (this.gliding ? 30 : 26);
       const tx = wx * mag * maxSp, tz = wz * mag * maxSp;
-      const ddx = tx - v.x, ddz = tz - v.z, dl = Math.hypot(ddx, ddz), stepA = (mag > 0.01 || this.grounded ? acc : 6) * dt;
+      const ddx = tx - v.x, ddz = tz - v.z, dl = Math.hypot(ddx, ddz), stepA = (mag > 0.01 || this.grounded ? acc : this.flingV > 0 ? 1.5 : 6) * dt;
       if (dl <= stepA) { v.x = tx; v.z = tz; } else { v.x += ddx / dl * stepA; v.z += ddz / dl * stepA; }
       if (mag > 0.05) { let d = Math.atan2(wx, wz) - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * (this.grounded ? 16 : 9)); }
     }
@@ -127,7 +137,7 @@ export class Player {
       burst(v3.set(p.x - n.x * 0.4, p.y + 1, p.z - n.z * 0.4), { n: 10, color: 0xf3ead0, speed: 3, life: 0.35, size: 0.3 });
     }
     else if (this.jumpBuf > 0 && this.coyote > 0) {
-      v.y = JUMP_V; this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null;
+      v.y = JUMP_V * (G.charms?.on('crown') ? 1.12 : 1); this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null; /* the Crown Charm: a higher jump */
       this.play('Jump_Start', 0.05, true, 1.6); this.lockT = 0.16; sfx('jump'); burst(p, { n: 8, color: 0xfff3d0, speed: 2.5, life: 0.35, size: 0.3, flat: true });
     }
     else if (this.jumpBuf > 0 && !this.grounded && !this.pound && (this.airJumps ?? (this.canDouble ? 1 : 0)) > (this.jumpsUsed || 0) && this.coyote <= 0 && this.airT > 0.08 && !this.frozen) { // feather step: a second jump in mid-air

@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 45, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright, Trundlewick, Lodemoor and Slipdale
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 46, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright, Trundlewick, Lodemoor, Slipdale and Swaybough
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -1329,6 +1329,67 @@ const { chromium } = require('playwright');
     T.unplain(); return o; });
   check('the Bottle Kiln: the hearth sets a column upright unless you are quick; soften it, douse the fire, lean it and the rekindled hearth sets it on the rim; ride a column raised under your feet; the baked post stops the column short until it is softened and knocked flat; the Kiln Mitts',
     r.setUp && r.out && r.rest && r.relit && r.f1 && r.seen && r.lifted && r.f2 && r.blocked && r.pSoft && r.flat && r.onChim && r.top && r.guards === 6 && r.done && r.shard && r.mitts, JSON.stringify(r));
+
+  // Swaybough: a forest of great trees hung with lianas. Jump into one to catch hold and swing (the stick pumps, A lets go with a lift);
+  // Tide grows a liana longer, Ember burns it shorter. East: grow the liana by the Old Ash twice and swing onto the lantern bough.
+  // North: burn the basket up four times, jump into the liana over the gap and swing onto the sea stack. West: grow the far liana,
+  // burn the near one free of the thorns, then three lianas in a row to the islet (and back first: five without touching the ground,
+  // the feat). The blossom: a full swing on the crown liana from the bough. Pim's planks; the heart.
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, W = G.sway, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway']; G.peace = true; o.found = !!s.wonders.sway;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'sway') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'sway'; T.plain();
+    const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, V3 = pl.pos.constructor;
+    const standAt = (q, d, ux, uz) => { T.tp(q.x + ux * d, W.y0 + 1, q.z + uz * d); __sim(12); T.face(q.x, q.z); __sim(2); };
+    const catchVine = (l, ux, uz, back = 5, jd = 3.5) => { if (W.cur) W.letGo(false); T.tp(l.T.x + ux * back, W.y0 + 1, l.T.z + uz * back); __sim(12); let j = -1; for (let i = 0; i < 90 && W.cur !== l; i++) { T.face(l.T.x, l.T.z); const go = j < 0 && Math.hypot(l.T.x - pl.pos.x, l.T.z - pl.pos.z) < jd; if (go) j = i; __sim(1, { axes: { moveY: -1 }, press: go ? ['jump'] : [], held: j >= 0 && i < j + 16 ? ['jump'] : [] }); } return W.cur === l; }; /* jump a few strides short of the tip */
+    // where a let-go now would come down: onto a spot (x, z within r, at top), or into a liana's rope
+    const flyTo = (p, v, test) => { let x = p.x, y = p.y, z = p.z, vx = v.x, vz = v.z, vy = Math.max(v.y, -3) + 4.5; for (let t = 0; t < 2.5; t += 1 / 60) { vy -= (vy > 0 ? 31 : 44) / 60; x += vx / 60; y += vy / 60; z += vz / 60; const r = test(x, y, z, vy); if (r !== null) return r; } return false; };
+    const onto = (q, r, top) => (x, y, z, vy) => { if (vy < 0 && Math.hypot(x - q.x, z - q.z) < r - 0.7 && y < top + 0.25 && y > top - 0.7) return true; if (vy < 0 && y < top - 1) return false; return null; };
+    const into = (l) => (x, y, z, vy) => { const hh = new V3(x, y + 1.6, z); if (W.near(l, hh, new V3()) < 1.0 && hh.distanceTo(l.A) > 2.5) return true; if (y < l.T.y - 6) return false; return null; };
+    const swingTo = (gx, gz, test, n = 900) => { let r = 'timeout'; for (let i = 0; i < n; i++) { if (!W.cur) { r = 'off'; break; } const p = pl.pos; __cam.yaw = Math.atan2(gx - p.x, gz - p.z) - Math.PI;
+        if (i > 20 && flyTo(p, W.cur.V, test)) { __sim(1, { press: ['jump'] }); r = 'go'; break; } __sim(1, { axes: { moveY: -1 } }); }
+      if (r === 'go') for (let i = 0; i < 150 && !pl.grounded && !W.cur; i++) { const p = pl.pos; __cam.yaw = Math.atan2(gx - p.x, gz - p.z) - Math.PI; __sim(1, { axes: { moveY: -1 } }); } return r; };
+    const light = (i) => { const L = W.lamps[i].lamp.top; for (let k = 0; k < 40 && Math.hypot(pl.pos.x - L.x, pl.pos.z - L.z) < 3.6; k++) { T.face(2 * pl.pos.x - L.x, 2 * pl.pos.z - L.z); __sim(1, { axes: { moveY: -0.5 } }); } /* step back from the post */ T.face(L.x, L.z); __sim(2); cast('ember'); __sim(50); return !!s.sway.lamps[i]; };
+    // east
+    { const E = W.lianaE, D = W.deck; standAt(E.T, 10, -1, 0); for (let k = 0; k < 2; k++) { T.face(E.T.x, E.T.z); __sim(2); cast('tide'); __sim(40); } __sim(60); o.grown = E.L === E.init.L + 6;
+      o.eCaught = catchVine(E, -1, 0); swingTo(D.x, D.z, onto(D, 3.6, D.y)); __sim(20); o.bough = pl.grounded && Math.abs(pl.pos.y - D.y) < 0.3; o.east = o.bough && light(0);
+      // the blossom: from the bough, a full swing on the crown liana
+      const C = W.lianaC; T.tp(D.x + 1.5, D.y + 1, D.z); __sim(20); let jt = -1; for (let i = 0; i < 90 && W.cur !== C; i++) { T.face(C.T.x, C.T.z); const at = Math.hypot(pl.pos.x - D.x, pl.pos.z - D.z) > 3 && jt < 0; if (at) jt = i; __sim(1, { axes: { moveY: -1 }, press: at ? ['jump'] : [], held: jt >= 0 && i < jt + 20 ? ['jump'] : [] }); }
+      o.cCaught = W.cur === C; swingTo(W.nest.x, W.nest.z, onto(W.nest, 2, W.nest.y), 600); o.blossom = !!s.blossoms?.['sway-nest']; if (W.cur) W.letGo(false); }
+    // north
+    { const B = W.basket, N = W.lianaN; T.tp(W.eN.x, W.eN.y + 1, W.eN.z + 3); __sim(15); for (let i = 0; i < 60 && pl.standingOn?.sway !== B; i++) { T.face(B.T.x, B.T.z); __sim(1, { axes: { moveY: -1 } }); } __sim(20); o.inBasket = pl.standingOn?.sway === B;
+      const b0 = B.pf.top; for (let k = 0; k < 4; k++) { T.face(N.T.x, N.T.z); __sim(2); cast('ember'); __sim(70); } o.lifted = B.pf.top > b0 + 11.5 && pl.standingOn?.sway === B;
+      for (let i = 0; i < 70 && W.cur !== N; i++) { T.face(N.T.x, N.T.z); __sim(1, { axes: { moveY: -1 }, press: i === 3 ? ['jump'] : [], held: i < 20 ? ['jump'] : [] }); } o.nCaught = W.cur === N;
+      const st = W.lamps[1].pos, top = st.y - 3.3; /* the lantern post stands on the top */ swingTo(st.x, st.z, onto({ x: st.x, z: st.z }, 6.5, top)); __sim(30); o.stack = pl.grounded && Math.abs(pl.pos.y - top) < 0.6; o.north = o.stack && light(1); }
+    // west
+    { const e = W.eW, W1 = W.lianaW1, W2 = W.lianaW2, W3 = W.lianaW3; T.tp(e.x + 2, e.y + 1, e.z + 3); __sim(15); for (let k = 0; k < 2; k++) { T.face(W2.T.x, W2.T.z); __sim(2); cast('tide'); __sim(70); } o.w2 = W2.L === W2.init.L + 8;
+      T.tp(e.x + 6, e.y + 1, e.z + 1); __sim(15); T.face(W1.snag.x, W1.snag.z); __sim(2); cast('ember'); __sim(160); o.free = !W1.snag;
+      // the feat first: across and back, five lianas
+      o.w1 = catchVine(W1, 1, 0, 8.5); o.f = [swingTo(W2.T.x, W2.T.z, into(W2)), swingTo(W3.T.x, W3.T.z, into(W3))]; o.w3 = W.cur === W3; o.f.push(swingTo(W2.T.x, W2.T.z, into(W2)), swingTo(W1.T.x, W1.T.z, into(W1))); o.chain = W.chainMax;
+      for (let w = 0; w < 400 && G.celeb; w++) __sim(1); o.feat = !!s.solved['m-sway-feat'];
+      if (W.cur) W.letGo(false); T.tp(e.x + 8, e.y + 1, e.z + 1); __sim(240); /* the lianas come to rest */ o.t2 = [catchVine(W1, 1, 0, 8.5), swingTo(W2.T.x, W2.T.z, into(W2)), swingTo(W3.T.x, W3.T.z, into(W3))]; const isl = W.lamps[2].pos; o.t2.push(swingTo(isl.x, isl.z, onto({ x: isl.x, z: isl.z }, 9.5, isl.y - 3.3))); __sim(30);
+      o.islet = pl.grounded && Math.hypot(pl.pos.x - isl.x, pl.pos.z - isl.z) < 10; o.west = o.islet && light(2); }
+    // Pim's planks: water the high one, burn the low two
+    { const P = W.planks, e1 = P[0].A.clone().addScaledVector(P[1].A.clone().sub(P[0].A).normalize(), -2.6); T.tp(e1.x, W.pimY + 1, e1.z); __sim(15); T.face(P[0].T.x, P[0].T.z); __sim(2); cast('tide'); __sim(60);
+      const onP = (i) => { for (let k = 0; k < 60 && pl.standingOn?.sway !== P[i]; k++) { T.face(P[i].T.x, P[i].T.z); __sim(1, { axes: { moveY: -0.6 } }); } for (let k = 0; k < 30 && Math.hypot(P[i].T.x - pl.pos.x, P[i].T.z - pl.pos.z) > 0.3; k++) { T.face(P[i].T.x, P[i].T.z); __sim(1, { axes: { moveY: -0.4 } }); } __sim(10); };
+      onP(0); T.face(P[1].T.x, P[1].T.z); __sim(2); cast('ember'); __sim(60); onP(1); T.face(P[2].T.x, P[2].T.z); __sim(2); cast('ember'); __sim(60); cast('ember'); __sim(60);
+      o.pim = !!s.sway.pim; for (let i = 0; i < 300 && !G.ui.dialogueActive() && !G.folk.done('pim'); i++) __sim(1); for (let w = 0; w < 60 && G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); for (let w = 0; w < 400 && G.celeb; w++) __sim(1); o.thanked = G.folk.done('pim'); }
+    const hh = W.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart31; T.unplain(); return o; });
+  check('Swaybough: catch a liana and swing; Tide grows one, Ember burns one shorter; swing onto the lantern bough, burn the basket up and swing to the stack, three lianas to the islet and five without touching the ground (the feat), the nest blossom, Pim\'s planks, the heart',
+    r.found && r.there && r.grown && r.eCaught && r.bough && r.east && r.cCaught && r.blossom && r.inBasket && r.lifted && r.nCaught && r.stack && r.north && r.w2 && r.free && r.w1 && r.w3 && r.chain >= 5 && r.feat && r.islet && r.west && r.pim && r.thanked && r.heart, JSON.stringify(r));
+
+  // the Canopy King: up in its vines blows glance off; it eyes another vine before it leaps, and a vine burnt before it lands drops it on its back
+  r = await ev(async () => { const G = __G, pl = G.player, s = G.state, W = G.sway, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.sway;
+    g.since = G.time - 30; T.tp(g.home.x + 12, g.home.y + 1, g.home.z + 3); for (let i = 0; i < 200 && !g.awake; i++) __sim(1); o.woke = g.awake;
+    for (let i = 0; i < 300 && g.mode !== 'hang'; i++) { pl.hp = pl.maxHp; __sim(1); } { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(25); o.shrug = g.hp === g.maxHp; }
+    let falls = 0; for (let round = 0; round < 6 && !g.dead; round++) { for (let i = 0; i < 1000 && g.mode !== 'eye' && !g.dead; i++) { pl.hp = pl.maxHp; __sim(1); } if (g.mode !== 'eye') break;
+      const v = W.kingVines[g.next], dx = v.A.x - g.home.x, dz = v.A.z - g.home.z, dl = Math.hypot(dx, dz); T.tp(g.home.x + dx / dl * 16, g.home.y + 1, g.home.z + dz / dl * 16); /* out past the vine it eyes, the trunk not in the way */ __sim(3); T.face(v.T.x, v.T.z); __sim(2); cast('ember'); for (let i = 0; i < 200 && g.mode !== 'down'; i++) { pl.hp = pl.maxHp; __sim(1); } if (g.mode === 'down') falls++; const hp0 = g.hp;
+      for (let k = 0; k < 4 && g.open && !g.dead; k++) { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(22); pl.hp = pl.maxHp; } (o.rounds ||= []).push(g.mode + (hp0 - g.hp)); }
+    o.falls = falls; o.dead = g.dead; for (let w = 0; w < 300 && (G.ui.dialogueActive() || G.celeb); w++) __sim(2, { press: w % 2 ? [] : ['confirm'] }); o.charm = !!s.guard.sway;
+    // the Crown Charm: a higher jump
+    G.peace = true; const worn = s.charms.slice(), jump = () => { const y0 = pl.pos.y; __sim(1, { press: ['jump'], held: ['jump'] }); let mx = 0; for (let i = 0; i < 80; i++) { __sim(1, { held: ['jump'] }); mx = Math.max(mx, pl.pos.y - y0); } return mx; };
+    { const hh = W.heart.pos; T.tp(hh.x + 4, hh.y + 0.5, hh.z + 4); } __sim(20); s.charms = []; /* away from its vines */ G.applyUpgrades(); const plain = jump(); s.charms = ['crown']; G.applyUpgrades(); __sim(20); const crown = jump(); o.jumps = [+plain.toFixed(2), +crown.toFixed(2)]; o.higher = crown > plain * 1.2;
+    s.charms = worn; G.applyUpgrades(); return o; });
+  check('the Canopy King: blows glance off it in the vines; burn the vine it eyes and it falls, open to anything; the Crown Charm\'s higher jump',
+    r.woke && r.shrug && r.falls >= 2 && r.dead && r.charm && r.higher, JSON.stringify(r));
 
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
