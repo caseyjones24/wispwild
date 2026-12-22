@@ -1,7 +1,7 @@
 // Wonders: one landmark and one thing to do on each story isle, each built from the rules everything else uses.
 //   Emberfall  the Great Ember Tree and its sky lanterns: fire fills a lantern with hot air, it rises and you ride it;
 //              wind pushes it, water puts it out.
-//   Mistmere   the pier and fishing: once the lake is full, cast and catch. Water stirs the fish up, fire scares them.
+//   Mistmere   fish leap from the full lake; a gust that catches one in the air throws it ashore. A splash makes a school leap, fire sends them deep.
 //   Galecrest  the wind harp: a song stone plays a tune; gust the chimes in the same order.
 //   Duskmoor   the observatory: light the five star stones and the telescope shows a world beyond this one.
 import * as THREE from 'three';
@@ -54,12 +54,12 @@ class SkyLantern {
 
 // ---------- Mistmere: fish ----------
 const FISH = [
-  { name: 'Mistminnow', desc: 'A little grey fish that loves the shallows.', w: () => 5 },
-  { name: 'Glimmerfin', desc: 'Its fins catch what little light there is.', w: () => 3 },
-  { name: 'Rainbelly', desc: 'Rises to feed while the rain falls.', w: (G) => G.warm < 0.5 ? 3 : 0.8 },
-  { name: 'Lantern Carp', desc: 'Glows like a lamp, but only in waking water.', w: (G) => G.warm > 0.5 ? 3 : 0 },
-  { name: 'Moonwhisker', desc: 'Only comes up when the water is stirred.', w: (G, f) => f.stirred ? 3.5 : 0 },
-  { name: 'Old Stormscale', desc: 'An ancient eel. Few have ever seen it.', w: () => 0.7 },
+  { name: 'Mistminnow', desc: 'A little grey fish that loves the shallows.', w: () => 5, col: 0x9aa4b0, s: 0.8 },
+  { name: 'Glimmerfin', desc: 'Its fins catch what little light there is.', w: () => 3, col: 0xd8f0ff, s: 0.9 },
+  { name: 'Rainbelly', desc: 'Rises to feed while the rain falls.', w: (G) => G.warm < 0.5 ? 3 : 0.8, col: 0x6a8ac8, s: 1 },
+  { name: 'Lantern Carp', desc: 'Glows like a lamp, but only in waking water.', w: (G) => G.warm > 0.5 ? 3 : 0, col: 0xffb040, s: 1.2 },
+  { name: 'Moonwhisker', desc: 'Only leaps when the water is stirred.', w: (G, f) => f.stirred ? 3.5 : 0, col: 0xe8e0ff, s: 1.1 },
+  { name: 'Old Stormscale', desc: 'An ancient eel. Few have ever seen it.', w: () => 0.7, col: 0x3a5a4a, s: 1.9 },
 ];
 
 export class Wonders {
@@ -95,7 +95,7 @@ export class Wonders {
       const lampPost = mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.4, 6), dark, g, -len / 2 + 0.3, 1.2, 1.25); lampPost.castShadow = false;
       this.pierLamp = glowSprite(0xffd890, 2.2, 0.8); this.pierLamp.position.set(-len / 2 + 0.3, 2.5, 1.25); g.add(this.pierLamp);
       for (let i = 0; i <= Math.ceil(len / 1.1); i++) { const q = a.clone().lerp(b, Math.min(1, i * 1.1 / len)); G.platforms.push({ x: q.x, z: q.z, r: 1.35, top: deck, bottom: deck - 0.6, solid: true }); }
-      this.tip = b.clone().setY(deck); this.dir = dir; this.fishing = null;
+      this.tip = b.clone().setY(deck); this.dir = dir; this.leaps = []; this.scare = 0;
       const bob = new THREE.Group(); mesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff5a4a }), bob); mesh(new THREE.SphereGeometry(0.2, 8, 6, 0, 6.3, 0, 1.4), new THREE.MeshBasicMaterial({ color: 0xffffff }), bob, 0, 0.05, 0);
       bob.add(glowSprite(0xffc0a0, 1.2, 0.5)); bob.visible = false; bob.userData.level = 'mist'; s.add(bob); this.bob = bob;
       this.line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xe8e8f0, transparent: true, opacity: 0.6 })); this.line.visible = false; this.line.frustumCulled = false; this.line.userData.level = 'mist'; s.add(this.line);
@@ -159,15 +159,16 @@ export class Wonders {
     let hit = false; const G = this.G;
     for (const l of this.lanterns) if (l.top.distanceTo(pos) < r + 1.5 && l.ignite(G)) hit = true;
     for (const t of this.stones) if (!t.lit && t.top.distanceTo(pos) < r + 1.6) { this.lightStone(t, false); hit = true; }
-    const f = this.fishing; if (f && f.state !== 'gone' && this.bob.position.distanceTo(pos) < r + 4) { f.timer = 6 + Math.random() * 4; f.state = 'wait'; f.stirred = false; G.ui.hint('The fish scatter from the fire.', 4); hit = true; }
+    if (this.inLake(pos, r + 2)) { this.scare = 5; hit = true; }
     return hit;
   }
   waterAt(pos, r) {
     let hit = false; for (const l of this.lanterns) if (near(l.pos, pos, r + 1.4) && Math.abs(l.pos.y - pos.y) < 4 && l.douse()) hit = true;
-    const f = this.fishing; if (f && f.state === 'wait' && near(this.bob.position, pos, r + 5)) { f.timer = Math.min(f.timer, 0.7); f.stirred = true; hit = true; }
+    if (this.inLake(pos, r + 1) && this.scare <= 0 && this.leaps.length < 4) { for (let k = 0; k < 3; k++) this.leap(true, pos, k * 0.25); hit = true; }
     return hit;
   }
   gust(pl, f) {
+    for (const l of this.leaps) { if (l.caught) continue; const dx = l.at.x - pl.pos.x, dz = l.at.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 16 && l.at.y > this.lakeY() + 0.6 && (dx * f.x + dz * f.z) / d > 0.55) this.catchLeap(l); }
     for (const l of this.lanterns) { const dx = l.pos.x - pl.pos.x, dz = l.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > 0.5 && d < 12 && Math.abs(l.pos.y - pl.pos.y) < 5 && (d < 2 || (dx * f.x + dz * f.z) / d > 0.5)) l.push(dx / d, dz / d); }
     let best = null, bd = 0.8; // the chime most squarely in front of you rings
     for (const c of this.chimes) { const dx = c.pos.x - pl.pos.x, dz = c.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > 14 || Math.abs(c.pos.y - pl.pos.y) > 7) continue; const dot = (dx * f.x + dz * f.z) / d; if (dot > bd) { bd = dot; best = c; } }
@@ -206,26 +207,56 @@ export class Wonders {
 
   // ---------- Mistmere ----------
   lakeFull() { return LAKE.level >= LAKE.full - 0.05; }
-  cast() { this.fishing = { state: 'wait', timer: 3 + Math.random() * 5, stirred: false, t: 0 }; const b = this.tip.clone().addScaledVector(this.dir, -6.5); b.y = this.mistY + LAKE.level + 0.05; this.bob.position.copy(b); this.bob.visible = true; this.line.visible = true; sfx('tide'); }
-  reel(caught) {
-    const G = this.G, f = this.fishing; this.fishing = null; this.bob.visible = false; this.line.visible = false;
-    if (!caught) { sfx('splash'); return; }
-    const W = G.state.wonders, opts = FISH.map((x) => [x, x.w(G, f) * (W.fish[x.name] ? 1 : 1.6)]).filter((o) => o[1] > 0), tot = opts.reduce((a, o) => a + o[1], 0); let r = Math.random() * tot, fish = opts[0][0]; for (const [x, w] of opts) { if ((r -= w) <= 0) { fish = x; break; } }
-    const fresh = !W.fish[fish.name]; W.fish[fish.name] = (W.fish[fish.name] || 0) + 1; const kinds = Object.keys(W.fish).length;
-    sfx('splash'); sfx('pop'); burst(this.tip.clone().setY(this.tip.y + 1.5), { n: 30, color: 0x9fd8ff, speed: 5, life: 0.8, size: 0.4, up: 3 }); rumble(0.5, 0.4, 200);
+  lakeY() { return this.mistY + LAKE.level; }
+  lakeC() { return this._lc || (this._lc = P('mist', LAKE.lx, LAKE.lz)); }
+  inLake(pos, pad = 0) { if (!this.lakeFull()) return false; const c = this.lakeC(); return Math.hypot(pos.x - c.x, pos.z - c.z) < LAKE.r * SC + pad && Math.abs(pos.y - this.lakeY()) < 4; }
+  pick(stirred) { const G = this.G, W = G.state.wonders, opts = FISH.map((x) => [x, x.w(G, { stirred }) * (W.fish[x.name] ? 1 : 1.6)]).filter((o) => o[1] > 0), tot = opts.reduce((a, o) => a + o[1], 0); let r = Math.random() * tot; for (const [x, w] of opts) if ((r -= w) <= 0) return x; return opts[0][0]; }
+  fishMesh(k) { // a fish: a body, a tail, an eye
+    const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: k.col, emissive: k.name === 'Lantern Carp' ? 0x7a3a00 : 0x000000 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 7), m); body.scale.set(0.42, 0.55, 1.1); g.add(body);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.5, 4), m); tail.rotation.x = -Math.PI / 2; tail.scale.set(0.3, 1, 1); tail.position.z = -0.72; g.add(tail);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), new THREE.MeshBasicMaterial({ color: 0x101010 })); eye.position.set(0.17, 0.1, 0.36); g.add(eye); const e2 = eye.clone(); e2.position.x = -0.17; g.add(e2);
+    g.scale.setScalar(k.s); g.userData.global = true; this.G.scene.add(g); return g;
+  }
+  leap(stirred, near, delay = 0) { // a fish jumps in an arc somewhere you can see it
+    const c = this.lakeC(), pl = this.G.player.pos, R = LAKE.r * SC * 0.85; let x, z;
+    for (let k = 0; k < 12; k++) { const base = near || pl, a = Math.random() * 6.283, d = Math.random() * 9; x = base.x + Math.cos(a) * d; z = base.z + Math.sin(a) * d; if (Math.hypot(x - c.x, z - c.z) < R) break; const t = Math.random(); x = c.x + (pl.x - c.x) * 0.6 * t; z = c.z + (pl.z - c.z) * 0.6 * t; }
+    const kind = this.pick(stirred), a = Math.random() * 6.283, o = this.fishMesh(kind), y = this.lakeY();
+    this.leaps.push({ kind, o, t: -delay, dur: 1.15 + Math.random() * 0.3, h: 2.6 + Math.random() * 1.6, from: new THREE.Vector3(x, y, z), to: new THREE.Vector3(x + Math.cos(a) * 4.5, y, z + Math.sin(a) * 4.5), at: new THREE.Vector3(x, y - 1, z), caught: false });
+  }
+  catchLeap(l) { l.caught = true; l.ct = 0; l.cfrom = l.at.clone(); sfx('gust'); sfx('pop'); burst(l.at, { n: 16, color: 0xcff4ff, speed: 4, life: 0.4, size: 0.35 }); }
+  landFish(fish) {
+    const G = this.G, W = G.state.wonders; const fresh = !W.fish[fish.name]; W.fish[fish.name] = (W.fish[fish.name] || 0) + 1; const kinds = Object.keys(W.fish).length;
+    sfx('splash'); sfx('spark'); rumble(0.4, 0.3, 150);
     if (kinds === FISH.length && fresh) G.quests.solve('mist-fish', false);
-    if (fresh) { G.ui.banner(`a new fish &nbsp;${kinds} / ${FISH.length}`, fish.name, fish.desc); G.addMotes(8); } else { G.ui.hint(`Caught a ${fish.name} &nbsp;&middot;&nbsp; ${kinds} / ${FISH.length} kinds`, 4); G.addMotes(2); }
-    if (kinds === FISH.length && fresh) G.ui.hint('Every fish in the lake! A heart blossom opens on the pier.', 6); G.save();
+    if (fresh) { G.ui.banner(`a new fish &nbsp;${kinds} / ${FISH.length}`, fish.name, fish.desc); G.addMotes(8); } else { G.ui.hint(`${fish.name} &nbsp;&middot;&nbsp; ${kinds} / ${FISH.length} kinds`, 3); G.addMotes(2); }
+    G.save();
+  }
+  updateFish(dt) {
+    const G = this.G, pl = G.player.pos, y = this.lakeY(); this.scare = Math.max(0, (this.scare || 0) - dt);
+    const nearLake = G.level === 'mist' && this.lakeFull() && Math.hypot(pl.x - this.lakeC().x, pl.z - this.lakeC().z) < LAKE.r * SC + 22;
+    if (nearLake && this.scare <= 0 && (this.leapT = (this.leapT ?? 2) - dt) <= 0 && this.leaps.length < 3) { this.leapT = 1.5 + Math.random() * 2; this.leap(false); }
+    for (const l of this.leaps) {
+      l.t += dt; if (l.t < 0) { l.o.visible = false; continue; } l.o.visible = true;
+      if (l.caught) { // thrown to your feet, flapping
+        l.ct += dt; const u = Math.min(1, l.ct / 0.7); l.at.lerpVectors(l.cfrom, pl, u); l.at.y += Math.sin(u * Math.PI) * 4 + (pl.y + 0.8 - l.cfrom.y) * 0; l.o.position.copy(l.at); l.o.rotation.x += dt * 16;
+        if (u >= 1) { l.done = true; this.landFish(l.kind); burst(l.at, { n: 24, color: 0x9fd8ff, speed: 4, life: 0.6, size: 0.35, up: 2 }); }
+        continue; }
+      const u = l.t / l.dur; if (u === 0 || (u > 0 && !l.splashed)) { l.splashed = true; sfx('splash', 0.6); burst(l.from, { n: 12, color: 0xcfeaff, speed: 3, life: 0.5, size: 0.3, up: 2 }); }
+      if (u >= 1) { l.done = true; burst(l.to, { n: 10, color: 0xcfeaff, speed: 2.5, life: 0.4, size: 0.3, up: 1.5 }); continue; }
+      l.at.lerpVectors(l.from, l.to, u); l.at.y = y + Math.sin(u * Math.PI) * l.h - 0.2; l.o.position.copy(l.at);
+      l.o.lookAt(l.to.x, y + Math.cos(u * Math.PI) * l.h, l.to.z); l.o.rotateY(Math.PI); l.o.rotation.z = Math.sin(l.t * 20) * 0.3;
+    }
+    for (const l of this.leaps) if (l.done) { this.G.scene.remove(l.o); l.o.traverse((m) => m.geometry?.dispose()); }
+    this.leaps = this.leaps.filter((l) => !l.done);
   }
 
   interact(pl) {
     const G = this.G;
     if (near(pl, this.tip, 3) && Math.abs(pl.y - this.tip.y) < 1.5) {
       if (!this.lakeFull()) return { html: '<span class="btn x">X</span> Look at the lake', act: () => G.ui.hint('The lake is dry. Wake its springs and the fish will come back.', 5) };
-      const f = this.fishing, kinds = Object.keys(G.state.wonders.fish).length;
-      if (!f) return { html: `<span class="btn x">X</span> Cast a line &nbsp;(${kinds} / ${FISH.length} kinds)`, act: () => this.cast() };
-      if (f.state === 'bite') return { html: '<span class="btn x">X</span> Reel in!', act: () => this.reel(true) };
-      return { html: '<span class="btn x">X</span> Reel in', act: () => this.reel(false) };
+      const kinds = Object.keys(G.state.wonders.fish).length;
+      return { html: `<span class="btn x">X</span> Read the fisher's board &nbsp;(${kinds} / ${FISH.length} kinds)`, act: () => G.ui.hint('Chalked on the board: <i>They jump when the water is stirred. Blow one out of the air and it is yours.</i>', 7) };
     }
     const h = this.harp; if (near(pl, h.pos, 1.8) && h.state !== 'demo' && h.state !== 'wait' && h.state !== 'listen') return { html: h.state === 'done' ? '<span class="btn x">X</span> Hear the song stone' : '<span class="btn x">X</span> Listen to the song stone', act: () => { if (h.state === 'done') { h.round = 2; this.playSong(); h.free = true; } else this.playSong(); G.hintOnce('harp', 'Remember the tune, then gust the chimes in the same order. Face a chime to ring it.', 8); } };
     if (near(pl, this.door, 2.6)) { const n = this.stones.filter((t) => t.lit).length; return n < 5 ? { html: `<span class="btn x">X</span> Look through the telescope`, act: () => G.ui.hint(`Only darkness. The star stones are cold &nbsp; ${n} / 5`, 5) } : { html: '<span class="btn x">X</span> Look through the telescope', act: () => this.telescope() }; }
@@ -235,14 +266,7 @@ export class Wonders {
   update(dt) {
     const G = this.G, pl = G.player; for (const l of this.lanterns) l.update(dt, G);
     if (Math.random() < dt * 3) spawn(v3.set(this.leafAt.x + (Math.random() - 0.5) * 12, this.leafAt.y, this.leafAt.z + (Math.random() - 0.5) * 12), { x: 0.6, y: -1.2, z: 0.2 }, { color: Math.random() < 0.5 ? 0xe0702c : 0xf0b040, life: 4, size: 0.4, drag: 0.1 });
-    // fishing
-    const f = this.fishing; if (f) {
-      f.t += dt; const b = this.bob.position; b.y = this.mistY + LAKE.level + 0.05 + (f.state === 'bite' ? -0.25 : Math.sin(f.t * 2.4) * 0.05);
-      if (!near(pl.pos, this.tip, 4) || !this.lakeFull()) this.reel(false);
-      else if (f.state === 'wait' && (f.timer -= dt) <= 0) { f.state = 'bite'; f.timer = 0.9; sfx('splash'); rumble(0.7, 0.4, 250); burst(b, { n: 20, color: 0xbfe4ff, speed: 3, life: 0.5, size: 0.35, up: 2 }); }
-      else if (f.state === 'bite' && (f.timer -= dt) <= 0) { f.state = 'wait'; f.timer = 2 + Math.random() * 4; G.ui.hint('It got away. Wait for the next bite.', 3); }
-      if (this.fishing) { const pa = this.line.geometry.attributes.position, h = pl.facing(); pa.setXYZ(0, pl.pos.x + h.x * 0.6, pl.pos.y + 1.6, pl.pos.z + h.z * 0.6); pa.setXYZ(1, b.x, b.y + 0.1, b.z); pa.needsUpdate = true; }
-    }
+    this.updateFish(dt);
     // harp
     const h = this.harp; for (const c of this.chimes) { c.ring = Math.max(0, c.ring - dt * 1.2); c.swing *= Math.max(0, 1 - dt * 2); c.tube.rotation.x = Math.sin(G.time * 9) * 0.25 * c.swing; c.glow.scale.setScalar(c.ring > 0 ? 3.5 * c.ring + 0.01 : 0.01); }
     this.stoneGlow.scale.setScalar(h.state === 'demo' || h.state === 'listen' ? 2.6 + Math.sin(G.time * 4) * 0.4 : h.state === 'done' ? 1.6 : 0.01);

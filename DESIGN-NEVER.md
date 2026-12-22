@@ -43,6 +43,7 @@ The owner asked for this list after the first start screen looked AI-made. These
 - No enemies that are only obstacles. Each foe interacts with a rule.
 - No rewards that are only numbers. A reward changes what you can do or what the world looks like.
 - No features because games usually have them (crafting, levels, gear). Add a feature only if it fits a pillar.
+- No waiting games: nothing where you press a button and then wait (the old fishing). Every activity is active, quick, visible and animated, and uses a rule (fire, wind, stone, water).
 - No movement that is merely fine. Movement is the first toy and must feel great.
 - No camera fights.
 - No flat difficulty: a gentle main path and hard optional challenges.

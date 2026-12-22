@@ -293,7 +293,7 @@ const { chromium } = require('playwright');
     T.face(Tr.x, Tr.z); __sim(12, { axes: { moveY: -1 }, press: ['jump'], held: ['jump'] }); for (let i = 0; i < 60 && !pl.grounded; i++) { T.face(Tr.x, Tr.z); __sim(5, { axes: { moveY: Math.hypot(pl.pos.x - Tr.x, pl.pos.z - Tr.z) > 1.5 ? -1 : 0 }, held: ['jump'] }); }
     __sim(20); out.tree = !!G.state.solved['main-lantern'];
     for (let i = 0; i < 900 && !W.lakeFull(); i++) __sim(1); const tp = W.tip; T.tp(tp.x, tp.y + 1, tp.z); __sim(20); let n = 0;
-    while (Object.keys(G.state.wonders.fish).length < 6 && n++ < 150) { __sim(2, { press: ['interact'] }); if (n % 3 === 0) G.spells.waterAt(W.bob.position.clone(), 3); for (let k = 0; k < 900 && W.fishing && W.fishing.state !== 'bite'; k++) __sim(1); if (W.fishing) { __sim(8); __sim(2, { press: ['interact'] }); } }
+    const lc = W.lakeC(); while (Object.keys(G.state.wonders.fish).length < 6 && n++ < 150) { if (n % 3 === 0) G.spells.waterAt(lc.clone().set(lc.x + (W.tip.x - lc.x) * 0.5, W.lakeY(), lc.z + (W.tip.z - lc.z) * 0.5), 3); for (let k = 0; k < 400 && !W.leaps.some((l) => l.t > 0.4 && !l.caught); k++) __sim(1); for (const l of W.leaps) if (l.t > 0.3 && !l.caught) W.catchLeap(l); __sim(50); }
     out.fish = Object.keys(G.state.wonders.fish).length; out.casts = n; out.fished = !!G.state.solved['mist-fish'];
     const h = W.harp; T.tp(h.pos.x, h.pos.y + 1, h.pos.z); __sim(20); __sim(2, { press: ['interact'] });
     for (let r = 0; r < 3; r++) { for (let k = 0; k < 600 && h.state !== 'listen'; k++) __sim(1); for (const i of h.song) { const c = W.chimes[i]; T.face(c.pos.x, c.pos.z); __sim(2); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(30); } }
