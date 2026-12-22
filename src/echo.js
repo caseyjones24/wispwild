@@ -24,18 +24,12 @@ const TWIN = 1.2, GEYSER = 14.5, v3 = new THREE.Vector3();
 export class Echo {
   constructor(G) {
     this.G = G; const s = G.scene, st = G.state; st.echo = st.echo || {}; const S = st.echo; S.lamps = S.lamps || [0, 0, 0];
-    this.C = P('echo', 0, 0); this.pending = []; this.t = 0;
+    this.C = P('echo', 0, 0); this.pending = []; this.t = 0; this.charmN = 0;
     const lv = this.lv = (o) => { o.userData.level = 'echo'; s.add(o); return o; };
     const stone = this.stoneM = patchLit(new THREE.MeshLambertMaterial({ color: 0xa8b8b4, flatShading: true })), dark = patchLit(new THREE.MeshLambertMaterial({ color: 0x4e6a5a, flatShading: true }));
     // ----- echo stones: a pale disc with a ring that shows the countdown -----
-    const ring = new THREE.TorusGeometry(1.2, 0.1, 6, 32);
-    this.stones = [P('echo', 28, -8), P('echo', -20, 12), P('echo', -8, -34), P('echo', 4, 30)].map((p, i) => {
-      const g = lv(new THREE.Group()); g.position.copy(p); const d = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.5, 0.4, 20), stone); d.position.y = 0.05; g.add(d);
-      const r = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0x9af0d8 })); r.rotation.x = Math.PI / 2; r.position.y = 0.3; g.add(r);
-      const cd = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })); cd.rotation.x = Math.PI / 2; cd.position.y = 0.32; cd.visible = false; g.add(cd);
-      const ghost = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 1, 4, 10), new THREE.MeshBasicMaterial({ color: 0x9af0d8, transparent: true, opacity: 0.35, depthWrite: false })); ghost.position.y = 1.2; ghost.visible = false; g.add(ghost);
-      const glow = glowSprite(0x9af0d8, 2.4, 0.5); glow.position.y = 0.5; g.add(glow);
-      return { i, pos: p.clone().setY(p.y + 0.25), g, cd, ghost, glow }; });
+    this.ringG = new THREE.TorusGeometry(1.2, 0.1, 6, 32); this.stones = [];
+    [P('echo', 28, -8), P('echo', -20, 12), P('echo', -8, -34), P('echo', 4, 30), P('echo', -7, -7), P('echo', 7, -7), P('echo', 0, -20)].forEach((p) => this.addStone(p));
     // ----- the east beacon and its twin bowls -----
     const bowl = (p) => { const g = lv(new THREE.Group()); g.position.copy(p); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.5, 0.8, 10), dark); b.position.y = 1.4; g.add(b); const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 1.2, 6), dark); leg.position.y = 0.6; g.add(leg);
       const fl = glowSprite(0xff9a40, 0.01, 0.95); fl.position.y = 2.2; g.add(fl); colliders.push({ x: p.x, z: p.z, r: 0.7, top: p.y + 1.8 }); return { pos: p, top: p.clone().setY(p.y + 1.9), fl, t: 0 }; };
@@ -62,13 +56,21 @@ export class Echo {
     // ----- the heart, the blossom, scatter, foes -----
     this.heart = new Heart(P('echo', 0, 0), s, 1); this.heart.mat.color.setHex(0x9af0d8);
     { const BP = P('echo', 16, -22), bTop = this.pillar(BP, 2.2, 9.5, stone); const Q = G.quests; Q.blossoms['echo-high'] = new Blossom('echo-high', 'echo', bTop.clone().setY(bTop.y + 1.3), s); Q.summits.push(new Summit('echo-high', bTop, 1.6)); Q.all = Object.values(Q.blossoms); }
-    const R = mulberry(1818), keep = [[28, -8], [-20, 12], [-8, -34], [4, 30], [34, -12], [14, 30], [30, 12], [-34, 8], [6, -38], [-18, 26], [-10, -30], [16, -22]];
+    const R = mulberry(1818), keep = [[-7, -7], [7, -7], [0, -20], [28, -8], [-20, 12], [-8, -34], [4, 30], [34, -12], [14, 30], [30, 12], [-34, 8], [6, -38], [-18, 26], [-10, -30], [16, -22]];
     for (let i = 0; i < 46; i++) { const a = R() * 6.283, dd = 8 + R() * 35, lx = Math.cos(a) * dd, lz = Math.sin(a) * dd; if (keep.some(([x, z]) => Math.hypot(lx - x, lz - z) < 7) || Math.abs(lx) < 4 && lz > 4) continue;
       const p = P('echo', lx, lz), h = 1 + R() * 2.6, m = lv(new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), i % 4 ? stone : dark)); m.scale.set(0.8 + R() * 0.8, h, 0.8 + R() * 0.8); m.position.set(p.x, p.y + h * 0.4, p.z); m.rotation.y = R() * 6; m.castShadow = true;
       colliders.push({ x: p.x, z: p.z, r: 0.9, top: p.y + h * 1.2 }); }
     const foes = [[20, 20, 0], [-14, 18, 0], [18, -14, 1], [-24, -12, 1], [-6, -14, 0], [30, -16, 0]].map(([x, z, k]) => { const g = k ? new Gloomwing(P('echo', x, z, 3), s, 'echo') : new Gloomling(P('echo', x, z), s, 'echo'); g.obj.userData.level = 'echo'; return g; });
     G.gloomlings.push(...foes);
   }
+  // an echo stone; Wynn's bells add one the same way
+  addStone(p) { const lv = this.lv, stone = this.stoneM, ring = this.ringG, i = this.stones.length;
+      const g = lv(new THREE.Group()); g.position.copy(p); const d = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.5, 0.4, 20), stone); d.position.y = 0.05; g.add(d);
+      const r = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0x9af0d8 })); r.rotation.x = Math.PI / 2; r.position.y = 0.3; g.add(r);
+      const cd = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })); cd.rotation.x = Math.PI / 2; cd.position.y = 0.32; cd.visible = false; g.add(cd);
+      const ghost = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 1, 4, 10), new THREE.MeshBasicMaterial({ color: 0x9af0d8, transparent: true, opacity: 0.35, depthWrite: false })); ghost.position.y = 1.2; ghost.visible = false; g.add(ghost);
+      const glow = glowSprite(0x9af0d8, 2.4, 0.5); glow.position.y = 0.5; g.add(glow);
+      const st = { i, pos: p.clone().setY(p.y + 0.25), g, cd, ghost, glow }; this.stones.push(st); return st; }
   pillar(p, r, h, mat) { const G = this.G, m = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.2, h + 3, 9), mat)); m.position.copy(p).setY(p.y + (h - 3) / 2); m.castShadow = true;
     G.platforms.push({ x: p.x, z: p.z, r, top: p.y + h, bottom: p.y - 3, solid: true }); colliders.push({ x: p.x, z: p.z, r, top: p.y + h, camOnly: true }); return p.clone().setY(p.y + h); }
   lights() { return this.lamps; }
@@ -81,13 +83,15 @@ export class Echo {
   // ----- the echo itself -----
   stoneUnder(p) { return this.stones.find((s) => Math.hypot(p.x - s.pos.x, p.z - s.pos.z) < 1.4 && Math.abs(p.y - s.pos.y) < 0.8); }
   // called by Spells.cast for every spell the player casts
-  cast(kind) { const G = this.G; if (G.level !== 'echo' || G.spells.echoing || kind === 'combo') return; const pl = G.player, st = this.stoneUnder(pl.pos); if (!st || this.pending.some((e) => e.st === st)) return;
+  cast(kind) { const G = this.G; if (G.spells.echoing || kind === 'combo') return; const pl = G.player;
+    if (G.charms?.on('choir') && ++this.charmN % 4 === 0) { this.pending.push({ st: null, kind, yaw: pl.yaw, pos: pl.pos.clone(), t: 1, tick: 1 }); return; } // the Choir charm: every fourth spell echoes
+    if (G.level !== 'echo') return; const st = this.stoneUnder(pl.pos); if (!st || this.pending.some((e) => e.st === st)) return;
     this.pending.push({ st, kind, yaw: pl.yaw, pos: pl.pos.clone(), t: ECHO_T, tick: Math.ceil(ECHO_T) }); sfx('chime'); G.hintOnce('echo-cast', `The stone heard that. In ${ECHO_T} seconds it casts it again from here, facing the same way.`, 6); }
   replay(e) { const G = this.G, sp = G.spells, pl = G.player;
     const save = { pos: pl.pos.clone(), yaw: pl.yaw, grounded: pl.grounded, vel: pl.vel.clone(), gj: pl.gustJumped, cd: sp.cd[e.kind], kind: sp.kind, one: pl.oneShot, riding: G.ray?.riding };
     pl.pos.copy(e.pos); pl.yaw = e.yaw; pl.grounded = true; sp.cd[e.kind] = 0; sp.echoing = true; pl.oneShot = () => {}; if (G.ray) G.ray.riding = false;
     try { sp.cast(e.kind); } finally { pl.pos.copy(save.pos); pl.yaw = save.yaw; pl.grounded = save.grounded; pl.vel.copy(save.vel); pl.gustJumped = save.gj; sp.cd[e.kind] = save.cd; sp.kind = save.kind; sp.echoing = false; pl.oneShot = save.one; if (G.ray) G.ray.riding = save.riding; }
-    sfx('twinkle'); burst(e.st.pos.clone().setY(e.st.pos.y + 1.2), { n: 40, color: 0x9af0d8, speed: 6, life: 0.7, size: 0.5, up: 2 }); }
+    sfx('twinkle'); burst((e.st ? e.st.pos : e.pos).clone().setY((e.st ? e.st.pos : e.pos).y + 1.2), { n: 40, color: 0x9af0d8, speed: 6, life: 0.7, size: 0.5, up: 2 }); }
   // ----- hooks -----
   fireAt(pos, r) { const G = this.G; if (G.level !== 'echo') return false; let hit = false;
     for (const b of this.twins) if (b.top.distanceTo(pos) < r + 1.4) { hit = true; if (b.t <= 0) { b.t = TWIN; sfx('brazier'); burst(b.top, { n: 20, color: 0xff9a40, speed: 4, life: 0.5, size: 0.4, up: 2 }); }
@@ -108,11 +112,11 @@ export class Echo {
   solidHit() { return false; }
   interact() { return null; }
   update(dt) {
-    const G = this.G; this.t += dt; this.heart.update(dt, G); if (G.level !== 'echo') { this.pending.length = 0; return; } const pl = G.player, p = pl.pos;
-    if (this.stoneUnder(p)) G.hintOnce('echo-stone', `An echo stone. Cast a spell standing on it: ${ECHO_T} seconds later the stone casts it again, from here, the way you faced.`, 9);
-    // echoes counting down
-    for (let i = this.pending.length - 1; i >= 0; i--) { const e = this.pending[i]; e.t -= dt; if (Math.ceil(e.t) < e.tick && e.t > 0) { e.tick = Math.ceil(e.t); sfx('pop'); }
+    const G = this.G; this.t += dt; this.heart.update(dt, G); const pl = G.player, p = pl.pos;
+    for (let i = this.pending.length - 1; i >= 0; i--) { const e = this.pending[i]; if (e.st && G.level !== 'echo') { this.pending.splice(i, 1); continue; } e.t -= dt; if (e.st && Math.ceil(e.t) < e.tick && e.t > 0) { e.tick = Math.ceil(e.t); sfx('pop'); }
       if (e.t <= 0) { this.pending.splice(i, 1); this.replay(e); } }
+    if (G.level !== 'echo') return;
+    if (this.stoneUnder(p)) G.hintOnce('echo-stone', `An echo stone. Cast a spell standing on it: ${ECHO_T} seconds later the stone casts it again, from here, the way you faced.`, 9);
     for (const s of this.stones) { const e = this.pending.find((x) => x.st === s); s.cd.visible = s.ghost.visible = !!e; if (e) { const k = Math.max(0.05, e.t / ECHO_T); s.cd.scale.set(k, k, 1); s.ghost.rotation.y = -e.yaw; s.ghost.material.opacity = 0.25 + 0.2 * Math.sin(this.t * 10); } s.glow.material.opacity = 0.4 + 0.2 * Math.sin(this.t * 2 + s.i); }
     // the twin bowls gutter
     for (const b of this.twins) { if (b.t > 0 && b.t < 1e8) { b.t -= dt; if (b.t <= 0) sfx('pop'); } b.fl.scale.setScalar(b.t > 0 ? 2.6 + Math.sin(this.t * 9) * 0.3 : 0.01); if (b.t > 0 && Math.random() < dt * 10) spawn(b.top, { x: 0, y: 3, z: 0 }, { color: 0xffa040, life: 0.6, size: 0.35 }); }

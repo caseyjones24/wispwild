@@ -3,6 +3,7 @@
 //   Ferro, Cinderglass: her glass kiln. Fire makes the glass glow; water while it glows sets it. Too slow and it cools.
 //   Brannoch, Rimehollow: his door is frozen shut under three slabs of ice. Fire melts them.
 //   Pell, Clockroot: her music box only plays while its spring is wound. Three gusts on the crank, quickly.
+//   Wynn, Echovale: two bells far apart to ring in the same breath (an echo stone beside one of them).
 //   Iris, Prismhold: three window crystals, each to hold a different spell (fire, water, wind) at once.
 //   Marrow, Tidewell: three bottles wash up on the sandbars at low tide. Grab them before the sea takes them back.
 // And anywhere awake, now and then: a mote moth. It flits off; any spell or a touch bursts it into motes.
@@ -42,6 +43,9 @@ const FOLK = {
   corra: { world: 'storm', name: 'Corra, the rain-keeper', tint: 0x6a8ab0, side: -1, quest: 'Bring rain to Corra\'s three planters',
     hello: ['Up here even the rain is lazy. My three planters have not had a shower in weeks.', 'A cloud with a little water in it will rain wherever you push it. Not a thundercloud, mind. Those just scorch things.'],
     thanks: ['Listen to that! Proper rain. Here, the storm left this on my roof the night the sun went dim.'] },
+  wynn: { world: 'echo', name: 'Wynn, the bell-ringer', tint: 0x5a8a7a, side: -1, quest: 'Ring Wynn\'s two bells as one',
+    hello: ['Two bells, and they were cast to ring together. One here, one out in the valley. Nobody can be in both places at once.', 'Nobody but an echo. That stone by my bell remembers a gust. Ring them both in the same breath and I will give you what I found in the old belfry.'],
+    thanks: ['There! One voice from two bells. I have waited my whole life to hear that. Here, take this.'] },
   iris: { world: 'prism', name: 'Iris, the glazier', tint: 0x9a7ac8, side: 1, quest: 'Colour Iris\'s three window crystals',
     hello: ['Every crystal here keeps the last spell that touched it. I am making a window out of three of them.', 'But a window of one colour is no window at all. Give each of the three a different spell: one fire, one water, one wind.'],
     thanks: ['Oh, look at the light through that! Three colours at once. Here, this was in the middle of the biggest crystal when I cut it open.'] },
@@ -125,6 +129,12 @@ export class Folk {
         const base = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.5, 6), stone); base.position.y = 0.25; g.add(base); const mat = new THREE.MeshLambertMaterial({ color: IRIS_COL.none, emissive: 0x100818, flatShading: true });
         const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), mat); gem.position.y = 1.2; gem.scale.y = 1.6; g.add(gem); colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + 0.5 });
         return { p: p.clone().setY(p.y + 1.2), gem, mat, kind: 'none' }; }); }
+    // Wynn's two bells: one by her with an echo stone beside it, one far out in the valley. Both within BELL_WIN seconds
+    { const P0 = this.people.wynn.prop, C = P('echo', 0, 0), toC = C.clone().sub(P0).setY(0).normalize(), bronze = new THREE.MeshLambertMaterial({ color: 0xb08a4a, emissive: 0x1a1006, flatShading: true });
+      const bell = (p) => { p.y = groundAt(p.x, p.z, p.y + 6); const g = lv(new THREE.Group(), 'echo'); g.position.copy(p); for (const sd of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.2, 0.3), wood); post.position.set(sd * 1.1, 1.6, 0); g.add(post); }
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.3, 0.4), wood); beam.position.y = 3.2; g.add(beam); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.8, 1.1, 12, 1, true), bronze); b.position.y = 2.4; g.add(b);
+        colliders.push({ x: p.x, z: p.z, r: 1.2, top: p.y + 3.3 }); return { p, top: p.clone().setY(p.y + 2.4), b, t: 0, swing: 0 }; };
+      this.bells = [bell(P0.clone().addScaledVector(toC, 3)), bell(P0.clone().addScaledVector(toC, 40))]; const sp = P0.clone().addScaledVector(toC, -2.5).add(new THREE.Vector3(-toC.z, 0, toC.x).multiplyScalar(2.5)); sp.y = groundAt(sp.x, sp.z, sp.y + 6); this.G.echo.addStone(sp); }
     this.moth = null; this.mothT = 40;
   }
   irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
@@ -166,6 +176,8 @@ export class Folk {
     const G = this.G, b = this.box;
     if (G.level === 'clock' && !this.done('pell') && b.pos.distanceTo(pl.pos) < 10) { b.winds++; b.t = 4; sfx('windmill'); if (b.winds >= 3) { b.play = 6; b.winds = 0; G.state.folk.talked.pell = 1; [0, 4, 7, 12, 7, 4, 0].forEach((n, i) => setTimeout(() => sfx('twinkle'), i * 180)); this.finish('pell'); } else G.ui.hint(`The spring tightens &nbsp;${b.winds} / 3`, 2); }
     if (G.level === 'dune' && !this.done('sef')) for (const d of this.drifts) { if (d.n >= 3) continue; const dx = d.p.x - pl.pos.x, dz = d.p.z - pl.pos.z, dd = Math.hypot(dx, dz) || 1; if (dd < 9 && (dx * f.x + dz * f.z) / dd > 0.6) { d.n++; d.heap.scale.setScalar(1 - d.n / 3); d.heap.scale.y *= 0.8; d.heap.visible = d.n < 3; sfx('gust'); burst(d.p.clone().setY(d.p.y + 1), { n: 30, color: 0xe0c080, speed: 5, life: 0.8, size: 0.5, up: 1 }); G.state.folk.talked.sef = 1; if (this.drifts.every((x) => x.n >= 3)) this.finish('sef'); break; } }
+    if (G.level === 'echo' && !this.done('wynn')) for (const b of this.bells) { const dx = b.p.x - pl.pos.x, dz = b.p.z - pl.pos.z, dd = Math.hypot(dx, dz) || 1; if (dd < 11 && (dd < 3 || (dx * f.x + dz * f.z) / dd > 0.6)) { b.t = 0.6; b.swing = 1; sfx('horn'); sfx('chime');
+      if (this.bells.every((x) => x.t > 0)) { G.state.folk.talked.wynn = 1; burst(this.bells[0].top, { n: 60, color: 0xffe0a0, speed: 7, life: 1, size: 0.5 }); this.finish('wynn'); } else G.hintOnce('wynn-one', 'One bell alone. Wynn wants both in the same breath.', 5); } }
     if (G.level === 'prism' && !this.done('iris')) { let best = null, bd = 1e9; for (const c of this.irises) { const dx = c.p.x - pl.pos.x, dz = c.p.z - pl.pos.z, dd = Math.hypot(dx, dz) || 1; if (dd < 9 && (dx * f.x + dz * f.z) / dd > 0.6 && dd < bd) { bd = dd; best = c; } } if (best) this.irisSet(best, 'wind'); }
     const m = this.moth; if (m && !m.dead) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) m.pop(); }
   }
@@ -184,6 +196,7 @@ export class Folk {
     if (G.level === 'storm') for (const q of this.planters) q.sp.scale.setScalar(q.sp.scale.x + ((q.grown ? 1 : 0.15) - q.sp.scale.x) * Math.min(1, dt * 3));
     if (G.level === 'bloom') for (const pt of this.pots) { const want = pt.grown || this.done('tamsin') ? 1 : 0.15; pt.sprout.scale.setScalar(pt.sprout.scale.x + (want - pt.sprout.scale.x) * Math.min(1, dt * 3)); }
     if (G.level === 'moon') for (const l of this.mlamps) { const on = l.t > 0 || this.done('luma'); if (l.t > 0) l.t -= dt; l.glow.scale.setScalar(on ? 3 + Math.sin(G.time * 5) : 0.01); l.bulb.material.color.setHex(on ? 0xe8f0ff : 0x3a3a50); }
+    if (G.level === 'echo') for (const bl of this.bells) { if (bl.t > 0) bl.t -= dt; bl.swing *= Math.max(0, 1 - dt * 1.5); bl.b.rotation.z = Math.sin(G.time * 9) * 0.4 * bl.swing; }
     const b = this.box; if (b.t > 0) { b.t -= dt; this.crank.rotation.x += dt * 8; if (b.t <= 0) b.winds = 0; } if (b.play > 0) { b.play -= dt; this.crank.rotation.x += dt * 4; }
     // bottles: out at low tide only
     if (G.level === 'tide') { const low = G.tide.phase === 'low' || G.tide.phase === 'falling' && G.tide.tideK?.() < 0.15; const F = G.state.folk;

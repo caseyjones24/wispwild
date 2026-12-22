@@ -474,9 +474,46 @@ class Golem extends Guardian {
   targets(consider) { if (this.awake) consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Echovale: the Hollow Choir ----------
+// Three masks singing round one hollow voice. It sings away any single hit; only two hits at the same moment crack it.
+// One caster cannot do that alone, but an echo stone can: cast at it from a stone, then hit it again as the echo fires.
+// Three stones stand round its home for that.
+class Choir extends Guardian {
+  constructor(G) {
+    super(G, 'echo', 'the Hollow Choir', 'echo', 6, 6); this.heartKey = 'heart18'; this.intro = 'It sings away every blow'; this.hint = 'It sings away a single hit. Strike it twice at the same moment: cast from an echo stone, then again as the echo fires.';
+    this.home = P('echo', 0, -10); this.pos.copy(this.home); this.lastHit = -9; this.shotT = 2.5; this.ringT = 5; this.ang = 0;
+    const mask = new THREE.MeshLambertMaterial({ color: 0xd8e8e0, emissive: 0x1a2a26, flatShading: true }); this.maskM = mask;
+    this.masks = [0, 1, 2].map((k) => { const g = new THREE.Group(); this.obj.add(g); const f = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8, 0, Math.PI), mask); f.rotation.y = -Math.PI / 2; g.add(f);
+      for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.CircleGeometry(0.16, 8), new THREE.MeshBasicMaterial({ color: 0x0a1210 })); e.position.set(sd * 0.32, 0.18, 0.9); g.add(e); }
+      const m = new THREE.Mesh(new THREE.CircleGeometry(0.22, 10), new THREE.MeshBasicMaterial({ color: 0x0a1210 })); m.scale.y = 1.6; m.position.set(0, -0.32, 0.9); g.add(m); g.userData.k = k; return g; });
+    this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), new THREE.MeshBasicMaterial({ color: 0x9af0d8 })); this.obj.add(this.core); this.halo = glowSprite(0x9af0d8, 5, 0.5); this.obj.add(this.halo);
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5) + 2.2; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; this.place(0); }
+  place(spread) { this.masks.forEach((g, k) => { const a = this.ang + k * 2.094; g.position.set(Math.cos(a) * (1.6 + spread), 1.6 + Math.sin(this.t * 2 + k) * 0.3, Math.sin(a) * (1.6 + spread)); g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); }); this.core.position.y = 1.6; this.halo.position.y = 1.6; }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 1.6, this.pos.z); }
+  strike(at) { if (!this.awake) return; const t = this.G.time, d = t - this.lastHit; this.lastHit = t;
+    if (d < 0.3) { this.took = 0; // under Ember's cooldown, so one caster alone cannot do it
+      this.hurt(1, at); this.lastHit = -9; this.G.ui.hint('Two at once: it cracks!', 3); } else { this.clang(at); burst(at, { n: 16, color: 0x9af0d8, speed: 5, life: 0.5, size: 0.4 }); } }
+  update(dt) {
+    if (!this.tick(dt)) { this.ang += dt * 0.4; if (!this.dead) this.place(0); return; } const G = this.G, pl = G.player, p = this.pos; this.ang += dt * 1.2;
+    const dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz); if (d > 6) { p.x += dx / d * 1.4 * dt; p.z += dz / d * 1.4 * dt; }
+    const hp = Math.hypot(p.x - this.home.x, p.z - this.home.z); if (hp > 14) { p.x = this.home.x + (p.x - this.home.x) * 14 / hp; p.z = this.home.z + (p.z - this.home.z) * 14 / hp; }
+    p.y += ((groundAt(p.x, p.z, p.y + 3) + 2.2) - p.y) * Math.min(1, dt * 3);
+    if ((this.shotT -= dt) <= 0) { this.shotT = 2.4; const from = this.hitSphere().clone(); this.shoot(from, v3.set(pl.pos.x + pl.vel.x * 0.4, pl.pos.y + 1, pl.pos.z + pl.vel.z * 0.4), 12, 0x9af0d8); }
+    if ((this.ringT -= dt) <= 0) { this.ringT = 6; this.ringOut(p.clone().setY(groundAt(p.x, p.z, p.y)), 0x9af0d8, 8); }
+    this.place(this.hitT > 0 ? 0.8 : 0); this.maskM.emissive.setHex(this.hitT > 0 ? 0x6a8a80 : 0x1a2a26); this.core.rotation.y += dt * 2; this.obj.position.copy(p); this.touch(1.6, 3.4);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; this.strike(pos.clone()); return true; }
+  waterAt(pos, r) { return this.fireAt(pos, r); }
+  gust(pl, f) { if (!this.awake) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 12 && (dx * f.x + dz * f.z) / d > 0.6) this.strike(this.hitSphere().clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2; }
+  targets(consider) { if (this.awake) consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

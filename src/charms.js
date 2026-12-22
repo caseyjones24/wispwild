@@ -11,6 +11,7 @@ export const CHARMS = {
   seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
   moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
   feather: { guard: 'storm', name: 'Storm Feather', from: 'the Thunderhawk', desc: 'Your gust-hop throws you much higher', color: '#bfd8ff' },
+  choir: { guard: 'echo', name: 'Choir Charm', from: 'the Hollow Choir', desc: 'Every fourth spell you cast echoes a moment later', color: '#9af0d8' },
   prismc: { guard: 'prism', name: 'Prism Charm', from: 'the Prism Golem', desc: 'A spell cast right after a different one is ready again sooner', color: '#e0c8ff' },
   scarab: { guard: 'dune', name: 'Scarab Charm', from: 'the Sandwyrm', desc: 'You run faster, and quicksand barely slows you', color: '#ffc060' },
   pearl: { guard: 'tide', name: 'Pearl Charm', from: 'the Leviathan', desc: 'Loft flies twice as long, and motes drift to you from farther away', color: '#f4e4ff' },
