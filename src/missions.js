@@ -27,6 +27,7 @@ export const MISSIONS = {
   clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' , sky: 'Ride Loft round the towers' },
   bub: { tokens: 'Eight pearls in the shallows', chief: 'The Bubble Chief on the sand bar', stones: 'Stones under the coral', tok: 'star', col: 0x9ae8ff, flag: 'heart20', sky: 'Ride Loft over the bubbles' },
   tee: { tokens: 'Eight brass weights in the meadow', chief: 'The Teeter Chief by the windmill', stones: 'Stones under the hay', tok: 'star', col: 0xe8c060, flag: 'heart21', sky: 'Ride Loft over the scales' },
+  year: { tokens: 'Eight acorns from the tall places', chief: 'The Bramble Chief in the old wood', stones: 'Stones under the leaves', tok: 'star', col: 0xe0a040, flag: 'heart24', sky: 'Ride Loft through the four seasons' },
   ring: { tokens: 'Eight moonstones on the moor', chief: 'The Ring Chief by the standing stones', stones: 'Stones among the heather', tok: 'star', col: 0xb8a8ff, flag: 'heart23', sky: 'Ride Loft over the rings' },
   roll: { tokens: 'Eight bronze discs on the heath', chief: 'The Tumble Chief on the summit', stones: 'Stones in the heather', tok: 'star', col: 0xd8a070, flag: 'heart22', sky: 'Ride Loft round the hill' },
   cap: { tokens: 'Eight spore pearls', chief: 'The Cap Chief under the gills', stones: 'Stones grown over with moss', tok: 'star', col: 0xd8a0ff, flag: 'heart19', sky: 'Ride Loft over the caps' },
@@ -93,7 +94,7 @@ export class Missions {
     this.tokens = {}; this.stones = {}; this.sky = {}; this.extras = {}; this.chiefs = {}; this.chiefAt = {}; this.shards = {};
     for (const id of ISLES) {
       const isl = ISLANDS.find((i) => i.id === id), R = isl.R, r = rng(9000 + isl.seed * 31), m = MISSIONS[id];
-      const ok = (p) => !G.dune?.pitAt(p.x, p.z) && !G.platforms.some((q) => q.solid && Math.hypot(p.x - q.x, p.z - q.z) < q.r + 1.2) && (!G.cinder || !G.cinder.cellsNear(p.x, p.z, 2.6).length) && (id !== 'tide' || p.y > isl.cy + TSEA.high + 0.6); // never on lava or below the high tide
+      const ok = (p) => !G.dune?.pitAt(p.x, p.z) && !G.platforms.some((q) => q.solid && Math.hypot(p.x - q.x, p.z - q.z) < q.r + 1.2) && (!G.cinder || !G.cinder.cellsNear(p.x, p.z, 2.6).length) && (id !== 'tide' || p.y > isl.cy + TSEA.high + 0.6) && !isl.wet?.((p.x - isl.cx) / (isl.S || 1), (p.z - isl.cz) / (isl.S || 1)); // never on lava, below the high tide or in Yearwood's river
       const spot = (minR, maxR, up) => { for (let k = 0; k < 90; k++) { const a = r() * 6.283, d = R * (minR + r() * (maxR - minR)), p = P(id, Math.cos(a) * d, Math.sin(a) * d, up), q = surfaceAt(p.x, p.z); if (q && q.id === id && Math.abs(q.y + up - p.y) < 0.2 && ok(q)) return p; } return P(id, 0, 0, up); };
       M.tokens[id] = M.tokens[id] || [0, 0, 0, 0, 0, 0, 0, 0]; M.stones[id] = M.stones[id] || [0, 0, 0];
       this.tokens[id] = M.tokens[id].map((got, i) => { const p = spot(0.2, 0.82, i < 3 ? 2.5 : 1); const o = this.token(m, p); o.visible = false; return { p, o, got: !!got }; });

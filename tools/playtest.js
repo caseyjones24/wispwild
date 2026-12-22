@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 38, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown and Ringwold
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 39, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown and Ringwold
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -792,6 +792,55 @@ const { chromium } = require('playwright');
     for (let i = 0; i < 10; i++) __sim(30); o.guards = Y.guards.length; for (const g of Y.guards) g.die(G); __sim(60); const ch = Y.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(1, { press: ['interact'] }); __sim(200);
     o.done = !!s.gyre.done; o.band = pl.airJumps === (pl.canDouble ? 2 : 1); T.unplain(); o.after = pl.airJumps >= 1; o.seen = !!s.gyre.seen; return o; });
   check('the Gyre: the bridge stops ember, ember through an eye burns its rope; a ring whose twin faces off the edge; gusts through an eye turn it; hot air up to a ring in the air; the garrison, the Gyre Band', r.seen && r.plank && r.bridge && r.ramp && r.off && r.turns && r.f2 && r.bowl && r.top && r.guards === 6 && r.done && r.band && r.after, JSON.stringify(r));
+  // Yearwood: every spell is a season (ember summer, tide spring, gale autumn, terra winter), cast at a season stone; the season rolls out from the stone.
+  // North: across the frozen river, summer dries the pond, the lamp at its bottom. East: winter freezes the falls into ledges up the mesa. West: summer
+  // grows sunflowers up the wall, autumn's wind carries a glide to the islet and back. The oak's hollow over an autumn leaf pile; the Year Heart.
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, Y = G.year, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year']; G.peace = true; o.found = !!s.wonders.year;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'year') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'year'; T.plain();
+    const P3 = pl.pos.constructor, isl = Y.isl, W = (lx, lz) => new P3(isl.cx + lx * isl.S, 0, isl.cz + lz * isl.S), cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    const walk = (to, n, stop) => { for (let f = 0; f < n; f++) { T.face(to.x, to.z); __sim(1, { axes: { moveY: -1 } }); if (stop && stop()) return true; if (Math.hypot(pl.pos.x - to.x, pl.pos.z - to.z) < 0.6) return true; } return false; };
+    const hop = (x, z) => { const p = pl.pos; __cam.yaw = Math.atan2(x - p.x, z - p.z) - Math.PI; __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 80; i++) { const q = pl.pos, d = Math.hypot(x - q.x, z - q.z); __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { held: ['jump'], axes: { moveY: d > 0.35 ? -Math.min(1, d) : 0 } }); if (pl.grounded && i > 8) break; } __sim(4); };
+    const glide = (to, at) => { T.face(to.x, to.z); __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); for (let f = 0; f < 900; f++) { T.face(to.x, to.z); __sim(1, { held: ['jump'], axes: { moveY: -1 } }); if (pl.grounded) return at(); if (pl.pos.y < -20) return false; } return false; };
+    o.winter = s.year.season === 'winter';
+    // north: over the frozen river, ember at the pond stone brings summer, the pond dries, the lamp at the bottom
+    let a = W(10, -2); T.tp(a.x, 14, a.z); walk(W(10, -18), 400); o.crossed = (pl.pos.z - isl.cz) / isl.S < -15;
+    const st1 = Y.stones[1]; T.face(st1.c.x, st1.c.z); cast('ember'); __sim(240); o.summer = s.year.season === 'summer';
+    const L0 = Y.lamps[0]; walk(new P3(L0.pos.x + 4, 0, L0.pos.z), 500); T.face(L0.pos.x, L0.pos.z); cast('ember'); __sim(60); o.north = !!s.year.lamps[0];
+    walk(W(4, -16), 500); o.out = pl.pos.y > isl.cy + 1.5;
+    // east: winter freezes the falls; five ice ledges up the mesa; ember at the stone on top for summer, then the lamp
+    walk(st1.pos.clone().add(new P3(-3, 0, 3)), 300); T.face(st1.c.x, st1.c.z); cast('terra'); __sim(300); o.frozen = s.year.season === 'winter' && Y.falls.fk > 0.9;
+    a = W(13, -10); T.tp(a.x, 14, a.z); __sim(30); walk(new P3(Y.ledges[0].pf.x - 2.2, 0, Y.ledges[0].pf.z), 60); for (const L of Y.ledges) hop(L.pf.x, L.pf.z);
+    const st2 = Y.stones[2]; hop(st2.pos.x - 3, st2.pos.z + 2); o.mesa = pl.pos.y > st2.pos.y - 0.6;
+    walk(st2.pos.clone().add(new P3(-2.5, 0, 2.5)), 200); T.face(st2.c.x, st2.c.z); cast('ember'); __sim(200);
+    const L1 = Y.lamps[1]; walk(new P3(L1.pos.x - 4, 0, L1.pos.z), 300); T.face(L1.pos.x, L1.pos.z); cast('ember'); __sim(60); o.east = !!s.year.lamps[1];
+    // west: summer's sunflowers up the wall, autumn wind to the islet, its lamp, its stone's wind home
+    const F = Y.flowers; a = W(-12, 6); T.tp(a.x, 14, a.z); walk(new P3(F[0].pf.x + 3, 0, F[0].pf.z + 1), 200); for (const f of F) hop(f.pf.x, f.pf.z);
+    const st3 = Y.stones[3]; hop(st3.pos.x + 3, st3.pos.z); o.wall = pl.pos.y > st3.pos.y - 0.6;
+    const isW = Y.wIslet, onW = () => Math.hypot(pl.pos.x - isW.x, pl.pos.z - isW.z) < 12 && pl.pos.y > isW.y - 3; T.tp(st3.pos.x - 6, st3.pos.y + 1, st3.pos.z); o.still = !glide(isW, onW);
+    T.tp(st3.pos.x + 3, st3.pos.y + 1, st3.pos.z); T.face(st3.c.x, st3.c.z); cast('gale'); __sim(60); o.autumn = s.year.season === 'autumn';
+    T.tp(st3.pos.x - 6, st3.pos.y + 1, st3.pos.z); o.islet = glide(isW, onW);
+    const L2 = Y.lamps[2]; walk(new P3(L2.pos.x + 3.5, 0, L2.pos.z), 200); T.face(L2.pos.x, L2.pos.z); cast('ember'); __sim(60); o.west = !!s.year.lamps[2];
+    const st4 = Y.stones[4]; walk(st4.pos.clone().add(new P3(-3, 0, 0)), 200); T.face(st4.c.x, st4.c.z); cast('gale'); __sim(60);
+    walk(new P3(isW.x + 9, 0, isW.z), 200); o.back = glide(W(-30, 0), () => Math.hypot(pl.pos.x - isl.cx, pl.pos.z - isl.cz) < isl.R * isl.S);
+    const hh = Y.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart24;
+    // the old oak: autumn piles leaves under it, the pile bounces you up into the hollow
+    const st0 = Y.stones[0]; T.tp(st0.pos.x + 3, st0.pos.y + 1, st0.pos.z + 4); T.face(st0.c.x, st0.c.z); cast('gale'); __sim(300);
+    const pf = Y.pile.pf, O = Y.oakC; T.tp(pf.x + 3, O.y + 1, pf.z + 3); walk(new P3(pf.x, 0, pf.z), 120, () => !pl.grounded && pl.vel.y > 5);
+    for (let f = 0; f < 150; f++) { T.face(O.x, O.z); const d = Math.hypot(O.x - pl.pos.x, O.z - pl.pos.z); __sim(1, { axes: { moveY: -Math.min(1, d * 0.8) } }); if (pl.grounded && f > 10) break; } __sim(60); o.oak = !!s.blossoms['year-oak'];
+    // Aldo's tree: spring, summer, autumn in turn; the feat: all four seasons within fifteen seconds
+    T.tp(st0.pos.x + 3, st0.pos.y + 1, st0.pos.z + 4); const at = (k) => { T.face(st0.c.x, st0.c.z); cast(k); __sim(60); }; at('tide'); at('ember'); at('gale'); __sim(150); o.aldo = !!s.folk.talked.aldo;
+    T.tp(st0.pos.x + 3, st0.pos.y + 1, st0.pos.z + 4); at('terra'); at('tide'); at('ember'); at('gale'); __sim(200); o.feat = !!s.solved['m-year-feat'];
+    T.unplain(); return o; });
+  check('Yearwood: spells are seasons; over the frozen river and summer dries the pond; winter freezes the falls into ledges; summer grows sunflowers up the wall and autumn wind carries you to the islet and back; the Year Heart; the oak over the leaf pile; Aldo\'s year; all four seasons', r.found && r.there && r.winter && r.crossed && r.summer && r.north && r.out && r.frozen && r.mesa && r.east && r.wall && r.still && r.autumn && r.islet && r.west && r.back && r.heart && r.oak && r.aldo && r.feat, JSON.stringify(r));
+  await ev(() => { const Y = __G.year; Y.setSeason('autumn', Y.stones[0]); __sim(300); const p = Y.stones[0].pos; __G.camView = { pos: p.clone().add(new p.constructor(30, 26, 30)), at: p.clone().add(new p.constructor(-10, 0, -10)) }; __sim(30); }); await shot('year-autumn');
+  await ev(() => { __G.camView = null; __sim(5); });
+  r = await ev(() => { const G = __G, Y = G.year, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.year;
+    g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z + 4); __sim(10); o.woke = g.state === 'fight'; o.winter = s.year.season === 'winter';
+    const hp0 = g.hp; T.face(g.pos.x, g.pos.z); cast('ember'); __sim(40); o.armour = g.hp === hp0;
+    const st5 = Y.stones[5]; for (let k = 0; k < 12 && !g.dead; k++) { T.tp(st5.pos.x - 3, st5.pos.y + 1, st5.pos.z - 3); pl.hp = pl.maxHp; T.face(st5.c.x, st5.c.z); cast('ember'); __sim(90);
+      for (let j = 0; j < 4 && !g.dead && s.year.season === 'summer'; j++) { const q = g.pos; T.tp(q.x + 6, q.y + 1, q.z + 3); pl.hp = pl.maxHp; T.face(q.x, q.z); cast('ember'); __sim(50); } }
+    o.dead = g.dead; o.charm = !!s.guard.year; G.peace = true; return o; });
+  check('the Frostbark: frost bark turns blows until summer, fire burns it, it roars the winter back', r.woke && r.winter && r.armour && r.dead && r.charm, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

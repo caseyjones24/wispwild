@@ -775,9 +775,61 @@ class Ringhorn extends Guardian {
   targets(consider) { if (!this.awake) return; if (this.behind(this.G.player.pos)) consider(this.backPoint(), 0.5); }
 }
 
+// ---------- Yearwood: the Frostbark ----------
+// An old oak that keeps the wood in winter: it turns the year to winter when it wakes. Its frost bark turns every blow in any
+// season but summer; bring summer (ember at a season stone: its glade has one) and fire burns it, until it roars the winter
+// back. Spring rain heals it.
+class Frostbark extends Guardian {
+  constructor(G) {
+    super(G, 'year', 'the Frostbark', 'year', 9, 3); this.heartKey = 'heart24'; this.intro = 'It keeps the wood in winter';
+    this.hint = 'Frost bark turns every blow. Bring summer: ember at the season stone in its glade, then burn it before it roars the winter back.';
+    this.home = P('year', 18, 16); this.pos.copy(this.home); this.yaw = 0; this.shotT = 2; this.ringT = 5; this.sumT = 0; this.healT = 0;
+    const bark = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a4030, flatShading: true })); this.leafM = patchLit(new THREE.MeshLambertMaterial({ color: 0xe8f0f8, flatShading: true }));
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const b = this.body = new THREE.Group(); this.obj.add(b);
+    add(b, new THREE.CylinderGeometry(1.0, 1.5, 5.2, 8), bark, 0, 2.6, 0);
+    for (const e of [-1, 1]) add(b, new THREE.CylinderGeometry(0.4, 0.6, 1.6, 6), bark, e * 0.9, 0.5, 0).rotation.z = e * 0.4; // roots for feet
+    this.arms = [-1, 1].map((e) => { const piv = new THREE.Group(); piv.position.set(e * 1.1, 4.0, 0); b.add(piv); add(piv, new THREE.CylinderGeometry(0.22, 0.38, 3.0, 6), bark, e * 1.2, 0.6, 0).rotation.z = -e * 1.0;
+      for (let k = 0; k < 2; k++) add(piv, new THREE.CylinderGeometry(0.08, 0.14, 1.0, 5), bark, e * (2.2 + k * 0.3), 1.4 + k * 0.4, (k - 0.5) * 0.6).rotation.z = -e * 0.4; return piv; });
+    this.crown = new THREE.Group(); this.crown.position.y = 6.2; b.add(this.crown); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; add(this.crown, new THREE.IcosahedronGeometry(1.4 + (k % 2) * 0.4, 0), this.leafM, Math.cos(a) * 1.6, (k % 3) * 0.4, Math.sin(a) * 1.6); }
+    add(this.crown, new THREE.IcosahedronGeometry(1.8, 0), this.leafM, 0, 0.9, 0);
+    for (const e of [-1, 1]) add(b, new THREE.SphereGeometry(0.16, 6, 5), new THREE.MeshBasicMaterial({ color: 0x9ae0ff }), e * 0.42, 4.3, 1.15);
+    this.eyeG = glowSprite(0x9ae0ff, 0.01, 0.6); this.eyeG.position.set(0, 4.3, 1.3); b.add(this.eyeG);
+    this.frost = add(b, new THREE.CylinderGeometry(1.35, 1.8, 5.6, 8), new THREE.MeshLambertMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.45, depthWrite: false }), 0, 2.8, 0); // its frost bark
+    this.sleepPose();
+  }
+  get armored() { return this.G.state.year?.season !== 'summer'; }
+  sleepPose() { this.pos.copy(this.home); this.yaw = 0; this.sumT = 0; this.obj.position.copy(this.pos); this.obj.rotation.y = 0; this.obj.visible = !this.dead; }
+  wake() { super.wake(); this.G.year?.setSeason('winter', { pos: this.pos.clone() }); }
+  roar() { const G = this.G; this.sumT = 0; this.took = 0; sfx('horn'); G.shake(0.5); this.ringOut(this.pos.clone(), 0xbfe4ff, 9); G.year?.setSeason('winter', { pos: this.pos.clone() }); G.ui.hint('It roars the winter back.', 3); }
+  close() { this.sumT = Math.max(this.sumT, 8.2); } // burnt enough for one summer: it roars soon
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 3.2, this.pos.z); }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, sea = G.state.year?.season;
+    const toP = v3.set(pl.pos.x - p.x, 0, pl.pos.z - p.z), dP = toP.length() || 1; let d = Math.atan2(toP.x, toP.z) - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += Math.max(-2 * dt, Math.min(2 * dt, d));
+    const sp = sea === 'summer' ? 0.8 : 1.8;
+    if (dP > 4) { const nx = p.x + toP.x / dP * sp * dt, nz = p.z + toP.z / dP * sp * dt, gy = groundAt(nx, nz, p.y + 2); if (gy > p.y - 2 && Math.hypot(nx - this.home.x, nz - this.home.z) < 10) { p.x = nx; p.z = nz; p.y = gy; } }
+    if (sea === 'summer') { this.sumT += dt; if (this.sumT > 9) this.roar(); else G.hintOnce('year-guard-thaw', 'Its bark is thawing. Burn it!', 5); }
+    else { this.sumT = 0;
+      if ((this.shotT -= dt) <= 0) { this.shotT = 2.2; const f = v3b.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.shoot(new THREE.Vector3(p.x + f.x * 1.6, p.y + 5, p.z + f.z * 1.6), new THREE.Vector3(pl.pos.x + pl.vel.x * 0.4, pl.pos.y + 0.8, pl.pos.z + pl.vel.z * 0.4), 13, 0xbfe4ff, 0.5); }
+      if ((this.ringT -= dt) <= 0) { this.ringT = dP < 9 ? 4 : 6.5; this.ringOut(p.clone(), 0x8ac0e0, 8); }
+      if (sea === 'spring' && this.hp < this.maxHp && (this.healT -= dt) <= 0) { this.healT = 2.5; this.hp += 1; burst(this.hitSphere().clone(), { n: 16, color: 0x8ae070, speed: 4, life: 0.6, size: 0.4, up: 2 }); G.hintOnce('year-guard-heal', 'Spring rain heals it. Not spring!', 5); } }
+    this.frost.visible = this.armored; this.leafM.color.setHex({ spring: 0x9ae070, summer: 0x4a9a3a, autumn: 0xe07a2a, winter: 0xe8f0f8 }[sea] || 0xe8f0f8);
+    this.arms.forEach((a, i) => a.rotation.x = Math.sin(this.t * 2 + i * 3) * 0.3); this.body.rotation.z = Math.sin(this.t * 1.3) * 0.05;
+    this.eyeG.scale.setScalar(this.hitT > 0 ? 3 : 1.5); this.obj.position.copy(p); this.obj.rotation.y = this.yaw;
+    this.touch(1.9, 6);
+  }
+  blow(pos, n) { if (this.armored) this.clang(pos.clone()); else this.hurt(n, pos.clone()); }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; this.blow(pos, 2); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; this.clang(pos.clone()); return true; }
+  pound(p) { if (this.awake && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 3.8) this.blow(p, 1); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.0; }
+  targets(consider, wantFire) { if (!this.awake) return; if (!this.armored && (wantFire || this.G.spells.kind === 'ember')) consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

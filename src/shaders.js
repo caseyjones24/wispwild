@@ -27,6 +27,24 @@ vec3 applyAsleep(vec3 c) {
   return mix(grey, c, lit);
 }`;
 
+// Yearwood's seasons: a tint the ground and grass of that isle take, spreading as a wave from the stone that turned the year.
+// from/to = (r, g, b, how much); wave = (x, z, radius): inside the radius the new season shows. Only materials with uSeasonOn 1.
+export const SEASON = { from: { value: new THREE.Vector4(1, 1, 1, 0) }, to: { value: new THREE.Vector4(1, 1, 1, 0) }, wave: { value: new THREE.Vector3(0, 0, 1e9) } };
+const SEASON_PARS = /* glsl */`
+uniform vec4 uSeaFrom, uSeaTo; uniform vec3 uSeaWave; uniform float uSeasonOn;
+vec3 seasonTint(vec3 c) {
+  if (uSeasonOn < 0.5) return c;
+  float d = distance(vWPos.xz, uSeaWave.xy);
+  vec4 s = mix(uSeaTo, uSeaFrom, smoothstep(uSeaWave.z - 10.0, uSeaWave.z, d));
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  return mix(c, s.rgb * (0.62 + 0.9 * l), s.a);
+}`;
+export function patchSeason(mat) { // patchLit, plus the season tint (for Yearwood's ground)
+  patchLit(mat); const base = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh) => { base(sh); Object.assign(sh.uniforms, { uSeaFrom: SEASON.from, uSeaTo: SEASON.to, uSeaWave: SEASON.wave, uSeasonOn: { value: 1 } });
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', SEASON_PARS + '\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = seasonTint(diffuseColor.rgb);'); };
+  mat.customProgramCacheKey = () => 'lit-season'; return mat; }
+
 // Patch any built-in material so it fades to cool grey outside the lit spheres.
 export function patchLit(mat) {
   if (mat.userData.litPatched) return mat;
@@ -171,9 +189,10 @@ export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
     fragmentShader: /* glsl */`
       varying vec3 vCol; varying float vT; uniform float uLight;
       ${LIT_PARS}
+      ${SEASON_PARS}
       #include <fog_pars_fragment>
       void main(){
-        vec3 c = (vCol * mix(0.72, 1.22, vT) + vec3(0.07, 0.07, 0.0) * vT * vT) * uLight;
+        vec3 c = seasonTint((vCol * mix(0.72, 1.22, vT) + vec3(0.07, 0.07, 0.0) * vT * vT) * uLight);
         gl_FragColor = vec4(applyAsleep(c), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -181,6 +200,7 @@ export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
       }`,
   });
   mat.uniforms.uTime = U.uTime; mat.uniforms.uPlayer = U.uPlayer; mat.uniforms.uLit = U.uLit; mat.uniforms.uGlobal = U.uGlobal; mat.uniforms.uLight = U.uLight;
+  Object.assign(mat.uniforms, { uSeaFrom: SEASON.from, uSeaTo: SEASON.to, uSeaWave: SEASON.wave, uSeasonOn: { value: 0 } }); // 1 on Yearwood's grass
   const m = new THREE.Mesh(geo, mat);
   m.frustumCulled = false;
   return m;

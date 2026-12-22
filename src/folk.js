@@ -53,6 +53,9 @@ const FOLK = {
   wenna: { world: 'ring', name: 'Wenna, the lily keeper', tint: 0x7a6aa8, side: 1, quest: 'Water Wenna\'s moon-lilies',
     hello: ['My moon-lilies are in the glasshouse, and its door rusted shut before I was born. They are so thirsty.', 'There is an eye ring by the path, and its twin hangs inside over the beds. Water in at one comes out of the other. Three lilies, three splashes.'],
     thanks: ['Listen to them drink. Three moon-lilies open at once! You have a steady hand. Here, I found this under the beds.'] },
+  aldo: { world: 'year', name: 'Aldo, the orchard keeper', tint: 0x7a5a3a, side: -1, quest: 'Give Aldo\'s apple tree a year',
+    hello: ['My apple tree has slept since the long winter came. Not a blossom, not an apple.', 'Give it a year: spring for the blossom, then summer for the fruit, then autumn to ripen it. In that order, mind. Anything else and it starts again.'],
+    thanks: ['Listen to them drop! A whole basket, and red as embers. Here, this was in the roots when I planted it.'] },
   tobin: { world: 'roll', name: 'Tobin, the bowler', tint: 0x7a6a4a, side: 1, quest: 'Bowl a strike on Tobin\'s lane',
     hello: ['Six pins at the end of my lane, east of here, between the gate and the hut. Nobody has knocked all six down at once since the wind took my last good boulder.', 'Bowl the one at the top of the lane with a gust. All six in one roll, mind, or they stand up again.'],
     thanks: ['A strike! All six in one go. I have not seen that since I was a boy. Here, take this.'] },
@@ -135,6 +138,18 @@ export class Folk {
       const a = Rg.addRing(p.pos.clone().addScaledVector(m.dir, -3.5).addScaledVector(sd, 1.5), Math.atan2(-m.dir.x, -m.dir.z), { eye: true }); a.base.y = a.g.position.y = groundAt(a.base.x, a.base.z, a.base.y + 6); Rg.place(a);
       const b = Rg.addRing(H.clone().addScaledVector(sd, -2.1), Math.atan2(sd.x, sd.z), { eye: true, wall: 1.2, h: 2.4 }); Rg.link(a, b, 0x8aff9a); this.lilyEye = a;
       Rg.wanted.push((kind) => kind === 'water' && !this.done('wenna') ? this.lilies.filter((l) => !l.open).map((l) => l.p) : []); }
+    // Aldo's apple tree: spring, summer, autumn in that order ripens it, and the apples fall into his basket
+    { const p = this.people.aldo, m = G.voyage.moors.year, sd = new THREE.Vector3(-m.dir.z, 0, m.dir.x).multiplyScalar(p.d.side), T = p.pos.clone().addScaledVector(sd, 4.5).addScaledVector(m.dir, -2.5); T.y = groundAt(T.x, T.z, T.y + 6);
+      const g = lv(new THREE.Group(), 'year'); g.position.copy(T); const bark = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a4a30, flatShading: true })), leaf = patchLit(new THREE.MeshLambertMaterial({ color: 0xe8f0f8, flatShading: true }));
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.4, 2.6, 6), bark); tr.position.y = 1.3; g.add(tr); const crown = new THREE.Group(); crown.position.y = 3.2; g.add(crown);
+      for (let k = 0; k < 4; k++) { const a = k / 4 * 6.283, c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), leaf); c.position.set(Math.cos(a) * 0.9, (k % 2) * 0.4, Math.sin(a) * 0.9); crown.add(c); }
+      const bl = new THREE.Group(), pink = new THREE.MeshBasicMaterial({ color: 0xffc8dc }); for (let k = 0; k < 10; k++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), pink); const a = k * 2.4; b.position.set(Math.cos(a) * 1.6, 0.2 + (k % 3) * 0.35, Math.sin(a) * 1.6); bl.add(b); } crown.add(bl);
+      const am = patchLit(new THREE.MeshLambertMaterial({ color: 0x8ac040 })), apples = Array.from({ length: 8 }, (_, k) => { const a = k * 0.8, m2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), am); m2.position.set(Math.cos(a) * 1.5, -0.4 + (k % 2) * 0.3, Math.sin(a) * 1.5); crown.add(m2); return m2; });
+      const B = p.prop.clone(), bk = lv(new THREE.Group(), 'year'); bk.position.copy(B); const wk = patchLit(new THREE.MeshLambertMaterial({ color: 0xa07a40, flatShading: true }));
+      const bm = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.45, 0.5, 10, 1, true), wk); bm.material.side = THREE.DoubleSide; bm.position.y = 0.25; bk.add(bm); const bf = new THREE.Mesh(new THREE.CircleGeometry(0.45, 10), wk); bf.rotation.x = -Math.PI / 2; bf.position.y = 0.05; bk.add(bf);
+      const heap = new THREE.Group(); heap.position.y = 0.35; bk.add(heap); for (let k = 0; k < 7; k++) { const a = k * 0.9, m2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshLambertMaterial({ color: 0xd8302a })); m2.position.set(Math.cos(a) * 0.25, (k > 4) * 0.2, Math.sin(a) * 0.25); heap.add(m2); } heap.visible = false;
+      this.orch = { T, crown, leaf, bl, apples, am, heap, basket: B, n: 0, fall: -1 };
+      G.year.onSeason.push((sea) => this.orchard(sea)); }
     // Tamsin's pots: water grows a seedling; the middle pot is under thorns
     { const P0 = this.people.tamsin.prop, side = P0.clone().sub(this.people.tamsin.pos).setY(0).normalize(), perp = new THREE.Vector3(-side.z, 0, side.x), pot = patchLit(new THREE.MeshLambertMaterial({ color: 0xb0603a, flatShading: true }));
       const leaf = patchLit(new THREE.MeshLambertMaterial({ color: 0x5ab040, flatShading: true })), thornM = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a2a3a, flatShading: true }));
@@ -205,8 +220,12 @@ export class Folk {
     if (b.state === 'gone' || sp < 0.1) { if ((this.laneT += dt) > 2.5) { this.laneT = 0; for (const q of L.pins) { q.up = true; q.g.position.copy(q.home); q.g.rotation.set(0, 0, 0); } if (b.state !== 'gone') G.roll.respawn(b); G.hintOnce('tobin-reset', 'The pins stand up again. All six in one roll.', 5); } } else this.laneT = 0; }
   irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
     const ks = new Set(this.irises.map((x) => x.kind)); if (!ks.has('none') && ks.size === 3) { G.state.folk.talked.iris = 1; sfx('heart'); this.finish('iris'); } else if (ks.size < this.irises.filter((x) => x.kind !== 'none').length + (ks.has('none') ? 1 : 0)) G.hintOnce('iris-same', 'Two crystals hold the same spell. Iris wants three different colours.', 5); }
+  // Aldo's tree takes each season in turn: spring, summer, autumn
+  orchard(sea) { const O = this.orch, G = this.G; if (!O || this.done('aldo') || O.fall >= 0) return; const want = ['spring', 'summer', 'autumn'][O.n];
+    if (sea === want) { O.n++; if (G.player.pos.distanceTo(O.T) < 40) G.ui.hint(['', 'The apple tree blossoms.', 'Little green apples!', 'The apples blush red, and fall.'][O.n], 4); if (O.n === 3) O.fall = 0; }
+    else { const was = O.n; O.n = sea === 'spring' ? 1 : 0; if (was > O.n && G.player.pos.distanceTo(O.T) < 40) G.hintOnce('aldo-again', 'Out of order: the apple tree starts its year again. Spring, then summer, then autumn.', 6); } }
   openLily(l, quiet) { l.open = true; l.bud.visible = false; l.fl.visible = true; l.st.rotation.z = 0; if (!quiet) { sfx('tide'); sfx('chime'); burst(l.p, { n: 30, color: 0xe8e0ff, speed: 4, life: 0.7, size: 0.4, up: 2 }); } }
-  restore() { const F = this.G.state.folk; if (this.done('wenna')) this.lilies.forEach((l) => this.openLily(l, true)); if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); if (this.done('iris')) this.irises.forEach((c, i) => { const k = ['fire', 'water', 'wind'][i]; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); }); }
+  restore() { const F = this.G.state.folk; if (this.done('aldo') && this.orch) { this.orch.n = 3; this.orch.fall = 9; } if (this.done('wenna')) this.lilies.forEach((l) => this.openLily(l, true)); if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); if (this.done('iris')) this.irises.forEach((c, i) => { const k = ['fire', 'water', 'wind'][i]; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); }); }
   done(id) { return !!this.G.state.solved[`m-${FOLK[id].world}-folk-${id}`]; }
   finish(id) { if ((this.fin ||= {})[id]) return; this.fin[id] = 1; const p = this.people[id], G = this.G; G.ui.say(p.d.name, p.d.thanks, () => G.missions.win(p.d.world, 'folk-' + id, p.pos.clone().setY(p.pos.y + 0.6))); }
   interact(pl) {
@@ -258,6 +277,11 @@ export class Folk {
   update(dt) {
     const G = this.G, pl = G.player.pos; for (const p of Object.values(this.people)) if (G.level === p.d.world) p.k.update(dt, G);
     if (G.level === 'roll' && this.lane) this.updateLane(dt);
+    if (G.level === 'year' && this.orch) { const O = this.orch, sea = G.state.year.season; O.leaf.color.setHex({ spring: 0x9ae070, summer: 0x4a9a3a, autumn: 0xe07a2a, winter: 0xe8f0f8 }[sea]); O.crown.scale.setScalar(sea === 'winter' && O.n === 0 ? 0.5 : 1);
+      O.bl.visible = O.n === 1; O.am.color.setHex(O.n >= 3 ? 0xd8302a : 0x8ac040); O.apples.forEach((a) => a.visible = O.n >= 2 && O.fall < 1.2);
+      if (O.fall >= 0 && O.fall < 9) { O.fall += dt; const k = Math.min(1, O.fall / 1.2); O.apples.forEach((a, i) => { a.position.y = -0.4 + (i % 2) * 0.3 - k * k * 3.2; });
+        if (O.fall >= 1.2 && !O.heap.visible) { O.heap.visible = true; sfx('thud'); burst(O.basket.clone().setY(O.basket.y + 0.6), { n: 20, color: 0xd8302a, speed: 3, life: 0.5, size: 0.3 }); G.state.folk.talked.aldo = 1; this.finish('aldo'); } }
+      if (O.fall >= 9) O.heap.visible = true; }
     if (this.kiln.hot > 0) { this.kiln.hot -= dt; if (this.kiln.hot <= 0) G.ui.hint('The kiln has cooled. Glass wants water while it glows.', 4); }
     this.kilnGlow.scale.setScalar(this.kiln.hot > 0 ? 3 + Math.sin(G.time * 8) * 0.3 : 0.01); this.kilnMouth.material.color.setHex(this.kiln.hot > 0 ? 0xffa040 : 0x1a1010);
     if (G.level === 'storm' && !this.done('corra') && G.storm) for (const q of this.planters) { if (q.grown) continue; const c = G.storm.clouds.find((c) => Math.hypot(c.pos.x - q.p.x, c.pos.z - q.p.z) < 3 && c.pos.y > q.p.y);
