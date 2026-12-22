@@ -208,7 +208,7 @@ export class Folk {
   openLily(l, quiet) { l.open = true; l.bud.visible = false; l.fl.visible = true; l.st.rotation.z = 0; if (!quiet) { sfx('tide'); sfx('chime'); burst(l.p, { n: 30, color: 0xe8e0ff, speed: 4, life: 0.7, size: 0.4, up: 2 }); } }
   restore() { const F = this.G.state.folk; if (this.done('wenna')) this.lilies.forEach((l) => this.openLily(l, true)); if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); if (this.done('iris')) this.irises.forEach((c, i) => { const k = ['fire', 'water', 'wind'][i]; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); }); }
   done(id) { return !!this.G.state.solved[`m-${FOLK[id].world}-folk-${id}`]; }
-  finish(id) { const p = this.people[id], G = this.G; G.ui.say(p.d.name, p.d.thanks, () => G.missions.win(p.d.world, 'folk-' + id, p.pos.clone().setY(p.pos.y + 0.6))); }
+  finish(id) { if ((this.fin ||= {})[id]) return; this.fin[id] = 1; const p = this.people[id], G = this.G; G.ui.say(p.d.name, p.d.thanks, () => G.missions.win(p.d.world, 'folk-' + id, p.pos.clone().setY(p.pos.y + 0.6))); }
   interact(pl) {
     const G = this.G;
     for (const p of Object.values(this.people)) { if (G.level !== p.d.world || p.pos.distanceTo(pl) > 3.2) continue; const F = G.state.folk;

@@ -17,8 +17,8 @@ const { chromium } = require('playwright');
     // look at one gloomling alone: the others are parked so they cannot steal the aim
     solo: (g) => { T.parked = __G.gloomlings.filter((x) => x !== g && !x.dead); T.parked.forEach((x) => { x.dead = true; }); },
     // plain movement for scripted jumps: no charms, no cloak, no boots (the bot's timings are tuned for these)
-    plain: () => { const G = __G; T.saved = { charms: G.state.charms.slice(), gm: G.glideMul, gs: G.glideSpeedMul, run: G.runMul, hop: G.hopV, lm: G.longMul, sc: G.springcap }; G.state.charms.length = 0; Object.assign(G, { glideMul: 1, glideSpeedMul: 1, runMul: 1, hopV: 10.5, longMul: 1, springcap: false }); },
-    unplain: () => { const G = __G, k = T.saved; if (!k) return; G.state.charms.length = 0; G.state.charms.push(...k.charms); Object.assign(G, { glideMul: k.gm, glideSpeedMul: k.gs, runMul: k.run, hopV: k.hop, longMul: k.lm, springcap: k.sc }); T.saved = null; },
+    plain: () => { const G = __G; T.saved = { charms: G.state.charms.slice(), gm: G.glideMul, gs: G.glideSpeedMul, run: G.runMul, hop: G.hopV, lm: G.longMul, sc: G.springcap }; G.state.charms.length = 0; Object.assign(G, { glideMul: 1, glideSpeedMul: 1, runMul: 1, hopV: 10.5, longMul: 1, springcap: false }); G.player.airJumps = G.player.canDouble ? 1 : 0; },
+    unplain: () => { const G = __G, k = T.saved; if (!k) return; G.state.charms.length = 0; G.state.charms.push(...k.charms); Object.assign(G, { glideMul: k.gm, glideSpeedMul: k.gs }); G.applyUpgrades(); T.saved = null; }, // the rest from the save, so a prize won while plain counts
     unsolo: () => { (T.parked || []).forEach((x) => { x.dead = false; }); T.parked = []; },
     runTo: (x, z, max = 600, held = []) => { for (let i = 0; i < max; i++) { const q = __G.player.pos; if (Math.hypot(x - q.x, z - q.z) < 1) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 }, held }); } return false; },
   }; });
@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -776,6 +776,22 @@ const { chromium } = require('playwright');
     for (let k = 0; k < 30 && !g.dead; k++) { const e = R.arena[(k % 4) * 2]; T.tp(e.c.x + e.n.x * 4, e.base.y + 1, e.c.z + e.n.z * 4); for (let w = 0; w < 400 && !(g.phase === 'watch' && Math.hypot(g.pos.x - H0.x, g.pos.z - H0.z) < 2.2); w++) { __sim(1); pl.hp = pl.maxHp; } __sim(70); pl.hp = pl.maxHp; T.face(e.c.x, e.c.z); cast('ember'); __sim(50); pl.hp = pl.maxHp; }
     o.dead = g.dead; o.charm = !!s.guard.ring; G.peace = true; return o; });
   check('the Ringhorn turns blows from the front; ember sent in at an eye ring comes out behind it', r.woke && r.front && r.dead && r.charm, JSON.stringify(r));
+  // the Gyre east of Ringwold: the plank stops ember, ember in at the eye burns the rope behind it and the bridge falls; through the ring before
+  // its twin is turned and you walk off the second floor; two gusts in at the little eye turn it; the chimney's hot air up to the ring out in the air
+  r = await ev(() => { const G = __G, Y = G.gyre, pl = G.player, s = G.state, o = {}, y0 = Y.y0; G.peace = true; T.plain(); const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    const walk = (to, n, stop) => { for (let f = 0; f < n; f++) { T.face(to.x, to.z); __sim(1, { axes: { moveY: -1 } }); if (stop && stop()) return true; } return false; };
+    T.tp(Y.foot.x - Y.side.x * 3, Y.foot.y + 1, Y.foot.z - Y.side.z * 3); T.face(Y.hinge.x, Y.hinge.z); cast('ember'); __sim(60); o.plank = !s.gyre.bridge;
+    const E = Y.e1; T.tp(E.c.x + E.n.x * 7, E.base.y + 1, E.c.z + E.n.z * 7); T.face(E.c.x, E.c.z); cast('ember'); __sim(120); o.bridge = !!s.gyre.bridge;
+    T.tp(Y.foot.x - Y.dir.x * 2, Y.foot.y + 1, Y.foot.z - Y.dir.z * 2); o.ramp = walk(Y.hinge, 300, () => pl.pos.y > y0 + 5.5 && pl.grounded);
+    walk(Y.f1, 60, () => Math.hypot(pl.pos.x - Y.f1.x, pl.pos.z - Y.f1.z) < 1.5); walk(Y.r1.base, 200, () => pl.pos.y > y0 + 8); for (let f = 0; f < 120 && pl.pos.y > y0 + 1; f++) __sim(1); o.off = pl.pos.y < y0 + 2;
+    const E2 = Y.e2; for (let k = 0; k < 2; k++) { T.tp(E2.c.x + E2.n.x * 3.5, Y.f1.y + 0.5, E2.c.z + E2.n.z * 3.5); __sim(5); T.face(E2.c.x, E2.c.z); cast('gale'); __sim(60); } o.turns = s.ring.turns[Y.r1b.i] === 2;
+    T.tp(Y.f1.x, Y.f1.y + 1, Y.f1.z); o.f2 = walk(Y.r1.base, 200, () => Math.hypot(pl.pos.x - Y.f2.x, pl.pos.z - Y.f2.z) < 5 && pl.pos.y > y0 + 11); __sim(30);
+    T.face(Y.chim.x, Y.chim.z); cast('ember'); __sim(90); o.bowl = !!s.gyre.bowl;
+    const w = Y.w, tgt = Y.r3.c; T.tp(Y.f2.x + w.x * 3.5, Y.f2.y + 0.5, Y.f2.z + w.z * 3.5); __sim(10); for (let f = 0; f < 20; f++) { T.face(Y.chim.x, Y.chim.z); __sim(1, { axes: { moveY: -1 }, held: ['jump'], press: f === 0 ? ['jump'] : [] }); }
+    let top = false; for (let f = 0; f < 400 && !top; f++) { const up = pl.pos.y > Y.colP.y + 0.9, near = Math.hypot(pl.pos.x - Y.chim.x, pl.pos.z - Y.chim.z); T.face(tgt.x, tgt.z); __sim(1, { axes: { moveY: up || near > 1.8 ? -1 : 0 }, held: ['jump'] }); if (Math.hypot(pl.pos.x - Y.T.x, pl.pos.z - Y.T.z) < 6 && pl.pos.y > y0 + 16) top = true; } o.top = top;
+    for (let i = 0; i < 10; i++) __sim(30); o.guards = Y.guards.length; for (const g of Y.guards) g.die(G); __sim(60); const ch = Y.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(1, { press: ['interact'] }); __sim(200);
+    o.done = !!s.gyre.done; o.band = pl.airJumps === (pl.canDouble ? 2 : 1); T.unplain(); o.after = pl.airJumps >= 1; o.seen = !!s.gyre.seen; return o; });
+  check('the Gyre: the bridge stops ember, ember through an eye burns its rope; a ring whose twin faces off the edge; gusts through an eye turn it; hot air up to a ring in the air; the garrison, the Gyre Band', r.seen && r.plank && r.bridge && r.ramp && r.off && r.turns && r.f2 && r.bowl && r.top && r.guards === 6 && r.done && r.band && r.after, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

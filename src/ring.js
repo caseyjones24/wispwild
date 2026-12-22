@@ -83,7 +83,7 @@ export class Ring {
     if (big) for (const e of [-1, 1]) { const f = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 1.1), this.stoneM); f.position.set(e * D.R * 0.72, 0.42, 0); lift.add(f); }
     else if (o.wall) { const br = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, o.wall), this.darkM); br.position.set(0, H, -o.wall / 2); lift.add(br); }
     else { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, H - D.R, 6), this.stoneM); post.position.y = (H - D.R) / 2; lift.add(post); }
-    if (o.turn) { const tt = new THREE.Mesh(new THREE.CylinderGeometry(D.R + 0.6, D.R + 0.8, 0.3, 20), this.darkM); tt.position.y = 0.1; g.add(tt); }
+    if (o.turn && !o.bare) { const tt = new THREE.Mesh(new THREE.CylinderGeometry(D.R + 0.6, D.R + 0.8, 0.3, 20), this.darkM); tt.position.y = 0.1; g.add(tt); }
     const glow = glowSprite(0xffffff, 0.01, 0.5); glow.position.y = H; lift.add(glow);
     const r = { i: this.rings.length, big, D, H, base: base.clone(), yaw, g, lift, film, runeM, glow, turn: !!o.turn, sunk: o.sunk ? 1 : 0, sinkable: !!o.sunk, twin: -1, col: 0xffffff, tag: o.tag || null,
       c: new THREE.Vector3(), n: new THREE.Vector3(), rv: new THREE.Vector3(), cols: [], turnT: 0, from: yaw, to: yaw, raiseT: 0 };
@@ -158,7 +158,7 @@ export class Ring {
   // the best thing a spell of this kind wants in front of a ring's open face
   aimOut(B, kind) { let best = null, bs = -1e9; const take = (p) => { const dx = p.x - B.c.x, dz = p.z - B.c.z, d = Math.hypot(dx, dz); if (d > 30 || d < 0.4) return; const dot = (dx * B.n.x + dz * B.n.z) / d;
       if (dot < 0.72 || Math.abs(p.y - B.c.y) > d * 0.8 + 2) return; const sc = dot - d / 60; if (sc > bs) { bs = sc; best = p.clone(); } };
-    for (const w of this.wanted) for (const p of w(kind)) take(p);
+    for (const w of this.wanted) for (const p of w(kind, B)) take(p); // a wanted list can name the one ring it is for (B)
     for (const g of this.G.gloomlings) if (!g.dead && g.isle === 'ring') take(vA.set(g.pos.x, g.pos.y + 0.8, g.pos.z));
     return best; }
   // what a gust out of B would touch; `aim`: only the things worth aiming a gust at

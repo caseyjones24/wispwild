@@ -126,8 +126,8 @@ export class Player {
       v.y = JUMP_V; this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null;
       this.play('Jump_Start', 0.05, true, 1.6); this.lockT = 0.16; sfx('jump'); burst(p, { n: 8, color: 0xfff3d0, speed: 2.5, life: 0.35, size: 0.3, flat: true });
     }
-    else if (this.jumpBuf > 0 && !this.grounded && !this.pound && this.canDouble && !this.doubled && this.coyote <= 0 && this.airT > 0.08 && !this.frozen) { // feather step: a second jump in mid-air
-      v.y = 11.8; this.jumpBuf = 0; this.doubled = true; this.launched = false; this.gliding = false; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.14; sfx('jump'); sfx('pop');
+    else if (this.jumpBuf > 0 && !this.grounded && !this.pound && (this.airJumps ?? (this.canDouble ? 1 : 0)) > (this.jumpsUsed || 0) && this.coyote <= 0 && this.airT > 0.08 && !this.frozen) { // feather step: a second jump in mid-air
+      v.y = 11.8; this.jumpBuf = 0; this.doubled = true; this.jumpsUsed = (this.jumpsUsed || 0) + 1; this.launched = false; this.gliding = false; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.14; sfx('jump'); sfx('pop');
       burst(p, { n: 16, color: 0xfff0c8, speed: 4, life: 0.45, size: 0.35, flat: true });
     }
     if (!input.held.jump && v.y > 0 && !this.grounded && this.lift <= 0 && !this.launched) v.y -= v.y * Math.min(1, dt * 9); // short hop when released early
@@ -164,7 +164,7 @@ export class Player {
     const wasGrounded = this.grounded;
     if (v.y <= 0 && on && on.bounce && p.y <= gy + 0.001) { // leaf pads throw you back up
       p.y = gy; v.y = on.bounce; if (on.fling) { v.y *= on.fling.up || 1; v.x = on.fling.x; v.z = on.fling.z; this.longJ = true; this.yaw = Math.atan2(on.fling.x, on.fling.z); } // a tilted cap throws you sideways too
-      this.doubled = false; this.grounded = false; this.standingOn = null; this.launched = true; this.airDodged = false; this.airDodges = 0; this.gustJumped = false; this.airT = 0.2; this.coyote = 0;
+      this.doubled = false; this.jumpsUsed = 0; this.grounded = false; this.standingOn = null; this.launched = true; this.airDodged = false; this.airDodges = 0; this.gustJumped = false; this.airT = 0.2; this.coyote = 0;
       on.bounceT = 0.35; sfx('pop'); burst(v3.set(p.x, gy + 0.1, p.z), { n: 10, color: 0x9be87a, speed: 3, life: 0.4, size: 0.3, flat: true });
     } else
     if (v.y <= 0 && (p.y <= gy + 0.001 || (wasGrounded && p.y - gy < 0.55))) {
@@ -173,7 +173,7 @@ export class Player {
       }
       if (this.pound) { this.poundLand(G, gy); this.spring = !!G.springcap; }
       this.longJ = false;
-      p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.airDodges = 0; this.doubled = false; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false; this.cannonT = 0;
+      p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.airDodges = 0; this.doubled = false; this.jumpsUsed = 0; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false; this.cannonT = 0;
       if (on && on.vy) p.y = on.top;
       if (this.spring) { this.spring = false; v.y = 15; this.grounded = false; this.standingOn = null; this.launched = true; sfx('pop'); } // the Springcap
     } else { if (wasGrounded) this.airT = 0; this.grounded = false; this.standingOn = null; }
