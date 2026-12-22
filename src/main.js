@@ -25,7 +25,7 @@ import { Tide } from './tide.js';
 import { Guardians } from './guardians.js';
 import { Keepsakes } from './keepsakes.js';
 import { Bond } from './bond.js';
-import { Atlas } from './atlas.js';
+import { Atlas, worldOfLevel } from './atlas.js';
 import { SkyRay } from './skyray.js';
 import { Charms } from './charms.js';
 import { CIsles } from './cisles.js';
@@ -538,7 +538,7 @@ function update(dt) {
   } else if (G.atlas.open) {
     G.atlas.tick(dt, input); ui.prompt(null); updateAudio(); return;
   } else if (ui.pause.open) {
-    ui.updatePause(input); if (input.pressed.pause || input.pressed.back) ui.closePause(); return;
+    ui.updatePause(input); if (input.pressed.back && ui.pause.onBack) { sfx('ui'); ui.pause.onBack(); } else if (input.pressed.pause || input.pressed.back) ui.closePause(); return;
   } else {
     if (input.pressed.pause && !G.cut) { openPause(); return; }
     if (input.pressed.map && !G.cut && !G.ferry && !G.voyage.travel && !ui.dialogueActive()) { G.atlas.show(); return; }
@@ -594,20 +594,42 @@ function update(dt) {
 function popSlot(id) { const e = document.getElementById('slot-' + id); if (e) { e.classList.remove('fire'); void e.offsetWidth; e.classList.add('fire'); } }
 function castSlot(id, kind) { if (G.spells.cast(kind)) popSlot(id); }
 
-function openPause() {
+function placeName(id) { return id === 'home' || !ISLE[id] ? 'Lantern Rest' : ISLE[id].name; }
+function playTime() { const m = Math.round((G.state.playSecs || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; }
+function journeyPage() { // where you are in the story, isle by isle
+  const s = G.state, nx = G.atlas.next(), W = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow', clock: 'Clockroot', tide: 'Tidewell' };
+  const frac = (a, b) => b ? `<span class="${a >= b ? 'ok' : a ? '' : 'dim'}">${a} / ${b}</span>` : '<span class="dim">&ndash;</span>';
+  let html = nx ? `<div class="pg-next">${nx.t.replace(/&nbsp;/g, ' ')}</div>` : '';
+  for (const w of Object.keys(W)) {
+    const ids = (w === 'wisp' ? ['home'] : []).concat(ORDER.filter((id) => known(id) && worldOfLevel(id) === w)); if (!ids.length || (w !== 'wisp' && !ids.some((id) => id !== 'home'))) continue;
+    html += `<div class="pg-h">${W[w]}</div><table class="pg-t"><tr><th>Isle</th><th>Heart</th><th class="n">Blossoms</th><th class="n">Sparklings</th></tr>`;
+    for (const id of ids) { const [ba, bb] = id === 'home' ? [0, 0] : G.quests.countOn(id), sp = G.sparks.filter((q) => q.isle === id);
+      html += `<tr><td>${placeName(id)}</td><td>${id === 'home' ? '<span class="dim">&ndash;</span>' : s[ISLE[id].flag] ? '<span class="ok">awake</span>' : '<span class="dim">asleep</span>'}</td><td class="n">${frac(ba, bb)}</td><td class="n">${frac(sp.filter((q) => q.taken).length, sp.length)}</td></tr>`; }
+    html += '</table>';
+  }
+  return html + `<div class="pg-foot">${G.home.journal()} &nbsp;&middot;&nbsp; Motes ${s.motes} &nbsp;&middot;&nbsp; ${BLOSSOMS_PER_HEART - G.quests.count() % BLOSSOMS_PER_HEART} more blossoms for a heart</div>`;
+}
+function optionsMenu() {
   let sure = false;
   ui.openPause([
-    { label: () => 'Resume', act: () => ui.closePause() },
-    { label: () => `Map &nbsp;${VIEW_BTN} or ${DPAD_UP}`, act: () => { ui.closePause(); G.atlas.show(); } },
     { label: () => `On-screen checklist: ${G.state.opt?.track === 0 ? 'off' : 'on'}`, act: () => { const o = G.state.opt = G.state.opt || {}; o.track = o.track === 0 ? 1 : 0; save(); } },
-    { label: () => 'Sparklings found: ' + ['home', ...ORDER].filter((id) => G.sparks.some((q) => q.isle === id)).map((id) => `${id === 'home' ? 'Lantern Rest' : ISLE[id].name} ${G.sparks.filter((q) => q.isle === id && q.taken).length}/${G.sparks.filter((q) => q.isle === id).length}`).join(' &nbsp;&middot;&nbsp; '), act: () => {} },
-    { label: () => `Heart blossoms: ${G.quests.count()} / ${G.quests.all.length} &nbsp;(${BLOSSOMS_PER_HEART - G.quests.count() % BLOSSOMS_PER_HEART} more for a heart) &nbsp;&middot;&nbsp; ` + ORDER.filter(known).map((id) => { const [a, b] = G.quests.countOn(id); return `${ISLE[id].name} ${a}/${b}`; }).join(' &nbsp;&middot;&nbsp; '), act: () => {} },
-    { label: () => G.home.journal(), act: () => {} },
-    { label: () => G.bond.line(), act: () => {} },
-    { label: () => G.charms.line(), act: () => G.charms.menu(openPause) },
-    { label: () => `Picture quality: ${QNAMES[quality]} &nbsp;(change and reload)`, act: () => { localStorage.setItem(QUALITY_KEY, (quality + 1) % 3); save(); location.reload(); } },
-    { label: () => sure ? 'Press again to erase your save' : 'Start a new game', act: () => { if (!sure) { sure = true; return; } localStorage.removeItem(SAVE_KEY); location.reload(); } },
-  ]);
+    { label: () => `Picture quality: ${QNAMES[quality]} &nbsp;<small>(reloads)</small>`, act: () => { localStorage.setItem(QUALITY_KEY, (quality + 1) % 3); save(); location.reload(); } },
+    { label: () => sure ? 'Press again to erase your save' : 'Erase save and start over', act: () => { if (!sure) { sure = true; return; } localStorage.removeItem(SAVE_KEY); location.reload(); } },
+    { label: () => 'Back', act: () => openPause(5) },
+  ], 'Options'); ui.pause.onBack = () => openPause(5);
+}
+function openPause(sel = 0) {
+  ui.openPause([
+    { label: () => 'Resume', act: () => ui.closePause() },
+    { label: () => `Map &nbsp;${VIEW_BTN} ${DPAD_UP}`, act: () => { ui.closePause(); G.atlas.show(); } },
+    { label: () => 'Journey', page: journeyPage },
+    { label: () => 'Wisps', page: () => G.bond.page() },
+    { label: () => 'Charms', page: () => G.charms.page(), act: () => { G.charms.menu(() => openPause(4)); if (ui.pause.items[0]?.label() !== 'Resume') ui.pause.onBack = () => openPause(4); } },
+    { label: () => 'Options', act: optionsMenu },
+    { label: () => 'Controls', page: () => document.getElementById('pause-controls').outerHTML.replace('id="pause-controls"', 'style="display:block"') },
+    { label: () => 'Return to title', act: () => { save(); location.reload(); } },
+  ], 'Paused', false, `${G.level?.startsWith('road-') ? 'A wind road' : placeName(G.level)} &nbsp;&middot;&nbsp; ${playTime()}`);
+  ui.pause.sel = sel; ui.drawPause();
 }
 // ---------- the start screen ----------
 const TITLE = { sel: 0, sure: false, controls: false, items: [] };

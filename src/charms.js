@@ -33,9 +33,15 @@ export class Charms {
   }
   hud() { this.el.innerHTML = this.G.state.charms.filter((k) => this.on(k)).map((k) => `<span class="charm" style="--c:${CHARMS[k].color}">${CHARMS[k].name.replace(' Charm', '')}</span>`).join(''); }
   line() { const o = this.owned(); return o.length ? `Charms (wear ${MAX_WORN}): ` + o.map((k) => `${this.on(k) ? '&#9670;' : '&#9671;'} ${CHARMS[k].name.replace(' Charm', '')}`).join(' &nbsp; ') : 'Charms: beat a world guardian to find one'; }
+  card(k) { const c = CHARMS[k]; return `<div class="pg-charm" style="border-color:${c.color}"><b>${c.name}</b>${this.on(k) ? ' &nbsp;<i style="color:#e8b86a">worn</i>' : ''}<span>${c.desc}. Left behind by ${c.from}.</span></div>`; }
+  page() { // the pause menu's Charms page
+    const o = this.owned(), left = Object.keys(CHARMS).filter((k) => !o.includes(k));
+    return `<div class="pg-h">Charms</div>` + (o.length ? o.map((k) => this.card(k)).join('') + `<p class="pg-foot">Press <span class="btn a">A</span> to choose which to wear (${MAX_WORN} at once).</p>` : '<p>Every world has a guardian. Beat one and it leaves a charm that bends one rule.</p>')
+      + (left.length ? `<p class="pg-foot">Still out there: ${left.length} more, held by the guardians of other worlds.</p>` : '');
+  }
   menu(back) { // a page of the pause menu
     const G = this.G, o = this.owned(); if (!o.length) return;
-    const items = o.map((k) => ({ label: () => `${this.on(k) ? '&#9670; Wearing' : '&#9671;'} &nbsp;<b style="color:${CHARMS[k].color}">${CHARMS[k].name}</b> &nbsp;&middot;&nbsp; ${CHARMS[k].desc}`, act: () => this.toggle(k) }));
+    const items = o.map((k) => ({ label: () => `${CHARMS[k].name}${this.on(k) ? ' &nbsp;<small style="color:#e8b86a">worn</small>' : ''}`, act: () => this.toggle(k), live: true, page: () => this.card(k) + `<p class="pg-foot">Press <span class="btn a">A</span> to ${this.on(k) ? 'take it off' : 'wear it'}. You can wear ${MAX_WORN} at once; a third takes the place of the oldest.</p>` }));
     items.push({ label: () => 'Back', act: () => back() });
     G.ui.openPause(items, 'Charms', false);
   }

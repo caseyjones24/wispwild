@@ -76,21 +76,21 @@ export const ui = {
   hideTitle() { $('title').classList.add('out'); },
   // ----- pause -----
   pause: { open: false, sel: 0, items: [] },
-  openPause(items, title = 'Paused', controls = true) { this.pause.open = true; this.pause.sel = 0; this.pause.items = items; $('pause-title').textContent = title; $('pause-controls').classList.toggle('hidden', !controls); $('pause').classList.remove('hidden'); this.drawPause(); },
+  openPause(items, title = 'Paused', _controls, meta = '') { // a list on the left; an item with a page() shows it on the right while chosen
+    const p = this.pause; p.open = true; p.sel = 0; p.items = items; p.onBack = null; $('pause-title').textContent = title; $('pause-meta').innerHTML = meta; $('pause').classList.remove('hidden'); this.drawPause(); },
   closePause() { this.pause.open = false; $('pause').classList.add('hidden'); },
-  drawPause() { $('pause-items').innerHTML = this.pause.items.map((it, i) => `<div class="pitem ${i === this.pause.sel ? 'sel' : ''}">${it.label()}</div>`).join(''); },
+  drawPause() {
+    const p = this.pause, paged = p.items.some((it) => it.page), cur = p.items[p.sel];
+    $('pause-items').innerHTML = p.items.map((it, i) => `<div class="pitem ${i === p.sel ? 'sel' : ''}">${it.label()}</div>`).join('');
+    const pg = $('pause-page'); pg.classList.toggle('hidden', !paged); $('pause-items').parentElement.classList.toggle('two', paged);
+    if (paged) { const src = cur.page ? cur : p.items.find((it) => it.page); const key = src.label(); if (pg.dataset.k !== key || cur.live) { pg.dataset.k = key; pg.innerHTML = src.page(); pg.scrollTop = 0; } }
+  },
   updatePause(input) {
-    const p = this.pause;
+    const p = this.pause, pg = $('pause-page');
+    if (Math.abs(input.lookY || 0) > 0.05) pg.scrollTop += input.lookY * 22; // the right stick scrolls a long page
     if (input.pressed.down) { p.sel = (p.sel + 1) % p.items.length; sfx('ui'); this.drawPause(); }
     if (input.pressed.up) { p.sel = (p.sel + p.items.length - 1) % p.items.length; sfx('ui'); this.drawPause(); }
-    if (input.pressed.confirm) { sfx('ui'); p.items[p.sel].act(); if (p.open) this.drawPause(); }
+    if (input.pressed.confirm) { sfx('ui'); p.items[p.sel].act?.(); if (p.open) this.drawPause(); }
   },
   error(msg) { const e = $('err'); e.textContent = msg; e.classList.remove('hidden'); },
 };
-
-// drifting lights behind the start screen, in the four wisp colours
-{ const box = document.getElementById('title-motes'), cols = ['255,170,90', '150,230,255', '190,235,120', '120,170,255', '255,230,170'];
-  if (box) for (let i = 0; i < 26; i++) { const d = document.createElement('div'), c = cols[i % cols.length], sz = 0.5 + Math.random() * 1.3;
-    d.className = 'tmote'; Object.assign(d.style, { left: (Math.random() * 100) + 'vw', width: sz + 'vh', height: sz + 'vh', background: `radial-gradient(rgba(${c},1), rgba(${c},.35) 40%, rgba(${c},0) 70%)`,
-      boxShadow: `0 0 ${sz * 2}vh ${sz * 0.6}vh rgba(${c},.35)`, animationDuration: (14 + Math.random() * 16) + 's', animationDelay: (-Math.random() * 30) + 's' });
-    d.style.setProperty('--sx', ((Math.random() - 0.5) * 16) + 'vw'); box.appendChild(d); } }
