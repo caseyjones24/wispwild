@@ -25,6 +25,7 @@ export const MISSIONS = {
   chollow: { tokens: 'Eight coals in the hollow', chief: 'The Hollow Chief under the nests', stones: 'Stones the cinderlings guard', tok: 'ember', col: 0xff4a20, flag: 'heart9' },
   rime: { tokens: 'Eight frost flowers', chief: 'The Frost Chief in the snow', stones: 'Stones frozen in the drifts', tok: 'flake', col: 0xcff0ff, flag: 'heart10' , sky: 'Ride Loft through the aurora' },
   clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' , sky: 'Ride Loft round the towers' },
+  bub: { tokens: 'Eight pearls in the shallows', chief: 'The Bubble Chief on the sand bar', stones: 'Stones under the coral', tok: 'star', col: 0x9ae8ff, flag: 'heart20', sky: 'Ride Loft over the bubbles' },
   cap: { tokens: 'Eight spore pearls', chief: 'The Cap Chief under the gills', stones: 'Stones grown over with moss', tok: 'star', col: 0xd8a0ff, flag: 'heart19', sky: 'Ride Loft over the caps' },
   echo: { tokens: 'Eight echoes of a lost song', chief: 'The Echo Chief in the mist', stones: 'Stones that hum back', tok: 'star', col: 0x9af0d8, flag: 'heart18', sky: 'Ride Loft through the valley' },
   prism: { tokens: 'Eight shards of coloured glass', chief: 'The Prism Chief among the crystals', stones: 'Stones the crystals sing to', tok: 'star', col: 0xe0c8ff, flag: 'heart17', sky: 'Ride Loft round the crystals' },

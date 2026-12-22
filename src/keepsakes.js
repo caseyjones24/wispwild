@@ -13,19 +13,20 @@ const CINDER_HEARTS = ['heart6', 'heart7', 'heart8', 'heart9'];
 // id, name, colour, when it is awake, its guardian (or the Hush for home), where its plinth stands (degrees round the orrery)
 const WORLDS = [
   { id: 'wisp', name: 'Wispwild', col: 0x6fb4ff, awake: (s) => !!s.heart3, guard: (s) => !!s.heart3, gname: 'the Hush', deg: -17 },
-  { id: 'cinder', name: 'Cinderglass', col: 0xff7a30, awake: (s) => CINDER_HEARTS.every((k) => s[k]), guard: (s) => !!s.guard?.cinder, gname: 'the Slag Titan', deg: 13 },
-  { id: 'rime', name: 'Rimehollow', col: 0xc8e8ff, awake: (s) => !!s.heart10, guard: (s) => !!s.guard?.rime, gname: 'the Rimewarden', deg: 43 },
-  { id: 'clock', name: 'Clockroot', col: 0xd8b060, awake: (s) => !!s.heart11, guard: (s) => !!s.guard?.clock, gname: 'the Brass Sentinel', deg: 73 },
-  { id: 'tide', name: 'Tidewell', col: 0x3a9ad8, awake: (s) => !!s.heart12, guard: (s) => !!s.guard?.tide, gname: 'the Leviathan', deg: 103 },
-  { id: 'bloom', name: 'Bloomreach', col: 0x6ad050, awake: (s) => !!s.heart13, guard: (s) => !!s.guard?.bloom, gname: 'the Thornmother', deg: 133 },
-  { id: 'moon', name: 'Hollowmoon', col: 0xc8d0ff, awake: (s) => !!s.heart14, guard: (s) => !!s.guard?.moon, gname: 'the Pale Shade', deg: 163 },
-  { id: 'dune', name: 'Dunereach', col: 0xe0b070, awake: (s) => !!s.heart15, guard: (s) => !!s.guard?.dune, gname: 'the Sandwyrm', deg: 193 },
-  { id: 'storm', name: 'Stormcrest', col: 0x8a9ac8, awake: (s) => !!s.heart16, guard: (s) => !!s.guard?.storm, gname: 'the Thunderhawk', deg: 223 },
-  { id: 'prism', name: 'Prismhold', col: 0xb89ae8, awake: (s) => !!s.heart17, guard: (s) => !!s.guard?.prism, gname: 'the Prism Golem', deg: 253 },
-  { id: 'echo', name: 'Echovale', col: 0x9af0d8, awake: (s) => !!s.heart18, guard: (s) => !!s.guard?.echo, gname: 'the Hollow Choir', deg: 283 },
-  { id: 'cap', name: 'Capwood', col: 0xc07ad8, awake: (s) => !!s.heart19, guard: (s) => !!s.guard?.cap, gname: 'the Sporeking', deg: 313 },
+  { id: 'cinder', name: 'Cinderglass', col: 0xff7a30, awake: (s) => CINDER_HEARTS.every((k) => s[k]), guard: (s) => !!s.guard?.cinder, gname: 'the Slag Titan', deg: 11 },
+  { id: 'rime', name: 'Rimehollow', col: 0xc8e8ff, awake: (s) => !!s.heart10, guard: (s) => !!s.guard?.rime, gname: 'the Rimewarden', deg: 39 },
+  { id: 'clock', name: 'Clockroot', col: 0xd8b060, awake: (s) => !!s.heart11, guard: (s) => !!s.guard?.clock, gname: 'the Brass Sentinel', deg: 67 },
+  { id: 'tide', name: 'Tidewell', col: 0x3a9ad8, awake: (s) => !!s.heart12, guard: (s) => !!s.guard?.tide, gname: 'the Leviathan', deg: 95 },
+  { id: 'bloom', name: 'Bloomreach', col: 0x6ad050, awake: (s) => !!s.heart13, guard: (s) => !!s.guard?.bloom, gname: 'the Thornmother', deg: 123 },
+  { id: 'moon', name: 'Hollowmoon', col: 0xc8d0ff, awake: (s) => !!s.heart14, guard: (s) => !!s.guard?.moon, gname: 'the Pale Shade', deg: 151 },
+  { id: 'dune', name: 'Dunereach', col: 0xe0b070, awake: (s) => !!s.heart15, guard: (s) => !!s.guard?.dune, gname: 'the Sandwyrm', deg: 179 },
+  { id: 'storm', name: 'Stormcrest', col: 0x8a9ac8, awake: (s) => !!s.heart16, guard: (s) => !!s.guard?.storm, gname: 'the Thunderhawk', deg: 207 },
+  { id: 'prism', name: 'Prismhold', col: 0xb89ae8, awake: (s) => !!s.heart17, guard: (s) => !!s.guard?.prism, gname: 'the Prism Golem', deg: 235 },
+  { id: 'echo', name: 'Echovale', col: 0x9af0d8, awake: (s) => !!s.heart18, guard: (s) => !!s.guard?.echo, gname: 'the Hollow Choir', deg: 263 },
+  { id: 'cap', name: 'Capwood', col: 0xc07ad8, awake: (s) => !!s.heart19, guard: (s) => !!s.guard?.cap, gname: 'the Sporeking', deg: 291 },
+  { id: 'bub', name: 'Bubblemere', col: 0x9ae8ff, awake: (s) => !!s.heart20, guard: (s) => !!s.guard?.bub, gname: 'the Brine Maw', deg: 319 },
 ];
-const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide, bloom: (s) => !!s.wonders?.bloom, moon: (s) => !!s.wonders?.moon, prism: (s) => !!s.wonders?.prism, echo: (s) => !!s.wonders?.echo, cap: (s) => !!s.wonders?.cap, dune: (s) => !!s.wonders?.dune, storm: (s) => !!s.wonders?.storm };
+const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide, bloom: (s) => !!s.wonders?.bloom, moon: (s) => !!s.wonders?.moon, prism: (s) => !!s.wonders?.prism, echo: (s) => !!s.wonders?.echo, cap: (s) => !!s.wonders?.cap, bub: (s) => !!s.wonders?.bub, dune: (s) => !!s.wonders?.dune, storm: (s) => !!s.wonders?.storm };
 
 export class Keepsakes {
   constructor(G) {
@@ -61,6 +62,7 @@ export class Keepsakes {
     if (id === 'bloom') { add(k, new THREE.CylinderGeometry(0.04, 0.06, 0.8, 5), new THREE.MeshLambertMaterial({ color: 0x3a7a2a }), 0, 0.4, 0); for (let j = 0; j < 6; j++) { const a = j / 6 * 6.283; add(k, new THREE.SphereGeometry(0.16, 6, 4), glow(0xffc030), Math.cos(a) * 0.2, 0.85, Math.sin(a) * 0.2).scale.set(1, 0.4, 1); } add(k, new THREE.SphereGeometry(0.1, 6, 4), glow(0x5a3a1a), 0, 0.88, 0); }
     if (id === 'moon') { add(k, new THREE.SphereGeometry(0.34, 14, 10), glow(0xdfe6f4), 0, 0.6, 0); add(k, new THREE.TorusGeometry(0.5, 0.03, 4, 30), glow(0x8a9ad0), 0, 0.6, 0).rotation.x = 1.2; }
     if (id === 'dune') { const gl = new THREE.MeshLambertMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.5 }); add(k, new THREE.ConeGeometry(0.3, 0.45, 10), gl, 0, 0.75, 0).rotation.x = Math.PI; add(k, new THREE.ConeGeometry(0.3, 0.45, 10), gl, 0, 0.3, 0); add(k, new THREE.ConeGeometry(0.2, 0.25, 10), glow(0xe0b070), 0, 0.2, 0); add(k, new THREE.CylinderGeometry(0.36, 0.36, 0.06, 10), brass, 0, 0.04, 0); add(k, new THREE.CylinderGeometry(0.36, 0.36, 0.06, 10), brass, 0, 1.0, 0); }
+    if (id === 'bub') { const c = add(k, new THREE.SphereGeometry(0.4, 16, 12), new THREE.MeshLambertMaterial({ color: 0xc8f4ff, emissive: 0x2a6a80, transparent: true, opacity: 0.5 }), 0, 0.5, 0); }
     if (id === 'cap') { add(k, new THREE.CylinderGeometry(0.08, 0.12, 0.6, 8), new THREE.MeshLambertMaterial({ color: 0xe8dcc8 }), 0, 0.3, 0); const c = add(k, new THREE.SphereGeometry(0.4, 12, 6, 0, 6.283, 0, Math.PI / 2), glow(0xc07ad8), 0, 0.6, 0); c.scale.y = 0.6; }
     if (id === 'echo') { for (let j = 0; j < 3; j++) { const m = add(k, new THREE.TorusGeometry(0.18 + j * 0.13, 0.03, 6, 24), glow(0x9af0d8), 0, 0.5 + j * 0.06, 0); m.rotation.x = Math.PI / 2; } add(k, new THREE.SphereGeometry(0.12, 8, 6), glow(0xffffff), 0, 0.75, 0); }
     if (id === 'prism') { for (let j = 0; j < 4; j++) { const c = [0xff7a30, 0x9ae8ff, 0x3a8ad8, 0xc8a878][j]; add(k, new THREE.OctahedronGeometry(0.16, 0), glow(c), Math.cos(j * 1.57) * 0.28, 0.5, Math.sin(j * 1.57) * 0.28); } add(k, new THREE.OctahedronGeometry(0.3, 0), glow(0xe0c8ff), 0, 0.9, 0); }
