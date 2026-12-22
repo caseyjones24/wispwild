@@ -12,7 +12,7 @@ import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
-import { Heart } from './entities.js';
+import { Heart, Gloomling, Gloomshell } from './entities.js';
 import { placeNew } from './levels.js';
 
 const v3 = new THREE.Vector3(), MESA_H = 13, MESA_R = 6.5, LEAF_DY = 1.6;
@@ -59,6 +59,9 @@ export class Bloom {
       const col = petalC[i % 4], pm = patchLit(new THREE.MeshLambertMaterial({ color: col, flatShading: true, side: THREE.DoubleSide })); const head = new THREE.Group(); head.position.y = h; head.rotation.x = (R() - 0.5) * 0.6; g.add(head);
       for (let j = 0; j < 6; j++) { const pe = new THREE.Mesh(new THREE.SphereGeometry(0.9, 6, 4), pm); pe.scale.set(0.5, 0.15, 1); const aa = j / 6 * 6.283; pe.position.set(Math.cos(aa) * 0.8, 0, Math.sin(aa) * 0.8); pe.rotation.y = -aa; head.add(pe); }
       const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), patchLit(new THREE.MeshLambertMaterial({ color: 0xffe060 }))); head.add(c2); colliders.push({ x: p.x, z: p.z, r: 0.4, top: p.y + h }); }
+    // the gloom crawls through the jungle until the heart wakes
+    const foes = [[-14, 20, 0], [16, 22, 0], [-30, -14, 0], [30, -16, 0], [10, -38, 0], [-20, 30, 1], [22, -2, 1]].map(([x, z, k]) => { const g = k ? new Gloomshell(P('bloom', x, z), s, 'bloom') : new Gloomling(P('bloom', x, z), s, 'bloom'); g.obj.userData.level = 'bloom'; return g; });
+    G.gloomlings.push(...foes);
     this.t = 0;
   }
   budMesh(p) { const g = new THREE.Group(); g.position.copy(p); g.userData.level = 'bloom'; const b = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), new THREE.MeshLambertMaterial({ color: 0x7ad04a, emissive: 0x1a3a0a })); b.scale.y = 1.3; b.position.y = 0.4; g.add(b);
