@@ -979,6 +979,29 @@ const { chromium } = require('playwright');
       for (let i = 0; i < 120 && !g.open; i++) __sim(1); if (g.open) o.stopped = true; T.tp(g.home.x, g.home.y + 0.5, g.home.z + 7); pl.hp = pl.maxHp; for (let i = 0; i < 8 && g.open && !g.dead; i++) { T.face(g.home.x, g.home.z); cast('ember'); __sim(16); } pl.hp = pl.maxHp; __sim(90); }
     o.dead = g.dead; o.charm = !!s.guard.weir; G.peace = true; return o; });
   check('the Millwheel: its own water turns it and blows glance off; dam both its channels and it stops, then ember', r.woke && r.shrug && r.stopped && r.dead && r.charm, JSON.stringify(r));
+  // the Waterstair east of Weirholm: each floor's spring splits its water among the open channels. The ground: dam the spill and
+  // the pond and the lock's float lifts you to the first floor. The first floor: a gust opens the sluice gate, dam both spouts,
+  // the pool fills; fire on it makes steam up to the second floor. The second floor: dam both spills and the wheel winds the lift
+  // (with you on it) to the top. The garrison, the Rain Gourd
+  r = await ev(async () => { const G = __G, D = G.wstair, pl = G.player, s = G.state, o = {}, C = D.C, y0 = D.y0; G.peace = true; T.plain(); const P3 = pl.pos.constructor, cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, E = (id) => D.edges.find((e) => e.id === id);
+    for (const p of G.spells.pillars) p.life = Math.min(p.life, 0.01); __sim(90);
+    const dam = (id) => { const d = E(id).dam, sp = E(id).sp.p; T.tp(sp.x + (sp.x - d.x) * 1.2 + 0.5, d.y + 0.5, sp.z + (sp.z - d.z) * 1.2 + 0.5); __sim(3); T.face(d.x, d.z); __sim(2); cast('terra'); __sim(30); return !!D.dammed(E(id)); };
+    const walk = (to, n, stop) => { for (let f = 0; f < n; f++) { T.face(to.x, to.z); __sim(1, { axes: { moveY: -1 } }); if (stop && stop()) return true; if (Math.hypot(pl.pos.x - to.x, pl.pos.z - to.z) < 0.6) return true; } return false; };
+    T.tp(D.from.x, D.from.y + 1, D.from.z); __sim(10); T.face(C.x, C.z); for (let f = 0; f < 300 && !s.wstair.seen; f++) __sim(1, { axes: { moveY: -1 } }); o.seen = !!s.wstair.seen;
+    o.split = Math.abs(D.q('lock') - 1 / 3) < 0.05;
+    o.d1 = dam('spill') && dam('pond'); __sim(200); o.lockQ = D.q('lock') > 0.95;
+    const lc = D.lockC; T.tp(lc.x - 6, lc.y + 0.5, lc.z); __sim(5); o.aboard = walk(new P3(lc.x, 0, lc.z), 200, () => pl.standingOn === D.floatPf); for (let i = 0; i < 900 && D.lockLevel < 13.9; i++) __sim(1);
+    walk(new P3(D.f1.x, 0, D.f1.z), 300); o.f1 = pl.grounded && Math.abs(pl.pos.y - D.f1.y) < 0.8;
+    const g = D.gateAt; T.tp(g.x + 3, g.y + 0.5, g.z + 2); __sim(3); T.face(g.x, g.z); cast('gale'); __sim(20); o.gate = !!s.wstair.gate;
+    o.d2 = dam('south') && dam('east'); __sim(240); for (let i = 0; i < 600 && D.poolLevel < 0.65; i++) __sim(1); o.pool = D.poolLevel > 0.6;
+    const pc = D.poolC, f2 = D.f2; T.tp(pc.x + 3.2, pc.y + 0.5, pc.z + 1); __sim(3); T.face(pc.x, pc.z); cast('ember'); __sim(5); o.steam = D.steamT > 0; walk(new P3(pc.x, 0, pc.z), 40);
+    for (let i = 0; i < 400; i++) { const d = Math.hypot(pl.pos.x - f2.x, pl.pos.z - f2.z); if (pl.pos.y > f2.y + 1) { T.face(f2.x, f2.z); __sim(1, { held: ['jump'], axes: { moveY: d > 1 ? -1 : 0 } }); } else __sim(1); if (pl.grounded && pl.pos.y > f2.y - 1) break; } o.f2 = pl.grounded && Math.abs(pl.pos.y - f2.y) < 0.8;
+    o.d3 = dam('north') && dam('eastF2'); __sim(240); o.wheel = D.q('wheel') > 0.95;
+    const lp = D.liftAt; o.onLift = walk(new P3(lp.x, 0, lp.z), 200, () => pl.standingOn === D.liftPf); for (let i = 0; i < 900 && D.liftK < 1; i++) __sim(1);
+    walk(new P3(D.topC.x, 0, D.topC.z + 1), 200); o.top = pl.grounded && Math.abs(pl.pos.y - D.topC.y) < 0.8;
+    __sim(30); o.guards = D.guards.length; for (const gg of D.guards) gg.die(G); __sim(30); const ch = D.chest.position; T.tp(ch.x, ch.y + 0.5, ch.z + 2); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    o.done = !!s.wstair.done && !!G.gourd; const sh = G.missions.shards['weir-wstair']; o.shard = !!sh && !!s.solved['m-' + sh.id]; for (const p of G.spells.pillars) p.life = Math.min(p.life, 0.01); T.unplain(); return o; });
+  check('the Waterstair: all the ground spring\'s water lifts the lock to the first floor; the gate opened and the spouts dammed fill the pool, whose steam rises to the second floor; the wheel winds the lift to the top; the garrison; the Rain Gourd', r.seen && r.split && r.d1 && r.lockQ && r.aboard && r.f1 && r.gate && r.d2 && r.pool && r.steam && r.f2 && r.d3 && r.wheel && r.onLift && r.top && r.guards === 6 && r.done && r.shard, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

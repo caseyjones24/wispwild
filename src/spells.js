@@ -62,7 +62,7 @@ export class Spells {
       if (t && G.extras.some((m) => m.terraAt?.(t))) { pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(1); return true; } // a stone into a pan
       const gy = groundAt(x, z, pl.pos.y + 0.5);
       if (gy === -Infinity || pl.pos.y - gy > 14) { this.cd.terra = 0.3; burst(pl.pos, { n: 8, color: 0xb6e36a, speed: 2, life: 0.4, size: 0.3 }); return false; } // nothing to raise
-      this.raisePillar(x, gy, z, 4.7, evo ? 2.3 : 1.75, (evo ? 16 : 11) * (G.charms?.on('acorn') ? 2 : 1), (evo ? 4 : 3) + (G.charms?.on('mill') ? 1 : 0)); pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(under ? 0.4 : 1); // the Acorn Charm: twice as long
+      this.stone(x, gy, z); pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(under ? 0.4 : 1); // the Acorn Charm: twice as long
       if (!under) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - x, g.pos.z - z) < (evo ? 3 : 2.4) && Math.abs(g.pos.y - gy) < 3) { g.damage(2, v3.set(x, 0, z), G, 2); if (!g.dead) { g.vel.set(0, 15, 0); g.air = true; } }
       if (evo) { // Crag: a ring of force throws nearby foes back
         burst(v3.set(x, gy + 0.3, z), { n: 40, color: 0xe4ff9a, speed: 11, life: 0.5, size: 0.5, flat: true });
@@ -91,6 +91,8 @@ export class Spells {
     return hit;
   }
 
+  // a Terra pillar as the cast raises it: Crag's wider, longer stones and one more at a time, the Acorn and Weir charms
+  stone(x, gy, z) { const G = this.G, evo = !!G.state.evo?.terra; this.raisePillar(x, gy, z, 4.7, evo ? 2.3 : 1.75, (evo ? 16 : 11) * (G.charms?.on('acorn') ? 2 : 1), (evo ? 4 : 3) + (G.charms?.on('mill') ? 1 : 0)); }
   raisePillar(x, gy, z, h, r, life, max = 3) {
     const G = this.G; const up = this.pillars.filter((p) => p.life > 0); if (up.length >= max) up[0].life = Math.min(up[0].life, 0.01);
     const geo = new THREE.CylinderGeometry(r * 0.92, r * 1.12, h + 2, 7); geo.translate(0, -(h + 2) / 2, 0);
@@ -167,7 +169,7 @@ export class Spells {
   }
 
   update(dt) {
-    const G = this.G, pl = G.player; for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt * (G.cdRate ?? 1) * (k === 'combo' ? (G.comboRate ?? 1) : 1));
+    const G = this.G, pl = G.player; for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt * (G.cdRate ?? 1) * (k === 'combo' ? (G.comboRate ?? 1) : 1) * (k === 'tide' && G.gourd ? 2 : 1)); // the Rain Gourd
     // water orbs
     for (let i = this.splashes.length - 1; i >= 0; i--) {
       const b = this.splashes[i]; b.life -= dt; b.vel.y -= 26 * dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos);
