@@ -245,10 +245,11 @@ export class Sway {
     l.L += l.step; sfx('splash'); burst(l.T.clone(), { n: 24, color: 0x8ad05a, speed: 3, life: 0.6, size: 0.4 }); this.look(l); G.hintOnce('sway-grow', 'Water grows a liana longer.', 6); }
   fireAt(pos, r) { if (!this.here()) return false; const G = this.G, S = G.state.sway;
     for (const l of this.lamps) if (!S.lamps[l.i] && pos.distanceTo(l.lamp.top) < 1.6 + r) { this.lightLamp(l.i); return true; }
-    let best = null, bd = 1e9; for (const l of this.lianas) if (l !== this.cur && this.hit(l, pos, r)) { const d = this.near(l, pos, new THREE.Vector3()); if (d < bd) { bd = d; best = l; } }
+    const on = G.player.standingOn?.sway, mine = (l) => l === on && !l.basket; /* not the plank under your feet (a spell starts right by it); a basket's ropes, yes */
+    let best = null, bd = 1e9; for (const l of this.lianas) if (l !== this.cur && !mine(l) && this.hit(l, pos, r)) { const d = this.near(l, pos, new THREE.Vector3()); if (d < bd) { bd = d; best = l; } }
     if (best) { this.burn(best); return true; } return false; }
-  waterAt(pos, r) { if (!this.here()) return false; let best = null, bd = 1e9;
-    for (const l of this.lianas) if (l !== this.cur && this.hit(l, pos, r + 0.3)) { const d = this.near(l, pos, new THREE.Vector3()); if (d < bd) { bd = d; best = l; } }
+  waterAt(pos, r) { if (!this.here()) return false; let best = null, bd = 1e9; const on = this.G.player.standingOn?.sway;
+    for (const l of this.lianas) if (l !== this.cur && !(l === on && !l.basket) && this.hit(l, pos, r + 0.3)) { const d = this.near(l, pos, new THREE.Vector3()); if (d < bd) { bd = d; best = l; } }
     if (best) { this.grow(best); return true; } return false; }
   gust(pl, f) { if (!this.here() || this.G.ray?.riding) return; const G = this.G, p = pl.pos;
     if (this.cur) { this.cur.V.x += f.x * GUST_V * 0.8; this.cur.V.z += f.z * GUST_V * 0.8; return; }

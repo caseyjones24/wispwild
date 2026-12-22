@@ -133,7 +133,7 @@ export class Player {
     }
     else if (this.jumpBuf > 0 && !this.grounded && this.wallT > 0 && this.coyote <= 0 && !this.frozen && !this.pound) { // wall kick: jump just as you touch a wall in the air
       const n = this.wallN; v.x = n.x * KICK_OUT; v.z = n.z * KICK_OUT; v.y = KICK_UP * (G.kickMul || 1); this.yaw = Math.atan2(n.x, n.z); /* the Ramshorn Gloves */ this.wallT = 0; this.jumpBuf = 0; this.longJ = false;
-      this.airDodged = false; this.airDodges = 0; this.launched = true; this.kickT = 0.28; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.16; sfx('jump'); rumble(0.2, 0.2, 60);
+      this.airDodged = false; this.airDodges = 0; this.launched = true; this.kickT = 0.28; this.clingT = 0; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.16; sfx('jump'); rumble(0.2, 0.2, 60);
       burst(v3.set(p.x - n.x * 0.4, p.y + 1, p.z - n.z * 0.4), { n: 10, color: 0xf3ead0, speed: 3, life: 0.35, size: 0.3 });
     }
     else if (this.jumpBuf > 0 && this.coyote > 0) {
@@ -172,6 +172,9 @@ export class Player {
       if (!c.solid || p.y > c.top - 0.45 || p.y < (c.bottom ?? -1e9)) continue; const dx = p.x - c.x, dz = p.z - c.z, rr = c.r + 0.4, d2 = dx * dx + dz * dz;
       if (d2 < rr * rr && d2 > 1e-6) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; this.touchWall(dx / d, dz / d, c.r); }
     }
+    // the Bark Bracers: cling to what you jump against, sliding slowly; a jump kicks off it any time while you cling
+    if (this.grounded) this.clingT = 0;
+    else if (G.bracers && this.wallT > 0.15 && v.y < -1.5 && (this.clingT || 0) < 1.4 && !this.pound && !this.gliding) { v.y = -1.5; this.clingT = (this.clingT || 0) + dt; this.wallT = 0.2; if (Math.random() < dt * 12) spawn(p, { x: 0, y: 1, z: 0 }, { color: 0xc8b090, life: 0.4, size: 0.25 }); }
 
     // --- ground ---
     const { gy, on } = this.floorAt(p.x, p.z, p.y, G);

@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip','sway'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -1390,6 +1390,40 @@ const { chromium } = require('playwright');
     s.charms = worn; G.applyUpgrades(); return o; });
   check('the Canopy King: blows glance off it in the vines; burn the vine it eyes and it falls, open to anything; the Crown Charm\'s higher jump',
     r.woke && r.shrug && r.falls >= 2 && r.dead && r.charm && r.higher, JSON.stringify(r));
+
+  // the Hollow Oak east of Swaybough: water lowers the basket, fire lifts it; douse the brazier and grow the liana it withers, swing up; set the hanging planks into a stair; the Bark Bracers
+  r = await ev(async () => { const G = __G, W = G.sway, pl = G.player, s = G.state, o = {}; G.peace = true; T.plain(); const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    const V3 = pl.pos.constructor;
+    const flyTo = (p, v, test) => { let x = p.x, y = p.y, z = p.z, vx = v.x, vz = v.z, vy = Math.max(v.y, -3) + 4.5; for (let t = 0; t < 2.5; t += 1 / 60) { vy -= (vy > 0 ? 31 : 44) / 60; x += vx / 60; y += vy / 60; z += vz / 60; const r = test(x, y, z, vy); if (r !== null) return r; } return false; };
+    const onto = (q, r, top) => (x, y, z, vy) => { if (vy < 0 && Math.hypot(x - q.x, z - q.z) < r - 0.7 && y < top + 0.25 && y > top - 0.7) return true; if (vy < 0 && y < top - 1) return false; return null; };
+    const swingTo = (gx, gz, test, n = 900) => { let r = 'timeout'; for (let i = 0; i < n; i++) { if (!W.cur) { r = 'off'; break; } const p = pl.pos; __cam.yaw = Math.atan2(gx - p.x, gz - p.z) - Math.PI;
+        if (i > 20 && flyTo(p, W.cur.V, test)) { __sim(1, { press: ['jump'] }); r = 'go'; break; } __sim(1, { axes: { moveY: -1 } }); }
+      if (r === 'go') for (let i = 0; i < 150 && !pl.grounded && !W.cur; i++) { const p = pl.pos; __cam.yaw = Math.atan2(gx - p.x, gz - p.z) - Math.PI; __sim(1, { axes: { moveY: -1 } }); } return r; };
+    const D = G.oak, y0 = D.y0, B = D.basket, Vn = D.vine, P = D.planks;
+    // the ground: lower the basket, stand in it, lift it
+    { const q = B.T, ux = q.x - D.C.x, uz = q.z - D.C.z, ul = Math.hypot(ux, uz); T.tp(q.x + ux / ul * 6, y0 + 1, q.z + uz / ul * 6); __sim(15); for (let k = 0; k < 2; k++) { T.face(q.x, q.z); __sim(2); cast('tide'); __sim(60); } __sim(30); o.down = +B.pf.top.toFixed(2);
+      for (let i = 0; i < 80 && pl.standingOn?.sway !== B; i++) { T.face(B.T.x, B.T.z); __sim(1, { axes: { moveY: -0.7 } }); } __sim(20); o.inB = pl.standingOn?.sway === B;
+      for (let k = 0; k < 2; k++) { T.face(D.f1.x, D.f1.z); __sim(2); cast('ember'); __sim(60); } __sim(30); o.up = +B.pf.top.toFixed(2); o.inB2 = pl.standingOn?.sway === B;
+      for (let i = 0; i < 60; i++) { T.face(D.f1.x, D.f1.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - D.f1.x, pl.pos.z - D.f1.z) < 2.5) break; } __sim(10); o.f1 = pl.grounded && Math.abs(pl.pos.y - (y0 + 8)) < 0.3; }
+    // the first floor: douse, grow, catch, swing
+    { const bz = D.braz.top; const ox = D.f1.x - bz.x, oz = D.f1.z - bz.z, ol = Math.hypot(ox, oz); T.tp(bz.x + ox / ol * 3.5, y0 + 9, bz.z + oz / ol * 3.5); __sim(15); T.face(bz.x, bz.z); __sim(2); cast('tide'); __sim(40); o.doused = !D.braz.lit;
+      for (let k = 0; k < 2; k++) { T.face(Vn.T.x, Vn.T.z); __sim(2); cast('tide'); __sim(50); } __sim(40); o.vineL = Vn.L; o.tip = +(Vn.T.y - y0).toFixed(1);
+      // catch it: from the far side of the floor, run at it and jump
+      let j = -1; for (let i = 0; i < 90 && W.cur !== Vn; i++) { T.face(Vn.T.x, Vn.T.z); const go = j < 0 && Math.hypot(Vn.T.x - pl.pos.x, Vn.T.z - pl.pos.z) < 2.2; if (go) j = i; __sim(1, { axes: { moveY: -1 }, press: go ? ['jump'] : [], held: j >= 0 && i < j + 16 ? ['jump'] : [] }); } o.caught = W.cur === Vn;
+      const f2 = D.f2; o.sw = swingTo(f2.x, f2.z, onto({ x: f2.x, z: f2.z }, 5, y0 + 14)); __sim(30); o.f2 = pl.grounded && Math.abs(pl.pos.y - (y0 + 14)) < 0.3; }
+    // the second floor: set the planks into a stair, from the step below each
+    { const onP = (i) => { const q = P[i].T; for (let k = 0; k < 90 && pl.standingOn?.sway !== P[i]; k++) { T.face(q.x, q.z); const d = Math.hypot(q.x - pl.pos.x, q.z - pl.pos.z); __sim(1, { axes: { moveY: d < 1 ? -0.3 : -1 }, press: k === 0 || (pl.grounded && d < 3.2 && k % 20 === 0) ? ['jump'] : [], held: ['jump'] }); } __sim(20); return pl.standingOn?.sway === P[i]; };
+      const fire = (i, n) => { for (let k = 0; k < n; k++) { T.face(P[i].T.x, P[i].T.z); __sim(2); cast('ember'); __sim(50); } }, water = (i) => { T.face(P[i].T.x, P[i].T.z); __sim(2); cast('tide'); __sim(60); };
+      fire(0, 1); __sim(20); o.p0 = +(P[0].pf.top - P[0].want).toFixed(2); o.on0 = onP(0); fire(1, 2); __sim(20); o.p1 = +(P[1].pf.top - P[1].want).toFixed(2); o.on1 = onP(1); water(2); __sim(20); o.p2 = +(P[2].pf.top - P[2].want).toFixed(2); o.on2 = onP(2);
+      const tp = D.topAt; let jk = -1; for (let k = 0; k < 120 && !(pl.grounded && pl.pos.y > tp.y - 0.3); k++) { T.face(tp.x, tp.z); __sim(1, { axes: { moveY: -1 }, press: jk < 0 && Math.hypot(pl.pos.x - tp.x, pl.pos.z - tp.z) < 8.2 ? (jk = k, ['jump']) : [], held: jk >= 0 && k < jk + 16 ? ['jump'] : [] }); /* a stride, then jump */ } __sim(20); o.top = pl.grounded && Math.abs(pl.pos.y - tp.y) < 0.4; }
+    __sim(30); o.guards = D.guards.length; for (const g of D.guards) if (!g.dead) g.die(G); __sim(30); const ch = D.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(10); T.face(ch.x, ch.z); __sim(2); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    o.done = !!s.oak.done && G.bracers; const sh = G.missions.shards['sway-oak']; o.shard = !!sh && !!s.solved['m-' + sh.id];
+    // the Bark Bracers: jump against the oak's trunk and you cling, sliding slowly
+    { const c = D.C, fr = D.from; const ux = fr.x - c.x, uz = fr.z - c.z, ul = Math.hypot(ux, uz); T.tp(c.x + ux / ul * 8, y0 + 1, c.z + uz / ul * 8); __sim(20); let t = 0, air = 0;
+      for (let i = 0; i < 200; i++) { T.face(c.x, c.z); __sim(1, { axes: { moveY: -1 }, press: i === 6 ? ['jump'] : [], held: i < 20 ? ['jump'] : [] }); if (i > 6) { if (pl.grounded) break; air++; if (pl.vel.y >= -1.6 && pl.vel.y < -1.2) t++; } } o.cling = t; o.air = air; }
+    T.unplain(); return o; });
+  check('the Hollow Oak: water lowers the basket and fire lifts it; douse the brazier, grow its liana and swing to the second floor; fire and water set the planks into a stair; the chest, the shard and the Bark Bracers\' cling',
+    r.down < 8.6 && r.inB && r.up > 16 && r.inB2 && r.f1 && r.doused && r.caught && r.f2 && r.on0 && r.on1 && r.on2 && r.top && r.guards === 6 && r.done && r.shard && r.cling > 20, JSON.stringify(r));
 
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
