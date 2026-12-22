@@ -27,7 +27,7 @@ export class Player {
     if (keeperGltf) this.look = new HeroLook(this, keeperGltf); // hood, colours, scarf, staff glow
 
     this.pos = this.root.position; this.vel = new THREE.Vector3(); this.yaw = Math.PI; this.grounded = false;
-    this.coyote = 0; this.jumpBuf = 0; this.gliding = false; this.dodgeT = 0; this.dodgeCd = 0; this.airDodged = false; this.iframes = 0;
+    this.coyote = 0; this.jumpBuf = 0; this.gliding = false; this.dodgeT = 0; this.dodgeCd = 0; this.airDodged = false; this.airDodges = 0; this.iframes = 0;
     this.hp = 3; this.maxHp = 3; this.canGlide = false; this.lastSafe = new THREE.Vector3(); this.safeT = 0; this.lockT = 0; this.stepT = 0;
     this.standingOn = null; this.frozen = false; this.gustJumped = false; this.lift = 0; this.wading = false; this.hurtT = 0; this.landT = 0; this.airT = 0;
   }
@@ -61,7 +61,7 @@ export class Player {
 
   touchWall(nx, nz, r) { if (!this.grounded && r > 0.35 && this.vel.y < 6) { this.wallN = { x: nx, z: nz }; this.wallT = 0.2; this.longJ = false; } } // something you can kick off
   poundLand(G, gy) { // the shockwave: throws foes (and flips shelled ones), and anything listening for a heavy landing hears it
-    const p = this.pos, R = POUND_R * (G.charms?.on('anvil') ? 2 : 1); this.pound = 0; this.landT = 0.25; // the Anvil Charm: twice as wide this.dodgeCd = 0.3; sfx('land'); sfx('dodge'); rumble(0.8, 0.5, 140); G.shake(0.4);
+    const p = this.pos, R = POUND_R * (G.charms?.on('anvil') ? 2 : 1); this.pound = 0; this.landT = 0.25; this.dodgeCd = 0.3; sfx('land'); sfx('dodge'); rumble(0.8, 0.5, 140); G.shake(0.4); // the Anvil Charm: twice as wide
     burst(v3.set(p.x, gy + 0.1, p.z), { n: 26, color: 0xf3ead0, speed: 7, life: 0.5, size: 0.45, flat: true });
     for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < R && Math.abs(g.pos.y - gy) < 2.5) { if ('flipped' in g) g.thrown = true; g.damage(1, p, G, 10, true); }
     for (const m of [G.quests, G.home, G.missions, ...(G.extras || [])]) m?.pound?.(p, R);
@@ -84,10 +84,10 @@ export class Player {
       this.pound = 1; this.poundT = 0.16; this.longJ = false; v.set(0, 0, 0); this.oneShot('Jump_Idle', 0.2, 1); sfx('dodge'); input.pressed.dodge = false;
     }
     if (this.pound) { this.poundT -= dt; v.x = v.z = 0; v.y = this.poundT > 0 ? 0 : -POUND_V; }
-    if (!this.frozen && input.pressed.dodge && this.dodgeCd <= 0 && (this.grounded || !this.airDodged)) {
+    if (!this.frozen && input.pressed.dodge && this.dodgeCd <= 0 && (this.grounded || (this.airDodges || 0) < (G.sash ? 2 : 1))) { // the Tumbler's Sash: two in the air
       const dx = wl > 0.001 ? wx : Math.sin(this.yaw), dzz = wl > 0.001 ? wz : Math.cos(this.yaw);
-      v.x = dx * DODGE_V; v.z = dzz * DODGE_V; if (!this.grounded) { v.y = Math.max(v.y, 3.5); this.airDodged = true; }
-      this.yaw = Math.atan2(dx, dzz); this.dodgeT = 0.3; this.dodgeCd = 0.65; this.iframes = Math.max(this.iframes, 0.38);
+      v.x = dx * DODGE_V; v.z = dzz * DODGE_V; if (!this.grounded) { v.y = Math.max(v.y, 3.5); this.airDodged = true; this.airDodges = (this.airDodges || 0) + 1; }
+      this.yaw = Math.atan2(dx, dzz); this.dodgeT = 0.3; this.dodgeCd = !this.grounded && G.sash ? 0.32 : 0.65; this.iframes = Math.max(this.iframes, 0.38);
       this.oneShot('Dodge_Forward', 0.34, 1.5); sfx('dodge'); burst(p.clone().setY(p.y + 0.6), { n: 10, color: 0xcfe8ff, speed: 3, life: 0.4, size: 0.35 });
     }
     this.dodgeT -= dt;
@@ -118,7 +118,7 @@ export class Player {
     }
     else if (this.jumpBuf > 0 && !this.grounded && this.wallT > 0 && this.coyote <= 0 && !this.frozen && !this.pound) { // wall kick: jump just as you touch a wall in the air
       const n = this.wallN; v.x = n.x * KICK_OUT; v.z = n.z * KICK_OUT; v.y = KICK_UP; this.yaw = Math.atan2(n.x, n.z); this.wallT = 0; this.jumpBuf = 0; this.longJ = false;
-      this.airDodged = false; this.launched = true; this.kickT = 0.28; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.16; sfx('jump'); rumble(0.2, 0.2, 60);
+      this.airDodged = false; this.airDodges = 0; this.launched = true; this.kickT = 0.28; this.play('Jump_Start', 0.05, true, 1.8); this.lockT = 0.16; sfx('jump'); rumble(0.2, 0.2, 60);
       burst(v3.set(p.x - n.x * 0.4, p.y + 1, p.z - n.z * 0.4), { n: 10, color: 0xf3ead0, speed: 3, life: 0.35, size: 0.3 });
     }
     else if (this.jumpBuf > 0 && this.coyote > 0) {
@@ -163,7 +163,7 @@ export class Player {
     const wasGrounded = this.grounded;
     if (v.y <= 0 && on && on.bounce && p.y <= gy + 0.001) { // leaf pads throw you back up
       p.y = gy; v.y = on.bounce; if (on.fling) { v.y *= on.fling.up || 1; v.x = on.fling.x; v.z = on.fling.z; this.longJ = true; this.yaw = Math.atan2(on.fling.x, on.fling.z); } // a tilted cap throws you sideways too
-      this.doubled = false; this.grounded = false; this.standingOn = null; this.launched = true; this.airDodged = false; this.gustJumped = false; this.airT = 0.2; this.coyote = 0;
+      this.doubled = false; this.grounded = false; this.standingOn = null; this.launched = true; this.airDodged = false; this.airDodges = 0; this.gustJumped = false; this.airT = 0.2; this.coyote = 0;
       on.bounceT = 0.35; sfx('pop'); burst(v3.set(p.x, gy + 0.1, p.z), { n: 10, color: 0x9be87a, speed: 3, life: 0.4, size: 0.3, flat: true });
     } else
     if (v.y <= 0 && (p.y <= gy + 0.001 || (wasGrounded && p.y - gy < 0.55))) {
@@ -172,7 +172,7 @@ export class Player {
       }
       if (this.pound) { this.poundLand(G, gy); this.spring = !!G.springcap; }
       this.longJ = false;
-      p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.doubled = false; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false; this.cannonT = 0;
+      p.y = gy; v.y = 0; this.grounded = true; this.coyote = 0.12; this.airDodged = false; this.airDodges = 0; this.doubled = false; this.gustJumped = false; this.standingOn = on; this.airT = 0; this.launched = false; this.cannonT = 0;
       if (on && on.vy) p.y = on.top;
       if (this.spring) { this.spring = false; v.y = 15; this.grounded = false; this.standingOn = null; this.launched = true; sfx('pop'); } // the Springcap
     } else { if (wasGrounded) this.airT = 0; this.grounded = false; this.standingOn = null; }

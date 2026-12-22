@@ -136,6 +136,7 @@ export const ISLANDS = [
     h: (x, z) => (fbm(x * 0.05 + 9, z * 0.05 + 3) - 0.5) * 1.6 + 0.7 * sstep(32, 42, Math.hypot(x, z)) + 1.0 * g(x, z, 6), paths: [] },
   { id: 'tee', S: SC, cx: TEE.x, cy: TEE.y, cz: TEE.z, R: 44, depth: 30, seed: 271, wob: 0.08, grass: 1, pal: 'tee',
     h: (x, z) => (fbm(x * 0.04 + 2, z * 0.04 + 7) - 0.5) * 2.2 + 0.5 * sstep(30, 42, Math.hypot(x, z)) + 1.0 * g(x, z, 6), paths: [] },
+  { id: 'tscale', cx: TEE.x + 96, cy: TEE.y, cz: TEE.z + 8, R: 13, depth: 16, seed: 281, wob: 0.08, grass: 0, pal: 'tee', h: (x, z) => 0.25 * g(x, z, 5), paths: [] },
   { id: 'teeW', cx: TEE.x - 104, cy: TEE.y + 6, cz: TEE.z, R: 10, depth: 14, seed: 277, wob: 0.08, grass: 1, pal: 'tee', h: (x, z) => 0.3 * g(x, z, 4), paths: [] },
   { id: 'bubW', cx: BUB.x - 98, cy: BUB.y + 12, cz: BUB.z, R: 9, depth: 14, seed: 257, wob: 0.1, grass: 0, pal: 'bub', h: (x, z) => 0.4 * g(x, z, 4), paths: [] },
   { id: 'bbell', cx: BUB.x + 96, cy: BUB.y, cz: BUB.z - 8, R: 13, depth: 16, seed: 263, wob: 0.08, grass: 0, pal: 'bub', h: (x, z) => 0.25 * g(x, z, 5), paths: [] },
@@ -202,7 +203,7 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { tee: 'tee', teeW: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.

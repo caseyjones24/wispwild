@@ -66,6 +66,7 @@ export class Tee {
     const foes = [[16, 20, 0], [-22, 12, 0], [20, -16, 1], [-26, -14, 1], [10, -10, 0], [36, 14, 0]].map(([x, z, k]) => { const g = k ? new Gloomwing(P('tee', x, z, 3), s, 'tee') : new Gloomling(P('tee', x, z), s, 'tee'); g.obj.userData.level = 'tee'; return g; });
     G.gloomlings.push(...foes);
   }
+  get LIFT() { return 0.35 + CH + DROP; } // how far above a floor a scale's pivot sits, for one whose low pan rests on that floor
   pivotOver(p) { const q = p.clone(); q.y = groundAt(q.x, q.z, q.y + 6) + 0.35 + CH + DROP; return q; } // a scale whose low pan rests on the ground here
   panPosAt(sc, i) { return sc.pans[i].at.clone().setY(this.panTop(sc, i)); }
   pillar(p, r, h) { const G = this.G, m = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r * 1.15, h + 3, 9), this.rockM)); m.position.copy(p).setY(p.y + (h - 3) / 2); m.castShadow = true;
@@ -76,7 +77,7 @@ export class Tee {
   // o.base: counterweights; o.stone / o.water: what the pans start with; o.rope: the pan a rope holds down (a catapult);
   // o.to: where a catapult throws you. The guardian and the folk add theirs the same way.
   addScale(pivot, dir, o = {}) {
-    const G = this.G, side = new THREE.Vector3(-dir.z, 0, dir.x), gy = groundAt(pivot.x, pivot.z, pivot.y);
+    const G = this.G, side = new THREE.Vector3(-dir.z, 0, dir.x), gy = o.floorY ?? groundAt(pivot.x, pivot.z, pivot.y); // o.floorY: a post standing on a floor
     const sc = { pivot, dir, side, s: 0, base: o.base || [0, 0], water: o.water ? [...o.water] : [0, 0], stone: o.stone ? [...o.stone] : [0, 0], extra: [0, 0], rope: o.rope ?? -1, tied: o.rope !== undefined, tieT: 0, snapT: 0, ghostT: 0, to: o.to || null, pans: [], chains: [] };
     const post = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, pivot.y - gy + 0.3, 8), this.woodM)); post.position.set(pivot.x, (pivot.y + gy) / 2, pivot.z); colliders.push({ x: pivot.x, z: pivot.z, r: 0.45, top: pivot.y });
     sc.beam = this.lv(new THREE.Group()); sc.beam.position.copy(pivot); const bm = new THREE.Mesh(new THREE.BoxGeometry(2 * L, 0.36, 0.36), this.woodM); sc.beam.add(bm);
@@ -88,7 +89,7 @@ export class Tee {
       const plat = { x: at.x, z: at.z, r: 1.5, top: at.y, bottom: at.y - 0.4, solid: true, vy: 0 }; G.platforms.push(plat);
       sc.pans.push({ at, g, water, stone, plat, label: this.label() });
       for (let k = 0; k < 3; k++) { const c = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 4), this.ropeM)); sc.chains.push({ c, i, a: k * 2.094 + 0.5 }); } }
-    if (sc.rope >= 0) { const p = sc.pans[sc.rope].at, stake = snap2(p.clone().addScaledVector(dir, sc.rope ? 1.6 : -1.6).addScaledVector(side, 1.2)); sc.stake = stake;
+    if (sc.rope >= 0) { const p = sc.pans[sc.rope].at, stake = p.clone().addScaledVector(dir, sc.rope ? 1.6 : -1.6).addScaledVector(side, 1.2); if (o.floorY !== undefined) stake.y = o.floorY; else snap2(stake); sc.stake = stake;
       const st = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.9, 6), this.woodM)); st.position.copy(stake).setY(stake.y + 0.45); sc.ropeM = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 5), this.ropeM)); }
     sc.s = this.target(sc); this.pose(sc, 0); this.scales.push(sc); return sc;
   }
