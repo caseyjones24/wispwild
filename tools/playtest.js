@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   // helper inside page
   await ev(() => { window.T = {
     pos: () => { const q = __G.player.pos; return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2)]; },
-    tp: (x, y, z) => { const V = __G.player.pos.constructor; for (let k = 0; k < 4; k++) { for (let w = 0; w < 60 && __G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); for (let w = 0; w < 600 && __G.celeb; w++) __sim(1); } __G.player.teleport(new V(x, y, z)); __sim(30); }, // a thank-you blocks the helm and closing it can start a shard celebration, which freezes play: see both out first
+    tp: (x, y, z) => { const V = __G.player.pos.constructor; for (const c of Object.values(__G.missions?.chiefs || {})) if (c && !c.dead) { c.dead = true; c.obj.visible = false; } /* chiefs stand aside: their own mission stays open */ for (let k = 0; k < 4; k++) { for (let w = 0; w < 60 && __G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); for (let w = 0; w < 600 && __G.celeb; w++) __sim(1); } __G.player.teleport(new V(x, y, z)); __sim(30); }, // a thank-you blocks the helm and closing it can start a shard celebration, which freezes play: see both out first
     face: (x, z) => { const q = __G.player.pos; __G.player.yaw = Math.atan2(x - q.x, z - q.z); __cam.yaw = __G.player.yaw - Math.PI; },
     // look at one gloomling alone: the others are parked so they cannot steal the aim
     solo: (g) => { T.parked = __G.gloomlings.filter((x) => x !== g && !x.dead); T.parked.forEach((x) => { x.dead = true; }); },
@@ -79,7 +79,7 @@ const { chromium } = require('playwright');
   r = await ev(() => { const h = __G.heart.pos; T.tp(h.x + 4, h.y + 2, h.z + 4); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(200); return { pr, cut: !!__G.cut }; });
   check('heart cutscene starts', r.cut, JSON.stringify(r));
   await shot('s4-wave');
-  r = await ev(() => { __sim(420); return { heart: __G.state.heart, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && g.isle === 'main').length, saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart }; });
+  r = await ev(() => { __sim(420); return { heart: __G.state.heart, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && g.isle === 'main').length, saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart }; });
   check('isle awake, gloomlings gone, saved', r.heart && !r.cut && r.alive === 0 && r.saved, JSON.stringify(r));
   await ev(() => __sim(120)); await shot('s5-awake');
   // lighthouse
@@ -111,7 +111,7 @@ const { chromium } = require('playwright');
   check('bounce pads carry player up to the ledge', r.stage === 3 && r.pos[1] > r.ledgeY - 1, JSON.stringify(r));
   r = await ev(() => { const sp = __G.springs[1]; T.tp(sp.pos.x - 4, sp.pos.y + 1, sp.pos.z); T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(100); return sp.lit; });
   check('tide wakes spring 2 on the ledge', r === true, String(r));
-  r = await ev(() => { const sp = __G.springs[2]; T.parked = __G.gloomlings.filter((g) => !g.dead && g.pos.distanceTo(sp.pos) < 18); T.parked.forEach((g) => { g.dead = true; }); T.tp(sp.pos.x + 11, sp.pos.y + 1.5, sp.pos.z); T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(120); const choked = !sp.lit; T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell2'] }); __sim(420); const burnt = __G.brambles.filter((b) => b.group === 1 && b.state === 2).length; T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(120); T.unsolo(); return { choked, burnt, lit: sp.lit, ready: __G.heart2.ready }; });
+  r = await ev(() => { const sp = __G.springs[2]; T.parked = __G.gloomlings.filter((g) => !g.dead && !g.chief && g.pos.distanceTo(sp.pos) < 18); T.parked.forEach((g) => { g.dead = true; }); T.tp(sp.pos.x + 11, sp.pos.y + 1.5, sp.pos.z); T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(120); const choked = !sp.lit; T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell2'] }); __sim(420); const burnt = __G.brambles.filter((b) => b.group === 1 && b.state === 2).length; T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(120); T.unsolo(); return { choked, burnt, lit: sp.lit, ready: __G.heart2.ready }; });
   check('choked spring needs fire first, then water', r.choked && r.burnt === 10 && r.lit && r.ready, JSON.stringify(r));
   r = await ev(() => { __sim(600); const m = __G; const h = m.heart2.pos; T.tp(h.x - 12, h.y + 2, h.z); __sim(60); return { wade: T.pos(), wading: m.player.wading, lakeVisible: true }; });
   check('lake has filled and the player wades in it', r.wading && r.wade[1] > 2 && r.wade[1] < 4, JSON.stringify(r));
@@ -123,7 +123,7 @@ const { chromium } = require('playwright');
   check('gust knocks a gloomwing out of the sky, fire finishes it', r.up > 2 && r.down && r.dead, JSON.stringify(r));
   r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomling' && x.isle === 'mist' && !x.dead); T.solo(g); __G.player.iframes = 999; __G.state.slot1 = 'tide'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(60); const soaked = g.soak > 0; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(40); const frozen = g.frozen > 0; __G.state.slot1 = 'ember'; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const dead = g.dead; T.unsolo(); __G.peace = true; __G.player.iframes = 0; return { soaked, frozen, dead }; });
   check('water then wind freezes a gloomling; one hit shatters it', r.soaked && r.frozen && r.dead, JSON.stringify(r));
-  r = await ev(() => { const h = __G.heart2.pos; T.tp(h.x + 2.2, h.y + 1, h.z + 1); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(620); return { pr, h2: __G.state.heart2, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && g.isle === 'mist').length }; });
+  r = await ev(() => { const h = __G.heart2.pos; T.tp(h.x + 2.2, h.y + 1, h.z + 1); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(620); return { pr, h2: __G.state.heart2, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && g.isle === 'mist').length }; });
   check('Mistmere wakes', r.h2 && !r.cut && r.alive === 0, JSON.stringify(r));
   await ev(() => { const h = __G.heart2.pos; T.tp(h.x - 24, h.y + 4, h.z + 6); __cam.yaw = -1.3; __cam.pitch = 0.22; __sim(120); }); await shot('m4-awake');
   await ev(() => { __G.peace = false; });
@@ -154,21 +154,21 @@ const { chromium } = require('playwright');
     T.ride(V[2], C[2].pos.clone().add({ x: 2.5, y: 0, z: 0 })); out.c2 = [T.pos()[1] > C[2].pos.y - 1, T.gust(C[2])]; out.timer = timer;
     __G.peace = false; return { out, chimes: __G.state.chimes, ready: __G.heart4.ready }; });
   check('vents carry the player to all three crests; wind rings every chime', r.ready && r.out.c0[0] && r.out.c1[0] && r.out.c2[0] && r.out.timer > 10, JSON.stringify(r));
-  r = await ev(() => { const h = __G.heart4.pos; T.tp(h.x + 3, h.y + 1, h.z + 2); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(620); return { pr, h4: __G.state.heart4, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && g.isle === 'gale').length }; });
+  r = await ev(() => { const h = __G.heart4.pos; T.tp(h.x + 3, h.y + 1, h.z + 2); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(620); return { pr, h4: __G.state.heart4, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && g.isle === 'gale').length }; });
   check('Galecrest wakes', r.h4 && !r.cut && r.alive === 0, JSON.stringify(r));
   await ev(() => { const h = __G.heart4.pos; T.tp(h.x - 20, h.y + 3, h.z + 14); __cam.yaw = 2.2; __cam.pitch = 0.2; __sim(120); }); await shot('g1-awake');
 
   // ---------- Duskmoor: the dark hurts; carry light from lantern to lantern ----------
   r = await ferryTo(2);
   check('ferry menu takes the player to Duskmoor', r.cp === 'dusk', JSON.stringify(r));
-  r = await ev(() => { __G.peace = false; T.parked = __G.gloomlings.filter((g) => !g.dead && g.isle === 'dusk'); T.parked.forEach((g) => { g.dead = true; }); const pl = __G.player; pl.hp = pl.maxHp; const safe = __G.lanterns[0].lit; __sim(300); const hpSpawn = pl.hp; const dk = __G.lanterns[9].pos; T.tp(dk.x + 3, dk.y + 1, dk.z); __sim(300); const hpDark = pl.hp; pl.hp = pl.maxHp; return { safe, hpSpawn, hpDark, max: pl.maxHp }; });
+  r = await ev(() => { __G.peace = false; T.parked = __G.gloomlings.filter((g) => !g.dead && !g.chief && g.isle === 'dusk'); T.parked.forEach((g) => { g.dead = true; }); const pl = __G.player; pl.hp = pl.maxHp; const safe = __G.lanterns[0].lit; __sim(300); const hpSpawn = pl.hp; const dk = __G.lanterns[9].pos; T.tp(dk.x + 3, dk.y + 1, dk.z); __sim(300); const hpDark = pl.hp; pl.hp = pl.maxHp; return { safe, hpSpawn, hpDark, max: pl.maxHp }; });
   check('the jetty lantern keeps arrivals safe; the dark hurts', r.safe && r.hpSpawn === r.max && r.hpDark < r.max, JSON.stringify(r));
   r = await ev(() => { const L = __G.lanterns, pl = __G.player, log = []; __G.state.slot1 = 'ember'; __G.state.slot2 = 'gale';
     const light = (o) => { T.face(o.pos.x, o.pos.z); __sim(1, { press: ['spell1'] }); __sim(30); return o.lit; };
     for (const leg of [[1, 2, 3, 'p0'], [4, 5, 'p1'], [6, 7, 8, 'p2']]) { T.tp(L[0].pos.x + 2, L[0].pos.y + 1, L[0].pos.z + 2); for (const k of leg) { const o = typeof k === 'number' ? L[k] : __G.pyres[+k[1]]; if (!light(o) && typeof k === 'string') { __sim(400); light(o); } T.runTo(o.pos.x + 1.6, o.pos.z + 1.6, 900); log.push(pl.hp); } }
     T.unsolo(); return { pyres: __G.state.pyres, ready: __G.heart5.ready, hp: pl.hp, max: pl.maxHp, log }; });
   check('lantern to lantern, all three pyres burn without losing a heart', r.ready && r.hp === r.max, JSON.stringify(r));
-  r = await ev(() => { const h = __G.heart5.pos; T.tp(h.x + 3, h.y + 1, h.z + 2); __sim(20); __sim(1, { press: ['interact'] }); __sim(620); __G.peace = true; return { h5: __G.state.heart5, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && g.isle === 'dusk').length }; });
+  r = await ev(() => { const h = __G.heart5.pos; T.tp(h.x + 3, h.y + 1, h.z + 2); __sim(20); __sim(1, { press: ['interact'] }); __sim(620); __G.peace = true; return { h5: __G.state.heart5, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && g.isle === 'dusk').length }; });
   check('Duskmoor wakes', r.h5 && !r.cut && r.alive === 0, JSON.stringify(r));
   await ev(() => { const h = __G.heart5.pos; T.tp(h.x + 18, h.y + 3, h.z - 16); __cam.yaw = 0.8; __cam.pitch = 0.2; __sim(120); }); await shot('d1-awake');
 
@@ -217,7 +217,7 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
   check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 43, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright and Trundlewick
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 44, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown, Ringwold, Yearwood, Tinderfell, Weirholm, Woolbright, Trundlewick and Lodemoor
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -1017,7 +1017,7 @@ const { chromium } = require('playwright');
       if (lb) { __sim(30); T.tp(lb.pos.x, lb.pos.y + 4, lb.pos.z); for (let i = 0; i < 200 && !G.quests.blossoms['wool-tor'].taken; i++) { if (pl.vel.y < 4 && pl.pos.y > tr.y + 5) { T.face(tr.x, tr.z); __sim(1, { axes: { moveY: -1 }, held: ['jump'] }); } else __sim(1, { held: ['jump'] }); } }
       o.tor = !!G.quests.blossoms['wool-tor'].taken; }
     // Wendel's strays
-    { const g = Wl.wallGap; T.tp(g.x + 2, g.y + 1, g.z + 6); __sim(5); wet(g.x, g.z + 1.5, g.y); for (let i = 0; i < 600; i++) { __sim(1); if (grp('stray').every((l) => Math.hypot(l.pos.x - g.x, l.pos.z - g.z - 1.5) < 3)) break; }
+    { const g = Wl.wallGap; T.tp(g.x + 2, g.y + 1, g.z + 6); __sim(5); const all = () => grp('stray').every((l) => Math.hypot(l.pos.x - g.x, l.pos.z - g.z - 1.5) < 3); for (let k = 0; k < 2 && !all(); k++) { wet(g.x, g.z + 1.5, g.y); for (let i = 0; i < 600; i++) { __sim(1); if (all()) break; } } /* a stray that wandered off gets a second puddle */
       o.atGap = grp('stray').map((l) => Math.round(Math.hypot(l.pos.x - g.x, l.pos.z - g.z) * 10) / 10).join(','); o.troughP = fill(Wl.troughP, -4, 3); for (let i = 0; i < 1200 && !s.wool.pen; i++) __sim(1); o.pen = !!s.wool.pen; o.inPen = Wl.pen.n; }
     // east
     { const E = grp('east'), g = Wl.gorse[1].p; T.tp(g.x - 5, g.y + 1, g.z + 4); settle(); T.face(g.x, g.z); __sim(2); cast('ember'); __sim(40); o.gorse = !!s.wool.gorse;
@@ -1155,6 +1155,92 @@ const { chromium } = require('playwright');
     o.done = !!s.round.done && G.reachMul > 1; const sh = G.missions.shards['trun-round']; o.shard = !!sh && !!s.solved['m-' + sh.id]; T.unplain(); return o; });
   check('the Roundhouse: the cord burnt from the cage hoists you, and steam brings the cage back; Terra on the corbel stops the spiral cart beside the second floor, and unstopped it runs off the broken end; a gust cannot push the wagon up the ramp, the kettle cart knocked into it does, and the lip throws you onto the water tower; the garrison; the Engineer\'s Goggles',
     r.seen && r.empty && r.down && r.f1 && r.broken && r.fell && r.lFull && r.lSteam && r.stopped && r.f2 && r.gustNo && r.kFull && r.thrown && r.top && r.guards === 6 && r.done && r.shard, JSON.stringify(r));
+
+  // Lodemoor: a cool standing stone pulls iron within its ring (crates slide, slabs and the skiff float to its socket); ember
+  // heats a stone and it lets go; Tide cools it. East: cool the forge stone, heat the stone holding the crate, and the crate
+  // slides onto the first plate; gust the other crate to the third stone, and the portcullis rises. North: ride the skiff
+  // from stone to stone across the sea stacks to the islet (Tide cools the hot stack stone). West: heat the keepers and their
+  // slabs dock in the crag's sockets; cool the middle socket and gust the free slab in; climb. The arch: gust the slab you
+  // ride until the lintel stone pulls it up. Feat: one Terra pillar holding all three of Hobb's chests; then cool his barrow
+  // stone, heat the pillar, and they go to the barrow
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, Lo = G.lode, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode']; G.peace = true; o.found = !!s.wonders.lode;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'lode') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'lode'; T.plain();
+    const P3 = pl.pos.constructor, cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, iron = (k) => Lo.irons.find((q) => q.key === k), settle = (n = 400) => { for (let i = 0; i < n && Lo.inFlight(); i++) __sim(1); __sim(10); };
+    const walk = (t, n = 400) => { for (let i = 0; i < n; i++) { if (Math.hypot(pl.pos.x - t.x, pl.pos.z - t.z) < 0.6) return true; T.face(t.x, t.z); __sim(1, { axes: { moveY: -1 } }); } return false; };
+    const light = (i) => { const b = Lo.lamps[i].lamp.top; T.face(b.x, b.z); __sim(2); cast('ember'); __sim(60); return !!s.lode.lamps[i]; };
+    // east: the court
+    { const { A, B, C } = Lo.courtStones, c1 = iron('crate1'), c2 = iron('crate2');
+      T.tp(B.pos.x - 7, B.pos.y + 1, B.pos.z - 3); __sim(5); T.face(B.pos.x, B.pos.z); __sim(2); cast('tide'); __sim(80); o.eCool = !B.hot;
+      T.tp(A.pos.x - 6, A.pos.y + 1, A.pos.z + 2); __sim(5); T.face(A.pos.x, A.pos.z); __sim(2); cast('ember'); __sim(30); settle(); o.plate0 = Lo.plates[0].down;
+      for (let k = 0; k < 3 && c2.held !== C; k++) { const dx = C.pos.x - c2.pos.x, dz = C.pos.z - c2.pos.z, d = Math.hypot(dx, dz); T.tp(c2.pos.x - dx / d * 3.5, c2.pos.y + 0.5, c2.pos.z - dz / d * 3.5); __sim(3); T.face(c2.pos.x, c2.pos.z); __sim(2); cast('gale'); __sim(90); }
+      settle(); o.plate1 = Lo.plates[1].down; for (let i = 0; i < 240 && Lo.gateK <= 0.75; i++) __sim(1); o.gate = Lo.gateK > 0.75; const g = Lo.gate; T.tp(g.x - 6, Lo.court.y + 1, g.z); __sim(5); o.inside = walk(new P3(g.x + 4, 0, g.z), 300); o.east = light(0); }
+    // north: the skiff ferry
+    { const F = Lo.ferry, sk = iron('skiff'); T.tp(sk.pos.x, sk.pos.y + 1.2, sk.pos.z); __sim(20); o.aboard = Lo.rider() === sk; const at = [];
+      const hop = (from, to, tide) => { if (tide) { T.face(to.pos.x, to.pos.z); __sim(2); cast('tide'); __sim(70); } cast('ember'); __sim(20); for (let i = 0; i < 600 && sk.held !== to; i++) __sim(1); for (let k = 0; k < 200 && sk.moving; k++) __sim(1); __sim(20); at.push((sk.held ? sk.held.key : '-') + (Lo.rider() === sk ? '' : '!')); };
+      hop(F.D0, F.B1); hop(F.B1, F.B2, true); hop(F.B2, F.N); o.ferry = at.join('>'); const b = Lo.lamps[1].lamp.top; for (let i = 0; i < 200 && Math.hypot(pl.pos.x - b.x, pl.pos.z - b.z) > 5; i++) { T.face(b.x, b.z); __sim(1, { axes: { moveY: -1 } }); } o.north = light(1); }
+    // west: the iron stair up the crag
+    { const [S0, S1, S2] = Lo.sockets, [K0, K1] = Lo.keepers, Kc = Lo.crag;
+      for (const K of [K0, K1]) { T.tp(K.pos.x + 5, K.pos.y + 1, K.pos.z + (K === K0 ? -2 : 2)); __sim(5); T.face(K.pos.x, K.pos.z); __sim(2); cast('ember'); __sim(20); settle(); }
+      const ap = Lo.aimPt(S1); T.tp(Kc.x + 17, K0.pos.y + 1, Kc.z + 1); __sim(5); T.face(ap.x, ap.z); __sim(2); cast('tide'); __sim(80);
+      const s2 = iron('slab2'); for (let k = 0; k < 3 && !s2.held; k++) { const dx = Kc.x - s2.pos.x, dz = Kc.z - s2.pos.z, d = Math.hypot(dx, dz); T.tp(s2.pos.x - dx / d * 3.5, s2.pos.y + 0.5, s2.pos.z - dz / d * 3.5); __sim(3); T.face(s2.pos.x, s2.pos.z); __sim(2); cast('gale'); __sim(120); }
+      settle(); o.sockets = Lo.sockets.filter((m) => m.held && m.held.pos.distanceTo(m.dock) < 0.2).length;
+      const steps = Lo.sockets.map((m) => m.held).filter(Boolean).sort((a, b) => a.pos.y - b.pos.y); T.tp(steps[0].pos.x + 3.5, steps[0].pos.y - 1.5, steps[0].pos.z); __sim(10);
+      const hopTo = (t, ok) => { for (let tries = 0; tries < 4; tries++) { for (let i = 0; i < 200; i++) { const d = Math.hypot(pl.pos.x - t.x, pl.pos.z - t.z); if (ok()) return true; T.face(t.x, t.z); if (pl.grounded && d < (pl.standingOn ? 4.2 : 3.2)) break; __sim(1, { axes: { moveY: -1 } }); }
+          T.face(t.x, t.z); __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); for (let k = 0; k < 70; k++) { const d = Math.hypot(pl.pos.x - t.x, pl.pos.z - t.z); T.face(t.x, t.z); __sim(1, { held: k < 14 ? ['jump'] : [], axes: { moveY: d > 0.4 ? -1 : 0 } }); if (pl.grounded && k > 5) break; } __sim(5); if (ok()) return true; } return ok(); };
+      o.climb = steps.map((it) => hopTo(it.pos, () => pl.standingOn === it.pf)).filter(Boolean).length; o.top = hopTo(new P3(Lo.lamps[2].pos.x + 2.5, Lo.cragTop, Lo.lamps[2].pos.z), () => pl.grounded && pl.pos.y > Lo.cragTop - 0.3); o.west = light(2); }
+    // the arch: ride the slab, gust it until the lintel stone has it
+    { const sl = iron('slabA'), L = Lo.lintel, A = Lo.arch; T.tp(sl.pos.x, sl.pos.y + 1.2, sl.pos.z); __sim(20);
+      for (let k = 0; k < 6 && sl.held !== L; k++) { T.face(L.dock.x, L.dock.z); __sim(2); cast('gale'); for (let i = 0; i < 90 && sl.held !== L; i++) __sim(1); } for (let i = 0; i < 400 && (sl.moving || sl.pos.distanceTo(L.dock) > 0.1); i++) __sim(1); __sim(10); o.lifted = sl.held === L && Lo.rider() === sl;
+      for (let i = 0; i < 120 && !s.blossoms?.['lode-arch']; i++) { T.face(A.x, A.z); __sim(1, { axes: { moveY: Math.hypot(pl.pos.x - A.x, pl.pos.z - A.z) > 0.3 ? -1 : 0 } }); } __sim(30); o.arch = !!(s.blossoms && s.blossoms['lode-arch']); }
+    // Hobb's chests: a pillar among them is the feat; then cool the barrow, heat the pillar
+    { const Hb = Lo.hobb, H = Hb.H, cx = Hb.chests.reduce((a, c) => a + c.pos.x, 0) / 3, cz = Hb.chests.reduce((a, c) => a + c.pos.z, 0) / 3; T.tp(cx, Hb.chests[1].pos.y + 1, cz + 5); __sim(5); T.face(cx, cz); __sim(2); cast('terra');
+      for (let i = 0; i < 200 && !s.solved['m-lode-feat']; i++) __sim(1); o.feat = !!s.solved['m-lode-feat'] || !!G.missions.done?.('lode', 'feat'); for (let w = 0; w < 400 && G.celeb; w++) __sim(1);
+      T.tp(H.pos.x + 4, H.pos.y + 1, H.pos.z - 3); __sim(5); T.face(H.pos.x, H.pos.z); __sim(2); cast('tide'); __sim(80); const pil = G.spells.pillars.find((q) => q.life > 0 && Hb.chests.some((c) => c.held && c.held.pillar === q));
+      if (pil) { T.tp(pil.x + 5, pil.top, pil.z + 2); __sim(5); T.face(pil.x, pil.z); __sim(2); cast('ember'); } for (let i = 0; i < 600 && !s.lode.hobb; i++) __sim(1); o.hobb = !!s.lode.hobb;
+      for (let i = 0; i < 300 && !G.ui.dialogueActive() && !G.folk.done('hobb'); i++) __sim(1); for (let w = 0; w < 60 && G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); for (let w = 0; w < 400 && G.celeb; w++) __sim(1); o.thanked = G.folk.done('hobb'); }
+    const hh = Lo.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart29; __sim(60); o.chief = !s.solved['m-lode-chief'] && !!G.missions.chiefs.lode && !G.missions.chiefs.lode.dead; /* the dawn does not take the chief */ T.unplain(); return o; });
+  check('Lodemoor: cool and heat the stones and the crates slide onto the plates; the skiff from stone to stone to the islet; the keepers\' slabs and a gusted one make a stair up the crag; the lintel stone lifts the slab you ride; one pillar holds Hobb\'s three chests, then his barrow takes them; the Lode Heart, and its chief outlives the dawn',
+    r.found && r.there && r.eCool && r.plate0 && r.plate1 && r.gate && r.inside && r.east && r.aboard && r.ferry === 'B1>B2>N' && r.north && r.sockets === 3 && r.climb === 3 && r.top && r.west && r.lifted && r.arch && r.feat && r.hobb && r.thanked && r.heart && r.chief, JSON.stringify(r));
+
+  // the Iron Ram: every blow rings off it; cool one of the stones round its field and it is dragged in and pinned, then ember
+  r = await ev(() => { const G = __G, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.lode;
+    g.since = G.time - 30; T.tp(g.home.x + 10, g.home.y + 1, g.home.z + 2); for (let i = 0; i < 150 && !g.awake; i++) __sim(1); o.woke = g.awake;
+    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(30); o.shrug = g.hp === g.maxHp; }
+    let pins = 0; for (let c = 0; c < 6 && !g.dead; c++) { pl.hp = pl.maxHp; const st = g.stones().filter((m) => m.hot).sort((a, b) => a.pos.distanceTo(pl.pos) - b.pos.distanceTo(pl.pos))[0]; if (!st) break;
+      T.tp(st.pos.x + (st.pos.x - g.home.x) * 0.35, st.pos.y + 1, st.pos.z + (st.pos.z - g.home.z) * 0.35); __sim(3); T.face(st.pos.x, st.pos.z); __sim(2); cast('tide'); __sim(40);
+      for (let i = 0; i < 900 && !g.open; i++) { __sim(1); pl.hp = pl.maxHp; } if (g.open) pins++;
+      for (let k = 0; k < 4 && g.open && !g.dead; k++) { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(25); pl.hp = pl.maxHp; } for (let k = 0; k < 120 && g.open; k++) __sim(1); }
+    G.peace = true; o.pins = pins; o.dead = g.dead; o.charm = !!s.guard.lode; return o; });
+  check('the Iron Ram: blows ring off it; a cooled stone of its field drags it in and pins it, then ember', r.woke && r.shrug && r.pins >= 3 && r.dead && r.charm, JSON.stringify(r));
+
+  // the Lodestar east of Lodemoor: the lift (cool the socket's fire, heat the stone under you), a pillar on the ring draws the hanging slabs into a stair, the ladder of sockets round the needle, the garrison, the Brooch
+  r = await ev(async () => { const G = __G, D = G.lstar, Lo = G.lode, pl = G.player, s = G.state, o = {}, P3 = pl.pos.constructor; G.peace = true; T.plain(); const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    for (const q of G.spells.pillars) q.life = 0; __sim(20);
+    const settle = (n = 400) => { for (let i = 0; i < n && Lo.inFlight(); i++) __sim(1); __sim(10); };
+    const hopTo = (t, ok) => { for (let tries = 0; tries < 4; tries++) { for (let i = 0; i < 200; i++) { const d = Math.hypot(pl.pos.x - t.x, pl.pos.z - t.z); if (ok()) return true; T.face(t.x, t.z); if (pl.grounded && d < (pl.standingOn ? 4.2 : 3.2)) break; __sim(1, { axes: { moveY: -1 } }); }
+      T.face(t.x, t.z); __sim(1, { press: ['jump'], held: ['jump'], axes: { moveY: -1 } }); for (let k = 0; k < 70; k++) { const d = Math.hypot(pl.pos.x - t.x, pl.pos.z - t.z); T.face(t.x, t.z); __sim(1, { held: k < 14 ? ['jump'] : [], axes: { moveY: d > 0.4 ? -1 : 0 } }); if (pl.grounded && k > 5) break; } __sim(5); if (ok()) return true; } return ok(); };
+    const y0 = D.y0, A = D.liftA, B = D.liftB, sl = D.lift;
+    { const fr = D.from; T.tp(fr.x - D.dir.x * 2, fr.y + 1, fr.z - D.dir.z * 2); __sim(30); }
+    // the lift: heating the stone under you while the socket burns does nothing; put its fire out, then heat
+    { T.tp(sl.pos.x, sl.pos.y + 1.2, sl.pos.z); __sim(20); cast('ember'); __sim(20); settle(); o.stuck = sl.held !== B && pl.pos.y < y0 + 3; A.hot = false; Lo.look(A); __sim(60);
+      const bw = B.bowl.obj.position; T.tp(bw.x - 5, y0 + 1, bw.z - 2); __sim(10); T.face(bw.x, bw.z); __sim(2); cast('tide'); __sim(60); o.bCool = !B.hot;
+      T.tp(sl.pos.x, sl.pos.y + 1.2, sl.pos.z); __sim(20); cast('ember'); __sim(20); settle(); o.up = sl.held === B && Lo.rider() === sl && pl.pos.y > y0 + 7.5; }
+    // the first floor: a pillar on the ring draws both slabs into a stair
+    { const m = D.mark; o.f1 = hopTo(new P3(m.x - D.dir.x * 3, 0, m.z - D.dir.z * 3), () => pl.grounded && !pl.standingOn?.iron && Math.abs(pl.pos.y - (y0 + 8)) < 0.4); o.seen = !!s.lstar.seen;
+      const st = new P3(m.x - D.dir.x * 4.5, 0, m.z - D.dir.z * 4.5); for (let i = 0; i < 300 && Math.hypot(pl.pos.x - st.x, pl.pos.z - st.z) > 0.5; i++) { T.face(st.x, st.z); __sim(1, { axes: { moveY: -1 } }); }
+      T.face(m.x + D.dir.x * 5, m.z + D.dir.z * 5); __sim(3); cast('terra'); __sim(20); settle(); o.stair = D.stair.every((q) => q.held?.pillar);
+      const [s0, s1] = D.stair.slice().sort((a, b) => a.pos.y - b.pos.y); o.s0 = hopTo(s0.pos, () => pl.standingOn === s0.pf); o.s1 = hopTo(s1.pos, () => pl.standingOn === s1.pf);
+      const n = D.needle; o.f2 = hopTo(new P3(n.x - D.dir.x * 4.5, 0, n.z - D.dir.z * 4.5), () => pl.grounded && Math.abs(pl.pos.y - (y0 + 15)) < 0.4); }
+    // the ladder: cool the burning arm from the floor, ride, heat each socket in turn
+    { const R2 = D.rungs[2], bw = R2.bowl.obj.position; T.face(bw.x, bw.z); __sim(2); cast('tide'); __sim(60); o.r2Cool = !R2.hot;
+      const ld = D.ladder; for (let i = 0; i < 400 && !(pl.standingOn === ld.pf && Math.hypot(pl.pos.x - ld.pos.x, pl.pos.z - ld.pos.z) < 0.5); i++) { T.face(ld.pos.x, ld.pos.z); __sim(1, { axes: { moveY: -1 } }); } __sim(20);
+      let rung = 0; for (let k = 0; k < 3; k++) { cast('ember'); __sim(20); settle(); if (ld.held?.rung === k + 1) rung++; } o.rungs = rung;
+      const ch = D.chest.position; o.top = hopTo(new P3(ch.x, 0, ch.z), () => pl.grounded && pl.pos.y > y0 + 24.8 && !pl.standingOn?.iron); }
+    __sim(30); o.guards = D.guards.length; for (const g of D.guards) if (!g.dead) g.die(G); __sim(30); const ch = D.chest.position; T.tp(ch.x + 1.8, ch.y + 0.5, ch.z); __sim(10); T.face(ch.x, ch.z); __sim(2); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
+    o.done = !!s.lstar.done && G.lodestar; const sh = G.missions.shards['lode-lstar']; o.shard = !!sh && !!s.solved['m-' + sh.id];
+    const fr = D.from; T.tp(fr.x - D.dir.x * 30, fr.y + 1, fr.z - D.dir.z * 30); const nx0 = __G.atlas.next, goal = __G.lode.lamps?.[0]?.pos || __G.lode.heart.pos; __G.atlas.next = () => ({ at: goal.clone(), text: 'test' }); D.guideT = 0; /* a goal on this world, whatever the story says */ __sim(60); o.beam = D.guideBeam.visible; __G.atlas.next = nx0; T.unplain(); return o; });
+  check('the Lodestar: heat the stone under the lift only once the socket\'s fire is out; a pillar on the ring draws the hanging slabs into a stair; the ladder of sockets round the needle, the burning arm cooled first; the garrison; the Lodestar Brooch\'s beam',
+    r.seen && r.stuck && r.bCool && r.up && r.f1 && r.stair && r.s0 && r.s1 && r.f2 && r.r2Cool && r.rungs === 3 && r.top && r.guards === 6 && r.done && r.shard && r.beam, JSON.stringify(r));
 
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;

@@ -63,6 +63,7 @@ export class Player {
   poundLand(G, gy) { // the shockwave: throws foes (and flips shelled ones), and anything listening for a heavy landing hears it
     const p = this.pos, R = POUND_R * (G.charms?.on('anvil') ? 2 : 1); this.pound = 0; this.landT = 0.25; this.dodgeCd = 0.3; sfx('land'); sfx('dodge'); rumble(0.8, 0.5, 140); G.shake(0.4); // the Anvil Charm: twice as wide
     burst(v3.set(p.x, gy + 0.1, p.z), { n: 26, color: 0xf3ead0, speed: 7, life: 0.5, size: 0.45, flat: true });
+    if (G.charms?.on('lodec')) for (const g of G.gloomlings) { if (g.dead) continue; const dx = p.x - g.pos.x, dz = p.z - g.pos.z, d = Math.hypot(dx, dz); if (d < 10 && d > R * 0.6 && Math.abs(g.pos.y - gy) < 3) { const k = (d - R * 0.5) / d; burst(v3.set(g.pos.x, g.pos.y + 0.8, g.pos.z), { n: 8, color: 0x9ac8ff, speed: 3, life: 0.4, size: 0.35 }); g.pos.x += dx * k; g.pos.z += dz * k; } } // the Lode Charm: drawn in first
     for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < R && Math.abs(g.pos.y - gy) < 2.5) { if ('flipped' in g) g.thrown = true; g.damage(1, p, G, 10, true); }
     for (const m of [G.quests, G.home, G.missions, ...(G.extras || [])]) m?.pound?.(p, R);
   }

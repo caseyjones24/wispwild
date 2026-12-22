@@ -104,6 +104,7 @@ const STYLES = {
   tee: { tr: 4, beat: 0.38, dens: 1.0, voice: 'triangle' },
   year: { tr: 5, beat: 0.48, dens: 0.85, voice: 'triangle' },
   wool: { tr: 5, beat: 0.55, dens: 0.55, voice: 'sine' }, // a slow shepherd's air
+  lode: { tr: -2, beat: 0.52, dens: 0.7, voice: 'sine' }, // low and humming, like a struck stone
   trun: { tr: -3, beat: 0.36, dens: 1.1, voice: 'triangle' }, // a brisk rattle, like wheels over joints
   weir: { tr: -3, beat: 0.5, dens: 0.75, voice: 'triangle' }, // a running brook
   tind: { tr: 2, beat: 0.4, dens: 1.0, voice: 'sawtooth' }, // a crackling reel // a turning folk round

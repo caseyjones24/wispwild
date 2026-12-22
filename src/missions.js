@@ -27,6 +27,7 @@ export const MISSIONS = {
   clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' , sky: 'Ride Loft round the towers' },
   bub: { tokens: 'Eight pearls in the shallows', chief: 'The Bubble Chief on the sand bar', stones: 'Stones under the coral', tok: 'star', col: 0x9ae8ff, flag: 'heart20', sky: 'Ride Loft over the bubbles' },
   tee: { tokens: 'Eight brass weights in the meadow', chief: 'The Teeter Chief by the windmill', stones: 'Stones under the hay', tok: 'star', col: 0xe8c060, flag: 'heart21', sky: 'Ride Loft over the scales' },
+  lode: { tokens: 'Eight iron rivets on the moor', chief: 'The Rust Chief among the stones', stones: 'Stones the heather hides', tok: 'star', col: 0x7a9ad8, flag: 'heart29', sky: 'Ride Loft round the standing stones' },
   trun: { tokens: 'Eight brass tickets along the lines', chief: 'The Yard Chief among the sidings', stones: 'Stones in the ballast', tok: 'star', col: 0xd08a50, flag: 'heart28', sky: 'Ride Loft along the trestle' },
   wool: { tokens: 'Eight bells on the downs', chief: 'The Bell Chief by the walls', stones: 'Stones among the heather', tok: 'star', col: 0xf0dca0, flag: 'heart27', sky: 'Ride Loft over the folds' },
   weir: { tokens: 'Eight drops in the high places', chief: 'The Sluice Chief on the terraces', stones: 'Stones in the stream beds', tok: 'star', col: 0x5ab0e8, flag: 'heart26', sky: 'Ride Loft down the falls' },
@@ -192,7 +193,7 @@ export class Missions {
         sfx('spark'); burst(t.p, { n: 24, color: MISSIONS[id].col, speed: 5, life: 0.6, size: 0.4 }); G.ui.hint(`${MISSIONS[id].tokens} &nbsp; ${n} / 8`, 3); if (n === 8) this.win(id, 'tokens', t.p); G.save(); } });
     for (const s of this.stones[id]) if (!s.broken) s.o.children[2].material.color.setHex(Math.hypot(pl.x - s.p.x, pl.z - s.p.z) < 6 && Math.sin(G.time * 8) > 0 ? 0xffffff : MISSIONS[id].col);
     // the chief: made the first time you visit an awake isle, waits until you come close
-    if (!this.done(id, 'chief') && !this.chiefs[id]) { const c = this.chiefs[id] = new Chief(this.chiefAt[id], G.scene, id, MISSIONS[id].chief.replace(/ (by|in|keeps).*/, '')); c.awake = false; G.gloomlings.push(c); c.onDie = () => this.win(id, 'chief', c.pos); }
+    if (!this.done(id, 'chief') && !this.chiefs[id] && !G.cut) { /* not during the heart's waking, whose wave would take it */ const c = this.chiefs[id] = new Chief(this.chiefAt[id], G.scene, id, MISSIONS[id].chief.replace(/ (by|in|keeps).*/, '')); c.awake = false; G.gloomlings.push(c); c.onDie = () => this.win(id, 'chief', c.pos); }
     const c = this.chiefs[id]; if (c && !c.dead && !c.awake && !G.celeb && Math.hypot(pl.x - c.pos.x, pl.z - c.pos.z) < 14) { c.awake = true; sfx('horn'); G.ui.banner('a chief stands its ground', c.name, 'Throw it onto its back first'); }
     if (c && !c.awake) c.stun = 1; // it waits
     if (c && c.dead && !this.done(id, 'chief')) this.win(id, 'chief', c.pos);

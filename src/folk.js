@@ -56,6 +56,9 @@ const FOLK = {
   wendel: { world: 'wool', name: 'Wendel, the shepherd', tint: 0x8a7a5a, side: 1, quest: 'Bring Wendel\'s three strays home',
     hello: ['Three of my lumbs got over the wall into the far corner, and they will not come back the way they went.', 'They keep a step away from you, so walk round behind them. A gust moves them along, water draws them to drink. The gap is at the wall\'s east end; my pen is here.'],
     thanks: ['All three home, and not a tuft lost! You would make a fine shepherd. Take this: it was tangled in the wool.'] },
+  hobb: { world: 'lode', name: 'Hobb, the smith', tint: 0x6a7a9a, side: 1, quest: 'Bring Hobb\'s three tool chests to his barrow',
+    hello: ['My forge is lit, so the stone in my barrow is no use to me: a hot stone pulls nothing. And the wind has had my three tool chests off across the moor.', 'Cool the stone and it will draw in any chest near enough to feel it. The ones further off you will have to nudge closer first.'],
+    thanks: ['All three, and not a dent! This rattled out of the bottom of the last one. It shines like no metal I know.'] },
   bram: { world: 'trun', name: 'Bram, the porter', tint: 0x8a5a3a, side: -1, quest: 'Bring Bram\'s cart home to the shed',
     hello: ['My parcel cart lost its brake and ran off down the yard. It sits at the end of the siding now, and it will not climb back by itself.', 'Steam would carry it up to the depot, and from there it rolls down on its own. Mind the points: the shed is at the end of the line that runs south.'],
     thanks: ['Home in the shed, every parcel dry! This came loose from the bottom of a crate. I think it is more yours than mine.'] },
@@ -117,6 +120,7 @@ export class Folk {
       const k = new Keeper(villagerModel(G, d.tint), pos, s); k.model.userData.level = d.world; const prop = pos.clone().addScaledVector(side, 2.6).addScaledVector(m.dir, -0.6); prop.y = groundAt(prop.x, prop.z, prop.y + 6);
       this.people[id] = { id, d, k, pos, prop, sh: G.missions.extra(d.world, 'folk-' + id, d.quest, () => !!G.state.folk.talked[id]) };
     }
+    G.lode?.hobbSetup(this.people.hobb.prop); // Hobb's barrow stone and his three chests live with the moor's iron
     // Ferro's kiln: a squat dome with a mouth; glows when fired
     { const P0 = this.people.ferro.prop, g = lv(new THREE.Group(), 'cinder'); g.position.copy(P0); const dome = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 8, 0, 6.283, 0, 1.6), stone); g.add(dome);
       const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.5, 10), new THREE.MeshBasicMaterial({ color: 0x1a1010 })); mouth.position.set(0, 0.5, 1.28); g.add(mouth); this.kilnMouth = mouth; this.kilnGlow = glowSprite(0xff8030, 0.01, 0.9); this.kilnGlow.position.y = 0.8; g.add(this.kilnGlow);
@@ -309,6 +313,7 @@ export class Folk {
     if (G.level === 'roll' && this.lane) this.updateLane(dt);
     if (G.level === 'tind' && this.hives) this.hivesTick(dt);
     if (G.level === 'wool' && G.wool && !this.done('wendel') && G.state.wool.pen) { G.state.folk.talked.wendel = 1; this.finish('wendel'); } // Wendel's strays, home
+    if (G.level === 'lode' && G.lode && !this.done('hobb') && G.state.lode.hobb) { G.state.folk.talked.hobb = 1; this.finish('hobb'); } // Hobb's chests, home in his barrow
     if (G.level === 'trun' && G.trun && !this.done('bram') && G.state.trun.bram) { G.state.folk.talked.bram = 1; this.finish('bram'); } // Bram's cart, home in the shed
     if (G.level === 'weir' && G.weir && !this.done('brook') && G.state.weir.troughs.every(Boolean)) { G.state.folk.talked.brook = 1; this.finish('brook'); } // Brook's troughs, all full
     if (G.level === 'year' && this.orch) { const O = this.orch, sea = G.state.year.season; O.leaf.color.setHex({ spring: 0x9ae070, summer: 0x4a9a3a, autumn: 0xe07a2a, winter: 0xe8f0f8 }[sea]); O.crown.scale.setScalar(sea === 'winter' && O.n === 0 ? 0.5 : 1);

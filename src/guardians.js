@@ -8,7 +8,7 @@
 //     hide is too wet for fire: gust it dry, then ember.
 // Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
 import * as THREE from 'three';
-import { P, groundAt, ISLANDS, WF, WO, TR, colliders } from './world.js';
+import { P, groundAt, ISLANDS, WF, WO, TR, LD, colliders } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -1076,9 +1076,76 @@ class Hauler extends Guardian {
     if (k === 'terra' && this.offT <= 0) { const q = this.railAhead(); if (q) consider(q, 0.6); } }
 }
 
+// ---------- Lodemoor: the Iron Ram ----------
+// Iron through and through: every blow rings off it. Four stones stand round its field, hot. Cool one with Tide and when the
+// ram comes within RAM_PULL the stone drags it in and holds it (`pinned`, PIN_T): then anything hurts it, a ground pound
+// twice. It tears free, and the struggle leaves the stone hot again. A Terra pillar is a lodestone here too.
+const RAM_PULL = 8, PIN_T = 5;
+class Ram extends Guardian {
+  constructor(G) {
+    super(G, 'lode', 'the Iron Ram', 'lode', 9, 3); this.heartKey = 'heart29'; this.intro = 'Iron horns, iron hide';
+    this.hint = 'Every blow rings off its iron. But it is iron: cool one of the stones round its field with Tide, and lure it near.';
+    this.home = P('lode', LD.guard.x, LD.guard.z); this.pos.copy(this.home); this.phase = 'stalk'; this.phT = 2; this.dir = new THREE.Vector3(0, 0, 1); this.pin = null; this.pinT = 0; this.yaw = 0;
+    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })), iron = L(0x5a606c), dark = L(0x2a2e36), rust = L(0x8a5a44);
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const b = this.body = new THREE.Group(); this.obj.add(b);
+    add(b, new THREE.BoxGeometry(2.2, 1.7, 3.4), iron, 0, 2.0, 0); add(b, new THREE.BoxGeometry(2.4, 0.3, 3.6), dark, 0, 2.95, 0); // the barrel and its plate ridge
+    for (const z of [-1.1, 0, 1.1]) add(b, new THREE.BoxGeometry(2.3, 1.8, 0.16), rust, 0, 2.0, z); // rivet bands
+    const head = this.head = new THREE.Group(); head.position.set(0, 2.5, 1.9); b.add(head);
+    add(head, new THREE.BoxGeometry(1.3, 1.2, 1.4), iron, 0, 0, 0.3); add(head, new THREE.BoxGeometry(1.0, 0.7, 0.6), dark, 0, -0.35, 1.1);
+    for (const e of [-1, 1]) { const h = add(head, new THREE.TorusGeometry(0.55, 0.2, 6, 12, Math.PI * 1.4), rust, e * 0.85, 0.25, 0.1); h.rotation.y = Math.PI / 2; h.rotation.z = e > 0 ? 0 : Math.PI; }
+    this.eyes = [-1, 1].map((e) => add(head, new THREE.SphereGeometry(0.15, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffb050 }), e * 0.5, 0.15, 0.95));
+    this.legs = []; for (const [x, z] of [[-0.75, -1.2], [0.75, -1.2], [-0.75, 1.2], [0.75, 1.2]]) { const g = new THREE.Group(); g.position.set(x, 1.2, z); b.add(g); add(g, new THREE.BoxGeometry(0.5, 1.2, 0.5), dark, 0, -0.6, 0); this.legs.push(g); }
+    this.glow = glowSprite(0x9ac8ff, 0.01, 0.7); this.glow.position.y = 2; this.obj.add(this.glow);
+    this.sleepPose();
+  }
+  stones() { return this.G.lode ? this.G.lode.mags.filter((m) => m.ram) : []; }
+  sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.pos.x, this.pos.z, this.pos.y + 4); this.phase = 'stalk'; this.phT = 2; this.pin = null; this.pinT = 0; this.obj.position.copy(this.pos); this.obj.rotation.set(0, Math.PI, 0); this.body.rotation.set(0, 0, 0); this.obj.visible = !this.dead; }
+  reset() { super.reset(); for (const m of this.stones()) { m.hot = true; this.G.lode.look(m); } }
+  get open() { return this.phase === 'pinned'; }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 2.0, this.pos.z); }
+  close() { this.pinT = Math.min(this.pinT, 0.4); }
+  // the nearest thing that pulls it: a cool stone of its field (or of the moor) or a standing Terra pillar
+  puller() { const Lo = this.G.lode; if (!Lo) return null; let best = null, bd = RAM_PULL; for (const m of Lo.actives()) { if (m.dock && !m.ram) continue; const d = Math.hypot(m.pos.x - this.pos.x, m.pos.z - this.pos.z); if (d < bd) { bd = d; best = m; } } return best; }
+  tearFree() { const G = this.G, m = this.pin; this.pin = null; this.phase = 'stalk'; this.phT = 1.4; this.took = 0;
+    if (m?.pillar) m.pillar.life = Math.min(m.pillar.life, 0.05); else if (m) G.lode.heat(m);
+    this.ringOut(this.pos.clone(), 0x9ac8ff, 9); sfx('thud'); G.shake(0.6); rumble(0.9, 0.6, 400); G.ui.hint('It tears free, and the stone glows hot from the struggle.', 4); }
+  update(dt) {
+    if (this.dead) { this.obj.visible = false; return; }
+    if (!this.tick(dt)) { this.obj.position.copy(this.pos); return; }
+    const G = this.G, pl = G.player, p = this.pos, toP = v3.set(pl.pos.x - p.x, 0, pl.pos.z - p.z), dP = toP.length() || 1;
+    const move = (vx, vz) => { const nx = p.x + vx * dt, nz = p.z + vz * dt, gy = groundAt(nx, nz, p.y + 2); if (gy === -Infinity || gy < p.y - 2.5 || Math.hypot(nx - this.home.x, nz - this.home.z) > 20) return false; p.x = nx; p.z = nz; p.y = gy; return true; };
+    const face = (x, z, k) => { const want = Math.atan2(x, z); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += Math.max(-k * dt, Math.min(k * dt, d)); };
+    // the pull: anything that pulls within reach drags it in and pins it
+    if (this.phase !== 'pinned') { const m = this.puller(); if (m) { const dx = m.pos.x - p.x, dz = m.pos.z - p.z, d = Math.hypot(dx, dz), rr = m.r + 1.9;
+      if (d > rr) { move(dx / d * 12, dz / d * 12); face(-dx, -dz, 8); if (Math.random() < dt * 30) spawn(v3b.copy(p).lerp(m.pos, Math.random()).setY(p.y + 1.5), { x: 0, y: 0.6, z: 0 }, { color: 0x9ac8ff, life: 0.35, size: 0.4 }); }
+      else { this.phase = 'pinned'; this.pin = m; this.pinT = PIN_T; this.took = 0; sfx('clang'); sfx('thud'); G.shake(0.5); rumble(0.8, 0.6, 300); burst(this.hitSphere().clone(), { n: 50, color: 0x9ac8ff, speed: 8, life: 0.8, size: 0.5 });
+        G.ui.banner('the stone has it', 'Held fast!', 'Strike while it struggles'); G.hintOnce('lode-guard-open', 'Held! Hit it now, or pound the ground beside it.', 5); }
+      this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 14 + i) * 0.5); this.pose(); return; } }
+    if (this.phase === 'pinned') { this.pinT -= dt; this.body.rotation.z = Math.sin(this.t * 22) * 0.06; this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 18 + i * 1.7) * 0.6); if (this.pinT <= 0) this.tearFree(); this.pose(); return; }
+    this.body.rotation.z = 0;
+    if (this.phase === 'stalk') { face(toP.x, toP.z, 3); if (dP > 5) move(Math.sin(this.yaw) * 3.2, Math.cos(this.yaw) * 3.2); this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 7 + (i % 2) * Math.PI) * 0.4);
+      if ((this.phT -= dt) <= 0) { this.phase = 'paw'; this.phT = 0.9; sfx('dodge'); } }
+    else if (this.phase === 'paw') { face(toP.x, toP.z, 6); this.legs[2].rotation.x = Math.sin(this.t * 16) * 0.8; if (Math.random() < dt * 20) spawn(v3b.set(p.x + Math.sin(this.yaw) * 1.5, p.y + 0.2, p.z + Math.cos(this.yaw) * 1.5), { x: (Math.random() - 0.5) * 2, y: 1.5, z: (Math.random() - 0.5) * 2 }, { color: 0x9a9080, life: 0.6, size: 0.6 });
+      if ((this.phT -= dt) <= 0) { this.phase = 'charge'; this.phT = 1.5; this.dir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); sfx('thud'); G.hintOnce('lode-guard-charge', 'It charges! Jump aside, or lead it past a cool stone.', 6); } }
+    else if (this.phase === 'charge') { const ok = move(this.dir.x * 14, this.dir.z * 14); this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 20 + (i % 2) * Math.PI) * 0.7);
+      if (!ok || (this.phT -= dt) <= 0) { this.phase = 'stalk'; this.phT = 2.2; this.ringOut(p.clone(), 0xc8b8a0, 8); } }
+    this.touch(2.2, 3.2); this.pose();
+  }
+  pose() { const o = this.obj; o.position.copy(this.pos); o.rotation.set(0, this.yaw, 0); for (const m of this.eyes) m.material.color.setHex(this.phase === 'pinned' ? 0x9ac8ff : 0xffb050); this.glow.scale.setScalar(this.phase === 'pinned' ? 5 : 0.01); }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; if (this.open) this.hurt(1, pos.clone()); else this.clang(pos.clone()); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; if (this.open) this.hurt(1, pos.clone()); else this.clang(pos.clone()); return true; }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 9 && (dx * f.x + dz * f.z) / (d || 1) > 0.4) this.hurt(1, this.hitSphere().clone()); }
+  pound(q) { if (this.open && Math.hypot(q.x - this.pos.x, q.z - this.pos.z) < 5) this.hurt(2, q.clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.2; }
+  targets(consider, wantFire, wantWater) { if (!this.awake) return; const k = this.G.spells.kind, p = this.G.player.pos;
+    if (this.open && (wantFire || k === 'ember' || k === 'gale')) consider(this.hitSphere().clone(), 0.5);
+    if ((wantWater || k === 'tide') && !this.open) for (const m of this.stones()) if (m.hot && Math.hypot(m.pos.x - p.x, m.pos.z - p.z) < 22) consider(this.G.lode.aimPt(m), 0.45); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Hauler(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

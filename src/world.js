@@ -39,13 +39,14 @@ export const YEAR = { x: 2200, y: 8, z: 4400 }; // the wood where every spell is
 export const TIND = { x: -2200, y: 8, z: 4400 };
 export const WOOL = { x: -2200, y: 8, z: -4400 }; // the downs where the glowing flock grazes
 export const TRUN = { x: 4400, y: 8, z: 2200 }; // the old quarry lines, where the carts still run
+export const LODE = { x: 4400, y: 8, z: -2200 }; // the moor of lodestones, where iron is drawn to the standing stones
 export const WEIR = { x: 2200, y: 10, z: -4400 }; // the terraced hill where water finds its way down stone channels // the heath where fire runs through the dry grass
 export const TEE = { x: -4300, y: 6, z: 0 }; // the meadow of scales, where the heavier pan sinks
 export const BUB = { x: -3300, y: 6, z: -3300 }; // the sea of bubbles: anemones blow them, you ride them up
 export const CAP = { x: 3300, y: 6, z: 3300 }; // the mushroom wood, where caps grow, shrink and throw you
 export const ECHO = { x: -3300, y: 10, z: 3300 }; // the valley of echoes, where a spell cast on an echo stone is cast again
 export const PRISM = { x: 3300, y: 8, z: -3300 }; // the world of crystals that keep the last spell
-export const SOLO = ['rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun']; // the worlds of one isle each, with their own rule module
+export const SOLO = ['rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode']; // the worlds of one isle each, with their own rule module
 export const SUN = { x: 2300, y: 30, z: -2300 }; // the sun itself: a crown of gold stone on its dimming surface, where Orrin went
 export const SCOURTS = [{ x: 0, z: -27, a: 0 }, { x: 23.4, z: 13.5, a: 2.094 }, { x: -23.4, z: 13.5, a: 4.189 }]; // the three mirror courts, in design coordinates
 export const TIDE = { x: 0, y: 4, z: -3200 }; // the sea world: a basin whose sea breathes in and out
@@ -105,6 +106,15 @@ function woolH(x, z) { const M = WO.mesa, C = WO.crag, dm = Math.hypot(x - M.x, 
 // Trundlewick's ground (design coordinates): a quarry plain; the depot on a low rise in the north-west (the yard runs down
 // west from it), the east mesa the incline climbs, flat ground round the guardian's loop in the south-west
 export const TR = { base: 1.5, depot: { x: -3, z: -16, r0: 3, r1: 15, h: 3 }, mesa: { x: 26, z: -2, r: 8, h: 12 }, heart: { x: 9, z: 24 }, guard: { x: -24, z: 24 }, loopR: 6 };
+// Lodemoor in design units (the island carries S: SC): a slate heath; a walled court in the east, the west crag (a cliff all
+// round, so only the iron stair climbs it), an arch in the south-east, flat ground round the guardian in the north-west
+export const LD = { base: 1.5, court: { x: 24, z: -4, half: 7 }, crag: { x: -26, z: 6, r: 6, h: 8 }, arch: { x: 20, z: 22 }, heart: { x: -8, z: 20 }, guard: { x: -20, z: -20 } };
+function lodeH(x, z) { const C = LD.court, K = LD.crag, A = LD.arch, Gd = LD.guard, dc = Math.max(Math.abs(x - C.x), Math.abs(z - C.z)), dg = Math.hypot(x - Gd.x, z - Gd.z), dk = Math.hypot(x - K.x, z - K.z);
+  let y = LD.base + (fbm(x * 0.05 + 11, z * 0.05 + 41) - 0.5) * 1.4 * (1 - sstep(34, 42, Math.hypot(x, z)));
+  for (const [kx, kz, kr, kh] of [[-4, -6, 4, 1.8], [6, -24, 3.5, 1.6], [34, 20, 3, 1.4], [-10, 34, 3, 1.2]]) y += kh * (1 - sstep(kr * 0.4, kr, Math.hypot(x - kx, z - kz))); // rocky knolls
+  y = y + (LD.base - y) * (1 - sstep(C.half + 1, C.half + 4, dc)); y = y + (LD.base - y) * (1 - sstep(8, 11, dg)) * 0.85; y = y + (LD.base - y) * (1 - sstep(5, 8, Math.hypot(x - A.x, z - A.z)));
+  y = y + (LD.base - y) * (1 - sstep(K.r + 1, K.r + 5, dk));
+  return Math.max(y, LD.base + K.h * (1 - sstep(K.r, K.r + 0.25, dk))); }
 function trunH(x, z) { const M = TR.mesa, D = TR.depot, dm = Math.hypot(x - M.x, z - M.z), dd = Math.hypot(x - D.x, z - D.z);
   let y = TR.base + (fbm(x * 0.04 + 31, z * 0.04 + 7) - 0.5) * 1.1 * (1 - sstep(34, 42, Math.hypot(x, z))) * sstep(M.r + 1, M.r + 4, dm);
   y += D.h * (1 - sstep(D.r0, D.r1, dd));
@@ -206,6 +216,9 @@ export const ISLANDS = [
   { id: 'tindW', cx: TIND.x - 108, cy: TIND.y + 2, cz: TIND.z + 16, R: 9, depth: 14, seed: 323, wob: 0.06, grass: 1, noBlades: true, pal: 'tind', h: () => 0, paths: [] },
   { id: 'trun', S: SC, cx: TRUN.x, cy: TRUN.y, cz: TRUN.z, R: 44, depth: 30, seed: 361, wob: 0.06, grass: 1, pal: 'trun', h: trunH, paths: [[[-4, 15.6], [0, 13.2], [3, 11.5], [12, 6]], [[0, -31], [0, -44]], [[-6, -12], [-10, -11], [-17, -8.4], [-21, -4], [-25, 3], [-27, 8.5]], [[-17, -8.4], [-22, -7.6], [-28.5, -7], [-33, -7.2], [-44, -7]], [[-28.5, -7], [-31.5, -10.5], [-34.5, -17]], [[28, 13.2], [28.2, 15.6], [28.4, 18.2]], Array.from({ length: 13 }, (_, k) => [TR.guard.x + Math.cos(k / 12 * 6.2832) * TR.loopR, TR.guard.z + Math.sin(k / 12 * 6.2832) * TR.loopR])] },
   { id: 'trunN', cx: TRUN.x, cy: TRUN.y - 6, cz: TRUN.z - 152, R: 12, depth: 14, seed: 363, wob: 0.06, grass: 1, pal: 'trun', h: (x, z) => 0.2 * g(x, z, 5), paths: [] },
+  { id: 'lode', S: SC, cx: LODE.x, cy: LODE.y, cz: LODE.z, R: 44, depth: 30, seed: 371, wob: 0.06, grass: 1, pal: 'lode', h: lodeH, paths: [] },
+  { id: 'lodeN', cx: LODE.x, cy: LODE.y, cz: LODE.z - 120, R: 12, depth: 14, seed: 373, wob: 0.06, grass: 1, pal: 'lode', h: (x, z) => 0.3 * g(x, z, 5), paths: [] },
+  { id: 'lstar', cx: LODE.x + 112, cy: LODE.y, cz: LODE.z + 20, R: 24, depth: 18, seed: 379, wob: 0.06, grass: 1, pal: 'lode', h: (x, z) => 0.3 * g(x, z, 6), paths: [] }, // the Lodestar
   { id: 'tround', cx: TRUN.x + 118, cy: TRUN.y, cz: TRUN.z + 24, R: 24, depth: 18, seed: 367, wob: 0.06, grass: 1, pal: 'trun', h: (x, z) => 0.3 * g(x, z, 6), paths: [] },
   { id: 'trunW', cx: TRUN.x - 142, cy: TRUN.y - 4, cz: TRUN.z - 10, R: 12, depth: 14, seed: 365, wob: 0.06, grass: 1, pal: 'trun', h: (x, z) => 0.2 * g(x, z, 5), paths: [] },
   { id: 'wool', S: SC, cx: WOOL.x, cy: WOOL.y, cz: WOOL.z, R: 44, depth: 30, seed: 351, wob: 0.06, grass: 1, pal: 'wool', h: woolH, paths: [] },
@@ -288,12 +301,12 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { tround: 'trun', trun: 'trun', trunN: 'trun', trunW: 'trun', wool: 'wool', woolW: 'wool', wbarn: 'wool', weir: 'weir', weirN: 'weir', weirW: 'weir', wstair: 'weir', tind: 'tind', tindN: 'tind', tindW: 'tind', tgran: 'tind', year: 'year', yearW: 'year', yalm: 'year', ring: 'ring', ringW: 'ring', rgyre: 'ring', roll: 'roll', rollW: 'roll', rmill: 'roll', tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { lode: 'lode', lodeN: 'lode', lstar: 'lode', tround: 'trun', trun: 'trun', trunN: 'trun', trunW: 'trun', wool: 'wool', woolW: 'wool', wbarn: 'wool', weir: 'weir', weirN: 'weir', weirW: 'weir', wstair: 'weir', tind: 'tind', tindN: 'tind', tindW: 'tind', tgran: 'tind', year: 'year', yearW: 'year', yalm: 'year', ring: 'ring', ringW: 'ring', rgyre: 'ring', roll: 'roll', rollW: 'roll', rmill: 'roll', tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
 export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
-export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
+export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
 export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
   const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
   return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);
@@ -391,7 +404,7 @@ export function rampAt(x, z, yRef) {
 
 // ---------- colours ----------
 const C = (h) => new THREE.Color(h);
-const PAL = { trunGrass: C(0xa8b064), trunGravel: C(0xb0a08a), trunRust: C(0x9a6a48), trunDark: C(0x4a4440), woolGrass: C(0x86bc62), woolHeath: C(0xa48ab0), woolStone: C(0xa8a296), woolDark: C(0x5a5a50), weirGrass: C(0x6aa858), weirMoss: C(0x4a8a5a), weirStone: C(0x8a9088), weirDark: C(0x4a5450), tindGrass: C(0xa8904a), tindRust: C(0x8a6a3a), tindRock: C(0x7a6a5a), tindDark: C(0x3e322a), yearGrass: C(0x6a9a58), yearMoss: C(0xa8a868), yearStone: C(0x9a9080), yearDark: C(0x5a5048), ringGrass: C(0x6a8a6e), ringMoss: C(0x9aa86a), ringStone: C(0x8a8aa0), ringDark: C(0x484a5a), rollGrass: C(0x7a8a58), rollHeath: C(0x8a6a86), rollRock: C(0x8e887a), rollDark: C(0x4e4c44), teeGrass: C(0x8aa048), teeGold: C(0xd8b860), teeClay: C(0xb8784e), teeDark: C(0x5a6a34), bubSand: C(0xd8ccb0), bubCoral: C(0xe08a8a), bubTeal: C(0x4a9aa0), capMoss: C(0x4a6a4e), capDark: C(0x2e3e36), capLilac: C(0x8a6a9a), sage: C(0x7a9a86), sageD: C(0x4e6a5a), mistStone: C(0xb8c4c0), amethyst: C(0x7a6a9a), amethystD: C(0x4e4270), prismTeal: C(0x5aa8a8), slate: C(0x6a7484), slateDark: C(0x4a5262), stormMoss: C(0x4a7a5a), sand: C(0xd8b47a), sandDark: C(0xb08a58), moonDust: C(0x7e8292), moonDark: C(0x4a4e62), moonPale: C(0xa8acbc), jungle: C(0x3f9a3a), jungleB: C(0x2c7a40), earth: C(0x9a6a3a), sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
+const PAL = { lodeHeath: C(0x7e8c74), lodeSlate: C(0x6c7282), lodeRust: C(0x8a5e4c), lodeDark: C(0x3a3e4a), trunGrass: C(0xa8b064), trunGravel: C(0xb0a08a), trunRust: C(0x9a6a48), trunDark: C(0x4a4440), woolGrass: C(0x86bc62), woolHeath: C(0xa48ab0), woolStone: C(0xa8a296), woolDark: C(0x5a5a50), weirGrass: C(0x6aa858), weirMoss: C(0x4a8a5a), weirStone: C(0x8a9088), weirDark: C(0x4a5450), tindGrass: C(0xa8904a), tindRust: C(0x8a6a3a), tindRock: C(0x7a6a5a), tindDark: C(0x3e322a), yearGrass: C(0x6a9a58), yearMoss: C(0xa8a868), yearStone: C(0x9a9080), yearDark: C(0x5a5048), ringGrass: C(0x6a8a6e), ringMoss: C(0x9aa86a), ringStone: C(0x8a8aa0), ringDark: C(0x484a5a), rollGrass: C(0x7a8a58), rollHeath: C(0x8a6a86), rollRock: C(0x8e887a), rollDark: C(0x4e4c44), teeGrass: C(0x8aa048), teeGold: C(0xd8b860), teeClay: C(0xb8784e), teeDark: C(0x5a6a34), bubSand: C(0xd8ccb0), bubCoral: C(0xe08a8a), bubTeal: C(0x4a9aa0), capMoss: C(0x4a6a4e), capDark: C(0x2e3e36), capLilac: C(0x8a6a9a), sage: C(0x7a9a86), sageD: C(0x4e6a5a), mistStone: C(0xb8c4c0), amethyst: C(0x7a6a9a), amethystD: C(0x4e4270), prismTeal: C(0x5aa8a8), slate: C(0x6a7484), slateDark: C(0x4a5262), stormMoss: C(0x4a7a5a), sand: C(0xd8b47a), sandDark: C(0xb08a58), moonDust: C(0x7e8292), moonDark: C(0x4a4e62), moonPale: C(0xa8acbc), jungle: C(0x3f9a3a), jungleB: C(0x2c7a40), earth: C(0x9a6a3a), sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
 function distToPaths(isl, lx, lz) {
   let best = 1e9;
   for (const p of isl.paths) for (let i = 0; i < p.length - 1; i++) {
@@ -440,6 +453,9 @@ function surface(isl, lx, lz) {
   }
   if (isl.pal === 'roll') { // upland grass, heather in the hollows, grey rock where it is steep or worn
     tmpC.copy(PAL.rollGrass).lerp(PAL.rollHeath, (1 - sstep(0.3, 0.55, n)) * 0.5).lerp(PAL.rollRock, rocky * 0.9).lerp(PAL.rollRock, pth * 0.5);
+  } else
+  if (isl.pal === 'lode') { // slate heath: grey-green, slate where it is steep, rust in the hollows
+    tmpC.copy(PAL.lodeHeath).lerp(PAL.lodeRust, (1 - sstep(0.3, 0.5, n)) * 0.3).lerp(PAL.lodeSlate, rocky * 0.9).lerp(PAL.lodeSlate, pth * 0.5);
   } else
   if (isl.pal === 'trun') { // dry quarry grass, gravel in the hollows, rust-red rock where it is steep
     tmpC.copy(PAL.trunGrass).lerp(PAL.trunGravel, (1 - sstep(0.3, 0.55, n)) * 0.5).lerp(PAL.trunRust, rocky * 0.85).lerp(PAL.trunGravel, pth * 0.6);
@@ -535,6 +551,7 @@ function buildIsland(isl, collide = true) {
     if (isl.pal === 'cap') { c.lerp(PAL.capDark, 0.6); }
     if (isl.pal === 'bub') { c.lerp(PAL.bubTeal, 0.6); }
     if (isl.pal === 'roll') { c.lerp(PAL.rollRock, 0.6).lerp(PAL.rollDark, k <= 1 ? 0.3 : 0); }
+    if (isl.pal === 'lode') { c.lerp(PAL.lodeSlate, 0.6).lerp(PAL.lodeDark, k <= 1 ? 0.3 : 0); }
     if (isl.pal === 'trun') { c.lerp(PAL.trunRust, 0.55).lerp(PAL.trunDark, k <= 1 ? 0.3 : 0); }
     if (isl.pal === 'wool') { c.lerp(PAL.woolStone, 0.6).lerp(PAL.woolDark, k <= 1 ? 0.3 : 0); }
     if (isl.pal === 'weir') { c.lerp(PAL.weirStone, 0.6).lerp(PAL.weirDark, k <= 1 ? 0.3 : 0); }
