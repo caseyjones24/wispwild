@@ -77,7 +77,7 @@ export class Moon {
   solidHit() { return false; }
   interact() { return null; }
   update(dt) {
-    const G = this.G; this.t += dt; G.gravK = G.level === 'moon' ? MOON_GRAV : 1; if (G.level !== 'moon') return;
+    const G = this.G; this.t += dt; G.gravK = G.level === 'moon' ? MOON_GRAV : G.charms?.on('moon') ? 0.82 : 1; if (G.level !== 'moon') return;
     for (const l of this.lamps) l.update(dt, G);
     for (const b of this.bridges) {
       if (b.lantern) { const L = b.lantern; L.t += (L.want - L.t) * Math.min(1, dt * 1.6); const p = b.a.clone().lerp(b.b, L.t); L.g.position.set(p.x, p.y + 4 + Math.sin(this.t * 2) * 0.15, p.z); L.g.rotation.y += dt; }

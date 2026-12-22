@@ -1,13 +1,15 @@
 // Guardian charms: each world guardian, once beaten, leaves a charm. Two can be worn at once (pause menu).
 // Each bends one rule rather than adding numbers. The effects live where the rule does:
 // slag in spells.js (ember bolts), brass in spells.js (gale cooldown), rime in spells.js (waterAt) and rime.js (cold),
-// pearl in skyray.js (strength) and apply() here (mote magnet).
+// pearl in skyray.js (strength) and apply() here (mote magnet), seed in update() here, moon in moon.js (G.gravK).
 import { sfx } from './audio.js';
 
 export const CHARMS = {
   slag: { guard: 'cinder', name: 'Slag Charm', from: 'the Slag Titan', desc: 'Ember bolts burst into fire where they land', color: '#ff8a4a' },
   brass: { guard: 'clock', name: 'Brass Charm', from: 'the Brass Sentinel', desc: 'Gale is ready again twice as fast', color: '#e8c070' },
   rime: { guard: 'rime', name: 'Rime Charm', from: 'the Rimewarden', desc: 'Tide freezes foes at once, and the cold bites half as hard', color: '#c8ecff' },
+  seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
+  moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
   pearl: { guard: 'tide', name: 'Pearl Charm', from: 'the Leviathan', desc: 'Loft flies twice as long, and motes drift to you from farther away', color: '#f4e4ff' },
 };
 const MAX_WORN = 2;
@@ -24,6 +26,7 @@ export class Charms {
     const w = this.G.state.charms; if (w.includes(k)) w.splice(w.indexOf(k), 1); else { if (w.length >= MAX_WORN) w.shift(); w.push(k); }
     sfx('ui'); this.G.applyUpgrades(); this.hud(); this.G.save();
   }
+  update(dt) { const pl = this.G.player; if (!this.on('seed') || pl.hp >= pl.maxHp || pl.hp <= 0) { this.grow = 0; return; } if ((this.grow = (this.grow || 0) + dt) > 40) { this.grow = 0; pl.hp += 1; sfx('chime'); this.G.ui.hint('The Seed Charm grows a heart back.', 3); } }
   apply() { if (this.on('pearl')) this.G.magnet += 5; } // called at the end of applyUpgrades
   found(guardId) { // a guardian was just beaten
     const k = BY_GUARD[guardId]; if (!k) return; const c = CHARMS[k], w = this.G.state.charms;

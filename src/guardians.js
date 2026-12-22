@@ -273,14 +273,92 @@ class Titan extends Guardian {
   targets(consider, wantFire, wantWater) { if (!this.awake) return; if (wantWater && this.stone <= 0) consider(this.hitSphere().clone(), 0.5); if (this.stone > 0 && this.G.spells.kind === 'terra') consider(this.pos.clone().setY(this.pos.y + 0.3), 0.8); }
 }
 
+// ---------- Bloomreach: the Thornmother ----------
+// A huge closed bud on a mound of thorns. Fire is turned away by its thorns. Water makes it bloom: three splashes and its
+// petals open on a glowing heart, and while it is open anything hurts it. It spits seed pods that root into thorn rings.
+class Thornmother extends Guardian {
+  constructor(G) {
+    super(G, 'bloom', 'the Thornmother', 'bloom', 8, 4); this.heartKey = 'heart13'; this.intro = 'Water makes it bloom'; this.hint = 'Thorns turn fire away. Water it: three splashes and it opens.';
+    this.home = P('bloom', 0, 14); this.pos.copy(this.home); this.wet = 0; this.wetT = 0; this.openT = 0; this.shotT = 3; this.ringT = 5;
+    const green = patchLit(new THREE.MeshLambertMaterial({ color: 0x3a6a2a, flatShading: true })), thorn = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a2a3a, flatShading: true }));
+    const g = this.obj, add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    add(new THREE.SphereGeometry(3, 12, 8, 0, 6.283, 0, 1.4), green, 0, 0, 0);
+    for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, t = add(new THREE.ConeGeometry(0.3, 2.4, 4), thorn, Math.cos(a) * 2.6, 1.2 + (i % 3) * 0.5, Math.sin(a) * 2.6); t.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); }
+    this.stem = add(new THREE.CylinderGeometry(0.5, 0.8, 4, 8), green, 0, 4.5, 0); this.head = new THREE.Group(); this.head.position.y = 7; g.add(this.head);
+    this.core = add(new THREE.IcosahedronGeometry(0.9, 1), new THREE.MeshBasicMaterial({ color: 0xffe070 }), 0, 0, 0, this.head); this.coreGlow = glowSprite(0xffe070, 0.01, 0.8); this.head.add(this.coreGlow);
+    this.petals = []; for (let i = 0; i < 6; i++) { const piv = new THREE.Group(); piv.rotation.y = i / 6 * 6.283; this.head.add(piv); const pm = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 6), patchLit(new THREE.MeshLambertMaterial({ color: 0xc03a6a, flatShading: true }))); pm.scale.set(0.6, 1.3, 0.25); pm.position.set(0, 1.3, 0.9); const hold = new THREE.Group(); hold.add(pm); piv.add(hold); this.petals.push(hold); }
+    this.sleepPose();
+  }
+  sleepPose() { this.wet = 0; this.openT = 0; this.obj.position.copy(this.home); this.obj.visible = !this.dead; this.petals.forEach((p) => p.rotation.x = -0.1); }
+  get open() { return this.openT > 0; }
+  close() { this.openT = Math.min(this.openT, 0.4); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 7, this.pos.z); }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, d = Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z);
+    if (this.openT > 0) { this.openT -= dt; if (this.openT <= 0) { this.wet = 0; this.ringOut(p, 0xc03a6a, 8); sfx('burn'); } }
+    else { if ((this.wetT -= dt) <= 0) this.wet = 0;
+      if ((this.shotT -= dt) <= 0) { this.shotT = 2.2; const from = this.hitSphere().clone(); this.shoot(from, v3.set(pl.pos.x + pl.vel.x * 0.5, pl.pos.y + 0.5, pl.pos.z + pl.vel.z * 0.5), 11, 0x9ad04a, 0.9); }
+      if ((this.ringT -= dt) <= 0) { this.ringT = d < 9 ? 3.5 : 6; this.ringOut(p, 0x6a3a4a, 8); } }
+    const want = this.openT > 0 ? 1.3 : -0.1 + this.wet * 0.25; this.petals.forEach((q) => q.rotation.x += (want - q.rotation.x) * Math.min(1, dt * 4));
+    this.coreGlow.scale.setScalar(this.openT > 0 ? 5 : 0.01); this.head.rotation.y += dt * (this.openT > 0 ? 0.2 : 0.6); this.stem.material.emissive?.setHex(this.hitT > 0 ? 0x5a3a10 : 0);
+    this.obj.position.copy(p); this.touch(3.2, 4);
+  }
+  waterAt(pos, r) { if (!this.awake) return false; const hs = this.hitSphere(); if (Math.hypot(pos.x - hs.x, pos.z - hs.z) > 3.6 + r || pos.y > hs.y + 3) return false;
+    if (this.open) { this.hurt(1, pos); return true; } this.wet++; this.wetT = 6; sfx('splash');
+    if (this.wet >= 3) { this.openT = 6.5; this.took = 0; sfx('chime'); this.G.ui.banner('it blooms', 'Now!', 'Its heart is open'); burst(hs, { n: 50, color: 0xff8ac0, speed: 6, life: 0.8, size: 0.5 }); } else this.G.hintOnce('guard-bloom-w', 'It drinks it in. Again!', 4); return true; }
+  fireAt(pos, r) { if (!this.awake) return false; const hs = this.hitSphere(); if (pos.distanceTo(hs) > 2.8 + r && Math.hypot(pos.x - hs.x, pos.z - hs.z) > 3.4) return false; if (this.open) this.hurt(1, pos); else this.clang(pos); return true; }
+  pound(p) { if (this.awake && this.open && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 5) this.hurt(2, this.hitSphere().clone()); }
+  targets(consider, wantFire, wantWater) { if (!this.awake) return; if (this.open || wantWater) consider(this.hitSphere().clone(), 0.5); }
+}
+
+// ---------- Hollowmoon: the Pale Shade ----------
+// A shade of the long night. Out of the light it is only a shadow: spells pass through it. It has two lamps of its own by the
+// heart; light them and lure it into their light, and there it is solid. It puts out a lamp it lingers in.
+class Shade extends Guardian {
+  constructor(G) {
+    super(G, 'moon', 'the Pale Shade', 'moon', 8, 4); this.heartKey = 'heart14'; this.intro = 'Only light makes it solid'; this.hint = 'It is only a shadow in the dark. Light its lamps and draw it into the light.';
+    this.home = P('moon', 0, 8); this.pos.copy(this.home); this.pos.y += 2; this.shotT = 3; this.inLight = 0; this.lingers = 0; this.ang = 0;
+    const g = this.obj; this.body = new THREE.Mesh(new THREE.ConeGeometry(1.6, 5, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0x1a1a30, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); this.body.position.y = 2.5; this.body.rotation.x = Math.PI; g.add(this.body);
+    this.headM = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshBasicMaterial({ color: 0x2a2a48, transparent: true, opacity: 0.4 })); this.headM.position.y = 5.4; g.add(this.headM);
+    this.eyes = [-1, 1].map((s) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 4), new THREE.MeshBasicMaterial({ color: 0xc8d8ff })); e.position.set(s * 0.35, 5.5, 0.85); g.add(e); return e; });
+    this.lamps = [-1, 1].map((s, i) => { const q = P('moon', s * 11, 4); const b = new Brazier('shade' + i, q, G.scene); b.obj.userData.level = 'moon'; b.isle = 'moon'; G.allLamps.push(b); return b; });
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5) + 0.5; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; this.inLight = 0; this.lingers = 0; }
+  litLamp() { return this.lamps.find((l) => l.lit && Math.hypot(l.pos.x - this.pos.x, l.pos.z - this.pos.z) < 6.5) || null; }
+  get open() { return this.inLight > 0; }
+  close() { this.flee = 3; this.inLight = 0; sfx('thunder'); } // driven off; it will come back
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 4, this.pos.z); }
+  update(dt) {
+    for (const l of this.lamps) l.update(dt, this.G);
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz) || 1;
+    // drift toward the player, keeping a little distance; circle
+    this.ang += dt * 0.6; const sp = this.flee > 0 ? -5 : d > 6 ? 3.6 : 1; this.flee = (this.flee || 0) - dt; p.x += (dx / d * sp + Math.cos(this.ang) * 1.2) * dt; p.z += (dz / d * sp + Math.sin(this.ang) * 1.2) * dt;
+    const hp = Math.hypot(p.x - this.home.x, p.z - this.home.z); if (hp > 20) { p.x = this.home.x + (p.x - this.home.x) * 20 / hp; p.z = this.home.z + (p.z - this.home.z) * 20 / hp; }
+    const gy = groundAt(p.x, p.z, p.y + 5); p.y += ((gy === -Infinity ? p.y : gy + 0.5 + Math.sin(this.t * 2) * 0.3) - p.y) * Math.min(1, dt * 3);
+    const L = this.flee > 0 ? null : this.litLamp(); if (L) { if (this.inLight <= 0) this.took = 0; this.inLight = 0.3; if ((this.lingers += dt) > 5) { L.snuff(); this.lingers = 0; sfx('burn'); G.hintOnce('guard-moon-snuff', 'It smothered the lamp. Light it again.', 5); } } else { this.inLight -= dt; this.lingers = Math.max(0, this.lingers - dt); }
+    if ((this.shotT -= dt) <= 0) { this.shotT = this.open ? 3.4 : 2.4; this.shoot(this.hitSphere().clone(), v3.set(pl.pos.x + pl.vel.x * 0.4, pl.pos.y + 1, pl.pos.z + pl.vel.z * 0.4), 12, 0x8a7aff); }
+    const op = this.open ? 0.95 : 0.35; this.body.material.opacity += (op - this.body.material.opacity) * Math.min(1, dt * 5); this.headM.material.opacity = this.body.material.opacity;
+    this.body.material.color.setHex(this.open ? (this.hitT > 0 ? 0xc8c8ff : 0x6a6aa8) : 0x1a1a30); this.headM.material.color.copy(this.body.material.color);
+    this.obj.position.copy(p); this.obj.rotation.y = Math.atan2(dx, dz); if (this.open) this.touch(1.6, 6);
+  }
+  hitAny(pos, r, n) { if (!this.awake) return false; if (pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; if (this.open) { this.hurt(n, pos); return true; } this.G.hintOnce('guard-' + this.id, this.hint, 8); return false; }
+  fireAt(pos, r) { let hit = false; if (this.G.level === 'moon') for (const l of this.lamps) if (!l.lit && l.top.distanceTo(pos) < r + 1.6) { l.light(this.G, true); l.grow = 0; sfx('brazier'); hit = true; } return this.hitAny(pos, r, 1) || hit; }
+  waterAt(pos, r) { return this.hitAny(pos, r, 1); }
+  gust(pl, f) { if (!this.awake) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) { if (this.open) this.hurt(1, this.hitSphere().clone()); else { this.pos.x += f.x * 4; this.pos.z += f.z * 4; sfx('gust'); } } }
+  pound(p) { if (this.awake && this.open && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 4.5) this.hurt(2, this.hitSphere().clone()); }
+  targets(consider, wantFire) { if (this.G.level !== 'moon') return; if (wantFire) for (const l of this.lamps) if (!l.lit && (this.awake || this.G.state.heart14)) consider(l.top, 0.25); if (this.awake && this.open) consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }
   update(dt) { for (const g of this.all) g.update(dt); }
   interact() { return null; }
+  pound(p, r) { for (const g of this.all) g.pound?.(p, r); }
   gust(pl, f) { for (const g of this.all) g.gust?.(pl, f); }
   fireAt(pos, r) { let hit = false; for (const g of this.all) if (g.fireAt(pos, r)) hit = true; return hit; }
   waterAt(pos, r) { let hit = false; for (const g of this.all) if (g.waterAt?.(pos, r)) hit = true; return hit; }

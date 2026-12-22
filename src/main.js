@@ -591,6 +591,7 @@ function update(dt) {
     const at = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(10).add(camera.position);
     camera.position.lerp(v.pos, k); camera.lookAt(at.lerp(v.at, k)); }
   U.uPlayer.value.copy(pl.pos);
+  if (!G.cut && !G.paused) G.charms.update(dt);
   ui.update(dt, input); G.atlas.update(dt, !ui.dialogueActive() && !G.cut && !G.camView && !G.ferry); ui.hearts(pl.hp, pl.maxHp); { const ga = G.guardians.active || G.sun.active, ch = G.missions?.active; if (ga) ui.boss(ga.frac, ga.name.replace(/^the /, 'The ')); else if (ch) ui.boss(Math.max(0, ch.hp / ch.maxHp), ch.name); else ui.boss(G.hush.dead || G.hush.state === 'sleep' ? null : G.hush.hp / G.hush.maxHp); }
   const sp = G.spells, key = s.slot1 && s.slot2 ? comboKey(s.slot1, s.slot2) : null;
   ui.slots(s.slot1, s.slot2, key, s.slot1 ? sp.cd[s.slot1] / COOLDOWN[s.slot1] : 0, s.slot2 ? sp.cd[s.slot2] / COOLDOWN[s.slot2] : 0, sp.cd.combo / COOLDOWN.combo);

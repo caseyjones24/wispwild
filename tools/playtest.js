@@ -208,7 +208,7 @@ const { chromium } = require('playwright');
       for (const g of __G.gloomlings) if (g.add && !g.dead) g.die(__G, false);
       for (const l of __G.arenaLamps) { pl.iframes = 9; T.tp(l.pos.x * 0.6 + h.base.x * 0.4, l.pos.y + 1, l.pos.z * 0.6 + h.base.z * 0.4); T.face(l.pos.x, l.pos.z); __sim(1, { press: [l.light ? 'spell1' : 'spell2'] }); __sim(50); }
       log.push(h.state); if (h.state !== 'exposed') break;
-      for (let i = 0; i < 6 && h.state === 'exposed' && !h.dead; i++) { pl.iframes = 9; T.tp(h.base.x, h.base.y + 1, h.base.z + 9); T.face(h.pos.x, h.pos.z); __sim(1, { press: ['spell1'] }); __sim(28); }
+      for (let i = 0; i < 12 && h.state === 'exposed' && !h.dead; i++) { pl.iframes = 9; T.tp(h.base.x, h.base.y + 1, h.base.z + 9); T.face(h.pos.x, h.pos.z); __sim(1, { press: ['spell1'] }); __sim(28); }
       log.push(h.hp); for (let i = 0; i < 90; i++) { pl.iframes = 9; __sim(1); }
     }
     return { log, dead: h.dead };
@@ -306,7 +306,7 @@ const { chromium } = require('playwright');
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
     out.ship = V.ship.visible;
-    const sail = (id) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && ['clock', 'wisp', 'cinder', 'tide', 'rime'][V.map.sel] !== id; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    const sail = (id) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12 && ['clock', 'wisp', 'cinder', 'tide', 'rime'][V.map.sel] !== id; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
     sail('cinder'); out.there = G.level === 'cinder' && G.region === 'cinder';
     const sl = [s.slot1, s.slot2]; s.slot1 = 'tide'; s.slot2 = 'terra'; pl.hp = pl.maxHp;
     const a = G.P('cinder', 0, 27); T.tp(a.x, a.y + 0.5, a.z); __sim(10); T.face(a.x, a.z - 10); G.spells.cd.tide = 0; __sim(1, { press: ['spell1'] }); __sim(90); const hp = pl.hp; T.runTo(a.x, G.P('cinder', 0, 15).z, 200); out.crossed = pl.hp === hp && pl.pos.z < a.z - 15;
@@ -317,7 +317,7 @@ const { chromium } = require('playwright');
   check('sky-ship: Sable reveals it, sail to Cinderglass, cool the lava, seal three vents, wake the Glass Heart, sail home', r.ship && r.there && r.crossed && r.vents === '111' && r.heart && r.motes >= 40 && r.home, JSON.stringify(r));
   // Cinderglass's other isles: freeze three fountain runs and stoke the forges, sail a raft to each glass bell, douse the ember nests; wake all three hearts
   r = await ev(() => { const G = __G, V = G.voyage, CI = G.cisles, pl = G.player, s = G.state, out = {}; G.peace = true; const sl = [s.slot1, s.slot2];
-    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== 2; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200);
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12 && V.map.sel !== 2; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200);
     const hop = (x, z) => { for (let i = 0; i < 90; i++) { T.face(x, z); const d = Math.hypot(pl.pos.x - x, pl.pos.z - z); __sim(1, { axes: { moveY: d > 0.5 ? -1 : 0 }, held: ['jump'], press: i === 0 ? ['jump'] : [] }); if (i > 10 && pl.grounded) break; } __sim(5); };
     const wake = (id) => { const hp = CI.hearts[id].pos; T.tp(hp.x + 4, hp.y + 0.5, hp.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); };
     s.slot1 = 'tide'; s.slot2 = 'gale';
@@ -336,7 +336,7 @@ const { chromium } = require('playwright');
   // freeze floes across the lake, build ice ledges up the mesa and the spire, light three watchfires, wake the Rime Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, R = G.rime, pl = G.player, s = G.state, out = {}; G.peace = true; const sl = [s.slot1, s.slot2];
     out.found = !!s.wonders.rime;
-    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
     sail(4); out.there = G.level === 'rime' && s.checkpoint === 'rime';
     // the cold: stand in the open long enough and it drives you back
     { const p = G.P('rime', -30, 18); T.tp(p.x, p.y + 0.5, p.z); __sim(10); const hp = pl.hp; __sim(60 * 22); out.chilled = pl.hp === hp - 1 && R.warmth > 0.5; pl.hp = pl.maxHp; }
@@ -368,7 +368,7 @@ const { chromium } = require('playwright');
   // Clockroot: waking Rimehollow puts it on the map; wind turns gears, gears drive a lift, cog stairs and a swing arm; wind three clocks, wake the Root Heart
   r = await ev(() => { const G = __G, V = G.voyage, C = G.clock, pl = G.player, s = G.state, out = {}; G.peace = true; const sl = [s.slot1, s.slot2];
     out.found = !!s.wonders.clock;
-    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
     sail(0); out.there = G.level === 'clock' && s.checkpoint === 'clock';
     const go = (x, z, max = 600) => { for (let i = 0; i < max; i++) { const q = pl.pos; if (Math.hypot(x - q.x, z - q.z) < 0.6) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 } }); } return false; };
     const hop = (x, z) => { const p = pl.pos; __cam.yaw = Math.atan2(x - p.x, z - p.z) - Math.PI; __sim(1, { press: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 80; i++) { const q = pl.pos, d = Math.hypot(x - q.x, z - q.z); __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { held: ['jump'], axes: { moveY: d > 0.35 ? -Math.min(1, d) : 0 } }); if (pl.grounded && i > 8) break; } __sim(5); };
@@ -395,7 +395,7 @@ const { chromium } = require('playwright');
   // three conch shrines, the sea stack, the Tide Heart, and with every world awake, the last ending
   r = await ev(() => { const G = __G, V = G.voyage, D = G.tide, pl = G.player, s = G.state, out = {}; G.peace = true; const sl = [s.slot1, s.slot2];
     out.found = !!s.wonders.tide;
-    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
     sail(3); out.there = G.level === 'tide' && s.checkpoint === 'tide';
     const go = (x, z, max = 900) => { for (let i = 0; i < max; i++) { const q = pl.pos; if (Math.hypot(x - q.x, z - q.z) < 0.7) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 } }); } return false; };
     const hop = (x, z) => { const p = pl.pos; __cam.yaw = Math.atan2(x - p.x, z - p.z) - Math.PI; __sim(1, { press: ['jump'], axes: { moveY: -1 } }); for (let i = 0; i < 80; i++) { const q = pl.pos, d = Math.hypot(x - q.x, z - q.z); __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { held: ['jump'], axes: { moveY: d > 0.35 ? -Math.min(1, d) : 0 } }); if (pl.grounded && i > 8) break; } __sim(5); };
@@ -422,7 +422,7 @@ const { chromium } = require('playwright');
   check('Tidewell: found by waking Clockroot; the sandbar at low tide, swept from it at high tide, rafts at high tide, Terra over the deep, the sea stack, the Tide Heart, and the five-worlds ending', r.found && r.there && r.east && r.swept && r.north && r.stack && r.west && r.heart && r.motes >= 50 && r.solar && r.open && r.title === 'Five Worlds' && r.closed && r.home, JSON.stringify(r));
   // the guardians: with each heart awake, a guardian wakes near it; each is beaten with its world's rule
   r = await ev(() => { const G = __G, V = G.voyage, pl = G.player, s = G.state, GU = G.guardians, out = { log: [] }; const sl = [s.slot1, s.slot2], hp0 = s.maxHp;
-    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 6 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
+    const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
     const near = (g) => { T.tp(g.home.x + 3, g.home.y + 0.5, g.home.z + 8); __sim(60 * 21); T.tp(g.home.x + 3, g.home.y + 0.5, g.home.z + 8); __sim(30); return g.state === 'fight'; };
     const fire = (slot, at) => { pl.hp = pl.maxHp; T.face(at.x, at.z); G.spells.cd.ember = 0; __sim(1, { press: [slot] }); __sim(22); };
     G.peace = false;
