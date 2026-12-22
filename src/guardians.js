@@ -714,9 +714,70 @@ class Rumbleback extends Guardian {
   targets(consider) { if (!this.awake) return; if (this.open) consider(this.hitSphere().clone(), 0.5); else if (this.phase === 'roll' && this.G.spells.kind === 'terra') consider(this.pos.clone().addScaledVector(this.vel, 0.45), 0.5); else if (this.phase === 'roll') consider(this.hitSphere().clone(), 0.3); }
 }
 
+// ---------- Ringwold: the Ringhorn ----------
+// A stag of grey stone whose antlers grow into a ring. It always turns to face you, and the ring of its antlers turns
+// every blow from the front. Hit its back: send a spell (ember, water or a gust) in at one of the eye rings round its
+// home, and it comes out of the twin on the far side, behind it; or slip behind it while it gets its breath after a charge.
+class Ringhorn extends Guardian {
+  constructor(G) {
+    super(G, 'ring', 'the Ringhorn', 'ring', 6, 2); this.heartKey = 'heart23'; this.intro = 'Its antlers turn every blow from the front';
+    this.hint = 'Blows from the front glance off its antlers. Send a spell in at one of the eye rings round its home: it comes out of the twin, behind the Ringhorn. Or get behind it while it rests after a charge.';
+    this.home = P('ring', -20, -18); this.pos.copy(this.home); this.yaw = 0; this.phase = 'watch'; this.phT = 3; this.shotT = 1.5; this.vel = new THREE.Vector3(); this.head = 0;
+    const stone = patchLit(new THREE.MeshLambertMaterial({ color: 0x9a96b0, flatShading: true })), dark = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a586a, flatShading: true }));
+    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    const g = this.obj; add(g, new THREE.SphereGeometry(1.25, 12, 9), stone, 0, 2.3, 0).scale.set(0.95, 0.8, 1.7);
+    for (const x of [-0.65, 0.65]) for (const z of [-1.2, 1.1]) add(g, new THREE.CylinderGeometry(0.24, 0.17, 2.0, 6), dark, x, 1.0, z);
+    add(g, new THREE.ConeGeometry(0.25, 0.7, 5), stone, 0, 2.6, -2.15).rotation.x = -2.2;
+    const nk = this.neck = new THREE.Group(); nk.position.set(0, 2.8, 1.5); g.add(nk);
+    add(nk, new THREE.CylinderGeometry(0.38, 0.5, 1.6, 7), stone, 0, 0.6, 0.2).rotation.x = 0.5;
+    add(nk, new THREE.BoxGeometry(0.62, 0.6, 1.2), stone, 0, 1.35, 0.75); add(nk, new THREE.BoxGeometry(0.4, 0.3, 0.4), dark, 0, 1.2, 1.4);
+    for (const e of [-1, 1]) add(nk, new THREE.SphereGeometry(0.09, 6, 5), new THREE.MeshBasicMaterial({ color: 0xd8c8ff }), e * 0.31, 1.45, 1.05);
+    const ant = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.15, 6, 26), dark); ant.position.set(0, 3.0, 0.5); nk.add(ant);
+    for (let k = 0; k < 7; k++) { const a = Math.PI * (0.15 + k / 6 * 0.7), t = add(nk, new THREE.ConeGeometry(0.08, 0.6, 4), dark, Math.cos(a) * 1.55, 3.0 + Math.sin(a) * 1.55, 0.5); t.rotation.z = a - Math.PI / 2; }
+    this.film = new THREE.Mesh(new THREE.CircleGeometry(1.35, 24), new THREE.MeshBasicMaterial({ color: 0xb8a8ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide })); this.film.position.set(0, 3.0, 0.5); nk.add(this.film);
+    this.backM = new THREE.MeshBasicMaterial({ color: 0x3a3450 }); add(g, new THREE.CircleGeometry(0.55, 12), this.backM, 0, 3.05, -0.9).rotation.x = -Math.PI / 2 + 0.3; // the weak spot: a rune on its back
+    this.glow = glowSprite(0xb8a8ff, 0.01, 0.6); this.glow.position.set(0, 3.2, -0.9); g.add(this.glow);
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.yaw = 0; this.phase = 'watch'; this.phT = 3; this.vel.set(0, 0, 0); this.head = 0; this.obj.position.copy(this.pos); this.obj.rotation.y = 0; this.neck.rotation.x = 0.35; this.obj.visible = !this.dead; }
+  facing() { return v3b.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 2.4, this.pos.z); }
+  backPoint() { const f = this.facing(); return new THREE.Vector3(this.pos.x - f.x * 1.7, this.pos.y + 2.4, this.pos.z - f.z * 1.7); }
+  behind(p) { const dx = p.x - this.pos.x, dz = p.z - this.pos.z, d = Math.hypot(dx, dz) || 1; return (dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / d < -0.25; }
+  close() { if (this.phase === 'recover') this.phT = Math.min(this.phT, 0.5); }
+  blow(p, n = 1) { if (this.behind(p)) this.hurt(n, p.clone()); else { this.clang(p.clone()); this.film.material.opacity = 0.95; } } // the antler ring flares
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos;
+    const toP = v3.set(pl.pos.x - p.x, 0, pl.pos.z - p.z), dP = toP.length() || 1, want = Math.atan2(toP.x, toP.z);
+    const turn = (rate) => { let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += Math.max(-rate * dt, Math.min(rate * dt, d)); };
+    const walk = (to, sp) => { const dx = to.x - p.x, dz = to.z - p.z, d = Math.hypot(dx, dz); if (d < 0.5) return; const nx = p.x + dx / d * sp * dt, nz = p.z + dz / d * sp * dt, gy = groundAt(nx, nz, p.y + 2); if (gy > p.y - 2) { p.x = nx; p.z = nz; p.y = gy; } };
+    const away = Math.hypot(p.x - this.home.x, p.z - this.home.z);
+    if (this.phase === 'watch') { if (away > 2) { walk(this.home, 4.5); this.yaw += Math.atan2(Math.sin(Math.atan2(this.home.x - p.x, this.home.z - p.z) - this.yaw), Math.cos(Math.atan2(this.home.x - p.x, this.home.z - p.z) - this.yaw)) * Math.min(1, dt * 5); } else turn(2.4); this.head += (0 - this.head) * Math.min(1, dt * 4); // back home first, then it watches you
+      if ((this.shotT -= dt) <= 0) { this.shotT = 1.7; const f = this.facing(); this.shoot(new THREE.Vector3(p.x + f.x * 2.2, p.y + 5.8, p.z + f.z * 2.2), new THREE.Vector3(pl.pos.x, pl.pos.y + 1, pl.pos.z), 12, 0xb8a8ff, 0.25); }
+      if ((this.phT -= dt) <= 0 && away < 2.5) { this.phase = 'lower'; this.phT = 0.7; sfx('horn'); } }
+    else if (this.phase === 'lower') { turn(3); this.head = Math.min(1, this.head + dt * 2); if ((this.phT -= dt) <= 0) { this.phase = 'charge'; this.phT = 1.1; this.vel.set(toP.x / dP * 15, 0, toP.z / dP * 15); sfx('thud'); G.shake(0.3); } }
+    else if (this.phase === 'charge') { const nx = p.x + this.vel.x * dt, nz = p.z + this.vel.z * dt, gy = groundAt(nx, nz, p.y + 2);
+      if (gy < p.y - 2.5 || Math.hypot(nx - this.home.x, nz - this.home.z) > 12) this.phT = 0; else { p.x = nx; p.z = nz; p.y = gy; } // it never leaves the ring of eyes
+      if (Math.random() < dt * 25) spawn(v3b.set(p.x, p.y + 0.2, p.z), { x: -this.vel.x * 0.1, y: 1.5, z: -this.vel.z * 0.1 }, { color: 0xa89cc0, life: 0.5, size: 0.4 });
+      if ((this.phT -= dt) <= 0) { this.phase = 'recover'; this.phT = 2.8; this.took = 0; this.ringOut(p.clone(), 0xb8a8ff, 9); sfx('clang'); G.hintOnce('ring-guard-back', 'It is out of breath. Quick, get behind it!', 6); } }
+    else if (this.phase === 'recover') { turn(0.45); walk(this.home, 1.5); this.head += (0.2 - this.head) * Math.min(1, dt * 3); if ((this.phT -= dt) <= 0) { this.phase = 'watch'; this.phT = 3.2; this.took = 0; } }
+    this.neck.rotation.x = 0.1 + this.head * 0.75; this.obj.position.copy(p); this.obj.rotation.y = this.yaw;
+    this.backM.color.setHex(this.hitT > 0 ? 0xffd27a : this.took < this.cap ? 0x8a78c8 : 0x3a3450); this.glow.scale.setScalar(this.took < this.cap ? 2.4 + Math.sin(this.t * 5) * 0.4 : 0.01);
+    this.film.material.opacity += (0.35 - this.film.material.opacity) * Math.min(1, dt * 4);
+    this.touch(this.phase === 'charge' ? 2.5 : 2.1, 4.5);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; this.blow(pos); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; this.blow(pos); return true; }
+  gust(pl, f) { if (!this.awake) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) this.blow(pl.pos); }
+  windHit(B) { this.blow(B.c); }
+  pound(p) { if (this.awake && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 3.8) this.blow(p, 2); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.0; }
+  targets(consider) { if (!this.awake) return; if (this.behind(this.G.player.pos)) consider(this.backPoint(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

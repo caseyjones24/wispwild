@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   // helper inside page
   await ev(() => { window.T = {
     pos: () => { const q = __G.player.pos; return [+q.x.toFixed(2), +q.y.toFixed(2), +q.z.toFixed(2)]; },
-    tp: (x, y, z) => { const V = __G.player.pos.constructor; for (let w = 0; w < 600 && __G.celeb; w++) __sim(1); for (let w = 0; w < 60 && __G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); __G.player.teleport(new V(x, y, z)); __sim(30); }, // a shard celebration freezes play, and a thank-you blocks the helm: see both out first
+    tp: (x, y, z) => { const V = __G.player.pos.constructor; for (let k = 0; k < 4; k++) { for (let w = 0; w < 60 && __G.ui.dialogueActive(); w++) __sim(3, { press: w % 2 ? [] : ['confirm'] }); for (let w = 0; w < 600 && __G.celeb; w++) __sim(1); } __G.player.teleport(new V(x, y, z)); __sim(30); }, // a thank-you blocks the helm and closing it can start a shard celebration, which freezes play: see both out first
     face: (x, z) => { const q = __G.player.pos; __G.player.yaw = Math.atan2(x - q.x, z - q.z); __cam.yaw = __G.player.yaw - Math.PI; },
     // look at one gloomling alone: the others are parked so they cannot steal the aim
     solo: (g) => { T.parked = __G.gloomlings.filter((x) => x !== g && !x.dead); T.parked.forEach((x) => { x.dead = true; }); },
@@ -304,7 +304,7 @@ const { chromium } = require('playwright');
     for (const t of W.stones) { T.tp(t.pos.x + 5, t.pos.y + 1, t.pos.z); T.face(t.pos.x, t.pos.z); __sim(10); G.spells.cd.ember = 0; G.spells.cast('ember'); __sim(50); }
     out.stars = W.stones.filter((t) => t.lit).length; T.tp(W.door.x, W.door.y + 1, W.door.z); __sim(20); __sim(2, { press: ['interact'] }); __sim(60); out.view = !!G.camView; __sim(400); out.back = !G.camView && !pl.frozen;
     out.scope = !!G.state.solved['dusk-stars'] && W.planet.visible; out.blossoms = G.quests.all.length; return out; });
-  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 37, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall and Tumbledown
+  check('wonders: lantern ride to the Ember Tree, six fish, the wind harp, five star stones and the telescope', r.tree && r.fish === 6 && r.fished && r.harp && r.stars === 5 && r.view && r.back && r.scope && r.blossoms === 38, JSON.stringify(r)); // 27, plus one on each of Bloomreach, Hollowmoon, Dunereach, Stormcrest, Prismhold, Echovale, Capwood, Bubblemere, Teeterfall, Tumbledown and Ringwold
   // the sky-ship: Sable points to it once the telescope has found Cinderglass; sail there, cross the lava, seal three vents, wake the Glass Heart, sail home
   r = await ev(() => { const G = __G, V = G.voyage, C = G.cinder, pl = G.player, s = G.state, out = {}; G.peace = false;
     const k = G.keeper.pos; for (let t = 0; t < 5 && !s.ship; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(30); __sim(1, { press: ['confirm'] }); } __sim(10); }
@@ -749,6 +749,33 @@ const { chromium } = require('playwright');
     const c = M.chest.position; T.tp(c.x + 1.5, c.y + 0.5, c.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); await new Promise((res) => setTimeout(res, 80)); __sim(5); for (let w = 0; w < 900 && G.celeb; w++) __sim(1);
     o.done = !!G.state.mill.done && G.dodgeMul > 1.3; const sh = G.missions.shards['roll-mill']; o.shard = !!G.state.solved['m-' + sh.id]; T.unplain(); return o; });
   check('the Rumble Mill: mud and a gust ring the gong, the portcullis rises; mud piles the stream up to climb; a boulder stopped under the overhang is the step to the top; the garrison, the Millstone Greaves', r.seen && r.shut && r.mud && r.gate && r.f1 && r.pile >= 1 && r.f2 && r.step && r.onStep && r.top && r.guards && r.done && r.shard, JSON.stringify(r));
+  // Ringwold, found by waking Tumbledown: what goes in at a ring's open face comes out of its twin's. East: two gusts turn the pen ring to face the
+  // doorway, through it to the beacon pillar; north: ember at the court wall stops, ember in at the eye lights the brazier inside; west: through the
+  // ring to the islet, a gust from the foot of the spire does nothing, a gust in at the eye spins the wheel on top; back again; the heart; Terra
+  // raises the sunk ring, through it to the needle and the blossom; the endless lane (the feat); Wenna's lilies watered through her eye ring
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, R = G.ring, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring']; G.peace = true; T.plain(); o.found = !!s.wonders.ring;
+    const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'ring') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'ring';
+    const walk = (to, n, stop) => { for (let f = 0; f < n; f++) { T.face(to.x, to.z); __sim(1, { axes: { moveY: -1 } }); if (stop && stop()) return true; } return false; }, cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); };
+    const A0 = R.penRing; T.tp(A0.base.x - 8, A0.base.y + 1, A0.base.z); __sim(10); for (let k = 0; k < 2; k++) { T.face(A0.base.x, A0.base.z); R.gust(pl, pl.facing().clone()); __sim(50); } o.turned = Math.abs(A0.yaw + Math.PI / 2) < 0.05;
+    o.up = walk(A0.base, 300, () => pl.pos.y > A0.base.y + 8); __sim(60); o.east = !!s.ring.lamps[0];
+    const N = R.courtC; T.tp(N.x - 12, N.y + 1, N.z); __sim(10); T.face(N.x, N.z); cast('ember'); __sim(60); o.wall = !s.ring.lamps[1];
+    const E = R.northEye; T.tp(E.c.x + E.n.x * 9, E.base.y + 1, E.c.z + E.n.z * 9); __sim(10); T.face(E.c.x, E.c.z); cast('ember'); __sim(80); o.north = !!s.ring.lamps[1];
+    const W = R.westRing; T.tp(W.c.x + W.n.x * 5, W.base.y + 1, W.c.z + W.n.z * 5); __sim(10); o.islet = walk(W.base, 200, () => pl.pos.x < W.base.x - 20); __sim(30);
+    const sp = R.spireTop; T.tp(sp.x + 3, R.wIslet.y + 1, sp.z); __sim(10); T.face(sp.x, sp.z); R.gust(pl, pl.facing().clone()); __sim(10); o.low = !s.ring.lamps[2];
+    const IE = R.isleEye; T.tp(IE.c.x + IE.n.x * 5, IE.base.y + 1, IE.c.z + IE.n.z * 5); __sim(10); T.face(IE.c.x, IE.c.z); cast('gale'); __sim(30); o.west = !!s.ring.lamps[2];
+    const IR = R.isleRing; T.tp(IR.c.x + IR.n.x * 5, IR.base.y + 1, IR.c.z + IR.n.z * 5); __sim(10); o.back = walk(IR.base, 200, () => pl.pos.x > IR.base.x + 20); o.lamps = s.ring.lamps.join('');
+    const hh = R.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart23;
+    const SR = R.sunk; T.tp(SR.base.x + SR.n.x * 5, SR.base.y + 1, SR.base.z + SR.n.z * 5); __sim(10); T.face(SR.base.x, SR.base.z); cast('terra'); __sim(120); o.raised = SR.sunk === 0;
+    o.needle = walk(SR.base, 300, () => pl.pos.y > SR.base.y + 10); const bl = G.quests.blossoms['ring-needle']; __sim(30); walk(bl.pos, 120, () => bl.taken); o.blossom = bl.taken;
+    const LA = R.laneA; T.tp(LA.c.x + LA.n.x * 4, LA.base.y + 1, LA.c.z + LA.n.z * 4); __sim(10); T.face(LA.c.x, LA.c.z); for (let f = 0; f < 600 && R.looped === undefined; f++) __sim(1, { axes: { moveY: -1 } }); o.looped = R.looped !== undefined; __sim(400); o.feat = !!s.solved['m-ring-feat'];
+    const LE = G.folk.lilyEye; T.tp(LE.c.x + LE.n.x * 7, LE.base.y + 1, LE.c.z + LE.n.z * 7); __sim(10); for (let k = 0; k < 3; k++) { T.face(LE.c.x, LE.c.z); cast('tide'); __sim(90); } o.wenna = !!s.folk.talked.wenna;
+    T.unplain(); return o; });
+  check('Ringwold: two gusts turn the pen ring to face you and it takes you up the pillar, ember through an eye into the sealed court, a ring to the islet and a gust through an eye up the spire, the Ring Heart, Terra raises the sunk ring to the needle blossom, the endless lane, Wenna\'s lilies', r.found && r.there && r.turned && r.up && r.east && r.wall && r.north && r.islet && r.low && r.west && r.back && r.lamps === '111' && r.heart && r.raised && r.needle && r.blossom && r.looped && r.feat && r.wenna, JSON.stringify(r));
+  r = await ev(() => { const G = __G, R = G.ring, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.ring, H0 = R.arenaC; g.since = G.time - 30; T.tp(H0.x + 9, H0.y + 1, H0.z + 3); __sim(5); o.woke = g.state === 'fight';
+    __sim(60); const f = g.facing().clone(), hp0 = g.hp; G.spells.fireAt(new pl.pos.constructor(g.pos.x + f.x * 1.8, g.pos.y + 2.4, g.pos.z + f.z * 1.8), 0.5, 1); o.front = g.hp === hp0;
+    for (let k = 0; k < 30 && !g.dead; k++) { const e = R.arena[(k % 4) * 2]; T.tp(e.c.x + e.n.x * 4, e.base.y + 1, e.c.z + e.n.z * 4); for (let w = 0; w < 400 && !(g.phase === 'watch' && Math.hypot(g.pos.x - H0.x, g.pos.z - H0.z) < 2.2); w++) { __sim(1); pl.hp = pl.maxHp; } __sim(70); pl.hp = pl.maxHp; T.face(e.c.x, e.c.z); cast('ember'); __sim(50); pl.hp = pl.maxHp; }
+    o.dead = g.dead; o.charm = !!s.guard.ring; G.peace = true; return o; });
+  check('the Ringhorn turns blows from the front; ember sent in at an eye ring comes out behind it', r.woke && r.front && r.dead && r.charm, JSON.stringify(r));
   // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
   r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
     if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }

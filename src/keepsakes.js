@@ -27,8 +27,9 @@ export const WORLDS = [
   { id: 'bub', name: 'Bubblemere', col: 0x9ae8ff, awake: (s) => !!s.heart20, guard: (s) => !!s.guard?.bub, gname: 'the Brine Maw', deg: 247.5 },
   { id: 'tee', name: 'Teeterfall', col: 0xe8c060, awake: (s) => !!s.heart21, guard: (s) => !!s.guard?.tee, gname: 'the Anvil Toad', deg: 292.5 },
   { id: 'roll', name: 'Tumbledown', col: 0xd8a070, awake: (s) => !!s.heart22, guard: (s) => !!s.guard?.roll, gname: 'the Rumbleback', deg: 315 },
+  { id: 'ring', name: 'Ringwold', col: 0xb8a8ff, awake: (s) => !!s.heart23, guard: (s) => !!s.guard?.ring, gname: 'the Ringhorn', deg: 78.75, r: 6.4 }, // an outer place: 270 is the path in
 ];
-export const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide, bloom: (s) => !!s.wonders?.bloom, moon: (s) => !!s.wonders?.moon, prism: (s) => !!s.wonders?.prism, echo: (s) => !!s.wonders?.echo, cap: (s) => !!s.wonders?.cap, bub: (s) => !!s.wonders?.bub, tee: (s) => !!s.wonders?.tee, roll: (s) => !!s.wonders?.roll, dune: (s) => !!s.wonders?.dune, storm: (s) => !!s.wonders?.storm };
+export const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide, bloom: (s) => !!s.wonders?.bloom, moon: (s) => !!s.wonders?.moon, prism: (s) => !!s.wonders?.prism, echo: (s) => !!s.wonders?.echo, cap: (s) => !!s.wonders?.cap, bub: (s) => !!s.wonders?.bub, tee: (s) => !!s.wonders?.tee, roll: (s) => !!s.wonders?.roll, ring: (s) => !!s.wonders?.ring, dune: (s) => !!s.wonders?.dune, storm: (s) => !!s.wonders?.storm };
 
 export class Keepsakes {
   constructor(G) {
@@ -46,7 +47,7 @@ export class Keepsakes {
       const halo = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 4, 20), new THREE.MeshBasicMaterial({ color: 0xffd27a })); halo.rotation.x = 1.2; ball.add(halo);
       arm.rotation.y = i * 1.3; return { arm, ball, mat, halo, sp: 0.5 / (1 + i * 0.5) }; });
     // the plinths and their keepsakes
-    this.plinths = WORLDS.map((w) => { const a = w.deg * Math.PI / 180, lx = Math.cos(a) * 4.8, lz = 1 + Math.sin(a) * 4.8, p = P('keep', lx, lz), g = lv(new THREE.Group()); g.position.copy(p); sc.add(g);
+    this.plinths = WORLDS.map((w) => { const a = w.deg * Math.PI / 180, lx = Math.cos(a) * (w.r || 4.8), lz = 1 + Math.sin(a) * (w.r || 4.8), p = P('keep', lx, lz), g = lv(new THREE.Group()); g.position.copy(p); sc.add(g);
       add(g, new THREE.CylinderGeometry(0.6, 0.75, 1.3, 8), stone, 0, 0.65, 0); add(g, new THREE.CylinderGeometry(0.75, 0.75, 0.15, 8), dark, 0, 1.35, 0);
       const k = new THREE.Group(); k.position.y = 1.45; g.add(k); this.keepsake(w.id, k, add, brass);
       const glow = glowSprite(w.col, 2.6, 0.5); glow.position.y = 2.1; k.add(glow); k.visible = false;
@@ -65,6 +66,7 @@ export class Keepsakes {
     if (id === 'moon') { add(k, new THREE.SphereGeometry(0.34, 14, 10), glow(0xdfe6f4), 0, 0.6, 0); add(k, new THREE.TorusGeometry(0.5, 0.03, 4, 30), glow(0x8a9ad0), 0, 0.6, 0).rotation.x = 1.2; }
     if (id === 'dune') { const gl = new THREE.MeshLambertMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.5 }); add(k, new THREE.ConeGeometry(0.3, 0.45, 10), gl, 0, 0.75, 0).rotation.x = Math.PI; add(k, new THREE.ConeGeometry(0.3, 0.45, 10), gl, 0, 0.3, 0); add(k, new THREE.ConeGeometry(0.2, 0.25, 10), glow(0xe0b070), 0, 0.2, 0); add(k, new THREE.CylinderGeometry(0.36, 0.36, 0.06, 10), brass, 0, 0.04, 0); add(k, new THREE.CylinderGeometry(0.36, 0.36, 0.06, 10), brass, 0, 1.0, 0); }
     if (id === 'roll') { add(k, new THREE.DodecahedronGeometry(0.42, 1), new THREE.MeshLambertMaterial({ color: 0x8e887a, flatShading: true }), 0, 0.42, 0); }
+    if (id === 'ring') for (const e of [-1, 1]) { const m = add(k, new THREE.TorusGeometry(0.3, 0.07, 6, 18), new THREE.MeshLambertMaterial({ color: 0x9a96b0, flatShading: true }), e * 0.36, 0.42, 0); m.rotation.y = e * 0.5; add(k, new THREE.CircleGeometry(0.25, 14), glow(0xb8a8ff), e * 0.36, 0.42, 0).rotation.y = e * 0.5; }
     if (id === 'tee') { add(k, new THREE.CylinderGeometry(0.04, 0.06, 0.7, 6), brass, 0, 0.35, 0); add(k, new THREE.BoxGeometry(0.9, 0.05, 0.05), brass, 0, 0.7, 0); for (const e of [-1, 1]) add(k, new THREE.CylinderGeometry(0.16, 0.11, 0.06, 12), glow(0xe8c060), e * 0.42, 0.5, 0); }
     if (id === 'bub') { const c = add(k, new THREE.SphereGeometry(0.4, 16, 12), new THREE.MeshLambertMaterial({ color: 0xc8f4ff, emissive: 0x2a6a80, transparent: true, opacity: 0.5 }), 0, 0.5, 0); }
     if (id === 'cap') { add(k, new THREE.CylinderGeometry(0.08, 0.12, 0.6, 8), new THREE.MeshLambertMaterial({ color: 0xe8dcc8 }), 0, 0.3, 0); const c = add(k, new THREE.SphereGeometry(0.4, 12, 6, 0, 6.283, 0, Math.PI / 2), glow(0xc07ad8), 0, 0.6, 0); c.scale.y = 0.6; }

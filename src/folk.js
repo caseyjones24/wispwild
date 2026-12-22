@@ -8,6 +8,7 @@
 //   Fennel, Capwood: three little caps to tilt (gust) so they point at her basket.
 //   Wynn, Echovale: two bells far apart to ring in the same breath (an echo stone beside one of them).
 //   Iris, Prismhold: three window crystals, each to hold a different spell (fire, water, wind) at once.
+//   Wenna, Ringwold: three moon-lilies in a sealed glasshouse; water goes in at an eye ring outside and out of its twin inside.
 //   Marrow, Tidewell: three bottles wash up on the sandbars at low tide. Grab them before the sea takes them back.
 // And anywhere awake, now and then: a mote moth. It flits off; any spell or a touch bursts it into motes.
 // State key `folk` ({ talked: { ferro: 1 }, bottles: [0/1 x3] }).
@@ -49,6 +50,9 @@ const FOLK = {
   quill: { world: 'tee', name: 'Quill, the weigher', tint: 0x9a7a3a, side: -1, quest: 'Balance Quill\'s market scale',
     hello: ['My market scale has a sack of flour on one pan and nothing on the other. The flour weighs four.', 'Make the empty pan weigh four too, so the beam hangs level, and keep off it while it settles. Not three, not five. Four.'],
     thanks: ['Level as a still pond. You have a weigher\'s eye. Take this, it was at the bottom of the flour.'] },
+  wenna: { world: 'ring', name: 'Wenna, the lily keeper', tint: 0x7a6aa8, side: 1, quest: 'Water Wenna\'s moon-lilies',
+    hello: ['My moon-lilies are in the glasshouse, and its door rusted shut before I was born. They are so thirsty.', 'There is an eye ring by the path, and its twin hangs inside over the beds. Water in at one comes out of the other. Three lilies, three splashes.'],
+    thanks: ['Listen to them drink. Three moon-lilies open at once! You have a steady hand. Here, I found this under the beds.'] },
   tobin: { world: 'roll', name: 'Tobin, the bowler', tint: 0x7a6a4a, side: 1, quest: 'Bowl a strike on Tobin\'s lane',
     hello: ['Six pins at the end of my lane, east of here, between the gate and the hut. Nobody has knocked all six down at once since the wind took my last good boulder.', 'Bowl the one at the top of the lane with a gust. All six in one roll, mind, or they stand up again.'],
     thanks: ['A strike! All six in one go. I have not seen that since I was a boy. Here, take this.'] },
@@ -116,6 +120,21 @@ export class Folk {
     { const glass = new THREE.MeshStandardMaterial({ color: 0x6ad8a0, transparent: true, opacity: 0.75, roughness: 0.1 }); const spots = [TBARS[0][2], TBARS[1][2], TBARS[0][3]];
       this.bottles = spots.map(([x, z], i) => { const p = P('tide', x, z, 0.25), g = lv(new THREE.Group(), 'tide'); g.position.copy(p); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.6, 8), glass); b.rotation.z = 1.3; g.add(b);
         const n = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.22, 6), glass); n.position.set(-0.38, 0.08, 0); n.rotation.z = 1.3; g.add(n); g.add(glowSprite(0xbfffe0, 1.2, 0.4)); return { p, g, i }; }); }
+    // Wenna's glasshouse: sealed, with three moon-lilies inside; an eye ring by the path, its twin inside over the beds
+    { const p = this.people.wenna, m = G.voyage.moors.ring, sd = new THREE.Vector3(-m.dir.z, 0, m.dir.x).multiplyScalar(p.d.side), H = p.pos.clone().addScaledVector(sd, 7).addScaledVector(m.dir, -3), Rg = G.ring; H.y = groundAt(H.x, H.z, H.y + 6);
+      const glass = new THREE.MeshLambertMaterial({ color: 0xd8ecff, transparent: true, opacity: 0.3, depthWrite: false }), ct = Rg.court(H, 3.4, 4.5, glass); ct.dome = true;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(3.4, 16, 8, 0, 6.283, 0, Math.PI / 2), glass); dome.position.y = 4.5; ct.g.add(dome);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283, rib = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.6, 0.14), wood); rib.position.set(Math.sin(a) * 3.42, 2.2, Math.cos(a) * 3.42); ct.g.add(rib); }
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.08, 4, 28, Math.PI), wood); arc.position.y = 4.5; ct.g.add(arc); const arc2 = arc.clone(); arc2.rotation.y = Math.PI / 2; ct.g.add(arc2);
+      const soil = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a3a2a })), stemM = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a9a5a })), petalM = new THREE.MeshLambertMaterial({ color: 0xe8e0ff, emissive: 0x3a3060 });
+      this.lilies = [-1.4, 0, 1.4].map((o) => { const q = H.clone().addScaledVector(sd, 0.9).addScaledVector(m.dir, o), g = lv(new THREE.Group(), 'ring'); g.position.copy(q);
+        const bed = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.5, 1.0), wood); bed.position.y = 0.25; g.add(bed); const dirt = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.06, 0.85), soil); dirt.position.y = 0.5; g.add(dirt);
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.9, 5), stemM); st.position.y = 0.95; st.rotation.z = 0.5; g.add(st); const bud = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), petalM); bud.position.set(-0.2, 1.3, 0); bud.scale.y = 1.4; g.add(bud);
+        const fl = new THREE.Group(); fl.position.set(0, 1.45, 0); fl.visible = false; g.add(fl); for (let i = 0; i < 6; i++) { const pe = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 5), petalM); const a = i / 6 * 6.283; pe.scale.set(1, 0.3, 0.5); pe.position.set(Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32); pe.rotation.y = -a; fl.add(pe); }
+        return { p: q.clone().setY(q.y + 1.0), st, bud, fl, open: false }; });
+      const a = Rg.addRing(p.pos.clone().addScaledVector(m.dir, -3.5).addScaledVector(sd, 1.5), Math.atan2(-m.dir.x, -m.dir.z), { eye: true }); a.base.y = a.g.position.y = groundAt(a.base.x, a.base.z, a.base.y + 6); Rg.place(a);
+      const b = Rg.addRing(H.clone().addScaledVector(sd, -2.1), Math.atan2(sd.x, sd.z), { eye: true, wall: 1.2, h: 2.4 }); Rg.link(a, b, 0x8aff9a); this.lilyEye = a;
+      Rg.wanted.push((kind) => kind === 'water' && !this.done('wenna') ? this.lilies.filter((l) => !l.open).map((l) => l.p) : []); }
     // Tamsin's pots: water grows a seedling; the middle pot is under thorns
     { const P0 = this.people.tamsin.prop, side = P0.clone().sub(this.people.tamsin.pos).setY(0).normalize(), perp = new THREE.Vector3(-side.z, 0, side.x), pot = patchLit(new THREE.MeshLambertMaterial({ color: 0xb0603a, flatShading: true }));
       const leaf = patchLit(new THREE.MeshLambertMaterial({ color: 0x5ab040, flatShading: true })), thornM = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a2a3a, flatShading: true }));
@@ -186,7 +205,8 @@ export class Folk {
     if (b.state === 'gone' || sp < 0.1) { if ((this.laneT += dt) > 2.5) { this.laneT = 0; for (const q of L.pins) { q.up = true; q.g.position.copy(q.home); q.g.rotation.set(0, 0, 0); } if (b.state !== 'gone') G.roll.respawn(b); G.hintOnce('tobin-reset', 'The pins stand up again. All six in one roll.', 5); } } else this.laneT = 0; }
   irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
     const ks = new Set(this.irises.map((x) => x.kind)); if (!ks.has('none') && ks.size === 3) { G.state.folk.talked.iris = 1; sfx('heart'); this.finish('iris'); } else if (ks.size < this.irises.filter((x) => x.kind !== 'none').length + (ks.has('none') ? 1 : 0)) G.hintOnce('iris-same', 'Two crystals hold the same spell. Iris wants three different colours.', 5); }
-  restore() { const F = this.G.state.folk; if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); if (this.done('iris')) this.irises.forEach((c, i) => { const k = ['fire', 'water', 'wind'][i]; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); }); }
+  openLily(l, quiet) { l.open = true; l.bud.visible = false; l.fl.visible = true; l.st.rotation.z = 0; if (!quiet) { sfx('tide'); sfx('chime'); burst(l.p, { n: 30, color: 0xe8e0ff, speed: 4, life: 0.7, size: 0.4, up: 2 }); } }
+  restore() { const F = this.G.state.folk; if (this.done('wenna')) this.lilies.forEach((l) => this.openLily(l, true)); if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); if (this.done('iris')) this.irises.forEach((c, i) => { const k = ['fire', 'water', 'wind'][i]; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); }); }
   done(id) { return !!this.G.state.solved[`m-${FOLK[id].world}-folk-${id}`]; }
   finish(id) { const p = this.people[id], G = this.G; G.ui.say(p.d.name, p.d.thanks, () => G.missions.win(p.d.world, 'folk-' + id, p.pos.clone().setY(p.pos.y + 0.6))); }
   interact(pl) {
@@ -216,6 +236,8 @@ export class Folk {
     if (G.level === 'bloom' && !this.done('tamsin')) for (const pt of this.pots) if (!pt.grown && !pt.thorns?.visible && pt.p.distanceTo(pos) < r + 1.4) { pt.grown = true; sfx('tide'); sfx('chime'); hit = true;
       if (this.pots.every((x) => x.grown)) { G.state.folk.talked.tamsin = 1; this.finish('tamsin'); } }
     if (G.level === 'prism') for (const c of this.irises) if (c.p.distanceTo(pos) < r + 1.2) { this.irisSet(c, 'water'); hit = true; }
+    if (G.level === 'ring' && !this.done('wenna')) { let best = null, bd = r + 1.0; for (const l of this.lilies) { const d = l.p.distanceTo(pos); if (!l.open && d < bd) { bd = d; best = l; } } // one lily a splash
+      if (best) { this.openLily(best); hit = true; if (this.lilies.every((l) => l.open)) { G.state.folk.talked.wenna = 1; this.finish('wenna'); } else G.hintOnce('wenna-one', 'A moon-lily opens. Two more are thirsty.', 5); } }
     if (this.moth && !this.moth.dead && this.moth.pos.distanceTo(pos) < r + 1.4) { this.moth.pop(); hit = true; }
     return hit;
   }

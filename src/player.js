@@ -200,6 +200,7 @@ export class Player {
 
   hurt(from, G) {
     if (this.iframes > 0 || this.frozen) return false;
+    if (G.charms?.on('halo') && G.time - (G.haloT ?? -99) > 30) { G.haloT = G.time; this.iframes = 1.1; sfx('chime'); burst(v3.set(this.pos.x, this.pos.y + 1, this.pos.z), { n: 30, color: 0xb8a8ff, speed: 6, life: 0.5, size: 0.4, flat: true }); G.ui.hint('The Halo Charm turned the blow aside.', 2.5); return false; } // Halo Charm
     this.hp -= 1; this.iframes = 1.1; this.hurtT = 1.1; sfx('hurt'); rumble(0.9, 0.6, 200); G.shake(0.5);
     const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     this.vel.x = dx / d * 11; this.vel.z = dz / d * 11; this.vel.y = 7; this.grounded = false; this.dodgeT = 0.18;

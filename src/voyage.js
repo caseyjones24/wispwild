@@ -28,6 +28,7 @@ export const WORLDS = [
   { id: 'bub', name: 'Bubblemere', sub: 'Where bubbles carry you', r: 180, a: 5.6, size: 2.6, col: 0x9ae8ff, home: 'bub' },
   { id: 'tee', name: 'Teeterfall', sub: 'Where the heavier pan sinks', r: 192, a: 2.2, size: 2.8, col: 0xe8c060, home: 'tee' },
   { id: 'roll', name: 'Tumbledown', sub: 'Where the boulders roll', r: 204, a: 4.4, size: 2.9, col: 0xd8a070, home: 'roll' },
+  { id: 'ring', name: 'Ringwold', sub: 'Where every ring has a twin', r: 216, a: 0.5, size: 2.6, col: 0xb8a8ff, home: 'ring' },
 ];
 const SUN_W = { id: 'sun', name: 'The Sun', home: 'sun' };
 const worldOf = (region) => region === 'sun' ? 'sun' : CINDER_ISLES.includes(region) ? 'cinder' : SOLO.includes(region) ? region : 'wisp';
@@ -74,7 +75,7 @@ export class Voyage {
   constructor(G) {
     this.G = G; this.ship = buildShip(); this.ship.visible = false; G.scene.add(this.ship);
     this.deck = [-4.5, -1.5, 1.5, 4.5].map(() => ({ x: 0, z: 0, r: 2.9, top: 0, bottom: -1, solid: true, mesh: this.ship })); G.platforms.push(...this.deck);
-    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1), sun: this.mooring('sun', 0, 1), bloom: this.mooring('bloom', 0, 1), moon: this.mooring('moon', 0, 1), dune: this.mooring('dune', 0, 1), storm: this.mooring('storm', 0, 1), prism: this.mooring('prism', 0, 1), echo: this.mooring('echo', 0, 1), cap: this.mooring('cap', 0, 1), bub: this.mooring('bub', 0, 1), tee: this.mooring('tee', 0, 1), roll: this.mooring('roll', 0, 1) };
+    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1), sun: this.mooring('sun', 0, 1), bloom: this.mooring('bloom', 0, 1), moon: this.mooring('moon', 0, 1), dune: this.mooring('dune', 0, 1), storm: this.mooring('storm', 0, 1), prism: this.mooring('prism', 0, 1), echo: this.mooring('echo', 0, 1), cap: this.mooring('cap', 0, 1), bub: this.mooring('bub', 0, 1), tee: this.mooring('tee', 0, 1), roll: this.mooring('roll', 0, 1), ring: this.mooring('ring', 0, 1) };
     const pm = new THREE.MeshLambertMaterial({ color: 0x8a6444 }); this.planks = new THREE.Group(); G.scene.add(this.planks); this.plankMat = patchLit(pm);
     this.map = null; this.t = 0; this.travel = null;
   }
@@ -177,6 +178,7 @@ export class Voyage {
       G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
       if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective('Seal the three ash vents of Cinderglass &nbsp; 0 / 3', 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
       if (tr.w.id === 'clock' && !G.state.seen.clock) { G.state.seen.clock = 1; G.ui.objective('Wind the three clocks of Clockroot &nbsp; 0 / 3', 14); G.ui.hint('Wind turns the old gears here, and the gears drive the machines. They only run while the gear spins.', 13); }
+      if (tr.w.id === 'ring' && !G.state.seen.ring) { G.state.seen.ring = 1; G.ui.objective('Light the three beacons of Ringwold &nbsp; 0 / 3', 14); G.ui.hint('Every stone ring here has a twin. Go in at a glowing face and you come out of its twin, and so do your spells. A gust turns a ring on a turntable; Terra raises a sunken one.', 14); }
       if (tr.w.id === 'roll' && !G.state.seen.roll) { G.state.seen.roll = 1; G.ui.objective('Ring the three gongs of Tumbledown &nbsp; 0 / 3', 14); G.ui.hint('Boulders roll downhill and a long way on. A gust shoves one, a Terra pillar stops it, water makes mud that holds it, and fire burns the chocks and gates.', 14); }
       if (tr.w.id === 'tee' && !G.state.seen.tee) { G.state.seen.tee = 1; G.ui.objective('Light the three brass lamps of Teeterfall &nbsp; 0 / 3', 14); G.ui.hint('The heavier pan sinks. You weigh one and a half, a splash of water one, a Terra stone two. Fire boils water away; a gust knocks a stone out.', 14); }
       if (tr.w.id === 'bub' && !G.state.seen.bub) { G.state.seen.bub = 1; G.ui.objective('Light the three pearl lamps of Bubblemere &nbsp; 0 / 3', 14); G.ui.hint('Tide on an anemone blows a bubble you can stand on. It rises, hovers and pops. A gust pushes it; fire pops it.', 14); }

@@ -1,7 +1,8 @@
 // Guardian charms: each world guardian, once beaten, leaves a charm. Two can be worn at once (pause menu).
 // Each bends one rule rather than adding numbers. The effects live where the rule does:
 // slag in spells.js (ember bolts), brass in spells.js (gale cooldown), rime in spells.js (waterAt) and rime.js (cold),
-// pearl in skyray.js (strength) and apply() here (mote magnet), seed in update() here, moon in moon.js (G.gravK).
+// pearl in skyray.js (strength) and apply() here (mote magnet), seed in update() here, moon in moon.js (G.gravK),
+// halo in player.js (hurt).
 import { sfx } from './audio.js';
 
 export const CHARMS = {
@@ -11,6 +12,7 @@ export const CHARMS = {
   seed: { guard: 'bloom', name: 'Seed Charm', from: 'the Thornmother', desc: 'A lost heart grows back every 40 seconds', color: '#9ad04a' },
   moon: { guard: 'moon', name: 'Moon Charm', from: 'the Pale Shade', desc: 'You weigh a little less everywhere: higher jumps, longer glides', color: '#c8d0ff' },
   feather: { guard: 'storm', name: 'Storm Feather', from: 'the Thunderhawk', desc: 'Your gust-hop throws you much higher', color: '#bfd8ff' },
+  halo: { guard: 'ring', name: 'Halo Charm', from: 'the Ringhorn', desc: 'Once every 30 seconds, a blow that would cost a heart is turned aside', color: '#b8a8ff' },
   tumble: { guard: 'roll', name: 'Tumble Charm', from: 'the Rumbleback', desc: 'Your dodge bowls gloomlings over', color: '#d8a070' },
   anvil: { guard: 'tee', name: 'Anvil Charm', from: 'the Anvil Toad', desc: 'Your ground pound shakes the ground twice as wide', color: '#e8c060' },
   maw: { guard: 'bub', name: 'Maw Charm', from: 'the Brine Maw', desc: 'Cast Tide in the air for a bubble hop, once a jump', color: '#9ae8ff' },

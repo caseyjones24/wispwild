@@ -41,6 +41,7 @@ import { Cap } from './cap.js';
 import { Bub } from './bub.js';
 import { Tee } from './tee.js';
 import { Roll } from './roll.js';
+import { Ring } from './ring.js';
 import { Backdrop } from './backdrop.js';
 import { Feats } from './feats.js';
 import { Spire } from './spire.js';
@@ -181,6 +182,7 @@ const ISLE = {
   bub: { name: 'Bubblemere', flag: 'heart20', wave: 86, goal: 'Light the three pearl lamps of Bubblemere' },
   tee: { name: 'Teeterfall', flag: 'heart21', wave: 86, goal: 'Light the three brass lamps of Teeterfall' },
   roll: { name: 'Tumbledown', flag: 'heart22', wave: 90, goal: 'Ring the three gongs of Tumbledown' },
+  ring: { name: 'Ringwold', flag: 'heart23', wave: 90, goal: 'Light the three beacons of Ringwold' },
   moon: { name: 'Hollowmoon', flag: 'heart14', wave: 86, goal: 'Light the three moon beacons of Hollowmoon' },
   bloom: { name: 'Bloomreach', flag: 'heart13', wave: 84, goal: 'Open the three sunflowers of Bloomreach' },
 };
@@ -237,7 +239,7 @@ function updateCamera(dt, snap = false) {
 }
 
 // ---------- story beats ----------
-const SPAWN = { roll: () => P('roll', 0, 38), tee: () => P('tee', 0, 38), bub: () => P('bub', 0, 38), cap: () => P('cap', 0, 38), echo: () => P('echo', 0, 38), prism: () => P('prism', 0, 38), storm: () => P('storm', 0, 38), spire: () => P('spire', 0, 7), dune: () => P('dune', 0, 38), moon: () => P('moon', 0, 22), bloom: () => P('bloom', 0, 38), sun: () => P('sun', 0, 40), home: () => P('home', 3, 8), main: () => P('main', 0, 47), mist: () => P('mist', -38, 0), hush: () => P('hush', -28, 0), arena: () => P('arena', 0, 13), gale: () => P('gale', 34, 0), dusk: () => P('dusk', 0, -35), cinder: () => P('cinder', 0, 36), cspout: () => P('cspout', 27, 0), craft: () => P('craft', -38, 0), chollow: () => P('chollow', 0, 34), rime: () => P('rime', 3, 36), clock: () => P('clock', 3, 33), tide: () => P('tide', 3, 38) };
+const SPAWN = { ring: () => P('ring', 0, 38), roll: () => P('roll', 0, 38), tee: () => P('tee', 0, 38), bub: () => P('bub', 0, 38), cap: () => P('cap', 0, 38), echo: () => P('echo', 0, 38), prism: () => P('prism', 0, 38), storm: () => P('storm', 0, 38), spire: () => P('spire', 0, 7), dune: () => P('dune', 0, 38), moon: () => P('moon', 0, 22), bloom: () => P('bloom', 0, 38), sun: () => P('sun', 0, 40), home: () => P('home', 3, 8), main: () => P('main', 0, 47), mist: () => P('mist', -38, 0), hush: () => P('hush', -28, 0), arena: () => P('arena', 0, 13), gale: () => P('gale', 34, 0), dusk: () => P('dusk', 0, -35), cinder: () => P('cinder', 0, 36), cspout: () => P('cspout', 27, 0), craft: () => P('craft', -38, 0), chollow: () => P('chollow', 0, 34), rime: () => P('rime', 3, 36), clock: () => P('clock', 3, 33), tide: () => P('tide', 3, 38) };
 function respawn(full) {
   const pl = G.player; G.ray?.drop(); ui.flash(1, '#0b0f1a');
   if (full) { pl.hp = pl.maxHp; G.hush.reset(G); for (const g of G.guardians.all) if (g.awake) g.reset(); for (const g of G.gloomlings) if (g.add && !g.dead) { g.dead = true; g.obj.visible = false; } pl.teleport(SPAWN[G.state.checkpoint](), Math.PI); ui.hint('The wisps carry you back to safe ground.', 4); }
@@ -380,7 +382,8 @@ function updateCutscene(dt) {
     else if (c.isle === 'cap') { G.addMotes(60); G.state.wonders.bub = 1; ui.objective('Capwood is awake. A new world shines on the star map: Bubblemere', 14); ui.hint('The Cap Heart gives you 60 motes. Its spores drift to a sea of bubbles far away: the star map shows it now.', 10); }
     else if (c.isle === 'bub') { G.addMotes(60); G.state.wonders.tee = 1; ui.objective('Bubblemere is awake. A new world shines on the star map: Teeterfall', 14); ui.hint('The Bubble Heart gives you 60 motes. One of its bubbles drifts off toward a meadow of great scales: the star map shows Teeterfall.', 10); }
     else if (c.isle === 'tee') { G.addMotes(60); G.state.wonders.roll = 1; ui.objective('Teeterfall is awake. A new world shines on the star map: Tumbledown', 14); ui.hint('The Scale Heart gives you 60 motes. Far off, something rumbles: a new world on the star map.', 10); }
-    else if (c.isle === 'roll') { G.addMotes(60); ui.objective('Tumbledown is awake', 14); ui.hint('The Roll Heart gives you 60 motes.', 10); }
+    else if (c.isle === 'roll') { G.addMotes(60); G.state.wonders.ring = 1; ui.objective('Tumbledown is awake. A new world shines on the star map: Ringwold', 14); ui.hint('The Roll Heart gives you 60 motes, and the star map shows a moor where every stone ring has a twin.', 10); }
+    else if (c.isle === 'ring') { G.addMotes(60); ui.objective('Ringwold is awake', 14); ui.hint('The Ring Heart gives you 60 motes.', 10); }
     else if (c.isle === 'tide') { G.addMotes(50); G.state.wonders.bloom = 1; ui.hint('The Tide Heart\'s light finds a green world out past the others: Bloomreach. It is on the star map now.', 12); if (!solarDone()) { ui.objective('Tidewell is awake. Only the Hush still holds a world in the dark', 14); ui.hint('Every world but one is awake. The Hush waits on Hushpeak, back in Wispwild.', 12); } }
     else if (!main && !dawn) { ui.objective(`${ISLE[c.isle].name} is awake. The dark is not gone yet.`, 14); ui.hint('The lantern has found another isle. Talk to Sable at Lantern Rest.', 12); }
     if (dawn) { U.uGlobal.value = 1; ui.objective('Every isle is awake', 14); if (solarDone()) solarFinale(); else showEnding(); }
@@ -734,6 +737,7 @@ function startPlay() {
   initAudio(); G.mode = 'play'; ui.hideTitle(); ui.showHud(true); cam.idle = 0; sfx('wisp');
   const s = G.state;
   if (s.checkpoint === 'cinder') ui.objective(s.heart6 ? 'The Glass Heart is awake. Roads of hot air lead west, east and north.' : `Seal the three ash vents of Cinderglass &nbsp; ${sum(s.cinder.vents)} / 3`, 10);
+  else if (s.checkpoint === 'ring') ui.objective(s.heart23 ? 'Ringwold is awake' : `Light the three beacons of Ringwold &nbsp; ${sum(s.ring.lamps)} / 3`, 10);
   else if (s.checkpoint === 'roll') ui.objective(s.heart22 ? 'Tumbledown is awake' : `Ring the three gongs of Tumbledown &nbsp; ${sum(s.roll.gongs)} / 3`, 10);
   else if (s.checkpoint === 'tee') ui.objective(s.heart21 ? 'Teeterfall is awake' : `Light the three brass lamps of Teeterfall &nbsp; ${sum(s.tee.lamps)} / 3`, 10);
   else if (s.checkpoint === 'bub') ui.objective(s.heart20 ? 'Bubblemere is awake' : `Light the three pearl lamps of Bubblemere &nbsp; ${sum(s.bub.lamps)} / 3`, 10);
@@ -773,7 +777,7 @@ async function boot() {
   if (+params.get('awake') > 4) G.state.heart3 = true;
   if (params.get('ship')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1 }, ship: 1 }); // test: the telescope has found Cinderglass and the ship is yours
   if (params.get('rime')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1, rime: 1 }, ship: 1 }); // test: Rimehollow is on the star map
-  if (params.get('worlds')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1, rime: 1, clock: 1, tide: 1, bloom: 1, moon: 1, dune: 1, storm: 1, prism: 1, echo: 1, cap: 1, bub: 1, tee: 1, roll: 1 }, ship: 1 }); // test: every world is on the star map
+  if (params.get('worlds')) Object.assign(G.state, { wonders: { ...G.state.wonders, cinder: 1, rime: 1, clock: 1, tide: 1, bloom: 1, moon: 1, dune: 1, storm: 1, prism: 1, echo: 1, cap: 1, bub: 1, tee: 1, roll: 1, ring: 1 }, ship: 1 }); // test: every world is on the star map
   if (params.get('cp')) G.state.checkpoint = params.get('cp');
   if (params.get('awake')) Object.assign(G.state, { braziers: [1, 1, 1], heart: true, lighthouse: true });
   initFx(scene); setFxScale(innerHeight * renderer.getPixelRatio());
@@ -782,12 +786,12 @@ async function boot() {
   G.motes = new Motes(scene); G.spells = new Spells(G);
   populate(G, assets, rng(99)); await step(0.88);
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
-  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.tide = new Tide(G); G.guardians = new Guardians(G); G.allLamps.push(...G.guardians.by.rime.bowls); G.keepsakes = new Keepsakes(G); G.bloom = new Bloom(G); G.moon = new Moon(G); G.allLamps.push(...G.moon.lights()); G.dune = new Dune(G); G.storm = new Storm(G); G.prism = new Prism(G); G.echo = new Echo(G); G.cap = new Cap(G); G.bub = new Bub(G); G.tee = new Tee(G); G.roll = new Roll(G); G.allLamps.push(...G.roll.lights(), ...G.tee.lights(), ...G.dune.lights(), ...G.storm.lights(), ...G.prism.lights(), ...G.echo.lights(), ...G.cap.lights(), ...G.bub.lights()); G.sun = new Sun(G); G.allLamps.push(...G.sun.lights()); G.extras = [G.rime, G.clock, G.tide, G.bloom, G.moon, G.dune, G.storm, G.prism, G.echo, G.cap, G.bub, G.tee, G.roll, G.guardians, G.keepsakes, G.sun]; G.voyage = new Voyage(G); G.backdrop = new Backdrop(G, scene, sky, sunDir); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
+  G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.tide = new Tide(G); G.guardians = new Guardians(G); G.allLamps.push(...G.guardians.by.rime.bowls); G.keepsakes = new Keepsakes(G); G.bloom = new Bloom(G); G.moon = new Moon(G); G.allLamps.push(...G.moon.lights()); G.dune = new Dune(G); G.storm = new Storm(G); G.prism = new Prism(G); G.echo = new Echo(G); G.cap = new Cap(G); G.bub = new Bub(G); G.tee = new Tee(G); G.roll = new Roll(G); G.ring = new Ring(G); G.allLamps.push(...G.ring.lights(), ...G.roll.lights(), ...G.tee.lights(), ...G.dune.lights(), ...G.storm.lights(), ...G.prism.lights(), ...G.echo.lights(), ...G.cap.lights(), ...G.bub.lights()); G.sun = new Sun(G); G.allLamps.push(...G.sun.lights()); G.extras = [G.rime, G.clock, G.tide, G.bloom, G.moon, G.dune, G.storm, G.prism, G.echo, G.cap, G.bub, G.tee, G.roll, G.ring, G.guardians, G.keepsakes, G.sun]; G.voyage = new Voyage(G); G.backdrop = new Backdrop(G, scene, sky, sunDir); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
   await step(0.94); G.home = new Home(G);
   // restore saved progress
   const s = G.state; slotWisps(); G.player.maxHp = s.maxHp; G.player.hp = s.maxHp;
   for (const i in s.motesTaken) G.motes.kill(+i);
-  G.heartOf = { main: G.heart, mist: G.heart2, gale: G.heart4, dusk: G.heart5, hush: G.heart3, cinder: G.cinder.heart, ...G.cisles.hearts, rime: G.rime.heart, clock: G.clock.heart, tide: G.tide.heart, bloom: G.bloom.heart, moon: G.moon.heart, dune: G.dune.heart, storm: G.storm.heart, prism: G.prism.heart, echo: G.echo.heart, cap: G.cap.heart, bub: G.bub.heart, tee: G.tee.heart, roll: G.roll.heart }; G.lampsOf = { main: G.braziers, mist: G.springs, gale: G.chimes, dusk: G.pyres };
+  G.heartOf = { main: G.heart, mist: G.heart2, gale: G.heart4, dusk: G.heart5, hush: G.heart3, cinder: G.cinder.heart, ...G.cisles.hearts, rime: G.rime.heart, clock: G.clock.heart, tide: G.tide.heart, bloom: G.bloom.heart, moon: G.moon.heart, dune: G.dune.heart, storm: G.storm.heart, prism: G.prism.heart, echo: G.echo.heart, cap: G.cap.heart, bub: G.bub.heart, tee: G.tee.heart, roll: G.roll.heart, ring: G.ring.heart }; G.lampsOf = { main: G.braziers, mist: G.springs, gale: G.chimes, dusk: G.pyres };
   for (const id in G.lampsOf) { const arr = s[ISLE[id].lampKey]; G.lampsOf[id].forEach((b, i) => { if (arr[i]) b.kindle(G, true); }); G.heartOf[id].setProgress(sum(arr)); }
   for (const sp of G.sparks) if (s.sparks[sp.id]) sp.take(); ui.sparks(Object.keys(s.sparks).length, G.sparks.length);
   for (const b of G.brambles) if ([s.braziers[1], s.springs[2], s.pyres[1]][b.group]) { b.state = 1; b.t = 2; }
