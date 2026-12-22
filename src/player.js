@@ -97,7 +97,7 @@ export class Player {
     if (mag < 0.2) this.stillT = (this.stillT || 0) + dt; else this.stillT = 0; if (this.stillT > 0.25 || this.frozen) this.sprint = false;
 
     // --- horizontal movement ---
-    const maxSp = this.longJ ? LONG_V : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
+    const maxSp = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
     if (this.dodgeT <= 0 && !this.pound) {
       const acc = this.grounded ? 70 : this.longJ ? 7 : (this.gliding ? 30 : 26);
       const tx = wx * mag * maxSp, tz = wz * mag * maxSp;
@@ -111,7 +111,7 @@ export class Player {
     this.jumpBuf -= dt; this.coyote -= dt;
     this.wallT -= dt;
     if (this.jumpBuf > 0 && this.coyote > 0 && this.dodgeT > 0 && this.grounded) { // long jump: jump out of a dodge
-      const dx = Math.sin(this.yaw), dz = Math.cos(this.yaw); v.x = dx * LONG_V; v.z = dz * LONG_V; v.y = LONG_UP; this.dodgeT = 0; this.longJ = true; this.launched = true;
+      const dx = Math.sin(this.yaw), dz = Math.cos(this.yaw); v.x = dx * LONG_V * (G.longMul || 1); v.z = dz * LONG_V * (G.longMul || 1); v.y = LONG_UP; this.dodgeT = 0; this.longJ = true; this.launched = true;
       this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null; this.play('Jump_Idle', 0.05, true, 1); this.lockT = 0.3; sfx('jump'); sfx('dodge');
       burst(p, { n: 14, color: 0xfff3d0, speed: 3.5, life: 0.4, size: 0.34, flat: true });
     }

@@ -594,6 +594,19 @@ const { chromium } = require('playwright');
     G.spells.waterAt(b2.p.clone().setY(b2.p.y + 0.6), 1); __sim(240); const f0 = b2.plats[0]; T.tp(f0.x, f0.top + 0.3, f0.z); __sim(10); climb(b2.plats.slice(1)); o.top = pl.pos.y > K.y0 + 23.5;
     __sim(30); o.guards = K.guards.length; for (const g of K.guards) g.die(G); __sim(20); const h0 = G.state.maxHp; K.interact(K.chest.position.clone())?.act(); __sim(300); o.done = !!K.S.done && G.state.maxHp === h0 + 1; return o; });
   check('the Thornkeep: thorns block the bud until burned, a vine up, seeds blown into the pot, a second vine, the garrison, the Heartwood Seed', r.walkedIn && r.thornsBlock && r.floor1 && r.planted && r.top && r.guards === 6 && r.done, JSON.stringify(r));
+  // the Glass Pyramid west of Dunereach: quicksand swallows, water firms a path, gusts clear three drifts off the stair, water and fire bake sand shelves into glass, the garrison, the Sandstrider Sandals
+  r = await ev(() => { const G = __G, K = G.pyramid, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
+    if (G.level !== 'dune') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'dune') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    const climb = (plats) => { for (const lp of plats) for (let f = 0; f < 70; f++) { T.face(lp.x, lp.z); const d = Math.hypot(pl.pos.x - lp.x, pl.pos.z - lp.z); if (f === 1) __sim(1, { press: ['jump'], held: ['jump'] }); else __sim(1, { axes: { moveY: d > 0.35 ? -1 : 0 }, held: f < 10 ? ['jump'] : [] }); if (f > 6 && pl.grounded) break; } };
+    T.tp(K.from.x, K.from.y + 0.5, K.from.z); __sim(20); const hp = pl.hp; for (let i = 0; i < 300; i++) { T.face(K.C.x, K.C.z); __sim(1, { axes: { moveY: -1 } }); if (pl.hp < hp) break; } o.swallowed = pl.hp < hp; pl.hp = pl.maxHp;
+    for (let k = 0; k <= 12; k++) { const q = K.C.clone().addScaledVector(K.dir, -11 + k); G.spells.waterAt(q.setY(K.y0 + 0.3), 0.5); } __sim(5);
+    const st = K.C.clone().addScaledVector(K.dir, -11.5); T.tp(st.x, K.y0 + 0.5, st.z); __sim(10); const hp2 = pl.hp; for (let i = 0; i < 200; i++) { T.face(K.C.x, K.C.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - K.C.x, pl.pos.z - K.C.z) < 1.5) break; } o.crossed = pl.hp === hp2 && Math.hypot(pl.pos.x - K.C.x, pl.pos.z - K.C.z) < 2;
+    for (const d of K.drifts) { const q = K.F.clone().add(d.at.clone().sub(K.F).setY(0).multiplyScalar(1.5)); T.tp(q.x, K.y0 + 0.5, q.z); __sim(5); T.face(d.at.x, d.at.z); K.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) }); } o.drifts = K.S.drifts.every(Boolean);
+    const s0 = K.steps[0].p, out = new pl.pos.constructor(s0.x - K.F.x, 0, s0.z - K.F.z).normalize(); T.tp(s0.x + out.x * 2, K.y0 + 0.5, s0.z + out.z * 2); __sim(10); climb(K.steps.map((s) => s.p)); o.stair = pl.pos.y > K.y0 + 11;
+    for (const s of K.shelves) { G.spells.waterAt(s.at.clone(), 0.6); G.spells.fireAt(s.at.clone(), 0.6); } o.glass = K.S.glass.length === K.shelves.length; const b = K.shelves[0].p; T.tp(b.x, b.top + 0.3, b.z); __sim(10);
+    climb([...K.shelves.slice(1).map((q) => q.p), { x: K.F.x, z: K.F.z }]); o.top = pl.pos.y > K.y0 + 23.5;
+    __sim(30); o.guards = K.guards.length; for (const g of K.guards) g.die(G); __sim(20); K.interact(K.chest.position.clone())?.act(); __sim(300); o.done = !!K.S.done && G.longMul === 1.25; return o; });
+  check('the Glass Pyramid: quicksand swallows, water firms a path, gusts clear the stair, shelves baked into glass, the garrison, the Sandstrider Sandals', r.swallowed && r.crossed && r.drifts && r.stair && r.glass && r.top && r.guards === 6 && r.done, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
