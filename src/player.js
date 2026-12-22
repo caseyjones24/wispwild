@@ -98,7 +98,7 @@ export class Player {
     if (mag < 0.2) this.stillT = (this.stillT || 0) + dt; else this.stillT = 0; if (this.stillT > 0.25 || this.frozen) this.sprint = false;
 
     // --- horizontal movement ---
-    const maxSp = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
+    const maxSp = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
     if (this.cannonT > 0 && !this.grounded) this.cannonT -= dt; // a catapult throw flies true: no steering until you land
     if (this.dodgeT <= 0 && !this.pound && !(this.cannonT > 0 && !this.grounded)) {
       const acc = this.grounded ? 70 : this.longJ ? 7 : (this.gliding ? 30 : 26);

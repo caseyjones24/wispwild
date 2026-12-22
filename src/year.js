@@ -93,9 +93,7 @@ export class Year {
       const ob = new THREE.Group(); crown.add(ob); this.objs.push({ kind: 'tree', pos: O.clone(), crown, mat: om, bloom: ob, k: 1, pick: 0.4, col: new THREE.Color(0x4a9a3a) });
       colliders.push({ x: O.x, z: O.z, r: 1.7, top: O.y + H - 0.4 }, { x: O.x, z: O.z, r: 1.5, bottom: O.y + H + 2.4, top: O.y + H + 6.4 });
       G.platforms.push({ x: O.x, z: O.z, r: 1.6, top: O.y + H, bottom: O.y + H - 0.4, solid: true });
-      const pile = snap(P('year', -16, 26 + 2.4)), pm = lv(new THREE.Group()); pm.position.copy(pile);
-      for (let k = 0; k < 14; k++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5 + Math.random() * 0.3, 0), L([0xe07a2a, 0xd8a030, 0xc84a2a][k % 3])); m.position.set((Math.random() - 0.5) * 2.4, 0.25 + Math.random() * 0.3, (Math.random() - 0.5) * 2.4); m.scale.y = 0.55; pm.add(m); }
-      this.pile = { kind: 'pile', pos: pile.clone(), m: pm, k: 0, pf: { x: pile.x, z: pile.z, r: 1.7, top: pile.y + 0.35, bottom: pile.y - 0.05, solid: false, bounce: BOUNCE } }; G.platforms.push(this.pile.pf); this.objs.push(this.pile);
+      this.pile = this.pileAt(snap(P('year', -16, 26 + 2.4)));
       const Q = G.quests, bp = O.clone().setY(O.y + H); Q.blossoms['year-oak'] = new Blossom('year-oak', 'year', bp.clone().setY(bp.y + 1.3), s); Q.summits.push(new Summit('year-oak', bp, 1.6)); Q.all = Object.values(Q.blossoms); }
     // ----- the heart, the wood, foes -----
     this.heart = new Heart(P('year', 0, 4), s, 1); this.heart.mat.color.setHex(0xe0c070);
@@ -117,14 +115,18 @@ export class Year {
     colliders.push({ x: base.x, z: base.z, r: 0.95, top: base.y + 3.4 });
     this.stones.push({ i, pos: base.clone(), c: base.clone().setY(base.y + 1.8), dir: new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), wind: !!o.wind, g, glyphs, gem }); }
   lamp(i, pos, how) { const b = new Brazier('year' + i, pos, this.G.scene); b.obj.userData.level = 'year'; this.lamps[i] = { i, pos: pos.clone(), how, lamp: b }; }
-  flower(base, h) { const g = this.lv(new THREE.Group()); g.position.copy(base);
+  flower(base, h, keep = true) { const g = this.lv(new THREE.Group()); g.position.copy(base); // keep: one of the wall's (the dungeon's are not)
     const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 1, 6), patchLit(new THREE.MeshLambertMaterial({ color: 0x5a8a3a, flatShading: true }))); stem.position.y = 0.5; g.add(stem);
     const head = new THREE.Group(); g.add(head); const petals = patchLit(new THREE.MeshLambertMaterial({ color: 0xffc830, flatShading: true, side: THREE.DoubleSide }));
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.6, 0.3, 12), patchLit(new THREE.MeshLambertMaterial({ color: 0x6a4020, flatShading: true }))); head.add(disc);
     for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, p = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 0.3), petals); p.position.set(Math.cos(a) * 1.0, 0.05, Math.sin(a) * 1.0); p.rotation.y = -a; head.add(p); }
     const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.5, 6, 4), stem.material); leaf.scale.set(1.4, 0.15, 0.6); leaf.position.set(0.5, 0.4, 0); g.add(leaf);
     const pf = { x: base.x, z: base.z, r: 1.5, top: base.y + h, bottom: base.y + h - 0.4, solid: false }; this.G.platforms.push(pf);
-    const f = { kind: 'flower', pos: base.clone(), g, stem, head, petals, leaf, h, k: 0.4, pf }; this.flowers.push(f); this.objs.push(f); }
+    const f = { kind: 'flower', pos: base.clone(), g, stem, head, petals, leaf, h, k: 0.4, pf }; if (keep) this.flowers.push(f); this.objs.push(f); return f; }
+  // an autumn leaf pile: in autumn it throws you up
+  pileAt(pos) { const pm = this.lv(new THREE.Group()); pm.position.copy(pos); const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true }));
+    for (let k = 0; k < 14; k++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5 + Math.random() * 0.3, 0), L([0xe07a2a, 0xd8a030, 0xc84a2a][k % 3])); m.position.set((Math.random() - 0.5) * 2.4, 0.25 + Math.random() * 0.3, (Math.random() - 0.5) * 2.4); m.scale.y = 0.55; pm.add(m); }
+    const o = { kind: 'pile', pos: pos.clone(), m: pm, k: 0, pf: { x: pos.x, z: pos.z, r: 1.7, top: pos.y + 0.35, bottom: pos.y - 0.05, solid: false, bounce: BOUNCE } }; this.G.platforms.push(o.pf); this.objs.push(o); return o; }
   lily(at) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.12, 12, 1, false, 0.3, 5.8), this.lilyM); m.position.copy(at); this.lv(m);
     const fl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 0), new THREE.MeshBasicMaterial({ color: 0xffb0d0 })); fl.position.set(0.5, 0.2, 0.3); m.add(fl);
     const pf = { x: at.x, z: at.z, r: 1.5, top: at.y + 0.06, bottom: at.y - 0.34, solid: false }; this.G.platforms.push(pf);
@@ -162,7 +164,7 @@ export class Year {
   goal(o) { const s = o.sea; switch (o.kind) {
     case 'seg': case 'pond': return { wk: wet(s) ? 1 : 0, ik: s === 'winter' ? 1 : 0 };
     case 'falls': return { k: wet(s) ? 1 : s === 'summer' ? 0.15 : 0, fk: s === 'winter' ? 1 : 0 };
-    case 'flower': return { k: { spring: 0.25, summer: 1, autumn: 0.7, winter: 0.3 }[s] };
+    case 'flower': return { k: o.choked ? 0.12 : { spring: 0.25, summer: 1, autumn: 0.7, winter: 0.3 }[s] }; // a flower under thorns cannot grow
     case 'lily': case 'pile': return { k: (o.kind === 'lily' ? s === 'spring' : s === 'autumn') ? 1 : 0 };
     case 'tree': return { k: SEA[s].scale }; } }
   snapObj(o) { Object.assign(o, this.goal(o)); if (o.kind === 'tree') { const d = SEA[o.sea]; o.col.setHex(d.canopy[Math.floor(o.pick * d.canopy.length)]); o.mat.color.copy(o.col); } this.pose(o, 0); }
@@ -173,7 +175,7 @@ export class Year {
       for (const L of this.ledges) { L.m.visible = o.fk > 0.03; L.m.scale.setScalar(Math.max(0.02, o.fk)); L.pf.solid = o.fk > 0.9; } }
     else if (o.kind === 'flower') { o.k = ease(o.k, g.k); const hh = o.h * o.k; o.stem.scale.y = hh; o.stem.position.y = hh / 2; o.head.position.y = hh + 0.1; o.leaf.position.y = hh * 0.35;
       const droop = o.sea === 'autumn' ? 1.1 : o.sea === 'winter' ? 1.5 : 0; o.head.rotation.z += (droop - o.head.rotation.z) * r; o.head.scale.setScalar(o.sea === 'spring' ? 0.35 : o.sea === 'winter' ? 0.5 : 1);
-      o.petals.color.setHex({ spring: 0x8ad060, summer: 0xffc830, autumn: 0xb07a30, winter: 0x8a7a60 }[o.sea]); o.pf.top = o.pos.y + hh; o.pf.bottom = o.pf.top - 0.4; o.pf.solid = o.sea === 'summer' && o.k > 0.95; }
+      o.petals.color.setHex({ spring: 0x8ad060, summer: 0xffc830, autumn: 0xb07a30, winter: 0x8a7a60 }[o.sea]); o.pf.top = o.pos.y + hh; o.pf.bottom = o.pf.top - 0.4; o.pf.solid = o.sea === 'summer' && o.k > 0.95 && !o.choked; }
     else if (o.kind === 'lily' || o.kind === 'pile') { o.k = ease(o.k, g.k); o.m.visible = o.k > 0.03; o.m.scale.setScalar(Math.max(0.03, o.k)); o.pf.solid = o.k > 0.9; }
     else if (o.kind === 'tree') { o.k = ease(o.k, g.k); o.crown.scale.setScalar(Math.max(0.01, o.k)); o.crown.visible = o.k > 0.03; o.bloom.visible = o.sea === 'spring'; const d = SEA[o.sea]; o.mat.color.lerp(v3c.setHex(d.canopy[Math.floor(o.pick * d.canopy.length)]), r); } }
   // ----- the beacons -----
@@ -200,7 +202,7 @@ export class Year {
   targets(consider, wantFire, wantWater) { const G = this.G; if (G.level !== 'year') return; const pl = G.player, S = G.state.year, kind = wantFire ? 'fire' : wantWater ? 'water' : G.spells.kind, want = SPELL_SEA[kind];
     if (kind === 'fire' || kind === 'ember') for (const l of this.lamps) if (!l.lamp.lit && this.canBurn(l) && Math.abs(l.lamp.top.y - pl.pos.y) < 6) consider(l.lamp.top.clone(), 0.3);
     if (want) for (const st of this.stones) { if (want === S.season && !(want === 'autumn' && st.wind && S.from !== st.i)) continue; if (Math.abs(st.c.y - pl.pos.y - 1) < 6) consider(st.c.clone(), 0); } }
-  solidHit() { return false; }
+  solidHit(pos) { if (this.G.level !== 'year') return false; for (const st of this.stones) if (Math.hypot(pos.x - st.pos.x, pos.z - st.pos.z) < 1.2 && pos.y > st.pos.y - 0.2 && pos.y < st.pos.y + 3.6) return true; return false; } // a splash stops at a stone (one on a floor, too)
   pound() {}
   interact() { return null; }
   lights() { return this.lamps.map((l) => l.lamp); }
