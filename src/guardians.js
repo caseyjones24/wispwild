@@ -601,9 +601,63 @@ class Maw extends Guardian {
   targets(consider, wantFire, wantWater) { if (this.awake && this.open) consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Teeterfall: the Anvil Toad ----------
+// A toad as heavy as two stones (4) squats on a pan of its own scale and spits at you. Every few seconds it leaps onto the
+// other pan, which sinks and throws whatever stood on the pan it left. Weigh down the pan it sits on (five or more,
+// a stone and three splashes): when it leaps, the other pan cannot sink, so it bounces off and lands on its back.
+// Getting up, it shakes the scale and tips both pans out, so load it again for the next round.
+class Toad extends Guardian {
+  constructor(G) {
+    super(G, 'tee', 'the Anvil Toad', 'tee', 6, 3); this.heartKey = 'heart21'; this.intro = 'It weighs as much as two stones'; this.hint = 'Its hide turns every blow. Weigh down the pan it sits on: when it leaps, the scale cannot tip, and it falls.';
+    this.home = P('tee', 16, -12); this.pos.copy(this.home); this.sc = null; this.k = 0; this.phase = 'sit'; this.phT = 3.5; this.shotT = 1.8; this.lie = 0; this.flip = 0;
+    const skin = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a7a3a, flatShading: true })), iron = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a4a52, flatShading: true }));
+    this.bellyM = new THREE.MeshLambertMaterial({ color: 0xd8c890, emissive: 0x000000 }); const g = this.body = new THREE.Group(); this.obj.add(g);
+    const add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    add(new THREE.SphereGeometry(1.5, 14, 10), skin, 0, 1.2, 0).scale.set(1.25, 0.8, 1.15); add(new THREE.SphereGeometry(1.3, 12, 8), this.bellyM, 0, 0.9, 0.15).scale.set(1.1, 0.6, 1.05);
+    for (const s of [-1, 1]) { add(new THREE.SphereGeometry(0.42, 10, 8), skin, s * 0.75, 2.15, 0.9); add(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd060 }), s * 0.8, 2.3, 1.2);
+      add(new THREE.SphereGeometry(0.5, 8, 6), skin, s * 1.5, 0.35, 0.9).scale.set(1, 0.5, 1.4); add(new THREE.SphereGeometry(0.55, 8, 6), skin, s * 1.6, 0.4, -0.8).scale.set(1, 0.5, 1.4); }
+    add(new THREE.BoxGeometry(1.6, 0.55, 0.9), iron, 0, 2.25, -0.3); add(new THREE.ConeGeometry(0.28, 0.9, 6), iron, 0, 2.25, 0.55).rotation.x = Math.PI / 2; add(new THREE.BoxGeometry(0.8, 0.5, 0.6), iron, 0, 1.85, -0.3);
+    this.glow = glowSprite(0xe8c060, 0.01, 0.6); this.glow.position.set(0, 0.6, 0); this.obj.add(this.glow);
+    this.sleepPose();
+  }
+  setup() { if (this.sc || !this.G.tee) return; const T = this.G.tee; this.sc = T.addScale(T.pivotOver(this.home), new THREE.Vector3(1, 0, 0), {}); }
+  panPos(k) { return this.sc.pans[k].g.position; }
+  sleepPose() { this.setup(); if (!this.sc) return; const sc = this.sc; this.k = 0; this.phase = 'sit'; this.phT = 3.5; this.lie = 0; this.flip = 0; sc.extra[0] = this.dead ? 0 : 4; sc.extra[1] = 0;
+    this.pos.copy(this.G.tee.panPosAt(sc, 0)); this.obj.position.copy(this.pos); this.obj.visible = !this.dead; this.body.rotation.z = 0; }
+  get open() { return this.phase === 'lie'; }
+  close() { this.lie = Math.min(this.lie, 0.4); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 1.2, this.pos.z); }
+  defeat() { if (this.sc) this.sc.extra = [0, 0]; super.defeat(); }
+  update(dt) {
+    this.setup(); if (!this.tick(dt) || !this.sc) return; const G = this.G, pl = G.player, sc = this.sc, T = G.tee, p = this.pos;
+    if (this.phase === 'sit') { p.copy(this.panPos(this.k)); sc.extra[this.k] = 4; sc.extra[1 - this.k] = 0; this.obj.rotation.y = Math.atan2(pl.pos.x - p.x, pl.pos.z - p.z);
+      if ((this.shotT -= dt) <= 0) { this.shotT = 1.8; this.shoot(v3.set(p.x, p.y + 1.8, p.z), v3b.set(pl.pos.x, pl.pos.y + 1, pl.pos.z).clone(), 11, 0xe8c060, 0.35); }
+      if ((this.phT -= dt) <= 0) { this.phase = 'leap'; this.phT = 0; this.from = p.clone(); sc.extra[this.k] = 0; this.k = 1 - this.k; sfx('jump'); } }
+    else if (this.phase === 'leap') { const u = Math.min(1, this.phT += dt / 0.9), to = this.panPos(this.k); p.lerpVectors(this.from, to, u); p.y += Math.sin(u * Math.PI) * 6;
+      if (u >= 1) { const other = T.weight(sc, 1 - this.k), here = T.weight(sc, this.k) + 4;
+        if (other - here >= 0.5) { this.phase = 'fall'; this.phT = 0; this.from = p.clone(); const f = sc.pivot.clone().addScaledVector(sc.side, 4.5); f.y = groundAt(f.x, f.z, f.y); this.fallTo = f; sfx('clang'); G.shake(0.3); G.ui.banner('the scale holds', 'It bounces off!', 'Strike while it is on its back'); }
+        else { sc.extra[this.k] = 4; sc.snapT = 0.4; this.phase = 'sit'; this.phT = 3.5; sfx('clang'); G.shake(0.4); rumble(0.5, 0.5, 200); this.ringOut(v3.set(sc.pivot.x, groundAt(sc.pivot.x, sc.pivot.z, sc.pivot.y), sc.pivot.z).clone(), 0xe8c060, 9);
+          if (pl.standingOn === sc.pans[1 - this.k].plat) T.fling(sc, 1); G.hintOnce('toad-slam', 'Its leap sinks the pan it lands on. Weigh down the pan it sits on first.', 8); } } }
+    else if (this.phase === 'fall') { const u = Math.min(1, this.phT += dt / 0.7); p.lerpVectors(this.from, this.fallTo, u); p.y += Math.sin(u * Math.PI) * 3; this.flip = u;
+      if (u >= 1) { this.phase = 'lie'; this.lie = 5; this.took = 0; G.shake(0.5); this.ringOut(p.clone(), 0xe8c060, 8); } }
+    else if (this.phase === 'lie') { this.flip = 1; if ((this.lie -= dt) <= 0) { // up it gets, shakes the scale empty, and hops back on
+      sc.water = [0, 0]; sc.stone = [0, 0]; for (const pn of sc.pans) burst(pn.g.position.clone().setY(pn.g.position.y + 0.6), { n: 24, color: 0xc8b890, speed: 5, life: 0.5, size: 0.4 }); sfx('clang');
+      this.phase = 'leap'; this.phT = 0; this.from = p.clone(); this.k = sc.s > 0 ? 0 : 1; this.flip = 0; } }
+    this.body.rotation.z += ((this.flip > 0.5 ? Math.PI : 0) - this.body.rotation.z) * Math.min(1, dt * 8); this.body.position.y = this.flip > 0.5 ? 2.4 : 0;
+    this.bellyM.emissive.setHex(this.hitT > 0 ? 0xffd27a : this.open ? 0x5a4a20 : 0); this.glow.scale.setScalar(this.open ? 5 : 0.01);
+    this.obj.position.copy(p); if (this.phase === 'lie' || this.phase === 'sit') this.touch(2.2, 2.6);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.open) this.hurt(1, pos); else this.clang(pos); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.8 + r) return false; if (this.open) this.hurt(1, pos); else this.clang(pos); return true; }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) this.hurt(1, this.hitSphere().clone()); }
+  pound(p) { if (this.awake && this.open && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 3.6) this.hurt(2, this.hitSphere().clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2; }
+  targets(consider) { if (this.awake && this.open) consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

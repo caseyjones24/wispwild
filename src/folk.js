@@ -3,6 +3,7 @@
 //   Ferro, Cinderglass: her glass kiln. Fire makes the glass glow; water while it glows sets it. Too slow and it cools.
 //   Brannoch, Rimehollow: his door is frozen shut under three slabs of ice. Fire melts them.
 //   Pell, Clockroot: her music box only plays while its spring is wound. Three gusts on the crank, quickly.
+//   Quill, Teeterfall: a market scale with a sack of four; make the other pan weigh exactly four (a stone and two splashes).
 //   Coral, Bubblemere: three chimes on posts; blow a bubble under each and gust it into the bell.
 //   Fennel, Capwood: three little caps to tilt (gust) so they point at her basket.
 //   Wynn, Echovale: two bells far apart to ring in the same breath (an echo stone beside one of them).
@@ -45,6 +46,9 @@ const FOLK = {
   corra: { world: 'storm', name: 'Corra, the rain-keeper', tint: 0x6a8ab0, side: -1, quest: 'Bring rain to Corra\'s three planters',
     hello: ['Up here even the rain is lazy. My three planters have not had a shower in weeks.', 'A cloud with a little water in it will rain wherever you push it. Not a thundercloud, mind. Those just scorch things.'],
     thanks: ['Listen to that! Proper rain. Here, the storm left this on my roof the night the sun went dim.'] },
+  quill: { world: 'tee', name: 'Quill, the weigher', tint: 0x9a7a3a, side: -1, quest: 'Balance Quill\'s market scale',
+    hello: ['My market scale has a sack of flour on one pan and nothing on the other. The flour weighs four.', 'Make the empty pan weigh four too, so the beam hangs level, and keep off it while it settles. Not three, not five. Four.'],
+    thanks: ['Level as a still pond. You have a weigher\'s eye. Take this, it was at the bottom of the flour.'] },
   coral: { world: 'bub', name: 'Coral, the chime-maker', tint: 0x3a8a9a, side: -1, quest: 'Ring Coral\'s three bubble chimes',
     hello: ['My chimes only sing when a bubble kisses them. I hang them high, and the bubbles never drift the right way.', 'Blow a bubble from the anemone under each chime, then give it a little gust. Three chimes, three songs.'],
     thanks: ['All three! Listen to them. I found this in a bubble once, and it never popped. It is yours.'] },
@@ -154,6 +158,10 @@ export class Folk {
         const bell = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.1, 10, 1, true), new THREE.MeshLambertMaterial({ color: S.chimes[i] ? 0x9ae8ff : 0x8a9098, emissive: S.chimes[i] ? 0x2a6a80 : 0, side: THREE.DoubleSide })); bell.position.y = 6.3; g.add(bell);
         const at = c.clone().setY(c.y + 6.3), wp = c.clone().add(new THREE.Vector3(Math.cos(a) * 4.2, 0, Math.sin(a) * 4.2)); wp.y = groundAt(wp.x, wp.z, wp.y + 4);
         return { i, at, bell, well: this.G.bub.addWell(wp, at.y - wp.y - 1.8) }; }); }
+    // Quill's market scale on Teeterfall: a sack of four on one pan, and an empty pan to balance it with
+    { const T = this.G.tee, P0 = this.people.quill.prop, side = P0.clone().sub(this.people.quill.pos).setY(0).normalize(), along = new THREE.Vector3(-side.z, 0, side.x);
+      this.qsc = T.addScale(T.pivotOver(P0.clone().addScaledVector(side, 2.5)), along, { base: [4, 0] }); this.qT = 0;
+      const sack = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), patchLit(new THREE.MeshLambertMaterial({ color: 0xe0d4b0, flatShading: true }))); sack.scale.set(1, 1.15, 1); sack.position.y = 0.85; this.qsc.pans[0].g.add(sack); }
     this.moth = null; this.mothT = 40;
   }
   irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
@@ -215,6 +223,8 @@ export class Folk {
     if (G.level === 'storm') for (const q of this.planters) q.sp.scale.setScalar(q.sp.scale.x + ((q.grown ? 1 : 0.15) - q.sp.scale.x) * Math.min(1, dt * 3));
     if (G.level === 'bloom') for (const pt of this.pots) { const want = pt.grown || this.done('tamsin') ? 1 : 0.15; pt.sprout.scale.setScalar(pt.sprout.scale.x + (want - pt.sprout.scale.x) * Math.min(1, dt * 3)); }
     if (G.level === 'moon') for (const l of this.mlamps) { const on = l.t > 0 || this.done('luma'); if (l.t > 0) l.t -= dt; l.glow.scale.setScalar(on ? 3 + Math.sin(G.time * 5) : 0.01); l.bulb.material.color.setHex(on ? 0xe8f0ff : 0x3a3a50); }
+    if (G.level === 'tee' && !this.done('quill')) { const T = G.tee, sc = this.qsc, on = sc.pans.some((pn) => G.player.standingOn === pn.plat);
+      if (!on && T.weight(sc, 0) === T.weight(sc, 1) && Math.abs(sc.s) < 0.01) { if ((this.qT += dt) > 1.5) { G.state.folk.talked.quill = 1; burst(sc.pivot.clone(), { n: 50, color: 0xffe8a0, speed: 6, life: 1, size: 0.4, up: 2 }); sfx('chime'); this.finish('quill'); } } else this.qT = 0; }
     if (G.level === 'bub' && !this.done('coral')) { const S = G.state.folk; for (const c of this.chimes) for (const b of [...G.bub.bubbles]) if (b.pos.distanceTo(c.at) < 2.4) { G.bub.pop(b); if (!S.chimes[c.i]) { S.chimes[c.i] = 1; c.bell.material.color.setHex(0x9ae8ff); c.bell.material.emissive.setHex(0x2a6a80); sfx('chime'); G.save(); } }
       if (S.chimes.every(Boolean)) { G.state.folk.talked.coral = 1; this.finish('coral'); } }
     if (G.level === 'cap' && !this.done('fennel') && this.fcaps.every((m) => m.dir && m.size > 0 && (m.dir.x * (this.basket.x - m.base.x) + m.dir.z * (this.basket.z - m.base.z)) / Math.hypot(this.basket.x - m.base.x, this.basket.z - m.base.z) > 0.9)) {

@@ -57,8 +57,9 @@ export class Spells {
       for (const c of G.chimes) { const dx = c.pos.x - pl.pos.x, dz = c.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (!c.lit && d < 14 && Math.abs(c.pos.y - pl.pos.y) < 9 && (d < 3 || (dx * f.x + dz * f.z) / d > 0.3)) c.ring(G); } // and rings chimes
       if (!pl.grounded && (+pl.gustJumped || 0) < (evo ? 2 : 1)) { pl.gustJumped = (+pl.gustJumped || 0) + 1; /* Tempest hops twice */ pl.vel.y = Math.max(pl.vel.y, G.hopV || 10.5); pl.launched = true; burst(pl.pos, { n: 14, color: 0xcff6ff, speed: 5, life: 0.4, size: 0.4, flat: true }); } // gust-hop
     } else if (kind === 'terra') {
-      const t = this.aim(8, false); let x = pl.pos.x, z = pl.pos.z, under = true;
+      const t = this.aim(G.level === 'tee' ? 13 : 8, false); let x = pl.pos.x, z = pl.pos.z, under = true; // Teeterfall's pans are further apart than Terra's usual reach
       if (t) { this.faceTo(t); x = t.x; z = t.z; under = false; }
+      if (t && G.extras.some((m) => m.terraAt?.(t))) { pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(1); return true; } // a stone into a pan
       const gy = groundAt(x, z, pl.pos.y + 0.5);
       if (gy === -Infinity || pl.pos.y - gy > 14) { this.cd.terra = 0.3; burst(pl.pos, { n: 8, color: 0xb6e36a, speed: 2, life: 0.4, size: 0.3 }); return false; } // nothing to raise
       this.raisePillar(x, gy, z, 4.7, evo ? 2.3 : 1.75, evo ? 16 : 11, evo ? 4 : 3); pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(under ? 0.4 : 1);
