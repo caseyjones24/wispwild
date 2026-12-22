@@ -135,6 +135,8 @@ export const ISLANDS = [
   { id: 'moon', S: SC, cx: MOON.x, cy: MOON.y, cz: MOON.z, R: 26, depth: 26, seed: 151, wob: 0.05, grass: 0, pal: 'moon',
     h: (x, z) => (fbm(x * 0.09 + 17, z * 0.09 + 2) - 0.5) * 1.6 + 1.2 * g(x, z, 4) - 0.8 * g(x - 10, z + 8, 3) - 0.8 * g(x + 12, z - 6, 2.6), paths: [[[0, 24], [0, 5]]] },
   ...MOON_ISLETS.map((m, k) => ({ id: m.id, cx: MOON.x + m.dx * 98, cy: MOON.y + 2 + k * 1.5, cz: MOON.z + m.dz * 98, R: 9, depth: 14, seed: 152 + k, wob: 0.12, grass: 0, pal: 'moon', h: (x, z) => 0.6 * g(x, z, 4), paths: [] })),
+  // the Clocktower's islet, east of Clockroot across open air (tower.js builds the rest)
+  { id: 'ctower', cx: CLOCK.x + 118, cy: CLOCK.y + 4, cz: CLOCK.z + 12, R: 11, depth: 16, seed: 84, wob: 0.08, grass: 0, pal: 'clock', h: (x, z) => 0.3 * g(x, z, 5), paths: [] },
   { id: 'clockisle', cx: CLOCK.x, cy: CLOCK.y, cz: CLOCK.z + CPIVOT.z * SC - CPIVOT.arm - 7.6, R: 8, depth: 12, seed: 82, wob: 0.1, grass: 0, pal: 'clock', h: (x, z) => 0.3 * g(x, z, 4), paths: [] },
   // Spoutfield: rough basalt where lava fountains leap; three tall forge mesas stand in their pools
   { id: 'cspout', S: SC, cx: CSPOUT.x, cy: CSPOUT.y, cz: CSPOUT.z, R: 38, depth: 30, seed: 62, wob: 0.1, grass: 0, pal: 'cinder',
@@ -165,7 +167,7 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.

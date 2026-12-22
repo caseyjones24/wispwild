@@ -530,6 +530,18 @@ const { chromium } = require('playwright');
     o.rides = [run(0, 0, 0), run(1, 1, 1), run(2, 2, 2)].map(Number).join(''); o.rods = s.storm.rods.join('');
     const hh = S.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart16; return o; });
   check('Stormcrest: hot air lifts a cloud you ride, a thundercloud sailed over each of three rods, the Storm Heart', r.found && r.there && r.rides === '111' && r.rods === '111' && r.heart, JSON.stringify(r));
+  // the Clocktower east of Clockroot: the gear bridge, the lift, the pistons, the cog steps, the garrison, the compass
+  r = await ev(() => { const G = __G, Tw = G.tower, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
+    if (G.level !== 'clock') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'clock') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    const gust = () => Tw.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) }), g0 = Tw.gears[0];
+    T.tp(Tw.bridgeAt.x, Tw.bridgeAt.y + 0.5, Tw.bridgeAt.z); __sim(20); T.face(g0.pos.x, g0.pos.z); gust(); __sim(5); T.face(Tw.C.x, Tw.C.z);
+    for (let i = 0; i < 600; i++) { __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - Tw.C.x, pl.pos.z - Tw.C.z) < 9) break; } o.bridge = Math.hypot(pl.pos.x - Tw.C.x, pl.pos.z - Tw.C.z) < 9.5 && Math.abs(pl.pos.y - Tw.y0) < 1;
+    const L = Tw.lift.p; T.tp(L.x, L.top + 0.5, L.z); __sim(10); T.face(Tw.gears[1].pos.x, Tw.gears[1].pos.z); gust(); __sim(400); o.lift = pl.pos.y > Tw.y0 + 11.5;
+    Tw.gears[2].spin = 11; __sim(60); o.pistons = Tw.pistons.every((q, i) => q.plat.top - (i ? Tw.pistons[i - 1].plat.top : Tw.y0 + 12) < 2.8) && Tw.pistons.at(-1).plat.top > Tw.y0 + 24 - 2.8;
+    Tw.gears[3].spin = 12; __sim(150); o.cogs = Tw.cogs.every((c) => c.on);
+    T.tp(Tw.C.x - 3, Tw.y0 + 36.5, Tw.C.z); __sim(30); o.guards = Tw.guards.length; for (const g of Tw.guards) g.die(G); __sim(20);
+    const it = Tw.interact(Tw.chest.position.clone().add(new pl.pos.constructor(0, 0, 2))); it?.act(); __sim(300); o.done = !!G.state.tower.done; return o; });
+  check('the Clocktower: a gear bridge, a lift, pistons and cog steps, the garrison, the Wayfarer\'s Compass', r.bridge && r.lift && r.pistons && r.cogs && r.guards === 6 && r.done, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();

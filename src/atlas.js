@@ -186,6 +186,7 @@ export class Atlas {
     if (G.voyage?.ship.visible) add(G.voyage.ship.position, 'ship', false);
     if (G.keeper) add(G.keeper.pos, 'sable', false);
     if (G.ray?.mapMark()) add(G.ray.mapMark(), 'ray', false);
+    if (s.tower?.done && G.missions) { const M = G.missions; for (const id in M.tokens) { if (!M.open?.(id)) continue; if (!M.done(id, 'tokens')) M.tokens[id].forEach((t) => !t.got && add(t.p, 'shard', false)); if (!M.done(id, 'stones')) M.stones[id].forEach((t) => !t.broken && add(t.p, 'shard', false)); if (!M.done(id, 'chief') && M.chiefAt[id]) add(M.chiefAt[id], 'shard', false); } } // the Wayfarer's Compass
     const nx = this.next(); if (nx?.at && worldOfLevel(this.near(nx.at)) === this.world) add(nx.at, 'next', false);
     for (const m of mk) { if (m.x < L.x0 || m.x > L.x1 || m.z < L.z0 || m.z > L.z1) continue; this.mark(ctx, X(m.x), Z(m.z), m, u, pulse); }
     // isle names
@@ -211,6 +212,7 @@ export class Atlas {
     else if (m.kind === 'ship') { ctx.fillStyle = '#e8d2a0'; ctx.strokeStyle = '#2a1a08'; ctx.beginPath(); ctx.moveTo(-u * 1.4, -u * 0.2); ctx.lineTo(u * 1.4, -u * 0.2); ctx.lineTo(u * 0.9, u * 0.8); ctx.lineTo(-u * 0.9, u * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -u * 0.2); ctx.lineTo(0, -u * 1.6); ctx.lineTo(u * 0.9, -u * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     else if (m.kind === 'ray') { ctx.fillStyle = '#5fd0ff'; ctx.strokeStyle = '#06202c'; ctx.beginPath(); ctx.moveTo(0, -u * 0.8); ctx.quadraticCurveTo(u * 1.2, -u * 0.5, u * 1.7, u * 0.5); ctx.quadraticCurveTo(u * 0.6, u * 0.2, 0, u * 0.9); ctx.quadraticCurveTo(-u * 0.6, u * 0.2, -u * 1.7, u * 0.5); ctx.quadraticCurveTo(-u * 1.2, -u * 0.5, 0, -u * 0.8); ctx.fill(); ctx.stroke(); }
     else if (m.kind === 'next') { const r = u * (1.7 + pulse * 0.5); ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, q = k % 2 ? r * 0.45 : r; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); } ctx.closePath(); ctx.fillStyle = '#ffe680'; ctx.shadowColor = '#ffd040'; ctx.shadowBlur = u * 2.5; ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#3a2a00'; ctx.stroke(); }
+    else if (m.kind === 'shard') { const r = u * 0.9; ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, q = k % 2 ? r * 0.4 : r; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); } ctx.closePath(); ctx.fillStyle = '#ffe27a'; ctx.strokeStyle = '#3a2a05'; ctx.fill(); ctx.stroke(); }
     else if (m.kind === 'sable') { ctx.beginPath(); ctx.arc(0, 0, u * 0.8, 0, 7); ctx.fillStyle = '#ffd98a'; ctx.strokeStyle = '#2a1a06'; ctx.fill(); ctx.stroke(); }
     ctx.restore();
   }
