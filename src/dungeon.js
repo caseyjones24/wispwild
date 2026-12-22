@@ -48,7 +48,7 @@ export class Dungeon {
   update(dt) {
     const G = this.G; if (!this.here()) return; this.t += dt; const p = G.player.pos, S = this.S, near = Math.hypot(p.x - this.C.x, p.z - this.C.z) < 14;
     if (!S.seen && near && p.y > this.y0 - 1) { S.seen = 1; G.ui.banner(this.o.where, this.o.title, this.o.tagline); if (this.o.hint) G.hintOnce(this.key + '-in', this.o.hint, 9); G.save(); }
-    if (this.top && !S.done && Math.hypot(p.x - this.top.x, p.z - this.top.z) < 7 && p.y > this.top.y - 1) { this.spawnGuards(); if (this.guards.length && this.guards.every((g) => g.dead) && !this.cleared) { this.cleared = true; sfx('chime'); G.ui.banner('the garrison falls', 'The chest opens to you', ''); } }
+    if (this.top && !S.done && Math.hypot(p.x - this.top.x, p.z - this.top.z) < 9 && p.y > this.top.y - 1) { this.spawnGuards(); if (this.guards.length && this.guards.every((g) => g.dead) && !this.cleared) { this.cleared = true; sfx('chime'); G.ui.banner('the garrison falls', 'The chest opens to you', ''); } }
     if (this.top && p.y < this.top.y - 6 && this.guards.length && !S.done && this.guards.some((g) => !g.dead)) { for (const g of this.guards) { g.dead = true; g.obj.visible = false; } this.guards = []; }
     if (this.glow) this.glow.scale.setScalar(!S.done && this.cleared ? 4 + Math.sin(this.t * 3) * 0.5 : 0.01);
     this.tick?.(dt);

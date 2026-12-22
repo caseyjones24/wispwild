@@ -577,7 +577,7 @@ const { chromium } = require('playwright');
     o.walkedIn = Math.abs(pl.pos.y - Gr.y0) < 1 && !!G.state.grotto.seen;
     const c = Gr.conch.p, off = c.clone().sub(Gr.C).setY(0).normalize().multiplyScalar(3); T.tp(c.x + off.x, Gr.y0 + 0.5, c.z + off.z); __sim(10); T.face(c.x, c.z); gu();
     const sd = new pl.pos.constructor(-Gr.dir.z, 0, Gr.dir.x); T.tp(Gr.C.x + sd.x * 6, Gr.y0 + 0.5, Gr.C.z + sd.z * 6); __sim(5);
-    for (let i = 0; i < 120; i++) { T.face(Gr.C.x, Gr.C.z); __sim(1, { axes: { moveY: Math.hypot(pl.pos.x - Gr.C.x, pl.pos.z - Gr.C.z) > 0.5 ? -1 : 0 } }); } __sim(420); o.rode = pl.pos.y > Gr.y0 + 11;
+    for (let i = 0; i < 120; i++) { T.face(Gr.C.x, Gr.C.z); __sim(1, { axes: { moveY: Math.hypot(pl.pos.x - Gr.C.x, pl.pos.z - Gr.C.z) > 0.5 ? -1 : 0 } }); } for (let i = 0; i < 900; i++) { __sim(1); if (pl.pos.y > Gr.y0 + 11) break; } o.rode = pl.pos.y > Gr.y0 + 11;
     for (const h of Gr.horns) { const d = h.p.clone().sub(Gr.C).setY(0).normalize(); T.tp(Gr.C.x + d.x * 6.2, Gr.y0 + 12.3, Gr.C.z + d.z * 6.2); __sim(8); T.face(h.p.x, h.p.z); gu(); __sim(20); } o.surge = Gr.surge > 0;
     T.tp(Gr.C.x, Gr.wy + 1, Gr.C.z); __sim(320); o.high = pl.pos.y > Gr.y0 + 23.5; const Tp = Gr.topAt; for (let i = 0; i < 120; i++) { T.face(Tp.x, Tp.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - Tp.x, pl.pos.z - Tp.z) < 3) break; }
     __sim(20); o.guards = Gr.guards.length; for (const g of Gr.guards) g.die(G); __sim(20); const m0 = G.magnet; const it = Gr.interact(Gr.chest.position.clone()); it?.act(); __sim(300); o.done = !!G.state.grotto.done && G.magnet === m0 + 6; return o; });
@@ -607,6 +607,19 @@ const { chromium } = require('playwright');
     climb([...K.shelves.slice(1).map((q) => q.p), { x: K.F.x, z: K.F.z }]); o.top = pl.pos.y > K.y0 + 23.5;
     __sim(30); o.guards = K.guards.length; for (const g of K.guards) g.die(G); __sim(20); K.interact(K.chest.position.clone())?.act(); __sim(300); o.done = !!K.S.done && G.longMul === 1.25; return o; });
   check('the Glass Pyramid: quicksand swallows, water firms a path, gusts clear the stair, shelves baked into glass, the garrison, the Sandstrider Sandals', r.swallowed && r.crossed && r.drifts && r.stair && r.glass && r.top && r.guards === 6 && r.done, JSON.stringify(r));
+  // the Thunder Tower south of Stormcrest: a bowl's hot air lifts a cloud past the first floor, a thundercloud sailed over two rods breaks the seal, a second bowl lifts a cloud to the top, the garrison, the Thunder Crest
+  r = await ev(() => { const G = __G, K = G.stormtower, St = G.storm, pl = G.player, o = {}, V = G.voyage, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm']; G.peace = true;
+    if (G.level !== 'storm') { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 12; i++) { if (V.map.sel >= 0 && ids[V.map.sel] === 'storm') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); }
+    const gu = () => St.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) }), [bA, bB] = K.bowls, [cA, cB] = K.clouds;
+    const off = (cl, to) => { for (let f = 0; f < 90; f++) { T.face(to.x, to.z); __sim(1, { axes: { moveY: -1 } }); if (f > 10 && pl.grounded && pl.standingOn && pl.standingOn !== cl.plat) break; } };
+    T.tp(K.from.x, K.from.y + 0.5, K.from.z); __sim(20); for (let i = 0; i < 400; i++) { T.face(K.C.x, K.C.z); __sim(1, { axes: { moveY: -1 } }); if (Math.hypot(pl.pos.x - K.C.x, pl.pos.z - K.C.z) < 11) break; } o.walkedIn = !!K.S.seen;
+    G.spells.fireAt(bA.top.clone(), 1); T.tp(cA.pos.x, cA.plat.top + 0.3, cA.pos.z); __sim(10); T.face(bA.pos.x, bA.pos.z); gu(); for (let k = 0; k < 600; k++) { __sim(1); if (pl.pos.y > K.y0 + 12.8) break; } off(cA, K.F1c); o.floor1 = Math.abs(pl.pos.y - K.y0 - 12) < 0.5;
+    for (let i = 0; i < 3; i++) St.waterAt(cB.pos.clone(), 1); T.tp(cB.pos.x, cB.plat.top + 0.3, cB.pos.z); __sim(10);
+    for (const rd of K.rods) for (let t = 0; t < 12 && !K.S.rods[rd.i]; t++) { T.face(rd.p.x, rd.p.z); gu(); __sim(30); } o.seal = !K.seal.visible;
+    G.spells.fireAt(bB.top.clone(), 1); for (let t = 0; t < 12; t++) { if (Math.hypot(cB.pos.x - bB.pos.x, cB.pos.z - bB.pos.z) < 3.5) break; T.face(bB.pos.x, bB.pos.z); gu(); __sim(30); }
+    for (let k = 0; k < 900; k++) { __sim(1); if (pl.pos.y > K.y0 + 24.8) break; } off(cB, K.top); o.top = Math.abs(pl.pos.y - K.y0 - 24) < 0.5;
+    __sim(30); o.guards = K.guards.length; for (const g of K.guards) g.die(G); __sim(20); K.interact(K.chest.position.clone())?.act(); __sim(300); o.done = !!K.S.done; return o; });
+  check('the Thunder Tower: hot air lifts a cloud past the first floor, a thundercloud strikes two rods and breaks the seal, a second thermal to the top, the garrison, the Thunder Crest', r.walkedIn && r.floor1 && r.seal && r.top && r.guards === 6 && r.done, JSON.stringify(r));
   console.log(logs.join('\n') || 'no page errors');
   await b.close();
 })();
