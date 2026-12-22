@@ -431,3 +431,7 @@ Each world has a guardian beaten with its own rule, a charm the guardian leaves,
 - Players could not find the first wisp or the way between islands. Tall soft columns of light on unbefriended wisps and on open routes fixed it; keep them.
 - Waiting games were boring (the old fishing). Every activity is active, quick and uses a rule.
 - Memory: building every world at start-up broke the Xbox browser. The native game streams levels.
+
+---
+
+The Godot project for the native game lives in its own private repository, `caseyjones24/wispwild-native`. This document stays here, next to the browser game it was drawn from, and a copy lives there.

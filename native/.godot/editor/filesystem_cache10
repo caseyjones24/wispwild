@@ -1,0 +1,12 @@
+63f7b34db8d8cdea90c76aacccf841ec
+::res://::1797917589
+main.tscn::PackedScene::-1::1797917399::0::1::::<><><>0<>0<><>::res://scripts/main.gd
+::res://scripts/::1797917559
+boot.gd::GDScript::2376396363961258992::1797917410::0::1::::<>Node<><>0<>0<><>::
+camera_rig.gd::GDScript::4870536940462201725::1797917514::0::1::::CameraRig<>Camera3D<><>0<>0<><>::
+emberfall.gd::GDScript::3730223016580238117::1797917446::0::1::::Emberfall<>RefCounted<><>0<>0<><>::
+main.gd::GDScript::1413405941504244492::1797917589::0::1::::<>Node3D<><>0<>0<><>::
+pad.gd::GDScript::5128283496299923230::1797917457::0::1::::Pad<>RefCounted<><>0<>0<><>::
+player.gd::GDScript::1872822979178452578::1797917498::0::1::::Player<>CharacterBody3D<><>0<>0<><>::
+::res://tests/::1797917589
+moves.gd::GDScript::6611052920960375959::1797917589::0::1::::<>Node<><>0<>0<><>::
