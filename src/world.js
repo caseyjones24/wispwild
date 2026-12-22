@@ -29,6 +29,7 @@ export const BLOOM = { x: -2300, y: 8, z: 2300 }; // the green world: giant flow
 export const BMESAS = [{ x: 0, z: -26 }, { x: -25, z: 4 }, { x: 25, z: 4 }]; // Bloomreach's three mesas: north, west (thorns), east (soil)
 export const MOON = { x: -2300, y: 60, z: -2300 }; // the pale moon where you weigh half as much
 export const MOON_ISLETS = [{ id: 'moonN', dx: 0, dz: -1 }, { id: 'moonW', dx: -1, dz: 0 }, { id: 'moonE', dx: 1, dz: 0 }];
+export const SPIRE = { x: -300, y: 44, z: -60 }; // the Windward Spire, west of Galecrest: only Loft reaches it
 export const DUNE = { x: 2300, y: 6, z: 2300 }; // the desert world of quicksand
 export const DPITS = [{ x: 24, z: -8, r: 10 }, { x: -27, z: 8, r: 6 }, { x: 0, z: 19, r: 3.6 }]; // Dunereach's quicksand: the east lake, the west pool, one on the path
 export const SOLO = ['rime', 'clock', 'tide', 'bloom', 'moon', 'dune']; // the worlds of one isle each, with their own rule module
@@ -112,6 +113,8 @@ export const ISLANDS = [
       const base = (fbm(x * 0.06 + 13, z * 0.06 + 5) - 0.5) * 2.4 + 1.2 * sstep(30, 42, r) + 2.2 * g(x, z + 40, 5);
       return base * (1 - court) + 2.6 * sstep(15, 11, r); },
     paths: [[[0, 44], [0, 12]], [[0, -12], [0, -17]], [[10, 6], [16, 9]], [[-10, 6], [-16, 9]]] },
+  // the Windward Spire's islet: a small round crag; its floors are platforms built in spire.js
+  { id: 'spire', cx: SPIRE.x, cy: SPIRE.y, cz: SPIRE.z, R: 11, depth: 18, seed: 171, wob: 0.08, grass: 1, h: (x, z) => 0.5 * g(x, z, 5), paths: [] },
   // Dunereach: long dune ridges, flat sinks where the quicksand lies, a low rise for the heart
   { id: 'dune', S: SC, cx: DUNE.x, cy: DUNE.y, cz: DUNE.z, R: 44, depth: 28, seed: 161, wob: 0.06, grass: 0, pal: 'dune',
     h: (x, z) => { let flat = 0; for (const q of DPITS) flat = Math.max(flat, 1 - sstep(q.r, q.r + 3, Math.hypot(x - q.x, z - q.z)));
@@ -157,12 +160,12 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
 export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
-export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
+export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
 export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
   const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
   return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);

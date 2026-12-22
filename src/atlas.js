@@ -39,6 +39,7 @@ export class Atlas {
       if (c) row('Open the wayfarer\'s cache', s.caches[to] ? 1 : 0);
       return { title: 'Wind road', rows };
     }
+    if (level === 'spire') { const sp = s.spire || {}; row('Light the three torches', sp.f1 ? 3 : G.spire.torches.filter((c) => c.lit).length, 3); row('Climb the saplings', sp.f3 || G.player.pos.y > G.spire.y0 + 26 ? 1 : 0); row('Turn the three pinwheels', sp.f3 ? 3 : G.spire.wheels.filter((c) => c.lit).length, 3); row('Clear the crown and open the chest', sp.done ? 1 : 0); return { title: 'The Windward Spire', rows }; }
     const title = LABEL[level] || I[level]?.name || (level === 'sun' ? 'The Sun' : level);
     for (const k of WISP_ON[level] || []) row(`Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) ? 1 : 0);
     if (TASK[level]) row(TASK[level], this.lampsDone(level), 3);

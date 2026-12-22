@@ -97,7 +97,7 @@ export class Player {
     if (mag < 0.2) this.stillT = (this.stillT || 0) + dt; else this.stillT = 0; if (this.stillT > 0.25 || this.frozen) this.sprint = false;
 
     // --- horizontal movement ---
-    const maxSp = this.longJ ? LONG_V : (this.gliding ? GLIDE_SPEED : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
+    const maxSp = this.longJ ? LONG_V : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
     if (this.dodgeT <= 0 && !this.pound) {
       const acc = this.grounded ? 70 : this.longJ ? 7 : (this.gliding ? 30 : 26);
       const tx = wx * mag * maxSp, tz = wz * mag * maxSp;
@@ -136,7 +136,7 @@ export class Player {
     if (this.gliding && !wasGliding) sfx('glide');
     if (!this.grounded) {
       this.airT += dt;
-      if (this.gliding && v.y <= -GLIDE_SINK) v.y += (-GLIDE_SINK - v.y) * Math.min(1, dt * 12); // the sail catches the air
+      if (this.gliding && v.y <= -GLIDE_SINK * (G.glideMul || 1)) v.y += (-GLIDE_SINK * (G.glideMul || 1) - v.y) * Math.min(1, dt * 12); // the sail catches the air
       else if (!this.pound) v.y -= (v.y > 0 ? G_UP : G_DOWN) * (G.gravK || 1) * dt; // lighter on the moon
       if (this.lift > 0) { v.y += (this.lift - v.y) * Math.min(1, dt * 6); }
       if (v.y < -45) v.y = -45;

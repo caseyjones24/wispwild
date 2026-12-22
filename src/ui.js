@@ -47,7 +47,7 @@ export const ui = {
   objective(text, secs = 7) { const e = $('objective'); e.innerHTML = text; e.classList.add('show'); objTimer = secs; },
   hint(html, secs = 8) { const e = $('hint'); e.innerHTML = html; e.classList.remove('hidden'); hintTimer = secs; },
   prompt(html) { const e = $('prompt'); if (!html) { e.classList.add('hidden'); return; } if (e.innerHTML !== html) e.innerHTML = html; e.classList.remove('hidden'); },
-  banner(small, big, sub = '') { $('banner-small').textContent = small; $('banner-big').textContent = big; $('banner-sub').innerHTML = sub; const b = $('banner'); b.classList.add('hidden'); void b.offsetWidth; b.classList.remove('hidden'); bannerTimer = 4.6; },
+  banner(small, big, sub = '') { $('banner-small').innerHTML = small; $('banner-big').textContent = big; $('banner-sub').innerHTML = sub; const b = $('banner'); b.classList.add('hidden'); void b.offsetWidth; b.classList.remove('hidden'); bannerTimer = 4.6; },
   fadeTo(amount, secs = 0.6, color = '#0b0f1a') { const f = $('fade'); f.style.background = color; f.style.transition = `opacity ${secs}s`; f.style.opacity = amount; },
   flash(amount = 0.8, color = '#fff') { const f = $('fade'); f.style.transition = 'none'; f.style.background = color; f.style.opacity = amount; void f.offsetWidth; f.style.transition = 'opacity 1.6s'; f.style.opacity = 0; },
   say(name, lines, onDone) { dlg.name = name; dlg.lines = lines; dlg.i = 0; dlg.shown = 0; dlg.onDone = onDone; dlg.active = true; dlg.t = 0; $('dialogue').classList.remove('hidden'); $('dlg-name').textContent = name; $('dlg-text').textContent = ''; },
