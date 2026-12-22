@@ -429,9 +429,54 @@ class Thunderhawk extends Guardian {
   targets(consider) { if (this.awake && this.open) consider(this.hitSphere().clone(), 0.5); }
 }
 
+// ---------- Prismhold: the Prism Golem ----------
+// A giant of crystal that, like every crystal here, keeps the last spell that touched it and throws it back at you. A spell
+// it already remembers glances off; a different one cracks it and becomes the one it remembers. So change spells: ember,
+// then tide, then a gust, then a Terra pillar under it...
+const GKIND_COL = { none: 0x8a84a8, fire: 0xff7a30, wind: 0x9ae8ff, water: 0x3a8ad8, stone: 0xc8a878 };
+class Golem extends Guardian {
+  constructor(G) {
+    super(G, 'prism', 'the Prism Golem', 'prism', 8, 8); this.heartKey = 'heart17'; this.intro = 'It remembers every spell'; this.hint = 'It shrugs off the spell it remembers. Hit it with a different one each time.';
+    this.home = P('prism', 0, -12); this.pos.copy(this.home); this.kind = 'none'; this.shotT = 2.5; this.walk = 0; this.yaw = 0; this.seen = new Set();
+    this.mat = new THREE.MeshLambertMaterial({ color: GKIND_COL.none, emissive: 0x100818, flatShading: true, transparent: true, opacity: 0.92 }); const rock = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a3e66, flatShading: true }));
+    const g = this.obj, add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+    this.legs = [-1, 1].map((s) => { const h = new THREE.Group(); h.position.set(s * 1.1, 2.4, 0); g.add(h); add(new THREE.CylinderGeometry(0.5, 0.7, 2.4, 6), rock, 0, -1.2, 0, h); return h; });
+    this.body = add(new THREE.OctahedronGeometry(1.9, 0), this.mat, 0, 4.4, 0); this.body.scale.set(1, 1.3, 0.9); add(new THREE.OctahedronGeometry(0.8, 0), this.mat, 0, 7, 0);
+    this.arms = [-1, 1].map((s) => { const h = new THREE.Group(); h.position.set(s * 2.1, 5.2, 0); g.add(h); const a = add(new THREE.OctahedronGeometry(0.7, 0), this.mat, 0, -1.2, 0, h); a.scale.set(0.8, 2, 0.8); return h; });
+    this.eye = add(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, 7.1, 0.7); this.glow = glowSprite(0xe0c8ff, 5, 0.4); this.glow.position.y = 4.4; g.add(this.glow);
+    this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5); this.setKind('none'); this.obj.position.copy(this.pos); this.obj.visible = !this.dead; }
+  setKind(k) { this.kind = k; const c = GKIND_COL[k]; this.mat.color.setHex(c); this.mat.emissive.setHex(k === 'none' ? 0x100818 : new THREE.Color(c).multiplyScalar(0.3).getHex()); this.glow.material.color.setHex(c); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 4.4, this.pos.z); }
+  hitBy(k, at) { if (!this.awake) return; if (k === this.kind) { this.clang(at); return; } this.setKind(k); this.took = 0; this.hurt(1, at); this.seen.add(k);
+    if (this.hp > 0) { burst(at, { n: 30, color: GKIND_COL[k], speed: 7, life: 0.6, size: 0.5 }); if (this.seen.size === 1) this.G.ui.hint('It cracked! Now it remembers that spell. Use a different one.', 5); } }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz);
+    for (const q of G.spells.pillars) if (q.life > 0 && !q.golemSeen) { q.golemSeen = true; if (Math.hypot(q.x - p.x, q.z - p.z) < q.r + 2.2) { this.hitBy('stone', this.hitSphere().clone()); p.y += 1; } }
+    this.yaw = Math.atan2(dx, dz); if (d > 5) { const sp = 1.8 * dt; p.x += dx / d * sp; p.z += dz / d * sp; this.walk += dt * 4; }
+    const hp = Math.hypot(p.x - this.home.x, p.z - this.home.z); if (hp > 20) { p.x = this.home.x + (p.x - this.home.x) * 20 / hp; p.z = this.home.z + (p.z - this.home.z) * 20 / hp; }
+    p.y = groundAt(p.x, p.z, p.y + 3);
+    // it throws back whatever it remembers
+    if ((this.shotT -= dt) <= 0) { const k = this.kind, from = this.hitSphere().clone().setY(p.y + 7), to = v3.set(pl.pos.x + pl.vel.x * 0.3, pl.pos.y + 1, pl.pos.z + pl.vel.z * 0.3);
+      if (k === 'stone') { this.shotT = 3; this.ringOut(p, GKIND_COL.stone, 8); }
+      else if (k === 'wind') { this.shotT = 2.6; sfx('gust'); if (d < 14) { pl.vel.x += dx / (d || 1) * 16; pl.vel.z += dz / (d || 1) * 16; pl.vel.y = Math.max(pl.vel.y, 6); burst(pl.pos, { n: 24, color: GKIND_COL.wind, speed: 6, life: 0.5, size: 0.4 }); } }
+      else if (k === 'water') { this.shotT = 2.2; for (const o of [-0.25, 0, 0.25]) this.shoot(from, to.clone().add(v3b.set(Math.cos(this.yaw) * o * d, 0, -Math.sin(this.yaw) * o * d)), 12, GKIND_COL.water, 0.5); }
+      else { this.shotT = k === 'fire' ? 1.6 : 2.4; this.shoot(from, to, 14, GKIND_COL[k]); } }
+    this.legs.forEach((l, i) => { l.rotation.x = Math.sin(this.walk + i * Math.PI) * 0.4; }); this.arms.forEach((a, i) => { a.rotation.x = Math.sin(this.t * 2 + i) * 0.3; });
+    this.body.rotation.y += dt * 0.6; this.mat.emissive.setHex(this.hitT > 0 ? 0xffffff : this.kind === 'none' ? 0x100818 : new THREE.Color(GKIND_COL[this.kind]).multiplyScalar(0.3).getHex());
+    this.obj.position.copy(p); this.obj.rotation.y = this.yaw; this.touch(2.2, 8);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; this.hitBy('fire', pos); return true; }
+  waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; this.hitBy('water', pos); return true; }
+  gust(pl, f) { if (!this.awake) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 12 && (dx * f.x + dz * f.z) / d > 0.6) this.hitBy('wind', this.hitSphere().clone()); }
+  solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.2; }
+  targets(consider) { if (this.awake) consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }
