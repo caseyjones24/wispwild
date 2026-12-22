@@ -64,11 +64,11 @@ export class Prism {
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), new THREE.MeshLambertMaterial({ color: KIND_COL.none, emissive: 0x100818, flatShading: true })); gem.scale.set(0.9, 2, 0.9); gem.position.y = 1.6; g.add(gem);
       for (let k = 0; k < 3; k++) { const sh = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0), gem.material); sh.scale.set(0.8, 1.8, 0.8); const a = k * 2.1; sh.position.set(Math.cos(a) * 0.7, 0.6, Math.sin(a) * 0.7); sh.rotation.z = Math.cos(a) * 0.4; sh.rotation.x = Math.sin(a) * 0.4; g.add(sh); }
       const glow = glowSprite(0xffffff, 1.8, 0.7); glow.position.y = 1.6; g.add(glow); const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1, 4), new THREE.MeshBasicMaterial({ color: KIND_COL.wind })); arrow.rotation.x = Math.PI / 2; arrow.position.y = 3.4; arrow.visible = false; g.add(arrow);
-      const spout = lv(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.1, 1, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x6ab8ff, transparent: true, opacity: 0.6, emissive: 0x0a2a4a }))); spout.visible = false;
+      const spout = lv(new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.5, 1, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0x6ab8ff, transparent: true, opacity: 0.6, emissive: 0x0a2a4a }))); spout.visible = false;
       const col = lv(new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.45, 1, 8), this.colM)); col.visible = false;
-      colliders.push({ x: base.x, z: base.z, r: 0.7, top: base.y + 2.6, bottom: base.y - 1 });
+      colliders.push({ x: base.x, z: base.z, r: 0.55, top: base.y + 2.6, bottom: base.y - 1 });
       const c = { i, len: q.len || STREAM, onLedge: !!q.onLedge, base, g, gem, glow, arrow, spout, col, kind: 'none', dir: new THREE.Vector3(1, 0, 0), h: 0, sp: 0, spT: 0, colH: 0,
-        spoutP: { x: base.x, z: base.z, r: 1.5, top: base.y, bottom: base.y - 0.4, solid: true }, colP: { x: base.x, z: base.z, r: 1.3, top: base.y, bottom: base.y - 1, solid: true } };
+        spoutP: { x: base.x, z: base.z, r: 2.1, top: base.y, bottom: base.y - 0.4, solid: true }, colP: { x: base.x, z: base.z, r: 1.3, top: base.y, bottom: base.y - 1, solid: true } };
       G.platforms.push(c.spoutP, c.colP); const dd = S.dirs[i] || [1, 0]; this.setKind(c, S.kinds[i] ?? q.kind, new THREE.Vector3(dd[0], 0, dd[1]), true); this.crystals.push(c); return c; }
   lights() { return this.lamps; }
   restore() { const S = this.G.state.prism; this.lamps.forEach((l, i) => { if (S.lamps[i]) this.lightLamp(l, true); }); this.heart.setProgress(S.lamps.filter(Boolean).length); }
@@ -106,7 +106,7 @@ export class Prism {
       c.col.visible = c.colH > 0.05; if (c.col.visible) { c.col.scale.y = c.colH; c.col.position.set(c.base.x, c.base.y + c.colH / 2, c.base.z); }
       Object.assign(c.colP, { top: c.base.y + c.colH, vy: (c.colH - before) / Math.max(dt, 1e-3), solid: c.colH > 0.3 }); c.g.position.y = c.base.y + c.colH;
       // the spout: rises, holds, falls, rests
-      if (c.kind === 'water') { c.spT += dt; const u = c.spT % 8; const k = u < 3 ? u / 3 : u < 6 ? 1 : u < 7.5 ? 1 - (u - 6) / 1.5 : 0; const h = 0.6 + (SPOUT - 0.6) * k * k * (3 - 2 * k), was = c.sp; c.sp = h;
+      if (c.kind === 'water') { c.spT += dt; const u = c.spT % 8; const k = u < 3 ? u / 3 : u < 6 ? 1 : u < 7.5 ? 1 - (u - 6) / 1.5 : 0; const h = 0.05 + (SPOUT - 0.05) * k * k * (3 - 2 * k), was = c.sp; c.sp = h;
         c.spout.visible = true; c.spout.scale.y = h; c.spout.position.set(c.base.x, c.base.y + h / 2, c.base.z); Object.assign(c.spoutP, { top: c.base.y + h + c.colH, vy: (h - was) / Math.max(dt, 1e-3), solid: true });
         if (Math.random() < dt * 20) spawn(v3.set(c.base.x + (Math.random() - 0.5) * 2, c.base.y + h, c.base.z + (Math.random() - 0.5) * 2), { x: (Math.random() - 0.5) * 3, y: 3, z: (Math.random() - 0.5) * 3 }, { color: 0x9ad0ff, life: 0.6, size: 0.3 }); }
       else { c.spout.visible = false; c.spoutP.solid = false; c.spoutP.top = c.base.y - 5; c.spT = 0; }
