@@ -123,6 +123,7 @@ export const ISLANDS = [
   // Prismhold: violet stone, low rolling ground, a rise for the heart; an islet far to the west for the second lamp
   { id: 'prism', S: SC, cx: PRISM.x, cy: PRISM.y, cz: PRISM.z, R: 44, depth: 32, seed: 191, wob: 0.08, grass: 0, pal: 'prism',
     h: (x, z) => (fbm(x * 0.06 + 9, z * 0.06 + 4) - 0.5) * 2.4 + 0.9 * sstep(30, 42, Math.hypot(x, z)) + 1.2 * g(x, z, 6), paths: [] },
+  { id: 'pkal', cx: PRISM.x + 100, cy: PRISM.y, cz: PRISM.z + 10, R: 13, depth: 16, seed: 97, wob: 0.08, grass: 0, pal: 'prism', h: (x, z) => 0.25 * g(x, z, 5), paths: [] },
   { id: 'prismW', cx: PRISM.x - 126, cy: PRISM.y + 3, cz: PRISM.z + 2, R: 8, depth: 14, seed: 193, wob: 0.1, grass: 0, pal: 'prism', h: (x, z) => 0.5 * g(x, z, 4), paths: [] },
   { id: 'stormW', cx: STORM.x - 118, cy: STORM.y + 8, cz: STORM.z + 6, R: 8, depth: 14, seed: 183, wob: 0.1, grass: 0, pal: 'storm', h: (x, z) => 0.6 * g(x, z, 4), paths: [] },
   // Dunereach: long dune ridges, flat sinks where the quicksand lies, a low rise for the heart
@@ -184,7 +185,7 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
