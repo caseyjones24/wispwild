@@ -25,6 +25,9 @@ export const CINDER_ISLES = ['cinder', 'cspout', 'craft', 'chollow'];
 export const RIME = { x: -3200, y: 8, z: 0 };
 export const CLOCK = { x: 0, y: 6, z: 3200 }; // the inner world of roots and clockwork
 const tseg = (x, z, p, q) => { const dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - p[0] - dx * t, z - p[1] - dz * t); };
+export const BLOOM = { x: -2300, y: 8, z: 2300 }; // the green world: giant flowers and vines
+export const BMESAS = [{ x: 0, z: -26 }, { x: -25, z: 4 }, { x: 25, z: 4 }]; // Bloomreach's three mesas: north, west (thorns), east (soil)
+export const SOLO = ['rime', 'clock', 'tide', 'bloom']; // the worlds of one isle each, with their own rule module
 export const SUN = { x: 2300, y: 30, z: -2300 }; // the sun itself: a crown of gold stone on its dimming surface, where Orrin went
 export const SCOURTS = [{ x: 0, z: -27, a: 0 }, { x: 23.4, z: 13.5, a: 2.094 }, { x: -23.4, z: 13.5, a: 4.189 }]; // the three mirror courts, in design coordinates
 export const TIDE = { x: 0, y: 4, z: -3200 }; // the sea world: a basin whose sea breathes in and out
@@ -105,6 +108,11 @@ export const ISLANDS = [
       const base = (fbm(x * 0.06 + 13, z * 0.06 + 5) - 0.5) * 2.4 + 1.2 * sstep(30, 42, r) + 2.2 * g(x, z + 40, 5);
       return base * (1 - court) + 2.6 * sstep(15, 11, r); },
     paths: [[[0, 44], [0, 12]], [[0, -12], [0, -17]], [[10, 6], [16, 9]], [[-10, 6], [-16, 9]]] },
+  // Bloomreach: rolling jungle round a low hill for the heart; flat ground round the foot of each mesa
+  { id: 'bloom', S: SC, cx: BLOOM.x, cy: BLOOM.y, cz: BLOOM.z, R: 44, depth: 30, seed: 141, wob: 0.07, grass: 1, pal: 'bloom',
+    h: (x, z) => { let flat = 0; for (const m of BMESAS) flat = Math.max(flat, 1 - sstep(7, 11, Math.hypot(x - m.x, z - m.z)));
+      return ((fbm(x * 0.07 + 3, z * 0.07 + 41) - 0.5) * 3.2 + 1.4 * sstep(30, 40, Math.hypot(x, z))) * (1 - flat) + 1.6 * g(x, z, 5); },
+    paths: [[[0, 42], [0, 6]], [[0, -6], [0, -18]], [[-5, 2], [-17, 4]], [[5, 2], [17, 4]]] },
   { id: 'clockisle', cx: CLOCK.x, cy: CLOCK.y, cz: CLOCK.z + CPIVOT.z * SC - CPIVOT.arm - 7.6, R: 8, depth: 12, seed: 82, wob: 0.1, grass: 0, pal: 'clock', h: (x, z) => 0.3 * g(x, z, 4), paths: [] },
   // Spoutfield: rough basalt where lava fountains leap; three tall forge mesas stand in their pools
   { id: 'cspout', S: SC, cx: CSPOUT.x, cy: CSPOUT.y, cz: CSPOUT.z, R: 38, depth: 30, seed: 62, wob: 0.1, grass: 0, pal: 'cinder',
@@ -135,12 +143,12 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
 export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
-export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
+export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
 export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
   const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
   return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);
@@ -238,7 +246,7 @@ export function rampAt(x, z, yRef) {
 
 // ---------- colours ----------
 const C = (h) => new THREE.Color(h);
-const PAL = { sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
+const PAL = { jungle: C(0x3f9a3a), jungleB: C(0x2c7a40), earth: C(0x9a6a3a), sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
 function distToPaths(isl, lx, lz) {
   let best = 1e9;
   for (const p of isl.paths) for (let i = 0; i < p.length - 1; i++) {
@@ -281,6 +289,9 @@ function surface(isl, lx, lz) {
   }
   if (isl.pal === 'tide') { // dry sand above the high tide, wet sand between the tides, a green-blue bed below, grey rock on the rim and stacks
     const hy = isl.h(lx, lz); tmpC.copy(PAL.sand).lerp(PAL.wetSand, 1 - sstep(TSEA.high - 0.2, TSEA.high + 0.6, hy)).lerp(PAL.seabed, 1 - sstep(TSEA.low - 0.6, TSEA.low + 0.4, hy)).lerp(PAL.weed, (1 - sstep(TSEA.low - 0.6, TSEA.low, hy)) * sstep(0.55, 0.75, n) * 0.7).lerp(PAL.shoreRock, Math.max(rocky * 0.9, sstep(2.6, 3.4, hy) * sstep(30, 33, Math.hypot(lx, lz)), sstep(3.2, 4, hy))); grow = 0;
+  }
+  if (isl.pal === 'bloom') { // deep jungle green, warm earth on the paths, red-brown rock where steep
+    tmpC.copy(PAL.jungle).lerp(PAL.jungleB, sstep(0.4, 0.75, n) * 0.8).lerp(PAL.rockWarm, rocky * 0.8).lerp(PAL.earth, pth * 0.85);
   }
   if (isl.pal === 'sun') { // pale gold stone, warm veins, white paths, a brighter core
     tmpC.copy(PAL.sunStone).lerp(PAL.sunVein, sstep(0.55, 0.8, n) * 0.7).lerp(PAL.rockWarm, rocky * 0.7).lerp(PAL.sunPath, pth * 0.8);
@@ -327,6 +338,7 @@ function buildIsland(isl, collide = true) {
     if (isl.pal === 'cinder') c.lerp(PAL.basaltDark, 0.7).lerp(PAL.glass, band * 0.25);
     if (isl.pal === 'clock') { c.lerp(PAL.bark, 0.6).lerp(PAL.mossDark, k <= 1 ? 0.5 : 0); }
     if (isl.pal === 'rime') { c.lerp(PAL.iceRock, 0.65).lerp(PAL.snowShade, band * 0.2); if (k <= 1) c.lerp(PAL.snow, 0.6); }
+    if (isl.pal === 'bloom') { c.lerp(PAL.earth, 0.4).lerp(PAL.jungle, k <= 1 ? 0.5 : 0); }
     if (isl.pal === 'sun') { c.lerp(PAL.sunVein, 0.45).lerp(PAL.sunStone, k <= 1 ? 0.6 : 0); }
     if (isl.pal === 'tide') { c.lerp(PAL.shoreRock, 0.6).lerp(PAL.sand, k <= 1 ? 0.4 : 0); }
     uc.push(c.r, c.g, c.b); rnd();

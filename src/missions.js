@@ -25,6 +25,7 @@ export const MISSIONS = {
   chollow: { tokens: 'Eight coals in the hollow', chief: 'The Hollow Chief under the nests', stones: 'Stones the cinderlings guard', tok: 'ember', col: 0xff4a20, flag: 'heart9' },
   rime: { tokens: 'Eight frost flowers', chief: 'The Frost Chief in the snow', stones: 'Stones frozen in the drifts', tok: 'flake', col: 0xcff0ff, flag: 'heart10' },
   clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' },
+  bloom: { tokens: 'Eight seeds in the canopy', chief: 'The Thorn Chief in the ferns', stones: 'Stones under the roots', tok: 'flake', col: 0x9aff6a, flag: 'heart13' },
   tide: { tokens: 'Eight shells above the tide line', chief: 'The Brine Chief on the beach', stones: 'Stones the sea buried', tok: 'pearl', col: 0xffc8d8, flag: 'heart12', thief: 'Catch Nab, the gull thief' },
 };
 const ISLES = Object.keys(MISSIONS);
@@ -82,7 +83,7 @@ export class Missions {
     this.tokens = {}; this.stones = {}; this.sky = {}; this.extras = {}; this.chiefs = {}; this.chiefAt = {}; this.shards = {};
     for (const id of ISLES) {
       const isl = ISLANDS.find((i) => i.id === id), R = isl.R, r = rng(9000 + isl.seed * 31), m = MISSIONS[id];
-      const ok = (p) => (!G.cinder || !G.cinder.cellsNear(p.x, p.z, 2.6).length) && (id !== 'tide' || p.y > isl.cy + TSEA.high + 0.6); // never on lava or below the high tide
+      const ok = (p) => !G.platforms.some((q) => q.solid && Math.hypot(p.x - q.x, p.z - q.z) < q.r + 1.2) && (!G.cinder || !G.cinder.cellsNear(p.x, p.z, 2.6).length) && (id !== 'tide' || p.y > isl.cy + TSEA.high + 0.6); // never on lava or below the high tide
       const spot = (minR, maxR, up) => { for (let k = 0; k < 90; k++) { const a = r() * 6.283, d = R * (minR + r() * (maxR - minR)), p = P(id, Math.cos(a) * d, Math.sin(a) * d, up), q = surfaceAt(p.x, p.z); if (q && q.id === id && Math.abs(q.y + up - p.y) < 0.2 && ok(q)) return p; } return P(id, 0, 0, up); };
       M.tokens[id] = M.tokens[id] || [0, 0, 0, 0, 0, 0, 0, 0]; M.stones[id] = M.stones[id] || [0, 0, 0];
       this.tokens[id] = M.tokens[id].map((got, i) => { const p = spot(0.2, 0.82, i < 3 ? 2.5 : 1); const o = this.token(m, p); o.visible = false; return { p, o, got: !!got }; });

@@ -1,13 +1,13 @@
 // The map (View button or d-pad up, M or Tab) and the on-screen checklist of the current isle's goals.
 // It only reads game state; nothing here changes the game.
-import { ISLANDS, ROADS, LEVEL_OF, CINDER_ISLES, surfaceAt } from './world.js';
+import { ISLANDS, ROADS, LEVEL_OF, CINDER_ISLES, SOLO, surfaceAt } from './world.js';
 import { sfx } from './audio.js';
 import { VIEW_BTN, DPAD_UP } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
-const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow', clock: 'Clockroot', tide: 'Tidewell', sun: 'The Sun' };
-const WORLD_IDS = ['wisp', 'cinder', 'rime', 'clock', 'tide', 'sun'];
-export const worldOfLevel = (l) => { if (!l) return 'wisp'; if (l === 'sun') return 'sun'; if (l.startsWith('road-')) l = l.slice(5); return CINDER_ISLES.includes(l) ? 'cinder' : ['rime', 'clock', 'tide'].includes(l) ? l : 'wisp'; };
+const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow', clock: 'Clockroot', tide: 'Tidewell', bloom: 'Bloomreach', sun: 'The Sun' };
+const WORLD_IDS = ['wisp', 'cinder', 'rime', 'clock', 'tide', 'bloom', 'sun'];
+export const worldOfLevel = (l) => { if (!l) return 'wisp'; if (l === 'sun') return 'sun'; if (l.startsWith('road-')) l = l.slice(5); return CINDER_ISLES.includes(l) ? 'cinder' : SOLO.includes(l) ? l : 'wisp'; };
 // land colour of each level when awake (asleep land is grey)
 const TINT = { home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
   cinder: [222, 104, 60], cspout: [230, 132, 64], craft: [214, 150, 96], chollow: [200, 92, 70], rime: [222, 238, 255], clock: [204, 162, 96], tide: [232, 212, 154] };
@@ -15,7 +15,7 @@ const ROAD_TINT = [150, 200, 226];
 const LABEL = { home: 'Lantern Rest', keep: 'Hall of Worlds' };
 // what you do with the three lamps of each isle, in a few words
 const TASK = { main: 'Light the braziers', mist: 'Wake the springs', gale: 'Ring the chimes', dusk: 'Light the pyres', cinder: 'Seal the ash vents', cspout: 'Light the forges',
-  craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines' };
+  craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines', bloom: 'Open the sunflowers' };
 const WISP_ON = { home: ['ember'], main: ['gale', 'terra'], mist: ['tide'] };
 const WISP_COL = { ember: '#ff9a4a', gale: '#8fe9ff', terra: '#b6e36a', tide: '#6aa8ff' };
 const sum = (a) => (a || []).reduce((x, y) => x + (y ? 1 : 0), 0);
@@ -58,7 +58,7 @@ export class Atlas {
     if (id === 'cinder') return G.cinder.vents.map((v, i) => ({ pos: v.pos, done: !!s.cinder.vents[i] }));
     const ci = { cspout: [G.cisles.forges, 'forge'], craft: [G.cisles.bells, 'bells'], chollow: [G.cisles.nests, 'nests'] }[id];
     if (ci) return ci[0].map((f, i) => ({ pos: f.pos, done: !!s.cisles[ci[1]][i] }));
-    const ex = { rime: [G.rime.fires, 'fires'], clock: [G.clock.clocks, 'clocks'], tide: [G.tide.shrines, 'shrines'] }[id];
+    const ex = { rime: [G.rime.fires, 'fires'], clock: [G.clock.clocks, 'clocks'], tide: [G.tide.shrines, 'shrines'] }[id]; if (id === 'bloom') return G.bloom.mesas.map((m) => ({ pos: m.c, done: !!s.bloom.flowers[m.k] }));
     return ex ? ex[0].map((f, i) => ({ pos: f.pos, done: !!s[id][ex[1]][i] })) : [];
   }
   // ----- the next step of the story, wherever it is: a nudge, not a route -----
@@ -89,7 +89,7 @@ export class Atlas {
     if (worldOfLevel(lv) !== 'cinder' && !s.heart6) return sail('Cinderglass');
     if (!s.heart6) return isle('cinder', 'Return to the Cinderglass hub', G.heartOf.cinder.pos);
     for (const id of CINDER_ISLES) if (id !== 'cinder' && !s[I[id].flag]) return worldOfLevel(lv) !== 'cinder' ? sail('Cinderglass') : isle(id, `Follow the heat road to ${I[id].name}`, G.heartOf[id].pos);
-    for (const id of ['rime', 'clock', 'tide']) if (!s[I[id].flag]) return lv !== id ? sail(I[id].name) : isle(id, '', null);
+    for (const id of SOLO) if (s.wonders?.[id] && !s[I[id].flag]) return lv !== id ? sail(I[id].name) : isle(id, '', null);
     const M = G.missions; if (M && M.count() >= M.gate) return G.state.sunOpen ? { t: 'Sail into the sun and find Orrin', at: null } : { t: `The sun's gate can open &nbsp;${M.count()} sun shards`, at: null };
     const ids = Object.keys(I).filter((id) => M?.rows(id).some((r) => r.n < r.of)), mi = ids.includes(lv) ? lv : ids[0]; if (mi) return { t: `Sun shards wait on ${I[mi].name} &nbsp;${M.count()} / ${M.gate}`, at: null, lv: mi };
     const gd = G.guardians.all.find((g) => !g.dead); if (gd) return { t: `${gd.name[0].toUpperCase() + gd.name.slice(1)} still waits on ${I[gd.isle].name}`, at: lv === gd.isle ? gd.home : null };
@@ -102,7 +102,7 @@ export class Atlas {
     if (this.ISLE[id]?.lampKey) return sum(s[this.ISLE[id].lampKey]);
     if (id === 'cinder') return sum(s.cinder?.vents);
     if (id in { cspout: 1, craft: 1, chollow: 1 }) return sum(s.cisles?.[{ cspout: 'forge', craft: 'bells', chollow: 'nests' }[id]]);
-    return sum(s[id]?.[{ rime: 'fires', clock: 'clocks', tide: 'shrines' }[id]]);
+    return sum(s[id]?.[{ rime: 'fires', clock: 'clocks', tide: 'shrines', bloom: 'flowers' }[id]]);
   }
   rowsHtml(g) {
     return g.rows.map((r) => { const done = r.n >= r.of; return `<div class="tk-row${done ? ' done' : ''}"><i>${done ? '&#10003;' : ''}</i><b>${r.t}</b>${r.of > 1 ? `<span>${r.n} / ${r.of}</span>` : ''}</div>`; }).join('');
@@ -174,7 +174,7 @@ export class Atlas {
     for (const id in G.lampsOf) G.lampsOf[id].forEach((b, i) => add(b.pos, 'lamp', !!s[I[id].lampKey][i]));
     G.cinder.vents.forEach((v, i) => add(v.pos, 'lamp', !!s.cinder.vents[i]));
     G.cisles.forges.forEach((f, i) => add(f.pos, 'lamp', !!s.cisles.forge[i])); G.cisles.bells.forEach((b, i) => add(b.pos, 'lamp', !!s.cisles.bells[i])); G.cisles.nests.forEach((n, i) => add(n.pos, 'lamp', !!s.cisles.nests[i]));
-    G.rime.fires.forEach((f, i) => add(f.pos, 'lamp', !!s.rime.fires[i])); G.clock.clocks.forEach((c, i) => add(c.pos, 'lamp', !!s.clock.clocks[i])); G.tide.shrines.forEach((c, i) => add(c.pos, 'lamp', !!s.tide.shrines[i]));
+    G.rime.fires.forEach((f, i) => add(f.pos, 'lamp', !!s.rime.fires[i])); G.clock.clocks.forEach((c, i) => add(c.pos, 'lamp', !!s.clock.clocks[i])); G.tide.shrines.forEach((c, i) => add(c.pos, 'lamp', !!s.tide.shrines[i])); G.bloom.mesas.forEach((m) => add(m.c, 'lamp', !!s.bloom.flowers[m.k]));
     for (const l of G.arenaLamps) add(l.pos, 'lamp', l.lit || s.heart3);
     for (const id in G.heartOf) { const h = G.heartOf[id]; if (h?.pos) add(h.pos, 'heart', !!s[I[id].flag]); }
     for (const g of G.guardians.all) if (s[I[g.isle]?.flag]) add(g.home, 'guard', g.dead);
