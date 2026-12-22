@@ -17,8 +17,10 @@ const WORLDS = [
   { id: 'rime', name: 'Rimehollow', col: 0xc8e8ff, awake: (s) => !!s.heart10, guard: (s) => !!s.guard?.rime, gname: 'the Rimewarden', deg: 90 },
   { id: 'clock', name: 'Clockroot', col: 0xd8b060, awake: (s) => !!s.heart11, guard: (s) => !!s.guard?.clock, gname: 'the Brass Sentinel', deg: 148 },
   { id: 'tide', name: 'Tidewell', col: 0x3a9ad8, awake: (s) => !!s.heart12, guard: (s) => !!s.guard?.tide, gname: 'the Leviathan', deg: 200 },
+  { id: 'bloom', name: 'Bloomreach', col: 0x6ad050, awake: (s) => !!s.heart13, guard: (s) => !!s.guard?.bloom, gname: 'the Thornmother', deg: 236 },
+  { id: 'moon', name: 'Hollowmoon', col: 0xc8d0ff, awake: (s) => !!s.heart14, guard: (s) => !!s.guard?.moon, gname: 'the Pale Shade', deg: 304 },
 ];
-const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide };
+const KNOWN = { wisp: () => true, cinder: (s) => !!s.wonders?.cinder, rime: (s) => !!s.wonders?.rime, clock: (s) => !!s.wonders?.clock, tide: (s) => !!s.wonders?.tide, bloom: (s) => !!s.wonders?.bloom, moon: (s) => !!s.wonders?.moon };
 
 export class Keepsakes {
   constructor(G) {
@@ -51,6 +53,8 @@ export class Keepsakes {
     if (id === 'cinder') for (let j = 0; j < 4; j++) { const m = add(k, new THREE.OctahedronGeometry(0.22 + j * 0.05, 0), glow(j % 2 ? 0xa080ff : 0xff8a3a), (j - 1.5) * 0.18, 0.35 + j * 0.1, (j % 2) * 0.12); m.scale.y = 2.2; m.rotation.z = (j - 1.5) * 0.3; }
     if (id === 'rime') { add(k, new THREE.CylinderGeometry(0.28, 0.32, 0.8, 6), new THREE.MeshLambertMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.6 }), 0, 0.45, 0); add(k, new THREE.SphereGeometry(0.14, 8, 6), glow(0x9affe8), 0, 0.45, 0); add(k, new THREE.ConeGeometry(0.36, 0.3, 6), glow(0xf4faff), 0, 0.98, 0); }
     if (id === 'clock') { const face = add(k, new THREE.CylinderGeometry(0.42, 0.42, 0.1, 20), glow(0xe8dcc0), 0, 0.6, 0); face.rotation.x = Math.PI / 2; add(k, new THREE.TorusGeometry(0.44, 0.05, 6, 24), brass, 0, 0.6, 0); this.hand = add(k, new THREE.BoxGeometry(0.04, 0.34, 0.02), glow(0x2a2018), 0, 0.6, 0.07); this.hand.geometry.translate(0, 0.15, 0); add(k, new THREE.CylinderGeometry(0.1, 0.14, 0.2, 6), brass, 0, 0.1, 0); }
+    if (id === 'bloom') { add(k, new THREE.CylinderGeometry(0.04, 0.06, 0.8, 5), new THREE.MeshLambertMaterial({ color: 0x3a7a2a }), 0, 0.4, 0); for (let j = 0; j < 6; j++) { const a = j / 6 * 6.283; add(k, new THREE.SphereGeometry(0.16, 6, 4), glow(0xffc030), Math.cos(a) * 0.2, 0.85, Math.sin(a) * 0.2).scale.set(1, 0.4, 1); } add(k, new THREE.SphereGeometry(0.1, 6, 4), glow(0x5a3a1a), 0, 0.88, 0); }
+    if (id === 'moon') { add(k, new THREE.SphereGeometry(0.34, 14, 10), glow(0xdfe6f4), 0, 0.6, 0); add(k, new THREE.TorusGeometry(0.5, 0.03, 4, 30), glow(0x8a9ad0), 0, 0.6, 0).rotation.x = 1.2; }
     if (id === 'tide') { for (let j = 0; j < 4; j++) add(k, new THREE.SphereGeometry(0.3 - j * 0.06, 10, 8), glow(0xf0d8c8), 0, 0.3 + j * 0.16, -j * 0.04).scale.set(1, 0.8, 1); this.spout = k; }
   }
   restore() { this.update(0, true); }
