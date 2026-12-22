@@ -19,16 +19,16 @@ export const MISSIONS = {
   mist: { tokens: 'Eight pearls along the water', chief: 'The Mire Chief in the reeds', stones: 'Three stones sunk in the mud', tok: 'pearl', col: 0xe8f4ff, flag: 'heart2', sky: 'Ride Loft through the mist rings' },
   gale: { tokens: 'Eight feathers on the wind', chief: 'The Cliff Chief keeps watch', stones: 'Stones the wind cannot move', tok: 'feather', col: 0xbfefff, flag: 'heart4', sky: 'Ride Loft round the windy crown' },
   dusk: { tokens: 'Eight stars fallen on the moor', chief: 'The Dusk Chief in the deep dark', stones: 'Wake the sleeping stones', tok: 'star', col: 0xfff0a0, flag: 'heart5', sky: 'Ride Loft under the stars' },
-  cinder: { tokens: 'Eight glass drops in the ash', chief: 'The Slag Chief on the black ridge', stones: 'Crack the cooling stones', tok: 'glass', col: 0xff6a3a, flag: 'heart6' },
+  cinder: { tokens: 'Eight glass drops in the ash', chief: 'The Slag Chief on the black ridge', stones: 'Crack the cooling stones', tok: 'glass', col: 0xff6a3a, flag: 'heart6' , sky: 'Ride Loft over the lava' },
   cspout: { tokens: 'Eight sparks over the spouts', chief: 'The Spout Chief among the fountains', stones: 'Stones between the fountains', tok: 'ember', col: 0xffb040, flag: 'heart7' },
   craft: { tokens: 'Eight cinders adrift', chief: 'The Drift Chief on the far shore', stones: 'Stones on the pumice shore', tok: 'glass', col: 0xffd0a0, flag: 'heart8' },
   chollow: { tokens: 'Eight coals in the hollow', chief: 'The Hollow Chief under the nests', stones: 'Stones the cinderlings guard', tok: 'ember', col: 0xff4a20, flag: 'heart9' },
-  rime: { tokens: 'Eight frost flowers', chief: 'The Frost Chief in the snow', stones: 'Stones frozen in the drifts', tok: 'flake', col: 0xcff0ff, flag: 'heart10' },
-  clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' },
-  dune: { tokens: 'Eight scarabs in the dunes', chief: 'The Sand Chief in the sinks', stones: 'Stones under the sand', tok: 'star', col: 0xffc060, flag: 'heart15' },
+  rime: { tokens: 'Eight frost flowers', chief: 'The Frost Chief in the snow', stones: 'Stones frozen in the drifts', tok: 'flake', col: 0xcff0ff, flag: 'heart10' , sky: 'Ride Loft through the aurora' },
+  clock: { tokens: 'Eight brass cogs', chief: 'The Gear Chief in the works', stones: 'Stones that keep time', tok: 'cog', col: 0xe0b050, flag: 'heart11' , sky: 'Ride Loft round the towers' },
+  dune: { tokens: 'Eight scarabs in the dunes', chief: 'The Sand Chief in the sinks', stones: 'Stones under the sand', tok: 'star', col: 0xffc060, flag: 'heart15' , sky: 'Ride Loft along the dunes' },
   moon: { tokens: 'Eight moonstones in the dust', chief: 'The Hollow Chief in the crater', stones: 'Stones that float', tok: 'star', col: 0xc8d8ff, flag: 'heart14' },
-  bloom: { tokens: 'Eight seeds in the canopy', chief: 'The Thorn Chief in the ferns', stones: 'Stones under the roots', tok: 'flake', col: 0x9aff6a, flag: 'heart13' },
-  tide: { tokens: 'Eight shells above the tide line', chief: 'The Brine Chief on the beach', stones: 'Stones the sea buried', tok: 'pearl', col: 0xffc8d8, flag: 'heart12', thief: 'Catch Nab, the gull thief' },
+  bloom: { tokens: 'Eight seeds in the canopy', chief: 'The Thorn Chief in the ferns', stones: 'Stones under the roots', tok: 'flake', col: 0x9aff6a, flag: 'heart13' , sky: 'Ride Loft over the canopy' },
+  tide: { tokens: 'Eight shells above the tide line', chief: 'The Brine Chief on the beach', stones: 'Stones the sea buried', tok: 'pearl', col: 0xffc8d8, flag: 'heart12', thief: 'Catch Nab, the gull thief' , sky: 'Ride Loft over the breakers' },
 };
 const ISLES = Object.keys(MISSIONS);
 
@@ -94,7 +94,7 @@ export class Missions {
       for (const k of this.kinds(id)) this.shards[`${id}-${k}`] = this.shard(id, k);
       if (m.sky) { // ten rings in a loop over the isle, rising and falling, for Loft
         const ringMat = () => new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }), a0 = r() * 6.283, dir = r() < 0.5 ? 1 : -1;
-        this.sky[id] = { on: false, i: 0, t: 0, rings: Array.from({ length: 10 }, (_, k) => { const a = a0 + dir * k / 10 * 6.283, rr = R * isl.S * (0.45 + 0.2 * Math.sin(k * 1.7)), p = new THREE.Vector3(isl.cx + Math.cos(a) * rr, isl.cy + 15 + 9 * Math.sin(k * 0.9 + 1) + r() * 3, isl.cz + Math.sin(a) * rr);
+        this.sky[id] = { on: false, i: 0, t: 0, rings: Array.from({ length: 10 }, (_, k) => { const a = a0 + dir * k / 10 * 6.283, rr = R * (isl.S || 1) * (0.45 + 0.2 * Math.sin(k * 1.7)), p = new THREE.Vector3(isl.cx + Math.cos(a) * rr, isl.cy + 15 + 9 * Math.sin(k * 0.9 + 1) + r() * 3, isl.cz + Math.sin(a) * rr);
           const o = new THREE.Mesh(this.ringGeo || (this.ringGeo = new THREE.TorusGeometry(3.2, 0.28, 8, 36)), ringMat()); o.position.copy(p); o.lookAt(isl.cx + Math.cos(a + dir * 0.3) * rr, p.y, isl.cz + Math.sin(a + dir * 0.3) * rr); o.userData.level = id; this.G.scene.add(o); placeNew(o); o.visible = false; return { p, o }; }) }; }
       if (m.thief) this.perches = Array.from({ length: 9 }, (_, i) => spot(0.3 + (i % 3) * 0.17, 0.4 + (i % 3) * 0.17, 0.05)).sort((a, b) => Math.atan2(a.z - isl.cz, a.x - isl.cx) - Math.atan2(b.z - isl.cz, b.x - isl.cx));
     }
