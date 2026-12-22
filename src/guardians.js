@@ -389,9 +389,49 @@ class Sandwyrm extends Guardian {
   targets(consider, wantFire, wantWater) { if (!this.awake) return; if (this.open || wantWater) consider(this.hitSphere().clone().setY(this.pos.y + 0.6 + this.rise * 3), 0.5); }
 }
 
+// ---------- Stormcrest: the Thunderhawk ----------
+// Out of reach in the air, and plain hits glance off its storm-feathers. It cannot resist a thundercloud: make one (three
+// soakings) and it dives to drink the lightning, which knocks it out of the sky. Down on the ground it is open to anything.
+class Thunderhawk extends Guardian {
+  constructor(G) {
+    super(G, 'storm', 'the Thunderhawk', 'storm', 8, 4); this.heartKey = 'heart16'; this.intro = 'It hungers for lightning'; this.hint = 'Its feathers turn every hit. It drinks lightning: soak a cloud three times and see what it does.';
+    this.home = P('storm', 0, -8); this.pos.copy(this.home); this.mode = 'fly'; this.down = 0; this.shotT = 2; this.ang = 0; this.target = null;
+    const body = this.mat = patchLit(new THREE.MeshLambertMaterial({ color: 0x3a4a6a, emissive: 0x0a1020, flatShading: true })), pale = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8d4ea, flatShading: true }));
+    const g = this.bird = new THREE.Group(); this.obj.add(g); const b = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), body); b.scale.set(1, 0.9, 1.8); g.add(b);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 6), body); head.position.set(0, 0.6, 1.6); g.add(head); const beak = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.9, 5), new THREE.MeshLambertMaterial({ color: 0xe0b040 })); beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.5, 2.3); g.add(beak);
+    for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 4), new THREE.MeshBasicMaterial({ color: 0xbfe0ff })); e.position.set(sd * 0.35, 0.8, 2); g.add(e); }
+    this.wings = [-1, 1].map((sd) => { const w = new THREE.Group(); w.position.set(sd * 0.8, 0.3, 0); g.add(w); const m = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.15, 1.6), body); m.position.x = sd * 1.8; w.add(m); const tip = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.16, 1.2), pale); tip.position.x = sd * 3.8; w.add(tip); w.sd = sd; return w; });
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 1.4), pale); tail.position.set(0, 0.1, -2); g.add(tail);
+    this.spark = glowSprite(0xbfd8ff, 0.01, 0.9); g.add(this.spark); this.sleepPose();
+  }
+  sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5) + 0.9; this.mode = 'fly'; this.down = 0; this.obj.position.copy(this.pos); this.bird.rotation.set(0, 0, 0); this.wings.forEach((w) => w.rotation.z = -w.sd * 0.3); this.obj.visible = !this.dead; }
+  get open() { return this.down > 0; }
+  close() { this.down = Math.min(this.down, 0.5); }
+  hitSphere() { return v3b.set(this.pos.x, this.pos.y + 0.4, this.pos.z); }
+  update(dt) {
+    if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos, S = G.storm; let flap = 6;
+    if (this.down > 0) { this.down -= dt; flap = 0; const gy = groundAt(p.x, p.z, p.y + 2); p.y = Math.max(gy + 0.9, p.y - 14 * dt); this.bird.rotation.z = 0.9; if (this.down <= 0) { this.mode = 'fly'; sfx('gust'); this.ringOut(p, 0xbfd8ff, 9); } }
+    else { this.bird.rotation.z *= 0.9;
+      const tc = S?.clouds.filter((c) => c.thunder > 0 && Math.hypot(c.pos.x - this.home.x, c.pos.z - this.home.z) < 40).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0];
+      if (tc) { if (this.mode !== 'seek') { this.mode = 'seek'; G.ui.hint('The Thunderhawk turns towards the thundercloud!', 4); } v3.subVectors(tc.pos, p); const d = v3.length(); v3.setLength(Math.min(d, 9 * dt)); p.add(v3); flap = 12;
+        if (d < 2.6) { tc.thunder = 0; tc.wet = 0; S.zap(tc.pos, p.clone()); this.down = 6.5; this.took = 0; this.mode = 'down'; sfx('clang'); G.shake(0.5); G.ui.banner('struck by its own storm', 'Now!', 'It is down'); } }
+      else { this.mode = 'fly'; this.ang += dt * 0.6; const want = v3.set(pl.pos.x + Math.cos(this.ang) * 9, pl.pos.y + 7, pl.pos.z + Math.sin(this.ang) * 9); const k = Math.min(1, dt * 1.2); p.lerp(want, k);
+        if ((this.shotT -= dt) <= 0) { this.shotT = 2; this.shoot(p.clone(), v3b.set(pl.pos.x, pl.pos.y + 1, pl.pos.z).clone(), 13, 0xbfd8ff); } } }
+    const hp = Math.hypot(p.x - this.home.x, p.z - this.home.z); if (hp > 34) { p.x = this.home.x + (p.x - this.home.x) * 34 / hp; p.z = this.home.z + (p.z - this.home.z) * 34 / hp; }
+    this.wings.forEach((w) => w.rotation.z = -w.sd * (flap ? Math.sin(this.t * flap) * 0.6 : 0.1)); this.bird.rotation.y = Math.atan2(pl.pos.x - p.x, pl.pos.z - p.z);
+    this.mat.emissive.setHex(this.hitT > 0 ? 0x6a7aaa : this.down > 0 ? 0x2a3a6a : 0x0a1020); this.spark.scale.setScalar(this.down > 0 ? 3 + Math.random() * 2 : 0.01);
+    this.obj.position.copy(p); if (this.down > 0) this.touch(2, 2);
+  }
+  fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.4 + r) return false; if (this.open) this.hurt(1, pos); else this.clang(pos); return true; }
+  waterAt(pos, r) { return this.fireAt(pos, r); }
+  gust(pl, f) { if (!this.awake || !this.open) return; const dx = this.pos.x - pl.pos.x, dz = this.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) this.hurt(1, this.hitSphere().clone()); }
+  pound(p) { if (this.awake && this.open && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 4.5) this.hurt(2, this.hitSphere().clone()); }
+  targets(consider) { if (this.awake && this.open) consider(this.hitSphere().clone(), 0.5); }
+}
+
 // ---------- the module: same hooks as the world modules ----------
 export class Guardians {
-  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
+  constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
   restore() { for (const g of this.all) g.sleepPose(); }

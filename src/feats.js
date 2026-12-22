@@ -2,6 +2,7 @@
 // harder star. Nothing to collect and no timer on screen: the world just notices when it happens.
 //   Rimehollow: every fire bowl burning at once. Clockroot: every gear turning at once. Bloomreach: three vines standing at
 //   once. Hollowmoon: the lantern carried all the way across its bridge. Dunereach: a road of six glass patches in the lake.
+//   Stormcrest: three thunderclouds rumbling at once.
 //   Tidewell: a Terra pillar standing on each of the three sunken stones at once.
 // Shards through G.missions.extra/win (key 'feat'), so they save like any mission.
 const FEATS = {
@@ -10,6 +11,7 @@ const FEATS = {
   bloom: { name: 'Three vines standing at once', test: (G) => G.bloom.mesas.every((m) => m.bud.state === 'grown') },
   moon: { name: 'Carry the lantern across', test: (G) => G.moon.bridges.some((b) => b.lantern && b.lantern.t > 0.93) },
   tide: { name: 'Three pillars on the sunken stones', test: (G) => G.tide.stumps.length && G.tide.stumps.every((st) => G.platforms.some((q) => q.base !== undefined && Math.hypot(q.x - st.pos.x, q.z - st.pos.z) < 1.6)) },
+  storm: { name: 'Three thunderclouds at once', test: (G) => G.storm.clouds.filter((c) => c.thunder > 0).length >= 3 },
   dune: { name: 'A road of glass across the lake', test: (G) => { const L = G.dune.pits[0]; return G.dune.patches.filter((q) => q.glass && Math.hypot(q.x - L.c.x, q.z - L.c.z) < L.R).length >= 6; } },
 };
 

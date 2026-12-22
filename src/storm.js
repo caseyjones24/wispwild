@@ -125,7 +125,7 @@ export class Storm {
           else if (pl.standingOn !== c.plat && Math.hypot(p.x - c.pos.x, p.z - c.pos.z) < 2.4 && p.y < c.pos.y && !G.cut) { this.zap(c.pos, p.clone().setY(p.y + 1)); pl.hurt(c.pos, G); }
           else if (Math.random() < 0.4) this.zap(c.pos, below); }
         if (Math.random() < dt * 30) spawn(v3.set(c.pos.x + (Math.random() - 0.5) * 4, c.pos.y - 0.6, c.pos.z + (Math.random() - 0.5) * 4), { x: 0, y: -9, z: 0 }, { color: 0x9ac0ff, life: 0.6, size: 0.18, drag: 0 }); }
-      else if (c.wet > 0 && Math.random() < dt * 0.05) c.wet -= 1;
+      else if (c.wet > 0) { if (Math.random() < dt * 0.05) c.wet -= 1; if (Math.random() < dt * 14) spawn(v3.set(c.pos.x + (Math.random() - 0.5) * 3.6, c.pos.y - 0.6, c.pos.z + (Math.random() - 0.5) * 3.6), { x: 0, y: -8, z: 0 }, { color: 0xb8d8ff, life: 0.7, size: 0.14, drag: 0 }); }
       if (hot && Math.random() < dt * 8) spawn(v3.set(c.pos.x + (Math.random() - 0.5) * 3, c.pos.y - 1, c.pos.z + (Math.random() - 0.5) * 3), { x: 0, y: 3, z: 0 }, { color: 0xffc080, life: 0.6, size: 0.3 });
     }
     if (!G.state.seen?.stormRide && this.clouds.some((c) => pl.standingOn === c.plat)) { G.state.seen.stormRide = 1; G.ui.hint('You are riding a cloud. Gust to sail it; fire bowls lift it.', 8); }

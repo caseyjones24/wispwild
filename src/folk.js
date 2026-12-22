@@ -38,6 +38,9 @@ const FOLK = {
   sef: { world: 'dune', name: 'Sef, the caravan guide', tint: 0xc0905a, side: 1, quest: 'Dig out Sef\'s caravan',
     hello: ['A sandstorm came through in the night and buried my whole caravan. Three chests under three drifts.', 'Sand moves for the wind, not for a shovel. If you can call a gale, call it.'],
     thanks: ['Ha! Not a grain inside. Take this, it was the one thing I never sold. It is warm like the sun used to be.'] },
+  corra: { world: 'storm', name: 'Corra, the rain-keeper', tint: 0x6a8ab0, side: -1, quest: 'Bring rain to Corra\'s three planters',
+    hello: ['Up here even the rain is lazy. My three planters have not had a shower in weeks.', 'A cloud with a little water in it will rain wherever you push it. Not a thundercloud, mind. Those just scorch things.'],
+    thanks: ['Listen to that! Proper rain. Here, the storm left this on my roof the night the sun went dim.'] },
 };
 
 class Moth { // a fat little moth full of motes
@@ -106,9 +109,14 @@ export class Folk {
     { const P0 = this.people.sef.prop, sand = patchLit(new THREE.MeshLambertMaterial({ color: 0xe0b878, flatShading: true })), wood2 = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5030, flatShading: true }));
       this.drifts = [0, 1, 2].map((i) => { const a = i * 2.1 + 0.4, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 3.4, 0, Math.sin(a) * 3.4)); p.y = groundAt(p.x, p.z, p.y + 4); const g = lv(new THREE.Group(), 'dune'); g.position.copy(p);
         const chest = new THREE.Mesh(new THREE.BoxGeometry(1, 0.7, 0.7), wood2); chest.position.y = 0.35; g.add(chest); const heap = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 6, 0, 6.283, 0, 1.5), sand); heap.scale.y = 0.8; g.add(heap); return { p, heap, n: 0 }; }); }
+    // Corra's planters: a rain cloud pushed over each
+    { const P0 = this.people.corra.prop, box = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a5040, flatShading: true })), sprout = patchLit(new THREE.MeshLambertMaterial({ color: 0x5ab04a, flatShading: true }));
+      this.planters = [0, 1, 2].map((i) => { const a = i * 2.1 + 1, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 4.5, 0, Math.sin(a) * 4.5)); p.y = groundAt(p.x, p.z, p.y + 4); const g = lv(new THREE.Group(), 'storm'); g.position.copy(p);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 1), box); b.position.y = 0.3; g.add(b); const sp = new THREE.Group(); sp.position.y = 0.6; g.add(sp); for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.9, 5), sprout); l.position.set((k - 1.5) * 0.35, 0.4, 0); sp.add(l); } sp.scale.setScalar(0.15);
+        colliders.push({ x: p.x, z: p.z, r: 0.8, top: p.y + 0.6 }); return { p, sp, grown: false }; }); }
     this.moth = null; this.mothT = 40;
   }
-  restore() { const F = this.G.state.folk; if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); }
+  restore() { const F = this.G.state.folk; if (this.done('brannoch')) this.slabs.forEach((m) => m.visible = false); if (this.done('sef')) this.drifts.forEach((d) => { d.n = 3; d.heap.visible = false; }); if (this.done('corra')) this.planters.forEach((q) => { q.grown = true; q.sp.scale.setScalar(1); }); }
   done(id) { return !!this.G.state.solved[`m-${FOLK[id].world}-folk-${id}`]; }
   finish(id) { const p = this.people[id], G = this.G; G.ui.say(p.d.name, p.d.thanks, () => G.missions.win(p.d.world, 'folk-' + id, p.pos.clone().setY(p.pos.y + 0.6))); }
   interact(pl) {
@@ -153,6 +161,10 @@ export class Folk {
     const G = this.G, pl = G.player.pos; for (const p of Object.values(this.people)) if (G.level === p.d.world) p.k.update(dt, G);
     if (this.kiln.hot > 0) { this.kiln.hot -= dt; if (this.kiln.hot <= 0) G.ui.hint('The kiln has cooled. Glass wants water while it glows.', 4); }
     this.kilnGlow.scale.setScalar(this.kiln.hot > 0 ? 3 + Math.sin(G.time * 8) * 0.3 : 0.01); this.kilnMouth.material.color.setHex(this.kiln.hot > 0 ? 0xffa040 : 0x1a1010);
+    if (G.level === 'storm' && !this.done('corra') && G.storm) for (const q of this.planters) { if (q.grown) continue; const c = G.storm.clouds.find((c) => Math.hypot(c.pos.x - q.p.x, c.pos.z - q.p.z) < 3 && c.pos.y > q.p.y);
+      if (c && c.thunder > 0 && Math.random() < dt * 0.5) G.hintOnce('corra-thunder', 'Not a thundercloud! Corra wants gentle rain.', 5);
+      else if (c && c.wet > 0 && c.thunder <= 0) { q.grown = true; sfx('tide'); sfx('chime'); burst(q.p.clone().setY(q.p.y + 1), { n: 30, color: 0x9ae06a, speed: 4, life: 0.8, size: 0.4, up: 2 }); if (this.planters.every((x) => x.grown)) { G.state.folk.talked.corra = 1; this.finish('corra'); } } }
+    if (G.level === 'storm') for (const q of this.planters) q.sp.scale.setScalar(q.sp.scale.x + ((q.grown ? 1 : 0.15) - q.sp.scale.x) * Math.min(1, dt * 3));
     if (G.level === 'bloom') for (const pt of this.pots) { const want = pt.grown || this.done('tamsin') ? 1 : 0.15; pt.sprout.scale.setScalar(pt.sprout.scale.x + (want - pt.sprout.scale.x) * Math.min(1, dt * 3)); }
     if (G.level === 'moon') for (const l of this.mlamps) { const on = l.t > 0 || this.done('luma'); if (l.t > 0) l.t -= dt; l.glow.scale.setScalar(on ? 3 + Math.sin(G.time * 5) : 0.01); l.bulb.material.color.setHex(on ? 0xe8f0ff : 0x3a3a50); }
     const b = this.box; if (b.t > 0) { b.t -= dt; this.crank.rotation.x += dt * 8; if (b.t <= 0) b.winds = 0; } if (b.play > 0) { b.play -= dt; this.crank.rotation.x += dt * 4; }
