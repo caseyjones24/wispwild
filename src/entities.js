@@ -334,7 +334,7 @@ export function gloomMat(o = {}) {
 export function sootGeo(r, tufts, flat = 0.82) {
   const g = new THREE.SphereGeometry(r, 40, 28), p = g.attributes.position, v = new THREE.Vector3(), d = new THREE.Vector3(), o = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = o.copy(v).divideScalar(r), y0 = v.y; if (v.y < 0) v.y *= flat; const bump = Math.sin(n.x * 5 + 1) * Math.sin(n.z * 5 + 2) * 0.03 * r; v.addScaledVector(n, bump);
-    for (const [a, out, len, w] of tufts) { d.set(Math.cos(a) * Math.sin(out), Math.cos(out), Math.sin(a) * Math.sin(out)); const k = Math.max(0, 1 - Math.acos(Math.min(1, n.dot(d))) / w), h = k * k * (3 - 2 * k) * k * len; v.addScaledVector(d, h); v.z -= h * h * 0.55 / r; v.x += Math.sin(a) * h * h * 0.25 / r; } p.setXYZ(i, v.x, v.y, v.z); }
+    for (const [a, out, len, w] of tufts) { d.set(Math.cos(a) * Math.sin(out), Math.cos(out), Math.sin(a) * Math.sin(out)); const k = Math.max(0, 1 - Math.acos(Math.max(-1, Math.min(1, n.dot(d)))) / w), h = k * k * (3 - 2 * k) * k * len; v.addScaledVector(d, h); v.z -= h * h * 0.55 / r; v.x += Math.sin(a) * h * h * 0.25 / r; } p.setXYZ(i, v.x, v.y, v.z); }
   g.computeVertexNormals(); // close the seam the sphere's own edge leaves
   const n = g.attributes.normal; for (let y = 0; y <= 28; y++) { const a = y * 41, b = a + 40; v.fromBufferAttribute(n, a).add(d.fromBufferAttribute(n, b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); } return g;
 }

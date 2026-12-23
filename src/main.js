@@ -743,13 +743,13 @@ function openPause(sel = 0) {
 }
 // ---------- the start screen ----------
 const TITLE = { sel: 0, sure: false, controls: false, items: [] };
-function titleView(t) { // a slow wide orbit with you off to the right, so the title has the left of the screen
-  const p = G.player.pos, a = t * 0.045 + 2.2, R = 15, pos = new THREE.Vector3(p.x + Math.sin(a) * R, 0, p.z + Math.cos(a) * R);
+function titleView(t) { // close by, drifting to and fro in front of you, with you off to the right so the title has the left of the screen
+  const p = G.player.pos, a = G.player.yaw + 0.25 + Math.sin(t * 0.13) * 0.55, R = 5.4 + Math.sin(t * 0.09) * 0.5, pos = new THREE.Vector3(p.x + Math.sin(a) * R, 0, p.z + Math.cos(a) * R);
   const clear = (h) => { for (let i = 1; i <= 14; i++) { const f = i / 14, x = p.x + (pos.x - p.x) * f, z = p.z + (pos.z - p.z) * f, y = p.y + 1.4 + (h - 1.4) * f; // can you be seen from this height?
     if (y < groundAt(x, z, y + 2) + 0.4) return false; for (const c of colliders) { const r = (c.cr ?? c.r) + 0.9 + f * f * 3.5; if (y < (c.ctop ?? c.top) + 1.5 && (x - c.x) ** 2 + (z - c.z) ** 2 < r * r) return false; } } return true; };
-  let h = 5.5; while (h < 18 && !clear(h)) h += 1.5; // rise over trees and buildings rather than hide you
-  TITLE.h = TITLE.h == null ? h : TITLE.h + (h - TITLE.h) * Math.min(1, (G.dtLast || 0.016) * 1.2); pos.y = Math.max(p.y + TITLE.h, groundAt(pos.x, pos.z, p.y + 20) + 3);
-  const fx = -Math.sin(a), fz = -Math.cos(a), at = new THREE.Vector3(p.x + fz * 5.5, p.y + 2.4, p.z - fx * 5.5); // a point to your left, so you stand right of centre
+  let h = 1.7; while (h < 16 && !clear(h)) h += h < 5 ? 0.8 : 1.5; // rise over trees and buildings rather than hide you
+  TITLE.h = TITLE.h == null ? h : TITLE.h + (h - TITLE.h) * Math.min(1, (G.dtLast || 0.016) * 1.2); pos.y = Math.max(p.y + TITLE.h, groundAt(pos.x, pos.z, p.y + 20) + 1.1);
+  const fx = -Math.sin(a), fz = -Math.cos(a), at = new THREE.Vector3(p.x + fz * 1.75, p.y + 1.15, p.z - fx * 1.75); // a point to your left, so you stand right of centre
   return (TITLE.view = { pos, at });
 }
 function saveLine() {
