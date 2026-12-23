@@ -26,7 +26,7 @@ The owner asked why other AI-made games look better. The answer we agreed on: st
 - `src/dress.js`: the undergrowth (ferns, flowers, pebbles, corals; `GROWS`) and small groves (`GROVES`, these have colliders, only between the compass points because the puzzles stand due north, east, south and west). It keeps off anything that stands on the ground and tells the grass which spots are taken (`world.taken`). Draws instances only.
 - `src/flora.js` also has `clump()` (a leafy ball for hand-built trees; colour it with `leafMat({ color })`), `frondGeo()` (palms), `capGeo()`/`gillGeo()` (mushrooms), and `conifer` can carry snow.
 - Enemies: `gloomMat()` (dark, with a violet edge light), `sootGeo()` (a ball with smoke tufts) and `sulkEye()` in `entities.js` are the family look for anything made of gloom. `crustMat()` in `guardians.js` is the Titan's cracked slag.
-- `src/beasts.js`: living shapes. Tools: `egg`, `tube` (limbs, horns), `lathe` (robes, bells), `blade` (feathers, leaves), and `Sculpt`, which joins coloured parts into one mesh per moving part (`shag()` lays fur). `FRIENDS` are the five critters (`tick(t, moving)`), `BEASTS` are 16 of the guardians; each returns its moving parts under the names its class in `guardians.js` uses, and only looks live there. Still plain shapes (softened): Warden, Thornmother, Golem, Toad, Ringhorn, Millwheel, Hauler. The Titan, Frostbark and Gloamhound are built in their own classes.
+- `src/beasts.js`: living shapes. Tools: `egg`, `tube` (limbs, horns), `lathe` (robes, bells), `blade` (feathers, leaves), and `Sculpt`, which joins coloured parts into one mesh per moving part (`shag()` lays fur). `FRIENDS` are the five critters (`tick(t, moving)`), `BEASTS` are 22 of the guardians; each returns its moving parts under the names its class in `guardians.js` uses, and only looks live there. Only the Millwheel is still plain shapes (softened). The Titan, Frostbark and Gloamhound are built in their own classes.
 - Wisps are small bodies (`wispShape`, `Wisp.build`, `Wisp.pose`), kept small and faded when the camera is close so they never cover the view.
 - The start screen (`titleView`) stands close in front of the hero and drifts to and fro.
 - The shadow map moves in whole texels, so shadow edges do not crawl as you run.
@@ -170,7 +170,7 @@ Things worth knowing before changing them:
 2. **Give the garden more to do**: more seed kinds that want different elements (a sunpetal that needs fire nearby), and recipes at Wren's stall.
 3. **Make frozen gloomlings useful**: pushable, standable ice blocks, which would also hold plates down.
 4. **Guardian encounters** per island solved with combos rather than damage.
-5. **More art**: the seven guardians still built from plain shapes (listed under `src/beasts.js` in the art pass).
+5. **More art**: the Millwheel is the one guardian still built from plain shapes.
 
 ## Conventions
 
