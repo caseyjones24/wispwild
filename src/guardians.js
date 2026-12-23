@@ -129,7 +129,7 @@ class Warden extends Guardian {
   constructor(G) {
     super(G, 'rime', 'the Rimewarden', 'rime', 8, 4); this.heartKey = 'heart10'; this.intro = 'Fire melts its armour'; this.hint = 'Ice turns your fire away. Light a bowl and lure the warden close to it: the fire melts its armour.';
     this.melt = 0; this.shotT = 3; this.walk = 0; this.home = P('rime', 0, 4); this.pos.copy(this.home);
-    this.iceMat = skin({ emissive: 0x16304a, transparent: true, opacity: 0.92 }); { const q = BEASTS.warden(this.obj, this.iceMat); this.inner = q.inner; this.shell = q.shell; this.eyes = q.eyes; }
+    this.iceMat = skin({ tex: 3, emissive: 0x16304a, transparent: true, opacity: 0.92 }); { const q = BEASTS.warden(this.obj, this.iceMat); this.inner = q.inner; this.shell = q.shell; this.eyes = q.eyes; }
     // four fire bowls round the heart, lit by Ember, burning 20 seconds
     this.bowls = [[10, 4], [-10, 4], [0, 14], [0, -8]].map(([lx, lz], i) => { const q = P('rime', lx, lz), b = new Brazier('ward' + i, q, G.scene); b.obj.scale.setScalar(1.2); b.top.y = q.y + 3.1; lvl(b.obj, 'rime'); b.isle = 'rime'; b.life = 0; b.obj.visible = false; return b; });
     this.sleepPose();
@@ -419,7 +419,7 @@ class Golem extends Guardian {
   constructor(G) {
     super(G, 'prism', 'the Prism Golem', 'prism', 8, 8); this.heartKey = 'heart17'; this.intro = 'It remembers every spell'; this.hint = 'It shrugs off the spell it remembers. Hit it with a different one each time.';
     this.home = P('prism', 0, -12); this.pos.copy(this.home); this.kind = 'none'; this.shotT = 2.5; this.walk = 0; this.yaw = 0; this.seen = new Set();
-    this.mat = skin({ color: GKIND_COL.none, emissive: 0x100818, transparent: true, opacity: 0.92 });
+    this.mat = skin({ tex: 3, color: GKIND_COL.none, emissive: 0x100818, transparent: true, opacity: 0.92 });
     const g = this.obj, add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
     { const q = BEASTS.golem(g, this.mat); this.legs = q.legs; this.arms = q.arms; this.body = q.body; }
     this.eye = add(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, 6.85, 0.8); this.glow = glowSprite(0xe0c8ff, 5, 0.4); this.glow.position.y = 4.4; g.add(this.glow);
@@ -461,7 +461,7 @@ class Choir extends Guardian {
   constructor(G) {
     super(G, 'echo', 'the Hollow Choir', 'echo', 6, 6); this.heartKey = 'heart18'; this.intro = 'It sings away every blow'; this.hint = 'It sings away a single hit. Strike it twice at the same moment: cast from an echo stone, then again as the echo fires.';
     this.home = P('echo', 0, -10); this.pos.copy(this.home); this.lastHit = -9; this.shotT = 2.5; this.ringT = 5; this.ang = 0;
-    this.maskM = skin({ emissive: 0x1a2a26 }); this.masks = [0, 1, 2].map((k) => { const g = BEASTS.choir(this.obj, this.maskM, k); g.userData.k = k; return g; });
+    this.maskM = skin({ tex: 3, emissive: 0x1a2a26 }); this.masks = [0, 1, 2].map((k) => { const g = BEASTS.choir(this.obj, this.maskM, k); g.userData.k = k; return g; });
     this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), new THREE.MeshBasicMaterial({ color: 0x9af0d8 })); this.obj.add(this.core); this.halo = glowSprite(0x9af0d8, 5, 0.5); this.obj.add(this.halo);
     this.sleepPose();
   }
@@ -495,7 +495,7 @@ class Sporeking extends Guardian {
   constructor(G) {
     super(G, 'cap', 'the Sporeking', 'cap', 8, 3); this.heartKey = 'heart19'; this.intro = 'Its cap is its crown'; this.hint = 'Its cap turns every blow. Burn it down with ember, then strike its bare head.';
     this.home = P('cap', 0, -10); this.pos.copy(this.home); this.size = 3; this.bare = 0; this.burnT = 0; this.hopT = 2; this.vy = 0; this.air = false; this.shotT = 3; this.k = 3;
-    this.capM = skin({ emissive: 0x1a0408 }); { const q = BEASTS.sporeking(this.obj, skin(), this.capM); this.stalk = this.head = q.stalk; this.capMesh = q.capMesh; }
+    this.capM = skin({ tex: 2, emissive: 0x1a0408 }); { const q = BEASTS.sporeking(this.obj, skin({ tex: 2 }), this.capM); this.stalk = this.head = q.stalk; this.capMesh = q.capMesh; }
     this.plat = { x: 0, z: 0, r: 2, top: -999, bottom: -1000, solid: true, bounce: 20 }; G.platforms.push(this.plat);
     this.sleepPose();
   }
@@ -1019,7 +1019,7 @@ class Ram extends Guardian {
     this.hint = 'Every blow rings off its iron. But it is iron: cool one of the stones round its field with Tide, and lure it near.';
     this.home = P('lode', LD.guard.x, LD.guard.z); this.pos.copy(this.home); this.phase = 'stalk'; this.phT = 2; this.dir = new THREE.Vector3(0, 0, 1); this.pin = null; this.pinT = 0; this.yaw = 0;
     const b = this.body = new THREE.Group(); this.obj.add(b);
-    { const q = BEASTS.ram(b, skin()); this.head = q.head; this.legs = q.legs; this.eyes = q.eyes; }
+    { const q = BEASTS.ram(b, skin({ tex: 4 })); this.head = q.head; this.legs = q.legs; this.eyes = q.eyes; }
     this.glow = glowSprite(0x9ac8ff, 0.01, 0.7); this.glow.position.y = 2; this.obj.add(this.glow);
     this.sleepPose();
   }
@@ -1077,7 +1077,7 @@ class Daubgiant extends Guardian {
     super(G, 'slip', 'the Daubgiant', 'slip', 9, 3); this.heartKey = 'heart30'; this.intro = 'Soft as river clay';
     this.hint = 'Every blow sinks into soft clay. Bake it hard first: then it cracks.';
     this.home = P('slip', SD.guard.x, SD.guard.z); this.pool = P('slip', SD.pool.x, SD.pool.z); this.pos.copy(this.home); this.yaw = 0; this.bakeT = 0; this.shotT = 2; this.stompT = 5;
-    this.mat = skin({ color: 0xc4bcb0 });
+    this.mat = skin({ tex: 1, color: 0xc4bcb0 });
     const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
     const b = this.body = new THREE.Group(); this.obj.add(b);
     { const q = BEASTS.daub(b, this.mat); this.arms = q.arms; this.legs = q.legs; this.eyes = q.eyes; }

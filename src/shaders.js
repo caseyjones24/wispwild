@@ -57,7 +57,15 @@ const SOFT = /* glsl */`
     float wood = smoothstep(0.42, 0.62, sat) * step(c.b, c.g) * smoothstep(1.25, 1.55, c.r / max(c.g, 0.001)) * (1.0 - smoothstep(0.42, 0.6, mx)) * (1.0 - smoothstep(3.2, 5.0, c.r / max(c.g, 0.001))), stone = (1.0 - smoothstep(0.22, 0.45, sat)) * (1.0 - smoothstep(0.6, 0.85, mx));
     float g1 = vn(vec3(q.x * 7.0, q.y * 0.55, q.z * 7.0)), g2 = vn(vec3(q.x * 22.0, q.y * 1.3, q.z * 22.0)), far = 1.0 - smoothstep(18.0, 60.0, length(vWPos - cameraPosition));
     float w = 0.72 + 0.42 * g1 + (0.26 * g2 - 0.13) * far, a = fb(q * 0.9 + 5.0), sp = vn(q * 9.0);
-    diffuseColor.rgb *= mix(mix(0.88 + 0.24 * a, 0.68 + 0.58 * a + (sp - 0.5) * 0.24 * far, stone), w, wood); }`;
+    diffuseColor.rgb *= mix(mix(0.88 + 0.24 * a, 0.68 + 0.58 * a + (sp - 0.5) * 0.24 * far, stone), w, wood);
+    if (vSoft.w > 4.5) { // stacked hay: thin straws lying every way, in sagging layers
+      float y = q.y + (fb(q * 0.6) - 0.5) * 0.9, lay = fract(y / 1.5), t = atan(q.x, q.z) * length(q.xz), r1 = vn(vec3(t * 2.2, y * 24.0, 1.0)), r2 = vn(vec3(t * 5.0 + y * 7.0, y * 13.0 - t * 2.0, 6.0)); diffuseColor.rgb *= (0.5 + 0.55 * r1 + 0.4 * r2) * mix(0.6, 1.0, smoothstep(0.0, 0.14, min(lay, 1.0 - lay))) * (0.85 + 0.3 * a); }
+    else if (vSoft.w > 3.5) { // paving: rings of flagstones
+      float R = length(q.xz), rr = R / 1.35 + (vn(q * 1.7) - 0.5) * 0.1, ring = floor(rr), n = max(1.0, floor(ring * 4.6)), u = (atan(q.x, q.z) / 6.2832 + 0.5) * n + h31(vec3(ring, 2.0, 1.0)), f = fract(u), y = fract(rr), id = h31(vec3(mod(floor(u), n), ring, 7.0));
+      float j = min(n > 1.5 ? min(f, 1.0 - f) * 6.2832 * R / n : 9.0, min(y, 1.0 - y) * 1.35); diffuseColor.rgb *= mix(0.45, 0.8 + 0.4 * id, smoothstep(0.025, 0.1, j)) * (0.9 + 0.2 * a); }
+    else if (vSoft.w > 2.5) { // laid stone: courses of blocks, each its own shade, with dark joints between them
+      float R = length(q.xz), n = max(6.0, floor(R * 1.2566) * 4.0), row = floor(q.y / 0.62), u = (atan(q.x, q.z) / 6.2832 + 0.5) * n + 0.5 * mod(row, 2.0) + (vn(q * 2.2) - 0.5) * 0.12, f = fract(u), y = fract(q.y / 0.62 + (vn(q * 2.0 + 9.0) - 0.5) * 0.12), id = h31(vec3(mod(floor(u), n), row, 4.0));
+      float j = min(min(f, 1.0 - f) * 1.25, min(y, 1.0 - y) * 0.62), k = smoothstep(0.02, 0.075, j); diffuseColor.rgb *= mix(0.42, 0.82 + 0.38 * id + 0.1 * y, k); } }`;
 const EDGE = /* glsl */`
   #if defined(LAMBERT) || defined(STANDARD)
     if (vSoft.w > 1.5) { vec3 vd = normalize(vViewPosition); float e = pow(1.0 - clamp(dot(normal, vd), 0.0, 1.0), 3.0) * (0.35 + 0.65 * clamp(dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) + 0.4, 0.0, 1.0)); gl_FragColor.rgb += (gl_FragColor.rgb * 0.7 + 0.02) * e; }
@@ -129,14 +137,43 @@ const GROUND = {
   float gh(vec2 p) { return pit(p * 0.42) * 0.8 + pit(p * 1.3 + 4.0) * 0.22 + fb(vec3(p * 1.2, 4.0)) * 0.1; }`,
   /* glsl */`{ vec2 p = vWPos.xz; gFade = 1.0 - smoothstep(28.0, 80.0, distance(vWPos, cameraPosition)); float a = fb(vec3(p * 0.4, 0.0)), g = vn(vec3(p * 19.0, 5.0)); diffuseColor.rgb *= 0.78 + a * 0.36 + (g - 0.5) * 0.14 * gFade + pit(p * 0.42) * 0.9; }`, BUMP],
 };
-export const patchGround = (mat, kind = 'turf') => detailed(mat, 'ground-' + kind, ...GROUND[kind]);
-// Rock: bands and grain in the stone, a rough surface, and moss where rain would settle.
-export const patchRock = (mat, tint = false) => detailed(mat, tint ? 'rockT' : 'rock', '\nfloat rh(vec3 p) { float w = fb(p * 0.8) * 1.6; return fb(p * 1.1) * 0.34 + fb(p * 4.0) * 0.07 + smoothstep(0.25, 0.75, vn(vec3(p.x * 0.35, p.y * 2.4 + w, p.z * 0.35))) * 0.16; }',
-  (tint ? /* glsl */`{ vec3 p = vWPos; float a = fb(p * 0.8), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 3.2 + a * 2.5, p.z * 0.5)); diffuseColor.rgb *= mix(0.62, 1.32, smoothstep(0.3, 0.7, s)) * (0.68 + b * 0.62); }` : /* glsl */`{ vec3 p = vWPos; float a = fb(p * 0.8), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 3.2 + a * 2.5, p.z * 0.5));
+// Wherever the ground is steep it is a cliff: the turf gives way to layered stone in the ground's own colour.
+const CLIFF = { pars: '\nfloat gCliff; float ch(vec3 p) { return fb(p * 1.1) * 0.3 + smoothstep(0.25, 0.75, vn(vec3(p.x * 0.35, p.y * 2.2 + fb(p * 0.8) * 1.6, p.z * 0.35))) * 0.18; }',
+  color: /* glsl */`{ vec3 p = vWPos;
+    #ifdef FLAT_SHADED
+      float ny = abs(normalize(cross(dFdx(p), dFdy(p))).y);
+    #else
+      float ny = abs(inverseTransformDirection(normalize(vNormal), viewMatrix).y);
+    #endif
+    gCliff = 0.0; if (ny < 0.82) { gCliff = smoothstep(0.78, 0.6, ny + (vn(p * 1.7) - 0.5) * 0.16); float a = fb(p * 0.8), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 2.8 + a * 2.5, p.z * 0.5)), l = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+      vec3 stone = mix(vec3(l) * vec3(1.12, 1.0, 0.86), diffuseColor.rgb, 0.22) * mix(0.6, 1.35, smoothstep(0.3, 0.7, s)) * (0.68 + b * 0.62); diffuseColor.rgb = mix(diffuseColor.rgb, stone, gCliff); } }`,
+  normal: /* glsl */`if (gCliff > 0.02) { vec3 p = vWPos; float e = 0.05, h0 = ch(p); vec3 g = vec3(ch(p + vec3(e, 0.0, 0.0)) - h0, ch(p + vec3(0.0, e, 0.0)) - h0, ch(p + vec3(0.0, 0.0, e)) - h0) / e, gv = (viewMatrix * vec4(g, 0.0)).xyz; normal = normalize(normal - (gv - normal * dot(gv, normal)) * gCliff * (1.0 - smoothstep(30.0, 80.0, distance(p, cameraPosition)))); }` };
+export const patchGround = (mat, kind = 'turf') => { const [a, b, c] = GROUND[kind]; return detailed(mat, 'ground-' + kind, a + CLIFF.pars, b + CLIFF.color, c + CLIFF.normal); };
+// Rock: bands and grain in the stone, a rough surface, and moss where rain would settle. `tint` keeps the shape's own colours; `tall` has the grain run upward, for slender stacks.
+export const patchRock = (mat, tint = false, tall = false) => detailed(mat, tall ? 'rockV' : tint ? 'rockT' : 'rock', (tall ? '\nfloat rh(vec3 p) { return fb(p * vec3(1.4, 0.4, 1.4)) * 0.3 + fb(p * 4.0) * 0.08 + smoothstep(0.3, 0.7, vn(vec3(p.x * 0.4, p.y * 1.7, p.z * 0.4))) * 0.12; }' : '\nfloat rh(vec3 p) { float w = fb(p * 0.8) * 1.6; return fb(p * 1.1) * 0.34 + fb(p * 4.0) * 0.07 + smoothstep(0.25, 0.75, vn(vec3(p.x * 0.35, p.y * 2.4 + w, p.z * 0.35))) * 0.16; }'),
+  (tall ? /* glsl */`{ vec3 p = vWPos; float a = fb(p * vec3(1.3, 0.3, 1.3)), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 2.0 + a * 2.0, p.z * 0.5)); diffuseColor.rgb *= mix(0.78, 1.16, smoothstep(0.3, 0.7, a)) * mix(0.76, 1.14, smoothstep(0.32, 0.68, s)) * (0.7 + b * 0.6); }` : tint ? /* glsl */`{ vec3 p = vWPos; float a = fb(p * 0.8), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 3.2 + a * 2.5, p.z * 0.5)); diffuseColor.rgb *= mix(0.62, 1.32, smoothstep(0.3, 0.7, s)) * (0.68 + b * 0.62); }` : /* glsl */`{ vec3 p = vWPos; float a = fb(p * 0.8), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 3.2 + a * 2.5, p.z * 0.5));
     vec3 stone = mix(vec3(0.27, 0.25, 0.27), vec3(0.52, 0.47, 0.42), smoothstep(0.3, 0.7, s)) * (0.72 + b * 0.55); float l = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = stone * mix(0.85, 1.15, smoothstep(0.05, 0.4, l)); }`),
   /* glsl */`{ vec3 p = vWPos; float e = 0.04, h0 = rh(p); vec3 g = vec3(rh(p + vec3(e, 0.0, 0.0)) - h0, rh(p + vec3(0.0, e, 0.0)) - h0, rh(p + vec3(0.0, 0.0, e)) - h0) / e;
     vec3 wn = inverseTransformDirection(normal, viewMatrix); float up = wn.y; wn = normalize(wn - (g - wn * dot(g, wn)) * (1.0 - smoothstep(30.0, 80.0, distance(p, cameraPosition)))); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
     ${tint ? '' : `float m = smoothstep(0.35, 0.62, up * 0.75 + (fb(p * 1.3) - 0.5) * 0.9); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.29, 0.09) * (0.6 + fb(p * 6.0) * 0.9), m * 0.85);`} }`);
+// The surface of a creature, worked out in its own space so it moves with it. kind: 0 hide (soft mottling, pores), 1 clay (thumb
+// marks, the rings of the wheel), 2 mushroom (fibres, small warts), 3 stone (grain, chips), 4 metal (brushed, tarnished in the hollows).
+const HIDE = /* glsl */`
+uniform float uKind, uGrain; uniform mat3 normalMatrix;
+float hh(vec3 p) { if (uKind < 0.5) return fb(p * 2.2) * 0.05 + vn(p * 11.0) * 0.012; if (uKind < 1.5) return smoothstep(0.25, 0.75, vn(p * 2.3)) * 0.1 + sin(p.y * 24.0 + fb(p * 1.3) * 7.0) * 0.009 + fb(p * 7.0) * 0.03;
+  if (uKind < 2.5) { float a = atan(p.x, p.z); return fb(vec3(sin(a) * 9.0, p.y * 1.1, cos(a) * 9.0)) * 0.05 + smoothstep(0.62, 0.85, vn(p * 5.5)) * 0.04; } if (uKind < 3.5) return fb(p * 2.0) * 0.13 + smoothstep(0.45, 0.55, vn(p * 3.2)) * 0.03 + vn(p * 13.0) * 0.012; return vn(vec3(p.x * 3.0, p.y * 26.0, p.z * 3.0)) * 0.006 + fb(p * 1.6) * 0.03; }`;
+export function patchHide(mat, kind = 0, grain = 1) { patchLit(mat); const base = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh) => { base(sh); sh.uniforms.uKind = { value: kind }; sh.uniforms.uGrain = { value: grain };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying vec3 vObj;' + HIDE + '\nvoid main() {')
+      .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
+      { vec3 p = vObj * uGrain; float a = fb(p * 1.1 + 3.0), b = fb(p * 4.0), c = vn(p * 15.0), far = 1.0 - smoothstep(12.0, 45.0, length(vWPos - cameraPosition)); float l = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), k;
+        if (uKind < 0.5) k = 0.8 + 0.26 * a + (b - 0.5) * 0.3 + (c - 0.5) * 0.1 * far; else if (uKind < 1.5) k = 0.72 + 0.4 * a + (b - 0.5) * 0.42 + 0.05 * sin(p.y * 24.0 + fb(p * 1.3) * 7.0) + (c - 0.5) * 0.14 * far; else if (uKind < 2.5) { float t = atan(p.x, p.z); k = 0.74 + 0.36 * a + (fb(vec3(sin(t) * 9.0, p.y * 1.1, cos(t) * 9.0)) - 0.5) * 0.55 + (c - 0.5) * 0.08 * far; } else if (uKind < 3.5) k = 0.66 + 0.44 * a + (b - 0.5) * 0.5 + (c - 0.5) * 0.2 * far; else k = 0.7 + 0.42 * a + (vn(vec3(p.x * 3.0, p.y * 26.0, p.z * 3.0)) - 0.5) * 0.16 * far;
+        diffuseColor.rgb *= mix(1.0, k, smoothstep(0.02, 0.12, l)); }`)
+      .replace('#include <normal_fragment_maps>', /* glsl */`#include <normal_fragment_maps>
+      { float far = 1.0 - smoothstep(14.0, 40.0, length(vWPos - cameraPosition)); if (far > 0.01) { vec3 p = vObj * uGrain; float e = 0.02, h0 = hh(p); vec3 g = vec3(hh(p + vec3(e, 0.0, 0.0)) - h0, hh(p + vec3(0.0, e, 0.0)) - h0, hh(p + vec3(0.0, 0.0, e)) - h0) / e, gv = normalMatrix * g * (length(normalize(normalMatrix[0])) / max(length(normalMatrix[0]), 1e-4)); normal = normalize(normal - (gv - normal * dot(gv, normal)) * far); } }`)
+      .replace('#include <tonemapping_fragment>', '#include <tonemapping_fragment>').replace('gl_FragColor.rgb = applyAsleep', '{ float e = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0) * (0.35 + 0.65 * clamp(dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) + 0.4, 0.0, 1.0)); gl_FragColor.rgb += gl_FragColor.rgb * e * 0.8; }\ngl_FragColor.rgb = applyAsleep'); };
+  mat.customProgramCacheKey = () => 'lit-hide'; return mat; }
 export function patchTree(root) {
   root.traverse((o) => { if (o.isMesh) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(patchLit); } });
   return root;

@@ -43,7 +43,7 @@ export class Clock {
 
     // ----- the two towers, each with a clock on top -----
     this.towers = CTOWERS.map((t, i) => { const c = P('clock', t.x, t.z), base = c.y, top = base + TOWER_H, g = new THREE.Group(); g.position.set(c.x, base, c.z); lv(g);
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(TOWER_R * 0.95, TOWER_R * 1.08, TOWER_H + 2, 10, 3), stone); col.position.y = TOWER_H / 2 - 1; col.castShadow = col.receiveShadow = true; g.add(col);
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(TOWER_R * 0.95, TOWER_R * 1.08, TOWER_H + 2, 10, 3), stone); col.position.y = TOWER_H / 2 - 1; col.userData.look = 'brick'; col.castShadow = col.receiveShadow = true; g.add(col);
       for (const y of [2.5, 7, TOWER_H - 0.3]) { const band = new THREE.Mesh(new THREE.TorusGeometry(TOWER_R * 1.02, 0.18, 5, 20), brass); band.rotation.x = Math.PI / 2; band.position.y = y; g.add(band); }
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(TOWER_R * 1.04, TOWER_R, 0.5, 10), moss); cap.position.y = TOWER_H - 0.2; cap.receiveShadow = true; g.add(cap);
       for (let k = 0; k < 3; k++) { const root = new THREE.Mesh(new THREE.TorusGeometry(TOWER_R * 0.9, 0.5, 5, 12, Math.PI * 0.7), bark); root.position.y = 0.6 + k * 0.3; root.rotation.set(Math.PI / 2 + 0.3, k * 2.1, 0); g.add(root); }

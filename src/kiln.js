@@ -33,7 +33,7 @@ export class Kiln extends Dungeon {
     const at = this.at = (a, b, y) => new THREE.Vector3(C.x + this.dir.x * a + this.side.x * b, y, C.z + this.dir.z * a + this.side.z * b);
     const A = this.dir.clone(), B = this.side.clone(); this.decks = [];
     const deck = (p, y, r) => { const d = { x: p.x, z: p.z, r, top: y }; this.decks.push(d); Sl.decks.push(d); return d; };
-    const posts = (c, top, rr = 5.2) => { for (const k of [0.25, 0.75, 1.25, 1.75]) { const an = k * Math.PI, x = c.x + Math.cos(an) * rr, z = c.z + Math.sin(an) * rr, m = lv(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, top - y0 + 1, 7), brickM)); m.position.set(x, (y0 + top - 1) / 2, z); m.castShadow = true; colliders.push({ x, z, r: 0.85, top: top - 1.2 }); } };
+    const posts = (c, top, rr = 5.2) => { for (const k of [0.25, 0.75, 1.25, 1.75]) { const an = k * Math.PI, x = c.x + Math.cos(an) * rr, z = c.z + Math.sin(an) * rr, m = lv(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, top - y0 + 1, 7), brickM)); m.position.set(x, (y0 + top - 1) / 2, z); m.castShadow = true; m.userData.look = 'brick'; colliders.push({ x, z, r: 0.85, top: top - 1.2 }); } };
 
     // ----- the first floor on four brick posts; the hearth below its rim -----
     const f1 = this.f1 = at(-6, 0, y0 + F1); this.floor(f1, y0 + F1, R1, 0xffb070); deck(f1, y0 + F1, R1); posts(f1, y0 + F1);
@@ -50,7 +50,7 @@ export class Kiln extends Dungeon {
 
     // ----- the chimney: a brick stack past the second floor's rim, the top on it -----
     const ch = this.chim = at(5 + 1.15 + 8.8 + RT, 0, y0);
-    { const prof = [[RT + 1.6, 0], [RT + 1.2, (TOP - 1) * 0.45], [RT - 0.2, TOP - 1.6], [RT, TOP - 1]].map(([r, y]) => new THREE.Vector2(r, y)), m = lv(new THREE.Mesh(new THREE.LatheGeometry(prof, 18), brickM)); m.position.copy(ch).setY(y0); m.castShadow = m.receiveShadow = true;
+    { const prof = [[RT + 1.6, 0], [RT + 1.2, (TOP - 1) * 0.45], [RT - 0.2, TOP - 1.6], [RT, TOP - 1]].map(([r, y]) => new THREE.Vector2(r, y)), m = lv(new THREE.Mesh(new THREE.LatheGeometry(prof, 18), brickM)); m.position.copy(ch).setY(y0); m.userData.look = 'brick'; m.castShadow = m.receiveShadow = true;
       for (let k = 0; k < 3; k++) { const band = lv(new THREE.Mesh(new THREE.TorusGeometry(RT + 1.45 - k * 0.5, 0.18, 5, 28), sootM)); band.rotation.x = Math.PI / 2; band.position.copy(ch).setY(y0 + 3 + k * 6.5); }
       colliders.push({ x: ch.x, z: ch.z, r: RT + 0.8, top: y0 + TOP - 1.2 });
       const T = ch.clone().setY(y0 + TOP); this.floor(T, y0 + TOP, RT, 0xffd27a); deck(ch, y0 + TOP, RT);

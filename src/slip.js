@@ -72,7 +72,7 @@ export class Slip {
 
     // ----- kilns: bottle kilns with the beacon fire in their mouths; ember lights them -----
     const kiln = (i, p) => { const g = lv(new THREE.Group()); g.position.copy(p);
-      const prof = [[2.3, 0], [2.5, 1.0], [2.3, 2.1], [1.5, 3.0], [0.85, 3.5], [0.85, 3.75], [0.7, 3.75]].map(([r, y]) => new THREE.Vector2(r, y)), m = new THREE.Mesh(new THREE.LatheGeometry(prof, 14), this.brickM); m.castShadow = m.receiveShadow = true; g.add(m);
+      const prof = [[2.3, 0], [2.5, 1.0], [2.3, 2.1], [1.5, 3.0], [0.85, 3.5], [0.85, 3.75], [0.7, 3.75]].map(([r, y]) => new THREE.Vector2(r, y)), m = new THREE.Mesh(new THREE.LatheGeometry(prof, 14), this.brickM); m.castShadow = m.receiveShadow = true; m.userData.look = 'brick'; g.add(m);
       const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.55, 10), new THREE.MeshBasicMaterial({ color: 0x1a1010 })); mouth.position.set(0, 0.6, 2.45); g.add(mouth);
       colliders.push({ x: p.x, z: p.z, r: 2.5, top: p.y + 3.6 });
       const b = new Brazier('slip' + i, p.clone().setY(p.y + 3.6), s); b.obj.userData.level = 'slip'; this.lamps[i] = { i, pos: p.clone().setY(p.y + 3.6), lamp: b }; };

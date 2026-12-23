@@ -41,7 +41,7 @@ export class Roundhouse extends Dungeon {
     const aIn = Math.atan2(-this.dir.z, -this.dir.x), aC = this.aC = aIn + 0.5, aW = aC + 1.2;
     // ----- the shed: two floors round the brick stack -----
     this.floor(O.clone().setY(y0 + F1), y0 + F1, R1, 0xffc080); this.floor(O.clone().setY(y0 + F2), y0 + F2, R2, 0xffc080);
-    { const st = lv(new THREE.Mesh(new THREE.CylinderGeometry(STACK_R * 0.85, STACK_R, F2 + 10, 10), brickM)); st.position.set(O.x, y0 + (F2 + 10) / 2 - 1, O.z); st.castShadow = st.receiveShadow = true;
+    { const st = lv(new THREE.Mesh(new THREE.CylinderGeometry(STACK_R * 0.85, STACK_R, F2 + 10, 10), brickM)); st.position.set(O.x, y0 + (F2 + 10) / 2 - 1, O.z); st.castShadow = st.receiveShadow = true; st.userData.look = 'brick';
       col({ x: O.x, z: O.z, r: STACK_R + 0.1, top: y0 + F2 + 9, bottom: y0 - 2 }); this.stackTop = new THREE.Vector3(O.x, y0 + F2 + 9, O.z);
       for (const [hy, rr] of [[F2 + 8.6, STACK_R * 0.95], [F2 + 4, STACK_R * 0.93], [F1 + 4, STACK_R * 0.97]]) { const b = lv(new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, 0.45, 10), hy > F2 + 8 ? ironM : L(0x6a3a2e))); b.position.set(O.x, y0 + hy, O.z); } // bands, and an iron cap
       for (let k = 0; k < 6; k++) { const a = aC + Math.PI / 6 + k * Math.PI / 3; // posts under each floor

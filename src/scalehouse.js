@@ -23,9 +23,9 @@ export class Scalehouse extends Dungeon {
     const F1 = 7.9; // the table stands as high as a pan rises (two drops and a little)
     // the table: a wide disc on a thick column
     this.f1 = at(2, 0, F1); this.floor(this.f1, this.f1.y, 6.5, 0xe8c060); const colM = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a6038, flatShading: true }));
-    const col = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, F1, 10), colM)); col.position.copy(this.f1).setY(y0 + F1 / 2 - 0.6); colliders.push({ x: this.f1.x, z: this.f1.z, r: 1.8, top: this.f1.y - 0.7 });
+    const col = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, F1, 10), colM)); col.userData.look = 'brick'; col.position.copy(this.f1).setY(y0 + F1 / 2 - 0.6); colliders.push({ x: this.f1.x, z: this.f1.z, r: 1.8, top: this.f1.y - 0.7 });
     // the top: a column at the far side
-    const TP = at(13, 0, 0); this.T = TP.clone().setY(y0 + F1 + 7); this.floor(this.T, this.T.y, 4, 0xe8c060); const tc = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.8, this.T.y - y0, 10), this.stoneM)); tc.position.copy(TP).setY((this.T.y + y0) / 2 - 0.6);
+    const TP = at(13, 0, 0); this.T = TP.clone().setY(y0 + F1 + 7); this.floor(this.T, this.T.y, 4, 0xe8c060); const tc = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.8, this.T.y - y0, 10), this.stoneM)); tc.userData.look = 'brick'; tc.position.copy(TP).setY((this.T.y + y0) / 2 - 0.6);
     colliders.push({ x: TP.x, z: TP.z, r: 2.6, top: this.T.y - 0.7 }); this.beam(this.T, 0xe8c060); this.makeChest(this.T.clone().addScaledVector(dir, 1.6), 0x6a4a28, 0xe8c060);
     // the ground scale: C by the table's edge, D out under the drip
     const pC = at(2, -8.3, 0), pv = at(2 - 4.6, -8.3, 0); this.drop = T.addScale(T.pivotOver(pv), dir, { water: [3, 0] }); // pan 0 (D) out under the drip, pan 1 (C) by the table

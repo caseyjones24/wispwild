@@ -280,7 +280,7 @@ export class Quests {
     { const T = P('main', -14, -28), a0 = Math.atan2(28, 14), H = 13, by = T.y;
       const geo = new THREE.CylinderGeometry(2.5, 2.9, H + 2, 10, 6); geo.translate(0, (H + 2) / 2 - 2, 0);
       { const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), k = 1 + Math.sin(x * 4.1 + y * 1.7) * 0.04 + Math.sin(z * 3.3 - y * 2.2) * 0.04; pa.setX(i, x * k); pa.setZ(i, z * k); } geo.computeVertexNormals(); }
-      const tw = new THREE.Mesh(geo, patchLit(new THREE.MeshLambertMaterial({ color: 0x8a8292, flatShading: true }))); tw.position.set(T.x, by, T.z); tw.castShadow = true; tw.receiveShadow = true; s.add(tw);
+      const tw = new THREE.Mesh(geo, patchLit(new THREE.MeshLambertMaterial({ color: 0x8a8292, flatShading: true }))); tw.position.set(T.x, by, T.z); tw.userData.look = 'brick'; tw.castShadow = true; tw.receiveShadow = true; s.add(tw);
       for (let i = 0; i < 10; i++) { if (i === 3 || i === 7) continue; const a = i / 10 * 6.283, m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.8, 0.6), stone); m.position.set(Math.cos(a) * 2.25, H + 0.4, Math.sin(a) * 2.25); m.rotation.y = -a; m.castShadow = true; tw.add(m); }
       G.platforms.push({ x: T.x, z: T.z, r: 2.7, top: by + H, bottom: by - 2, solid: true, mesh: tw }); colliders.push({ x: T.x, z: T.z, r: 2.6, top: by + H, camOnly: true });
       for (let k = 0; k < 6; k++) { const a = a0 + 0.55 + k * 0.87; slab(T.x + Math.cos(a) * 4.1, by + 6 + k * 1.2, T.z + Math.sin(a) * 4.1, 1.4, 0.55, -a); }

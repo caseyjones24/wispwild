@@ -2,11 +2,12 @@
 // coloured shape per moving part, so a detailed creature costs no more draws than a plain one. Everything faces +z.
 // Only looks live here: hit spheres, colliders and movement belong to whoever wears the shape.
 import * as THREE from 'three';
-import { patchLit } from './shaders.js';
+import { patchHide } from './shaders.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c), TAU = Math.PI * 2;
 const rnd = (seed) => { let s = seed * 7919 + 13; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
-export const skin = (o = {}) => patchLit(new THREE.MeshLambertMaterial({ vertexColors: true, ...o }));
+// `tex` is what it is made of (HIDE in shaders.js: 0 hide, 1 clay, 2 mushroom, 3 stone or ice, 4 metal), `grain` how fine that is.
+export const skin = ({ tex = 0, grain = 1, ...o } = {}) => patchHide(new THREE.MeshLambertMaterial({ vertexColors: true, ...o }), tex, grain);
 
 // ---------- the tools ----------
 // An egg, squared off by `sq` (2 round, 5 boxy), bent by f(v, unit) if given.
@@ -73,7 +74,7 @@ export function eye(s, x, y, z, r, turn = 0) { s.add(eyeBall, 0x241a22, [x, y, z
 // Each returns { obj, tick(t, moving) }. About as tall as your knee.
 export const FRIENDS = {
   pup() { // an ember pup: big head, floppy ears, a flame for a tail
-    const g = new THREE.Group(), m = skin({ emissive: 0x1c0c04 }), s = new Sculpt(), O = 0xf08a44, K = 0xffe2b4, D = 0xb8522a, bel = mix(K, O);
+    const g = new THREE.Group(), m = skin({ grain: 3, emissive: 0x1c0c04 }), s = new Sculpt(), O = 0xf08a44, K = 0xffe2b4, D = 0xb8522a, bel = mix(K, O);
     s.add(egg(0.27, 0.26, 0.36), (v) => bel((v.y + 0.12) * 5), [0, 0.36, -0.08]);
     s.pair((e) => { for (const z of [0.14, -0.28]) s.add(tube([[0, 0.12, 0], [0, -0.06, 0.01], [0, -0.17, 0.05]], [0.1, 0.085, 0.1], 10), (v) => (v.y < -0.1 ? C(D) : C(O)), [e * 0.15, 0.2, z]); });
     s.shag([0, 0.5, 0.12], [0.24, 0.2, 0.22], 46, 0.16, 0.05, K, 0.7, (u) => u.z > -0.3);
@@ -84,7 +85,7 @@ export const FRIENDS = {
     return { obj: g, tick(t, go) { tm.rotation.z = Math.sin(t * 9) * (go ? 0.5 : 0.35); h.rotation.z = Math.sin(t * 0.9) * 0.12; h.position.y = 0.68 + Math.sin(t * 2.4) * 0.012; ears.forEach((q, i) => q.rotation.z = (i ? 1 : -1) * Math.sin(t * (go ? 12 : 2.4)) * (go ? 0.3 : 0.05)); } };
   },
   puff() { // a mud puff: a soft lump with a sprout on its head
-    const g = new THREE.Group(), m = skin({ emissive: 0x0c0806 }), s = new Sculpt(), M = mix(0x5a3e2c, 0x9a7450);
+    const g = new THREE.Group(), m = skin({ grain: 3, emissive: 0x0c0806 }), s = new Sculpt(), M = mix(0x5a3e2c, 0x9a7450);
     s.add(egg(0.44, 0.4, 0.42, (v, u) => { const d = u.y < 0 ? 1 - 0.2 * u.y * u.y : 1; v.x *= d; v.z *= d; if (u.y < -0.5) v.y *= 0.82; const a = Math.atan2(u.x, u.z), k = Math.max(0, 1 - Math.abs(u.y - 0.25) * 2.6); v.multiplyScalar(1 + k * 0.05 * Math.sin(a * 6)); }), (v) => M((v.y + 0.35) * 1.5), [0, 0.42, 0]);
     s.add(egg(0.3, 0.19, 0.1), 0xc8a078, [0, 0.4, 0.35], [-0.1, 0, 0]);
     s.pair((e) => { s.add(egg(0.14, 0.08, 0.18), 0x4a3224, [e * 0.2, 0.07, 0.12]); s.add(egg(0.09, 0.14, 0.09), 0x7a5840, [e * 0.42, 0.36, 0.1], [0, 0, e * 0.5]); eye(s, e * 0.12, 0.46, 0.42, 0.055, e * 0.25); s.add(egg(0.045, 0.028, 0.02, null, 8), 0xe09a7a, [e * 0.2, 0.385, 0.42], [0, e * 0.4, 0]); });
@@ -94,7 +95,7 @@ export const FRIENDS = {
     return { obj: g, tick(t, go) { q.rotation.z = Math.sin(t * 2.1) * 0.16; q.rotation.x = Math.sin(t * 1.5) * 0.1; const k = Math.sin(t * (go ? 14 : 2.6)) * (go ? 0.05 : 0.02); g.children[0].scale.set(1 - k, 1 + k, 1 - k); q.position.y = 0.78 * (1 + k); } };
   },
   hop() { // a thistlehop: a seed clock with feet
-    const g = new THREE.Group(), m = skin({ emissive: 0x1a2430 }), s = new Sculpt(), W = 0xf4fbff, B = mix(0xa8d8f4, 0xffffff);
+    const g = new THREE.Group(), m = skin({ grain: 3, emissive: 0x1a2430 }), s = new Sculpt(), W = 0xf4fbff, B = mix(0xa8d8f4, 0xffffff);
     s.add(egg(0.27, 0.29, 0.26), (v) => B(v.y * 2 + 0.6), [0, 0.42, 0]); s.shag([0, 0.44, -0.03], [0.27, 0.29, 0.26], 150, 0.26, 0.035, (u) => B(u.y * 0.5 + 0.7), 0.25, (u) => !(u.z > 0.45 && u.y > -0.65 && u.y < 0.5));
     s.add(egg(0.19, 0.17, 0.06), 0xfff2dc, [0, 0.42, 0.225]); s.pair((e) => { eye(s, e * 0.085, 0.45, 0.285, 0.042, e * 0.2); s.add(egg(0.035, 0.022, 0.015, null, 8), 0xffb8b0, [e * 0.135, 0.385, 0.268]); s.add(tube([[e * 0.1, 0.2, 0], [e * 0.11, 0.1, 0.02], [e * 0.11, 0.04, 0.03]], [0.028, 0.024, 0.03], 8), 0xe0a860); s.add(egg(0.065, 0.032, 0.11), 0xe0a860, [e * 0.11, 0.035, 0.07]); });
     s.add(egg(0.03, 0.022, 0.03, null, 8), 0xf0a050, [0, 0.4, 0.292]); s.mesh(m, g);
@@ -102,7 +103,7 @@ export const FRIENDS = {
     return { obj: g, tick(t, go) { q.rotation.z = Math.sin(t * 1.7) * 0.14; q.rotation.y = t * (go ? 3 : 0.4); } };
   },
   moth() { // a glow moth: a furry body, feather feelers, lamp-lit wings
-    const g = new THREE.Group(), m = skin({ emissive: 0x3a3018 }), s = new Sculpt(), F = 0xfff2cc, P = mix(0xffe48a, 0xff9ac0);
+    const g = new THREE.Group(), m = skin({ grain: 3, emissive: 0x3a3018 }), s = new Sculpt(), F = 0xfff2cc, P = mix(0xffe48a, 0xff9ac0);
     s.add(egg(0.15, 0.15, 0.28), F, [0, 0.5, -0.12], [0.5, 0, 0]); s.shag([0, 0.62, 0.05], [0.2, 0.17, 0.18], 110, 0.13, 0.04, F, 0.6); s.add(egg(0.18, 0.165, 0.16), F, [0, 0.76, 0.16]);
     s.pair((e) => { eye(s, e * 0.085, 0.775, 0.285, 0.056, e * 0.35); s.add(tube([[e * 0.06, 0.9, 0.2], [e * 0.16, 1.05, 0.24], [e * 0.28, 1.1, 0.2]], [0.014, 0.012, 0.008], 6), 0xc8946a); for (let k = 0; k < 6; k++) for (const u of [-1, 1]) s.add(blade(0.1 - k * 0.008, 0.025, 0.1), 0xe0b080, [e * (0.1 + k * 0.034), 0.965 + k * 0.024, 0.225], [0, 0, -e * 1.0 + u * 1.1]); }); s.mesh(m, g);
     const wm = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.94 });
@@ -110,7 +111,7 @@ export const FRIENDS = {
     return { obj: g, tick(t) { const f = Math.sin(t * 13) * 0.6; wings.forEach((w, i) => w.rotation.y = (i ? -1 : 1) * (0.35 + f * 0.8)); } };
   },
   skit() { // a skitter: all ears and tail
-    const g = new THREE.Group(), m = skin({ emissive: 0x100c20 }), s = new Sculpt(), O = 0x8f7ff0, K = 0xe8e0ff, Y = 0xffd27a, bel = mix(K, O);
+    const g = new THREE.Group(), m = skin({ grain: 3, emissive: 0x100c20 }), s = new Sculpt(), O = 0x8f7ff0, K = 0xe8e0ff, Y = 0xffd27a, bel = mix(K, O);
     s.add(egg(0.17, 0.19, 0.27), (v) => bel((v.y + 0.09) * 7), [0, 0.32, -0.04], [-0.35, 0, 0]);
     s.pair((e) => { s.add(egg(0.075, 0.12, 0.13), O, [e * 0.14, 0.2, -0.16]); s.add(egg(0.05, 0.035, 0.12), Y, [e * 0.14, 0.04, -0.06]); s.add(tube([[e * 0.09, 0.34, 0.12], [e * 0.1, 0.18, 0.2], [e * 0.09, 0.05, 0.2]], [0.05, 0.038, 0.045], 8), (v) => (v.y < 0.1 ? C(Y) : C(O))); }); s.mesh(m, g);
     const tl = new Sculpt(); tl.add(tube([[0, 0, 0], [0, 0.02, -0.2], [0, 0.26, -0.36], [0, 0.52, -0.26], [0, 0.6, -0.06], [0, 0.48, 0.02]], [0.05, 0.09, 0.13, 0.14, 0.11, 0.03], 12, 26), (v) => (Math.sin(v.y * 26 - v.z * 8) > 0.35 ? C(Y) : C(O))); const tm = tl.mesh(m, g, [0, 0.28, -0.24]);
@@ -133,7 +134,7 @@ const shard = (r, h, tip = 0.32) => { const pos = [], q = (a, y, k) => [Math.sin
 
 export const BEASTS = {
   sentinel(g) {
-    const B = 0xd0a050, D = 0x8a6230, I = 0x565460, brass = skin({ emissive: 0x2a1a06 }), iron = skin(), rivets = (s, n, R, y, z, c = 0xf0d08a) => { for (let k = 0; k < n; k++) { const a = k / n * TAU; s.add(egg(0.07, 0.07, 0.05, null, 8), c, [Math.sin(a) * R, y + Math.cos(a) * R, z]); } };
+    const B = 0xd0a050, D = 0x8a6230, I = 0x565460, brass = skin({ emissive: 0x2a1a06, tex: 4 }), iron = skin({ tex: 4 }), rivets = (s, n, R, y, z, c = 0xf0d08a) => { for (let k = 0; k < n; k++) { const a = k / n * TAU; s.add(egg(0.07, 0.07, 0.05, null, 8), c, [Math.sin(a) * R, y + Math.cos(a) * R, z]); } };
     const legs = [-1, 1].map((e) => { const h = grp(g, [e * 0.95, 3, 0]), s = new Sculpt(); s.add(egg(0.5, 0.45, 0.5), I, [0, -0.1, 0]); s.add(tube([[0, -0.2, 0], [0, -1.3, 0.05]], [0.34, 0.3], 14), I); s.add(egg(0.44, 0.42, 0.46), B, [0, -1.4, 0.1]); s.add(lathe([[0.32, -1.6], [0.55, -2.3], [0.68, -2.75], [0.7, -2.95], [0.01, -2.97]].reverse()), B); s.add(egg(0.62, 0.3, 0.95, (v) => { v.y = Math.max(v.y, -0.12); }, 22, 2.6), D, [0, -2.86, 0.3]); s.mesh(iron, h); return h; });
     const t = new Sculpt(); t.add(egg(1.65, 1.5, 1.15, (v, u) => { const k = 1 + u.y * 0.12; v.x *= k; }, 40, 3.4), B, [0, 4.5, 0]); for (const y of [3.45, 5.6]) t.add(egg(1.68, 0.12, 1.2, null, 36, 3), D, [0, y, 0]); t.add(lathe([[0.6, 0], [0.75, 0.12], [0.62, 0.3], [0.5, 0.32]]), D, [0, 5.85, 0]);
     t.pair((e) => { t.add(egg(0.72, 0.62, 0.72, (v) => { v.y = Math.max(v.y, -0.2); }), B, [e * 1.85, 5.35, 0], [0, 0, e * -0.35]); t.add(tube([[e * 0.95, 5.9, 0.75], [e * 1.25, 4.6, 1.12], [e * 0.95, 3.35, 0.95]], [0.07, 0.09, 0.07], 8), D); }); t.add(lathe([[0.86, -0.06], [1.0, 0.02], [1.0, 0.12], [0.84, 0.16]]), D, [0, 4.4, 1.02], [Math.PI / 2, 0, 0]); rivets(t, 10, 0.93, 4.4, 1.2);
@@ -269,7 +270,7 @@ export const BEASTS = {
     for (const e of [-1, 1]) glowEye(b, b, lidded(0.19, e, 0.3, 0.35), 0xffa040, [e * 0.38, 6.24, 0.88], e * 0.35);
   },
   rumbleback(w, ball, bellyM) { // an armadillo with a hide like river boulders
-    const A = mix(0x6e6a62, 0xc8c0ac), K = 0xc89a76, M = 0x7a9a4a, mat = skin(), s = new Sculpt();
+    const A = mix(0x6e6a62, 0xc8c0ac), K = 0xc89a76, M = 0x7a9a4a, mat = skin({ tex: 3 }), s = new Sculpt();
     s.add(egg(1.75, 1.7, 2.3, (v) => { if (v.y < 0) v.y *= 0.25; }, 36), A(0.2).getHex(), [0, 0.6, 0]); for (let k = 0; k < 7; k++) { const t = (k - 3) / 3, r = 1.92 * Math.sqrt(1 - t * t * 0.62); s.add(egg(r, r, 0.52, (v) => { if (v.y < -0.05) v.y = -0.05; const a = Math.atan2(v.x, v.y); v.x *= 1 + 0.025 * Math.cos(a * 14); v.y *= 1 + 0.025 * Math.cos(a * 14); }, 40), (v) => A(0.3 + v.y / r * 0.45 + 0.14 * Math.cos(Math.atan2(v.x, v.y) * 14)), [0, 0.6, t * 1.95], [t * 0.45, 0, 0]); }
     for (let k = 0; k < 5; k++) s.add(egg(0.34 + (k % 2) * 0.16, 0.12, 0.3), M, [Math.sin(k * 2.2) * 0.8, 2.25 - (k % 3) * 0.12, (k - 2) * 0.55], [(k - 2) * 0.15, 0, -Math.sin(k * 2.2) * 0.45]);
     s.add(tube([[0, 0.85, 1.7], [0, 0.95, 2.3], [0, 0.78, 2.9], [0, 0.66, 3.35]], [0.75, 0.6, 0.38, 0.2], 18), K); s.add(egg(0.17, 0.14, 0.13), 0x3a2620, [0, 0.72, 3.42]); s.add(egg(0.52, 0.16, 0.62), A(0.7).getHex(), [0, 1.42, 2.3], [0.28, 0, 0]);

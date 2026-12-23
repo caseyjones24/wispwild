@@ -10,7 +10,7 @@ import { U, SKY, makeSky, makeCloudSea, patchLit } from './shaders.js';
 const patchLitMat = (color) => patchLit(new THREE.MeshLambertMaterial({ color, flatShading: true }));
 import { soften } from './soften.js';
 import { dress } from './dress.js';
-import { buildWorld, growGrass, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp, regionAt, CINDER_ISLES, SOLO, MOON, SUN, STORM } from './world.js';
+import { buildWorld, growGrass, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp, regionAt, CINDER_ISLES, SOLO, MOON, SUN, STORM, levelAt } from './world.js';
 import { initFx, updateFx, setFxScale, burst, glowSprite, spawn, lightBeam, tickBeacons } from './fx.js';
 import { initAudio, updateAudio, sfx, setAwake, setMusic } from './audio.js';
 import { initInput, pollInput, consumeMouse, input, rumble } from './input.js';
@@ -874,7 +874,7 @@ async function boot() {
   const tp = params.get('tp'); if (tp) { const [x, y, z] = tp.split(',').map(Number); G.player.teleport(new THREE.Vector3(x, y, z)); }
   if (params.get('yaw')) cam.yaw = +params.get('yaw'); if (params.get('pitch')) cam.pitch = +params.get('pitch');
   G.player.root.userData.global = true; G.ferryStone.mesh.userData.global = true; sky.userData.global = true; cloudSea.userData.global = true;
-  soften(scene, quality); // round off every prop, in every world, at once
+  soften(scene, quality, (o) => levelAt(o.matrixWorld.elements[12], o.matrixWorld.elements[14])); // round off every prop, in every world, at once
   dress(G, scene, quality); // ferns, flowers, pebbles, corals: what grows at your feet in each world
   world.onGrass = (gm) => placeNew(gm); growGrass(0, G.player.pos.x, G.player.pos.z, 12); // the grass you start on; the rest grows in the background
   G.region = regionAt(G.player.pos.x, G.player.pos.z, G.player.pos.y) || G.region; showLevel(G, levelFor(G.region));

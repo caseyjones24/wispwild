@@ -30,7 +30,7 @@ export class Pyramid extends Dungeon {
       const pit = { c, R, g, sw }; D.pits.push(pit); return pit; });
     // the pyramid: floor 1 and the top, a central column between them
     const F = this.F = C.clone().addScaledVector(dir, 2.5); F.y = y0; this.floor(F, y0 + F1, 7, 0xffc070);
-    { const col = lv(new THREE.Mesh(new THREE.CylinderGeometry(3, 3.2, F2 - F1, 10), sandM)); col.position.set(F.x, y0 + (F1 + F2) / 2, F.z); col.castShadow = true; G.platforms.push({ x: F.x, z: F.z, r: 3, top: y0 + F2, bottom: y0 + F1, solid: true }); }
+    { const col = lv(new THREE.Mesh(new THREE.CylinderGeometry(3, 3.2, F2 - F1, 10), sandM)); col.position.set(F.x, y0 + (F1 + F2) / 2, F.z); col.castShadow = true; col.userData.look = 'brick'; G.platforms.push({ x: F.x, z: F.z, r: 3, top: y0 + F2, bottom: y0 + F1, solid: true }); }
     this.floor(F, y0 + F2, 5.6, 0xffc070); this.beam(F.clone().setY(y0 + F2), 0xffc070); this.makeChest(F.clone().setY(y0 + F2).addScaledVector(dir, 1.6), 0x7a5a3a, 0xffc070);
     for (let k = 0; k < 4; k++) { const an = k / 4 * 6.283 + 0.785, x = F.x + Math.cos(an) * 12.6, z = F.z + Math.sin(an) * 12.6, c = lv(new THREE.Mesh(new THREE.ConeGeometry(1.1, F1 + 3, 4), sandM)); c.position.set(x, y0 + (F1 + 3) / 2, z); colliders.push({ x, z, r: 1.1, top: y0 + F1 + 2 }); }
     // the buried stair: a spiral up the outside of floor 1, three drifts over it
