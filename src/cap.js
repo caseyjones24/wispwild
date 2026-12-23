@@ -64,8 +64,7 @@ export class Cap {
     G.platforms.push({ x: p.x, z: p.z, r, top: p.y + h, bottom: p.y - 3, solid: true }); colliders.push({ x: p.x, z: p.z, r, top: p.y + h, camOnly: true }); return p.clone().setY(p.y + h); }
   // the cap itself: a smooth dome that curls under at the rim, pale gills below, raised spots
   capOn(color, i) { const m = new THREE.Mesh(capGeo(), patchLit(new THREE.MeshLambertMaterial({ color, vertexColors: true }))); m.castShadow = true; this.gillM ??= patchLit(new THREE.MeshLambertMaterial({ color: 0xf0dcc4, vertexColors: true, side: THREE.DoubleSide })); m.add(new THREE.Mesh(gillGeo(), this.gillM));
-    this.spotM ??= patchLit(new THREE.MeshLambertMaterial({ color: 0xf8eede, emissive: 0x2a2620 })); this.spotG ??= new THREE.SphereGeometry(1, 12, 8);
-    for (let k = 0; k < 9; k++) { const a = k * 2.4 + i, t = 0.16 + Math.sqrt(k / 9) * 0.68, y = Math.sqrt(Math.max(0, 1 - t * t * 0.99)) * 0.985, d = new THREE.Mesh(this.spotG, this.spotM), s = 0.07 + ((k * 7 + i) % 4) * 0.028; d.position.set(Math.cos(a) * t, y, Math.sin(a) * t); d.lookAt(Math.cos(a) * t * 2, y * 2, Math.sin(a) * t * 2); d.scale.set(s, s, 0.035); m.add(d); } return m; }
+    this.spotM ??= patchLit(new THREE.MeshLambertMaterial({ color: 0xf8eede, emissive: 0x2a2620 })); m.add(new THREE.Mesh(spotGeo(i % 6), this.spotM)); return m; }
   // a mushroom; the Capwood dungeon and the folk can add their own the same way (saved by index after these)
   addShroom(base, size, o = {}) {
     const G = this.G, S = G.state.cap, i = this.shrooms.length, g = this.lv(new THREE.Group()); g.position.copy(base);
@@ -117,3 +116,8 @@ export class Cap {
   }
 }
 function mulberry(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// the pale spots of a cap, as one shape (six patterns, shared)
+const SPOTS = []; function spotGeo(i) { if (SPOTS[i]) return SPOTS[i]; const o = new THREE.Object3D(), base = new THREE.SphereGeometry(1, 10, 6), pos = [], nor = [], idx = [];
+  for (let k = 0; k < 9; k++) { const a = k * 2.4 + i, t = 0.16 + Math.sqrt(k / 9) * 0.68, y = Math.sqrt(Math.max(0, 1 - t * t * 0.99)) * 0.985, s = 0.07 + ((k * 7 + i) % 4) * 0.028, b = pos.length / 3; o.position.set(Math.cos(a) * t, y, Math.sin(a) * t); o.lookAt(Math.cos(a) * t * 2, y * 2, Math.sin(a) * t * 2); o.scale.set(s, s, 0.035); o.updateMatrix(); const g = base.clone().applyMatrix4(o.matrix); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (const j of g.index.array) idx.push(b + j); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return SPOTS[i] = g; }
