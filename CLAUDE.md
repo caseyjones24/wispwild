@@ -14,6 +14,19 @@ Changes after the owner's third request (each island should feel like its own le
 
 Not yet done: nobody has played the new content with a controller. The ring-run limits (18, 26 and 34 seconds, about 1.5 times a scripted bot's time) are guesses, as are the wind-road spacing and the vent height (16). The six-reviewer bug hunt mentioned in older notes was never rerun.
 
+## The art pass (Emberfall first)
+
+The owner asked why other AI-made games look better. The answer we agreed on: stop adding worlds, make one isle a showpiece, then carry it over. Done so far:
+
+- `src/post.js`: the composer target now has MSAA (4 samples on High, 2 on Medium; there was no antialiasing before) and a depth texture. `FinishPass` works out contact shadows from depth alone (so custom vertex shaders like the grass need nothing), then a light grade. Off on Low and on the star map.
+- `src/flora.js`: broadleaf trees, conifers, the Ember Tree's crown (`crown()`), flowers with petals and stems, fallen leaves. Leaves take their light from the shape of the whole crown (`leafMat`). Trees are one unit tall like the models they replace, so layouts and colliders are unchanged.
+- `src/shaders.js`: `patchGround` (mottled turf, packed earth with stones) and `patchRock` (strata, grain, moss on top) are worked out from world position, no textures. Grass takes the sun's shadows everywhere. Thin high cloud in the sky.
+- `RICH` in `src/world.js` lists the isles that have the detailed ground, rock and finer, denser grass; levels `home` and `main` have the new trees. To carry the look to another isle, add it to `RICH` and give its level a tree palette beside `AUTUMN`.
+- The shadow map moves in whole texels, so shadow edges do not crawl as you run.
+- Not measured on the Xbox. If it is slow, cut in this order: `leaves` in `plant()`, the 1.5 grass multiplier for `RICH`, the FinishPass sample count.
+
+Hero redesign: `docs/hero-concepts/` holds ten turnable concepts (`heroes.js`, built with `kit.js`; open its `index.html` through the server). The owner has not picked one yet. They are standing figures with no skeleton: the chosen one still has to be rigged to the player's animations (`HeroLook` in `hero.js`).
+
 ## The owner's brief
 
 - Wants an original world (no existing franchises), an RPG-flavoured adventure with magic, "really fun, with lots of things I wouldn't know to think of".

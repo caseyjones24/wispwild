@@ -1,7 +1,8 @@
 // The floating islands: shapes, ground height queries, terrain meshes, trees, rocks, buildings.
 import * as THREE from 'three';
-import { U, patchLit, patchSeason, patchTree, makeGrass, makeWater } from './shaders.js';
+import { U, patchLit, patchSeason, patchGround, patchRock, patchTree, makeGrass, makeWater } from './shaders.js';
 import { glowSprite } from './fx.js';
+import { plant, litter, flowerGeo, AUTUMN, EVERGREEN, SUMMER } from './flora.js';
 
 // ---------- deterministic noise ----------
 export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -502,7 +503,7 @@ export function rampAt(x, z, yRef) {
 
 // ---------- colours ----------
 const C = (h) => new THREE.Color(h);
-const PAL = { glissSnow: C(0xdfe6ee), glissShade: C(0xaebccc), glissIce: C(0x78acd0), glissRock: C(0x6a7484), glissDark: C(0x3e4656), mumGrass: C(0x7ea060), mumClover: C(0xa0b46a), mumFlag: C(0x9a8c78), mumDark: C(0x48402e), spanTurf: C(0x8a9a6a), spanHeather: C(0x8a6a7a), spanStone: C(0x8a8478), spanDark: C(0x46423c), swayMoss: C(0x5a8444), swayLoam: C(0x4e4030), swayLeaf: C(0x8a6e3e), swayDark: C(0x2e3626), slipClay: C(0xb09a7e), slipOchre: C(0xc4945a), slipGrey: C(0x8a8a86), slipDark: C(0x4a3e36), slipGrass: C(0x9aa66a), lodeHeath: C(0x7e8c74), lodeSlate: C(0x6c7282), lodeRust: C(0x8a5e4c), lodeDark: C(0x3a3e4a), trunGrass: C(0xa8b064), trunGravel: C(0xb0a08a), trunRust: C(0x9a6a48), trunDark: C(0x4a4440), woolGrass: C(0x86bc62), woolHeath: C(0xa48ab0), woolStone: C(0xa8a296), woolDark: C(0x5a5a50), weirGrass: C(0x6aa858), weirMoss: C(0x4a8a5a), weirStone: C(0x8a9088), weirDark: C(0x4a5450), tindGrass: C(0xa8904a), tindRust: C(0x8a6a3a), tindRock: C(0x7a6a5a), tindDark: C(0x3e322a), yearGrass: C(0x6a9a58), yearMoss: C(0xa8a868), yearStone: C(0x9a9080), yearDark: C(0x5a5048), ringGrass: C(0x6a8a6e), ringMoss: C(0x9aa86a), ringStone: C(0x8a8aa0), ringDark: C(0x484a5a), rollGrass: C(0x7a8a58), rollHeath: C(0x8a6a86), rollRock: C(0x8e887a), rollDark: C(0x4e4c44), teeGrass: C(0x8aa048), teeGold: C(0xd8b860), teeClay: C(0xb8784e), teeDark: C(0x5a6a34), bubSand: C(0xd8ccb0), bubCoral: C(0xe08a8a), bubTeal: C(0x4a9aa0), capMoss: C(0x4a6a4e), capDark: C(0x2e3e36), capLilac: C(0x8a6a9a), sage: C(0x7a9a86), sageD: C(0x4e6a5a), mistStone: C(0xb8c4c0), amethyst: C(0x7a6a9a), amethystD: C(0x4e4270), prismTeal: C(0x5aa8a8), slate: C(0x6a7484), slateDark: C(0x4a5262), stormMoss: C(0x4a7a5a), sand: C(0xd8b47a), sandDark: C(0xb08a58), moonDust: C(0x7e8292), moonDark: C(0x4a4e62), moonPale: C(0xa8acbc), jungle: C(0x3f9a3a), jungleB: C(0x2c7a40), earth: C(0x9a6a3a), sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
+const PAL = { autumnGrass: new THREE.Color(0xc09a35), glissSnow: C(0xdfe6ee), glissShade: C(0xaebccc), glissIce: C(0x78acd0), glissRock: C(0x6a7484), glissDark: C(0x3e4656), mumGrass: C(0x7ea060), mumClover: C(0xa0b46a), mumFlag: C(0x9a8c78), mumDark: C(0x48402e), spanTurf: C(0x8a9a6a), spanHeather: C(0x8a6a7a), spanStone: C(0x8a8478), spanDark: C(0x46423c), swayMoss: C(0x5a8444), swayLoam: C(0x4e4030), swayLeaf: C(0x8a6e3e), swayDark: C(0x2e3626), slipClay: C(0xb09a7e), slipOchre: C(0xc4945a), slipGrey: C(0x8a8a86), slipDark: C(0x4a3e36), slipGrass: C(0x9aa66a), lodeHeath: C(0x7e8c74), lodeSlate: C(0x6c7282), lodeRust: C(0x8a5e4c), lodeDark: C(0x3a3e4a), trunGrass: C(0xa8b064), trunGravel: C(0xb0a08a), trunRust: C(0x9a6a48), trunDark: C(0x4a4440), woolGrass: C(0x86bc62), woolHeath: C(0xa48ab0), woolStone: C(0xa8a296), woolDark: C(0x5a5a50), weirGrass: C(0x6aa858), weirMoss: C(0x4a8a5a), weirStone: C(0x8a9088), weirDark: C(0x4a5450), tindGrass: C(0xa8904a), tindRust: C(0x8a6a3a), tindRock: C(0x7a6a5a), tindDark: C(0x3e322a), yearGrass: C(0x6a9a58), yearMoss: C(0xa8a868), yearStone: C(0x9a9080), yearDark: C(0x5a5048), ringGrass: C(0x6a8a6e), ringMoss: C(0x9aa86a), ringStone: C(0x8a8aa0), ringDark: C(0x484a5a), rollGrass: C(0x7a8a58), rollHeath: C(0x8a6a86), rollRock: C(0x8e887a), rollDark: C(0x4e4c44), teeGrass: C(0x8aa048), teeGold: C(0xd8b860), teeClay: C(0xb8784e), teeDark: C(0x5a6a34), bubSand: C(0xd8ccb0), bubCoral: C(0xe08a8a), bubTeal: C(0x4a9aa0), capMoss: C(0x4a6a4e), capDark: C(0x2e3e36), capLilac: C(0x8a6a9a), sage: C(0x7a9a86), sageD: C(0x4e6a5a), mistStone: C(0xb8c4c0), amethyst: C(0x7a6a9a), amethystD: C(0x4e4270), prismTeal: C(0x5aa8a8), slate: C(0x6a7484), slateDark: C(0x4a5262), stormMoss: C(0x4a7a5a), sand: C(0xd8b47a), sandDark: C(0xb08a58), moonDust: C(0x7e8292), moonDark: C(0x4a4e62), moonPale: C(0xa8acbc), jungle: C(0x3f9a3a), jungleB: C(0x2c7a40), earth: C(0x9a6a3a), sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
 function distToPaths(isl, lx, lz) {
   let best = 1e9;
   for (const p of isl.paths) for (let i = 0; i < p.length - 1; i++) {
@@ -525,6 +526,7 @@ function surface(isl, lx, lz) {
   const pd = distToPaths(isl, lx, lz), pth = 1 - sstep(1.1, 2.3, pd + (n2 - 0.5) * 1.2);
   tmpC.lerp(PAL.path, pth * 0.9); grow *= 1 - sstep(0.2, 0.6, pth);
   if (isl.id === 'main') {
+    if (!rocky && pth < 0.5) tmpC.lerp(PAL.autumnGrass, 0.25 + 0.55 * sstep(0.4, 0.68, n)); // the autumn isle's grass has turned
     const d = Math.hypot(lx - POND.lx, lz - POND.lz), s = 1 - sstep(POND.r - 1.5, POND.r + 2.2, d);
     tmpC.lerp(PAL.sand, s); grow *= 1 - sstep(0.1, 0.5, s);
     const dais = 1 - sstep(6.5, 8, Math.hypot(lx, lz)); tmpC.lerp(PAL.rock, dais * 0.85); grow *= 1 - dais;
@@ -625,6 +627,8 @@ function surface(isl, lx, lz) {
 }
 
 // ---------- island mesh ----------
+// The isles that have had the full art pass (detailed ground and rock, their own trees). The rest keep the simple look for now.
+const RICH = new Set(['home', 'keep', 'main', 'perch', 'step1', 'step2', 'crown']);
 function buildIsland(isl, collide = true) {
   const S = isl.S || 1, NR = Math.max(6, Math.round(isl.R * S * 0.95)), NS = Math.max(20, Math.round(isl.R * S * 2.6));
   const pos = [], col = [], idx = [];
@@ -639,7 +643,7 @@ function buildIsland(isl, collide = true) {
   const top = new THREE.BufferGeometry();
   top.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); top.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   top.setIndex(idx); top.computeVertexNormals();
-  const topMesh = new THREE.Mesh(top, (isl.pal === 'year' ? patchSeason : patchLit)(new THREE.MeshLambertMaterial({ vertexColors: true }))); // Yearwood's ground takes the season
+  const topMesh = new THREE.Mesh(top, (isl.pal === 'year' ? patchSeason : RICH.has(isl.id) ? patchGround : patchLit)(new THREE.MeshLambertMaterial({ vertexColors: true }))); // Yearwood's ground takes the season
   topMesh.receiveShadow = true;
 
   // rocky underside: a ragged cone hanging below the rim
@@ -689,7 +693,7 @@ function buildIsland(isl, collide = true) {
   let under = new THREE.BufferGeometry();
   under.setAttribute('position', new THREE.Float32BufferAttribute(up, 3)); under.setAttribute('color', new THREE.Float32BufferAttribute(uc, 3));
   under.setIndex(ui); under = under.toNonIndexed(); under.computeVertexNormals();
-  const underMesh = new THREE.Mesh(under, patchLit(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })));
+  const underMesh = new THREE.Mesh(under, (RICH.has(isl.id) ? patchRock : patchLit)(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })));
   underMesh.castShadow = false; underMesh.receiveShadow = true;
 
   const grp = new THREE.Group(); grp.add(topMesh, underMesh); grp.position.set(isl.cx, isl.cy, isl.cz); grp.userData.isle = isl.id; topMesh.userData.top = true;
@@ -735,11 +739,11 @@ export function growGrass(ms, x, z, near = 0) {
       const a = R() * 6.28, r = Math.sqrt(R()) * edgeR(isl, a) * 0.985, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
       const s = surface(isl, lx, lz); if (R() > s.grow || isl.wet?.(lx, lz)) continue;
       const tall = fbm(lx * 0.15 + 5, lz * 0.15 + isl.seed);
-      j.blades.push({ x: isl.cx + lx * S, y: isl.cy + localH(isl, lx, lz) - 0.03, z: isl.cz + lz * S, h: 0.24 + tall * 0.5 + R() * 0.16, ang: R() * 6.28, r: s.color.r, g: s.color.g, b: s.color.b });
+      j.blades.push({ x: isl.cx + lx * S, y: isl.cy + localH(isl, lx, lz) - 0.03, z: isl.cz + lz * S, h: (0.24 + tall * 0.5 + R() * 0.16) * (RICH.has(isl.id) ? 1.12 : 1), ang: R() * 6.28, r: s.color.r, g: s.color.g, b: s.color.b });
       if (!all && (j.n & 255) === 0 && performance.now() - t0 > ms) return true;
     }
     // one grass mesh per island, so far-away islands can be switched off
-    const gm = makeGrass(j.blades); gm.userData = { x: isl.cx, z: isl.cz, R: isl.R * S, isle: isl.id }; if (isl.pal === 'year') gm.material.uniforms.uSeasonOn.value = 1; world.scene.add(gm); world.grassMeshes.push(gm); world.onGrass?.(gm);
+    const gm = makeGrass(j.blades); gm.userData = { x: isl.cx, z: isl.cz, R: isl.R * S, isle: isl.id }; if (isl.pal === 'year') gm.material.uniforms.uSeasonOn.value = 1; if (RICH.has(isl.id)) { gm.material.uniforms.uW.value = 0.062; gm.material.uniforms.uGold.value = isl.id === 'main' ? 1 : 0.3; } world.scene.add(gm); world.grassMeshes.push(gm); world.onGrass?.(gm);
     jobs.splice(bi, 1);
     if (!all && performance.now() - t0 > ms) return true;
   }
@@ -818,6 +822,14 @@ export function buildWorld(scene, assets, quality) {
   // the stone circle in the north
   for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + 0.4, p = P('main', -4 + Math.cos(a) * 6.5, -40 + Math.sin(a) * 6.5, -0.2); RS('main')[i % 5].push(M(p, 14, a, 2.6)); colliders.push({ x: p.x, z: p.z, r: 1.5, top: p.y + 3 }); }
   for (const lv in spots) { const sp = spots[lv], tag = (list) => list.forEach((m) => { m.userData.level = lv; });
+    if (lv === 'home' || lv === 'main') { // their own trees: broad crowns turned by autumn, with a few evergreens among them
+      const T = rng(lv === 'main' ? 4242 : 2424), all = [...sp.a, ...sp.b], ever = all.filter((_, i) => i % 5 === 2), broad = all.filter((_, i) => i % 5 !== 2);
+      tag(plant(scene, 'broad', broad, lv === 'main' ? AUTUMN : SUMMER, T, quality)); tag(plant(scene, 'pine', ever, EVERGREEN, T, quality));
+      const spots = [], v = new THREE.Vector3(); for (const m of broad) { v.setFromMatrixPosition(m); const s = m.elements[5], n = lv === 'main' ? [6, 16, 30][quality] : 6; for (let i = 0; i < n; i++) { const a = T() * 6.28, r = (0.12 + Math.sqrt(T()) * 0.75) * s, x = v.x + Math.cos(a) * r, z = v.z + Math.sin(a) * r, y = groundAt(x, z, v.y + 2); if (Math.abs(y - v.y) < 2.5) spots.push(new THREE.Vector3(x, y + 0.05 + T() * 0.22, z)); } }
+      tag([litter(scene, spots, lv === 'main' ? AUTUMN : SUMMER, T)]);
+      sp.rocks.forEach((list, i) => { const src = assets['rock_single_' + 'ABCDE'[i]].clone(true); src.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData = {}; o.material.onBeforeCompile = () => {}; patchRock(o.material); } }); tag(instanced(scene, src, list)); });
+      continue;
+    }
     tag(instanced(scene, assets.tree_single_A, sp.a)); tag(instanced(scene, assets.tree_single_B, sp.b));
     ['A', 'B', 'C', 'D', 'E'].forEach((k, i) => tag(instanced(scene, assets['rock_single_' + k], sp.rocks[i]))); }
 
@@ -830,7 +842,7 @@ export function buildWorld(scene, assets, quality) {
   for (const isl of ISLANDS) {
     if (!isl.grass || isl.noBlades) continue; // Tinderfell's grass is its own: it burns
     const S = isl.S || 1;
-    world.grassJobs.push({ isl, S, R: rng(555 + isl.seed * 7919), n: 0, count: Math.round(isl.R * isl.R * S * S * Math.PI * 7.5 * density), blades: [] });
+    world.grassJobs.push({ isl, S, R: rng(555 + isl.seed * 7919), n: 0, count: Math.round(isl.R * isl.R * S * S * Math.PI * 7.5 * density * (RICH.has(isl.id) ? 1.5 : 1)), blades: [] });
   }
 
   // flowers: small bright dots, instanced
@@ -841,7 +853,7 @@ export function buildWorld(scene, assets, quality) {
     if (surface(isl, lx, lz).grow < 0.8 || fbm(lx * 0.09, lz * 0.09 + 20) < 0.5) continue;
     const S = isl.S || 1; fl.push({ p: new THREE.Vector3(isl.cx + lx * S, isl.cy + localH(isl, lx, lz) + 0.55 + R() * 0.25, isl.cz + lz * S), lv: LEVEL_OF(isl.id), c: flCols[Math.floor(R() * flCols.length)] });
   }
-  const flGeo = new THREE.IcosahedronGeometry(0.13, 0), flMat = patchLit(new THREE.MeshLambertMaterial({ emissive: 0x333333 }));
+  const flGeo = flowerGeo(), flMat = patchLit(new THREE.MeshLambertMaterial({ emissive: 0x1c1c1c, vertexColors: true, side: THREE.DoubleSide }));
   for (const lv of new Set(fl.map((f) => f.lv))) { const list = fl.filter((f) => f.lv === lv), flower = new THREE.InstancedMesh(flGeo, flMat, list.length);
     list.forEach((f, i) => { flower.setMatrixAt(i, new THREE.Matrix4().setPosition(f.p)); flower.setColorAt(i, new THREE.Color(f.c)); });
     flower.frustumCulled = false; flower.userData.level = lv; scene.add(flower); }

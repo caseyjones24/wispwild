@@ -43,8 +43,8 @@ export function levelFor(region) { return region === 'arena' ? 'hush' : region; 
 
 // Per-level look and title. Colours are [asleep, awake].
 export const LOOK = {
-  home: { name: 'Lantern Rest', sub: 'Home', top: [0x2a3350, 0x2f6fd6], hor: [0x7d8aa6, 0xffd9a8], fog: [0x7d8aa6, 0xe9cdb4], sun: [0xc7d3f0, 0xffe0b0], hemi: [0x8fa3c8, 0xcfe6ff], sea: [0x8792ad, 0xfff0dc], fogK: 1, weather: 'none', music: 'home' },
-  main: { name: 'Emberfall', sub: 'The autumn isle', top: [0x362f48, 0x3a64c0], hor: [0x968496, 0xffc58a], fog: [0x8c7e8e, 0xf0c49c], sun: [0xd8c8d8, 0xffc890], hemi: [0x9a92b0, 0xffe0c0], sea: [0x8e8698, 0xffe0c8], fogK: 1, weather: 'embers', music: 'main' },
+  home: { name: 'Lantern Rest', sub: 'Home', top: [0x2a3350, 0x2f6fd6], hor: [0x7d8aa6, 0xffd9a8], fog: [0x7d8aa6, 0xe9cdb4], sun: [0xc7d3f0, 0xffdca6], hemi: [0x8fa3c8, 0x9db9ea], sea: [0x8792ad, 0xfff0dc], fogK: 1, weather: 'none', music: 'home' },
+  main: { name: 'Emberfall', sub: 'The autumn isle', top: [0x362f48, 0x3a64c0], hor: [0x968496, 0xffc58a], fog: [0x8c7e8e, 0xe8b890], sun: [0xd8c8d8, 0xffcf94], hemi: [0x9a92b0, 0xa8b0dc], sea: [0x8e8698, 0xffe0c8], fogK: 1, weather: 'embers', music: 'main' },
   mist: { name: 'Mistmere', sub: 'The isle of the still lake', top: [0x2a3644, 0x4f86b8], hor: [0x83969e, 0xd8ecec], fog: [0x7e9098, 0xcfe2e2], sun: [0xb8c8d0, 0xf4f0e0], hemi: [0x8aa0b0, 0xd8f0f4], sea: [0x7e8e98, 0xe8f4f4], fogK: 0.55, weather: 'rain', music: 'mist' },
   gale: { name: 'Galecrest', sub: 'The isle of high winds', top: [0x22385a, 0x1662d8], hor: [0x8ea6c4, 0xcde8ff], fog: [0x8ea6c4, 0xd6ecff], sun: [0xd0dcf4, 0xffffff], hemi: [0x96acd0, 0xe0f0ff], sea: [0x90a4c0, 0xf4faff], fogK: 1.4, weather: 'wind', music: 'gale' },
   dusk: { name: 'Duskmoor', sub: 'The isle without a dawn', top: [0x0c0e20, 0x2a2468], hor: [0x2c2c4a, 0xff9fb8], fog: [0x22223a, 0xb88aa8], sun: [0x8890c0, 0xffb8a0], hemi: [0x50587a, 0xc8b0e0], sea: [0x3a3c58, 0xd8b0c8], fogK: 0.8, weather: 'fireflies', music: 'dusk' },

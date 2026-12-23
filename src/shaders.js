@@ -66,6 +66,34 @@ export function patchLit(mat) {
   mat.customProgramCacheKey = () => 'lit';
   return mat;
 }
+// Surface detail for the ground and for rocks, worked out in the shader from the world position (no textures to load).
+const NOISE3 = /* glsl */`
+float h31(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float vn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fb(vec3 p) { return vn(p) * 0.55 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.3 + 3.0) * 0.17; }`;
+const detailed = (mat, key, pars, color, normal) => { patchLit(mat); const base = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh) => { base(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', NOISE3 + pars + '\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n' + color).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal); };
+  mat.customProgramCacheKey = () => 'lit-' + key; return mat; };
+// Ground: soft mottling everywhere; where it is bare earth, packed dirt with stones pressed into it.
+export const patchGround = (mat) => detailed(mat, 'ground', /* glsl */`
+  float gFade, gEarth;
+  vec3 stones(vec2 p) { vec2 i = floor(p), f = fract(p); float best = 9.0, id = 0.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); float r = h31(vec3(i + g, 3.0)), q = h31(vec3(i + g, 9.0)); float d = length(g + vec2(r, q) - f) / (0.16 + 0.3 * h31(vec3(i + g, 5.0))); if (d < best) { best = d; id = r; } } return vec3(best, id, 0.0); }
+  float gh(vec2 p) { vec3 s = stones(p * 1.5); float st = step(0.8, s.y) * (1.0 - smoothstep(0.35, 1.0, s.x)); return (fb(vec3(p * 2.6, 1.0)) * 0.12 + st * 0.13) * gEarth + fb(vec3(p * 1.3, 4.0)) * 0.05; }`,
+  /* glsl */`{ vec2 p = vWPos.xz; float d = distance(vWPos, cameraPosition); gFade = 1.0 - smoothstep(25.0, 70.0, d);
+    gEarth = smoothstep(1.02, 1.2, diffuseColor.r / max(0.001, diffuseColor.g));
+    float a = fb(vec3(p * 0.35, 0.0)), b = fb(vec3(p * 1.9, 2.0)), c = vn(vec3(p * 9.0, 5.0));
+    diffuseColor.rgb *= mix(1.0, 0.68 + a * 0.38 + (b - 0.5) * 0.4 + (c - 0.5) * 0.16 * gFade, 0.55 + 0.45 * gEarth);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.6, 0.52), gEarth * smoothstep(0.5, 0.68, b) * 0.7);
+    vec3 s = stones(p * 1.5); float st = step(0.8, s.y) * (1.0 - smoothstep(0.75, 0.95, s.x)) * gEarth * gFade; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.35, 0.28) * (0.35 + s.y * 0.7), st * 0.8); }`,
+  /* glsl */`if (gFade > 0.01) { vec2 p = vWPos.xz; float e = 0.05, h0 = gh(p); vec2 g = vec2(gh(p + vec2(e, 0.0)) - h0, gh(p + vec2(0.0, e)) - h0) / e; normal = normalize(normal - (viewMatrix * vec4(g.x, 0.0, g.y, 0.0)).xyz * gFade); }`);
+// Rock: bands and grain in the stone, a rough surface, and moss where rain would settle.
+export const patchRock = (mat) => detailed(mat, 'rock', '\nfloat rh(vec3 p) { float w = fb(p * 0.8) * 1.6; return fb(p * 1.1) * 0.34 + fb(p * 4.0) * 0.07 + smoothstep(0.25, 0.75, vn(vec3(p.x * 0.35, p.y * 2.4 + w, p.z * 0.35))) * 0.16; }',
+  /* glsl */`{ vec3 p = vWPos; float a = fb(p * 0.8), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 3.2 + a * 2.5, p.z * 0.5));
+    vec3 stone = mix(vec3(0.27, 0.25, 0.27), vec3(0.52, 0.47, 0.42), smoothstep(0.3, 0.7, s)) * (0.72 + b * 0.55); float l = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = stone * mix(0.85, 1.15, smoothstep(0.05, 0.4, l)); }`,
+  /* glsl */`{ vec3 p = vWPos; float e = 0.04, h0 = rh(p); vec3 g = vec3(rh(p + vec3(e, 0.0, 0.0)) - h0, rh(p + vec3(0.0, e, 0.0)) - h0, rh(p + vec3(0.0, 0.0, e)) - h0) / e;
+    vec3 wn = inverseTransformDirection(normal, viewMatrix); float up = wn.y; wn = normalize(wn - (g - wn * dot(g, wn)) * (1.0 - smoothstep(30.0, 80.0, distance(p, cameraPosition)))); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
+    float m = smoothstep(0.35, 0.62, up * 0.75 + (fb(p * 1.3) - 0.5) * 0.9); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.29, 0.09) * (0.6 + fb(p * 6.0) * 0.9), m * 0.85); }`);
 export function patchTree(root) {
   root.traverse((o) => { if (o.isMesh) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(patchLit); } });
   return root;
@@ -98,6 +126,10 @@ export function makeSky(sunDir) {
         float s = max(dot(d, uSun), 0.0);
         vec3 sunC = mix(vec3(0.75,0.8,0.95), vec3(1.0,0.86,0.6), uGlobal);
         c += sunC * (pow(s, 600.0) * 1.2 * uSunK + pow(s, 14.0) * mix(0.18, 0.5, uGlobal) * (0.4 + 0.6 * uSunK)); // the sun's glow (the disc itself is drawn by backdrop.js)
+        // thin, wind-drawn cloud high up
+        if (d.y > 0.02) { vec2 q = d.xz / (d.y + 0.18) * vec2(1.1, 2.3) + uTime * 0.004; float f = 0.0, a2 = 0.5; for (int i = 0; i < 5; i++) { vec2 ii = floor(q), ff = fract(q); ff = ff * ff * (3.0 - 2.0 * ff);
+            f += a2 * mix(mix(hash(ii), hash(ii + vec2(1, 0)), ff.x), mix(hash(ii + vec2(0, 1)), hash(ii + vec2(1, 1)), ff.x), ff.y); q = mat2(1.6, 1.2, -1.2, 1.6) * q + 3.1; a2 *= 0.5; }
+          float cl = smoothstep(0.48, 0.78, f) * smoothstep(0.02, 0.25, d.y); c = mix(c, mix(aHor * 1.05, mix(bHor, vec3(1.0, 0.95, 0.9), 0.55) * 1.1, uGlobal), cl * mix(0.35, 0.7, uGlobal)); }
         // faint stars while the world sleeps
         vec2 sp = floor(d.xz / max(d.y, 0.05) * 60.0);
         float st = step(0.9965, hash(sp)) * smoothstep(0.1, 0.5, d.y) * (0.5 + 0.5 * sin(uTime * 2.0 + hash(sp + 3.0) * 20.0));
@@ -163,36 +195,52 @@ export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
   geo.boundingBox = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
   buf.onUpload(function () { this.array = null; }); // once on the GPU the copy in memory is not needed
   const mat = new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]),
+    side: THREE.DoubleSide, fog: true, lights: true, // lights: so it can take the sun's shadows
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, THREE.UniformsLib.lights, { uW: { value: 0.1 }, uGold: { value: 0 } }]),
     vertexShader: /* glsl */`
       attribute vec3 aRoot; attribute vec2 aAH; attribute vec3 aCol;
-      uniform float uTime; uniform vec3 uPlayer;
+      uniform float uTime, uW; uniform vec3 uPlayer;
       varying vec3 vWPos; varying vec3 vCol; varying float vT;
+      #include <common>
+      #include <shadowmap_pars_vertex>
       #include <fog_pars_vertex>
       void main(){
         float t = position.y, ang = aAH.x, h = aAH.y;
         vec3 p = aRoot;
         vec2 dir = vec2(cos(ang), sin(ang));
-        p.xz += dir * position.x * 0.1 * (1.0 - t * 0.15);
+        p.xz += dir * position.x * uW * (1.0 - t * 0.15);
+        p.xz += vec2(-dir.y, dir.x) * t * t * h * 0.38; // blades lean, each its own way
         p.y += t * h;
         float sway = sin(uTime * 1.8 + p.x * 0.35 + p.z * 0.28 + ang * 3.0) * 0.16 + sin(uTime * 0.7 + p.x * 0.07 - p.z * 0.05) * 0.22;
         p.xz += vec2(0.85, 0.35) * sway * t * t * h;
         vec2 d = p.xz - uPlayer.xz; float pd = length(d);
         float push = (1.0 - smoothstep(0.2, 1.7, pd)) * t * step(abs(aRoot.y - uPlayer.y), 1.5);
         p.xz += (d / max(pd, 0.001)) * push * 0.6; p.y -= push * 0.35 * h;
-        vWPos = p; vCol = aCol; vT = t;
+        vWPos = p; vCol = aCol * (0.88 + 0.24 * fract(ang * 7.31)); vT = t;
         vec4 mvPosition = viewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mvPosition;
+        vec3 transformedNormal = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz; vec4 worldPosition = vec4(p, 1.0);
+        #include <shadowmap_vertex>
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */`
-      varying vec3 vCol; varying float vT; uniform float uLight;
+      #include <common>
+      #include <packing>
+      #include <lights_pars_begin>
+      #include <shadowmap_pars_fragment>
+      #include <shadowmask_pars_fragment>
+      varying vec3 vCol; varying float vT; uniform float uLight, uGold, uW;
       ${LIT_PARS}
       ${SEASON_PARS}
       #include <fog_pars_fragment>
       void main(){
-        vec3 c = seasonTint((vCol * mix(0.72, 1.22, vT) + vec3(0.07, 0.07, 0.0) * vT * vT) * uLight);
+        vec3 c = seasonTint((vCol * mix(0.5, 1.24, vT) + vec3(0.07, 0.06, 0.0) * vT * vT) * uLight);
+        if (uW < 0.09) c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.86) * vec3(1.04, 0.95, 0.9); // the detailed isles: a drier, less electric green
+        c = mix(c, c * vec3(1.35, 0.95, 0.5), uGold * vT * smoothstep(0.35, 0.8, sin(vWPos.x * 0.21) * sin(vWPos.z * 0.17 + 1.3) * 0.5 + 0.5)); // drifts of dry gold tips
+        c *= mix(vec3(0.42, 0.47, 0.6), vec3(1.0), getShadowMask());
+        #if NUM_DIR_LIGHTS > 0
+          vec3 sd = inverseTransformDirection(directionalLights[0].direction, viewMatrix), vd = normalize(vWPos - cameraPosition); c += c * vec3(1.0, 0.85, 0.3) * pow(max(0.0, dot(sd, vd)), 3.0) * vT * 0.7 * getShadowMask(); // sun through the blades
+        #endif
         gl_FragColor = vec4(applyAsleep(c), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -202,7 +250,7 @@ export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
   mat.uniforms.uTime = U.uTime; mat.uniforms.uPlayer = U.uPlayer; mat.uniforms.uLit = U.uLit; mat.uniforms.uGlobal = U.uGlobal; mat.uniforms.uLight = U.uLight;
   Object.assign(mat.uniforms, { uSeaFrom: SEASON.from, uSeaTo: SEASON.to, uSeaWave: SEASON.wave, uSeasonOn: { value: 0 } }); // 1 on Yearwood's grass
   const m = new THREE.Mesh(geo, mat);
-  m.frustumCulled = false;
+  m.frustumCulled = false; m.receiveShadow = true;
   return m;
 }
 

@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { FinishPass, makeTarget } from './post.js';
 import { U, SKY, makeSky, makeCloudSea, patchLit } from './shaders.js';
 const patchLitMat = (color) => patchLit(new THREE.MeshLambertMaterial({ color, flatShading: true }));
 import { buildWorld, growGrass, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp, regionAt, CINDER_ISLES, SOLO, MOON, SUN, STORM } from './world.js';
@@ -106,18 +107,19 @@ const camera = new THREE.PerspectiveCamera(58, 1, 0.3, 1500);
 const sunDir = new THREE.Vector3(-0.55, 0.62, 0.56).normalize();
 const hemi = new THREE.HemisphereLight(0x8fa3c8, 0x3a3f55, 2.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xc7d3f0, 1.4); sun.castShadow = true;
-const SH = [1024, 2048, 2048][quality]; sun.shadow.mapSize.set(SH, SH);
+const shR = new THREE.Vector3(), shU = new THREE.Vector3(), SH = [1024, 2048, 2048][quality]; sun.shadow.mapSize.set(SH, SH);
 Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 220 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
 scene.add(sun, sun.target);
 const skyWarm = { value: 0 }, skyDim = { value: 1 };
 const sky = makeSky(sunDir); sky.scale.setScalar(1000); sky.material.uniforms.uGlobal = skyWarm; sky.material.uniforms.uDim = skyDim; scene.add(sky);
 const cloudSea = makeCloudSea(); cloudSea.material.uniforms.uGlobal = skyWarm; cloudSea.material.uniforms.uDim = skyDim; scene.add(cloudSea);
 
-let composer = null, bloom = null, resScale = 1, renderPass = null;
+let composer = null, bloom = null, resScale = 1, renderPass = null, finish = null;
 function setupComposer() {
   if (quality === 0) return;
-  composer = new EffectComposer(renderer);
+  composer = new EffectComposer(renderer, makeTarget(renderer, quality === 2 ? 4 : 2)); // real antialiasing, and a depth texture for the contact shadows
   composer.addPass(renderPass = new RenderPass(scene, camera));
+  composer.addPass(finish = new FinishPass(camera, quality === 2 ? 14 : 8));
   bloom = new UnrealBloomPass(new THREE.Vector2(640, 360), 0.42, 0.6, 1.0); composer.addPass(bloom);
   composer.addPass(new OutputPass());
 }
@@ -612,7 +614,9 @@ function updateLook(dt) {
   hemi.color.copy(PAL.hemi[0]).lerp(PAL.hemi[1], k); hemi.groundColor.set(0x3a3f55).lerp(cB.set(0x8a6a48), k); hemi.intensity = (2.6 - k * 0.5) * (1 - 0.7 * dk); U.uLight.value = (0.86 + k * 0.04) * (1 - 0.6 * dk);
   sun.color.copy(PAL.sun[0]).lerp(PAL.sun[1], k); sun.intensity = (3.0 + k * 1.3) * (1 - 0.8 * dk);
   for (const m of G.mills) if (m.spin > 0.05) { m.spin *= Math.max(0, 1 - dt * 0.11); for (const b of m.blades) b.rotation.z += m.spin * dt; }
-  sun.position.copy(pl.pos).addScaledVector(sunDir, 90); sun.target.position.copy(pl.pos);
+  { // move the shadow map in whole texels, so shadow edges hold still while you run
+    const tx = 84 / SH, r = shR.set(sunDir.z, 0, -sunDir.x).normalize(), u = shU.crossVectors(sunDir, r), c = sun.target.position.copy(pl.pos), a = c.dot(r), b = c.dot(u);
+    c.addScaledVector(r, Math.round(a / tx) * tx - a).addScaledVector(u, Math.round(b / tx) * tx - b); sun.position.copy(c).addScaledVector(sunDir, 90); }
   if (world.windmill && G.millSpin > 0.05) { G.millSpin *= Math.max(0, 1 - dt * 0.25); for (const b of world.windmill.userData.blades) b.rotation.z += G.millSpin * dt; }
 }
 
@@ -882,7 +886,7 @@ async function boot() {
     const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw));
     if (!params.get('sim')) { pollInput(); update(dt); }
     if (world.grassJobs.length) { const q = G.player.pos; growGrass(0, q.x, q.z, 14); growGrass(G.mode === 'play' ? 3 : 8, q.x, q.z); } // never let grass pop in at your feet
-    const mv = G.mapView; if (renderPass) { renderPass.scene = mv ? mv.scene : scene; renderPass.camera = mv ? mv.camera : camera; }
+    const mv = G.mapView; if (renderPass) { renderPass.scene = mv ? mv.scene : scene; renderPass.camera = mv ? mv.camera : camera; finish.enabled = !mv; }
     if (composer) composer.render(); else renderer.render(mv ? mv.scene : scene, mv ? mv.camera : camera);
     // if the console can't keep up, quietly lower the internal resolution
     frames++; fpsT += raw; if (fpsT >= 2) { const fps = frames / fpsT; G.fps = fps; frames = 0; fpsT = 0; if (G.mode === 'play' && !params.get('nodyn')) { if (fps < 42 && resScale > 0.55) { if (++low >= 2) { resScale = Math.max(0.55, resScale - 0.15); resize(); low = 0; } } else low = 0; } }

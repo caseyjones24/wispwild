@@ -5,8 +5,9 @@
 //   Galecrest  the wind harp: a song stone plays a tune; gust the chimes in the same order.
 //   Duskmoor   the observatory: light the five star stones and the telescope shows a world beyond this one.
 import * as THREE from 'three';
-import { P, PA, groundAt, colliders, LAKE, ISLANDS, SC, CINDER_ISLES } from './world.js';
+import { P, PA, rng, groundAt, colliders, LAKE, ISLANDS, SC, CINDER_ISLES } from './world.js';
 import { patchLit } from './shaders.js';
+import { crown } from './flora.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx, bell } from './audio.js';
 import { rumble } from './input.js';
@@ -70,14 +71,14 @@ export class Wonders {
 
     // ----- Emberfall: the Great Ember Tree. Its crown is too high to climb; ride a sky lantern up and glide across. -----
     { const T = P('main', 16, -14), H = 14, by = T.y; this.tree = T;
-      const bark = lit(0x5e3d2a), geo = new THREE.CylinderGeometry(2.0, 3.1, H + 2, 10, 6); geo.translate(0, (H + 2) / 2 - 2, 0);
+      const bark = lit(0x7d5a44), geo = new THREE.CylinderGeometry(2.0, 3.1, H + 2, 10, 6); geo.translate(0, (H + 2) / 2 - 2, 0);
       { const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), k = 1 + Math.sin(x * 2.1 + y * 0.9) * 0.07 + Math.sin(z * 1.7 - y * 1.3) * 0.07; pa.setX(i, x * k); pa.setZ(i, z * k); } geo.computeVertexNormals(); }
       const trunk = mesh(geo, bark, s, T.x, by, T.z);
       for (let i = 0; i < 5; i++) { const a = i * 1.26, r = mesh(new THREE.CylinderGeometry(0.35, 0.9, 5, 6), bark, s, T.x + Math.cos(a) * 3.2, by + 0.4, T.z + Math.sin(a) * 3.2); r.rotation.set(Math.sin(a) * 1.1, 0, -Math.cos(a) * 1.1); } // roots
       const nest = mesh(new THREE.CylinderGeometry(4.8, 3.2, 1.4, 12), lit(0x6a4630), s, T.x, by + H - 0.7, T.z);
       for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3, b = mesh(new THREE.CylinderGeometry(0.3, 0.6, 7, 6), bark, s, T.x + Math.cos(a) * 4, by + H + 1.2, T.z + Math.sin(a) * 4); b.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); }
-      const leafA = lit(0xd8602a), leafB = lit(0xeea040), leafC = lit(0xb83a24);
-      for (let i = 0; i < 16; i++) { const a = i * 2.4, r = i < 4 ? 1.5 : 3 + (i % 3) * 1.3, m = mesh(new THREE.IcosahedronGeometry(2.6 + (i % 4) * 0.5, 1), [leafA, leafB, leafC][i % 3], s, T.x + Math.cos(a) * r, by + H + 5.4 + (i % 4) * 0.8 + (i < 4 ? 1.6 : 0), T.z + Math.sin(a) * r); m.scale.y = 0.62; }
+      { const puffs = [], R = rng(77); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = i < 4 ? 1.5 : 3 + (i % 3) * 1.3, w = 2.7 + (i % 4) * 0.5; puffs.push({ x: T.x + Math.cos(a) * r, y: by + H + 5.4 + (i % 4) * 0.8 + (i < 4 ? 1.6 : 0), z: T.z + Math.sin(a) * r, rx: w, ry: w * 0.62, c: [0xe07a22, 0xc8402a, 0xf0a92e][i % 3] }); }
+        crown(s, puffs, 1000, 0.3, R); }
       G.platforms.push({ x: T.x, z: T.z, r: 4.7, top: by + H, bottom: by + H - 1.4, solid: true, mesh: nest }); colliders.push({ x: T.x, z: T.z, r: 2.9, top: by + H - 1.5 });
       this.leafAt = new THREE.Vector3(T.x, by + H + 6, T.z);
       const C0 = P('main', 0, 0), a0 = Math.atan2(C0.z - T.z, C0.x - T.x); // the lanterns stand on the side facing the middle of the isle
