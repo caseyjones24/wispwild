@@ -26,6 +26,7 @@ The owner asked why other AI-made games look better. The answer we agreed on: st
 - `src/dress.js`: the undergrowth (ferns, flowers, pebbles, corals; `GROWS`) and small groves (`GROVES`, these have colliders, only between the compass points because the puzzles stand due north, east, south and west). It keeps off anything that stands on the ground and tells the grass which spots are taken (`world.taken`). Draws instances only.
 - `src/flora.js` also has `clump()` (a leafy ball for hand-built trees; colour it with `leafMat({ color })`), `frondGeo()` (palms), `capGeo()`/`gillGeo()` (mushrooms), and `conifer` can carry snow.
 - Enemies: `gloomMat()` (dark, with a violet edge light), `sootGeo()` (a ball with smoke tufts) and `sulkEye()` in `entities.js` are the family look for anything made of gloom. `crustMat()` in `guardians.js` is the Titan's cracked slag.
+- `src/beasts.js`: living shapes. Tools: `egg`, `tube` (limbs, horns), `lathe` (robes, bells), `blade` (feathers, leaves), and `Sculpt`, which joins coloured parts into one mesh per moving part (`shag()` lays fur). `FRIENDS` are the five critters (`tick(t, moving)`), `BEASTS` are 16 of the guardians; each returns its moving parts under the names its class in `guardians.js` uses, and only looks live there. Still plain shapes (softened): Warden, Thornmother, Golem, Toad, Ringhorn, Millwheel, Hauler. The Titan, Frostbark and Gloamhound are built in their own classes.
 - Wisps are small bodies (`wispShape`, `Wisp.build`, `Wisp.pose`), kept small and faded when the camera is close so they never cover the view.
 - The start screen (`titleView`) stands close in front of the hero and drifts to and fro.
 - The shadow map moves in whole texels, so shadow edges do not crawl as you run.
@@ -110,6 +111,7 @@ URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the ti
 | `charms.js` | Guardian charms: `CHARMS`, which are worn (`on(k)`), the pause-menu page, the HUD chips under the motes. The effects sit where each rule lives (look for `charms?.on`) |
 | `keepsakes.js` | The Hall of Worlds: the orrery and the five plinths, read by `interact`. No state of its own; it reads the heart, `wonders`, `guard` and `solar` flags |
 | `voyage.js` | The sky-ship (built from primitives, moorings with a gangplank of platform discs), the star map (`WORLDS`, its own scene drawn instead of the game while open via `G.mapView`) and travel between worlds (fade, move ship and player, `showLevel`). State keys `ship`, `shipAt` |
+| `beasts.js` | The shapes of the critters and most guardians, and the tools that build them |
 | `home.js` | Villagers (`VILLAGERS`), critters (`CRITTERS`), garden plots, Wren's stall (`SHOP`), Moss's board, and the perks they give (`apply()`: `G.runMul`, `G.hopV`, `G.darkRate`, magnet) |
 | `entities.js` | Wisps, motes, braziers, springs, seed pods, brambles, gloomlings, heartstone, keeper, and `populate()` (the level layout of both islands) |
 | `fx.js` | Pooled additive particles, glow sprites |
@@ -168,7 +170,7 @@ Things worth knowing before changing them:
 2. **Give the garden more to do**: more seed kinds that want different elements (a sunpetal that needs fire nearby), and recipes at Wren's stall.
 3. **Make frozen gloomlings useful**: pushable, standable ice blocks, which would also hold plates down.
 4. **Guardian encounters** per island solved with combos rather than damage.
-5. **More art**: critters, and the guardians still built from plain shapes.
+5. **More art**: the seven guardians still built from plain shapes (listed under `src/beasts.js` in the art pass).
 
 ## Conventions
 

@@ -1,5 +1,6 @@
 // Lantern Rest grows: lost villagers to rescue (each opens something at home), a garden, Wren's stall, Moss's trial board,
 // and critters to befriend. Every rescue and every critter uses a rule the player already knows.
+import { FRIENDS } from './beasts.js';
 import * as THREE from 'three';
 import { P, PA, colliders, placeProp } from './world.js';
 import { patchLit } from './shaders.js';
@@ -48,11 +49,8 @@ export const TRIAL_NAMES = { 'main-torch': 'Emberfall torches', 'main-plates': '
 class Critter {
   constructor(id, def, scene) {
     this.id = id; this.def = def; this.state = 'wild'; this.ready = def.need === 'light' || def.need === 'catch'; this.t = Math.random() * 9; this.pos = P(...def.at); this.spot = this.pos.clone(); this.dir = Math.random() * 6;
-    const g = new THREE.Group(), body = new THREE.MeshLambertMaterial({ color: def.col, emissive: def.col, emissiveIntensity: 0.15 }), ear = new THREE.MeshLambertMaterial({ color: def.ear });
-    this.body = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 9), body); this.body.position.y = 0.45; this.body.scale.set(1, 0.85, 1.15); this.body.castShadow = true; g.add(this.body);
-    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 5), ear); e.position.set(s * 0.22, 0.88, 0.1); e.rotation.z = -s * 0.3; g.add(e); const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), new THREE.MeshBasicMaterial({ color: 0x1a1426 })); eye.position.set(s * 0.15, 0.55, 0.47); g.add(eye); }
-    if (id === 'moth') for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CircleGeometry(0.45, 8), new THREE.MeshBasicMaterial({ color: 0xfff6d0, transparent: true, opacity: 0.6, side: THREE.DoubleSide })); w.position.set(s * 0.45, 0.6, 0); w.rotation.y = s * 1.2; g.add(w); }
-    this.glow = glowSprite(def.col, 1.8, 0.35); this.glow.position.y = 0.5; g.add(this.glow);
+    const g = new THREE.Group(); this.look = FRIENDS[id](); this.look.obj.scale.setScalar(1.55); g.add(this.look.obj);
+    this.glow = glowSprite(def.col, 1.8, id === 'moth' ? 0.4 : 0.16); this.glow.position.y = 0.5; g.add(this.glow);
     g.position.copy(this.pos); scene.add(g); this.obj = g;
   }
   touch(kind, G) { if (this.state === 'wild' && !this.ready && kind === this.def.need) { this.ready = true; sfx('wisp'); burst(this.pos.clone().setY(this.pos.y + 0.6), { n: 30, color: this.def.col, speed: 4, life: 0.8, size: 0.4 }); G.hintOnce('critter-' + this.id, `The ${this.def.name} perks up. Go and say hello.`, 6); } }
@@ -73,7 +71,7 @@ class Critter {
       if (Math.hypot(nx - this.spot.x, nz - this.spot.z) < 3) { p.x = nx; p.z = nz; hop = Math.abs(Math.sin(this.t * 8)) * 0.2; } else this.dir += 2;
       if (this.id === 'moth') p.y = this.spot.y + 1.2 + Math.sin(this.t * 3) * 0.3;
     }
-    this.obj.position.set(p.x, p.y + hop, p.z); this.obj.rotation.y = d < 6 && this.state !== 'caught' && this.def.need !== 'catch' ? Math.atan2(pl.pos.x - p.x, pl.pos.z - p.z) : this.dir;
+    this.look.tick(this.t, hop > 0); this.obj.position.set(p.x, p.y + hop, p.z); this.obj.rotation.y = d < 6 && this.state !== 'caught' && this.def.need !== 'catch' ? Math.atan2(pl.pos.x - p.x, pl.pos.z - p.z) : this.dir;
     if (this.ready && this.state === 'wild' && Math.random() < dt * 3) spawn(v3.set(p.x, p.y + 1.1, p.z), { x: 0, y: 1, z: 0 }, { color: 0xffe08a, life: 0.6, size: 0.2 });
   }
 }

@@ -15,6 +15,7 @@ import { sfx } from './audio.js';
 import { rumble } from './input.js';
 import { Brazier, gloomMat, sootGeo, sulkEye } from './entities.js';
 import { clump, leafMat } from './flora.js';
+import { BEASTS, skin } from './beasts.js';
 
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
 const orbGeo = new THREE.SphereGeometry(0.5, 10, 8), ringGeo = new THREE.TorusGeometry(1, 0.16, 6, 40);
@@ -86,13 +87,10 @@ class Sentinel extends Guardian {
   constructor(G) {
     super(G, 'clock', 'the Brass Sentinel', 'clock', 8, 4); this.heartKey = 'heart11'; this.intro = 'Its mainspring is on its back'; this.hint = 'Its front is armoured. Get behind it and gust the big gear on its back.';
     this.yaw = Math.PI; this.stall = 0; this.wind = 0; this.shotT = 3; this.stompT = 2; this.walk = 0; this.home = P('clock', 0, 9); this.pos.copy(this.home);
-    const brass = patchLit(new THREE.MeshLambertMaterial({ color: 0xc89a48, emissive: 0x2a1a06, flatShading: true })), iron = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a5660, flatShading: true }));
+    const brass = patchLit(new THREE.MeshLambertMaterial({ color: 0xc89a48, emissive: 0x2a1a06, flatShading: true }));
     const g = this.obj, add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
-    this.legs = [-1, 1].map((s) => { const h = new THREE.Group(); h.position.set(s * 1.1, 3, 0); g.add(h); add(new THREE.CylinderGeometry(0.45, 0.55, 3, 8), iron, 0, -1.5, 0, h); add(new THREE.BoxGeometry(1.1, 0.4, 1.6), brass, 0, -2.9, 0.2, h); return h; });
-    this.torso = add(new THREE.BoxGeometry(3.2, 2.8, 2.2), brass, 0, 4.4, 0); add(new THREE.SphereGeometry(0.9, 12, 8), brass, 0, 6.4, 0.1);
-    this.eye = add(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: 0x9ae8ff }), 0, 6.5, 0.85);
-    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(0.35, 0.3, 2.6, 7), iron, s * 2, 4.2, 0).rotation.z = s * 0.25;
-    this.door = add(new THREE.BoxGeometry(1.6, 1.6, 0.2), iron, 0, 4.4, 1.15); this.core = add(new THREE.IcosahedronGeometry(0.6, 1), new THREE.MeshBasicMaterial({ color: 0xffd27a }), 0, 4.4, 0.9); this.core.visible = false;
+    { const q = BEASTS.sentinel(g); this.legs = q.legs; this.torso = q.torso; this.eye = q.eye; this.door = q.door; }
+    this.core = add(new THREE.IcosahedronGeometry(0.6, 1), new THREE.MeshBasicMaterial({ color: 0xffd27a }), 0, 4.4, 0.95); this.core.visible = false;
     this.gear = new THREE.Group(); this.gear.position.set(0, 4.6, -1.35); g.add(this.gear); const rim = add(new THREE.CylinderGeometry(1.4, 1.4, 0.3, 20), brass, 0, 0, 0, this.gear); rim.rotation.x = Math.PI / 2;
     for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, tth = add(new THREE.BoxGeometry(0.4, 0.4, 0.3), brass, Math.cos(a) * 1.55, Math.sin(a) * 1.55, 0, this.gear); tth.rotation.z = a; }
     this.gearGlow = glowSprite(0xffd890, 4, 0.35); this.gearGlow.position.copy(this.gear.position); g.add(this.gearGlow);
@@ -176,19 +174,15 @@ class Warden extends Guardian {
 }
 
 // ---------- Tidewell: the Leviathan ----------
-const SEGS = 9;
+const SEGS = 9, SEA_HIDE = 0xc8e4ec;
 class Leviathan extends Guardian {
   constructor(G) {
     super(G, 'tide', 'the Leviathan', 'tide', 8, 4); this.heartKey = 'heart12'; this.intro = 'Stranded at low tide'; this.hint = 'Its hide is too wet to burn. Gust it dry first, then fire.';
     const I = ISLANDS.find((i) => i.id === 'tide'); this.c = new THREE.Vector3(I.cx, I.cy, I.cz); this.ang = 0; this.dry = 0; this.mode = 'swim'; this.shotT = 2.5; this.beach = null;
     // where it strands: three spots on the dune's edge, head up the sand
     this.beaches = [0.5, 2.7, 4.3].map((a) => ({ a, head: new THREE.Vector3(I.cx + Math.cos(a) * 15.5, 0, I.cz + Math.sin(a) * 15.5) }));
-    const hide = patchLit(new THREE.MeshLambertMaterial({ color: 0x2f6a80, emissive: 0x08202a, flatShading: true })), belly = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8d8b0, flatShading: true }));
-    this.hide = hide; this.segs = [];
-    for (let k = 0; k < SEGS; k++) { const r = k === 0 ? 1.5 : 1.35 - k * 0.1, m = lvl(new THREE.Group(), 'tide'); const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), hide); b.scale.set(1, 0.85, 1.2); b.castShadow = true; m.add(b);
-      if (k > 0 && k % 2) { const fin = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.6, 4), belly); fin.position.y = r * 0.9; fin.rotation.x = -0.5; m.add(fin); }
-      if (k === 0) { for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 4), new THREE.MeshBasicMaterial({ color: 0xfff2a0 })); e.position.set(s * 0.7, 0.5, 1.2); m.add(e); } const jaw = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.3, 1.2), belly); jaw.position.set(0, -0.6, 1); m.add(jaw); }
-      G.scene.add(m); this.segs.push(m); }
+    const hide = this.hide = skin({ color: SEA_HIDE, emissive: 0x08202a }); this.segs = [];
+    for (let k = 0; k < SEGS; k++) { const m = lvl(BEASTS.leviathan(hide, k, SEGS, k === 0 ? 1.5 : 1.35 - k * 0.1), 'tide'); G.scene.add(m); this.segs.push(m); }
     this.steam = 0; this.sleepPose();
   }
   get pos2() { return this.segs[0].position; }
@@ -213,15 +207,15 @@ class Leviathan extends Guardian {
     if (this.mode === 'stranded') {
       const B = this.beach, ux = Math.cos(B.a), uz = Math.sin(B.a);
       for (let k = 0; k < SEGS; k++) { const r = 15.5 + k * 2.1, x = c.x + ux * r + Math.sin(this.t * 3 + k) * 0.25 * (k ? 1 : 2), z = c.z + uz * r, m = this.segs[k]; m.position.set(x, Math.max(groundAt(x, z, c.y + 10), sy - 0.6) + 0.9, z); m.rotation.y = Math.atan2(-ux, -uz); }
-      if (this.dry > 0) { this.dry -= dt; if (this.dry <= 0) this.hide.color.setHex(0x2f6a80); }
-      if (T.phase === 'rising') { this.mode = 'swim'; this.dry = 0; this.hide.color.setHex(0x2f6a80); this.ang = B.a; sfx('splash'); this.shotT = 3; }
+      if (this.dry > 0) { this.dry -= dt; if (this.dry <= 0) this.hide.color.setHex(SEA_HIDE); }
+      if (T.phase === 'rising') { this.mode = 'swim'; this.dry = 0; this.hide.color.setHex(SEA_HIDE); this.ang = B.a; sfx('splash'); this.shotT = 3; }
       // it thrashes: too close to the head hurts
       const h = this.segs[0].position; if (pl.pos.distanceTo(h) < 2.3) pl.hurt(h, G);
     }
     this.hide.emissive.setHex(this.hitT > 0 ? 0x6a4a20 : this.open ? 0x2a1808 : 0x08202a);
   }
   gust(pl, f) { if (!this.awake || this.mode !== 'stranded' || this.dry > 0) return; const h = this.segs[0].position, dx = h.x - pl.pos.x, dz = h.z - pl.pos.z, d = Math.hypot(dx, dz) || 1;
-    if (d < 14 && (dx * f.x + dz * f.z) / d > 0.4) { this.dry = 7; this.took = 0; this.hide.color.setHex(0x7a8a70); sfx('windmill'); burst(h, { n: 40, color: 0xeef6ff, speed: 7, life: 0.8, size: 0.5 }); this.G.ui.banner('its hide dries', 'Now!', 'Burn it'); } }
+    if (d < 14 && (dx * f.x + dz * f.z) / d > 0.4) { this.dry = 7; this.took = 0; this.hide.color.setHex(0xd8c8a0); sfx('windmill'); burst(h, { n: 40, color: 0xeef6ff, speed: 7, life: 0.8, size: 0.5 }); this.G.ui.banner('its hide dries', 'Now!', 'Burn it'); } }
   fireAt(pos) { if (!this.awake) return false; const h = this.segs[0].position; if (pos.distanceTo(h) > 2.2) return false; if (this.open) this.hurt(1, pos); else { this.clang(pos); burst(h, { n: 14, color: 0xeef6ff, speed: 3, life: 0.6, size: 0.5, up: 2 }); } return true; }
   targets(consider, wantFire) { if (this.awake && this.mode === 'stranded' && wantFire) consider(this.segs[0].position.clone(), 0.5); }
 }
@@ -324,9 +318,7 @@ class Shade extends Guardian {
   constructor(G) {
     super(G, 'moon', 'the Pale Shade', 'moon', 8, 4); this.heartKey = 'heart14'; this.intro = 'Only light makes it solid'; this.hint = 'It is only a shadow in the dark. Light its lamps and draw it into the light.';
     this.home = P('moon', 0, 8); this.pos.copy(this.home); this.pos.y += 2; this.shotT = 3; this.inLight = 0; this.lingers = 0; this.ang = 0;
-    const g = this.obj; this.body = new THREE.Mesh(new THREE.ConeGeometry(1.6, 5, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0x1a1a30, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); this.body.position.y = 2.5; this.body.rotation.x = Math.PI; g.add(this.body);
-    this.headM = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshBasicMaterial({ color: 0x2a2a48, transparent: true, opacity: 0.4 })); this.headM.position.y = 5.4; g.add(this.headM);
-    this.eyes = [-1, 1].map((s) => { const e = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 4), new THREE.MeshBasicMaterial({ color: 0xc8d8ff })); e.position.set(s * 0.35, 5.5, 0.85); g.add(e); return e; });
+    { const m = gloomMat({ color: 0x1a1a30, emissive: 0x0c0c1c, vertexColors: true, transparent: true, opacity: 0.35, side: THREE.DoubleSide, rim: 0x9aa8ff }), q = BEASTS.shade(this.obj, m); this.body = q.body; this.headM = q.headM; this.eyes = q.eyes; }
     this.lamps = [-1, 1].map((s, i) => { const q = P('moon', s * 11, 4); const b = new Brazier('shade' + i, q, G.scene); b.obj.userData.level = 'moon'; b.isle = 'moon'; G.allLamps.push(b); return b; });
     this.sleepPose();
   }
@@ -363,12 +355,10 @@ class Sandwyrm extends Guardian {
   constructor(G) {
     super(G, 'dune', 'the Sandwyrm', 'dune', 8, 4); this.heartKey = 'heart15'; this.intro = 'Wet sand holds it'; this.hint = 'It is under the sand. Water its mound and the sand will hold it.';
     this.home = P('dune', 0, -12); this.pos.copy(this.home); this.mode = 'swim'; this.modeT = 3; this.stuck = 0; this.shotT = 2;
-    const hide = patchLit(new THREE.MeshLambertMaterial({ color: 0xa8743a, emissive: 0x201008, flatShading: true })), sand = patchLit(new THREE.MeshLambertMaterial({ color: 0xe0b878, flatShading: true }));
+    const hide = skin({ emissive: 0x201008 }), sand = patchLit(new THREE.MeshLambertMaterial({ color: 0xe0b878, flatShading: true }));
     const g = this.obj; this.mound = new THREE.Mesh(new THREE.SphereGeometry(2.4, 12, 6, 0, 6.283, 0, 1.4), sand); this.mound.scale.y = 0.5; g.add(this.mound);
     this.body = new THREE.Group(); g.add(this.body); this.hide = hide;
-    for (let k = 0; k < 5; k++) { const seg = new THREE.Mesh(new THREE.SphereGeometry(1.3 - k * 0.12, 10, 8), hide); seg.position.set(0, 1 + k * 1.2, -k * 0.35); this.body.add(seg); }
-    const head = new THREE.Group(); head.position.set(0, 6.4, -1.4); this.body.add(head); const jaw = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2, 6), hide); jaw.rotation.x = Math.PI / 2; jaw.position.z = 1.2; head.add(jaw);
-    for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff6a2a })); e.position.set(sd * 0.6, 0.5, 0.6); head.add(e); }
+    const { head } = BEASTS.wyrm(this.body, hide);
     this.head = head; this.rise = 0; this.sleepPose();
   }
   sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5); this.mode = 'swim'; this.stuck = 0; this.rise = 0; this.obj.position.copy(this.pos); this.body.position.y = -7; this.obj.visible = !this.dead; }
@@ -402,12 +392,7 @@ class Thunderhawk extends Guardian {
   constructor(G) {
     super(G, 'storm', 'the Thunderhawk', 'storm', 8, 4); this.heartKey = 'heart16'; this.intro = 'It hungers for lightning'; this.hint = 'Its feathers turn every hit. It drinks lightning: soak a cloud three times and see what it does.';
     this.home = P('storm', 0, -8); this.pos.copy(this.home); this.mode = 'fly'; this.down = 0; this.shotT = 2; this.ang = 0; this.target = null;
-    const body = this.mat = patchLit(new THREE.MeshLambertMaterial({ color: 0x3a4a6a, emissive: 0x0a1020, flatShading: true })), pale = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8d4ea, flatShading: true }));
-    const g = this.bird = new THREE.Group(); this.obj.add(g); const b = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), body); b.scale.set(1, 0.9, 1.8); g.add(b);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 6), body); head.position.set(0, 0.6, 1.6); g.add(head); const beak = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.9, 5), new THREE.MeshLambertMaterial({ color: 0xe0b040 })); beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.5, 2.3); g.add(beak);
-    for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 4), new THREE.MeshBasicMaterial({ color: 0xbfe0ff })); e.position.set(sd * 0.35, 0.8, 2); g.add(e); }
-    this.wings = [-1, 1].map((sd) => { const w = new THREE.Group(); w.position.set(sd * 0.8, 0.3, 0); g.add(w); const m = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.15, 1.6), body); m.position.x = sd * 1.8; w.add(m); const tip = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.16, 1.2), pale); tip.position.x = sd * 3.8; w.add(tip); w.sd = sd; return w; });
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 1.4), pale); tail.position.set(0, 0.1, -2); g.add(tail);
+    this.mat = skin({ color: 0xe4eaff, emissive: 0x0a1020 }); const g = this.bird = new THREE.Group(); this.obj.add(g); this.wings = BEASTS.hawk(g, this.mat).wings;
     this.spark = glowSprite(0xbfd8ff, 0.01, 0.9); g.add(this.spark); this.sleepPose();
   }
   sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5) + 0.9; this.mode = 'fly'; this.down = 0; this.obj.position.copy(this.pos); this.bird.rotation.set(0, 0, 0); this.wings.forEach((w) => w.rotation.z = -w.sd * 0.3); this.obj.visible = !this.dead; }
@@ -488,10 +473,7 @@ class Choir extends Guardian {
   constructor(G) {
     super(G, 'echo', 'the Hollow Choir', 'echo', 6, 6); this.heartKey = 'heart18'; this.intro = 'It sings away every blow'; this.hint = 'It sings away a single hit. Strike it twice at the same moment: cast from an echo stone, then again as the echo fires.';
     this.home = P('echo', 0, -10); this.pos.copy(this.home); this.lastHit = -9; this.shotT = 2.5; this.ringT = 5; this.ang = 0;
-    const mask = new THREE.MeshLambertMaterial({ color: 0xd8e8e0, emissive: 0x1a2a26, flatShading: true }); this.maskM = mask;
-    this.masks = [0, 1, 2].map((k) => { const g = new THREE.Group(); this.obj.add(g); const f = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8, 0, Math.PI), mask); f.rotation.y = -Math.PI / 2; g.add(f);
-      for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.CircleGeometry(0.16, 8), new THREE.MeshBasicMaterial({ color: 0x0a1210 })); e.position.set(sd * 0.32, 0.18, 0.9); g.add(e); }
-      const m = new THREE.Mesh(new THREE.CircleGeometry(0.22, 10), new THREE.MeshBasicMaterial({ color: 0x0a1210 })); m.scale.y = 1.6; m.position.set(0, -0.32, 0.9); g.add(m); g.userData.k = k; return g; });
+    this.maskM = skin({ emissive: 0x1a2a26 }); this.masks = [0, 1, 2].map((k) => { const g = BEASTS.choir(this.obj, this.maskM, k); g.userData.k = k; return g; });
     this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), new THREE.MeshBasicMaterial({ color: 0x9af0d8 })); this.obj.add(this.core); this.halo = glowSprite(0x9af0d8, 5, 0.5); this.obj.add(this.halo);
     this.sleepPose();
   }
@@ -525,12 +507,7 @@ class Sporeking extends Guardian {
   constructor(G) {
     super(G, 'cap', 'the Sporeking', 'cap', 8, 3); this.heartKey = 'heart19'; this.intro = 'Its cap is its crown'; this.hint = 'Its cap turns every blow. Burn it down with ember, then strike its bare head.';
     this.home = P('cap', 0, -10); this.pos.copy(this.home); this.size = 3; this.bare = 0; this.burnT = 0; this.hopT = 2; this.vy = 0; this.air = false; this.shotT = 3; this.k = 3;
-    const stalk = patchLit(new THREE.MeshLambertMaterial({ color: 0xe8dcc8, flatShading: true })); this.capM = new THREE.MeshLambertMaterial({ color: 0xc03a5a, emissive: 0x1a0408, flatShading: true });
-    const g = this.obj; this.stalk = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.3, 3, 10), stalk); this.stalk.position.y = 1.5; g.add(this.stalk);
-    for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0x1a0a10 })); e.position.set(sd * 0.4, 2.2, 0.95); g.add(e); }
-    this.head = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 8), stalk); this.head.position.y = 3; g.add(this.head);
-    this.capMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 8, 0, 6.283, 0, Math.PI / 2), this.capM); this.capMesh.position.y = 3.2; g.add(this.capMesh);
-    for (let k = 0; k < 7; k++) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.14, 8), new THREE.MeshBasicMaterial({ color: 0xfff0e0 })); const a = k * 0.9; d.position.set(Math.cos(a) * 0.6, 0.72, Math.sin(a) * 0.6); d.lookAt(Math.cos(a) * 2, 2.4, Math.sin(a) * 2); this.capMesh.add(d); }
+    this.capM = skin({ emissive: 0x1a0408 }); { const q = BEASTS.sporeking(this.obj, skin(), this.capM); this.stalk = this.head = q.stalk; this.capMesh = q.capMesh; }
     this.plat = { x: 0, z: 0, r: 2, top: -999, bottom: -1000, solid: true, bounce: 20 }; G.platforms.push(this.plat);
     this.sleepPose();
   }
@@ -571,10 +548,7 @@ class Maw extends Guardian {
   constructor(G) {
     super(G, 'bub', 'the Brine Maw', 'bub', 6, 3); this.heartKey = 'heart20'; this.intro = 'It breathes in the sea'; this.hint = 'Its shell turns every blow. Feed it a bubble when it gapes.';
     this.home = P('bub', 16, -12); this.pos.copy(this.home); this.phase = 'shut'; this.phT = 4; this.shotT = 1.5; this.choke = 0; this.gape = 0; this.wells = null;
-    const shellM = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a9aa8, flatShading: true })), g = this.obj;
-    this.lower = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 8, 0, 6.283, Math.PI / 2, Math.PI / 2), shellM); this.lower.scale.y = 0.45; this.lower.position.y = 1.4; g.add(this.lower);
-    this.lid = new THREE.Group(); this.lid.position.set(0, 1.4, -2.6); g.add(this.lid); const up = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 8, 0, 6.283, 0, Math.PI / 2), shellM); up.scale.y = 0.5; up.position.z = 2.6; this.lid.add(up);
-    for (let k = -3; k <= 3; k++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 5.6), shellM); r.position.set(k * 0.75, 1.35 - Math.abs(k) * 0.12, 2.6); r.rotation.y = k * 0.12; this.lid.add(r); }
+    const g = this.obj; { const q = BEASTS.maw(g, skin()); this.lower = q.lower; this.lid = q.lid; }
     this.pearlM = new THREE.MeshLambertMaterial({ color: 0xf4eef8, emissive: 0x4a3a5a }); this.pearl = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 12), this.pearlM); this.pearl.position.set(0, 1.6, 0.2); g.add(this.pearl);
     this.glow = glowSprite(0x9ae8ff, 0.01, 0.6); this.glow.position.set(0, 2, 1.5); g.add(this.glow);
     this.sleepPose();
@@ -668,19 +642,8 @@ class Rumbleback extends Guardian {
   constructor(G) {
     super(G, 'roll', 'the Rumbleback', 'roll', 6, 3); this.heartKey = 'heart22'; this.intro = 'It rolls like the boulders do'; this.hint = 'Its shell turns every blow. Stop it as it rolls: mud or a Terra pillar in its way, and it tumbles onto its back.';
     this.home = P('roll', -22, 22); this.pos.copy(this.home); this.phase = 'watch'; this.phT = 2.5; this.shotT = 1.6; this.vel = new THREE.Vector3(); this.flip = 0; this.daze = 0;
-    const shell = patchLit(new THREE.MeshLambertMaterial({ color: 0x8e887a, flatShading: true })), skin = patchLit(new THREE.MeshLambertMaterial({ color: 0xb08a6a, flatShading: true })), band = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a564c, flatShading: true }));
     this.bellyM = new THREE.MeshLambertMaterial({ color: 0xd8b890, emissive: 0x000000 });
-    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
-    const w = this.walk = new THREE.Group(); this.obj.add(w);
-    add(w, new THREE.SphereGeometry(1.9, 14, 10, 0, 6.283, 0, Math.PI / 2), shell, 0, 0.55, 0).scale.set(1, 0.95, 1.35);
-    for (let k = -2; k <= 2; k++) add(w, new THREE.TorusGeometry(1.75, 0.12, 5, 18, Math.PI), band, 0, 0.55, k * 0.55).scale.set(1, 1.0, 1);
-    add(w, new THREE.SphereGeometry(1.75, 12, 8), this.bellyM, 0, 0.6, 0).scale.set(1, 0.42, 1.3);
-    const head = add(w, new THREE.SphereGeometry(0.6, 10, 8), skin, 0, 0.75, 2.45); head.scale.set(0.85, 0.75, 1.3); add(w, new THREE.SphereGeometry(0.13, 6, 5), new THREE.MeshBasicMaterial({ color: 0x1a1410 }), 0, 0.75, 3.2);
-    for (const e of [-1, 1]) { add(w, new THREE.ConeGeometry(0.17, 0.55, 6), skin, e * 0.32, 1.3, 2.25); add(w, new THREE.SphereGeometry(0.11, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffc060 }), e * 0.34, 0.98, 2.85);
-      for (const z of [-1.1, 1.1]) add(w, new THREE.CylinderGeometry(0.3, 0.34, 0.6, 6), skin, e * 1.35, 0.3, z); }
-    add(w, new THREE.ConeGeometry(0.32, 1.6, 6), shell, 0, 0.5, -2.7).rotation.x = -Math.PI / 2 - 0.2;
-    const b = this.ball = new THREE.Group(); this.obj.add(b); b.visible = false; b.position.y = 1.9;
-    add(b, new THREE.DodecahedronGeometry(1.9, 1), shell, 0, 0, 0); for (let k = 0; k < 3; k++) { const t = add(b, new THREE.TorusGeometry(1.92, 0.13, 5, 24), band, 0, 0, 0); t.rotation.y = k * Math.PI / 3; }
+    const w = this.walk = new THREE.Group(), b = this.ball = new THREE.Group(); this.obj.add(w, b); b.visible = false; b.position.y = 1.9; BEASTS.rumbleback(w, b, this.bellyM);
     this.glow = glowSprite(0xd8a070, 0.01, 0.6); this.glow.position.set(0, 1, 0); this.obj.add(this.glow);
     this.sleepPose();
   }
@@ -843,17 +806,10 @@ class Haywarden extends Guardian {
     this.hint = 'Soaked straw will not burn. Dry it first: gust it, or drive a grass fire into it. Then set it alight.';
     this.home = P('tind', -20, 22); this.pos.copy(this.home); this.yaw = 0; this.shotT = 2.5; this.ringT = 6; this.wetK = 1; this.burnT = 0; this.tickT = 0; this.dryT = 0;
     this.trough = P('tind', -26, 27); this.trough.y = groundAt(this.trough.x, this.trough.z, this.trough.y + 6);
-    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })); this.strawM = L(0x5a5030); this.sackM = L(0x8a7a5a); const wood = L(0x6a4a30), hat = L(0x4a3a2a);
+    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })); this.strawM = skin({ color: 0x8a7c4c }); this.sackM = skin(); const wood = L(0x6a4a30);
     const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
     const b = this.body = new THREE.Group(); this.obj.add(b);
-    add(b, new THREE.CylinderGeometry(0.25, 0.3, 6.2, 6), wood, 0, 3.1, 0); // the pole it hangs on
-    add(b, new THREE.ConeGeometry(1.7, 3.6, 9), this.strawM, 0, 2.2, 0).rotation.x = Math.PI; // a straw skirt
-    add(b, new THREE.CylinderGeometry(1.0, 1.3, 2.2, 9), this.sackM, 0, 4.3, 0); // the coat
-    add(b, new THREE.SphereGeometry(0.95, 10, 8), this.sackM, 0, 6.1, 0); // the sack head
-    add(b, new THREE.CylinderGeometry(1.8, 1.8, 0.12, 14), hat, 0, 6.8, 0); add(b, new THREE.ConeGeometry(0.9, 1.4, 10), hat, 0, 7.5, 0);
-    this.arms = add(b, new THREE.CylinderGeometry(0.16, 0.16, 5.4, 5), wood, 0, 5.0, 0); this.arms.rotation.z = Math.PI / 2;
-    for (const e of [-1, 1]) { const t = add(b, new THREE.ConeGeometry(0.5, 1.4, 6), this.strawM, e * 2.9, 5.0, 0); t.rotation.z = e * Math.PI / 2; }
-    for (const e of [-1, 1]) add(b, new THREE.SphereGeometry(0.15, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffa040 }), e * 0.36, 6.2, 0.86);
+    BEASTS.haywarden(b, this.strawM, this.sackM);
     this.glow = glowSprite(0xff7a20, 0.01, 0.9); this.glow.position.y = 4; b.add(this.glow);
     // its trough
     const tr = this.troughM = lvl(new THREE.Group(), 'tind'); tr.position.copy(this.trough); G.scene.add(tr); add(tr, new THREE.BoxGeometry(3.4, 0.9, 1.6), wood, 0, 0.45, 0);
@@ -861,7 +817,7 @@ class Haywarden extends Guardian {
     this.sleepPose();
   }
   sleepPose() { this.pos.copy(this.home); this.yaw = 0; this.wetK = 1; this.burnT = 0; this.obj.position.copy(this.pos); this.obj.rotation.y = 0; this.obj.visible = !this.dead; this.paint(); }
-  paint() { const k = this.burnT > 0 ? 0 : this.wetK; this.strawM.color.setHex(0xe0c060).lerp(v3c.setHex(0x5a5030), k); this.glow.scale.setScalar(this.burnT > 0 ? 7 : 0.01); }
+  paint() { const k = this.burnT > 0 ? 0 : this.wetK; this.strawM.color.setHex(0xe0c060).lerp(v3c.setHex(0x8a7c4c), k); this.glow.scale.setScalar(this.burnT > 0 ? 7 : 0.01); }
   hitSphere() { return v3b.set(this.pos.x, this.pos.y + 3.8, this.pos.z); }
   ignite() { const G = this.G; if (this.burnT > 0) return; this.wetK = 0; this.burnT = 7; this.tickT = 0.4; this.took = 0; sfx('brazier'); burst(this.hitSphere().clone(), { n: 50, color: 0xff8a30, speed: 8, life: 0.8, size: 0.6, up: 3 }); G.ui.hint('It is alight! Anything hurts it now.', 3); }
   douse(by) { const G = this.G; this.burnT = 0; this.wetK = 1; this.took = 0; this.soakT = 3; sfx('splash'); burst(this.hitSphere().clone(), { n: 40, color: 0xc8d8e8, speed: 6, life: 0.8, size: 0.6, up: 3 }); if (by === 'trough') G.ui.hint('It soaks itself in its trough. Dry it again.', 3); }
@@ -1092,16 +1048,8 @@ class Ram extends Guardian {
     super(G, 'lode', 'the Iron Ram', 'lode', 9, 3); this.heartKey = 'heart29'; this.intro = 'Iron horns, iron hide';
     this.hint = 'Every blow rings off its iron. But it is iron: cool one of the stones round its field with Tide, and lure it near.';
     this.home = P('lode', LD.guard.x, LD.guard.z); this.pos.copy(this.home); this.phase = 'stalk'; this.phT = 2; this.dir = new THREE.Vector3(0, 0, 1); this.pin = null; this.pinT = 0; this.yaw = 0;
-    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })), iron = L(0x5a606c), dark = L(0x2a2e36), rust = L(0x8a5a44);
-    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
     const b = this.body = new THREE.Group(); this.obj.add(b);
-    add(b, new THREE.BoxGeometry(2.2, 1.7, 3.4), iron, 0, 2.0, 0); add(b, new THREE.BoxGeometry(2.4, 0.3, 3.6), dark, 0, 2.95, 0); // the barrel and its plate ridge
-    for (const z of [-1.1, 0, 1.1]) add(b, new THREE.BoxGeometry(2.3, 1.8, 0.16), rust, 0, 2.0, z); // rivet bands
-    const head = this.head = new THREE.Group(); head.position.set(0, 2.5, 1.9); b.add(head);
-    add(head, new THREE.BoxGeometry(1.3, 1.2, 1.4), iron, 0, 0, 0.3); add(head, new THREE.BoxGeometry(1.0, 0.7, 0.6), dark, 0, -0.35, 1.1);
-    for (const e of [-1, 1]) { const h = add(head, new THREE.TorusGeometry(0.55, 0.2, 6, 12, Math.PI * 1.4), rust, e * 0.85, 0.25, 0.1); h.rotation.y = Math.PI / 2; h.rotation.z = e > 0 ? 0 : Math.PI; }
-    this.eyes = [-1, 1].map((e) => add(head, new THREE.SphereGeometry(0.15, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffb050 }), e * 0.5, 0.15, 0.95));
-    this.legs = []; for (const [x, z] of [[-0.75, -1.2], [0.75, -1.2], [-0.75, 1.2], [0.75, 1.2]]) { const g = new THREE.Group(); g.position.set(x, 1.2, z); b.add(g); add(g, new THREE.BoxGeometry(0.5, 1.2, 0.5), dark, 0, -0.6, 0); this.legs.push(g); }
+    { const q = BEASTS.ram(b, skin()); this.head = q.head; this.legs = q.legs; this.eyes = q.eyes; }
     this.glow = glowSprite(0x9ac8ff, 0.01, 0.7); this.glow.position.y = 2; this.obj.add(this.glow);
     this.sleepPose();
   }
@@ -1159,14 +1107,10 @@ class Daubgiant extends Guardian {
     super(G, 'slip', 'the Daubgiant', 'slip', 9, 3); this.heartKey = 'heart30'; this.intro = 'Soft as river clay';
     this.hint = 'Every blow sinks into soft clay. Bake it hard first: then it cracks.';
     this.home = P('slip', SD.guard.x, SD.guard.z); this.pool = P('slip', SD.pool.x, SD.pool.z); this.pos.copy(this.home); this.yaw = 0; this.bakeT = 0; this.shotT = 2; this.stompT = 5;
-    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })); this.mat = L(0x948f86); const dark = L(0x4a3e36);
+    this.mat = skin({ color: 0xc4bcb0 });
     const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
     const b = this.body = new THREE.Group(); this.obj.add(b);
-    add(b, new THREE.SphereGeometry(1.7, 12, 9), this.mat, 0, 2.6, 0).scale.set(1, 1.15, 0.85); add(b, new THREE.SphereGeometry(1.0, 10, 8), this.mat, 0, 4.6, 0.1);
-    this.arms = [-1, 1].map((e) => { const g = new THREE.Group(); g.position.set(e * 1.8, 3.4, 0); b.add(g); add(g, new THREE.CylinderGeometry(0.45, 0.6, 2.4, 8), this.mat, 0, -1.2, 0); add(g, new THREE.SphereGeometry(0.7, 8, 6), this.mat, 0, -2.5, 0); return g; });
-    this.legs = [-1, 1].map((e) => { const g = new THREE.Group(); g.position.set(e * 0.8, 1.4, 0); b.add(g); add(g, new THREE.CylinderGeometry(0.55, 0.7, 1.4, 8), this.mat, 0, -0.7, 0); return g; });
-    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.17, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffc070 }), e * 0.38, 4.75, 0.9));
-    add(b, new THREE.BoxGeometry(0.7, 0.12, 0.1), dark, 0, 4.25, 0.95);
+    { const q = BEASTS.daub(b, this.mat); this.arms = q.arms; this.legs = q.legs; this.eyes = q.eyes; }
     // its slip pool: a round of wet grey clay
     { const pm = lvl(new THREE.Mesh(new THREE.CircleGeometry(SD.pool.r * 1.6, 20), new THREE.MeshLambertMaterial({ color: 0x6a6a68 })), 'slip'); pm.rotation.x = -Math.PI / 2; pm.position.copy(this.pool).setY(this.pool.y + 0.06); G.scene.add(pm); }
     this.glow = glowSprite(0xff9a50, 0.01, 0.7); this.glow.position.y = 3; this.obj.add(this.glow);
@@ -1176,7 +1120,7 @@ class Daubgiant extends Guardian {
   get open() { return this.bakeT > 0; }
   hitSphere() { return v3b.set(this.pos.x, this.pos.y + 3.0, this.pos.z); }
   close() { this.bakeT = Math.min(this.bakeT, 0.4); }
-  look() { this.mat.color.setHex(this.bakeT > 0 ? 0xc0643a : 0x948f86); }
+  look() { this.mat.color.setHex(this.bakeT > 0 ? 0xe07848 : 0xc4bcb0); }
   bake() { const G = this.G; this.bakeT = BAKE_T; this.took = 0; this.look(); sfx('brazier'); burst(this.hitSphere().clone(), { n: 50, color: 0xff9a50, speed: 7, life: 0.8, size: 0.55, up: 2 }); G.ui.banner('baked hard', 'Brittle!', 'Crack it before it softens'); G.hintOnce('slip-guard-open', 'Baked hard and brittle: hit it now, or pound the ground beside it. It will make for its pool.', 6); }
   soften(quiet) { this.bakeT = 0; this.look(); if (!quiet) { sfx('splash'); burst(this.hitSphere().clone(), { n: 30, color: 0xd8e8f0, speed: 5, life: 0.7, size: 0.5 }); } }
   update(dt) {
@@ -1218,14 +1162,8 @@ class CanopyKing extends Guardian {
     this.hint = 'Up in the vines it is out of reach. Watch which vine it eyes, and burn that vine before it lands.';
     this.home = P('sway', SW.guard.x, SW.guard.z); this.pos.copy(this.home); this.yaw = 0; this.mode = 'sleep'; this.vine = -1; this.next = -1; this.modeT = 0; this.shotT = 2; this.vy = 0;
     this.H = new THREE.Vector3(); this.Hs = new THREE.Vector3();
-    const L = (c) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true })), fur = L(0x5a6a3e), face = L(0x6a5240), moss = L(0x4e8a3a);
-    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
     const b = this.body = new THREE.Group(); this.obj.add(b);
-    add(b, new THREE.SphereGeometry(1.4, 12, 9), fur, 0, 2.3, 0).scale.set(1.1, 1.2, 0.9); add(b, new THREE.SphereGeometry(0.85, 10, 8), fur, 0, 4.0, 0.15); add(b, new THREE.SphereGeometry(0.5, 8, 6), face, 0, 3.75, 0.75).scale.set(1.2, 0.8, 0.8);
-    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283, c = add(b, new THREE.ConeGeometry(0.22, 0.8, 4), moss, Math.cos(a) * 0.55, 4.75, Math.sin(a) * 0.55 + 0.1); c.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); } // a crown of leaves
-    this.arms = [-1, 1].map((e) => { const g = new THREE.Group(); g.position.set(e * 1.45, 3.2, 0); b.add(g); add(g, new THREE.CylinderGeometry(0.34, 0.44, 2.6, 7), fur, 0, -1.3, 0); add(g, new THREE.SphereGeometry(0.5, 8, 6), face, 0, -2.7, 0); return g; });
-    this.legs = [-1, 1].map((e) => { const g = new THREE.Group(); g.position.set(e * 0.7, 1.2, 0); b.add(g); add(g, new THREE.CylinderGeometry(0.4, 0.5, 1.2, 7), fur, 0, -0.6, 0); return g; });
-    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.13, 6, 5), new THREE.MeshBasicMaterial({ color: 0xc8ff8a }), e * 0.32, 4.15, 0.85));
+    { const q = BEASTS.king(b, skin()); this.arms = q.arms; this.legs = q.legs; this.eyes = q.eyes; }
     this.glow = glowSprite(0xa8f08a, 0.01, 0.7); this.glow.position.y = 2.3; this.obj.add(this.glow);
     this.sleepPose();
   }
@@ -1286,14 +1224,8 @@ class Hornback extends Guardian {
     super(G, 'span', 'the Hornback', 'span', 9, 3); this.heartKey = 'heart32'; this.intro = 'Keeper of the high crag';
     this.hint = 'Blows glance off its horns. Raise a tower until its line runs down to the crag, and ride in fast.';
     const c = P('span', SP.crag.x, SP.crag.z); c.y = groundAt(c.x, c.z, c.y + 30); this.home = c; this.pos.copy(c); this.yaw = 0; this.mode = 'sleep'; this.modeT = 0; this.shotT = 2; this.from = new THREE.Vector3(); this.to = new THREE.Vector3();
-    const L = (col) => patchLit(new THREE.MeshLambertMaterial({ color: col, flatShading: true })), wool = L(0x9a948a), dark = L(0x4a4440), horn = L(0xd8c8a0);
-    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
     const b = this.body = new THREE.Group(); this.obj.add(b);
-    add(b, new THREE.SphereGeometry(1.6, 12, 9), wool, 0, 2.4, 0).scale.set(1, 0.9, 1.4); add(b, new THREE.SphereGeometry(0.75, 10, 8), dark, 0, 3.1, 2.1).scale.set(0.9, 1, 1.2);
-    for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, t = add(b, new THREE.DodecahedronGeometry(0.55, 0), wool, Math.cos(a) * 1.3, 3.1 + Math.sin(a * 2) * 0.2, Math.sin(a) * 1.7); t.rotation.set(a, a, 0); } // tufts of fleece
-    this.horns = [-1, 1].map((e) => { const h = add(b, new THREE.TorusGeometry(0.6, 0.22, 6, 12, 4.4), horn, e * 0.75, 3.55, 1.85); h.rotation.set(0, e * 1.3, 0.4 * e); return h; });
-    this.legs = [[-0.8, 1.2], [0.8, 1.2], [-0.8, -1.2], [0.8, -1.2]].map(([x, z]) => { const g = new THREE.Group(); g.position.set(x, 1.4, z); b.add(g); add(g, new THREE.CylinderGeometry(0.22, 0.28, 1.4, 6), dark, 0, -0.7, 0); return g; });
-    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.12, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffd08a }), e * 0.4, 3.3, 2.75));
+    { const q = BEASTS.hornback(b, skin()); this.horns = q.horns; this.legs = q.legs; this.eyes = q.eyes; }
     this.glow = glowSprite(0xffd08a, 0.01, 0.7); this.glow.position.y = 2.4; this.obj.add(this.glow);
     this.sleepPose();
   }
@@ -1347,15 +1279,11 @@ class Masquer extends Guardian {
     super(G, 'mum', 'the Masquer', 'mum', 9, 3); this.heartKey = 'heart33'; this.intro = 'Leader of the bronze troupe';
     this.hint = 'Blows glance off its mask. It always stands across its ring from you. Light a bowl, and stand where it must step into the fire.';
     const c = P('mum', MF.guard.x, MF.guard.z); c.y = groundAt(c.x, c.z, c.y + 20); this.home = c; this.pos.copy(c); this.yaw = 0; this.mode = 'sleep'; this.modeT = 0; this.shotT = 2;
-    const L = (col) => patchLit(new THREE.MeshLambertMaterial({ color: col, flatShading: true })), bronze = L(0x8a6a3a), robe = L(0x5a3a3a), gold = L(0xe8c060), dark = L(0x2a2018);
+    const L = (col) => patchLit(new THREE.MeshLambertMaterial({ color: col, flatShading: true })), dark = L(0x2a2018);
     const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
     const b = this.body = new THREE.Group(); this.obj.add(b);
-    add(b, new THREE.CylinderGeometry(0.9, 2.0, 3.8, 10), robe, 0, 1.9, 0); add(b, new THREE.SphereGeometry(0.95, 12, 9), bronze, 0, 4.6, 0);
-    this.arms = [-1, 1].map((e) => { const g = new THREE.Group(); g.position.set(e * 1.2, 3.6, 0); b.add(g); add(g, new THREE.CylinderGeometry(0.28, 0.36, 2.4, 6), bronze, 0, -1.1, 0.2).rotation.x = -0.3; return g; });
-    this.mask = add(b, new THREE.SphereGeometry(0.85, 12, 9, 0, 6.283, 0, 1.6), gold, 0, 4.65, 0.4); this.mask.rotation.x = Math.PI / 2; this.mask.scale.set(1, 0.5, 1.1);
-    this.cracks = [0.4, -0.5, 1.2].map((a) => { const k = add(b, new THREE.BoxGeometry(0.06, 0.9, 0.06), dark, Math.sin(a) * 0.3, 4.7, 0.92); k.rotation.z = a; k.visible = false; return k; });
-    add(b, new THREE.CylinderGeometry(1.5, 1.5, 0.3, 14), bronze, 0, 5.6, 0); add(b, new THREE.CylinderGeometry(0.7, 0.8, 0.8, 10), bronze, 0, 6.0, 0);
-    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.12, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffc860 }), e * 0.3, 4.8, 1.25));
+    { const q = BEASTS.masquer(b, skin()); this.arms = q.arms; this.mask = q.mask; this.eyes = q.eyes; }
+    this.cracks = [0.4, -0.5, 1.2].map((a) => { const k = add(b, new THREE.BoxGeometry(0.06, 0.9, 0.06), dark, Math.sin(a) * 0.3, 4.72, 1.2); k.rotation.z = a; k.visible = false; return k; });
     this.glow = glowSprite(0xffd070, 0.01, 0.7); this.glow.position.y = 4.4; this.obj.add(this.glow);
     this.bowls = [0, 1, 2, 3].map((k) => { const a = k * Math.PI / 2, q = new THREE.Vector3(c.x + Math.cos(a) * MQ_BOWL, 0, c.z + Math.sin(a) * MQ_BOWL); q.y = groundAt(q.x, q.z, c.y + 4); const bw = new Brazier('masq' + k, q, G.scene); bw.obj.userData.level = 'mum'; bw.isle = 'mum'; G.allLamps.push(bw); return bw; });
     const stM = L(0x9a8c78); for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283, st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), stM); st.position.set(c.x + Math.cos(a) * 14.5, groundAt(c.x + Math.cos(a) * 14.5, c.z + Math.sin(a) * 14.5, c.y + 4) + 0.2, c.z + Math.sin(a) * 14.5); st.scale.y = 0.6; lvl(st, 'mum'); G.scene.add(st); }
@@ -1410,16 +1338,8 @@ class Tusker extends Guardian {
     super(G, 'gliss', 'the Floe Tusker', 'gliss', 9, 3); this.heartKey = 'heart34'; this.intro = 'Old bull of the frozen mere';
     this.hint = 'Blows glance off its hide. Ember melts the cracked ice into holes: stand where its charge must cross one.';
     const c = new THREE.Vector3(GLISS.x + GL.guard.x, 0, GLISS.z + GL.guard.z); c.y = groundAt(c.x, c.z, GLISS.y + 10); this.home = c; this.pos.copy(c); this.yaw = 0; this.mode = 'sleep'; this.modeT = 0; this.shotT = 2; this.dir = new THREE.Vector3();
-    const L = (col, o = {}) => patchLit(new THREE.MeshLambertMaterial({ color: col, flatShading: true, ...o })), hide = L(0x6a7a8a), dark = L(0x3a4450), ivory = L(0xf0ead8), frost = L(0xdff2fc, { emissive: 0x1a3040 });
-    const add = (par, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
     const b = this.body = new THREE.Group(); this.obj.add(b);
-    const trunk = add(b, new THREE.SphereGeometry(1.6, 12, 9), hide, 0, 1.6, -0.4); trunk.scale.set(1.15, 0.95, 1.6);
-    const head = this.head = add(b, new THREE.SphereGeometry(1.05, 10, 8), hide, 0, 2.1, 2.0); head.scale.set(1, 0.9, 0.95);
-    add(b, new THREE.SphereGeometry(0.55, 8, 6), dark, 0, 1.75, 2.85).scale.set(1.3, 0.8, 0.8); // the muzzle
-    this.tusks = [-1, 1].map((e) => { const t = add(b, new THREE.ConeGeometry(0.18, 2.2, 6), ivory, e * 0.45, 0.9, 3.0); t.rotation.x = Math.PI - 0.25; return t; });
-    for (const e of [-1, 1]) add(b, new THREE.SphereGeometry(0.5, 7, 5), dark, e * 1.5, 0.45, 0.9).scale.set(0.8, 0.35, 1.5); // flippers
-    for (let k = 0; k < 6; k++) { const s = add(b, new THREE.ConeGeometry(0.22, 0.8, 5), frost, (k % 2 ? 0.35 : -0.35), 3.0 - Math.abs(k - 2.5) * 0.12, 1.0 - k * 0.7); s.rotation.x = -0.3; } // frost along its back
-    this.eyes = [-1, 1].map((e) => add(b, new THREE.SphereGeometry(0.11, 6, 5), new THREE.MeshBasicMaterial({ color: 0x9adfff }), e * 0.45, 2.45, 2.8));
+    { const q = BEASTS.tusker(b, skin()); this.tusks = q.tusks; this.eyes = q.eyes; }
     this.glow = glowSprite(0xbfe8ff, 0.01, 0.7); this.glow.position.y = 2.2; this.obj.add(this.glow);
     this.sleepPose();
   }
