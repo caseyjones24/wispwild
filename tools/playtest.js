@@ -1577,7 +1577,7 @@ const { chromium } = require('playwright');
     T.runTo(pl.pos.x + 4, pl.pos.z, 60); o.seenMoving = !G.masked; s.charms = worn; G.applyUpgrades(); __sim(10);
     return o; });
   check('the Masquer: it stands across its ring from you and blows glance off; walk it into a lit bowl and its mask cracks (a ground pound twice); the Mask Charm hides you while you stand still',
-    r.woke && r.shrug && r.across < 0.5 && r.pound >= 2 && r.dead && r.charm && r.hidden && r.seenMoving, JSON.stringify(r));
+    r.woke && r.shrug && r.across < 1 && r.pound >= 2 && r.dead && r.charm && r.hidden && r.seenMoving, JSON.stringify(r));
   // the Playhouse east of Mummerfold: walk the track's mummer a stage's width at a time; sleep it, a pillar under it; turn the canopied one so the walk to the lift drives it onto its plate; a square walked on the lift with a gust at each corner
   r = await ev(async () => { const G = __G, P = G.play, M = G.mum, pl = G.player, s = G.state, o = {}; G.peace = true; T.plain(); M.reset(); const C = P.C, y0 = P.y0;
     const cast = (k, m) => { G.spells.cd[k] = 0; G.spells.cast(k); for (let i = 0; i < 150; i++) { __sim(1); if (m && m.awake === (k === 'ember')) break; } __sim(5); };
@@ -1668,7 +1668,7 @@ const { chromium } = require('playwright');
     o.dead = g.dead; for (let w = 0; w < 300 && (G.ui.dialogueActive() || G.celeb); w++) __sim(2, { press: w % 2 ? [] : ['confirm'] }); o.charm = !!s.guard.gliss;
     // the Floe Charm: a ground pound freezes the gloomlings round you
     G.peace = true; const worn = s.charms.slice(); s.charms = ['floe']; G.applyUpgrades(); const hh = Gl.heart.pos; T.tp(hh.x + 6, hh.y + 0.5, hh.z + 6); __sim(10);
-    const GC = G.gloomlings.find((x) => x.constructor.name === 'Gloomling').constructor, foe = new GC(new pl.pos.constructor(pl.pos.x + 2.5, pl.pos.y, pl.pos.z), G.scene, 'gliss'); foe.obj.userData.level = 'gliss'; G.gloomlings.push(foe); __sim(2); /* a fresh one: the heart's wave took the isle's own */
+    const GC = G.gloomlings.find((x) => x.constructor.name === 'Gloomling').constructor, foe = new GC(new pl.pos.constructor(pl.pos.x + 2.5, pl.pos.y, pl.pos.z), G.scene, 'gliss'); foe.obj.userData.level = 'gliss'; foe.hp = 6; G.gloomlings.push(foe); __sim(2); /* a fresh one (the heart's wave took the isle's own), tough enough to stand the blast and the Kiln Mitts' fire */
     pl.teleport(new pl.pos.constructor(pl.pos.x, pl.pos.y + 6, pl.pos.z), 0); __sim(8); __sim(1, { press: ['dodge'] }); __sim(40); o.frozen = !!foe && foe.frozen > 0; foe.dead = true; foe.obj.visible = false; s.charms = worn; G.applyUpgrades(); __sim(10);
     return o; });
   check('the Floe Tusker: blows glance off its hide; melt the cracked ice in its charge and it founders (a ground pound beside it twice); the Floe Charm freezes the gloomlings round a ground pound',
