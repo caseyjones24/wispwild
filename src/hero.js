@@ -27,6 +27,12 @@ export function makeStaff(color = 0xa06a3c) {
   tube([[0, 0.66, 0], [0.05, 0.82, 0], [0.19, 0.93, 0], [0.24, 1.11, 0], [0.13, 1.29, 0], [-0.06, 1.31, 0], [-0.17, 1.19, 0], [-0.13, 1.08, 0]], (t) => 0.052 - 0.030 * t);
   tube([[0, 0.68, 0], [-0.06, 0.78, 0.02], [-0.14, 0.85, 0.03], [-0.17, 0.95, 0.03]], (t) => 0.036 * (1 - t * 0.85), 10);
   g.userData.bands = [[0.60, 0.056], [0.66, 0.062], [-0.80, 0.045]].map(([y, r]) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.016, 8, 20), gold); t.rotation.x = Math.PI / 2; t.position.y = y; t.castShadow = true; t.frustumCulled = false; g.add(t); return t; });
+  // what the staff gains with each rank: gold wound up the shaft, a star on the crook, and at last a sun round the flame
+  const add = (geo, tier, only, fix) => { const m = new THREE.Mesh(geo, gold); fix?.(m); m.castShadow = true; m.frustumCulled = false; m.userData.tier = [tier, only ? tier : 9]; g.add(m); g.userData.bands.push(m); };
+  g.userData.bands.forEach((b) => { b.userData.tier = [2, 9]; });
+  { const pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60, a = t * 22; pts.push(new THREE.Vector3(Math.cos(a) * (0.052 + t * 0.012), 0.12 + t * 0.44, Math.sin(a) * (0.052 + t * 0.012))); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 110, 0.011, 6), 3); }
+  { const sh = new THREE.Shape(); for (let i = 0; i <= 10; i++) { const a = i / 10 * 6.2832, r = i % 2 ? 0.048 : 0.115; sh[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } const st = new THREE.ExtrudeGeometry(sh, { depth: 0.025, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.014, bevelSegments: 2 }); add(st, 4, true, (m) => m.position.set(0.05, 1.43, -0.012)); }
+  add(new THREE.TorusGeometry(0.30, 0.018, 8, 48), 5, true, (m) => m.position.set(0.02, 1.08, 0)); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832; if (Math.abs(a - 4.712) < 0.3) continue; add(new THREE.ConeGeometry(i % 2 ? 0.026 : 0.036, i % 2 ? 0.10 : 0.17, 6), 5, true, (m) => { const r = i % 2 ? 0.36 : 0.395; m.position.set(0.02 + Math.cos(a) * r, 1.08 + Math.sin(a) * r, 0); m.rotation.z = a - Math.PI / 2; }); }
   g.userData.top = new THREE.Vector3(0.02, 1.06, 0); return g;
 }
 
@@ -48,7 +54,7 @@ export class HeroLook {
     this.pl = player; this.stage = 0; this.man = new Person(HERO_STAGES[0], { lit: false, rig: player.model }); this.staff = makeStaff(); this.slot = this.man.b[THREE.PropertyBinding.sanitizeNodeName('handslot.r')]; this.slot.add(this.staff);
     this.flame = new Flame(); this.col = this.flame.col; this.want = new THREE.Color(); this.lit = new THREE.Color(); this.added = false; this.w = 1; this.run = 0; this.growT = 0; this.size = 0.75; this.dress(0);
   }
-  dress(n) { const L = HERO_STAGES[this.stage = n]; this.man.wear(L); for (const b of this.staff.userData.bands) b.visible = !!L.bands; }
+  dress(n) { const L = HERO_STAGES[this.stage = n]; this.man.wear(L); const T = L.tier ?? 0; for (const b of this.staff.userData.bands) b.visible = T >= b.userData.tier[0] && T <= b.userData.tier[1]; }
   // New clothes, once the moment has passed: not in a scene, a celebration, a talk or mid-air.
   grow(dt, G) {
     const s = G.state, want = heroStage(s); if (s.stage === undefined || !this.checked) { this.checked = true; if (s.stage === undefined || s.stage > want) s.stage = want; if (this.stage !== s.stage) this.dress(s.stage); }

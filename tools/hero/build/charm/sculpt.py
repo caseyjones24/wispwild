@@ -200,15 +200,47 @@ def hero_extra(m): # what he earns on the way
     gz=.375
     m.add('gemset',lambda P:ell(P,(0,1.075,gz),(.062,.062,.030)),((-.12,.94,.2),(.12,1.2,.5)),'metal','d9a441',mantw,.008); m.add('gem',lambda P:ell(P,(0,1.075,gz+.018),(.040,.040,.030)),((-.12,.94,.2),(.12,1.2,.5)),'glow','8fe0ff',mantw,.007)
     SP=[(.0,.70),(.62,.56),(-.62,.60),(.30,.42),(-.33,.40),(.95,.40),(-.95,.42),(.0,.98),(.45,.82),(-.45,.86)]
-    def stars(P):
+    def starsOn(P,ck):
         th=np.arctan2(P[:,0],-P[:,2]); d=9+0*P[:,0]
         for i,(t,y) in enumerate(SP): a=(th-t)*.46; b=P[:,1]-y; r=np.hypot(a,b); g=np.arctan2(a,b); d=np.minimum(d,r-(.034+(i%3)*.006)*(.62+.38*np.cos(g*5)))
-        return smax(m.cloak(P)-.010,d*.7,.004)
-    m.add('stars',stars,((-.7,.2,-.74),(.7,1.1,.1)),'metal','d9a441',cloakw,.0085); m.parts[-1]['k']=2.2
+        return smax(ck(P)-.010,d*.7,.004)
     pc=lambda P:ell(mir(P),(.335,1.085,0),(.205,.185,.225)); pl=lambda P:(lambda Q:-(P[:,1]-1.055)-.42*(Q[:,0]-.33))(mir(P))
     m.add('pauldron',lambda P:smax(np.abs(pc(P))-.014,pl(P),.012),((-.62,.9,-.28),(.62,1.36,.28)),'metal','d9a441',armw,.011); m.add('pauldrim',lambda P:np.hypot(pc(P),pl(P)*.92)-.024,((-.64,.86,-.3),(.64,1.36,.3)),'metal','d9a441',armw,.010)
     m.add('bracer',lambda P:smax(np.abs(np.hypot(P[:,1]-1.107,P[:,2])-.102)-.014,np.abs(np.abs(P[:,0])-.700)-.055,.02),((-.8,.96,-.16),(.8,1.26,.16)),'metal','d9a441',armw,.010)
-    SLOT.update(patch1='d',patch2='d2',rope='l3',collar='c',collarband='t',gemset='t',gem='glow',stars='t',pauldron='c',pauldrim='t',bracer='t')
+    # ---- a cloak for each rank, so he looks different from behind: wave-edged (Isle), swallow-tailed (Star), a long train (Sun)
+    def cloakof(hem,rad): 
+        def f(P):
+            th=np.arctan2(P[:,0],-P[:,2]); r=np.hypot(P[:,0],P[:,2]); y=P[:,1]; q=np.interp(y,[.06,.4,.8,1.1,1.2],[rad,.535,.395,.25,.16])+.032*np.cos(th*8+.5)*st(1.05,.4,y)+.02*np.cos(th*3)*st(.85,.4,y); return smax(smax(np.abs(r-q)*.8-.013,(np.abs(th)-1.36)*.4,.02),(hem(th)-y)*.72,.02)
+        return f
+    hems=dict(W=lambda th:.215+.050*np.cos(th*9), T=lambda th:.10+.40*np.exp(-(th/.20)**2)+.20*st(.45,1.3,np.abs(th)), U=lambda th:.115+.10*st(.5,1.36,np.abs(th)))
+    for k,rad in dict(W=.63,T=.66,U=.70).items():
+        hm=hems[k]; ck=cloakof(hm,rad); b=((-.82,.05,-.86),(.82,1.24,.30))
+        m.add('cloak'+k,lambda P,ck=ck:smax(ck(P),P[:,1]-1.16,.02),b,'cloth','14386a',cloakw,.013)
+        m.add('band'+k,lambda P,ck=ck,hm=hm:smax(ck(P)-.007,np.abs((P[:,1]-hm(np.arctan2(P[:,0],-P[:,2])))*.72-.050)-.021,.010),((-.82,.05,-.86),(.82,.78,.30)),'metal','d9a441',cloakw,.012)
+        setattr(m,'ck'+k,ck)
+    m.add('stars',lambda P,f=m.ckT:starsOn(P,f),((-.8,.2,-.84),(.8,1.1,.1)),'metal','d9a441',cloakw,.0085); m.parts[-1]['k']=2.2
+    # ---- a sign on the back of each: a flame, a wave, a crescent, the sun
+    def back(P): return P[:,0],P[:,1]-.76
+    def sign(name,fn2,f,b=((-.30,.44,-.74),(.30,1.08,-.18))): m.add(name,lambda P:smax(f(P)-.011,fn2(*back(P)),.005),b,'metal','d9a441',cloakw,.008); m.parts[-1]['k']=2.2
+    def flame2(x,y): t=np.clip((y+.13)/.30,0,1); w=.105*np.sin(np.pi*np.clip(t,.0,1)**.62)**.9; o=np.abs(x-.045*np.sin(t*4.4)*t)-w; o=np.maximum(o*.7,np.maximum(-.13-y,y-.17)); ti=np.clip((y+.09)/.17,0,1); i=np.abs(x+.012-.03*np.sin(ti*4)*ti)-.052*np.sin(np.pi*ti**.62)**.9; return np.maximum(o,-np.maximum(i*.7,np.maximum(-.09-y,y-.08)))
+    def wave2(x,y):
+        d=9+0*x
+        for dy,w in((.075,.15),(0,.20),(-.075,.15)): d=np.minimum(d,np.maximum(np.abs(y-dy-.028*np.sin(x*31))*.75-.017,np.abs(x)-w))
+        return d
+    def moon2(x,y): r=np.hypot(x,y); g=np.arctan2(x-.045,y-.03); q=np.hypot(x-.045,y-.03); return np.minimum(np.maximum(r-.15,.122-np.hypot(x-.065,y-.045)),(q-.058*(.62+.38*np.cos(g*5)))*.8)
+    def sun2(x,y): r=np.hypot(x,y); g=np.arctan2(x,y); return np.minimum(np.minimum(r-.082,np.abs(r-.112)-.009),np.maximum(np.maximum((np.abs(((g*12/(2*np.pi)+.5)%1)-.5)*2*np.pi/12)*r-.030*np.clip((.225-r)/.09,0,1),.130-r),r-.225))
+    sign('signF',flame2,m.cloak); sign('signW',wave2,m.ckW); sign('signM',moon2,m.ckT); sign('signS',sun2,m.ckU)
+    # ---- hoods that grow: a longer point, then one that curls over; a charm swings from it
+    def hoodof(name,T,TR,charm):
+        def h1(P): d=ell(P,(0,1.655,-.055),(.490,.500,.480)); d=smin(d,chain(P,T,TR,sub=7),.16); d=smin(d,ell(P,(0,1.30,-.05),(.33,.17,.29)),.10); th=np.arctan2(P[:,0],P[:,1]-1.6); return d-.007*np.sin(P[:,2]*26+th*2)*st(.05,-.25,P[:,2])
+        cut=lambda P:smin(ell(P,(0,1.61,.60),(.375,.450,.62)),ell(P,(0,1.36,.60),(.30,.30,.60)),.1)
+        hb=((-.62,1.08,-1.12),(.74,2.62,.54)); m.add(name,lambda P:smax(smax(h1(P),-(h1(P)+.045),.015),-cut(P),.02),hb,'cloth','14386a',hoodw,.014)
+        e=A(T[-1],float); m.add(name+'t',charm(e),(tuple(e-A([.16,.24,.16])),tuple(e+A([.16,.12,.16]))),'metal','d9a441',hoodw,.008)
+    star3=lambda e:lambda P:(lambda x,y,z:np.maximum((np.hypot(x,y)-.085*(.64+.36*np.cos(np.arctan2(x,y)*5)))*.7,np.abs(z)-.020-.02*np.clip(1-np.hypot(x,y)/.08,0,1)))(P[:,0]-e[0],P[:,1]-e[1]+.10,P[:,2]-e[2])
+    bell=lambda e:lambda P:smin(ell(P,(e[0],e[1]-.085,e[2]),(.062,.062,.062)),cap(P,(e[0],e[1],e[2]),(e[0],e[1]-.05,e[2]),.018,.018),.01)
+    hoodof('hoodB',[(0,1.92,-.18),(.03,2.12,-.40),(.12,2.20,-.62),(.28,2.10,-.80),(.40,1.95,-.87),(.44,1.80,-.86)],[.27,.190,.125,.080,.052,.040],bell)
+    hoodof('hoodC',[(0,1.95,-.16),(-.02,2.20,-.32),(.02,2.38,-.54),(.16,2.40,-.76),(.34,2.24,-.88),(.45,2.02,-.86),(.44,1.84,-.78)],[.27,.200,.140,.095,.064,.046,.036],star3)
+    SLOT.update(patch1='d',patch2='d2',cloakW='c2',cloakT='c2',cloakU='c2',bandW='t',bandT='t',bandU='t',signF='t',signW='t',signM='t',signS='t',hoodB='c2',hoodBt='t',hoodC='c2',hoodCt='t',rope='l3',collar='c',collarband='t',gemset='t',gem='glow',stars='t',pauldron='c',pauldrim='t',bracer='t')
 def wardrobe(): # the shared parts every villager is dressed from
     base=build(dict(HERO,nose=(.076,.068,.072))); W={}; ctx=[p for p in base.parts if p['name'] in('robe','face','sleeve','boot','glove')]
     def add(name,f,b,mat,slot,w,h=.013,k=1,col=None,c=None): SLOT[name]=slot; W[name]=dict(name=name,f=f,b=b,mat=mat,col=col if col else 1,w=w,h=h,k=k,ctx=c or ctx)
