@@ -18,7 +18,6 @@ import { sfx } from './audio.js';
 import { rumble } from './input.js';
 import { Heart, Keeper, Gloomling } from './entities.js';
 import { Guardian } from './guardians.js';
-import { villagerModel } from './home.js';
 
 const v3 = new THREE.Vector3(), CELL = 4.4, BEAM_Y = 1.5, SCALE_W = 11.5;
 function mulberry(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -115,7 +114,7 @@ export class Sun {
     this.dome = lv(new THREE.Mesh(new THREE.SphereGeometry(16, 28, 14, 0, 6.283, 0, 1.5708), new THREE.MeshBasicMaterial({ color: 0x3a2050, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })));
     this.dome.position.copy(this.core).setY(this.core.y - 0.5);
     this.amber = lv(new THREE.Mesh(new THREE.OctahedronGeometry(1.6), new THREE.MeshStandardMaterial({ color: 0xffb040, transparent: true, opacity: 0.45, roughness: 0.1, emissive: 0x6a3a00 }))); this.amber.scale.set(1, 1.7, 1); this.amber.position.copy(this.core).setY(this.core.y + 1.5);
-    this.orrin = new Keeper(villagerModel(G, 0xb07a48), this.core, s); this.orrin.model.userData.level = 'sun'; this.orrin.model.rotation.y = Math.PI;
+    this.orrin = new Keeper('orrin', this.core, s); this.orrin.model.userData.level = 'sun'; this.orrin.model.rotation.y = Math.PI;
     this.heart = new Heart(P('sun', 0, -7.5), s, 0.8); this.heart.mat.color.setHex(0xffc040); this.heart.obj.userData.level = 'sun';
     // the crown mirrors: one on the core for each lamp, facing out toward it
     this.crown = this.courts.map((c, k) => { const a = SCOURTS[k], d = new THREE.Vector3(a.x, 0, a.z).normalize(), p = this.core.clone().addScaledVector(d, 9.5); p.y = groundAt(p.x, p.z, this.cy + 20);

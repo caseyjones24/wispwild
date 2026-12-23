@@ -1,0 +1,1 @@
+cast.bin holds the hero and the people of Wispwild. It was made for this game by tools/hero/build/charm/sculpt.py from nothing but code. It uses the joints of Mage.glb (KayKit Adventurers by Kay Lousberg, CC0). It is released under CC0.

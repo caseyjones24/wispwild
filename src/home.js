@@ -1,7 +1,6 @@
 // Lantern Rest grows: lost villagers to rescue (each opens something at home), a garden, Wren's stall, Moss's trial board,
 // and critters to befriend. Every rescue and every critter uses a rule the player already knows.
 import * as THREE from 'three';
-import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { P, PA, colliders, placeProp } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
@@ -13,13 +12,13 @@ const dropCollider = (c) => { const i = colliders.indexOf(c); if (i >= 0) collid
 
 // ---------- villagers ----------
 const VILLAGERS = {
-  bram: { name: 'Bram, the gardener', isle: 'main', at: ['main', -24, 36], home: ['home', -11, 1.5], tint: 0x9ad06a, trap: 'thorns',
+  bram: { name: 'Bram, the gardener', isle: 'main', at: ['main', -24, 36], home: ['home', -11, 1.5], trap: 'thorns',
     found: ['Is someone there? The thorns grew up around me while I slept. I could not find a way out.', 'Fire! Of course. Thank you, thank you.', 'I am going to Lantern Rest. Come and see me there: I will dig a garden, and you can help it grow.'],
     hint: 'Someone is shut inside a ring of thorns.' },
-  wren: { name: 'Wren, the trader', isle: 'mist', at: ['mist', 22, -8], home: ['home', 12.5, -1.5], tint: 0x7fb6ff, trap: 'ice',
+  wren: { name: 'Wren, the trader', isle: 'mist', at: ['mist', 22, -8], home: ['home', 12.5, -1.5], trap: 'ice',
     found: ['Brr. Brrrr. How long was I in there? The whole shore froze over in one night.', 'I trade things. Useful things. Shiny things. Meet me at Lantern Rest and bring motes.'],
     hint: 'Someone is frozen inside that block of ice.' },
-  moss: { name: 'Moss, the record keeper', isle: 'dusk', at: ['dusk', -20, -30], home: ['home', -4.5, 7.5], tint: 0xc89aff, trap: 'cold',
+  moss: { name: 'Moss, the record keeper', isle: 'dusk', at: ['dusk', -20, -30], home: ['home', -4.5, 7.5], trap: 'cold',
     found: ['Light! Real light. I lost my lantern on the moor and could not find my way back in the dark.', 'I keep records. Of everything. I will put up a board at Lantern Rest for every trial on the isles, and your best times.'],
     hint: 'Someone is huddled by a cold campfire. It needs fire.' },
 };
@@ -45,11 +44,6 @@ export const TRIAL_NAMES = { 'main-torch': 'Emberfall torches', 'main-plates': '
   'gale-run': 'Galecrest sky run', 'gale-plates': 'Galecrest plates', 'dusk-torch': 'Duskmoor torches', 'dusk-nest': 'Duskmoor gloom nest', 'hush-mix': 'Hushpeak fire, water and wind', 'hush-run': 'Hushpeak ring run',
   'main-tower': 'Emberfall watchtower', 'mist-grove': 'Mistmere thirsty grove', 'gale-boulders': 'Galecrest boulders', 'dusk-bowls': 'Duskmoor fire bowls',
   'main-lantern': 'Emberfall Great Ember Tree', 'mist-fish': 'Mistmere fishing', 'gale-harp': 'Galecrest wind harp', 'dusk-stars': 'Duskmoor star stones', 'cinder-ridge': 'Cinderglass ridge', 'rime-spire': 'Rimehollow ice spire', 'clock-bell': 'Clockroot tower bell', 'tide-stack': 'Tidewell sea stack', 'cspout-chimney': 'Spoutfield chimney', 'craft-isle': 'Pumice Drift islet', 'chollow-spire': 'Cinder Hollow spire' };
-
-export function villagerModel(G, tint) {
-  const scn = cloneSkinned(G.assets.keeper.scene); scn.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData = {}; o.material.color.set(tint); } });
-  return { scene: scn, animations: G.assets.keeper.animations };
-}
 
 class Critter {
   constructor(id, def, scene) {
@@ -105,7 +99,7 @@ export class Home {
     this.G = G; const s = G.scene, st = G.state; this.v = {}; this.critters = {}; this.plots = []; this.giftT = 0;
     // the villagers where they are lost
     for (const id in VILLAGERS) {
-      const d = VILLAGERS[id], pos = P(...d.at), k = new Keeper(villagerModel(G, d.tint), pos, s), col = colliders[colliders.length - 1], v = { id, d, k, col, freed: false, trap: null };
+      const d = VILLAGERS[id], pos = P(...d.at), k = new Keeper('v-' + id, pos, s), col = colliders[colliders.length - 1], v = { id, d, k, col, freed: false, trap: null };
       if (d.trap === 'thorns') { v.trap = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = new Bramble(PA(d.at[0], d.at[1], d.at[2], Math.cos(a) * 3.2, Math.sin(a) * 3.2), s, Math.random, 3); G.brambles.push(b); v.trap.push(b); } }
       if (d.trap === 'ice') { const ice = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 0), new THREE.MeshStandardMaterial({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.5, roughness: 0.1, transparent: true, opacity: 0.6, flatShading: true })); ice.position.copy(pos).y += 1.1; ice.scale.y = 1.4; s.add(ice); v.trap = { ice, col: { x: pos.x, z: pos.z, r: 1.6, top: pos.y + 3 }, melt: 0 }; colliders.push(v.trap.col); }
       if (d.trap === 'cold') { const l = new Lantern(90, PA(d.at[0], d.at[1], d.at[2], 2.5, 1.5), s); l.isle = 'dusk'; G.fires.push(l); G.allLamps.push(l); G.lanterns.push(l); v.trap = l; }
@@ -131,7 +125,7 @@ export class Home {
   }
   moveHome(id, quiet) {
     const v = this.v[id], G = this.G; this.freeTrap(v, true); v.k.model.visible = false; dropCollider(v.col);
-    v.home = new Keeper(villagerModel(G, v.d.tint), P(...v.d.home, 0), G.scene); v.atHome = true;
+    v.home = new Keeper('v-' + id, P(...v.d.home, 0), G.scene); v.atHome = true;
     if (id === 'bram') { const base = [[-15.5, 0.5], [-15, 3.8], [-12.6, -2.8]]; base.forEach(([x, z], i) => { const p = new Plot(i, P('home', x, z), G.scene); const sv = G.state.garden[i]; if (sv) { p.g = sv.g; p.wet = sv.wet || 0; } this.plots.push(p); }); }
     if (id === 'wren') { placeProp(G.scene, G.assets.crate_A_big, 'home', 13.8, -3.6, 4.6, 0.3, 0.9); placeProp(G.scene, G.assets.barrel, 'home', 11, -4, 4.6, 0, 0.7); placeProp(G.scene, G.assets.sack, 'home', 14.2, -0.5, 4.6, 1); }
     if (id === 'moss') { const post = new THREE.Group(), wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a5f3c })); for (const sx of [-0.9, 0.9]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.4, 6), wood); m.position.set(sx, 1.2, 0); post.add(m); } const bd = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 0.12), patchLit(new THREE.MeshLambertMaterial({ color: 0xc9a77a }))); bd.position.y = 1.8; bd.castShadow = true; post.add(bd); post.position.copy(P('home', -6.5, 9)); post.rotation.y = 0.5; G.scene.add(post); }

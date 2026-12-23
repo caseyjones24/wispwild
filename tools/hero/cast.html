@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>The cast</title><style>body{margin:0;background:#9fb7c9}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script type="module">
+// Everyone in a row. ?who=stages|ferro,pip,...  &yaw=deg  &anim=Idle  &t=0.4  &cols=8  &close=1 (faces only)
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadCast, Person, looks, EVERYONE, HERO_STAGES, animations } from '/src/cast.js'; import { U } from '/src/shaders.js';
+const Q = new URLSearchParams(location.search), who = Q.get('who') || EVERYONE.join(','), list = who === 'stages' ? HERO_STAGES : who.split(',').map((w) => (w[0] === '#' || /^h\d$/.test(w) ? HERO_STAGES[+w.slice(1)] : looks(w)));
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(innerWidth, innerHeight); R.setPixelRatio(devicePixelRatio); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; document.body.append(R.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0xa9bccb); const sun = new THREE.DirectionalLight(0xfff0d8, 3); sun.position.set(-6, 10, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); s.add(sun, new THREE.HemisphereLight(0xcfe4ff, 0x7a8a5a, 1.7)); U.uGlobal.value = 1;
+const rig = await new GLTFLoader().loadAsync('/assets/models/chars/Mage.glb'); await loadCast(rig, R);
+const cols = +(Q.get('cols') || 8), dx = 1.75, dy = 2.35, close = Q.get('close'); let tris = 0;
+list.forEach((L, i) => { const p = new Person(L), g = p.scene; const k = L.scale || 0.74, sc = close ? 1 : k; g.scale.setScalar(sc); g.position.set((i % cols - (Math.min(cols, list.length) - 1) / 2) * dx, -Math.floor(i / cols) * dy, 0); g.rotation.y = +(Q.get('yaw') || 0) * Math.PI / 180; s.add(g); const m = new THREE.AnimationMixer(g); m.clipAction(animations().find((a) => a.name === (Q.get('anim') || 'Idle'))).play(); m.setTime(+(Q.get('t') || 0.4)); p.blinkT = 5; p.gzT = 9; for (let j = 0; j < 90; j++) p.update(1 / 60, +(Q.get('v') || 0)); p.blinkT = 5; p.update(0.001, +(Q.get('v') || 0)); tris = Math.max(tris, p.body.geometry.userData.tris); });
+const rows = Math.ceil(list.length / cols), W = Math.min(cols, list.length) * dx, H = close ? 0.95 : rows * dy, cam = new THREE.PerspectiveCamera(20, innerWidth / innerHeight, 0.1, 200), cy = close ? 1.62 : -(rows - 1) * dy / 2 + 0.95, d = Math.max(H / 2 / Math.tan(Math.PI / 18), W / 2 / Math.tan(Math.PI / 18) / cam.aspect); cam.position.set(0, cy + d * 0.06, d); cam.lookAt(0, cy, 0); R.render(s, cam); R.render(s, cam); window.__done = tris;
+</script>

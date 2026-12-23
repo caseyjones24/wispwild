@@ -4,7 +4,7 @@ import { groundAt, rampAt, colliders, distToEdge, inWater } from './world.js';
 import { burst, spawn } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
-import { HeroLook } from './hero.js';
+import { HeroLook, HERO_SCALE } from './hero.js';
 
 const SPRINT = 1.5; // how much faster a sprint is than a run
 const LONG_V = 15.5, LONG_UP = 9.5, KICK_UP = 12.6, KICK_OUT = 8.5, POUND_V = 40, POUND_R = 3.4; // long jump, wall kick, ground pound
@@ -12,10 +12,9 @@ const RUN = 8.4, GLIDE_SPEED = 11, JUMP_V = 13.4, G_UP = 31, G_DOWN = 44, GLIDE_
 const v3 = new THREE.Vector3(), v3t = new THREE.Vector3();
 
 export class Player {
-  constructor(gltf, heroGltf, heroMats) {
+  constructor(gltf) {
     this.root = new THREE.Group();
-    this.model = gltf.scene; this.model.scale.setScalar(0.78); this.root.add(this.model);
-    this.model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } if (['Spellbook', 'Spellbook_open', '1H_Wand'].includes(o.name)) o.visible = false; });
+    this.model = gltf.scene; this.model.scale.setScalar(HERO_SCALE); this.root.add(this.model);
     this.mixer = new THREE.AnimationMixer(this.model); this.actions = {};
     for (const c of gltf.animations) this.actions[c.name] = this.mixer.clipAction(c);
     this.cur = null; this.play('Idle', 0);
@@ -24,7 +23,7 @@ export class Player {
     sail.position.y = 1.75; sail.scale.set(1, 0.55, 1); sail.visible = false; this.root.add(sail); this.sail = sail;
     const membrane = new THREE.Mesh(new THREE.CircleGeometry(1.22, 20, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x7fe6ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     sail.add(membrane);
-    this.look = new HeroLook(this, heroGltf, heroMats); // the man himself: he copies the mage's bones
+    this.look = new HeroLook(this); // the man himself, on the mage's bones
 
     this.pos = this.root.position; this.vel = new THREE.Vector3(); this.yaw = Math.PI; this.grounded = false;
     this.coyote = 0; this.jumpBuf = 0; this.gliding = false; this.dodgeT = 0; this.dodgeCd = 0; this.airDodged = false; this.airDodges = 0; this.iframes = 0;
@@ -53,7 +52,7 @@ export class Player {
   // sitting on Loft the skyray: the ray moves us; we only pose and animate
   ridePose(dt, G, roll = 0, pitch = 0) {
     this.iframes -= dt; this.lockT -= dt; this.hurtT -= dt; this.gliding = false; this.sail.visible = false;
-    this.root.rotation.y = this.yaw; this.model.rotation.x = -pitch * 0.8; this.model.rotation.z = -roll; this.model.position.y = -0.5; this.model.scale.setScalar(0.78);
+    this.root.rotation.y = this.yaw; this.model.rotation.x = -pitch * 0.8; this.model.rotation.z = -roll; this.model.position.y = -0.5; this.model.scale.setScalar(HERO_SCALE);
     if (this.lockT <= 0) this.play('Sit_Chair_Idle', 0.2);
     this.model.visible = !(this.iframes > 0 && this.hurtT > 0 && Math.floor(G.time * 20) % 2 === 0);
     this.mixer.update(dt); this.look?.update(dt, G);
@@ -62,7 +61,7 @@ export class Player {
   // hanging on a liana (Swaybough): the liana moves us; we lean along the rope, arms up
   hangPose(dt, G, pitch = 0, roll = 0) {
     this.iframes -= dt; this.lockT -= dt; this.hurtT -= dt; this.dodgeCd -= dt; this.gliding = false; this.sail.visible = false; this.grounded = false; this.standingOn = null;
-    this.root.rotation.y = this.yaw; this.model.rotation.set(pitch, 0, roll); this.model.position.y = 0; this.model.scale.setScalar(0.78);
+    this.root.rotation.y = this.yaw; this.model.rotation.set(pitch, 0, roll); this.model.position.y = 0; this.model.scale.setScalar(HERO_SCALE);
     if (this.lockT <= 0) this.play('Jump_Idle', 0.15);
     this.model.visible = !(this.iframes > 0 && this.hurtT > 0 && Math.floor(G.time * 20) % 2 === 0);
     this.mixer.update(dt); this.look?.update(dt, G);
@@ -207,7 +206,7 @@ export class Player {
     const sp = Math.hypot(v.x, v.z);
     const tilt = this.gliding ? 0.5 : 0; this.model.rotation.x += (tilt - this.model.rotation.x) * Math.min(1, dt * 8);
     this.sail.visible = this.gliding; if (this.gliding) { this.sail.rotation.x = -1.1; this.sail.scale.x = 1 + Math.sin(G.time * 9) * 0.04; if (Math.random() < 0.5) spawn(v3.set(p.x + (Math.random() - 0.5) * 2, p.y + 1.6, p.z + (Math.random() - 0.5) * 2), { x: 0, y: 0.5, z: 0 }, { color: 0x9fefff, life: 0.5, size: 0.22 }); }
-    const sq = this.landT > 0 ? 1 - this.landT * 1.6 : 1; this.model.scale.set(0.78 / Math.sqrt(sq), 0.78 * sq, 0.78 / Math.sqrt(sq));
+    const sq = this.landT > 0 ? 1 - this.landT * 1.6 : 1; this.model.scale.set(HERO_SCALE / Math.sqrt(sq), HERO_SCALE * sq, HERO_SCALE / Math.sqrt(sq));
     if (this.lockT <= 0) {
       if (this.grounded) {
         if (sp > 0.6) { if (this.sprint && sp > RUN && Math.random() < dt * 14) spawn(v3.set(p.x - Math.sin(this.yaw) * 0.5, p.y + 0.1, p.z - Math.cos(this.yaw) * 0.5), { x: 0, y: 0.6, z: 0 }, { color: G.blades && this.sprintT > 2.5 ? 0xbfe4f6 : 0xe8dcc0, life: 0.45, size: 0.35 }); this.play(this.sprint ? 'Running_B' : 'Running_A', 0.12, false, 0.75 + Math.min(sp, RUN * 1.1) / RUN * 0.55); if ((this.stepT -= dt * sp) <= 0) { this.stepT = 2.6; sfx('step'); if (this.wading) burst(p, { n: 5, color: 0xbff4ff, speed: 2, life: 0.4, size: 0.3, flat: true, up: 1 }); else spawn(v3.set(p.x, p.y + 0.1, p.z), { x: 0, y: 0.6, z: 0 }, { color: 0xd8cfb8, life: 0.35, size: 0.3 }); } }

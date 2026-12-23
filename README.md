@@ -129,7 +129,7 @@ If the picture stutters, open the pause menu and set picture quality to Low. The
 
 ## Credits
 
-- Character models: KayKit Adventurers by Kay Lousberg, CC0. Licence in `assets/models/chars/`.
+- The hero and the people: made in code for this game (`assets/cast/`), CC0. They move with the skeleton and animations of KayKit Adventurers by Kay Lousberg, CC0. Licence in `assets/models/chars/`.
 - Buildings, trees, rocks and props: KayKit Medieval Hexagon Pack by Kay Lousberg, CC0. Licence in `assets/models/world/`.
 - 3D engine: three.js, MIT licence. Licence in `vendor/three/`.
 - All sound is generated in code. There are no audio files.

@@ -1,4 +1,0 @@
-// node game.js outprefix query '[["name","js to run"],...]' : pictures of the hero in the game itself (frozen loop, __sim steps it)
-const { chromium } = require('playwright'); (async () => { const [out, query, js] = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
-  p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto(`http://localhost:${process.env.PORT || 8123}/index.html?sim=1&nodyn=1&fresh=1&autostart=1&${query}`); await p.waitForFunction(() => window.__G?.ready, null, { timeout: 60000 });
-  for (const [n, code] of JSON.parse(js)) { console.log(n, JSON.stringify(await p.evaluate(`(()=>{const G=__G,pl=G.player,cam=__cam,S=__sim;${code}})()`))); await p.waitForTimeout(1500); await p.screenshot({ path: `${out}${n}.png` }); } await b.close(); })();

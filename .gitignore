@@ -2,4 +2,3 @@ node_modules/
 *.log
 .DS_Store
 tools/*.png
-docs/charm-test/models/

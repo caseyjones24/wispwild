@@ -1,5 +1,7 @@
 // Things that live on the islands: wisps, motes, braziers, brambles, gloomlings, the heartstone, the keeper.
 import * as THREE from 'three';
+import { Person, looks, animations } from './cast.js';
+import { makeStaff, Flame } from './hero.js';
 import { P, PA, PW, groundAt, colliders, POND, HUSH_TIERS, CRESTS, ARENA_R, ROADS, islandScale, placeProp, levelAt, LEVEL_OF } from './world.js';
 import { placeNew } from './levels.js';
 import { patchLit, patchTree } from './shaders.js';
@@ -513,17 +515,27 @@ export class Heart {
 }
 
 // ---------- the keeper ----------
-export class Keeper {
-  constructor(gltf, pos, scene) {
-    this.pos = pos.clone(); this.model = gltf.scene; this.model.scale.setScalar(0.78); this.model.position.copy(pos); this.model.rotation.y = 0.6;
-    this.model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } if (['Knife_Offhand', '1H_Crossbow', '2H_Crossbow', 'Knife', 'Throwable'].includes(o.name)) o.visible = false; });
-    patchTree(this.model);
-    this.mixer = new THREE.AnimationMixer(this.model); const clip = gltf.animations.find((a) => a.name === 'Idle'); if (clip) this.mixer.clipAction(clip).play();
-    this.cheer = gltf.animations.find((a) => a.name === 'Cheer');
+export class Keeper { // anyone you can talk to: `who` is a look in cast.js
+  constructor(who, pos, scene) {
+    const L = looks(who), p = this.person = new Person(L); this.pos = pos.clone(); this.model = p.scene; this.model.scale.setScalar(L.scale || 0.84); this.model.position.copy(pos); this.model.rotation.y = 0.6;
+    this.mixer = new THREE.AnimationMixer(this.model); const act = (n) => { const c = animations().find((a) => a.name === n); return c && this.mixer.clipAction(c); };
+    this.idle = act('Idle'); this.cheer = act('Cheer'); this.idle?.play(); this.mixer.setTime(Math.random() * 2); this.cheerT = 0; this.met = false;
+    if (L.staff) { this.staff = makeStaff(L.staff); p.b.handslotr.add(this.staff); this.flame = new Flame(0xffc060); scene.add(this.flame.g); this.flame.g.userData.global = false; this.flame.g.position.copy(pos); }
     scene.add(this.model); colliders.push({ x: pos.x, z: pos.z, r: 0.6, top: pos.y + 2 });
   }
-  update(dt, G) { this.mixer.update(dt); const d = G.player.pos.clone().sub(this.pos); if (d.length() < 9) { const want = Math.atan2(d.x, d.z); let dd = want - this.model.rotation.y; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); this.model.rotation.y += dd * Math.min(1, dt * 4); } }
+  greet() { if (!this.cheer || this.cheerT > 0) return; this.cheerT = Math.min(1.6, this.cheer.getClip().duration); this.cheer.reset().setLoop(THREE.LoopOnce, 1); this.cheer.clampWhenFinished = true; this.cheer.crossFadeFrom(this.idle, 0.2, false).play(); }
+  update(dt, G) {
+    const dx = G.player.pos.x - this.pos.x, dz = G.player.pos.z - this.pos.z, d = Math.hypot(dx, dz, G.player.pos.y - this.pos.y); if (d > 70) { this.met = false; return; } this.mixer.update(dt);
+    if (d < 9) { let dd = Math.atan2(dx, dz) - this.model.rotation.y; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); this.model.rotation.y += dd * Math.min(1, dt * 4); }
+    if (d < 6 && !this.met) { this.met = true; this.greet(); } if (this.cheerT > 0 && (this.cheerT -= dt) <= 0) { this.idle.reset().play(); this.idle.crossFadeFrom(this.cheer, 0.3, false); }
+    const p = this.person; p.joy += ((d < 5 ? 0.6 : 0) - p.joy) * Math.min(1, dt * 3); p.update(dt);
+    if (this.staff) { // planted beside them, its lamp alight
+      const S = this.staff, sl = S.parent, k = this.cheerT > 0 ? 0 : 1; this.sw = (this.sw ?? 1) + (k - (this.sw ?? 1)) * Math.min(1, dt * 8); this.model.updateWorldMatrix(true, true); sl.getWorldQuaternion(kq1).invert(); this.model.getWorldQuaternion(kq2); kq1.multiply(kq2).multiply(kq2.setFromEuler(ke.set(0.05, 0.2, 0.10, 'YXZ'))); S.quaternion.slerpQuaternions(kq3, kq1, this.sw);
+      const h = this.model.worldToLocal(sl.getWorldPosition(kv)).y; S.position.set(0, this.sw * (0.87 - h), 0).applyQuaternion(S.quaternion); S.updateMatrixWorld(true); S.localToWorld(this.flame.g.position.copy(S.userData.top)); this.flame.update(G.time, 1.2); this.flame.g.visible = this.model.visible;
+    }
+  }
 }
+const kq1 = new THREE.Quaternion(), kq2 = new THREE.Quaternion(), kq3 = new THREE.Quaternion(), ke = new THREE.Euler(), kv = new THREE.Vector3();
 
 // ---------- level layout ----------
 export function populate(G, assets, rand) {
@@ -595,7 +607,7 @@ export function populate(G, assets, rand) {
   G.allLamps = G.braziers.concat(G.springs, G.chimes, G.pyres, G.lanterns, G.arenaLamps);
   G.heart3 = new Heart(P('arena', 0, 0), s, 0.7);
   G.hush = new Hush(P('arena', 0, 0), s);
-  G.keeper = new Keeper(assets.keeper, P('home', -1.5, -0.5), s);
+  G.keeper = new Keeper('sable', P('home', -1.5, -0.5), s);
   G.gloomlings = [[-6, 22], [10, 12], [-12, 6], [14, -8], [-16, -22], [6, -24], [-6, -36], [-1, -44], [-9, -42], [30, -18], [-36, 10], [28, 30]].map(([x, z]) => new Gloomling(P('main', x, z), s))
     .concat([[-12, 25], [-30, -14], [-6, -33], [31, 10], [0, -11], [9, 9], [-28, 22]].map(([x, z]) => new Gloomling(P('mist', x, z), s, 'mist')))
     .concat([[10, 33], [26, -10]].map(([x, z]) => new Gloomshell(P('mist', x, z), s, 'mist')))
