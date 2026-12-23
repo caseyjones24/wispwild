@@ -25,7 +25,9 @@ The owner asked why other AI-made games look better. The answer we agreed on: st
 - The shadow map moves in whole texels, so shadow edges do not crawl as you run.
 - Not measured on the Xbox. If it is slow, cut in this order: `leaves` in `plant()`, the 1.5 grass multiplier for `RICH`, the FinishPass sample count.
 
-Hero redesign: `docs/hero-concepts/` holds ten turnable concepts (`heroes.js`, built with `kit.js`; open its `index.html` through the server). The owner has not picked one yet. They are standing figures with no skeleton: the chosen one still has to be rigged to the player's animations (`HeroLook` in `hero.js`).
+**Hero, work in progress, not approved.** The owner turned down the ten concepts and asked for a classic, detailed, less cartoony hero. A realistic one is wired into the game (`src/hero.js`, `assets/hero/`; the unseen stock mage still drives the animation). The owner then said he does not match the world. Proposed and unanswered: keep his proportions and outfit but paint him, and rebuild the keeper, wisps, rocks and buildings of Emberfall in the same style, starting with one test picture. The playtest and padtest have not been run with this hero, and the closer camera (7.8, was 9.5) and the cloak's height limit have not been looked at. `tools/hero/view.html`, `shot.js` and `game.js` take pictures of him; `tools/hero/build/` holds the Blender Python scripts (kept for reference: their paths point at a scratch folder and they need the MakeHuman and Poly Haven downloads).
+
+Earlier: `docs/hero-concepts/` holds ten turnable concepts (`heroes.js`, built with `kit.js`; open its `index.html` through the server). The owner has not picked one yet. They are standing figures with no skeleton: the chosen one still has to be rigged to the player's animations (`HeroLook` in `hero.js`).
 
 ## The owner's brief
 

@@ -12,7 +12,7 @@ const RUN = 8.4, GLIDE_SPEED = 11, JUMP_V = 13.4, G_UP = 31, G_DOWN = 44, GLIDE_
 const v3 = new THREE.Vector3(), v3t = new THREE.Vector3();
 
 export class Player {
-  constructor(gltf, keeperGltf) {
+  constructor(gltf, heroGltf, heroMats) {
     this.root = new THREE.Group();
     this.model = gltf.scene; this.model.scale.setScalar(0.78); this.root.add(this.model);
     this.model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } if (['Spellbook', 'Spellbook_open', '1H_Wand'].includes(o.name)) o.visible = false; });
@@ -24,7 +24,7 @@ export class Player {
     sail.position.y = 1.75; sail.scale.set(1, 0.55, 1); sail.visible = false; this.root.add(sail); this.sail = sail;
     const membrane = new THREE.Mesh(new THREE.CircleGeometry(1.22, 20, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x7fe6ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     sail.add(membrane);
-    if (keeperGltf) this.look = new HeroLook(this, keeperGltf); // hood, colours, scarf, staff glow
+    this.look = new HeroLook(this, heroGltf, heroMats); // the man himself: he copies the mage's bones
 
     this.pos = this.root.position; this.vel = new THREE.Vector3(); this.yaw = Math.PI; this.grounded = false;
     this.coyote = 0; this.jumpBuf = 0; this.gliding = false; this.dodgeT = 0; this.dodgeCd = 0; this.airDodged = false; this.airDodges = 0; this.iframes = 0;

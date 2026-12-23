@@ -15,6 +15,7 @@ import { initAudio, updateAudio, sfx, setAwake, setMusic } from './audio.js';
 import { initInput, pollInput, consumeMouse, input, rumble } from './input.js';
 import { ui, WISP_INFO, VIEW_BTN, DPAD_UP } from './ui.js';
 import { Player } from './player.js';
+import { heroEnv, heroMaterials, loadHeroTextures } from './hero.js';
 import { populate, Motes, Keeper, Gloomling, Gloomwing } from './entities.js';
 import { Spells, COOLDOWN, comboKey } from './spells.js';
 import { Quests, BLOSSOMS_PER_HEART } from './quests.js';
@@ -234,7 +235,7 @@ function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if
 
 // ---------- camera ----------
 G.snapCamera = () => updateCamera(0, true);
-const cam = window.__cam = { yaw: 0, pitch: 0.32, dist: 9.5, target: new THREE.Vector3(), idle: 0, distNow: 9.5 };
+const cam = window.__cam = { yaw: 0, pitch: 0.27, dist: 7.8, target: new THREE.Vector3(), idle: 0, distNow: 7.8 };
 const camPos = new THREE.Vector3(), CAM_MIN = 5;
 G.cam = cam;
 function updateCamera(dt, snap = false) {
@@ -249,7 +250,7 @@ function updateCamera(dt, snap = false) {
     }
     cam.pitch = Math.min(1.15, Math.max(-0.85, cam.pitch)); // below level the view turns up toward the sky
   }
-  const wantDist = G.cut ? 20 : G.ray?.riding ? 13 : (pl.gliding ? 11.5 : 9.5); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
+  const wantDist = G.cut ? 20 : G.ray?.riding ? 13 : (pl.gliding ? 10 : 7.8); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
   const tx = pl.pos.x, ty = pl.pos.y + 1.7, tz = pl.pos.z;
   if (snap) cam.target.set(tx, ty, tz); else { const k = Math.min(1, dt * 12); cam.target.x += (tx - cam.target.x) * k; cam.target.z += (tz - cam.target.z) * k; cam.target.y += (ty - cam.target.y) * Math.min(1, dt * 7); }
   const cp = Math.cos(cam.pitch);
@@ -828,7 +829,7 @@ async function boot() {
   const step = (f) => { ui.loadProgress(f); return new Promise((r) => setTimeout(r, 0)); }; // let the bar redraw between the long steps
   const loader = new GLTFLoader(manager), get = (u) => loader.loadAsync(u);
   const worldNames = ['tree_single_A', 'tree_single_B', 'rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E', 'cloud_big', 'cloud_small', 'waterlily_A', 'waterplant_A', 'building_home_A_blue', 'building_home_B_blue', 'building_windmill_blue', 'building_well_blue', 'building_destroyed', 'barrel', 'crate_A_big', 'tent', 'flag_blue', 'sack', 'wheelbarrow'];
-  const [mage, keeper, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), get('assets/models/chars/Rogue_Hooded.glb'), ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
+  const [mage, heroGltf, heroTex, keeper, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), get('assets/hero/hero.glb'), loadHeroTextures(), get('assets/models/chars/Rogue_Hooded.glb'), ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
   const assets = G.assets = { keeper }; worldNames.forEach((n, i) => { assets[n] = models[i].scene; });
 
   load(); if (params.get('fresh')) G.state = freshState();
@@ -844,7 +845,7 @@ async function boot() {
   if (params.get('awake')) Object.assign(G.state, { braziers: [1, 1, 1], heart: true, lighthouse: true });
   initFx(scene); setFxScale(innerHeight * renderer.getPixelRatio());
   await step(0.64); buildWorld(scene, assets, quality); await step(0.8);
-  G.player = new Player(mage, keeper); scene.add(G.player.root);
+  G.player = new Player(mage, heroGltf, heroMaterials(heroTex, heroEnv(renderer), quality === 0)); scene.add(G.player.root);
   G.motes = new Motes(scene); G.spells = new Spells(G);
   populate(G, assets, rng(99)); await step(0.88);
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
