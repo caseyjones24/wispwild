@@ -325,7 +325,22 @@ export class Bramble {
 
 // ---------- gloomlings ----------
 // Shared by every spell: .pos .vel .air .dead .soak .hitT .isle and damage()/die()/freeze(). Variants below override the parts that differ.
-const gloomGeo = new THREE.SphereGeometry(0.8, 14, 10), eyeGeo = new THREE.SphereGeometry(0.13, 6, 5), iceGeo = new THREE.IcosahedronGeometry(1.25, 0);
+// Gloom is soot with a will: a soft dark body with smoke curling off its head, edged in violet light, and sulky glowing eyes.
+export function gloomMat(o = {}) {
+  const m = new THREE.MeshLambertMaterial({ color: 0x241b36, emissive: 0x180f2e, ...o }), rim = new THREE.Color(o.rim ?? 0x8f6cff); delete m.rim;
+  m.onBeforeCompile = (sh) => { sh.uniforms.uRim = { value: rim }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;').replace('#include <opaque_fragment>', 'float rimF = 1.0 - clamp(dot(normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0), normalize(vViewPosition)), 0.0, 1.0); outgoingLight += uRim * (pow(rimF, 2.6) * 0.75 + pow(rimF, 9.0) * 0.6);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'gloom'; return m;
+}
+// A ball of radius r pulled up into tufts: [angle, lean out, length, width]
+export function sootGeo(r, tufts, flat = 0.82) {
+  const g = new THREE.SphereGeometry(r, 40, 28), p = g.attributes.position, v = new THREE.Vector3(), d = new THREE.Vector3(), o = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = o.copy(v).divideScalar(r), y0 = v.y; if (v.y < 0) v.y *= flat; const bump = Math.sin(n.x * 5 + 1) * Math.sin(n.z * 5 + 2) * 0.03 * r; v.addScaledVector(n, bump);
+    for (const [a, out, len, w] of tufts) { d.set(Math.cos(a) * Math.sin(out), Math.cos(out), Math.sin(a) * Math.sin(out)); const k = Math.max(0, 1 - Math.acos(Math.min(1, n.dot(d))) / w), h = k * k * (3 - 2 * k) * k * len; v.addScaledVector(d, h); v.z -= h * h * 0.55 / r; v.x += Math.sin(a) * h * h * 0.25 / r; } p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); // close the seam the sphere's own edge leaves
+  const n = g.attributes.normal; for (let y = 0; y <= 28; y++) { const a = y * 41, b = a + 40; v.fromBufferAttribute(n, a).add(d.fromBufferAttribute(n, b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); } return g;
+}
+// An eye with a heavy lid, so it looks sulky rather than startled. `s` is the side, for the slant.
+export function sulkEye(r, s, lid = 0.25, slant = 0.45) { const g = new THREE.SphereGeometry(r, 18, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), top = r * lid + x * s * slant; let y = p.getY(i) * 1.15; if (y > top) y = top; p.setXYZ(i, x, y, p.getZ(i) * 0.45); } g.computeVertexNormals(); return g; }
+const gloomGeo = sootGeo(0.8, [[1.2, 0.18, 0.62, 0.62], [3.6, 0.62, 0.42, 0.5], [5.6, 0.6, 0.46, 0.5], [2.4, 0.95, 0.26, 0.42]]), eyeGeo = new THREE.SphereGeometry(0.13, 12, 9), sulkL = sulkEye(0.17, -1), sulkR = sulkEye(0.17, 1), footGeo = new THREE.SphereGeometry(0.2, 14, 9).scale(1, 0.6, 1.35), iceGeo = new THREE.IcosahedronGeometry(1.25, 0);
 const iceMat = new THREE.MeshStandardMaterial({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.6, roughness: 0.15, transparent: true, opacity: 0.6, flatShading: true });
 export class Gloomling {
   constructor(pos, scene, isle = 'main') {
@@ -336,8 +351,8 @@ export class Gloomling {
     scene.add(g); placeNew(g);
   }
   build(g) {
-    this.body = new THREE.Mesh(gloomGeo, new THREE.MeshLambertMaterial({ color: 0x1a1426, emissive: 0x180f2e })); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
-    const em = new THREE.MeshBasicMaterial({ color: 0xe8e2ff }); for (const s of [-1, 1]) { const e = new THREE.Mesh(eyeGeo, em); e.position.set(s * 0.3, 0.95, 0.66); g.add(e); }
+    this.body = new THREE.Mesh(gloomGeo, gloomMat()); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
+    const em = new THREE.MeshBasicMaterial({ color: 0xf0e8ff }); for (const s of [-1, 1]) { const e = new THREE.Mesh(s < 0 ? sulkL : sulkR, em); e.position.set(s * 0.29, 0.9, 0.7); e.rotation.y = s * 0.38; g.add(e); const f = new THREE.Mesh(footGeo, this.body.material); f.position.set(s * 0.34, 0.1, 0.22); g.add(f); }
     const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW.tex, color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false })); aura.scale.setScalar(4.2); aura.position.y = 0.7; g.add(aura);
   }
   blocks() { return false; } // armoured variants turn some hits away
@@ -398,14 +413,18 @@ export class Gloomling {
 }
 
 // Gloomshell: slow and armoured. Spells bounce off until it is thrown into the air and lands on its back.
+const hornGeo = (() => { const g = new THREE.CylinderGeometry(0.012, 0.17, 0.62, 14, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / 0.62 + 0.5; p.setXYZ(i, p.getX(i) + t * t * 0.16, p.getY(i) + 0.27, p.getZ(i)); } g.computeVertexNormals(); return g; })(), shellLip = new THREE.TorusGeometry(0.95, 0.085, 10, 36);
+let shellG; const shellGeo = () => { if (shellG) return shellG; // a dome of overlapping plates, dark in the seams
+  const g = new THREE.SphereGeometry(0.95, 70, 30, 0, Math.PI * 2, 0, 1.72), p = g.attributes.position, c = new Float32Array(p.count * 3), v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const th = Math.acos(Math.min(1, v.y / 0.95)), a = Math.atan2(v.z, v.x), row = th / 0.52, k = Math.floor(row), n = [1, 6, 10, 12][Math.min(3, k)], u = Math.abs((((a / 6.2832 * n + k * 0.5) % 1) + 1) % 1 - 0.5) * 2, w = Math.abs(row - k - 0.5) * 2, e = k ? Math.max(u ** 6, w ** 5) : w ** 5 * (row > 0.5 ? 1 : 0), q = 1 - 0.55 * e; v.multiplyScalar(1 + 0.05 * (1 - e)); p.setXYZ(i, v.x, v.y, v.z); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = q; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); return shellG = g; };
 export class Gloomshell extends Gloomling {
   constructor(pos, scene, isle) { super(pos, scene, isle); this.hp = 3; this.speed = 3.1; this.reach = 1.9; this.reward = 6; this.flipped = 0; this.thrown = false; }
   build(g) {
     super.build(g); this.inner = new THREE.Group(); g.add(this.inner); g.scale.setScalar(1.35);
-    const shellM = new THREE.MeshLambertMaterial({ color: 0x4a4560, emissive: 0x15121f, flatShading: true });
-    this.shell = new THREE.Group(); const dome = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 5, 0, 6.3, 0, 1.75), shellM); dome.castShadow = true; this.shell.add(dome);
-    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, sp = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.6, 4), shellM); sp.position.set(Math.cos(a) * 0.62, 0.62, Math.sin(a) * 0.62); sp.rotation.set(Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7); this.shell.add(sp); }
-    const top = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.7, 4), shellM); top.position.y = 1.15; this.shell.add(top);
+    const shellM = gloomMat({ color: 0x6a6288, emissive: 0x1c1730, vertexColors: true, rim: 0x9a90d8 }), hornM = gloomMat({ color: 0xb8aed0, emissive: 0x221c34, rim: 0xd8d0ff });
+    this.shell = new THREE.Group(); const dome = new THREE.Mesh(shellGeo(), shellM); dome.castShadow = true; this.shell.add(dome);
+    const lip = new THREE.Mesh(shellLip, hornM); lip.rotation.x = Math.PI / 2; lip.position.y = -0.13; this.shell.add(lip);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.45, sp = new THREE.Mesh(hornGeo, hornM); sp.position.set(Math.cos(a) * 0.72, 0.5, Math.sin(a) * 0.72); sp.rotation.set(0, -a, -0.85, 'YXZ'); sp.castShadow = true; this.shell.add(sp); }
+    const top = new THREE.Mesh(hornGeo, hornM); top.position.y = 0.84; top.scale.setScalar(1.35); this.shell.add(top);
     this.shell.position.y = 0.72; g.add(this.shell);
   }
   blocks(heavy) { return this.flipped <= 0 && !heavy; }
@@ -419,13 +438,17 @@ export class Gloomshell extends Gloomling {
 }
 
 // Gloomwing: hovers out of reach and swoops. A gust of wind knocks it out of the sky.
+const wingBody = sootGeo(0.55, [[0.15, 0.62, 0.5, 0.42], [2.99, 0.62, 0.5, 0.42], [1.57, 2.4, 0.2, 0.5]], 1); // two ears
+const wingG = (() => { // a bat's wing: a bony front edge, three fingers, a scalloped hem
+  const g = new THREE.PlaneGeometry(1, 1, 24, 7), p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, t = 0.5 - p.getY(i), f = u * 3, sc = Math.abs(Math.sin(f * Math.PI)), front = 0.34 + 0.34 * Math.sin(u * 2.2) - 0.62 * u * u, back = -0.52 - 0.14 * Math.sin(u * 3.1) + 0.2 * sc * (1 - u * 0.4) + 0.50 * u ** 5, z = front + (back - front) * t, bone = Math.max(0, 1 - Math.min(Math.abs(f - Math.round(f)) * 9, t * 9));
+    p.setXYZ(i, u * 1.95, 0.32 * Math.sin(u * 2.4) - 0.12 * sc * t * (1 - u) + bone * 0.02, z); const q = 0.35 + 0.65 * bone; c.push(0.16 * q + 0.14 * t, 0.10 * q + 0.07 * t, 0.26 * q + 0.30 * t); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; })();
 export class Gloomwing extends Gloomling {
   constructor(pos, scene, isle) { super(pos, scene, isle); this.hp = 2; this.reward = 4; this.hover = 4.4; this.mode = 'drift'; this.mt = Math.random() * 2; this.dive = new THREE.Vector3(); this.pos.y += this.hover; this.ang = Math.random() * 6.28; }
   build(g) {
-    this.body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), new THREE.MeshLambertMaterial({ color: 0x1a1426, emissive: 0x180f2e })); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
-    const em = new THREE.MeshBasicMaterial({ color: 0xffe9a0 }); for (const s of [-1, 1]) { const e = new THREE.Mesh(eyeGeo, em); e.position.set(s * 0.22, 0.85, 0.46); g.add(e); }
-    const wingG = new THREE.BufferGeometry(); wingG.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.35, 1.7, 0.25, 0, 0, 0, -0.45, 1.7, 0.25, 0, 1.2, -0.1, -0.7, 0, 0, -0.45], 3)); wingG.computeVertexNormals();
-    const wm = new THREE.MeshLambertMaterial({ color: 0x2a2140, emissive: 0x120c22, side: THREE.DoubleSide, flatShading: true }); this.wings = [];
+    this.body = new THREE.Mesh(wingBody, gloomMat()); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
+    const em = new THREE.MeshBasicMaterial({ color: 0xffe9a0 }); for (const s of [-1, 1]) { const e = new THREE.Mesh(s < 0 ? sulkL : sulkR, em); e.scale.setScalar(0.85); e.position.set(s * 0.22, 0.84, 0.49); e.rotation.y = s * 0.4; g.add(e); }
+    const wm = gloomMat({ color: 0xffffff, emissive: 0x120c22, side: THREE.DoubleSide, vertexColors: true }); this.wings = [];
     for (const s of [-1, 1]) { const w = new THREE.Mesh(wingG, wm); w.scale.x = s; w.position.set(s * 0.35, 0.8, 0); w.castShadow = true; g.add(w); this.wings.push(w); }
   }
   update(dt, G) {
@@ -466,9 +489,9 @@ const orbGeo = new THREE.SphereGeometry(0.5, 8, 6), ringGeo = new THREE.TorusGeo
 export class Hush extends Gloomling {
   constructor(pos, scene) { super(pos, scene, 'hush'); this.scene = scene; this.base = pos.clone(); this.maxHp = this.hp = 12; this.state = 'sleep'; this.timer = 0; this.cycle = 0; this.took = 0; this.orbT = 2; this.ringT = 5; this.orbs = []; this.rings = []; this.pos.y = pos.y + 6.5; this.boss = true; this.obj.position.copy(this.pos); }
   build(g) {
-    this.body = new THREE.Mesh(new THREE.SphereGeometry(2.6, 18, 12), new THREE.MeshLambertMaterial({ color: 0x120d1c, emissive: 0x150c28 })); this.body.castShadow = true; g.add(this.body);
+    this.body = new THREE.Mesh(sootGeo(2.6, [[1.4, 0.1, 2.3, 0.5], [3.5, 0.55, 1.7, 0.45], [5.8, 0.55, 1.7, 0.45], [2.6, 0.95, 1.2, 0.4], [0.5, 0.95, 1.2, 0.4], [4.7, 0.9, 1.4, 0.4]], 0.9), gloomMat({ color: 0x1c142c, emissive: 0x150c28 })); this.body.castShadow = true; g.add(this.body);
     this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 1), new THREE.MeshBasicMaterial({ color: 0xffd27a })); this.core.visible = false; g.add(this.core);
-    const em = new THREE.MeshBasicMaterial({ color: 0xf2ecff }); this.eyes = []; for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 6), em); e.position.set(s * 0.95, 0.55, 2.3); g.add(e); this.eyes.push(e); }
+    const em = new THREE.MeshBasicMaterial({ color: 0xf2ecff }); this.eyes = []; for (const s of [-1, 1]) { const e = new THREE.Mesh(sulkEye(0.44, s, 0.2, 0.5), em); e.position.set(s * 0.95, 0.55, 2.3); g.add(e); this.eyes.push(e); }
     this.shroud = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW.tex, color: 0x000000, transparent: true, opacity: 0.8, depthWrite: false })); this.shroud.scale.setScalar(15); g.add(this.shroud);
     this.shards = []; const sm = new THREE.MeshLambertMaterial({ color: 0x241a38, emissive: 0x1a0f30, flatShading: true }); for (let i = 0; i < 8; i++) { const sh = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), sm); sh.scale.y = 2; g.add(sh); this.shards.push(sh); }
   }
@@ -519,24 +542,39 @@ export class Hush extends Gloomling {
 const ui_banner = (G, a, b, c) => G.banner(a, b, c);
 
 // ---------- the heartstone ----------
+// The heartstone's parts, shared by every isle: a worn round dais of fitted stones, a cut gem, three standing stones with a glyph each.
+const once = (f) => { const m = {}; return (k = 0) => m[k] ??= f(k); };
+const daisGeo = once(() => { const g = new THREE.RingGeometry(0.001, 1, 120, 44), p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const q = Math.hypot(p.getX(i), p.getY(i)), a = Math.atan2(p.getY(i), p.getX(i)); let r = q * 6.05, y = r < 4.95 ? 0.45 : r < 5.15 ? 0.45 - (r - 4.95) * 0.9 : r < 5.6 ? 0.26 : 0.26 - (r - 5.6) * 1.9; let seam = 0;
+    for (const e of [1.5, 3.05, 3.75, 4.95]) seam = Math.max(seam, 1 - Math.abs(r - e) / 0.09); const n = r < 1.5 ? 0 : r < 3.05 ? 9 : r < 3.75 ? 0 : r < 5 ? 18 : 24; if (n) { const u = ((a / 6.2832 * n + 100.31) % 1), d = Math.min(u, 1 - u) / n * 6.2832 * r; seam = Math.max(seam, 1 - d / 0.07); } seam = Math.max(0, seam);
+    const w = n ? Math.floor(a / 6.2832 * n + 100.31) : 0, tone = 0.88 + 0.16 * Math.abs(Math.sin(w * 12.9 + n)); y -= seam * 0.05; p.setXYZ(i, Math.cos(a) * r, y, -Math.sin(a) * r); const t = tone * (1 - seam * 0.5); c.push(t, t, t); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; });
+const gemGeo = once(() => { const R = [[0.001, -3.3], [0.72, -1.5], [1.42, -0.1], [1.42, 0.25], [0.95, 1.7], [0.34, 2.75], [0.001, 3.1]], N = 7, pos = [], idx = []; R.forEach(([r, y], k) => { for (let i = 0; i < N; i++) { const a = (i + (k % 2) * 0.5) / N * 6.2832, j = 1 + 0.09 * Math.sin(i * 4.1 + k * 2.3); pos.push(Math.cos(a) * r * j, y + 0.12 * Math.sin(i * 2.7 + k), Math.sin(a) * r * j); } }); for (let k = 0; k < R.length - 1; k++) for (let i = 0; i < N; i++) { const j = (i + 1) % N, a = k * N + i, b = k * N + j, c = a + N, d = b + N; if (k % 2) idx.push(a, d, b, a, c, d); else idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const f = g.toNonIndexed(), P = f.attributes.position, A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N1 = new THREE.Vector3(); for (let i = 0; i < P.count; i += 3) { A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); C.fromBufferAttribute(P, i + 2); N1.copy(B).sub(A).cross(v3.copy(C).sub(A)); if (N1.dot(v3.copy(A).add(B).add(C)) < 0) { P.setXYZ(i + 1, C.x, C.y, C.z); P.setXYZ(i + 2, B.x, B.y, B.z); } } f.computeVertexNormals(); return f; }); // every facet faces out
+const steleGeo = once(() => { const g = new THREE.BoxGeometry(0.62, 2.5, 1.15, 6, 16, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i) + 1.25, z = p.getZ(i); const t = y / 2.5, u = z / 0.575; const w = 1.12 - 0.22 * t, top = 2.62 - 0.5 * u * u + 0.12 * u; y = Math.min(y, 1.7) + Math.max(0, y - 1.7) / 0.8 * (top - 1.7); const k = Math.max(Math.abs(x) / 0.31, 0) ** 6 * Math.abs(u) ** 6; x *= w * (1 - k * 0.22); z *= w * (1 - k * 0.1) + 0.03 * Math.sin(y * 5 + x * 3); p.setXYZ(i, x + 0.02 * Math.sin(y * 4 + z * 5), y, z); } g.computeVertexNormals(); return g; });
+const glyphGeo = once((k) => { // a rising sun, a spiral, a sprout: cut right through, so it shows from both sides
+  const L = [[...Array(15)].map((_, i) => { const a = i / 14 * Math.PI; return [Math.cos(a) * 0.2, 1.25 + Math.sin(a) * 0.2]; }), [...Array(30)].map((_, i) => { const a = i / 29 * 11, r = 0.03 + i / 29 * 0.25; return [Math.cos(a) * r, 1.45 + Math.sin(a) * r]; }), [[0, 0.95], [0.02, 1.2], [0, 1.45], [-0.12, 1.62], [-0.27, 1.68]]][k], M = [[[-0.3, 1.22], [0, 1.22], [0.3, 1.22]], [[-0.2, 1.0], [0, 0.98], [0.2, 1.0]], [[0, 1.38], [0.12, 1.56], [0.27, 1.6]]][k], X = [[[0, 1.6], [0, 1.68], [0, 1.76]], null, null][k], o = [];
+  for (const l of [L, M, X]) if (l) for (const s of [-1, 1]) o.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l.map(([z, y]) => new THREE.Vector3(s * (0.345 - y * 0.02), y, z))), 30, 0.036, 6));
+  const pos = [], idx = []; for (const g of o) { const b = pos.length / 3; pos.push(...g.attributes.position.array); for (const i of g.index.array) idx.push(b + i); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; });
 export class Heart {
   constructor(pos, scene, scale = 1) {
     this.pos = pos.clone(); this.ready = false; this.awake = false; this.t = 0; this.wave = 0;
     const g = new THREE.Group(); g.position.copy(pos); g.scale.setScalar(scale);
     const stone = patchLit(new THREE.MeshLambertMaterial({ color: 0x9a94a6 }));
-    const dais = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.8, 0.5, 20), stone); dais.position.y = 0.2; dais.receiveShadow = true; g.add(dais);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.18, 6, 28), new THREE.MeshBasicMaterial({ color: 0x3a3c55 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.5; g.add(ring); this.ring = ring;
-    this.mat = new THREE.MeshStandardMaterial({ color: 0x3b3f5c, emissive: 0x10121f, roughness: 0.25, metalness: 0.1, flatShading: true });
-    this.crystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.5, 0), this.mat); this.crystal.scale.set(1, 2.1, 1); this.crystal.position.y = 5; this.crystal.castShadow = true; g.add(this.crystal);
+    const dais = new THREE.Mesh(daisGeo(), patchLit(new THREE.MeshLambertMaterial({ color: 0xb0a9ba, vertexColors: true }))); dais.receiveShadow = true; g.add(dais);
+    const rm = new THREE.MeshBasicMaterial({ color: 0x3a3c55 }), ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.075, 8, 72), rm); ring.rotation.x = Math.PI / 2; ring.position.y = 0.47; g.add(ring); this.ring = ring;
+    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + 0.5, m = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 2.0, 4, 8), rm); m.rotation.set(0, -a, Math.PI / 2, 'YXZ'); m.position.set(Math.cos(a) * 2.3, 0.46, Math.sin(a) * 2.3); g.add(m); }
+    this.mat = new THREE.MeshStandardMaterial({ color: 0x3b3f5c, emissive: 0x10121f, roughness: 0.18, metalness: 0.15 }); const rk = this.rimK = { value: 0 };
+    this.mat.onBeforeCompile = (sh) => { sh.uniforms.rimK = rk; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float rimK;').replace('#include <opaque_fragment>', 'float gf = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); outgoingLight += mix(vec3(0.30, 0.34, 0.62), vec3(1.0, 0.62, 0.28), rimK) * (pow(1.0 - gf, 2.0) * 0.55 + 0.10 * smoothstep(0.75, 1.0, gf));\n#include <opaque_fragment>'); }; this.mat.customProgramCacheKey = () => 'heartgem';
+    this.crystal = new THREE.Mesh(gemGeo(), this.mat); this.crystal.position.y = 5; this.crystal.castShadow = true; this.crystal.userData.crisp = true; g.add(this.crystal);
     this.shards = []; for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0), this.mat); g.add(s); this.shards.push(s); }
     this.glow = glowSprite(0xffd27a, 0.01, 0.9); this.glow.position.y = 5; g.add(this.glow);
-    this.runes = []; for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + 0.5; const m = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 0.7), new THREE.MeshBasicMaterial({ color: 0x2c2e44 })); m.position.set(Math.cos(a) * 4.3, 1.4, Math.sin(a) * 4.3); m.rotation.y = -a; g.add(m); this.runes.push(m); const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 1.1), stone); base.position.set(Math.cos(a) * 4.3, 0.5, Math.sin(a) * 4.3); base.rotation.y = -a; g.add(base); }
+    this.runes = []; for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + 0.5; const st = new THREE.Mesh(steleGeo(), stone); st.position.set(Math.cos(a) * 4.3, 0.35, Math.sin(a) * 4.3); st.rotation.y = -a; st.castShadow = st.receiveShadow = true; g.add(st);
+      const m = new THREE.Mesh(glyphGeo(i), new THREE.MeshBasicMaterial({ color: 0x2c2e44 })); m.position.copy(st.position); m.rotation.y = -a; g.add(m); this.runes.push(m); }
     scene.add(g); this.obj = g; colliders.push({ x: pos.x, z: pos.z, r: 1.2 * scale, top: pos.y + 1.2 * scale });
   }
   setProgress(n) { this.runes.forEach((r, i) => r.material.color.set(i < n ? 0xffc46a : 0x2c2e44)); if (n >= 3 && !this.ready) { this.ready = true; this.ring.material.color.set(0xffd27a); } }
   update(dt, G) {
     this.t += dt; const lvl = this.awake ? 1 : this.ready ? 0.45 + Math.sin(this.t * 3) * 0.15 : 0.03;
-    this.crystal.rotation.y += dt * (this.awake ? 0.9 : this.ready ? 0.5 : 0.12); this.crystal.position.y = 5 + Math.sin(this.t * 1.3) * 0.3;
+    this.crystal.rotation.y += dt * (this.awake ? 0.9 : this.ready ? 0.5 : 0.12); this.crystal.position.y = 5 + Math.sin(this.t * 1.3) * 0.3; this.rimK.value = Math.min(1, lvl * 1.6);
     this.mat.emissive.setRGB(1.0 * lvl * 1.6, 0.62 * lvl * 1.6, 0.3 * lvl * 1.6); this.mat.color.setHex(this.awake ? 0xffd9a0 : this.ready ? 0x8a7a8c : 0x3b3f5c);
     this.glow.scale.setScalar(lvl > 0.1 ? 7 + lvl * 12 + Math.sin(this.t * 2) : 0.01);
     this.shards.forEach((s, i) => { const a = this.t * (0.5 + lvl) + i * 1.256; s.position.set(Math.cos(a) * 2.6, 5 + Math.sin(a * 1.7 + i) * 1.2, Math.sin(a) * 2.6); s.rotation.set(a, a * 1.3, 0); });

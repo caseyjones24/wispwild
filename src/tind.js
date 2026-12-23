@@ -89,8 +89,7 @@ export class Tind {
     // ----- link every cell to its neighbours -----
     this.link();
     // ----- tufts and flames, drawn as instances -----
-    { const parts = []; for (let k = 0; k < 7; k++) { const a = k * 2.4, r = k ? 0.55 + (k % 3) * 0.35 : 0, h = 0.9 + (k % 4) * 0.25, g = new THREE.ConeGeometry(0.16, h, 4); g.translate(Math.cos(a) * r, h / 2, Math.sin(a) * r); g.rotateZ((k % 2 ? 1 : -1) * 0.12); parts.push(g); }
-      const geo = mergeAll(parts), mat = patchLit(new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }));
+    { const geo = strawGeo(), mat = patchLit(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }));
       this.tufts = new THREE.InstancedMesh(geo, mat, this.nGrass + SPARE); this.tufts.count = this.nT; this.tufts.userData.level = 'tind'; this.tufts.frustumCulled = false; s.add(this.tufts);
       for (const c of this.cells) if (c.ti !== undefined) { c.base = (0.85 + c.rnd * 0.5); this.drawTuft(c); }
       const fg = new THREE.ConeGeometry(0.85, 2.4, 6, 1, true); fg.translate(0, 1.2, 0);
@@ -251,3 +250,9 @@ function mergeAll(parts0) { const parts = parts0.map((g) => g.index ? g.toNonInd
   for (const g of parts) { g.computeVertexNormals(); pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, o * 3), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor.slice(0, o * 3), 3)); return geo; }
 function mulberry(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// a tuft of dry grass: arching blades, darker at the foot, some with a seed head
+function strawGeo() { const pos = [], nor = [], col = [], idx = []; for (let k = 0; k < 19; k++) { const a = k * 2.4, r = 0.16 + 0.24 * Math.sqrt(k) * 0.95, h = 0.95 + (k * 7 % 5) * 0.17, ln = 0.16 + (k % 3) * 0.13, f = a + 1.2 + k * 1.7, w = 0.062, bx = Math.cos(a) * r, bz = Math.sin(a) * r, dx = Math.cos(a * 1.3 + 0.6), dz = Math.sin(a * 1.3 + 0.6), sx = Math.cos(f) * w, sz = Math.sin(f) * w, b = pos.length / 3;
+    for (const [t, ww, q] of [[0, 1, 0.5], [0.55, 0.85, 0.85], [k % 2 ? 0.8 : 1, k % 2 ? 1.5 : 0, 1.05], ...(k % 2 ? [[1.08, 0, 1.2]] : [])]) { const l = ln * t * t * 1.7; for (const s of ww ? [-1, 1] : [0]) { pos.push(bx + dx * l + sx * ww * s, h * t, bz + dz * l + sz * ww * s); nor.push(dx * 0.3, 0.92, dz * 0.3); col.push(q, q * 0.97, q * 0.86); } }
+    idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); if (k % 2) idx.push(b + 2, b + 3, b + 4, b + 3, b + 5, b + 4, b + 4, b + 5, b + 6); else idx.push(b + 2, b + 3, b + 4); }
+  const g = new THREE.BufferGeometry(); for (const [n, d] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(n, new THREE.Float32BufferAttribute(d, 3)); g.setIndex([...idx, ...idx.slice().reverse()]); return g; } // both faces share one normal, so no blade goes dark from behind

@@ -11,7 +11,7 @@ import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
-import { Heart, Gloomling } from './entities.js';
+import { Heart, Gloomling, gloomMat, sootGeo, sulkEye } from './entities.js';
 import { Blossom, Summit } from './quests.js';
 
 const v3 = new THREE.Vector3();
@@ -42,12 +42,12 @@ export function lavaAt(id, wx, wz) {
 export const LAKE_ISLE = 'craft';
 
 // ---------- cinderlings ----------
-const cBody = new THREE.IcosahedronGeometry(0.72, 1), cEye = new THREE.SphereGeometry(0.11, 6, 4);
+const cBody = sootGeo(0.72, [[1.4, 0.12, 0.7, 0.55], [3.7, 0.7, 0.45, 0.45], [5.6, 0.7, 0.5, 0.45], [0.4, 0.75, 0.35, 0.4]]), cEyes = [sulkEye(0.15, -1), sulkEye(0.15, 1)];
 class Cinderling extends Gloomling {
   constructor(pos, scene, isle) { super(pos, scene, isle); this.fearless = true; this.hp = 3; this.speed = 4.3; this.reward = 4; this.lastSoak = 0; }
   build(g) {
-    this.body = new THREE.Mesh(cBody, new THREE.MeshLambertMaterial({ color: 0x3a1a10, emissive: 0xff5a1a, emissiveIntensity: 0.9, flatShading: true })); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
-    const em = new THREE.MeshBasicMaterial({ color: new THREE.Color(2, 1.7, 0.8) }); for (const sx of [-1, 1]) { const e = new THREE.Mesh(cEye, em); e.position.set(sx * 0.28, 0.95, 0.62); g.add(e); }
+    this.body = new THREE.Mesh(cBody, gloomMat({ color: 0x5a2010, emissive: 0xc83408, emissiveIntensity: 0.9, rim: 0xffa030 })); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
+    const em = new THREE.MeshBasicMaterial({ color: new THREE.Color(2, 1.7, 0.8) }); for (const sx of [-1, 1]) { const e = new THREE.Mesh(cEyes[sx < 0 ? 0 : 1], em); e.position.set(sx * 0.27, 0.92, 0.64); e.rotation.y = sx * 0.38; g.add(e); }
     this.flame = glowSprite(0xff7a2a, 3, 0.7); this.flame.position.y = 0.9; g.add(this.flame);
   }
   // Fire feeds it. Everything else hurts as usual.

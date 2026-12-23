@@ -1,7 +1,7 @@
 // Wisp spells and their combinations. A few simple rules that interact: fire lights and burns, wind pushes and lifts, stone raises ground.
 import * as THREE from 'three';
 import { groundAt, world } from './world.js';
-import { patchLit } from './shaders.js';
+import { patchLit, patchRock } from './shaders.js';
 import { burst, spawn, glowSprite, spellOrb } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
@@ -9,7 +9,12 @@ import { rumble } from './input.js';
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
 export const COOLDOWN = { ember: 0.32, gale: 0.75, terra: 1.1, tide: 0.55, combo: 3.2 };
 export const comboKey = (a, b) => [a, b].sort().join('+');
-const rockMat = () => patchLit(new THREE.MeshLambertMaterial({ color: 0x8d7f78, flatShading: true }));
+let rockM, turfM; const rockMat = () => rockM ??= patchRock(new THREE.MeshLambertMaterial({ color: 0x8d7f78 })), turfMat = () => turfM ??= patchLit(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }));
+// A raised stone: a rough column with worn ledges, its top at 0, wrapped in the turf it broke through.
+const colGeos = {}; function columnGeo(r, h) { const key = r + '|' + h; if (colGeos[key]) return colGeos[key]; const H = h + 2, rows = Math.ceil(H / 0.16), g = new THREE.CylinderGeometry(1, 1, H, 40, rows), p = g.attributes.position; g.translate(0, -H / 2, 0);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = Math.hypot(x, z); if (q < 0.01) continue; const a = Math.atan2(z, x), t = -y / H, led = Math.sin(y * 3.1 + Math.sin(a * 2 + 1) * 0.7), k = r * (0.96 + 0.14 * t + 0.045 * Math.sin(a * 5 + y * 0.35) + 0.03 * Math.sin(a * 9 - y * 0.8) + 0.05 * Math.max(-0.4, led) - 0.05 * Math.max(0, 1 + y * 4)); p.setXYZ(i, x / q * k * Math.min(1, q), y, z / q * k * Math.min(1, q)); }
+  g.computeVertexNormals(); return colGeos[key] = g; }
+const turfGeo = (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 48, 3), p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), q = Math.hypot(x, z), a = Math.atan2(z, x), low = 0.5 - p.getY(i), drip = 0.10 + 0.13 * (0.5 + 0.5 * Math.sin(a * 6 + 1)) * (0.6 + 0.4 * Math.sin(a * 11)), R = q < 0.01 ? 0 : low < 0.1 ? 0.93 : low < 0.5 ? 1.02 : 1.01; p.setXYZ(i, q ? x / q * R : 0, q < 0.01 ? (low > 0.5 ? -0.05 : 0.05) : low < 0.1 ? 0.045 : -drip * low, q ? z / q * R : 0); const m = 1 - low * 0.45; c.push(0.24 * m, 0.52 * m, 0.10 * m); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; })();
 
 export class Spells {
   constructor(G) { this.G = G; this.bolts = []; this.pillars = []; this.whirls = []; this.stones = []; this.meteors = []; this.splashes = []; this.ices = []; this.geysers = []; this.bloom = null; this.frost = null; this.cd = { ember: 0, gale: 0, terra: 0, tide: 0, combo: 0 };
@@ -98,9 +103,9 @@ export class Spells {
   stone(x, gy, z) { const G = this.G, evo = !!G.state.evo?.terra; this.raisePillar(x, gy, z, 4.7, evo ? 2.3 : 1.75, (evo ? 16 : 11) * (G.charms?.on('acorn') ? 2 : 1), (evo ? 4 : 3) + (G.charms?.on('mill') ? 1 : 0)); }
   raisePillar(x, gy, z, h, r, life, max = 3) {
     const G = this.G; const up = this.pillars.filter((p) => p.life > 0); if (up.length >= max) up[0].life = Math.min(up[0].life, 0.01);
-    const geo = new THREE.CylinderGeometry(r * 0.92, r * 1.12, h + 2, 7); geo.translate(0, -(h + 2) / 2, 0);
+    const geo = columnGeo(r, h);
     const mesh = new THREE.Mesh(geo, rockMat()); mesh.castShadow = true; mesh.receiveShadow = true; mesh.rotation.y = Math.random() * 6; mesh.position.set(x, gy, z); G.scene.add(mesh);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.96, r * 0.92, 0.18, 7), patchLit(new THREE.MeshLambertMaterial({ color: 0x79b84a }))); cap.position.y = 0.02; mesh.add(cap);
+    const cap = new THREE.Mesh(turfGeo, turfMat()); cap.scale.set(r, 1, r); mesh.add(cap);
     const p = { x, z, r, base: gy, top: gy, target: gy + h, vy: h / 0.32, solid: true, bottom: gy - 1, life, mesh, rising: true };
     G.platforms.push(p); this.pillars.push(p); sfx('terra'); rumble(0.8, 0.3, 260); G.shake(0.3);
     burst(v3.set(x, gy + 0.2, z), { n: 26, color: 0xd9c9a8, speed: 5, life: 0.7, size: 0.5, flat: true, up: 1 });

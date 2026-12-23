@@ -14,33 +14,35 @@ const STAMINA_SECS = 24, BASE = 15, MAXSP = 34, MINSP = 8, CEIL = 90;
 const v3 = new THREE.Vector3();
 const ang = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
+// Loft's shape: dark above, pale below like a manta, with scattered pale spots across the back.
+const paint = (g) => { g.computeVertexNormals(); const p = g.attributes.position, n = g.attributes.normal, c = [], A = new THREE.Color(0x2a78a8), B = new THREE.Color(0xe2f2f4), D = new THREE.Color(0x17486e), S = new THREE.Color(0x8fd0e4), x = new THREE.Color(); for (let i = 0; i < p.count; i++) { const u = Math.min(1, Math.max(0, n.getY(i) * 3 + 0.9)); x.copy(D).lerp(A, 0.5 + 0.5 * Math.sin(p.getX(i) * 1.7) * Math.cos(p.getZ(i) * 1.3)); const sp = Math.sin(p.getX(i) * 7.3 + 1) * Math.sin(p.getZ(i) * 6.7) * Math.sin(p.getX(i) * 3 - p.getZ(i) * 2.2); if (sp > 0.42) x.lerp(S, Math.min(1, (sp - 0.42) * 5)); x.lerp(B, 1 - u); c.push(x.r, x.g, x.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
+const bodyGeo = () => { const g = new THREE.SphereGeometry(1, 48, 32), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = (1 - z) / 2, w = 0.98 * (1 - 0.35 * t * t) * (1 + 0.1 * Math.max(0, z)); p.setXYZ(i, x * w, y * (y > 0 ? 0.36 : 0.26) * (1 + 0.15 * Math.max(0, z)) , z * (z > 0 ? 1.32 : 1.5)); } return paint(g); };
+const wingGeo = (sd) => { const U = 30, V = 24, pos = [], idx = []; for (let i = 0; i <= U; i++) { const u = i / U, zf = 0.98 - 0.25 * u - 1.25 * u ** 2.4, zb = -1.12 + 0.95 * Math.sin(Math.min(1, u * 1.15) * 1.5708) * (1 - u) ** 0.35 - 0.02 - 0.0 * u, tip = Math.min(1, (1 - u) * 7) ** 0.5, mid = (zf + zb) / 2 - 0.2 * u * u, half = Math.max(0.02, (zf - zb) / 2) * tip, th = (0.235 * (1 - u) ** 1.1 + 0.022) * tip; for (let j = 0; j < V; j++) { const a = j / V * 6.2832; pos.push(sd * 2.95 * u, Math.sin(a) * th * (1 + 0.25 * Math.cos(a)) + 0.16 * Math.sin(u * 2.6) - 0.10 * u, mid + Math.cos(a) * half); } } for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) { const a = i * V + j, b = i * V + (j + 1) % V, c = a + V, d = b + V; if (sd > 0) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return paint(g); };
 function buildRay() {
   const g = new THREE.Group(), top = 0x1f5f8a, under = 0xcfeaf2;
   const mat = new THREE.MeshStandardMaterial({ color: top, roughness: 0.55, flatShading: true, emissive: 0x0a2a40, emissiveIntensity: 0.6 });
   const pale = new THREE.MeshStandardMaterial({ color: under, roughness: 0.7, flatShading: true });
   const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.6, 1.9), toneMapped: false, fog: false });
-  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8), mat); body.scale.set(0.95, 0.32, 1.45); g.add(body);
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), pale); belly.scale.set(0.9, 0.26, 1.35); belly.position.y = -0.02; g.add(belly);
+  const skin = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.5, emissive: 0x0a2a40, emissiveIntensity: 0.45 });
+  const body = new THREE.Mesh(bodyGeo(), skin); g.add(body);
   // wings: a curved fin each side that hinges at the body
   const wings = [];
   for (const side of [-1, 1]) {
     const piv = new THREE.Group(); piv.position.set(side * 0.7, 0, 0.1); g.add(piv);
-    const shape = new THREE.Shape(); shape.moveTo(0, 0.9); shape.quadraticCurveTo(1.6, 0.6, 2.9, -0.5); shape.quadraticCurveTo(1.4, -0.4, 0, -1.1); shape.lineTo(0, 0.9);
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: false }); geo.rotateX(Math.PI / 2); if (side < 0) geo.scale(-1, 1, 1); geo.translate(0, 0.04, 0);
-    const w = new THREE.Mesh(geo, mat); piv.add(w);
-    for (const [x, z, r] of [[1.2, 0.2, 0.11], [1.9, -0.05, 0.09], [0.8, -0.45, 0.08], [2.45, -0.35, 0.07]]) { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 6, 4), glow); d.position.set(side * x, 0.09, z); piv.add(d); }
+    const w = new THREE.Mesh(wingGeo(side), skin); w.position.set(-side * 0.25, 0, -0.1); piv.add(w);
+    for (const [x, z, r] of [[1.15, 0.12, 0.1], [1.75, -0.12, 0.08], [0.8, -0.5, 0.075], [2.25, -0.42, 0.06]]) { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), glow); d.scale.y = 0.4; d.position.set(side * x, 0.17 - x * 0.045, z); piv.add(d); }
     const tip = glowSprite(0x7fe6ff, 1.2, 0.7); tip.position.set(side * 2.8, 0.1, -0.45); piv.add(tip);
     wings.push(piv);
   }
   // head fins and eyes
   for (const side of [-1, 1]) {
-    const f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.7, 5), mat); f.rotation.x = Math.PI / 2; f.position.set(side * 0.42, 0.02, 1.45); g.add(f);
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({ color: 0x0b1020 })); e.position.set(side * 0.38, 0.14, 1.1); g.add(e);
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), glow); s.position.set(side * 0.4, 0.2, 1.17); g.add(s);
+    const f = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.44, 0.02, 1.0], [0.52, 0.0, 1.45], [0.42, -0.06, 1.82], [0.26, -0.12, 1.92]].map(([x, y, z]) => new THREE.Vector3(side * x, y, z))), 18, 0.095, 12), mat); g.add(f); const ft = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 8), mat); ft.position.set(side * 0.26, -0.12, 1.92); g.add(ft);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 12), new THREE.MeshStandardMaterial({ color: 0x10141f, roughness: 0.15 })); e.position.set(side * 0.66, 0.12, 1.02); g.add(e);
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); s.position.set(side * 0.735, 0.2, 1.11); g.add(s);
   }
   // a long tail in three segments, so it can sway
   const tail = new THREE.Group(); tail.position.set(0, 0, -1.35); g.add(tail); let seg = tail; const segs = [];
-  for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.09 - i * 0.02, 1.1, 5), mat); t.rotation.x = -Math.PI / 2; t.position.z = -0.55; const j = new THREE.Group(); j.add(t); seg.add(j); if (i) j.position.z = -1.05; segs.push(j); seg = j; }
+  for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.CylinderGeometry([0.05, 0.03, 0.008][i], [0.09, 0.05, 0.03][i], 1.1, 10), mat); t.rotation.x = -Math.PI / 2; t.position.z = -0.55; const j = new THREE.Group(); j.add(t); seg.add(j); if (i) j.position.z = -1.05; segs.push(j); seg = j; }
   const tl = glowSprite(0x7fe6ff, 0.8, 0.8); tl.position.z = -1.2; seg.add(tl);
   // a saddle of woven reeds so it reads as a friend you can ride
   const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.14, 10), new THREE.MeshStandardMaterial({ color: 0xc89a5a, roughness: 0.9 })); saddle.position.set(0, 0.3, 0.05); g.add(saddle);
