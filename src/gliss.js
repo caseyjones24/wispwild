@@ -20,6 +20,7 @@
 // State key `gliss` ({ lamps, ivo }).
 import * as THREE from 'three';
 import { groundAt, colliders, ramps, ISLANDS, GL, GLISS, glissOnIce } from './world.js';
+import { plant } from './flora.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn } from './fx.js';
 import { sfx } from './audio.js';
@@ -103,13 +104,13 @@ export class Gliss {
     { const at = this.floe.clone().setY(this.floe.y + 1.1), Q = G.quests; Q.blossoms['gliss-floe'] = new Blossom('gliss-floe', 'gliss', at, s); Q.blossoms['gliss-floe'].show(true); Q.all = Object.values(Q.blossoms); }
 
     // ----- the shore: pines, ice spikes, snow mounds -----
-    { const R = mulberry(4717), pineM = L(0x3e5a4e), trunkM = L(0x5a4636), spikeM = L(0xcfeaf8, { emissive: 0x18303e });
+    { const pines = [], R = mulberry(4717), spikeM = L(0xcfeaf8, { emissive: 0x18303e });
       for (let k = 0; k < 150; k++) { const a = R() * 6.283, d = 20 + R() * 56, p = W(Math.cos(a) * d, Math.sin(a) * d); if (p.y === -Infinity || this.clear(p, 2)) continue;
-        if (k % 3 === 0) { const g = lv(new THREE.Group()); g.position.copy(p); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.4, 5), trunkM); t.position.y = 0.7; g.add(t);
-          for (let j = 0; j < 3; j++) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.5 - j * 0.38, 1.9, 7), j ? pineM : pineM); c.position.y = 1.6 + j * 1.1; c.castShadow = true; g.add(c); const cap = new THREE.Mesh(new THREE.ConeGeometry(1.0 - j * 0.28, 0.7, 7), this.snowM); cap.position.y = 2.15 + j * 1.1; g.add(cap); }
+        if (k % 3 === 0) { const k2 = 5 + (k * 0.37) % 1.6; pines.push(new THREE.Matrix4().makeRotationY(k * 1.7).scale(new THREE.Vector3(k2, k2, k2)).setPosition(p.x, p.y - 0.1, p.z));
           colliders.push({ x: p.x, z: p.z, r: 0.45, top: p.y + 4 }); }
         else if (k % 3 === 1) { const m = lv(new THREE.Mesh(new THREE.ConeGeometry(0.35 + R() * 0.4, 1.4 + R() * 2.2, 5), spikeM)); m.position.copy(p).setY(p.y + 0.6); m.rotation.set((R() - 0.5) * 0.5, R() * 3, (R() - 0.5) * 0.5); }
-        else { const m = lv(new THREE.Mesh(new THREE.DodecahedronGeometry(0.8 + R() * 1.1, 0), this.rockM)); m.position.copy(p).setY(p.y + 0.2); m.rotation.set(R() * 3, R() * 3, R() * 3); m.scale.y = 0.55; colliders.push({ x: p.x, z: p.z, r: 0.9, top: p.y + 0.8 }); } } }
+        else { const m = lv(new THREE.Mesh(new THREE.DodecahedronGeometry(0.8 + R() * 1.1, 0), this.rockM)); m.position.copy(p).setY(p.y + 0.2); m.rotation.set(R() * 3, R() * 3, R() * 3); m.scale.y = 0.55; colliders.push({ x: p.x, z: p.z, r: 0.9, top: p.y + 0.8 }); } }
+      for (const m of plant(s, 'pine', pines, [0xffffff, 0xf0f5fa, 0xe4ecf4], mulberry(4718), G.quality ?? 1, true)) lv(m); }
 
     // ----- the heart, foes -----
     { const hp = W(GL.heart.x, GL.heart.z); this.heart = new Heart(hp, s, 1); this.heart.mat.color.setHex(0xbfe4f6); }

@@ -45,6 +45,24 @@ export function patchSeason(mat) { // patchLit, plus the season tint (for Yearwo
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', SEASON_PARS + '\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = seasonTint(diffuseColor.rgb);'); };
   mat.customProgramCacheKey = () => 'lit-season'; return mat; }
 
+const NOISE3 = /* glsl */`
+float h31(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float vn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fb(vec3 p) { return vn(p) * 0.55 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.3 + 3.0) * 0.17; }`;
+// Props that went through soften.js carry aSoft: their own coordinates in world units (grain along y) and w = 2. Brown is wood,
+// grey is stone, the rest gets a soft mottle; and all of it catches a little sky along its edges.
+const SOFT = /* glsl */`
+  if (vSoft.w > 1.5) { vec3 q = vSoft.xyz, c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, 0.001);
+    float wood = smoothstep(0.42, 0.62, sat) * step(c.b, c.g) * smoothstep(1.25, 1.55, c.r / max(c.g, 0.001)) * (1.0 - smoothstep(0.42, 0.6, mx)) * (1.0 - smoothstep(3.2, 5.0, c.r / max(c.g, 0.001))), stone = (1.0 - smoothstep(0.22, 0.45, sat)) * (1.0 - smoothstep(0.6, 0.85, mx));
+    float g1 = vn(vec3(q.x * 7.0, q.y * 0.55, q.z * 7.0)), g2 = vn(vec3(q.x * 22.0, q.y * 1.3, q.z * 22.0)), far = 1.0 - smoothstep(18.0, 60.0, length(vWPos - cameraPosition));
+    float w = 0.72 + 0.42 * g1 + (0.26 * g2 - 0.13) * far, a = fb(q * 0.9 + 5.0), sp = vn(q * 9.0);
+    diffuseColor.rgb *= mix(mix(0.88 + 0.24 * a, 0.68 + 0.58 * a + (sp - 0.5) * 0.24 * far, stone), w, wood); }`;
+const EDGE = /* glsl */`
+  #if defined(LAMBERT) || defined(STANDARD)
+    if (vSoft.w > 1.5) { vec3 vd = normalize(vViewPosition); float e = pow(1.0 - clamp(dot(normal, vd), 0.0, 1.0), 3.0) * (0.35 + 0.65 * clamp(dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) + 0.4, 0.0, 1.0)); gl_FragColor.rgb += (gl_FragColor.rgb * 0.7 + 0.02) * e; }
+  #endif
+`;
 // Patch any built-in material so it fades to cool grey outside the lit spheres.
 export function patchLit(mat) {
   if (mat.userData.litPatched) return mat;
@@ -52,7 +70,8 @@ export function patchLit(mat) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uLit = U.uLit; sh.uniforms.uGlobal = U.uGlobal;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos; attribute vec4 aSoft; varying vec4 vSoft;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSoft = aSoft;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 wp = vec4(transformed, 1.0);
           #ifdef USE_INSTANCING
@@ -60,23 +79,23 @@ export function patchLit(mat) {
           #endif
           vWPos = (modelMatrix * wp).xyz; }`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + LIT_PARS)
-      .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = applyAsleep(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
+      .replace('#include <common>', '#include <common>\nvarying vec4 vSoft;\n' + LIT_PARS + NOISE3)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + SOFT)
+      .replace('#include <tonemapping_fragment>', EDGE + 'gl_FragColor.rgb = applyAsleep(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
   };
   mat.customProgramCacheKey = () => 'lit';
   return mat;
 }
 // Surface detail for the ground and for rocks, worked out in the shader from the world position (no textures to load).
-const NOISE3 = /* glsl */`
-float h31(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-float vn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
-float fb(vec3 p) { return vn(p) * 0.55 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.3 + 3.0) * 0.17; }`;
 const detailed = (mat, key, pars, color, normal) => { patchLit(mat); const base = mat.onBeforeCompile;
-  mat.onBeforeCompile = (sh) => { base(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', NOISE3 + pars + '\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n' + color).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal); };
-  mat.customProgramCacheKey = () => 'lit-' + key; return mat; };
-// Ground: soft mottling everywhere; where it is bare earth, packed dirt with stones pressed into it.
-export const patchGround = (mat) => detailed(mat, 'ground', /* glsl */`
+  mat.onBeforeCompile = (sh) => { base(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', pars + '\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n' + color).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal); };
+  const k0 = mat.customProgramCacheKey(); mat.customProgramCacheKey = () => k0 + '-' + key; return mat; };
+// The ground, by what it is made of. Everything is worked out from the world position.
+const BUMP = /* glsl */`if (gFade > 0.01) { vec2 p = vWPos.xz; float e = 0.05, h0 = gh(p); vec2 g = vec2(gh(p + vec2(e, 0.0)) - h0, gh(p + vec2(0.0, e)) - h0) / e; normal = normalize(normal - (viewMatrix * vec4(g.x, 0.0, g.y, 0.0)).xyz * gFade); }`;
+const CELL = '\nfloat gFade; vec3 cell(vec2 p) { vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0, id = 0.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(h31(vec3(i + g, 3.0)), h31(vec3(i + g, 9.0))); float d = length(g + o - f); if (d < a) { b = a; a = d; id = o.x; } else if (d < b) b = d; } return vec3(a, b - a, id); }';
+const GROUND = {
+  // grass and earth: soft mottling everywhere; where it is bare earth, packed dirt with stones pressed into it
+  turf: [/* glsl */`
   float gFade, gEarth;
   vec3 stones(vec2 p) { vec2 i = floor(p), f = fract(p); float best = 9.0, id = 0.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); float r = h31(vec3(i + g, 3.0)), q = h31(vec3(i + g, 9.0)); float d = length(g + vec2(r, q) - f) / (0.16 + 0.3 * h31(vec3(i + g, 5.0))); if (d < best) { best = d; id = r; } } return vec3(best, id, 0.0); }
   float gh(vec2 p) { vec3 s = stones(p * 1.5); float st = step(0.8, s.y) * (1.0 - smoothstep(0.35, 1.0, s.x)); return (fb(vec3(p * 2.6, 1.0)) * 0.12 + st * 0.13) * gEarth + fb(vec3(p * 1.3, 4.0)) * 0.05; }`,
@@ -86,14 +105,38 @@ export const patchGround = (mat) => detailed(mat, 'ground', /* glsl */`
     diffuseColor.rgb *= mix(1.0, 0.68 + a * 0.38 + (b - 0.5) * 0.4 + (c - 0.5) * 0.16 * gFade, 0.55 + 0.45 * gEarth);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.6, 0.52), gEarth * smoothstep(0.5, 0.68, b) * 0.7);
     vec3 s = stones(p * 1.5); float st = step(0.8, s.y) * (1.0 - smoothstep(0.75, 0.95, s.x)) * gEarth * gFade; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.35, 0.28) * (0.35 + s.y * 0.7), st * 0.8); }`,
-  /* glsl */`if (gFade > 0.01) { vec2 p = vWPos.xz; float e = 0.05, h0 = gh(p); vec2 g = vec2(gh(p + vec2(e, 0.0)) - h0, gh(p + vec2(0.0, e)) - h0) / e; normal = normalize(normal - (viewMatrix * vec4(g.x, 0.0, g.y, 0.0)).xyz * gFade); }`);
+  /* glsl */`if (gFade > 0.01) { vec2 p = vWPos.xz; float e = 0.05, h0 = gh(p); vec2 g = vec2(gh(p + vec2(e, 0.0)) - h0, gh(p + vec2(0.0, e)) - h0) / e; normal = normalize(normal - (viewMatrix * vec4(g.x, 0.0, g.y, 0.0)).xyz * gFade); }`],
+  // sand: wind ripples that wander and die out, and a glint of grains underfoot
+  sand: [CELL + /* glsl */`
+  float gh(vec2 p) { float w = fb(vec3(p * 0.22, 2.0)), m = smoothstep(0.38, 0.62, vn(vec3(p * 0.13, 6.0))); return (sin((p.x * 0.55 + p.y) * 5.0 + w * 26.0) * 0.5 + 0.5) * 0.045 * m + fb(vec3(p * 1.4, 4.0)) * 0.07; }`,
+  /* glsl */`{ vec2 p = vWPos.xz; gFade = 1.0 - smoothstep(22.0, 60.0, distance(vWPos, cameraPosition)); float a = fb(vec3(p * 0.3, 0.0)), g = vn(vec3(p * 26.0, 5.0)), c = vn(vec3(p * 2.2, 8.0));
+    diffuseColor.rgb *= 0.74 + a * 0.4 + (c - 0.5) * 0.1 + (g - 0.5) * 0.16 * gFade; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.72, 0.62), smoothstep(0.55, 0.75, a) * 0.6);
+    diffuseColor.rgb *= 0.9 + gh(p) * 1.9; }`, BUMP],
+  // snow: drifts with blue in their hollows, and flakes that catch the light as you move
+  snow: [CELL + /* glsl */`
+  float gh(vec2 p) { return fb(vec3(p * 0.55, 1.0)) * 0.42 + fb(vec3(p * vec2(1.2, 3.4), 4.0)) * 0.055; }`,
+  /* glsl */`{ vec2 p = vWPos.xz; gFade = 1.0 - smoothstep(26.0, 75.0, distance(vWPos, cameraPosition)); float a = fb(vec3(p * 0.55, 1.0)), l = dot(diffuseColor.rgb, vec3(0.333));
+    diffuseColor.rgb *= mix(vec3(0.6, 0.72, 0.9), vec3(0.98, 0.98, 0.97), smoothstep(0.3, 0.68, a)); vec3 vd = normalize(vWPos - cameraPosition);
+    float k = h31(vec3(floor(p * 11.0), 2.0)), s = step(0.975, k) * pow(0.5 + 0.5 * sin(k * 900.0 + dot(vd, vec3(31.0, 17.0, 23.0))), 6.0); vec2 q = fract(p * 11.0) - 0.5; diffuseColor.rgb += vec3(1.1) * s * smoothstep(0.16, 0.0, dot(q, q) * 3.0) * smoothstep(0.35, 0.7, l) * (1.0 - smoothstep(8.0, 24.0, distance(vWPos, cameraPosition))); }`, BUMP],
+  // bare rock: broad worn slabs with cracks between them, grit on top
+  rock: [CELL + /* glsl */`
+  float gh(vec2 p) { vec2 w = p + (vec2(vn(vec3(p * 0.7, 1.0)), vn(vec3(p * 0.7, 7.0))) - 0.5) * 1.6; vec3 c = cell(w * 0.34); return smoothstep(0.0, 0.1, c.y) * 0.13 + fb(vec3(p * 1.5, 4.0)) * 0.16 + c.z * 0.05; }`,
+  /* glsl */`{ vec2 p = vWPos.xz; gFade = 1.0 - smoothstep(25.0, 70.0, distance(vWPos, cameraPosition)); vec2 w = p + (vec2(vn(vec3(p * 0.7, 1.0)), vn(vec3(p * 0.7, 7.0))) - 0.5) * 1.6; vec3 c = cell(w * 0.34); float a = fb(vec3(p * 0.5, 0.0)), g = vn(vec3(p * 13.0, 5.0));
+    diffuseColor.rgb *= (0.68 + a * 0.5 + (c.z - 0.5) * 0.2 + (g - 0.5) * 0.2 * gFade) * mix(0.55, 1.0, smoothstep(0.0, 0.07 + 0.05 * a, c.y)); }`, BUMP],
+  // dust: soft and pale, pocked with little craters
+  dust: [CELL + /* glsl */`
+  float pit(vec2 p) { vec3 c = cell(p); float r = 0.16 + 0.26 * c.z, d = c.x / r; return (smoothstep(1.25, 1.0, d) * smoothstep(0.6, 1.0, d) * 0.7 - (1.0 - smoothstep(0.0, 0.95, d))) * r; }
+  float gh(vec2 p) { return pit(p * 0.42) * 0.8 + pit(p * 1.3 + 4.0) * 0.22 + fb(vec3(p * 1.2, 4.0)) * 0.1; }`,
+  /* glsl */`{ vec2 p = vWPos.xz; gFade = 1.0 - smoothstep(28.0, 80.0, distance(vWPos, cameraPosition)); float a = fb(vec3(p * 0.4, 0.0)), g = vn(vec3(p * 19.0, 5.0)); diffuseColor.rgb *= 0.78 + a * 0.36 + (g - 0.5) * 0.14 * gFade + pit(p * 0.42) * 0.9; }`, BUMP],
+};
+export const patchGround = (mat, kind = 'turf') => detailed(mat, 'ground-' + kind, ...GROUND[kind]);
 // Rock: bands and grain in the stone, a rough surface, and moss where rain would settle.
-export const patchRock = (mat) => detailed(mat, 'rock', '\nfloat rh(vec3 p) { float w = fb(p * 0.8) * 1.6; return fb(p * 1.1) * 0.34 + fb(p * 4.0) * 0.07 + smoothstep(0.25, 0.75, vn(vec3(p.x * 0.35, p.y * 2.4 + w, p.z * 0.35))) * 0.16; }',
-  /* glsl */`{ vec3 p = vWPos; float a = fb(p * 0.8), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 3.2 + a * 2.5, p.z * 0.5));
-    vec3 stone = mix(vec3(0.27, 0.25, 0.27), vec3(0.52, 0.47, 0.42), smoothstep(0.3, 0.7, s)) * (0.72 + b * 0.55); float l = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = stone * mix(0.85, 1.15, smoothstep(0.05, 0.4, l)); }`,
+export const patchRock = (mat, tint = false) => detailed(mat, tint ? 'rockT' : 'rock', '\nfloat rh(vec3 p) { float w = fb(p * 0.8) * 1.6; return fb(p * 1.1) * 0.34 + fb(p * 4.0) * 0.07 + smoothstep(0.25, 0.75, vn(vec3(p.x * 0.35, p.y * 2.4 + w, p.z * 0.35))) * 0.16; }',
+  (tint ? /* glsl */`{ vec3 p = vWPos; float a = fb(p * 0.8), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 3.2 + a * 2.5, p.z * 0.5)); diffuseColor.rgb *= mix(0.62, 1.32, smoothstep(0.3, 0.7, s)) * (0.68 + b * 0.62); }` : /* glsl */`{ vec3 p = vWPos; float a = fb(p * 0.8), b = fb(p * 3.4), s = fb(vec3(p.x * 0.5, p.y * 3.2 + a * 2.5, p.z * 0.5));
+    vec3 stone = mix(vec3(0.27, 0.25, 0.27), vec3(0.52, 0.47, 0.42), smoothstep(0.3, 0.7, s)) * (0.72 + b * 0.55); float l = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = stone * mix(0.85, 1.15, smoothstep(0.05, 0.4, l)); }`),
   /* glsl */`{ vec3 p = vWPos; float e = 0.04, h0 = rh(p); vec3 g = vec3(rh(p + vec3(e, 0.0, 0.0)) - h0, rh(p + vec3(0.0, e, 0.0)) - h0, rh(p + vec3(0.0, 0.0, e)) - h0) / e;
     vec3 wn = inverseTransformDirection(normal, viewMatrix); float up = wn.y; wn = normalize(wn - (g - wn * dot(g, wn)) * (1.0 - smoothstep(30.0, 80.0, distance(p, cameraPosition)))); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
-    float m = smoothstep(0.35, 0.62, up * 0.75 + (fb(p * 1.3) - 0.5) * 0.9); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.29, 0.09) * (0.6 + fb(p * 6.0) * 0.9), m * 0.85); }`);
+    ${tint ? '' : `float m = smoothstep(0.35, 0.62, up * 0.75 + (fb(p * 1.3) - 0.5) * 0.9); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.29, 0.09) * (0.6 + fb(p * 6.0) * 0.9), m * 0.85);`} }`);
 export function patchTree(root) {
   root.traverse((o) => { if (o.isMesh) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(patchLit); } });
   return root;
@@ -196,7 +239,7 @@ export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
   buf.onUpload(function () { this.array = null; }); // once on the GPU the copy in memory is not needed
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, fog: true, lights: true, // lights: so it can take the sun's shadows
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, THREE.UniformsLib.lights, { uW: { value: 0.1 }, uGold: { value: 0 } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, THREE.UniformsLib.lights, { uW: { value: 0.066 }, uGold: { value: 0.3 }, uTone: { value: 1 } }]),
     vertexShader: /* glsl */`
       attribute vec3 aRoot; attribute vec2 aAH; attribute vec3 aCol;
       uniform float uTime, uW; uniform vec3 uPlayer;
@@ -229,13 +272,13 @@ export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
       #include <lights_pars_begin>
       #include <shadowmap_pars_fragment>
       #include <shadowmask_pars_fragment>
-      varying vec3 vCol; varying float vT; uniform float uLight, uGold, uW;
+      varying vec3 vCol; varying float vT; uniform float uLight, uGold, uTone;
       ${LIT_PARS}
       ${SEASON_PARS}
       #include <fog_pars_fragment>
       void main(){
         vec3 c = seasonTint((vCol * mix(0.5, 1.24, vT) + vec3(0.07, 0.06, 0.0) * vT * vT) * uLight);
-        if (uW < 0.09) c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.86) * vec3(1.04, 0.95, 0.9); // the detailed isles: a drier, less electric green
+        c = mix(c, mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.86) * vec3(1.04, 0.95, 0.9), uTone); // a drier, less electric green
         c = mix(c, c * vec3(1.35, 0.95, 0.5), uGold * vT * smoothstep(0.35, 0.8, sin(vWPos.x * 0.21) * sin(vWPos.z * 0.17 + 1.3) * 0.5 + 0.5)); // drifts of dry gold tips
         c *= mix(vec3(0.42, 0.47, 0.6), vec3(1.0), getShadowMask());
         #if NUM_DIR_LIGHTS > 0

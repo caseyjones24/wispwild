@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { P, groundAt, colliders, ramps, ISLANDS, WF } from './world.js';
+import { clump, leafMat } from './flora.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -130,12 +131,12 @@ export class Weir {
       const box = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.8, 1.2), this.woodM); box.position.y = 0.4; g.add(box); const w = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.9), this.waterM); w.position.y = 0.2; w.scale.y = 0.01; g.add(w);
       colliders.push({ x: p.x, z: p.z, r: 1.1, top: p.y + 0.8 }); return { i, p, w, fill: S.troughs[i] ? 1 : 0 }; });
     // ----- trees by the water, reeds -----
-    { const R = mulberry(911), leaf = L(0x4a8a4a), bark = L(0x5a4430);
+    { const R = mulberry(911), leaf = [0x5fa050, 0x74ac54, 0x4f9458].map((c) => leafMat({ color: c })), bark = L(0x5a4430);
       for (let k = 0; k < 26; k++) { const a = R() * 6.283, d = (WF.t1.r + 4 + R() * 14) * Sc, p = cW.clone().add(v3.set(Math.cos(a) * d, 0, Math.sin(a) * d)); if (Math.hypot(p.x - isl.cx, p.z - isl.cz) > (isl.R - 4) * Sc) continue;
         if (this.pieces.some((q) => Math.hypot(q.b.x - p.x, q.b.z - p.z) < 4) || Math.abs(p.x - this.nodes.wheel.p.x) < 6 || Math.hypot(p.x - (isl.cx + WF.guard.x * Sc), p.z - (isl.cz + WF.guard.z * Sc)) < 19 || Math.hypot(p.x - isl.cx, p.z - (isl.cz + 38 * Sc)) < 10) continue;
         p.y = groundAt(p.x, p.z, isl.cy + 10); if (p.y === -Infinity) continue; const g = lv(new THREE.Group()); g.position.copy(p); const h = 3 + R() * 2.5;
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, h, 5), bark); trunk.position.y = h / 2; g.add(trunk);
-        for (let j = 0; j < 3; j++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4 - j * 0.25, 0), leaf); c.position.set((R() - 0.5) * 1.2, h + j * 0.8 - 0.3, (R() - 0.5) * 1.2); g.add(c); } colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + h }); } }
+        for (let j = 0; j < 3; j++) { const c = new THREE.Mesh(clump(170, 0.21), leaf[k % 3]); c.scale.setScalar(1.75 - j * 0.3); c.castShadow = true; c.position.set((R() - 0.5) * 1.2, h + j * 0.8 - 0.3, (R() - 0.5) * 1.2); g.add(c); } colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + h }); } }
     // ----- the heart, foes -----
     this.heart = new Heart(D(-14, 30), s, 1); this.heart.mat.color.setHex(0x7ad0ff);
     const foes = [[-22, 20, 0], [20, 22, 0], [-30, -6, 0], [26, -24, 1], [-12, -30, 1], [12, 10, 0], [-10, 2, 0]].map(([x, z, k]) => { const g = k ? new Gloomwing(P('weir', x, z, 3), s, 'weir') : new Gloomling(P('weir', x, z), s, 'weir'); g.obj.userData.level = 'weir'; return g; });

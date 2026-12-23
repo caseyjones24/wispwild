@@ -9,6 +9,7 @@
 // The three glowcaps ready the Cap Heart (`heart19`). State key `cap` ({ lamps: [..], sizes: [..], dirs: [..] }).
 import * as THREE from 'three';
 import { P, groundAt, colliders, ISLANDS } from './world.js';
+import { capGeo, gillGeo } from './flora.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite, lightBeam } from './fx.js';
 import { sfx } from './audio.js';
@@ -54,19 +55,22 @@ export class Cap {
     const R = mulberry(2323), keep = [[30, 0], [-41, 0], [0, -32], [-16, 18], [25, 0]];
     for (let i = 0; i < 40; i++) { const a = R() * 6.283, dd = 9 + R() * 34, lx = Math.cos(a) * dd, lz = Math.sin(a) * dd; if (keep.some(([x, z]) => Math.hypot(lx - x, lz - z) < 9) || Math.abs(lx) < 4 && lz > 4) continue;
       const p = P('cap', lx, lz), h = 2 + R() * 5, sc = 1 + R() * 1.6, g = lv(new THREE.Group()); g.position.copy(p); const st2 = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * sc, 0.35 * sc, h, 7), this.stalkM); st2.position.y = h / 2; g.add(st2);
-      const cp = new THREE.Mesh(new THREE.SphereGeometry(1.1 * sc, 12, 6, 0, 6.283, 0, Math.PI / 2), patchLit(new THREE.MeshLambertMaterial({ color: CAPCOL[i % 4], flatShading: true }))); cp.position.y = h; cp.scale.y = 0.55; g.add(cp);
+      const cp = this.capOn(CAPCOL[i % 4], i); cp.position.y = h; cp.scale.set(1.15 * sc, 0.68 * sc, 1.15 * sc); cp.rotation.set(Math.sin(i * 2.1) * 0.12, i, Math.cos(i * 1.7) * 0.12); st2.castShadow = true; g.add(cp);
       colliders.push({ x: p.x, z: p.z, r: 0.35 * sc + 0.2, top: p.y + h }); }
     const foes = [[16, 22, 0], [-20, 10, 0], [20, -16, 1], [-24, -14, 1], [10, -10, 0], [36, 14, 0]].map(([x, z, k]) => { const g = k ? new Gloomwing(P('cap', x, z, 3), s, 'cap') : new Gloomling(P('cap', x, z), s, 'cap'); g.obj.userData.level = 'cap'; return g; });
     G.gloomlings.push(...foes);
   }
   pillar(p, r, h, mat) { const G = this.G, m = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.2, h + 3, 9), mat)); m.position.copy(p).setY(p.y + (h - 3) / 2); m.castShadow = true;
     G.platforms.push({ x: p.x, z: p.z, r, top: p.y + h, bottom: p.y - 3, solid: true }); colliders.push({ x: p.x, z: p.z, r, top: p.y + h, camOnly: true }); return p.clone().setY(p.y + h); }
+  // the cap itself: a smooth dome that curls under at the rim, pale gills below, raised spots
+  capOn(color, i) { const m = new THREE.Mesh(capGeo(), patchLit(new THREE.MeshLambertMaterial({ color, vertexColors: true }))); m.castShadow = true; this.gillM ??= patchLit(new THREE.MeshLambertMaterial({ color: 0xf0dcc4, vertexColors: true, side: THREE.DoubleSide })); m.add(new THREE.Mesh(gillGeo(), this.gillM));
+    this.spotM ??= patchLit(new THREE.MeshLambertMaterial({ color: 0xf8eede, emissive: 0x2a2620 })); this.spotG ??= new THREE.SphereGeometry(1, 12, 8);
+    for (let k = 0; k < 9; k++) { const a = k * 2.4 + i, t = 0.16 + Math.sqrt(k / 9) * 0.68, y = Math.sqrt(Math.max(0, 1 - t * t * 0.99)) * 0.985, d = new THREE.Mesh(this.spotG, this.spotM), s = 0.07 + ((k * 7 + i) % 4) * 0.028; d.position.set(Math.cos(a) * t, y, Math.sin(a) * t); d.lookAt(Math.cos(a) * t * 2, y * 2, Math.sin(a) * t * 2); d.scale.set(s, s, 0.035); m.add(d); } return m; }
   // a mushroom; the Capwood dungeon and the folk can add their own the same way (saved by index after these)
   addShroom(base, size, o = {}) {
     const G = this.G, S = G.state.cap, i = this.shrooms.length, g = this.lv(new THREE.Group()); g.position.copy(base);
     const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 1, 8), this.stalkM); g.add(stalk);
-    const capM = patchLit(new THREE.MeshLambertMaterial({ color: o.puff ? 0x8a8a90 : CAPCOL[i % 4], flatShading: true })), cap = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, 6.283, 0, Math.PI / 2), capM); g.add(cap);
-    for (let k = 0; k < 5; k++) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.16, 8), new THREE.MeshBasicMaterial({ color: 0xf8f0e0 })); const a = k * 1.26; d.position.set(Math.cos(a) * 0.55, 0.78, Math.sin(a) * 0.55); d.lookAt(Math.cos(a) * 2, 2.4, Math.sin(a) * 2); cap.add(d); }
+    const cap = this.capOn(o.puff ? 0x8a8a90 : CAPCOL[i % 4], i); g.add(cap);
     const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.9, 4), new THREE.MeshBasicMaterial({ color: 0x9ae8ff })); arrow.visible = false; g.add(arrow);
     const col = { x: base.x, z: base.z, r: 0.5, top: base.y - 5, bottom: base.y - 1 }; colliders.push(col);
     const m = { i, base, g, stalk, cap, arrow, col, puff: !!o.puff, size: S.sizes[i] ?? size, dir: null, shown: -1, k: 0,

@@ -7,6 +7,7 @@
 // Heart (`heart15`). State key `dune` ({ dials: [0/1 x3], mound: gusts so far, glass: [[x, z], ...] }).
 import * as THREE from 'three';
 import { P, groundAt, colliders, ISLANDS, DPITS } from './world.js';
+import { frondGeo, leafMat } from './flora.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -44,11 +45,11 @@ export class Dune {
       m.position.copy(d.pos).setY(d.pos.y - 1.2); m.scale.y = 0.75; this.mound = { m, plat: { x: d.pos.x, z: d.pos.z, r: 5.4, top: d.pos.y + 3, bottom: d.pos.y - 2, solid: true } }; G.platforms.push(this.mound.plat); }
     // ----- the heart, palms, cacti, bones of old things -----
     this.heart = new Heart(P('dune', 0, 0), s, 1); this.heart.mat.color.setHex(0xffb040);
-    const R = mulberry(4040), cactus = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a8a4a, flatShading: true })), trunk = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a6a4a, flatShading: true })), frond = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a9a3a, flatShading: true, side: THREE.DoubleSide }));
+    const R = mulberry(4040), cactus = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a8a4a, flatShading: true })), trunk = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a6a4a, flatShading: true })), frond = leafMat({ color: 0x7ab04a });
     for (let i = 0; i < 30; i++) { const a = R() * 6.283, dd = 9 + R() * 34, lx = Math.cos(a) * dd, lz = Math.sin(a) * dd; if (DPITS.some((q) => Math.hypot(lx - q.x, lz - q.z) < q.r + 3) || SPOTS.some(([x, z]) => Math.hypot(lx - x, lz - z) < 8) || Math.abs(lx) < 4 && lz > 4) continue;
       const p = P('dune', lx, lz), g = lv(new THREE.Group()); g.position.copy(p);
       if (i % 3) { const h = 1.6 + R() * 1.4, c = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, h, 7), cactus); c.position.y = h / 2; g.add(c); for (const sd of [-1, 1]) if (R() < 0.7) { const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.9, 6), cactus); arm.position.set(sd * 0.55, h * 0.6, 0); g.add(arm); const el = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.6, 6), cactus); el.rotation.z = Math.PI / 2; el.position.set(sd * 0.35, h * 0.45, 0); g.add(el); } colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + h }); }
-      else { const h = 5 + R() * 3, t = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, h, 6), trunk); t.position.y = h / 2; t.rotation.z = (R() - 0.5) * 0.3; g.add(t); for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 3.2), frond); f.position.set(0, h, 0); f.rotation.set(1.1, k / 6 * 6.283, 0, 'YXZ'); f.geometry.translate(0, 1.5, 0); g.add(f); } colliders.push({ x: p.x, z: p.z, r: 0.4, top: p.y + h }); } }
+      else { const h = 5 + R() * 3, t = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, h, 6), trunk); t.position.y = h / 2; t.rotation.z = (R() - 0.5) * 0.3; g.add(t); for (let k = 0; k < 11; k++) { const f = new THREE.Mesh(frondGeo(), frond); f.position.set(-Math.sin(t.rotation.z) * h / 2, h * (0.5 + Math.cos(t.rotation.z) / 2) - 0.1, 0); f.rotation.set(k < 7 ? 0.95 : 0.45, k / 7 * 6.283 + (k > 6 ? 0.5 : 0), 0, 'YXZ'); f.castShadow = true; g.add(f); } colliders.push({ x: p.x, z: p.z, r: 0.4, top: p.y + h }); } }
     // a heart blossom on a stone in the middle of the path's quicksand
     { const Q = G.quests, pit = this.pits[2], p = pit.c.clone().add(new THREE.Vector3(pit.R * 0.55, 0.6, 0)), m = lv(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 1, 8), stone)); m.position.copy(p).setY(p.y - 0.5); G.platforms.push({ x: p.x, z: p.z, r: 0.9, top: p.y, bottom: p.y - 0.4, solid: true });
       Q.blossoms['dune-sink'] = new Blossom('dune-sink', 'dune', p.clone().setY(p.y + 1.3), s); Q.summits.push(new Summit('dune-sink', p, 1)); Q.all = Object.values(Q.blossoms); }

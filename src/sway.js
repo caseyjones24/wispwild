@@ -20,6 +20,7 @@
 // State key `sway` ({ lamps, pim }).
 import * as THREE from 'three';
 import { P, groundAt, colliders, ISLANDS, SW, SWAY } from './world.js';
+import { clump, leafMat } from './flora.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -38,7 +39,7 @@ export class Sway {
     const isl = this.isl = ISLANDS.find((i) => i.id === 'sway'), Sc = isl.S, NI = ISLANDS.find((i) => i.id === 'swayN'), WI = ISLANDS.find((i) => i.id === 'swayW'), PI = ISLANDS.find((i) => i.id === 'swayP');
     const lv = this.lv = (o) => { o.userData.level = 'sway'; s.add(o); return o; };
     const L = (c, o = {}) => patchLit(new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...o }));
-    this.barkM = L(0x5a4632); this.darkM = L(0x3a2e22); this.leafM = L(0x3e6a3a); this.leaf2M = L(0x4e7a3a); this.woodM = L(0x7a5a3a); this.wickerM = L(0x9a7a4a, { side: THREE.DoubleSide }); this.vineM = L(0x4a6a2e); this.thornM = L(0x4a3a2a);
+    this.barkM = L(0x5a4632); this.darkM = L(0x3a2e22); this.leafM = L(0x3e6a3a); this.leaf2M = L(0x4e7a3a); this.woodM = L(0x7a5a3a); this.crownMs = [0x5f9a48, 0x4c8646, 0x76a64e].map((c) => leafMat({ color: c })); this.wickerM = L(0x9a7a4a, { side: THREE.DoubleSide }); this.vineM = L(0x4a6a2e); this.thornM = L(0x4a3a2a);
     this.knotM = L(0x5a8a3a); this.burntM = L(0x2a2218); this.freshM = L(0x8ad05a);
     const W = this.W = (dx, dz, yRef = SWAY.y + 30) => { const p = new THREE.Vector3(SWAY.x + dx, 0, SWAY.z + dz); p.y = groundAt(p.x, p.z, yRef); return p; };
     const Lp = this.Lp = (lx, lz) => W(lx * Sc, lz * Sc);
@@ -135,7 +136,7 @@ export class Sway {
   tree(p, r, H, o = {}) { const g = this.lv(new THREE.Group()); g.position.copy(p);
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.62, r, H, 10), this.barkM); trunk.position.y = H / 2; trunk.castShadow = trunk.receiveShadow = true; g.add(trunk);
     const nr = o.roots || 5; for (let k = 0; k < nr; k++) { const a = k / nr * 6.283 + r, root = new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, r * 2.4, 4), this.barkM); root.position.set(Math.cos(a) * r * 0.95, r * 0.7, Math.sin(a) * r * 0.95); root.rotation.set(Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7); root.scale.set(0.5, 1, 1.4); g.add(root); }
-    const cy = o.crown ?? H - 2; for (let k = 0; k < 4; k++) { const a = k * 1.9 + r, m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 2.6 + 2.5 - k * 0.4, 1), k % 2 ? this.leafM : this.leaf2M); m.position.set(Math.cos(a) * r * 1.4 * (k ? 1 : 0), cy + k * 1.6, Math.sin(a) * r * 1.4 * (k ? 1 : 0)); m.scale.y = 0.55; m.castShadow = true; g.add(m); }
+    const cy = o.crown ?? H - 2, big = [320, 620, 900][this.G.quality ?? 1]; for (let k = 0; k < 4; k++) { const a = k * 1.9 + r, m = new THREE.Mesh(clump(big, 1.95 / Math.sqrt(big)), this.crownMs[(k + Math.round(p.x)) % 3 & 3] || this.crownMs[0]); m.scale.setScalar(r * 2.6 + 2.9 - k * 0.4); m.position.set(Math.cos(a) * r * 1.4 * (k ? 1 : 0), cy + k * 1.6, Math.sin(a) * r * 1.4 * (k ? 1 : 0)); m.scale.y *= 0.58; m.castShadow = true; g.add(m); }
     colliders.push({ x: p.x, z: p.z, r: r * 0.9, top: p.y + H }); return g; }
   limb(a, b, r, mat = this.barkM) { const d = v3.subVectors(b, a), len = d.length(), m = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r, len, 7), mat)); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); m.castShadow = true; return m; }
   floorDisc(p, r, nest) { const m = this.lv(new THREE.Mesh(new THREE.CylinderGeometry(r, r * (nest ? 0.7 : 0.92), nest ? 0.8 : 0.5, 16), nest ? this.wickerM : this.woodM)); m.position.copy(p).setY(p.y - (nest ? 0.4 : 0.25)); m.castShadow = m.receiveShadow = true;

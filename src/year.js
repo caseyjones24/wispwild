@@ -9,6 +9,7 @@
 // The old oak's hollow holds a heart blossom: only the autumn leaf pile at its foot throws you up there.
 import * as THREE from 'three';
 import { P, groundAt, colliders, ISLANDS, YR } from './world.js';
+import { clump, leafMat } from './flora.js';
 import { patchLit, SEASON } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -89,7 +90,7 @@ export class Year {
       for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283 + 0.5, p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 2.6, 5), this.barkM); p.position.set(Math.cos(a) * 1.25, H + 1.1, Math.sin(a) * 1.25); g.add(p); }
       const up = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.45, 4, 9), this.barkM); up.position.y = H + 4.3; g.add(up);
       const floor = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.25, 9), this.darkM); floor.position.y = H - 0.1; g.add(floor);
-      const om = L(0x4a9a3a), crown = new THREE.Group(); crown.position.y = H + 6.5; g.add(crown); for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6 + (k % 3) * 0.4, 0), om); const a = k / 5 * 6.283; m.position.set(Math.cos(a) * 2.4, k % 2, Math.sin(a) * 2.4); crown.add(m); }
+      const om = leafMat({ color: 0x4a9a3a }), crown = new THREE.Group(); crown.position.y = H + 6.5; g.add(crown); for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(clump(420, 0.13), om); m.scale.setScalar(3 + (k % 3) * 0.4); m.castShadow = true; const a = k / 5 * 6.283; m.position.set(Math.cos(a) * 2.4, k % 2, Math.sin(a) * 2.4); crown.add(m); }
       const ob = new THREE.Group(); crown.add(ob); this.objs.push({ kind: 'tree', pos: O.clone(), crown, mat: om, bloom: ob, k: 1, pick: 0.4, col: new THREE.Color(0x4a9a3a) });
       colliders.push({ x: O.x, z: O.z, r: 1.7, top: O.y + H - 0.4 }, { x: O.x, z: O.z, r: 1.5, bottom: O.y + H + 2.4, top: O.y + H + 6.4 });
       G.platforms.push({ x: O.x, z: O.z, r: 1.6, top: O.y + H, bottom: O.y + H - 0.4, solid: true });
@@ -134,8 +135,8 @@ export class Year {
   tree(base, R) { const g = this.lv(new THREE.Group()); g.position.copy(base); g.rotation.y = R() * 6.283; const h = 3.4 + R() * 2;
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.45, h, 6), this.barkM); tr.position.y = h / 2; g.add(tr);
     for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 1.8, 4), this.barkM), a = k / 3 * 6.283; b.position.set(Math.cos(a) * 0.5, h - 0.2, Math.sin(a) * 0.5); b.rotation.set(Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7); g.add(b); }
-    const mat = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a9a3a, flatShading: true })), crown = new THREE.Group(); crown.position.y = h + 0.6; g.add(crown);
-    for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2 + R() * 0.6, 0), mat); m.position.set((R() - 0.5) * 1.6, R() * 0.8, (R() - 0.5) * 1.6); crown.add(m); }
+    const mat = leafMat({ color: 0x4a9a3a }), crown = new THREE.Group(); crown.position.y = h + 0.6; g.add(crown);
+    for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(clump(170, 0.21), mat); m.scale.setScalar(1.45 + R() * 0.6); m.castShadow = true; m.position.set((R() - 0.5) * 1.6, R() * 0.8, (R() - 0.5) * 1.6); crown.add(m); }
     const bloom = new THREE.Group(); crown.add(bloom); const pink = new THREE.MeshBasicMaterial({ color: 0xffc0d8 }); for (let k = 0; k < 7; k++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), pink); m.position.set((R() - 0.5) * 2.6, (R() - 0.2) * 1.4, (R() - 0.5) * 2.6); bloom.add(m); }
     colliders.push({ x: base.x, z: base.z, r: 0.55 });
     const t = { kind: 'tree', pos: base.clone(), crown, mat, bloom, k: 1, pick: R(), col: new THREE.Color(0x4a9a3a) }; this.trees.push(t); this.objs.push(t); }

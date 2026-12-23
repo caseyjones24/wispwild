@@ -13,7 +13,7 @@
 // And anywhere awake, now and then: a mote moth. It flits off; any spell or a touch bursts it into motes.
 // State key `folk` ({ talked: { ferro: 1 }, bottles: [0/1 x3] }).
 import * as THREE from 'three';
-import { P, groundAt, colliders, TBARS } from './world.js';
+import { P, groundAt, colliders, TBARS, STORM } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -209,7 +209,7 @@ export class Folk {
         const chest = new THREE.Mesh(new THREE.BoxGeometry(1, 0.7, 0.7), wood2); chest.position.y = 0.35; g.add(chest); const heap = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 6, 0, 6.283, 0, 1.5), sand); heap.scale.y = 0.8; g.add(heap); return { p, heap, n: 0 }; }); }
     // Corra's planters: a rain cloud pushed over each
     { const P0 = this.people.corra.prop, box = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a5040, flatShading: true })), sprout = patchLit(new THREE.MeshLambertMaterial({ color: 0x5ab04a, flatShading: true }));
-      this.planters = [0, 1, 2].map((i) => { const a = i * 2.1 + 1, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 4.5, 0, Math.sin(a) * 4.5)); p.y = groundAt(p.x, p.z, p.y + 4); const g = lv(new THREE.Group(), 'storm'); g.position.copy(p);
+      this.planters = [0, 1, 2].map((i) => { const a = i * 2.1 + 1, p = P0.clone().add(new THREE.Vector3(Math.cos(a) * 4.5, 0, Math.sin(a) * 4.5)); p.y = groundAt(p.x, p.z, P0.y + 4); if (!(p.y > P0.y - 3)) { p.x = P0.x + (STORM.x - P0.x) * 0.24; p.z = P0.z + (STORM.z - P0.z) * 0.24; p.y = groundAt(p.x, p.z, P0.y + 6); } /* one stood out over the edge, unseen: it goes on the island's side of her */ const g = lv(new THREE.Group(), 'storm'); g.position.copy(p);
         const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 1), box); b.position.y = 0.3; g.add(b); const sp = new THREE.Group(); sp.position.y = 0.6; g.add(sp); for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.9, 5), sprout); l.position.set((k - 1.5) * 0.35, 0.4, 0); sp.add(l); } sp.scale.setScalar(0.15);
         colliders.push({ x: p.x, z: p.z, r: 0.8, top: p.y + 0.6 }); return { p, sp, grown: false }; }); }
     // Iris's three window crystals: each takes the last spell; three different at once finishes it

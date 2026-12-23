@@ -7,6 +7,7 @@
 // wake the Storm Heart (`heart16`). State key `storm` ({ rods: [0/1 x3], fires: [0/1 x3] }).
 import * as THREE from 'three';
 import { P, PW, groundAt, colliders, ISLANDS, STORM } from './world.js';
+import { plant } from './flora.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -55,11 +56,13 @@ export class Storm {
     // ----- the heart, wind-bent pines, standing stones -----
     this.heart = new Heart(P('storm', 0, 0), s, 1); this.heart.mat.color.setHex(0x9ab8ff);
     const trunk = patchLit(new THREE.MeshLambertMaterial({ color: 0x5a4a40, flatShading: true })), needle = patchLit(new THREE.MeshLambertMaterial({ color: 0x3a5a50, flatShading: true }));
+    const pines = [];
     for (let i = 0; i < 34; i++) { const a = R() * 6.283, dd = 9 + R() * 33, lx = Math.cos(a) * dd, lz = Math.sin(a) * dd;
       if ([...RODS.filter(Boolean), ...BOWLS.map(([x, z]) => ({ x, z })), ...CLOUDS.map(([x, z]) => ({ x, z }))].some((q) => Math.hypot(lx - q.x, lz - q.z) < 7) || Math.abs(lx) < 4 && lz > 4) continue;
       const p = P('storm', lx, lz), g = lv(new THREE.Group()); g.position.copy(p); g.rotation.z = -0.22; g.rotation.y = 0.4;
-      if (i % 4) { const h = 2.4 + R() * 2; const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, h, 5), trunk); t.position.y = h / 2; g.add(t); for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.3 - k * 0.32, 1.6, 6), needle); c.position.set(0.25 * k, h * 0.55 + k * 0.9, 0); g.add(c); } colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + h + 2 }); }
+      if (i % 4) { const h = 2.4 + R() * 2; g.updateMatrix(); pines.push(g.matrix.clone().scale(new THREE.Vector3(1, 1, 1).multiplyScalar(h * 0.55 + 3.4))); colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + h + 2 }); }
       else { const h = 1.6 + R() * 2.2, m = new THREE.Mesh(new THREE.BoxGeometry(0.9, h, 0.5), slate); m.position.y = h / 2; g.add(m); g.rotation.z = 0.1; colliders.push({ x: p.x, z: p.z, r: 0.6, top: p.y + h }); } }
+    for (const m of plant(s, 'pine', pines, [0x3f6a5c, 0x4a7466, 0x35584e], mulberry(5151), G.quality ?? 1)) lv(m);
     // a heart blossom on the north mesa, beside the rod: you have to ride up to it
     { const Q = G.quests, r = this.rods[1], p = r.pos.clone().add(new THREE.Vector3(2.6, 0, 1.6)); Q.blossoms['storm-mesa'] = new Blossom('storm-mesa', 'storm', p.clone().setY(p.y + 1.3), s); Q.summits.push(new Summit('storm-mesa', p, 1.8)); Q.all = Object.values(Q.blossoms); }
     // the gloom rides the wind

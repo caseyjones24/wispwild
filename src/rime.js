@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { P, groundAt, colliders, ISLANDS, RLAKE, RMESA, RSPIRE, SC } from './world.js';
 import { patchLit } from './shaders.js';
+import { plant } from './flora.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
@@ -88,17 +89,16 @@ export class Rime {
     { const RR = rngf(71), segs = I.paths.flatMap((p) => p.slice(1).map((b, k) => [p[k], b])), segD = (x, z) => Math.min(...segs.map(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); }));
       const near = (lx, lz, pts, d) => pts.some(([x, z]) => Math.hypot(lx - x, lz - z) < d);
       const ok = (lx, lz) => { const d = Math.hypot(lx, lz); return d < I.R * 0.9 && d > 9 && segD(lx, lz) > 3 && Math.hypot(lx - RLAKE.x, lz - RLAKE.z) > RLAKE.r + 3 && !near(lx, lz, [[RMESA.x, RMESA.z]], 9) && !near(lx, lz, [[RSPIRE.x, RSPIRE.z]], 4) && !near(lx, lz, STONES.concat(BOWLS, FIRES, [SPRING]), 4.5) && !(Math.abs(lx) < 22 && lz < -12) && Math.hypot(lx, lz - 40) > 9; };
-      const N = 110, lower = new THREE.InstancedMesh(new THREE.ConeGeometry(1.6, 2.6, 7).translate(0, 2.3, 0), patchLit(new THREE.MeshLambertMaterial({ color: 0x2a4a40, flatShading: true })), N), upper = new THREE.InstancedMesh(new THREE.ConeGeometry(1.15, 2.2, 7).translate(0, 3.9, 0), patchLit(new THREE.MeshLambertMaterial({ color: 0x325446, flatShading: true })), N);
-      const caps = new THREE.InstancedMesh(new THREE.ConeGeometry(0.75, 1.3, 7).translate(0, 4.9, 0), snowM, N), trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 5).translate(0, 0.7, 0), patchLit(new THREE.MeshLambertMaterial({ color: 0x5a4436 })), N);
+      const N = 110, pines = [];
       const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), rock, 60), crys = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.55, 0), ice, 90);
       const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0); let nt = 0, nr = 0, nc = 0;
       for (let tries = 0; tries < 3000 && (nt < N || nr < 60 || nc < 90); tries++) {
         const lx = (RR() * 2 - 1) * I.R, lz = (RR() * 2 - 1) * I.R; if (!ok(lx, lz)) continue; const p = P('rime', lx, lz), kind = RR();
-        if (kind < 0.6 && nt < N) { const k = 0.8 + RR() * 0.7; q.setFromAxisAngle(up, RR() * 6); m4.compose(v3.set(p.x, p.y - 0.1, p.z), q, sc.set(k, k * (0.9 + RR() * 0.4), k)); for (const im of [lower, upper, caps, trunk]) im.setMatrixAt(nt, m4); nt++; colliders.push({ x: p.x, z: p.z, r: 0.5 * k, top: p.y + 5 * k }); }
+        if (kind < 0.6 && nt < N) { const k = 0.8 + RR() * 0.7; q.setFromAxisAngle(up, RR() * 6); m4.compose(v3.set(p.x, p.y - 0.1, p.z), q, sc.set(k, k * (0.9 + RR() * 0.4), k)); pines.push(m4.clone().scale(sc.setScalar(6.2))); nt++; colliders.push({ x: p.x, z: p.z, r: 0.5 * k, top: p.y + 5 * k }); }
         else if (kind < 0.8 && nr < 60) { q.setFromEuler(new THREE.Euler(RR(), RR() * 6, RR())); m4.compose(v3.set(p.x, p.y + 0.1, p.z), q, sc.set(0.7 + RR() * 1.2, 0.5 + RR() * 0.8, 0.7 + RR() * 1.1)); rocks.setMatrixAt(nr++, m4); }
         else if (nc < 90) for (let j = 0; j < 3 && nc < 90; j++) { const x = p.x + (RR() - 0.5) * 2.4, z = p.z + (RR() - 0.5) * 2.4, y = groundAt(x, z, p.y + 3), h = 0.8 + RR() * 1.8; q.setFromEuler(new THREE.Euler((RR() - 0.5) * 0.6, RR() * 6, (RR() - 0.5) * 0.6)); m4.compose(v3.set(x, y + h * 0.35, z), q, sc.set(0.6 + RR() * 0.4, h, 0.6 + RR() * 0.4)); crys.setMatrixAt(nc++, m4); } }
-      for (const im of [lower, upper, caps, trunk]) { im.count = nt; im.castShadow = true; } rocks.count = nr; crys.count = nc; rocks.castShadow = crys.castShadow = true;
-      for (const im of [lower, upper, caps, trunk, rocks, crys]) { im.userData.level = 'rime'; s.add(im); } }
+      rocks.count = nr; crys.count = nc; rocks.castShadow = crys.castShadow = true;
+      for (const im of [...plant(s, 'pine', pines, [0xffffff, 0xf2f6fa, 0xe6eef4], rngf(72), G.quality ?? 1, true), rocks, crys]) { im.userData.level = 'rime'; s.add(im); } }
 
     // ----- motes: along the blizzard, up the walls, round the lake (added after every other world's motes) -----
     for (const [lx, lz, up] of [[0, -13, 1.2], [-1, -20, 1.2], [1, -27, 1.2], [0, -33, 1.2], [-12, 8, 1.2], [-20, 12, 1.2], [16, -6, 1.2], [18, 12, 1.2], [8, 26, 1.2], [-8, 30, 1.2]]) G.motes.add(P('rime', lx, lz, up));

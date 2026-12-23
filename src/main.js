@@ -8,6 +8,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FinishPass, makeTarget } from './post.js';
 import { U, SKY, makeSky, makeCloudSea, patchLit } from './shaders.js';
 const patchLitMat = (color) => patchLit(new THREE.MeshLambertMaterial({ color, flatShading: true }));
+import { soften } from './soften.js';
+import { dress } from './dress.js';
 import { buildWorld, growGrass, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp, regionAt, CINDER_ISLES, SOLO, MOON, SUN, STORM } from './world.js';
 import { initFx, updateFx, setFxScale, burst, glowSprite, spawn, lightBeam, tickBeacons } from './fx.js';
 import { initAudio, updateAudio, sfx, setAwake, setMusic } from './audio.js';
@@ -134,7 +136,7 @@ function resize() {
 addEventListener('resize', resize);
 
 // ---------- game state ----------
-const G = {
+const G = { quality,
   scene, camera, time: 0, platforms: [], player: null, MAIN_Y: 2, MIST_Y: 4, dark: 0, darkT: 0, region: 'home', mode: 'loading', cut: null, ferry: null, warm: 0, shakeAmt: 0,
   state: freshState(),
   shake(a) { this.shakeAmt = Math.max(this.shakeAmt, a); },
@@ -872,6 +874,8 @@ async function boot() {
   const tp = params.get('tp'); if (tp) { const [x, y, z] = tp.split(',').map(Number); G.player.teleport(new THREE.Vector3(x, y, z)); }
   if (params.get('yaw')) cam.yaw = +params.get('yaw'); if (params.get('pitch')) cam.pitch = +params.get('pitch');
   G.player.root.userData.global = true; G.ferryStone.mesh.userData.global = true; sky.userData.global = true; cloudSea.userData.global = true;
+  soften(scene, quality); // round off every prop, in every world, at once
+  dress(G, scene, quality); // ferns, flowers, pebbles, corals: what grows at your feet in each world
   world.onGrass = (gm) => placeNew(gm); growGrass(0, G.player.pos.x, G.player.pos.z, 12); // the grass you start on; the rest grows in the background
   G.region = regionAt(G.player.pos.x, G.player.pos.z, G.player.pos.y) || G.region; showLevel(G, levelFor(G.region));
   updateCamera(0, true); G.mode = 'title'; G.ready = true; ui.titleReady(); drawTitle(); localStorage.removeItem(BOOT_KEY);
