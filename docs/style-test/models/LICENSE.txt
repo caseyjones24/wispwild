@@ -28,3 +28,5 @@ mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
 
 Characters exported by Ara 3D Gen may be used in commercial and non-commercial
 projects without attribution.
+
+Hero's head, face and hair (in hero.glb, face.png, hairv.png): "HairSample_Male" by VRoid Project (pixiv), CC0 (stated in the file's own metadata), from https://opengameart.org/content/vroid-studio-cc0-models. Reshaped and recoloured.
