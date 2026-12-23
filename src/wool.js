@@ -83,7 +83,7 @@ export class Wool {
       const w0 = D(4, 26), w1 = D(22, 26); const dw = w1.clone().sub(w0), n = Math.ceil(dw.length() / 1.2); for (let k = 0; k < n; k++) { const p = w0.clone().addScaledVector(dw, k / n); if (k > n - 4) continue; p.y = groundAt(p.x, p.z, isl.cy + 8);
         const st = lv(new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.2, 0.9), this.stoneM)); st.position.copy(p).setY(p.y + 0.5); st.rotation.y = Math.atan2(dw.x, dw.z) + Math.PI / 2 + (k % 3 - 1) * 0.08; colliders.push({ x: p.x, z: p.z, r: 0.7, top: p.y + 1.25 }); }
       this.wallGap = w0.clone().addScaledVector(dw, (n - 2) / n); this.wallGap.y = groundAt(this.wallGap.x, this.wallGap.z, isl.cy + 8);
-      const gN = this.wallGap.clone().add(v3.set(0, 0, -2)), gS = this.wallGap.clone().add(v3.set(0, 0, 2)); gN.y = groundAt(gN.x, gN.z, isl.cy + 8); gS.y = groundAt(gS.x, gS.z, isl.cy + 8); this.troughP.path = [gN, gS, ...this.troughP.path]; } // round by the wall's gap
+      const gN = this.wallGap.clone().add(v3.set(0, 0, -2)), gS = this.wallGap.clone().add(v3.set(0, 0, 2)); gN.y = groundAt(gN.x, gN.z, isl.cy + 8); gS.y = groundAt(gS.x, gS.z, isl.cy + 8); this.troughP.path = [gN, gS, ...this.troughP.path]; this.dry = { x0: w0.x, x1: gN.x - 1.6, z: w0.z, gN, gS }; } // round by the wall's gap
     // ----- gorse across the ramp's foot (it burns) -----
     { this.gorse = []; const d = rB.clone().sub(rA).normalize(), side = new THREE.Vector3(-d.z, 0, d.x), at = rA.clone().addScaledVector(d, 3.2);
       for (const k of [-1.6, 0, 1.6]) { const p = at.clone().addScaledVector(side, k); p.y = groundAt(p.x, p.z, isl.cy + 8); const g = lv(new THREE.Group()); g.position.copy(p);
@@ -201,8 +201,8 @@ export class Wool {
       if (l.lure && (l.lure.until < this.t || (l.pen && l.pen !== this.foldAt(l.lure.pos)))) l.lure = null;
       if (!l.lure && !(l.pen && l.pen.i >= 0)) { let best = null, bd = REACH; for (const q of this.lures) { if (q.until < this.t || (q.only && q.only !== l.grp)) continue; for (const s0 of q.path || [q.pos]) { const d = Math.hypot(s0.x - p.x, s0.z - p.z); if (d < bd && Math.abs(s0.y - p.y) < 8) { bd = d; best = q; } } } // any point of its way within reach
         if (best) { l.lure = best; l.wp = 0; if (best.path) { let k = 0, bdd = 1e9; best.path.forEach((q, i) => { const d = Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * 3; if (d < bdd) { bdd = d; k = i; } }); l.wp = Math.min(k + (bdd < 2 ? 1 : 0), best.path.length - 1); } } }
-      if (l.lure) { const q = l.lure.path ? l.lure.path[Math.min(l.wp, l.lure.path.length - 1)] : l.lure.pos, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); l.drinking = !l.lure.path && d < 1.3 || (l.lure.path && l.wp >= l.lure.path.length - 1 && d < 2.2);
-        if (l.lure.path && l.wp < l.lure.path.length - 1 && d < 1.3 && (Math.abs(q.y - p.y) < 1.5 || p.y > q.y)) l.wp++; else if (d > (l.lure.trough ? 1.1 : 0.5)) { wx = dx / d; wz = dz / d; sp = LURE_V; } } // right onto a puddle
+      if (l.lure) { const q = this.round(p, l.lure.path ? l.lure.path[Math.min(l.wp, l.lure.path.length - 1)] : l.lure.pos), dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); l.drinking = !l.lure.path && d < 1.3 && q === l.lure.pos || (l.lure.path && l.wp >= l.lure.path.length - 1 && d < 2.2);
+        if (l.lure.path && q === l.lure.path[l.wp] && l.wp < l.lure.path.length - 1 && d < 1.3 && (Math.abs(q.y - p.y) < 1.5 || p.y > q.y)) l.wp++; else if (d > (l.lure.trough && q !== this.dry.gN && q !== this.dry.gS ? 1.1 : 0.5)) { wx = dx / d; wz = dz / d; sp = LURE_V; } } // right onto a puddle
       else { // wander, and keep near the others of its flock
         if ((l.wt -= dt) <= 0) { l.wt = 2 + Math.random() * 3; const a = Math.random() * 6.283, still = Math.random() < 0.4; l.wx = still ? 0 : Math.cos(a); l.wz = still ? 0 : Math.sin(a); }
         let cx = 0, cz = 0, n = 0; for (const o of this.lumbs) { if (o === l || o.grp !== l.grp || o.float) continue; const d = Math.hypot(o.pos.x - p.x, o.pos.z - p.z); if (d < 10) { cx += o.pos.x; cz += o.pos.z; n++; } }
@@ -222,6 +222,8 @@ export class Wool {
       if (ok(p.x + mx, p.z + mz)) { p.x += mx; p.z += mz; } else if (mx && ok(p.x + mx, p.z)) { p.x += mx; l.vz *= -0.3; l.pz = 0; } else if (mz && ok(p.x, p.z + mz)) { p.z += mz; l.vx *= -0.3; l.px = 0; } else { l.vx *= -0.3; l.vz *= -0.3; l.px = l.pz = 0; } }
     const f = this.floorAt(p.x, p.z, p.y); if (f > -Infinity && f < p.y + 1.05) p.y += (f - p.y) * Math.min(1, dt * 14); else if (f === -Infinity) this.lost(l);
   }
+  // the drystone wall stands between a lumb and where it is going: it makes for the gap first
+  round(p, q) { const w = this.dry; if (!w || p.x < w.x0 - 40 || Math.abs(p.z - w.z) > 24) return q; const a = p.z - w.z, b = q.z - w.z; if (a * b >= 0) return q; const x = p.x + (q.x - p.x) * a / (a - b); return x < w.x0 - 1 || x > w.x1 ? q : a > 0 ? w.gS : w.gN; }
   foldAt(pos) { for (const f of this.folds) if (Math.hypot(pos.x - f.c.x, pos.z - f.c.z) < f.r && Math.abs(pos.y - f.c.y) < 2.5) return f; return null; }
   lost(l) { l.pos.copy(l.home); l.float = false; l.vy = 0; l.px = l.pz = l.vx = l.vz = 0; l.lure = null; l.fleeT = 0; burst(v3.copy(l.pos).setY(l.pos.y + 1), { n: 16, color: 0xfff0c0, speed: 4, life: 0.6, size: 0.5 }); }
   update(dt) {
