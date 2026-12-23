@@ -7,7 +7,6 @@ import { placeNew } from './levels.js';
 import { patchLit, patchTree } from './shaders.js';
 import { burst, spawn, glowSprite, GLOW, lightBeam } from './fx.js';
 import { sfx } from './audio.js';
-import { WISP_INFO } from './ui.js';
 
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
 export const WISP_COL = { ember: 0xff8a3c, gale: 0x7fe6ff, terra: 0xb6e36a, tide: 0x5a9cff };
@@ -17,22 +16,52 @@ const beaconGeo = new THREE.CylinderGeometry(0.3, 0.5, 70, 8, 1, true); beaconGe
 export function beacon(color) { const m = new THREE.Mesh(beaconGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.renderOrder = 18; return m; }
 
 // ---------- wisps ----------
-function faceTexture(hex) {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  const gr = x.createRadialGradient(64, 58, 4, 64, 64, 56); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, hex); gr.addColorStop(0.85, hex); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  x.fillStyle = gr; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill();
-  x.fillStyle = '#2a2233'; for (const ex of [44, 84]) { x.beginPath(); x.ellipse(ex, 60, 8, 12, 0, 0, 7); x.fill(); }
-  x.fillStyle = '#fff'; for (const ex of [47, 87]) { x.beginPath(); x.arc(ex, 55, 3.4, 0, 7); x.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+// Each wisp is a small creature made of its own element: a flame, a curl of wind, a mossy stone, a drop of water.
+// They are one unit tall or less, lit by their own shading (they glow in the grey world too), with sleepy, friendly eyes.
+const wispGeo = {};
+function wispShape(kind) {
+  if (wispGeo[kind]) return wispGeo[kind];
+  const lathe = (pts, n = 28) => new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(26).map((v) => new THREE.Vector2(Math.max(0.0005, v.x), v.y)), n);
+  const bend = (g, f) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const [x, y, z] = f(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, x, y, z); } g.computeVertexNormals(); return g; };
+  let body, extra = null;
+  if (kind === 'ember') body = bend(lathe([[0, -0.44], [0.24, -0.4], [0.4, -0.2], [0.41, 0.02], [0.3, 0.26], [0.15, 0.48], [0.05, 0.66], [0, 0.76]]), (x, y, z) => { const a = Math.atan2(z, x), t = Math.max(0, y - 0.05), k = 1 + 0.12 * Math.cos(a * 5) * Math.min(1, t * 3); return [x * k + t * t * 0.42, y, z * k - t * t * 0.12]; });
+  else if (kind === 'gale') { body = bend(lathe([[0, -0.36], [0.25, -0.33], [0.4, -0.14], [0.4, 0.08], [0.27, 0.28], [0.1, 0.36], [0, 0.37]]), (x, y, z) => { const a = Math.atan2(z, x), k = 1 + 0.05 * Math.sin(a * 1 + y * 16); return [x * k, y, z * k]; });
+    const pts = []; for (let i = 0; i <= 26; i++) { const t = i / 26, a = t * 7.4, r = 0.34 * (1 - t * 0.78); pts.push(new THREE.Vector3(Math.cos(a) * r + 0.02 - 0.24 * (1 - t), 0.36 + Math.sin(a) * r * 0.75 + 0.1, -0.05)); } extra = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.055, 8); }
+  else if (kind === 'terra') { body = bend(new THREE.SphereGeometry(0.42, 32, 22), (x, y, z) => { const n = Math.sin(x * 7 + 1) * Math.sin(y * 6) * Math.sin(z * 7 + 2) * 0.05, k = 0.95 + n; return [x * k * 1.06, Math.max(-0.33, y * 0.92 * k), z * k]; });
+    const leaf = (rz, l) => { const g = new THREE.SphereGeometry(1, 12, 8); g.scale(0.1 * l, 0.25 * l, 0.03); g.translate(0, 0.25 * l, 0); g.rotateZ(rz); g.translate(0, 0.46, 0); return g; }, st = new THREE.CylinderGeometry(0.02, 0.03, 0.2, 6).translate(0, 0.42, 0); extra = [leaf(0.75, 1), leaf(-0.65, 0.85), st]; }
+  else body = bend(lathe([[0, -0.42], [0.26, -0.38], [0.42, -0.18], [0.4, 0.06], [0.24, 0.32], [0.1, 0.52], [0.02, 0.68], [0, 0.72]]), (x, y, z) => { const t = Math.max(0, y - 0.2); return [x - t * t * 0.5, y, z]; });
+  return wispGeo[kind] = { body, extra: extra && (Array.isArray(extra) ? extra : [extra]) };
 }
+const wispMat = (hex, o = {}) => { const m = new THREE.ShaderMaterial({ transparent: true, side: THREE.FrontSide, uniforms: { c: { value: new THREE.Color(hex) }, d: { value: new THREE.Color(o.dark ?? hex) }, hot: { value: new THREE.Color(o.hot ?? 0xffffff) }, k: { value: o.k ?? 0.6 }, op: { value: 1 }, flash: { value: 0 }, t: { value: 0 }, wob: { value: o.wob ?? 0 } },
+  vertexShader: 'uniform float t, wob; varying vec3 vN, vV; varying float vY; void main() { vec3 p = position; float h = max(0.0, p.y); p.x += sin(t * 7.0 + p.y * 7.0) * wob * h; p.z += cos(t * 5.6 + p.y * 6.0) * wob * h * 0.7; vY = position.y; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(p, 1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform vec3 c, d, hot; uniform float k, op, flash; varying vec3 vN, vV; varying float vY; void main() { vec3 n = normalize(vN); float up = n.y * 0.5 + 0.5, f = max(0.0, dot(n, vV)); vec3 col = mix(d, c, smoothstep(0.05, 0.85, up * 0.7 + f * 0.35)); col = mix(col, hot, k * smoothstep(0.35, 1.0, f) * smoothstep(0.35, -0.3, vY)); col += hot * pow(1.0 - f, 2.5) * 0.35; col += vec3(0.85) * pow(max(0.0, dot(n, normalize(vec3(-0.35, 0.75, 0.55)))), 26.0) * 0.45; col = mix(col, vec3(1.0), flash * 0.45); gl_FragColor = vec4(col, op); #include <tonemapping_fragment>\n#include <colorspace_fragment>\n }'.replace(' #include <tone', '\n#include <tone') }); return m; };
+const WISP_SKIN = { ember: { dark: 0xe0401a, hot: 0xffe27a, k: 0.85, wob: 0.13 }, gale: { dark: 0x3f9ed0, hot: 0xeafcff, k: 0.55, wob: 0.03 }, terra: { dark: 0x5a6a48, hot: 0xd8e8b0, k: 0.3 }, tide: { dark: 0x2350c0, hot: 0xbfe6ff, k: 0.6, wob: 0.05 } }, WISP_SKIN2 = { terra: 0x9aa886 };
+const eyeG = new THREE.SphereGeometry(1, 14, 10), eyeM = () => new THREE.MeshBasicMaterial({ color: 0x2a2030, transparent: true, fog: false }), glintM = () => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, fog: false }), blushM = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5, fog: false, depthWrite: false });
+const lookV = new THREE.Vector3();
 export class Wisp {
   constructor(kind, pos, scene) {
     this.kind = kind; this.color = WISP_COL[kind]; this.friend = false; this.home = pos.clone(); this.t = Math.random() * 10; this.slot = 0; this.pulse = 0;
     this.obj = new THREE.Group(); this.obj.position.copy(pos);
     this.glow = glowSprite(this.color, 3.2, 0.75); this.obj.add(this.glow);
-    this.face = new THREE.Sprite(new THREE.SpriteMaterial({ map: faceTexture(WISP_INFO[kind].color), transparent: true, depthWrite: false, fog: false })); this.face.scale.setScalar(0.78); this.face.renderOrder = 21; this.obj.add(this.face);
+    this.build(kind); this.glow.renderOrder = 17;
     this.beam = lightBeam(this.color, 14, 0.8); this.beam.position.y = -1.6; this.obj.add(this.beam); // a column of its colour, so a wild wisp can be found from afar
     scene.add(this.obj); this.evo = false;
+  }
+  build(kind) {
+    const S = wispShape(kind), sk = WISP_SKIN[kind], f = this.face = new THREE.Group(); this.obj.add(f); this.obj.userData.crisp = true; this.fades = [];
+    const add = (g, m, o = 1) => { const x = new THREE.Mesh(g, m); f.add(x); x.renderOrder = 21; x.userData.crisp = true; this.fades.push([m, o]); return x; };
+    this.skin = wispMat(WISP_SKIN2[kind] ?? this.color, sk); add(S.body, this.skin);
+    if (S.extra) { this.trim = wispMat(kind === 'terra' ? 0x9ad84a : 0xc8f6ff, kind === 'terra' ? { dark: 0x4a8a2a, hot: 0xd8ff9a, k: 0.2, wob: 0.03 } : { dark: 0x6ac8ea, wob: 0.05 }); for (const g of S.extra) add(g, this.trim); }
+    const em = eyeM(), gm = glintM(), bm = blushM(kind === 'tide' ? 0x9a8aff : kind === 'terra' ? 0xd89a7a : 0xff7a6a); this.eyes = [];
+    for (const s of [-1, 1]) { const e = add(eyeG, em); e.position.set(s * 0.145, -0.06, 0.365); e.scale.set(0.055, 0.082, 0.03); e.rotation.y = s * 0.35; this.eyes.push(e); const g = add(eyeG, gm); g.position.set(s * 0.145 - 0.018, -0.03, 0.393); g.scale.set(0.02, 0.024, 0.01); g.renderOrder = 22; const b = add(eyeG, bm, 0.5); b.position.set(s * 0.245, -0.155, 0.318); b.scale.set(0.055, 0.032, 0.012); b.rotation.y = s * 0.65; }
+    const mo = add(new THREE.TorusGeometry(0.045, 0.012, 6, 12, Math.PI), em); mo.position.set(0, -0.135, 0.392); mo.rotation.z = Math.PI;
+  }
+  // The little body: turned to look at `at`, blinking, leaning with the way it moves.
+  pose(dt, size, op, at) {
+    const f = this.face, p = this.obj.position, yaw = Math.atan2(at.x - p.x, at.z - p.z); let d = yaw - (this.yaw ??= yaw); d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * 6);
+    f.rotation.set(Math.sin(this.t * 1.7) * 0.06, this.yaw, Math.sin(this.t * 2.1 + this.slot) * 0.1); const sq = 1 + Math.sin(this.t * 3.1) * 0.035 + this.pulse * 0.12; f.scale.set(size / Math.sqrt(sq), size * sq, size / Math.sqrt(sq)); f.visible = op > 0.02;
+    const bl = (this.t % 3.7) < 0.12 ? 0.12 : 0.88; for (const e of this.eyes) e.scale.y = 0.082 * bl;
+    for (const [m, o] of this.fades) { if (m.uniforms) { m.uniforms.op.value = op * o; m.uniforms.t.value = this.t + this.slot * 3; m.uniforms.flash.value = Math.min(1, this.pulse); } else m.opacity = op * o; }
   }
   // The second form: a brighter glow and a halo ring that turns around the face.
   setEvolved(e) {
@@ -48,7 +77,7 @@ export class Wisp {
   update(dt, G) {
     this.t += dt; this.pulse = Math.max(0, this.pulse - dt * 2);
     if (this.ring && this.evo) { this.ring.rotation.y += dt * 2.2; this.ring.rotation.z = Math.sin(this.t) * 0.4; }
-    const p = this.obj.position, blink = (this.t % 3.7) < 0.12 ? 0.15 : 1;
+    const p = this.obj.position;
     if (this.friend) {
       this.beam.visible = false;
       if (!this.obj.userData.global) { this.obj.userData.global = true; this.obj.traverse((x) => x.layers.set(0)); } // a companion goes everywhere with you, whatever isle it came from
@@ -58,13 +87,14 @@ export class Wisp {
       p.lerp(v3, Math.min(1, dt * 9));
       const fade = Math.min(1, Math.max(0, ((G.camDist ?? 9) - 3) / 3));
       const fs = 0.42 * (1 + this.pulse * 0.5);
-      this.face.scale.set(fs, fs * blink, 1); this.face.material.opacity = fade;
+      // they look where you are heading, and glance back at you now and then
+      const back = (this.t + this.slot * 2.3) % 9 < 1.8, fy = pl.yaw; if (back) lookV.copy(G.camPos ?? pl.pos); else lookV.set(p.x + Math.sin(fy) * 4, p.y, p.z + Math.cos(fy) * 4); this.pose(dt, fs * 1.12, fade, lookV);
       this.glow.scale.setScalar((this.evo ? 1.7 : 1.3) + this.pulse * 2.2); this.glow.material.opacity = (0.28 + this.pulse * 0.45) * fade;
       if (this.ring && this.evo) { this.ring.scale.setScalar(0.42 * (1 + this.pulse * 0.4)); this.ring.children[0].material.opacity = (0.45 + this.pulse * 0.3) * fade; this.halo.scale.setScalar(0.9); this.halo.material.opacity = 0.12 * fade; }
       if (Math.random() < dt * 2.5) spawn(p, { x: (Math.random() - 0.5) * 0.3, y: 0.3, z: (Math.random() - 0.5) * 0.3 }, { color: this.color, life: 0.5, size: 0.12 });
       return;
     }
-    this.face.scale.set(0.78 * (1 + this.pulse * 0.6), 0.78 * blink * (1 + this.pulse * 0.6), 1); this.glow.scale.setScalar(3.2 + Math.sin(this.t * 3) * 0.3 + this.pulse * 3);
+    this.pose(dt, 1.15 * (1 + this.pulse * 0.4), 1, G.player ? G.player.pos : p); this.glow.scale.setScalar(3.2 + Math.sin(this.t * 3) * 0.3 + this.pulse * 3);
     p.y = this.home.y + Math.sin(this.t * 1.6) * 0.3;
     if (Math.random() < dt * 9) spawn(p, { x: (Math.random() - 0.5) * 0.6, y: 0.5 + Math.random() * 0.5, z: (Math.random() - 0.5) * 0.6 }, { color: this.color, life: 0.7, size: 0.2 });
   }

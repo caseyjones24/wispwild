@@ -268,7 +268,7 @@ function updateCamera(dt, snap = false) {
   cam.clip = Math.min(dist, (cam.clip ?? dist) + dt * 5); dist = cam.clip;
   cam.lift = (cam.lift ?? 0) + (lift - (cam.lift ?? 0)) * Math.min(1, dt * 4);
   camPos.set(cam.target.x + hx * dist, cam.target.y + hy * dist + 0.6 + cam.lift, cam.target.z + hz * dist);
-  G.camDist = camPos.distanceTo(cam.target);
+  G.camPos = camPos; G.camDist = camPos.distanceTo(cam.target);
   const gy = groundAt(camPos.x, camPos.z, camPos.y + 6); if (gy > -1e8 && camPos.y < gy + 0.7) camPos.y = gy + 0.7; // don't sink into hills
   if (G.shakeAmt > 0) { camPos.x += (Math.random() - 0.5) * G.shakeAmt; camPos.y += (Math.random() - 0.5) * G.shakeAmt; G.shakeAmt = Math.max(0, G.shakeAmt - dt * 1.6); }
   camera.position.copy(camPos); camera.lookAt(cam.target.x, cam.target.y + up * up * 11, cam.target.z); // aim high when looking up
