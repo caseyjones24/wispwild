@@ -32,9 +32,11 @@ export class Guardian {
   get frac() { return this.hp / this.maxHp; }
   // wakes when the player comes near the heart of an awake isle
   // it stays asleep for a while after the heart wakes (or after you arrive), so the waking is not the first thing you meet
-  shouldWake() { const G = this.G, p = G.player.pos; if (this.dead || G.cut || G.level !== this.isle || !G.state[this.heartKey] || G.peace) return false;
+  shouldWake() { const G = this.G, p = G.player.pos; if (this.dead || G.cut || G.level !== this.isle || !G.state[this.heartKey] || G.peace || G.ui.dialogueActive()) return false;
     if (this.since === undefined) { this.since = G.time; G.hintOnce('guard-near-' + this.id, `Something old sleeps near the heart of this isle. It will wake when you come close again.`, 9); }
     return G.time - this.since > 20 && Math.hypot(p.x - this.home.x, p.z - this.home.z) < 13; }
+  // the other way to wake a sleeping heart: stand on its ground and call it out
+  near() { const G = this.G, p = G.player.pos; return !this.dead && this.state === 'sleep' && G.level === this.isle && !G.state[this.heartKey] && !G.heartOf[this.isle]?.ready && Math.hypot(p.x - this.home.x, p.z - this.home.z) < 9 && Math.abs(p.y - this.home.y) < 8; }
   wake() { const G = this.G; this.state = 'fight'; this.hp = this.maxHp; this.took = 0; G.ui.banner('a guardian stirs', this.name, this.intro); G.ui.objective(`Defeat ${this.name}`, 10); sfx('thunder'); G.shake(0.6); rumble(1, 0.8, 500); }
   reset() { this.state = 'sleep'; this.hp = this.maxHp; this.clear(); this.sleepPose(); }
   clear() { for (const o of this.orbs) this.G.scene.remove(o.mesh); for (const r of this.rings) this.G.scene.remove(r.mesh); this.orbs = []; this.rings = []; }
@@ -49,7 +51,8 @@ export class Guardian {
     const G = this.G, s = G.state; s.guard[this.id] = 1; this.state = 'sleep'; this.clear(); this.obj.visible = false;
     s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; G.addMotes(60);
     sfx('heart'); sfx('chime'); rumble(1, 1, 700); G.shake(0.7); burst(this.pos.clone().setY(this.pos.y + 3), { n: 160, color: 0xffe8a0, speed: 12, life: 1.8, size: 0.7, up: 5 });
-    G.ui.banner('guardian defeated', this.name, 'One more heart, and 60 motes'); G.ui.objective(`${this.name} rests. ${G.guardians.left()}`, 12); G.charms?.found(this.id); G.save();
+    G.ui.banner('guardian defeated', this.name, 'One more heart, and 60 motes'); const h = G.heartOf[this.isle];
+    if (h && !s[this.heartKey]) { h.setProgress(3); G.ui.objective('Its shadow is off the heartstone. Wake it', 14); } else G.ui.objective(`${this.name} rests. ${G.guardians.left()}`, 12); G.charms?.found(this.id); G.save();
   }
   shoot(from, to, speed, color, arc = 0) { const G = this.G, m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color })); m.add(glowSprite(color, 2.6, 0.7)); G.scene.add(m);
     const vel = to.clone().sub(from); const d = vel.length(); vel.normalize().multiplyScalar(speed); if (arc) vel.y += arc * d / speed;
@@ -1361,9 +1364,10 @@ export class Guardians {
   constructor(G) { this.G = G; G.state.guard = G.state.guard || {}; this.all = [new Titan(G), new Sentinel(G), new Warden(G), new Leviathan(G), new Thornmother(G), new Shade(G), new Sandwyrm(G), new Thunderhawk(G), new Golem(G), new Choir(G), new Sporeking(G), new Maw(G), new Toad(G), new Rumbleback(G), new Ringhorn(G), new Frostbark(G), new Haywarden(G), new Millwheel(G), new Gloamhound(G), new Ram(G), new Hauler(G), new Daubgiant(G), new CanopyKing(G), new Hornback(G), new Masquer(G), new Tusker(G)]; this.by = Object.fromEntries(this.all.map((g) => [g.id, g])); }
   left() { const l = this.all.filter((g) => !g.dead); return l.length ? `Still to find: ${l.map((g) => g.name.replace(/^the /, 'the ')).join(', ')}` : 'Every guardian rests'; }
   get active() { return this.all.find((g) => g.awake) || null; }
-  restore() { for (const g of this.all) g.sleepPose(); }
+  restore() { for (const g of this.all) { g.sleepPose(); if (g.dead && !this.G.state[g.heartKey]) this.G.heartOf[g.isle]?.setProgress(3); } }
   update(dt) { for (const g of this.all) g.update(dt); }
   interact() { return null; }
+  callOut() { const g = !this.G.peace && this.all.find((q) => q.near()); return g ? { html: `<span class="btn x">X</span> Call out ${g.name}`, act: () => g.wake() } : null; }
   pound(p, r) { for (const g of this.all) g.pound?.(p, r); }
   gust(pl, f) { for (const g of this.all) g.gust?.(pl, f); }
   fireAt(pos, r) { let hit = false; for (const g of this.all) if (g.fireAt(pos, r)) hit = true; return hit; }

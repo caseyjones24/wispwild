@@ -1,5 +1,6 @@
 // The map (View button or d-pad up, M or Tab) and the on-screen checklist of the current isle's goals.
 // It only reads game state; nothing here changes the game.
+import { PAGES } from './story.js';
 import { ISLANDS, ROADS, LEVEL_OF, CINDER_ISLES, SOLO, surfaceAt } from './world.js';
 import { sfx } from './audio.js';
 import { VIEW_BTN, DPAD_UP } from './ui.js';
@@ -45,9 +46,9 @@ export class Atlas {
     if (TASK[level]) row(TASK[level], this.lampsDone(level), 3);
     if (level === 'hush') { row('Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('Light the four lamps', s.heart3 ? 4 : G.arenaLamps.filter((l) => l.lit).length, 4); row('Defeat the Hush', s.heart3 ? 1 : 0); }
     else if (I[level]?.flag) row('Wake the heartstone', s[I[level].flag] ? 1 : 0);
-    const gd = G.guardians?.all.find((g) => g.isle === level); if (gd && s[I[level].flag]) row(`Defeat ${gd.name}`, gd.dead ? 1 : 0);
+    const gd = G.guardians?.all.find((g) => g.isle === level); if (gd) row(s[I[level].flag] || gd.dead ? `Defeat ${gd.name}` : `Or call out ${gd.name}`, gd.dead ? 1 : 0); if (G.story && s[I[level]?.flag] && PAGES[level]) row('Read the page by the heartstone', G.story.S.pages[level] ? 1 : 0);
     if (level === 'gale' && s.heart4) row('Meet Loft the skyray', s.ray ? 1 : 0);
-    if (level === 'sun') { const su = s.sun || {}; row('Light the three sun lamps', (su.lamps || []).reduce((a, c) => a + c, 0), 3); row('Free Orrin', su.done ? 1 : 0); }
+    if (level === 'sun') { const su = s.sun || {}; row('Light the three sun lamps', (su.lamps || []).reduce((a, c) => a + c, 0), 3); row('Reach the core', su.done ? 1 : 0); if (su.done) row('Give the light back', su.given || s.sunEnd ? 1 : 0); }
     for (const m of G.missions?.rows(level) || []) row(m.t, m.n, m.of);
     const [ba, bb] = G.quests.countOn(level); if (bb) row('Heart blossoms', ba, bb);
     const sp = G.sparks.filter((q) => q.isle === level); if (sp.length) row('Sparklings', sp.filter((q) => q.taken).length, sp.length);
@@ -69,10 +70,16 @@ export class Atlas {
     const isle = (id, how, at) => { // the usual three goals then the heartstone, or how to get there first
       if (lv !== id) return { t: how, at, lv: 'go' };
       const ls = this.lamps(id), n = ls.filter((q) => q.done).length;
-      if (n < 3) return { t: `${TASK[id]} &nbsp;${n} / 3`, at: near(ls), lv: id };
+      if (n < 3 && !G.heartOf[id].ready) return { t: `${TASK[id]} &nbsp;${n} / 3`, at: near(ls), lv: id };
       return { t: 'Wake the heartstone', at: G.heartOf[id].pos, lv: id };
     };
-    const ferry = { x: G.ferryStone.x, z: G.ferryStone.z };
+    const ferry = { x: G.ferryStone.x, z: G.ferryStone.z }, M = G.missions;
+    const tail = () => { // no story left to point at: shards, guardians, blossoms
+      const ids = Object.keys(I).filter((id) => M?.rows(id).some((r) => r.n < r.of)), mi = ids.includes(lv) ? lv : ids[0]; if (mi) return { t: `Sun shards wait on ${I[mi].name} &nbsp;${M.count()} / ${s.sunEnd ? M.total() : M.gate}`, at: null, lv: mi };
+      const gd = G.guardians.all.find((g) => !g.dead); if (gd) return { t: `${gd.name[0].toUpperCase() + gd.name.slice(1)} still waits on ${I[gd.isle].name}`, at: lv === gd.isle ? gd.home : null };
+      const left = G.quests.all.length - G.quests.count(); if (left) return { t: `${left} heart blossoms still sleep`, at: null };
+      return null;
+    };
     if (!s.wisps.length) return { t: 'Something is glowing near Sable\'s tent', at: G.wisps.ember.obj.position };
     if (!s.heart) {
       for (const k of WISP_ON.main) if (!s.wisps.includes(k) && lv === 'main') return { t: `A ${k === 'gale' ? 'Gale' : 'Terra'} wisp is hiding on Emberfall`, at: G.wisps[k].obj.position };
@@ -82,6 +89,7 @@ export class Atlas {
     if (!s.wisps.includes('tide')) return lv === 'mist' ? { t: 'A Tide wisp is waiting on Mistmere', at: G.wisps.tide.obj.position } : { t: 'Ride the ferry stone to Mistmere', at: ferry };
     for (const id of ['mist', 'gale', 'dusk']) if (!s[I[id].flag]) return isle(id, `Ride the ferry stone to ${I[id].name}`, ferry);
     if (!s.heart3) return lv === 'hush' ? { t: 'Climb Hushpeak and face the Hush', at: G.arenaLamps[0].pos } : { t: 'Ride the ferry stone to Hushpeak', at: ferry };
+    if (s.sunEnd) return tail(); if (G.story.S.told === 0) return G.story.next();
     if (!W.cinder) { const st = G.wonders.stones, n = st.filter((q) => q.lit).length;
       if (n < 5) return { t: `Duskmoor's star stones are dark &nbsp;${n} / 5`, at: near(st.map((q) => ({ pos: q.pos, done: q.lit }))) };
       return { t: 'Look through the old telescope on Duskmoor', at: G.wonders.door }; }
@@ -90,12 +98,12 @@ export class Atlas {
     if (worldOfLevel(lv) !== 'cinder' && !s.heart6) return sail('Cinderglass');
     if (!s.heart6) return isle('cinder', 'Return to the Cinderglass hub', G.heartOf.cinder.pos);
     for (const id of CINDER_ISLES) if (id !== 'cinder' && !s[I[id].flag]) return worldOfLevel(lv) !== 'cinder' ? sail('Cinderglass') : isle(id, `Follow the heat road to ${I[id].name}`, G.heartOf[id].pos);
-    for (const id of SOLO) if (s.wonders?.[id] && !s[I[id].flag]) return lv !== id ? sail(I[id].name) : isle(id, '', null);
-    const M = G.missions; if (M && M.count() >= M.gate) return G.state.sunOpen ? { t: 'Sail into the sun and find Orrin', at: null } : { t: `The sun's gate can open &nbsp;${M.count()} sun shards`, at: null };
-    const ids = Object.keys(I).filter((id) => M?.rows(id).some((r) => r.n < r.of)), mi = ids.includes(lv) ? lv : ids[0]; if (mi) return { t: `Sun shards wait on ${I[mi].name} &nbsp;${M.count()} / ${M.gate}`, at: null, lv: mi };
-    const gd = G.guardians.all.find((g) => !g.dead); if (gd) return { t: `${gd.name[0].toUpperCase() + gd.name.slice(1)} still waits on ${I[gd.isle].name}`, at: lv === gd.isle ? gd.home : null };
-    const left = G.quests.all.length - G.quests.count(); if (left) return { t: `${left} heart blossoms still sleep`, at: null };
-    return null;
+    if (SOLO.includes(lv) && !s[I[lv].flag]) return isle(lv, '', null);
+    if (G.story.S.told < 2) for (const id of ['rime', 'clock', 'tide']) if (!s[I[id].flag]) return sail(I[id].name);
+    { const q = G.story.next(); if (q) return q; }
+    if (lv === 'sun') return s.sun?.done ? { t: 'Give the light back', at: G.sun.heart.pos } : null;
+    if (M && M.count() >= M.gate || s.sunOpen) return { t: 'Sail into the sun', at: G.voyage.ship.visible ? G.voyage.ship.position : null };
+    return tail();
   }
   near(p) { const q = surfaceAt(p.x, p.z); return q ? LEVEL_OF(q.id) : null; } // the level a point is on
   lampsDone(id) {

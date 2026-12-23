@@ -11,7 +11,7 @@ export const HERO_SCALE = 0.74; // a head shorter than Sable
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), UNIT = new THREE.Quaternion(), WHITE = new THREE.Color(1, 1, 1);
 
 export function heroStage(s) { // from what is awake, so an older save is dressed right at once
-  if (s.sunEnd || s.sun?.done) return 5; if (s.solar) return 4; if (s.heart3) return 3;
+  if (s.sunEnd || s.sun?.given) return 5; if (s.solar) return 4; if (s.heart3) return 3;
   const n = (s.heart ? 1 : 0) + (s.heart2 ? 1 : 0) + (s.heart4 ? 1 : 0) + (s.heart5 ? 1 : 0); return n > 1 ? 2 : n;
 }
 

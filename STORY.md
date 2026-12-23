@@ -1,0 +1,49 @@
+# The story of Wispwild
+
+Read this before writing any line anyone says. The words themselves are in `src/story.js`; people's favours are in `src/folk.js`.
+
+## What it is about
+
+**Light you keep goes dark. Light you give away comes back.**
+
+Everything in the game is an example of it. He gives his last spark away and it comes back as Ember. Ordinary people keep a piece of the sun safe and hand it over to a stranger. The keeper of the sun would not let go of any, and lost everything. At the end he holds more power than any mage ever has, and the way to win is to give it back.
+
+## The truth, in the order it happened
+
+1. The sun had a **keeper**, a mage, who sent the morning out to every world each day. The keeper's rank was Sun Mage. There is only ever one.
+2. The keeper measured the light and grew afraid that it would run out. So they sent a little less. Then none. They held on for so long that nothing was left of them but the holding on. That is **the Gloam**. It is not evil. It is frightened.
+3. It reached out a hand to each world to take back the light there. **The Hush** was its hand on the home isles. The guardians are the old protectors of their worlds, with its dark in them.
+4. **Orrin**, a wayfarer, sailed to the sun to ask it to stop. It would not. One thing can hold a sun, but nothing can hold a thousand pieces of it. So Orrin **broke the sun with a hammer** and threw the pieces to the far worlds, with whatever pages were to hand. That was the night everything went dark. Orrin sent the ship home empty, with the smallest piece aboard, and was shut in amber.
+5. That night a **hedge mage** had come to mend **Sable's** roof. Sable's lantern would not catch. The hedge mage gave it the only spark they had, and fell asleep where they stood.
+6. The spark burned for years. The night it went out it did not die. It sat down by the tent and waited for him to wake. It is Ember.
+
+## How the player learns it
+
+| Chapter | Where | The question | The turn at the end |
+| --- | --- | --- | --- |
+| 1. The Long Night | The home isles, the Hush | Who put out the light? | The Hush was only a hand |
+| 2. The Empty Ship | Cinderglass, Rimehollow, Clockroot, Tidewell | What happened to Orrin? | The shards are the sun. Somebody broke it |
+| 3. The Broken Sun | Bloomreach to Bubblemere, any 3 of 8 | Who broke it? | Orrin did. And the thing in the sun thanks you for gathering the pieces |
+| 4. The Keeper | Teeterfall to Woolbright, any 3 of 7 | What is up there? | It was a mage, like him |
+| 5. What You Carry | Trundlewick to Glissmere, any 3 of 7 | Why him? | Ember is the spark he gave away |
+| 6. Morning | The sun | Will he give it back? | He does |
+
+- A chapter ends at home, with Sable. Home is where the story turns.
+- A new chapter puts all its worlds on the star map at once. The player picks. Worlds beyond the three are for the curious, and each holds a page and shards.
+- Every world has one page by its heartstone once the heart is awake. Pages stand alone, because they can be found in any order within a chapter. Chapter 2: Orrin's log on the way there. Chapter 3: scorched notes from inside the sun. Chapter 4: the keeper's own daybook. Chapter 5: Orrin's letters to whoever comes next.
+- A heart can be woken two ways: do its three tasks, or call out the guardian and beat it.
+
+## Voices
+
+- **Sable**: dry, kind, short sentences. Changes the subject to soup when things get heavy.
+- **Orrin**: funny in writing, funnier when frightened. Always "they".
+- **The Gloam**: polite. Never shouts, never threatens. Says "I", and means it.
+- **The hero** never speaks. Others notice how he is.
+- Running joke: Sable told Orrin to take a hat.
+
+## Never
+
+- No prophecy, no chosen one. He was chosen by something he did.
+- Never let the Gloam be a monster that is simply killed. It lets go.
+- No line that explains what the player just saw.
+- See also `DESIGN-NEVER.md`.

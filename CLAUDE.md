@@ -14,6 +14,19 @@ Changes after the owner's third request (each island should feel like its own le
 
 Not yet done: nobody has played the new content with a controller. The ring-run limits (18, 26 and 34 seconds, about 1.5 times a scripted bot's time) are guesses, as are the wind-road spacing and the vent height (16). The six-reviewer bug hunt mentioned in older notes was never rerun.
 
+## The story (read `STORY.md` before touching any text)
+
+The owner said the story is the most important thing about the game and asked for a new direction: every world used to open the next in a line of 26, the game thanked you for playing after five of them, and nobody learned anything on the way. Now:
+
+- `src/story.js` (`G.story`, in `G.extras`, state key `story` {`told`, `pages`}) holds all of it. `CHAPTERS`: six, with the worlds each puts on the star map and how many hearts it needs. `TURNS`: the scene that ends each chapter, played by talking to Sable once `ready()`. `tell()` raises `told` and sets `state.wonders` for the next chapter's worlds. `PAGES`: one per world, floating by the heartstone once it is awake (`interact`). `LATER`/`MORNING`: what the folk say after their favour, before and after the ending. `scene(list, done)` plays lines by several speakers; `look(who)` sets the camera (`G.camView`, which now also takes a `fov`), and the HUD and wisps are hidden meanwhile. `page()` is the Story page of the pause menu; `next()` feeds `Atlas.next()`.
+- The first five worlds still open one by one (`updateCutscene` in `main.js`); chapters three to five open all their worlds at once, any three hearts end them (`woke()`).
+- The five-world finale (`solarFinale`) is the end of chapter two: the reward stays, the "thank you for playing" panel is gone. The Hush speaks as it goes (`hushGoes`).
+- A guardian can be called out while its heart still sleeps (`Guardian.near`, `Guardians.callOut`, the last thing `findInteract` tries); beating it readies the heart whichever lamps are lit, and `Guardians.restore` does the same after loading.
+- The sun: its gate needs 40 shards and chapter five told (`gateOpen()`; a save with `sunOpen` keeps it). Beating the Gloam sets `sun.done` and leaves an old keeper (`keeper` in `cast.js`) and Orrin; nothing is lit until the player gives the light back at the heart (`give()`, `sun.given`), which relights the sun and makes him Sun Mage; then `sunEnding()` and `sunEnd`. Afterwards Orrin lives at home (`goHome()`).
+- Older saves: `told` starts at 1 (or 5 once the sun was reached). Worlds they had stay open, and Sable tells the turns they have earned one after another.
+- Test it with `node tools/storytest.js` (about two minutes, `ONLY=a|b|c|d` for one part, `SHOTS=<dir>` for pictures). URL `told=N` sets how many turns are told.
+- A new world must join a chapter's `worlds` and get a page and, for its folk, a `LATER` line. The older notes above that say one heart unlocks the next world are history. The owner agreed: no more new worlds for now.
+
 ## The art pass (Emberfall first)
 
 The owner asked why other AI-made games look better. The answer we agreed on: stop adding worlds, make one isle a showpiece, then carry it over. Done so far:
@@ -100,6 +113,7 @@ URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the ti
 | `shaders.js` | The asleep/awake colour effect (`patchLit`, shared uniforms `U`), sky, cloud sea, grass and water shaders |
 | `player.js` | Movement feel: constants at the top, jump, glide, dodge, platform riding, animation choice |
 | `hero.js` | The hero's look on the mage's bones (`HeroLook`): his stage and outfit, the staff and how it is held, the flame |
+| `story.js` | The story: chapters, scenes, pages, what folk say later |
 | `cast.js` | Everyone's looks and the `Person` that wears them, built from `assets/cast/cast.bin` |
 | `spells.js` | Ember, Gale, Terra, Tide and the six combos; `fireAt` and `waterAt` are the only places fire and water touch the world |
 | `quests.js` | Heart blossom trials: `Charge` (torch, pinwheel, basin, fire bowl) and `ChargeGroup`, `Plate`/`PlateSet`, `GloomNest`, `RingRun`, `Summit` (reach a spot), `Kindling` (hot-air lift), `Sapling` (water grows a step), `Boulder` (wind pushes it), `Blossom`, and the `Quests` layout. Hooks `fireAt`, `waterAt`, `gust`, `targets` (auto-aim) are called from `spells.js` |

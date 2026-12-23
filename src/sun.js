@@ -1,4 +1,4 @@
-// The Sun: the end of the road. Its gate on the star map opens to SUN_GATE sun shards. Orrin sailed here to find out why
+// The Sun: the end of the road (STORY.md: it is won by giving the light back, `sun.given`, not by the fight, `sun.done`). Its gate on the star map opens to SUN_GATE sun shards. Orrin sailed here to find out why
 // the sun was fading and never came back: the Gloam, a hunger for light, has curled round the sun's core and holds
 // Orrin there in amber.
 // The rule here is sunlight. Each of the three mirror courts has a sun vent that throws a beam along the ground. Mirrors on
@@ -11,6 +11,7 @@
 // at the end it calls gloomlings. Beaten, the core blazes, the amber breaks and Orrin is free.
 // State key `sun` ({ lamps: [0/1 x3], mirrors: [[s...] x3], done }).
 import * as THREE from 'three';
+import { FREED, GIVEN } from './story.js';
 import { P, groundAt, colliders, ISLANDS, SCOURTS } from './world.js';
 import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
@@ -38,7 +39,7 @@ function setBeam(m, a, b) { m.visible = true; m.position.copy(a); const d = a.di
 class Gloam extends Guardian {
   constructor(G, sun) {
     super(G, 'gloam', 'the Gloam', 'sun', 12, 4); this.sun = sun; this.heartKey = 'sunGate'; this.home = P('sun', 0, 0); this.pos = this.home.clone();
-    this.intro = 'It has eaten the sun\'s light for years'; this.hint = 'Its shroud turns everything away. Throw the sun\'s light onto it.';
+    this.intro = '"You have brought it. Give it here, before it goes out."'; this.hint = 'Its shroud turns everything away. Throw the sun\'s light onto it.';
     const body = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0x140c1c })); this.obj.add(body);
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff4e0 })); eye.position.z = 2; this.obj.add(eye); this.eye = eye;
     const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 6), new THREE.MeshBasicMaterial({ color: 0x2a0a10 })); pupil.position.z = 2.42; this.obj.add(pupil);
@@ -114,7 +115,7 @@ export class Sun {
     this.dome = lv(new THREE.Mesh(new THREE.SphereGeometry(16, 28, 14, 0, 6.283, 0, 1.5708), new THREE.MeshBasicMaterial({ color: 0x3a2050, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })));
     this.dome.position.copy(this.core).setY(this.core.y - 0.5);
     this.amber = lv(new THREE.Mesh(new THREE.OctahedronGeometry(1.6), new THREE.MeshStandardMaterial({ color: 0xffb040, transparent: true, opacity: 0.45, roughness: 0.1, emissive: 0x6a3a00 }))); this.amber.scale.set(1, 1.7, 1); this.amber.position.copy(this.core).setY(this.core.y + 1.5);
-    this.orrin = new Keeper('orrin', this.core, s); this.orrin.model.userData.level = 'sun'; this.orrin.model.rotation.y = Math.PI;
+    this.orrin = new Keeper('orrin', this.core, s); this.orrin.model.userData.level = 'sun'; this.orrin.model.rotation.y = Math.PI; this.keeper = new Keeper('keeper', P('sun', -3.6, -4.2), s); this.keeper.model.userData.level = 'sun'; this.keeper.model.visible = false;
     this.heart = new Heart(P('sun', 0, -7.5), s, 0.8); this.heart.mat.color.setHex(0xffc040); this.heart.obj.userData.level = 'sun';
     // the crown mirrors: one on the core for each lamp, facing out toward it
     this.crown = this.courts.map((c, k) => { const a = SCOURTS[k], d = new THREE.Vector3(a.x, 0, a.z).normalize(), p = this.core.clone().addScaledVector(d, 9.5); p.y = groundAt(p.x, p.z, this.cy + 20);
@@ -173,8 +174,11 @@ export class Sun {
   pound(p, r) { if (this.gloam.awake && this.gloam.open > 0 && p.distanceTo(v3.set(this.gloam.pos.x, p.y, this.gloam.pos.z)) < r + 2 && this.gloam.pos.y - p.y < 6) this.gloam.hurt(2, this.gloam.pos); }
   interact(pl) {
     const G = this.G; if (G.level !== 'sun') return null;
-    if (G.state.sun.done && this.orrin.pos.distanceTo(pl) < 3.6) return { html: '<span class="btn x">X</span> Talk to Orrin', act: () => G.ui.say('Orrin, the wayfarer', ORRIN_AFTER) };
-    if (!G.state.sun.done && this.lit() === 3 && !this.gloam.awake && this.amber.position.distanceTo(pl) < 4) return { html: '<span class="btn x">X</span> Touch the amber', act: () => G.ui.hint('Orrin is inside, asleep. Something above the core is watching you.', 5) };
+    const st = G.state.sun, X = '<span class="btn x">X</span> ', say = (t, act) => ({ html: X + t, act }); if (this.giveT > 0) return null;
+    if (st.done && !st.given && this.heart.pos.distanceTo(pl) < 5) return say('Give the sun its light', () => this.give());
+    if (st.done && !G.state.sunEnd && this.orrin.pos.distanceTo(pl) < 3) return say('Talk to Orrin', () => G.ui.say('Orrin, the wayfarer', st.given ? ['Ready when you are.'] : ['It will not do it by itself. It has had its hands shut for a very long time.', 'The heart is just there. Take as long as you like. I would.']));
+    if (st.done && this.keeper.pos.distanceTo(pl) < 3) return say(st.given ? 'Talk to the lamp-trimmer' : 'Talk to the keeper', () => G.ui.say('The keeper of the sun', st.given ? KEEPER_AFTER[this.kSaid = ((this.kSaid ?? -1) + 1) % KEEPER_AFTER.length] : ['It is so bright, what you have there. You could keep it safe. You could be careful with it.', 'I was so careful.']));
+    if (!st.done && this.lit() === 3 && !this.gloam.awake && this.amber.position.distanceTo(pl) < 4) return say('Touch the amber', () => G.ui.hint('Orrin is inside, asleep. Something above the core is watching you.', 5));
     return null;
   }
   get active() { return this.gloam.awake ? this.gloam : null; }
@@ -197,22 +201,26 @@ export class Sun {
       c.piv.lookAt(tgt); if (on && c.aim > 0 && gl.awake) { setBeam(c.outBeam, c.top, gl.pos); if (gl.open <= 0 && gl.shroud.visible) gl.expose(); } else c.outBeam.visible = false; });
     this.gloam.update(dt);
     this.amber.rotation.y += dt * 0.3; if (!st.done) this.amber.material.opacity = 0.45 + Math.sin(this.t * 2) * 0.05;
-    if (this.sayT > 0 && (this.sayT -= dt) <= 0) G.ui.say('Orrin, the wayfarer', ORRIN_FREED, () => G.onSunRekindled?.());
+    const ks = this.keeper.model; this.keeper.update(dt, G); ks.visible = !!st.done; this.orrin.model.visible = !G.state.sunEnd;
+    if (st.done && !st.given && !(this.sayT > 0) && !this.said && !(this.giveT > 0) && !G.camView && !G.ui.dialogueActive() && Math.hypot(G.player.pos.x - this.core.x, G.player.pos.z - this.core.z) < 14) this.sayT = 0.5; // came back to it later
+    if (this.sayT > 0 && !G.ui.dialogueActive() && (this.sayT -= dt) <= 0) { if (st.given) G.story.scene(GIVEN, () => G.onSunRekindled?.()); else { this.said = true; G.story.scene(FREED, () => { G.ui.objective('Give the sun its light', 16); }); } }
+    if (this.giveT > 0) { this.giveT -= dt; G.player.frozen = true; const a = G.player.pos, h = this.heart.pos; G.player.yaw = Math.atan2(h.x - a.x, h.z - a.z);
+      for (let i = 0; i < 3; i++) { const d = 1.1 + Math.random() * 0.5, q = Math.random() * 6.283, p = v3.set(a.x + Math.cos(q) * 0.7, a.y + 0.6 + Math.random() * 1.4, a.z + Math.sin(q) * 0.7); spawn(p, { x: (h.x - p.x) / d, y: (h.y + 5 - p.y) / d, z: (h.z - p.z) / d }, { color: Math.random() < 0.5 ? 0xffe08a : 0xffb040, life: d, size: 0.5 }); }
+      if (Math.floor(this.giveT * 4) !== Math.floor((this.giveT + dt) * 4)) sfx('spark'); if (this.giveT <= 0) { G.player.frozen = false; this.given(); } }
+    if (st.given && this.sayT > 0 && !G.story.playing) { const a = G.player.pos, h = this.heart.pos, k = 5.5 - this.sayT, dx = a.x - h.x, dz = a.z - h.z, l = Math.hypot(dx, dz) || 1; this.view = true; G.camView = { pos: new THREE.Vector3(a.x + dx / l * (5 + k) + dz / l * 3, a.y + 2 + k * 0.7, a.z + dz / l * (5 + k) - dx / l * 3), at: new THREE.Vector3(h.x, h.y + 4, h.z) }; }
+    else if (this.view) { this.view = false; if (!G.story.playing) G.camView = null; }
     if (this.burnT > 0) { this.burnT -= dt; if (Math.random() < dt * 30) spawn(v3.set(this.core.x + (Math.random() - 0.5) * 30, this.core.y + Math.random() * 3, this.core.z + (Math.random() - 0.5) * 30), { x: 0, y: 4, z: 0 }, { color: 0xffd060, life: 1.4, size: 0.6 }); }
   }
-  rekindle() { // the Gloam is gone: the core blazes, the amber breaks, Orrin wakes
-    const G = this.G; sfx('heart'); sfx('fanfare'); G.shake(0.9); rumble(1, 1, 900); this.burnT = 8; burst(this.core.clone().setY(this.core.y + 4), { n: 220, color: 0xffe0a0, speed: 14, life: 2, size: 0.8, up: 6 });
-    this.freed(false); G.state.maxHp += 1; G.player.maxHp = G.state.maxHp; G.player.hp = G.state.maxHp; G.addMotes(100); G.save();
-    G.ui.banner('the sun burns again', 'Orrin is free', 'The light comes home'); this.sayT = 3.5;
+  rekindle() { // the shroud is off it. What is left is somebody old, still holding on; and Orrin, out of the amber
+    const G = this.G; sfx('chime'); sfx('gust'); G.shake(0.6); rumble(0.8, 0.8, 700); burst(this.core.clone().setY(this.core.y + 4), { n: 120, color: 0x8a6ad0, speed: 9, life: 1.6, size: 0.7, up: 3 }); burst(this.core.clone().setY(this.core.y + 2), { n: 90, color: 0xffb040, speed: 7, life: 1.4, size: 0.6 });
+    this.freed(true); G.save(); G.ui.banner('the shroud is gone', 'There was somebody inside', ''); G.ui.objective('See who it is', 6); this.sayT = 3;
   }
-  freed(quiet) { this.amber.visible = false; this.dome.visible = false; this.heart.awake = true; this.heart.wave = 90; this.heart.setProgress?.(3); this.crown.forEach((c) => { c.inBeam.visible = false; c.outBeam.visible = false; }); if (!quiet) this.G.player.play?.('Cheer', 0.2, true, 1); }
+  give() { // the shards go home, one after another, out of his pockets and into the heart of the sun
+    const G = this.G; if (this.giveT > 0 || G.state.sun.given) return; this.giveT = 5; G.player.frozen = true; sfx('combo'); rumble(0.4, 0.8, 900); G.player.oneShot('Cheer', 3);
+  }
+  given() { const G = this.G, s = G.state; if (s.sun.given) return; s.sun.given = 1; sfx('heart'); sfx('fanfare'); G.shake(0.9); rumble(1, 1, 900); G.ui.flash(1, '#fff3d0'); this.burnT = 12; burst(this.heart.pos.clone().setY(this.core.y + 4), { n: 220, color: 0xffe0a0, speed: 14, life: 2, size: 0.8, up: 6 });
+    this.freed(false); s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; G.addMotes(100); G.save(); G.ui.banner('morning', 'The sun burns again', 'You gave it back'); G.ui.objective('Morning', 5); this.sayT = 5.5; }
+  freed(quiet) { this.amber.visible = false; this.dome.visible = false; if (this.G.state.sun.given || this.G.state.sunEnd) { this.heart.awake = true; this.heart.wave = 90; } this.heart.setProgress?.(3); this.crown.forEach((c) => { c.inBeam.visible = false; c.outBeam.visible = false; }); if (!quiet) this.G.player.play?.('Cheer', 0.2, true, 1); }
 }
 
-const ORRIN_FREED = [
-  'Light. Real light. How long was I in there?',
-  'Years? Then Sable has been keeping the lantern all this time. Of course she has.',
-  'The Gloam was here when I landed. It had been drinking the sun for an age, and the worlds went grey one by one. I tried to fight it. It put me to sleep instead.',
-  'You woke every world on the way here, didn\'t you? That is why it was weak enough to beat. Little light, you did what I could not.',
-  'Come. My ship is your ship now. But I would like a ride home.',
-];
-const ORRIN_AFTER = ['The sun will take a while to burn as bright as it did. But it will.', 'There are more shards out there, I think, and more worlds past the ones on your map. When you are ready, I would like to see them with you.'];
+const KEEPER_AFTER = [['I have done the lamps twice. I may do them again.'], ['I sent it out this morning. All of it. And then I sat down, and I was not afraid.', 'It came back, you know. It always did.'], ['I still cannot think of my name. Your friend has been trying some on me. I quite like Ansel.']];

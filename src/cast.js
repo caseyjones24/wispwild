@@ -124,6 +124,7 @@ const NAVY = 0x14386a;
 export function looks(id) { return (LOOKS[id] || LOOKS.pip)(); }
 const LOOKS = {
   sable: () => ({ parts: ['robe', 'hem', 'placket', 'belt', 'buckle', 'pouch', 'flap', 'stud', 'boot', 'sole', 'sleeve', 'sleeveband', 'shirt', 'glove', 'glovecuff', 'mantle', 'mantleband', 'cloak', 'cloakband', 'face', 'brow', 'moustache', 'beard', 'lip', 'mouth', 'hood', 'hoodrim', 'eyes'].map((n) => 's.' + n), pal: { a: 0xb48a4c, c: 0x2f6b46, g: 0x6f4a30, skin: 0xeab18a, hair: 0xe6e0d2 }, iris: 0x7a5a2a, lid: [0.40, 0.30, -0.10], scale: 0.93, staff: 0x6d4a30 }),
+  keeper: () => P('gown', 'o', ['beard', 'moustache', 'hair_ring', 'mantle', 'mantleband', 'cloak', 'cloakband'], { a: 0xd8cfc0, c: 0xece4d4, t: 0xc8b48a, d: 0xb8ac98, skin: SK[1], hair: 0xf4f0ea }, { iris: 0x8a7ab0, lid: [0.40, 0.34, -0.14], scale: 0.86, body: ['hem'] }),
   orrin: () => P('mid', 'l', ['moustache', 'beard', 'fringe', 'hood', 'hoodrim', 'mantle', 'mantleband', 'cloak', 'cloakband', 'pack', 'packflap', 'roll'], { a: 0x8a5a3a, c: 0xa8552a, t: 0xe0b050, d: 0x5a7a8a, skin: SK[2], hair: 0x5a5048, g: 0x5a3a24 }, { gold: true, iris: 0x3a6a5a, lid: [0.46, 0.44, -0.06], scale: 0.90 }),
   pip: () => P('slim', 'm', ['hair_short', 'goggles', 'lens', 'strapg', 'pouch', 'flap'], { a: 0xe0a040, d: 0x7a4a2a, d2: 0x9a6238, skin: SK[1], hair: 0xc87a34, g: 0x7a4a2a, p: 0x4a5a7a }, { gold: true, iris: 0x3a7a4a, scale: 0.76, body: ['apron', 'pocket'] }),
   // Lantern Rest

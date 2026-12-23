@@ -19,6 +19,8 @@ const { chromium } = require('playwright');
     // plain movement for scripted jumps: no charms, no cloak, no boots (the bot's timings are tuned for these)
     plain: () => { const G = __G; T.saved = { charms: G.state.charms.slice(), gm: G.glideMul, gs: G.glideSpeedMul, run: G.runMul, hop: G.hopV, lm: G.longMul, sc: G.springcap }; G.state.charms.length = 0; Object.assign(G, { glideMul: 1, glideSpeedMul: 1, runMul: 1, hopV: 10.5, longMul: 1, springcap: false, slippers: false, bracers: false, blades: false }); G.player.airJumps = G.player.canDouble ? 1 : 0; },
     unplain: () => { const G = __G, k = T.saved; if (!k) return; G.state.charms.length = 0; G.state.charms.push(...k.charms); Object.assign(G, { glideMul: k.gm, glideSpeedMul: k.gs }); G.applyUpgrades(); T.saved = null; }, // the rest from the save, so a prize won while plain counts
+    // Sable tells the turn of a chapter: stand by her tent, talk, see it out
+    sable: () => { const G = __G, st = G.state.story, k = G.keeper.pos, was = st.told; for (let t = 0; t < 6 && st.told === was; t++) { T.tp(k.x + 1.5, k.y + 0.5, k.z); __sim(10); __sim(1, { press: ['interact'] }); for (let i = 0; i < 80 && G.ui.dialogueActive(); i++) { __sim(20); __sim(1, { press: ['confirm'] }); } __sim(10); } return st.told - was; },
     unsolo: () => { (T.parked || []).forEach((x) => { x.dead = false; }); T.parked = []; },
     runTo: (x, z, max = 600, held = []) => { for (let i = 0; i < max; i++) { const q = __G.player.pos; if (Math.hypot(x - q.x, z - q.z) < 1) return true; __cam.yaw = Math.atan2(x - q.x, z - q.z) - Math.PI; __sim(1, { axes: { moveY: -1 }, held }); } return false; },
   }; });
@@ -217,8 +219,8 @@ const { chromium } = require('playwright');
     return { log, dead: h.dead };
   });
   check('lighting all four lamps exposes the Hush; three rounds defeat it', r.dead && r.log.length >= 6, JSON.stringify(r));
-  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = !document.getElementById('pause').classList.contains('hidden'), title = document.getElementById('pause-title').textContent; __sim(1, { press: ['confirm'] }); __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip','sway','span','mum','gliss'].includes(g.isle)).length, closed: document.getElementById('pause').classList.contains('hidden'), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
-  check('dawn: every isle wakes and the ending appears', r.mid === 'hush' && r.open && r.title === 'Dawn' && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
+  r = await ev(() => { __sim(300); const mid = __G.cut ? __G.cut.isle : null; __sim(420); const open = __G.ui.dialogueActive(), title = document.getElementById('dlg-name').textContent; for (let i = 0; i < 30 && __G.ui.dialogueActive(); i++) { __sim(20); __sim(1, { press: ['confirm'] }); } __sim(30); return { mid, open, title, h3: __G.state.heart3, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && !['cinder','cspout','craft','chollow','bloom','moon','dune','storm','prism','echo','cap','bub','tee','roll','ring','year','tind','weir','wool','trun','lode','slip','sway','span','mum','gliss'].includes(g.isle)).length, closed: !__G.ui.dialogueActive(), saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart3 }; });
+  check('dawn: every isle wakes and the Hush has its last word', r.mid === 'hush' && r.open && /Hush/.test(r.title) && r.h3 && r.alive === 0 && r.closed && r.saved, JSON.stringify(r));
   await ev(() => { __cam.yaw = 2.2; __cam.pitch = 0.18; __sim(120); }); await shot('h3-dawn');
 
   // pause menu
@@ -420,9 +422,9 @@ const { chromium } = require('playwright');
       hop(pl.pos.x + (W.x - pl.pos.x) * 0.55, pl.pos.z + (W.z - pl.pos.z) * 0.55); go(W.x + 1.6, W.z, 200); sound(); out.west = !!s.tide.shrines[1]; }
     // the Tide Heart; every world is awake now, so the last ending opens
     const h = D.heart.pos, m0 = s.motes, hp0 = s.maxHp; T.tp(h.x + 4, h.y + 0.5, h.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); out.heart = !!s.heart12; out.motes = s.motes - m0;
-    __sim(200); out.solar = !!s.solar && s.maxHp === hp0 + 1; out.title = document.getElementById('pause-title').textContent; out.open = G.ui.pause.open; __sim(1, { press: ['confirm'] }); __sim(10); out.closed = !G.ui.pause.open;
-    s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; return out; });
-  check('Tidewell: found by waking Clockroot; the sandbar at low tide, swept from it at high tide, rafts at high tide, Terra over the deep, the sea stack, the Tide Heart, and the five-worlds ending', r.found && r.there && r.east && r.swept && r.north && r.stack && r.west && r.heart && r.motes >= 50 && r.solar && r.open && r.title === 'Five Worlds' && r.closed && r.home, JSON.stringify(r));
+    __sim(200); out.solar = !!s.solar && s.maxHp === hp0 + 1; out.quiet = !G.ui.pause.open; out.hid = !s.wonders.bloom;
+    s.slot1 = sl[0]; s.slot2 = sl[1]; sail(1); out.home = G.level === 'home'; if (s.story.told === 0) T.sable(); out.turn = T.sable(); out.told = s.story.told; return out; });
+  check('Tidewell: found by waking Clockroot; the sandbar at low tide, swept from it at high tide, rafts at high tide, Terra over the deep, the sea stack, the Tide Heart, and the end of the second chapter, told by Sable', r.found && r.there && r.east && r.swept && r.north && r.stack && r.west && r.heart && r.motes >= 50 && r.solar && r.quiet && r.hid && r.told === 2 && r.home, JSON.stringify(r));
   // the guardians: with each heart awake, a guardian wakes near it; each is beaten with its world's rule
   r = await ev(() => { const G = __G, V = G.voyage, pl = G.player, s = G.state, GU = G.guardians, out = { log: [] }; const sl = [s.slot1, s.slot2], hp0 = s.maxHp;
     const sail = (sel) => { const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30 && V.map.sel !== sel; i++) { __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); };
@@ -655,7 +657,7 @@ const { chromium } = require('playwright');
   check('the Diving Bell: a bubble up, a bubble sailed across, a bubble held in the cradle raises the coral stair, the garrison, the Bubble Ward', r.f1 && r.f2 && r.ghost && r.held && r.stair && r.top && r.guards === 6 && r.done && r.ward, JSON.stringify(r));
   // Teeterfall, found by waking Bubblemere: the heavier pan sinks; a counterweighted scale up the mesa, catapults to the islet and back,
   // a catapult to the north ledge and the stone puzzle that carries you to the lamp, the Scale Heart, the Anvil Toad, Quill's scale, the heaviest throw
-  r = await ev(() => { const G = __G, s = G.state, V = G.voyage, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee']; G.peace = true; T.plain(); o.found = !!s.wonders.tee;
+  r = await ev(() => { const G = __G, s = G.state, V = G.voyage, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee']; G.peace = true; T.plain(); o.hid = !s.wonders.tee; T.sable(); o.found = o.hid && !!s.wonders.tee;
     const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'tee') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'tee';
     const Te = G.tee, [E, W1, W2, N1, N2, B] = Te.scales, L = Te.lamps, P3 = (x, y, z) => new pl.pos.constructor(x, y, z);
     const cast = (k, to) => { T.face(to.x, to.z); __sim(1); G.spells.cd[k] = 0; G.spells.cast(k); __sim(k === 'tide' ? 50 : 12); };
@@ -1091,7 +1093,7 @@ const { chromium } = require('playwright');
   // down, throw the points at the top, steam up again and the kicker throws you onto the needle (the blossom). North: Terra
   // props the broken span, a gust starts the cart over the trestle to the islet. West: gust both points of the yard and ride
   // the trunk down onto the viaduct. Bram's runaway cart: steam it up from the siding and it rolls home to the shed
-  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, Tr = G.trun, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun']; G.peace = true; o.found = !!s.wonders.trun;
+  r = await ev(async () => { const G = __G, s = G.state, V = G.voyage, Tr = G.trun, pl = G.player, o = {}, ids = ['clock', 'wisp', 'cinder', 'tide', 'rime', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun']; G.peace = true; o.hid = !s.wonders.trun; T.sable(); o.found = o.hid && !!s.wonders.trun;
     const h = V.helmPos(); T.tp(h.x, h.y + 0.5, h.z); __sim(20); __sim(1, { press: ['interact'] }); __sim(5); for (let i = 0; i < 30; i++) { if (V.map && V.map.sel >= 0 && ids[V.map.sel] === 'trun') break; __sim(2, { axes: { moveX: 1 } }); __sim(2); } __sim(1, { press: ['jump'] }); __sim(200); o.there = G.level === 'trun'; T.plain();
     const P3 = pl.pos.constructor, cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, settle = () => { for (let i = 0; i < 150 && !pl.grounded; i++) __sim(1); };
     const fill = (c) => { const kp = Tr.kettleAt(c).clone(); T.tp(c.pos.x + 2.5, c.pos.y + 1, c.pos.z + 2); settle(); T.face(kp.x, kp.z); __sim(2); cast('tide'); __sim(40); return !!c.water; };

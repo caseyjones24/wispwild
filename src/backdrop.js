@@ -68,7 +68,7 @@ export class Backdrop {
     const fog = G.scene.fog.color; for (const m of this.ring) m.material.color.copy(fog).multiplyScalar(m.userData.k * (wid === 'storm' ? 1.35 : 1));
     // the sun: from your world it sits where the light comes from; it brightens with every shard
     const here = this.mapPos(wid === 'sun' ? 'sun' : WORLDS.some((w) => w.id === wid) ? wid : 'wisp'), bs = Math.atan2(-here.y, -here.x), dSun = Math.max(here.length(), 10);
-    const lit = s.sunEnd || s.sun?.done ? 1 : 0.22 + 0.42 * Math.min(1, (G.missions?.count?.() || 0) / 74), pulse = lit < 1 ? 1 + Math.sin(this.t * 1.1) * 0.06 * (1 - lit) : 1;
+    const lit = s.sunEnd || s.sun?.given ? 1 : 0.22 + 0.42 * Math.min(1, (G.missions?.count?.() || 0) / 74), pulse = lit < 1 ? 1 + Math.sin(this.t * 1.1) * 0.06 * (1 - lit) : 1;
     const onSun = wid === 'sun'; this.disc.visible = this.corona.visible = !onSun; this.gloam.visible = !onSun && lit < 1;
     if (!onSun) { const r = Math.min(90, Math.max(30, 2600 / dSun)); this.disc.position.copy(cam.position).addScaledVector(this.dir, D + 20); this.corona.position.copy(this.disc.position);
       this.disc.quaternion.copy(cam.quaternion); this.corona.quaternion.copy(cam.quaternion); this.disc.scale.setScalar(r * 2); this.corona.scale.setScalar(r * (5 + 5 * lit) * pulse); this.gloam.position.copy(cam.position).addScaledVector(this.dir, D + 10); this.gloam.quaternion.copy(cam.quaternion); this.gloam.scale.setScalar(r * 2 * Math.max(0, 0.86 - 0.5 * lit) * (2 - pulse));

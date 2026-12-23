@@ -12,7 +12,7 @@ The light has gone out of a world of floating islands, and the colour went with 
 
 ## What is playable now
 
-A complete game with a beginning, five islands and an ending, plus side content that easily doubles it:
+A complete game with a beginning, twenty-six worlds past the home isles, and an ending at the sun:
 
 - **Lantern Rest**: the home islet, with Sable the keeper and a dark lighthouse.
 - **Emberfall**: the first island. Light its three braziers, then wake its heartstone and watch colour flood back.
@@ -43,7 +43,7 @@ A complete game with a beginning, five islands and an ending, plus side content 
   - *Mistmere, fishing*: once the lake is full, cast a line from the pier and reel in when the bobber dips. Six kinds of fish, some only while it rains, some only in waking water. Splash water near the bobber to stir the fish up; fire scares them away.
   - *Galecrest, the wind harp*: stand on the song stone and it plays a tune on five great chimes. Face each chime and gust it to play the tune back, three rounds. Afterwards the harp is yours to play.
   - *Duskmoor, the observatory*: five star stones stand in the dark. Each one you light with Ember hangs a new star over the isle and keeps a pocket of light. Light all five and the old telescope shows Cinderglass, a world of glass and fire far beyond this one.
-- **A second world, Cinderglass**, reached by sky-ship. Once the telescope has found it, Sable tells you about Orrin the wayfarer (the one who left the caches) and the old sky-ship Orrin moored off the west cliff of Lantern Rest. Take the helm and a star map opens: a sun, five worlds on their orbits, three of them still unknown. Pick Cinderglass and the ship carries you there.
+- **A second world, Cinderglass**, reached by sky-ship. Once the telescope has found it, Sable shows you the ship that Orrin the wayfarer (the one who left the caches) sailed to the sun, and that came home with nobody aboard. Take the helm and a star map opens: a sun, five worlds on their orbits, three of them still unknown. Pick Cinderglass and the ship carries you there.
   - Cinderglass is black basalt and violet glass over rivers of lava, under falling ash. Its new rule: hot lava burns you, even a little above it. Water cools it into stone you can walk on for about eighteen seconds, and fire melts it again.
   - Three ash vents choke the sky. Cool a vent's throat with Tide, then plug it with a Terra pillar while it is cool (a hot vent melts the stone). Seal all three and the Glass Heart in the middle can wake. A heart blossom waits on the high ridge.
   - Three heat roads lead off the hub, to the west, east and north: islets with hot vents whose updraft carries your glide. Each reaches an island of its own, with its own heart, music and goal.
@@ -80,7 +80,9 @@ A complete game with a beginning, five islands and an ending, plus side content 
   - *Crag* (Terra): wider pillars that last longer, four at once, and a shockwave that throws foes back.
   - *Torrent* (Tide): a bigger splash, and the orb bounces once to splash again.
 - **The Hall of Worlds**: a little isle just south of Lantern Rest. An orrery in the middle shows each world you have found, lights it when it wakes and rings it in gold when its guardian falls; round it, a plinth for each world holds a keepsake once that world is awake.
-- **The last ending**: when every heart of all five worlds is awake (the Hush beaten and Tidewell woken, in either order), the sun sings, you gain one more heart and 100 motes, and the five-worlds ending opens.
+- **A story in six chapters** (the whole of it, with the ending, is in `STORY.md`). Each chapter asks a question and ends at home, where Sable has worked something out: a scene, a title card, and new worlds on the star map. From the third chapter on, a whole group of worlds opens at once: you choose where to go, any three of their hearts move the story on, and the rest wait for whoever is curious.
+- **A page on every world**: once a world's heart is awake, a page comes down beside it. Read them again, with the story so far, under Story in the pause menu.
+- **Two ways to wake a heart**: do the world's three tasks, or walk up to its guardian and call it out. Beat it and the heart is free.
 - **Room to move**: the islands are 1.6 times wider than at first, and the boss arena has ruined columns that block the Hush's orbs and stumps that lift you out of its ground wave.
 - **Lost villagers**: Bram is shut in thorns on Emberfall, Wren is frozen in ice on Mistmere, Moss is sitting by a cold campfire on Duskmoor. Rescued, they move to Lantern Rest: Bram plants a garden (seeds grow only while watered, and fire burns them), Wren opens a stall, and Moss keeps a board of every trial and your best times.
 - **Critters**: five creatures to befriend, each with its own need (warmth, water, a breeze, lamp light, or a dodge to catch it). They move to Lantern Rest and each gives a small perk.

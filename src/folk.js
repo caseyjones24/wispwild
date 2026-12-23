@@ -280,7 +280,7 @@ export class Folk {
     const G = this.G;
     for (const p of Object.values(this.people)) { if (G.level !== p.d.world || p.pos.distanceTo(pl) > 3.2) continue; const F = G.state.folk;
       return { html: `<span class="btn x">X</span> Talk to ${p.d.name.split(',')[0]}`, act: () => {
-        if (this.done(p.id)) return G.ui.say(p.d.name, ['Safe travels. And thank you again.']);
+        if (this.done(p.id)) return G.ui.say(p.d.name, [G.story.folk(p.id)]);
         if (p.id === 'brannoch' && this.slabs.every((m) => !m.visible)) return this.finish('brannoch');
         if (p.id === 'marrow' && F.bottles.every((b) => b)) return this.finish('marrow');
         F.talked[p.id] = 1; G.save(); G.ui.say(p.d.name, p.d.hello); } }; }
