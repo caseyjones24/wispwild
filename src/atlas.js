@@ -1,7 +1,7 @@
 // The map (View button or d-pad up, M or Tab) and the on-screen checklist of the current isle's goals.
 // It only reads game state; nothing here changes the game.
 import { PAGES } from './story.js';
-import { ISLANDS, ROADS, LEVEL_OF, worldKey, surfaceAt } from './world.js';
+import { ISLANDS, ROADS, LEVEL_OF, CINDER_ISLES, SOLO, worldKey, surfaceAt } from './world.js';
 import { sfx } from './audio.js';
 import { VIEW_BTN, DPAD_UP } from './ui.js';
 

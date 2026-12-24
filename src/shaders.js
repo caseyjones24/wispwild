@@ -47,6 +47,10 @@ export function patchSeason(mat) { // patchLit, plus the season tint (for Yearwo
 
 // Low quality leaves the surface detail out (main.js sets this before anything is compiled): plain, quick shaders for a machine that cannot take the rest.
 export const DETAIL = { on: true };
+// A shiny material. On Low it is a plain matt one: the shiny kind is the slowest of all to compile and to draw, and an Xbox
+// takes about a quarter of a second for every different kind of surface.
+export function shiny({ roughness = 1, metalness = 0, ...o } = {}) { return DETAIL.on ? new THREE.MeshStandardMaterial({ roughness, metalness, ...o }) : new THREE.MeshLambertMaterial(o); }
+export function mattModel(root) { const as = new Map(); root.traverse((o) => { const m = o.material; if (!m?.isMeshStandardMaterial) return; if (!as.has(m)) as.set(m, new THREE.MeshLambertMaterial({ name: m.name, map: m.map, color: m.color, emissive: m.emissive, side: m.side, transparent: m.transparent, opacity: m.opacity, vertexColors: m.vertexColors })); o.material = as.get(m); }); }
 // The noise all the surface detail is made of: one fetch from a small repeating block of random numbers. It used to be worked out
 // from hashes in the shader, 8 a sample and some 40 samples a pixel, and compiling that kept the Xbox stuck at the loading bar.
 let noiseTex = null;
@@ -105,7 +109,7 @@ export function patchLit(mat) {
 // Surface detail for the ground and for rocks, worked out in the shader from the world position (no textures to load).
 const detailed = (mat, key, pars, color, normal) => { patchLit(mat); const base = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh) => { base(sh); if (!DETAIL.on) return; sh.fragmentShader = sh.fragmentShader.replace('void main() {', pars + '\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n' + color).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal); };
-  const k0 = mat.customProgramCacheKey(); mat.customProgramCacheKey = () => k0 + '-' + key; return mat; };
+  const k0 = mat.customProgramCacheKey(); mat.customProgramCacheKey = () => DETAIL.on ? k0 + '-' + key : k0; return mat; }; // without detail they are all the same program
 // The ground, by what it is made of. Everything is worked out from the world position.
 const BUMP = /* glsl */`if (gFade > 0.01) { vec2 p = vWPos.xz; float e = 0.05, h0 = gh(p); vec2 g = vec2(gh(p + vec2(e, 0.0)) - h0, gh(p + vec2(0.0, e)) - h0) / e; normal = normalize(normal - (viewMatrix * vec4(g.x, 0.0, g.y, 0.0)).xyz * gFade); }`;
 const CELL = '\nfloat gFade; vec3 cell(vec2 p) { vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0, id = 0.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(h31(vec3(i + g, 3.0)), h31(vec3(i + g, 9.0))); float d = length(g + o - f); if (d < a) { b = a; a = d; id = o.x; } else if (d < b) b = d; } return vec3(a, b - a, id); }';
@@ -181,7 +185,7 @@ export function patchHide(mat, kind = 0, grain = 1) { patchLit(mat); const base 
       .replace('#include <normal_fragment_maps>', /* glsl */`#include <normal_fragment_maps>
       { float far = 1.0 - smoothstep(14.0, 40.0, length(vWPos - cameraPosition)); if (far > 0.01) { vec3 p = vObj * uGrain; float e = 0.02, h0 = hh(p); vec3 g = vec3(hh(p + vec3(e, 0.0, 0.0)) - h0, hh(p + vec3(0.0, e, 0.0)) - h0, hh(p + vec3(0.0, 0.0, e)) - h0) / e, gv = normalMatrix * g * (length(normalize(normalMatrix[0])) / max(length(normalMatrix[0]), 1e-4)); normal = normalize(normal - (gv - normal * dot(gv, normal)) * far); } }`)
       .replace('#include <tonemapping_fragment>', '#include <tonemapping_fragment>').replace('gl_FragColor.rgb = applyAsleep', '{ float e = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0) * (0.35 + 0.65 * clamp(dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) + 0.4, 0.0, 1.0)); gl_FragColor.rgb += gl_FragColor.rgb * e * 0.8; }\ngl_FragColor.rgb = applyAsleep'); };
-  mat.customProgramCacheKey = () => 'lit-hide'; return mat; }
+  mat.customProgramCacheKey = () => DETAIL.on ? 'lit-hide' : 'lit'; return mat; }
 export function patchTree(root) {
   root.traverse((o) => { if (o.isMesh) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(patchLit); } });
   return root;

@@ -1,7 +1,7 @@
 // Wisp spells and their combinations. A few simple rules that interact: fire lights and burns, wind pushes and lifts, stone raises ground.
 import * as THREE from 'three';
 import { groundAt, world } from './world.js';
-import { patchLit, patchRock } from './shaders.js';
+import { patchLit, patchRock, shiny } from './shaders.js';
 import { burst, spawn, glowSprite, spellOrb } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
@@ -19,7 +19,7 @@ const turfGeo = (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 48, 3), p
 export class Spells {
   constructor(G) { this.G = G; this.bolts = []; this.pillars = []; this.whirls = []; this.stones = []; this.meteors = []; this.splashes = []; this.ices = []; this.geysers = []; this.bloom = null; this.frost = null; this.cd = { ember: 0, gale: 0, terra: 0, tide: 0, combo: 0 };
     this.iceGeo = new THREE.CylinderGeometry(1.95, 1.6, 0.36, 8); this.iceGeo.translate(0, -0.18, 0);
-    this.iceMat = new THREE.MeshStandardMaterial({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.7, roughness: 0.2, transparent: true, opacity: 0.9, flatShading: true }); }
+    this.iceMat = shiny({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.7, roughness: 0.2, transparent: true, opacity: 0.9, flatShading: true }); }
 
   // Pick what the player most likely means: something in front, close to where they face.
   aim(range, wantFire, wantWater = false) {
@@ -126,7 +126,7 @@ export class Spells {
       const s = { x: pl.pos.x, z: pl.pos.z, r: 2.3, top: pl.pos.y - 0.05, bottom: pl.pos.y - 1.2, vx: f.x * 8.5, vz: f.z * 8.5, vy: 2.4, solid: true, life: 6.5, mesh };
       G.platforms.push(s); this.stones.push(s); pl.vel.y = 0;
     } else if (key === 'ember+terra') { // Meteor: a molten boulder that rolls, burns and bursts
-      const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 0), new THREE.MeshStandardMaterial({ color: 0x3a2a26, emissive: 0xff5a1a, emissiveIntensity: 1.3, flatShading: true, roughness: 0.8 }));
+      const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 0), shiny({ color: 0x3a2a26, emissive: 0xff5a1a, emissiveIntensity: 1.3, flatShading: true, roughness: 0.8 }));
       mesh.castShadow = true; G.scene.add(mesh); const glow = glowSprite(0xff7a2a, 7, 0.6); mesh.add(glow);
       this.meteors.push({ pos: new THREE.Vector3(pl.pos.x + f.x * 2, pl.pos.y + 1.4, pl.pos.z + f.z * 2), dir: f.clone(), speed: 15, vy: 3, life: 3.4, mesh, hit: new Set() });
     }

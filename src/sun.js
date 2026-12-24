@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { FREED, GIVEN } from './story.js';
 import { P, groundAt, colliders, ISLANDS, SCOURTS } from './world.js';
-import { patchLit } from './shaders.js';
+import { patchLit, shiny } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
@@ -84,7 +84,7 @@ export class Sun {
     const I = this.isl = ISLANDS.find((i) => i.id === 'sun'); this.cy = I.cy;
     const lv = (o) => { o.userData.level = 'sun'; s.add(o); return o; };
     const gold = patchLit(new THREE.MeshLambertMaterial({ color: 0xd8a850, flatShading: true })), stone = patchLit(new THREE.MeshLambertMaterial({ color: 0xcdb48a, flatShading: true }));
-    const silver = new THREE.MeshStandardMaterial({ color: 0xe8eef4, metalness: 0.9, roughness: 0.12, emissive: 0x30302a }), back = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a4a2a }));
+    const silver = shiny({ color: 0xe8eef4, metalness: 0.9, roughness: 0.12, emissive: 0x30302a }), back = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a4a2a }));
     this.dark = [false, false, false];
     // ----- the courts -----
     this.courts = COURTS.map((c, k) => {
@@ -114,7 +114,7 @@ export class Sun {
     this.core = P('sun', 0, 0);
     this.dome = lv(new THREE.Mesh(new THREE.SphereGeometry(16, 28, 14, 0, 6.283, 0, 1.5708), new THREE.MeshBasicMaterial({ color: 0x3a2050, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })));
     this.dome.position.copy(this.core).setY(this.core.y - 0.5);
-    this.amber = lv(new THREE.Mesh(new THREE.OctahedronGeometry(1.6), new THREE.MeshStandardMaterial({ color: 0xffb040, transparent: true, opacity: 0.45, roughness: 0.1, emissive: 0x6a3a00 }))); this.amber.scale.set(1, 1.7, 1); this.amber.position.copy(this.core).setY(this.core.y + 1.5);
+    this.amber = lv(new THREE.Mesh(new THREE.OctahedronGeometry(1.6), shiny({ color: 0xffb040, transparent: true, opacity: 0.45, roughness: 0.1, emissive: 0x6a3a00 }))); this.amber.scale.set(1, 1.7, 1); this.amber.position.copy(this.core).setY(this.core.y + 1.5);
     this.orrin = new Keeper('orrin', this.core, s); this.orrin.model.userData.level = 'sun'; this.orrin.model.rotation.y = Math.PI; this.keeper = new Keeper('keeper', P('sun', -3.6, -4.2), s); this.keeper.model.userData.level = 'sun'; this.keeper.model.visible = false;
     this.heart = new Heart(P('sun', 0, -7.5), s, 0.8); this.heart.mat.color.setHex(0xffc040); this.heart.obj.userData.level = 'sun';
     // the crown mirrors: one on the core for each lamp, facing out toward it
@@ -127,7 +127,7 @@ export class Sun {
     this.t = 0; this.burnT = 0;
   }
   scenery(lv, gold, stone) { // obelisks round the rim, arches into each court, amber crystal clusters
-    const R = this.isl.R, rnd = mulberry(77), amber = new THREE.MeshStandardMaterial({ color: 0xffa030, emissive: 0x7a3a00, roughness: 0.2, transparent: true, opacity: 0.85, flatShading: true });
+    const R = this.isl.R, rnd = mulberry(77), amber = shiny({ color: 0xffa030, emissive: 0x7a3a00, roughness: 0.2, transparent: true, opacity: 0.85, flatShading: true });
     const ob = new THREE.CylinderGeometry(0.5, 0.9, 7, 4), tip = new THREE.OctahedronGeometry(0.7), cr = new THREE.OctahedronGeometry(0.8, 0);
     for (let k = 0; k < 18; k++) { const a = k / 18 * 6.283 + 0.17; if (Math.abs(Math.atan2(Math.sin(a - 1.5708), Math.cos(a - 1.5708))) < 0.25) continue; const p = P('sun', Math.cos(a) * (R - 4), Math.sin(a) * (R - 4)), g = lv(new THREE.Group()); g.position.copy(p);
       const m = new THREE.Mesh(ob, stone); m.position.y = 3.5; m.rotation.y = 0.785; g.add(m); const t = new THREE.Mesh(tip, new THREE.MeshBasicMaterial({ color: 0xffe090 })); t.position.y = 7.6; g.add(t); colliders.push({ x: p.x, z: p.z, r: 0.9, top: p.y + 7 }); }

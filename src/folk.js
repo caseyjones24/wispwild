@@ -14,7 +14,7 @@
 // State key `folk` ({ talked: { ferro: 1 }, bottles: [0/1 x3] }).
 import * as THREE from 'three';
 import { P, groundAt, colliders, TBARS, STORM } from './world.js';
-import { patchLit } from './shaders.js';
+import { patchLit, shiny } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
@@ -143,7 +143,7 @@ export class Folk {
     // Brannoch's hut with three ice slabs over the door
     { const P0 = this.people.brannoch.prop, g = lv(new THREE.Group(), 'rime'); g.position.copy(P0); const hut = new THREE.Mesh(new THREE.BoxGeometry(3, 2.4, 3), wood); hut.position.y = 1.2; g.add(hut);
       const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.6, 4), new THREE.MeshLambertMaterial({ color: 0xe8f0f8 })); roof.position.y = 3.2; roof.rotation.y = 0.785; g.add(roof);
-      const ice = new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.8, roughness: 0.1, flatShading: true });
+      const ice = shiny({ color: 0xbfe8ff, transparent: true, opacity: 0.8, roughness: 0.1, flatShading: true });
       this.slabs = [0, 1, 2].map((i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 0.4), ice); m.position.set(0, 0.4 + i * 0.62, 1.6); m.rotation.z = (i - 1) * 0.12; g.add(m); return m; });
       colliders.push({ x: P0.x, z: P0.z, r: 1.7, top: P0.y + 2.4 }); this.hut = { pos: P0, door: P0.clone() }; this.hut.door.y += 1; }
     // Pell's music box: a brass box with a crank wheel
@@ -151,7 +151,7 @@ export class Folk {
       const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 5, 12), new THREE.MeshLambertMaterial({ color: 0x6a5030 })); wheel.position.set(0.8, 0.55, 0); wheel.rotation.y = Math.PI / 2; g.add(wheel); this.crank = wheel;
       colliders.push({ x: P0.x, z: P0.z, r: 0.9, top: P0.y + 0.9 }); this.box = { pos: P0, winds: 0, t: 0, play: 0 }; }
     // Marrow's three bottles, out on the sandbars
-    { const glass = new THREE.MeshStandardMaterial({ color: 0x6ad8a0, transparent: true, opacity: 0.75, roughness: 0.1 }); const spots = [TBARS[0][2], TBARS[1][2], TBARS[0][3]];
+    { const glass = shiny({ color: 0x6ad8a0, transparent: true, opacity: 0.75, roughness: 0.1 }); const spots = [TBARS[0][2], TBARS[1][2], TBARS[0][3]];
       this.bottles = spots.map(([x, z], i) => { const p = P('tide', x, z, 0.25), g = lv(new THREE.Group(), 'tide'); g.position.copy(p); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.6, 8), glass); b.rotation.z = 1.3; g.add(b);
         const n = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.22, 6), glass); n.position.set(-0.38, 0.08, 0); n.rotation.z = 1.3; g.add(n); g.add(glowSprite(0xbfffe0, 1.2, 0.4)); return { p, g, i }; }); }
     // Wenna's glasshouse: sealed, with three moon-lilies inside; an eye ring by the path, its twin inside over the beds

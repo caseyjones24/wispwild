@@ -3,7 +3,7 @@
 import { FRIENDS } from './beasts.js';
 import * as THREE from 'three';
 import { P, PA, colliders, placeProp } from './world.js';
-import { patchLit } from './shaders.js';
+import { patchLit, shiny } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { Keeper, Bramble, Lantern, beacon } from './entities.js';
@@ -99,7 +99,7 @@ export class Home {
     for (const id in VILLAGERS) {
       const d = VILLAGERS[id], pos = P(...d.at), k = new Keeper('v-' + id, pos, s), col = colliders[colliders.length - 1], v = { id, d, k, col, freed: false, trap: null };
       if (d.trap === 'thorns') { v.trap = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = new Bramble(PA(d.at[0], d.at[1], d.at[2], Math.cos(a) * 3.2, Math.sin(a) * 3.2), s, Math.random, 3); G.brambles.push(b); v.trap.push(b); } }
-      if (d.trap === 'ice') { const ice = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 0), new THREE.MeshStandardMaterial({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.5, roughness: 0.1, transparent: true, opacity: 0.6, flatShading: true })); ice.position.copy(pos).y += 1.1; ice.scale.y = 1.4; s.add(ice); v.trap = { ice, col: { x: pos.x, z: pos.z, r: 1.6, top: pos.y + 3 }, melt: 0 }; colliders.push(v.trap.col); }
+      if (d.trap === 'ice') { const ice = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 0), shiny({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.5, roughness: 0.1, transparent: true, opacity: 0.6, flatShading: true })); ice.position.copy(pos).y += 1.1; ice.scale.y = 1.4; s.add(ice); v.trap = { ice, col: { x: pos.x, z: pos.z, r: 1.6, top: pos.y + 3 }, melt: 0 }; colliders.push(v.trap.col); }
       if (d.trap === 'cold') { const l = new Lantern(90, PA(d.at[0], d.at[1], d.at[2], 2.5, 1.5), s); l.isle = 'dusk'; G.fires.push(l); G.allLamps.push(l); G.lanterns.push(l); v.trap = l; }
       this.v[id] = v;
     }

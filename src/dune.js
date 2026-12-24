@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { P, groundAt, colliders, ISLANDS, DPITS } from './world.js';
 import { frondGeo, leafMat } from './flora.js';
-import { patchLit } from './shaders.js';
+import { patchLit, shiny } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
@@ -29,7 +29,7 @@ export class Dune {
       const sw = new THREE.Group(); g.add(sw); for (let k = 1; k <= 4; k++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(R * k / 4.6, 0.08, 4, 40, 4.6), new THREE.MeshBasicMaterial({ color: 0x6a4a28, transparent: true, opacity: 0.6 })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.02 * k; ring.rotation.z = k; sw.add(ring); }
       return { c, R, g, sw }; });
     this.patchGeo = new THREE.CircleGeometry(PATCH_R, 18); this.patchGeo.rotateX(-Math.PI / 2);
-    this.wetM = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a5034 })); this.glassM = new THREE.MeshStandardMaterial({ color: 0xffc070, emissive: 0x6a3a10, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.85 });
+    this.wetM = patchLit(new THREE.MeshLambertMaterial({ color: 0x6a5034 })); this.glassM = shiny({ color: 0xffc070, emissive: 0x6a3a10, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.85 });
     this.patches = [];
     // ----- the three sundials -----
     const stone = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8a878, flatShading: true })), dark = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5a3a, flatShading: true }));

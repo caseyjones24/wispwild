@@ -4,7 +4,7 @@ import { Person, looks, animations } from './cast.js';
 import { makeStaff, Flame } from './hero.js';
 import { P, PA, PW, groundAt, colliders, POND, HUSH_TIERS, CRESTS, ARENA_R, ROADS, islandScale, placeProp, levelAt, LEVEL_OF } from './world.js';
 import { placeNew } from './levels.js';
-import { patchLit, patchTree } from './shaders.js';
+import { patchLit, patchTree, shiny } from './shaders.js';
 import { burst, spawn, glowSprite, GLOW, lightBeam } from './fx.js';
 import { sfx } from './audio.js';
 
@@ -164,7 +164,7 @@ export class Chime {
     const g = new THREE.Group(); g.position.copy(pos); const wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a5f3c }));
     for (const sx of [-1.1, 1.1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 4.4, 6), wood); post.position.set(sx, 2.2, 0); post.castShadow = true; g.add(post); }
     const beam = new THREE.Mesh(new THREE.BoxGeometry(3, 0.28, 0.34), wood); beam.position.y = 4.3; beam.castShadow = true; g.add(beam);
-    this.bellMat = new THREE.MeshStandardMaterial({ color: 0x8f7a4a, emissive: 0x000000, roughness: 0.4, metalness: 0.3, flatShading: true }); patchLit(this.bellMat);
+    this.bellMat = shiny({ color: 0x8f7a4a, emissive: 0x000000, roughness: 0.4, metalness: 0.3, flatShading: true }); patchLit(this.bellMat);
     this.bell = new THREE.Group(); this.bell.position.y = 4.1; const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.85, 1.3, 9), this.bellMat); body.position.y = -1.1; body.castShadow = true; this.bell.add(body);
     const clap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 5), this.bellMat); clap.position.y = -1.85; this.bell.add(clap); g.add(this.bell);
     this.halo = glowSprite(0xbff4ff, 0.01, 0.4); this.halo.position.y = 3; g.add(this.halo);
@@ -341,12 +341,12 @@ export function sootGeo(r, tufts, flat = 0.82) {
 // An eye with a heavy lid, so it looks sulky rather than startled. `s` is the side, for the slant.
 export function sulkEye(r, s, lid = 0.25, slant = 0.45) { const g = new THREE.SphereGeometry(r, 18, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), top = r * lid + x * s * slant; let y = p.getY(i) * 1.15; if (y > top) y = top; p.setXYZ(i, x, y, p.getZ(i) * 0.45); } g.computeVertexNormals(); return g; }
 const gloomGeo = sootGeo(0.8, [[1.2, 0.18, 0.62, 0.62], [3.6, 0.62, 0.42, 0.5], [5.6, 0.6, 0.46, 0.5], [2.4, 0.95, 0.26, 0.42]]), eyeGeo = new THREE.SphereGeometry(0.13, 12, 9), sulkL = sulkEye(0.17, -1), sulkR = sulkEye(0.17, 1), footGeo = new THREE.SphereGeometry(0.2, 14, 9).scale(1, 0.6, 1.35), iceGeo = new THREE.IcosahedronGeometry(1.25, 0);
-const iceMat = new THREE.MeshStandardMaterial({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.6, roughness: 0.15, transparent: true, opacity: 0.6, flatShading: true });
+let ice0 = null; const iceMat = () => ice0 ??= shiny({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.6, roughness: 0.15, transparent: true, opacity: 0.6, flatShading: true });
 export class Gloomling {
   constructor(pos, scene, isle = 'main') {
     this.isle = isle; this.soak = 0; this.stun = 0; this.frozen = 0; this.speed = 4.6; this.home = pos.clone(); this.pos = pos.clone(); this.vel = new THREE.Vector3(); this.hp = 2; this.dead = false; this.t = Math.random() * 9; this.air = false; this.hitT = 0; this.wander = Math.random() * 6.28;
     const g = new THREE.Group(); this.obj = g; this.build(g);
-    this.ice = new THREE.Mesh(iceGeo, iceMat); this.ice.position.y = 0.8; this.ice.visible = false; g.add(this.ice);
+    this.ice = new THREE.Mesh(iceGeo, iceMat()); this.ice.position.y = 0.8; this.ice.visible = false; g.add(this.ice);
     g.userData.level = LEVEL_OF(isle); // its root sits at the origin until it first moves, so say where it lives
     scene.add(g); placeNew(g);
   }
@@ -562,7 +562,7 @@ export class Heart {
     const dais = new THREE.Mesh(daisGeo(), patchLit(new THREE.MeshLambertMaterial({ color: 0xb0a9ba, vertexColors: true }))); dais.receiveShadow = true; g.add(dais);
     const rm = new THREE.MeshBasicMaterial({ color: 0x3a3c55 }), ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.075, 8, 72), rm); ring.rotation.x = Math.PI / 2; ring.position.y = 0.47; g.add(ring); this.ring = ring;
     for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + 0.5, m = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 2.0, 4, 8), rm); m.rotation.set(0, -a, Math.PI / 2, 'YXZ'); m.position.set(Math.cos(a) * 2.3, 0.46, Math.sin(a) * 2.3); g.add(m); }
-    this.mat = new THREE.MeshStandardMaterial({ color: 0x3b3f5c, emissive: 0x10121f, roughness: 0.18, metalness: 0.15 }); const rk = this.rimK = { value: 0 };
+    this.mat = shiny({ color: 0x3b3f5c, emissive: 0x10121f, roughness: 0.18, metalness: 0.15 }); const rk = this.rimK = { value: 0 };
     this.mat.onBeforeCompile = (sh) => { sh.uniforms.rimK = rk; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float rimK;').replace('#include <opaque_fragment>', 'float gf = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); outgoingLight += mix(vec3(0.30, 0.34, 0.62), vec3(1.0, 0.62, 0.28), rimK) * (pow(1.0 - gf, 2.0) * 0.55 + 0.10 * smoothstep(0.75, 1.0, gf));\n#include <opaque_fragment>'); }; this.mat.customProgramCacheKey = () => 'heartgem';
     this.crystal = new THREE.Mesh(gemGeo(), this.mat); this.crystal.position.y = 5; this.crystal.castShadow = true; this.crystal.userData.crisp = true; g.add(this.crystal);
     this.shards = []; for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0), this.mat); g.add(s); this.shards.push(s); }

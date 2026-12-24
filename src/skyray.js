@@ -4,6 +4,7 @@
 // a Firewhirl) lifts it and gives its strength back. A Gale gust is a burst of speed.
 // Controls while riding: left stick steers (forward dives, back climbs), A flaps, B jumps off.
 import * as THREE from 'three';
+import { shiny } from './shaders.js';
 import { ISLANDS, groundAt } from './world.js';
 import { spawn, burst, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -20,10 +21,10 @@ const bodyGeo = () => { const g = new THREE.SphereGeometry(1, 48, 32), p = g.att
 const wingGeo = (sd) => { const U = 30, V = 24, pos = [], idx = []; for (let i = 0; i <= U; i++) { const u = i / U, zf = 0.98 - 0.25 * u - 1.25 * u ** 2.4, zb = -1.12 + 0.95 * Math.sin(Math.min(1, u * 1.15) * 1.5708) * (1 - u) ** 0.35 - 0.02 - 0.0 * u, tip = Math.min(1, (1 - u) * 7) ** 0.5, mid = (zf + zb) / 2 - 0.2 * u * u, half = Math.max(0.02, (zf - zb) / 2) * tip, th = (0.235 * (1 - u) ** 1.1 + 0.022) * tip; for (let j = 0; j < V; j++) { const a = j / V * 6.2832; pos.push(sd * 2.95 * u, Math.sin(a) * th * (1 + 0.25 * Math.cos(a)) + 0.16 * Math.sin(u * 2.6) - 0.10 * u, mid + Math.cos(a) * half); } } for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) { const a = i * V + j, b = i * V + (j + 1) % V, c = a + V, d = b + V; if (sd > 0) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return paint(g); };
 function buildRay() {
   const g = new THREE.Group(), top = 0x1f5f8a, under = 0xcfeaf2;
-  const mat = new THREE.MeshStandardMaterial({ color: top, roughness: 0.55, flatShading: true, emissive: 0x0a2a40, emissiveIntensity: 0.6 });
-  const pale = new THREE.MeshStandardMaterial({ color: under, roughness: 0.7, flatShading: true });
+  const mat = shiny({ color: top, roughness: 0.55, flatShading: true, emissive: 0x0a2a40, emissiveIntensity: 0.6 });
+  const pale = shiny({ color: under, roughness: 0.7, flatShading: true });
   const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 1.6, 1.9), toneMapped: false, fog: false });
-  const skin = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.5, emissive: 0x0a2a40, emissiveIntensity: 0.45 });
+  const skin = shiny({ color: 0xffffff, vertexColors: true, roughness: 0.5, emissive: 0x0a2a40, emissiveIntensity: 0.45 });
   const body = new THREE.Mesh(bodyGeo(), skin); g.add(body);
   // wings: a curved fin each side that hinges at the body
   const wings = [];
@@ -37,7 +38,7 @@ function buildRay() {
   // head fins and eyes
   for (const side of [-1, 1]) {
     const f = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.44, 0.02, 1.0], [0.52, 0.0, 1.45], [0.42, -0.06, 1.82], [0.26, -0.12, 1.92]].map(([x, y, z]) => new THREE.Vector3(side * x, y, z))), 18, 0.095, 12), mat); g.add(f); const ft = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 8), mat); ft.position.set(side * 0.26, -0.12, 1.92); g.add(ft);
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 12), new THREE.MeshStandardMaterial({ color: 0x10141f, roughness: 0.15 })); e.position.set(side * 0.66, 0.12, 1.02); g.add(e);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 12), shiny({ color: 0x10141f, roughness: 0.15 })); e.position.set(side * 0.66, 0.12, 1.02); g.add(e);
     const s = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff })); s.position.set(side * 0.735, 0.2, 1.11); g.add(s);
   }
   // a long tail in three segments, so it can sway
@@ -45,7 +46,7 @@ function buildRay() {
   for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.CylinderGeometry([0.05, 0.03, 0.008][i], [0.09, 0.05, 0.03][i], 1.1, 10), mat); t.rotation.x = -Math.PI / 2; t.position.z = -0.55; const j = new THREE.Group(); j.add(t); seg.add(j); if (i) j.position.z = -1.05; segs.push(j); seg = j; }
   const tl = glowSprite(0x7fe6ff, 0.8, 0.8); tl.position.z = -1.2; seg.add(tl);
   // a saddle of woven reeds so it reads as a friend you can ride
-  const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.14, 10), new THREE.MeshStandardMaterial({ color: 0xc89a5a, roughness: 0.9 })); saddle.position.set(0, 0.3, 0.05); g.add(saddle);
+  const saddle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.14, 10), shiny({ color: 0xc89a5a, roughness: 0.9 })); saddle.position.set(0, 0.3, 0.05); g.add(saddle);
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   g.userData.global = true; g.userData.wings = wings; g.userData.tail = segs;
   return g;

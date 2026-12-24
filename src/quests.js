@@ -3,7 +3,7 @@
 // anything heavy holds a plate down, fire burns gloom nests. Solving one frees a heart blossom.
 import * as THREE from 'three';
 import { P, groundAt, distToEdge, colliders } from './world.js';
-import { patchLit } from './shaders.js';
+import { patchLit, shiny } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { Gloomling, beacon } from './entities.js';
@@ -78,7 +78,7 @@ export class Plate {
   constructor(pos, scene) {
     this.pos = pos.clone(); this.down = false; this.k = 0;
     const base = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 0.3, 10), stoneMat()); base.position.copy(pos).y += 0.1; base.receiveShadow = true; scene.add(base);
-    this.mat = new THREE.MeshStandardMaterial({ color: 0x9aa0b8, emissive: 0x000000, roughness: 0.6, flatShading: true }); patchLit(this.mat);
+    this.mat = shiny({ color: 0x9aa0b8, emissive: 0x000000, roughness: 0.6, flatShading: true }); patchLit(this.mat);
     this.top = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.4, 0.3, 10), this.mat); this.top.position.copy(pos).y += 0.35; this.top.castShadow = true; scene.add(this.top);
   }
   pressed(G) {

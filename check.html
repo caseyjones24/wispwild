@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wispwild check</title>
+<style>
+body { margin: 0; padding: 5vh 5vw; background: #0b0f1a; color: #efe6d0; font: 2.7vh/1.35 Georgia, serif; }
+h1 { font-size: 5vh; margin: 0 0 .5vh; } #state { color: #ffcf7a; margin: 0 0 2vh; font-size: 3vh; }
+.row { display: flex; border-top: 1px solid rgba(240,225,190,.2); padding: 1vh 0; } .row b { width: 24vw; flex: none; font-weight: 400; color: #a9a593; }
+</style></head><body>
+<h1>Wispwild check</h1><p id="state">Checking. This takes about 20 seconds.</p><div id="out"></div>
+<script type="module">
+// Shows how the game ran on this machine last time, and measures the machine. Nothing is sent anywhere.
+const out = document.getElementById('out'), row = (k, v) => { const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); d.className = 'row'; b.textContent = k; s.textContent = v; d.append(b, s); out.append(d); }, sec = (ms) => (ms / 1000).toFixed(1) + ' s';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let r = null; try { r = JSON.parse(localStorage.getItem('wispwild-report')); } catch { /* none */ }
+if (!r) row('Last game', 'No game has been played on this machine since the update. Play for a few minutes, then come back.');
+else {
+  const st = r.steps.map(([t, n], i) => [n, (r.steps[i + 1]?.[0] ?? r.done) - t]).filter((x) => x[1] > 0), first = r.steps[0]?.[0] || 0;
+  row('Last start', (r.done ? `Ready in ${sec(r.done)}` : `Stopped at "${r.steps.at(-1)?.[1]}" after ${sec(r.steps.at(-1)?.[0] || 0)}`) + `. Quality ${['Low', 'Medium', 'High'][r.q]}. Download ${sec(first)}.`);
+  const by = {}; for (const [n, t] of st) by[n] = (by[n] || 0) + t; row('Slowest steps', Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n, t]) => `${n} ${sec(t)}`).join(', ') + `. ${r.programs} graphics programs.`);
+  const p = r.play; if (p && p.n > 60) { const all = p.hist.reduce((a, b) => a + b), pc = (i) => Math.round(p.hist[i] / all * 100);
+    row('Last play', `${Math.round(p.n / p.t)} pictures a second over ${sec(p.t * 1000)}. Smooth ${pc(0)}%, fair ${pc(1)}%, slow ${pc(2)}%, very slow ${pc(3)}%.`);
+    row('Freezes', `${p.long} over a tenth of a second. Longest ${p.worst.toFixed(2)} s (${p.where}). Sharpness ${Math.round((p.sharp || 1) * 100)}%${p.steady ? ', holding 30' : ''}.`); } else row('Last play', 'Not long enough to measure.');
+  if (r.sails.length) row('Sailing', r.sails.slice(-4).map(([n, t]) => `${n} ${sec(t)}`).join(', '));
+}
+row('Screen', `${innerWidth} x ${innerHeight}, sharpness ${devicePixelRatio}, memory ${navigator.deviceMemory || '?'} GB, cores ${navigator.hardwareConcurrency}`);
+try { const t = performance.now(), b = await (await fetch('assets/cast/cast-lite.bin?' + Date.now(), { cache: 'no-store' })).arrayBuffer(), s = (performance.now() - t) / 1000; row('Internet', `${Math.round(b.byteLength * 8 / s / 1e6)} megabits a second`); } catch { row('Internet', 'could not download'); }
+const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('webgl2', { powerPreference: 'high-performance' });
+if (!g) row('Graphics', 'WebGL 2 is not available');
+else {
+  const e = g.getExtension('WEBGL_debug_renderer_info'), par = g.getExtension('KHR_parallel_shader_compile'); row('Graphics', `${e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'hidden'}, makes programs ${par ? 'in the background' : 'one at a time'}`);
+  const sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); return x; };
+  const make = (n) => { const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0; gl_Position = vec4(p, 0.0, 1.0); }')); g.attachShader(p, sh(g.FRAGMENT_SHADER, `#version 300 es\nprecision highp float; uniform vec4 u[10]; out vec4 o; void main(){ vec3 p = gl_FragCoord.xyz * ${n.toFixed(3)}; float l = 0.0; for (int i = 0; i < 10; i++) l = max(l, 1.0 - smoothstep(u[i].w * 0.78, u[i].w + 1.0, distance(p, u[i].xyz))); o = vec4(vec3(l * 0.01 + fract(p.x * 0.01)) * 0.05, 1.0); }`)); g.linkProgram(p); return p; };
+  const seed = Math.random(), t = performance.now(), ps = []; for (let i = 0; i < 8; i++) ps.push(make(seed + i)); // new every time, so nothing comes from a store
+  while (par && ps.some((p) => !g.getProgramParameter(p, par.COMPLETION_STATUS_KHR)) && performance.now() - t < 30000) await wait(20);
+  const ok = ps.every((p) => g.getProgramParameter(p, g.LINK_STATUS)); row('Making programs', ok ? `8 small ones in ${sec(performance.now() - t)}` : 'failed');
+  if (ok) { g.useProgram(ps[0]); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE); const px = new Uint8Array(4), run = (n) => { const a = performance.now(); for (let i = 0; i < n; i++) g.drawArrays(g.TRIANGLES, 0, 3); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - a; }; run(1); let n = 2, ms = run(n); while (ms < 150 && n < 4096) { n *= 2; ms = run(n); await wait(0); }
+    row('Drawing speed', `${(ms / n).toFixed(2)} ms to cover the screen once (${Math.floor(16.6 / (ms / n))} times in one picture)`); }
+}
+document.getElementById('state').textContent = 'Finished. Please take a photo of this screen.';
+</script></body></html>

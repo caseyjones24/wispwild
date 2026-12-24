@@ -21,7 +21,7 @@ function skyEnv(renderer) {
 // Medium dresses the hero in full and everyone else in lite; High is all full. Shadows are always cast by a lite body.
 const book = async (name) => { const buf = await (await fetch(new URL('../assets/cast/' + name, import.meta.url))).arrayBuffer(), n = new DataView(buf).getUint32(0, true); return { ...JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), buf, at: 4 + n }; };
 export async function loadCast(rigGltf, renderer, quality = 2) {
-  const [lite, full] = await Promise.all([book('cast-lite.bin'), quality > 0 ? book('cast.bin') : null]); LITE = lite; FULL = full || lite; BOOK = quality > 1 ? FULL : LITE; RIG = { scene: cloneSkinned(rigGltf.scene), animations: rigGltf.animations }; ENV = skyEnv(renderer);
+  const [lite, full] = await Promise.all([book('cast-lite.bin'), quality > 0 ? book('cast.bin') : null]); LITE = lite; FULL = full || lite; BOOK = quality > 1 ? FULL : LITE; RIG = { scene: cloneSkinned(rigGltf.scene), animations: rigGltf.animations }; ENV = quality > 0 ? skyEnv(renderer) : null; // Low has no reflections, only a warm edge on the gold
 }
 
 // ---------- materials ----------
@@ -30,9 +30,10 @@ export async function loadCast(rigGltf, renderer, quality = 2) {
 const bodyMats = new Map();
 function bodyMaterial(lit) {
   if (bodyMats.has(lit)) return bodyMats.get(lit);
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 1, envMap: ENV, envMapIntensity: 0.9 }); if (lit) patchLit(m); const prev = m.onBeforeCompile;
+  const m = ENV ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 1, envMap: ENV, envMapIntensity: 0.9 }) : new THREE.MeshLambertMaterial({ vertexColors: true }); patchLit(m); const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
-    prev.call(m, s, r); s.uniforms.uGlow = m.userData.glow = m.userData.glow || { value: new THREE.Color(0x8fe0ff) };
+    prev.call(m, s, r); if (!lit) s.uniforms.uGlobal = { value: 1 }; // the hero is never grey; the program is the villagers' own
+    s.uniforms.uGlow = m.userData.glow = m.userData.glow || { value: new THREE.Color(0x8fe0ff) };
     s.vertexShader = s.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= vColor.rgb;'); // stored as square roots, so dark blues keep their steps
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlow;\nfloat cGold, cGlow;')
       .replace('#include <color_fragment>', 'cGlow = step(0.9, vColor.a); cGold = cGlow > 0.5 ? 0.0 : min(1.0, vColor.a * 2.0); diffuseColor.rgb *= vColor.rgb;')
@@ -41,10 +42,11 @@ function bodyMaterial(lit) {
         float nv = saturate(dot(normal, normalize(vViewPosition))), up = 0.5 + 0.5 * inverseTransformDirection(normal, viewMatrix).y; vec3 alb = diffuseColor.rgb;
         float day = saturate(dot(reflectedLight.indirectDiffuse, vec3(0.8)) / max(0.04, dot(alb, vec3(0.8)))); // follows the sky's light, so nobody shines at night
         outgoingLight += alb * vec3(0.90, 0.84, 0.92) * 0.34 * (0.45 + 0.55 * up) * day; outgoingLight += (alb * 0.8 + 0.04) * vec3(0.8, 0.9, 1.1) * pow(max(0.0001, 1.0 - nv), 2.6) * up * 0.5 * day;
+        ${ENV ? '' : 'outgoingLight += alb * cGold * (0.25 + 1.1 * pow(nv, 6.0)) * day;'}
         outgoingLight = mix(outgoingLight, uGlow * (0.75 + 0.9 * nv), cGlow); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'cast' + (lit ? 1 : 0); bodyMats.set(lit, m); return m;
+  m.customProgramCacheKey = () => 'cast'; bodyMats.set(lit, m); return m;
 }
 const EYE = /* glsl */`{
   vec2 uv = (vColor.rg - 0.5) * 2.0; float sd = vColor.b * 2.0 - 1.0; // sd: 1 his left eye, -1 his right
@@ -63,10 +65,10 @@ const EYE = /* glsl */`{
   if (uLash > 0.5) { vec2 o = vec2(p.x * sd, p.y - lidY); for (int i = 0; i < 2; i++) { float k = float(i); vec2 a0 = vec2(0.50 + 0.10 * k, -0.02 - 0.10 * k), b0 = a0 + vec2(0.20, 0.17 - 0.07 * k); vec2 pa = o - a0, ba = b0 - a0; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); line = max(line, 1.0 - smoothstep(0.034 * (1.0 - h) - px * 0.5, 0.034 * (1.0 - h) + px, length(pa - ba * h))); } }
   c = mix(c, vec3(0.034, 0.012, 0.007), line); a = max(a, line); if (a < 0.02) discard; diffuseColor = vec4(c, a); }`;
 function eyeMaterial(look, lit) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); if (lit) patchLit(m); const prev = m.onBeforeCompile;
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); patchLit(m); const prev = m.onBeforeCompile;
   const U = m.userData.u = { uOpen: { value: 1 }, uGaze: { value: new THREE.Vector2() }, uIris: { value: new THREE.Color(look.iris || 0x7a4e1e) }, uSkin: { value: new THREE.Color(look.pal.skin) }, uLash: { value: look.lash ? 1 : 0 }, uLid: { value: new THREE.Vector3(...(look.lid || [0.56, 0.52, 0])) } }; // lid: how high the upper, how low the lower, and its tilt
-  m.onBeforeCompile = (s, r) => { prev.call(m, s, r); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uOpen, uLash; uniform vec2 uGaze; uniform vec3 uIris, uSkin, uLid;').replace('#include <color_fragment>', EYE).replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * 1.05 + diffuseColor.rgb * 0.10;\n#include <opaque_fragment>'); };
-  m.customProgramCacheKey = () => 'casteye' + (lit ? 1 : 0); return m;
+  m.onBeforeCompile = (s, r) => { prev.call(m, s, r); if (!lit) s.uniforms.uGlobal = { value: 1 }; Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uOpen, uLash; uniform vec2 uGaze; uniform vec3 uIris, uSkin, uLid;').replace('#include <color_fragment>', EYE).replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * 1.05 + diffuseColor.rgb * 0.10;\n#include <opaque_fragment>'); };
+  m.customProgramCacheKey = () => 'casteye'; return m;
 }
 
 // ---------- dressing ----------

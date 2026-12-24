@@ -8,7 +8,7 @@
 // State key `pyramid` ({ seen, drifts: [..], glass: [..], done }).
 import * as THREE from 'three';
 import { groundAt, colliders } from './world.js';
-import { patchLit } from './shaders.js';
+import { patchLit, shiny } from './shaders.js';
 import { burst } from './fx.js';
 import { sfx } from './audio.js';
 import { Dungeon } from './dungeon.js';
@@ -22,7 +22,7 @@ export class Pyramid extends Dungeon {
     const C = this.C, y0 = this.y0, dir = this.dir, side = this.side, lv = this.lv, S = this.S; S.drifts = S.drifts || [0, 0, 0]; S.glass = S.glass || [];
     const sandM = patchLit(new THREE.MeshLambertMaterial({ color: 0xd8b880, flatShading: true }));
     this.wetM = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5a3a, flatShading: true })); this.softM = sandM;
-    this.glassM = new THREE.MeshStandardMaterial({ color: 0xffc070, emissive: 0x6a3a10, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.85 });
+    this.glassM = shiny({ color: 0xffc070, emissive: 0x6a3a10, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.85 });
     // the quicksand band: three of Dunereach's pits
     const D = G.dune; this.myPits = [-7.5, 0, 7.5].map((o) => { const c = C.clone().addScaledVector(dir, -6.5).addScaledVector(side, o); c.y = y0; const R = 4.6, g = lv(new THREE.Group()); g.position.set(c.x, c.y + 0.06, c.z);
       const disc = new THREE.Mesh(new THREE.CircleGeometry(R, 32), patchLit(new THREE.MeshLambertMaterial({ color: 0x9a7448 }))); disc.rotation.x = -Math.PI / 2; g.add(disc); const sw = new THREE.Group(); g.add(sw);

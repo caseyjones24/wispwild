@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FinishPass, makeTarget } from './post.js';
-import { U, SKY, makeSky, makeCloudSea, patchLit, DETAIL } from './shaders.js';
+import { U, SKY, makeSky, makeCloudSea, patchLit, DETAIL, mattModel } from './shaders.js';
 const patchLitMat = (color) => patchLit(new THREE.MeshLambertMaterial({ color, flatShading: true }));
 import { soften } from './soften.js';
 import { dress } from './dress.js';
@@ -108,7 +108,14 @@ const QNAMES = ['Low', 'Medium', 'High'];
 
 const canvas = document.getElementById('game');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality > 0, powerPreference: 'high-performance' });
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = quality > 0 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+if (quality === 0) { // Low: a shadow edge is made of five looks at the shadow map instead of some twenty-five, for every pixel of every surface
+  const C = THREE.ShaderChunk, a = C.shadowmap_pars_fragment.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'), b = C.shadowmap_pars_fragment.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');
+  if (a > 0 && b > a) C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, a) + `#if defined( SHADOWMAP_TYPE_PCF )
+    vec2 tx = shadowRadius * 0.75 / shadowMapSize; vec2 q = shadowCoord.xy; float z = shadowCoord.z;
+    shadow = ( texture2DCompare( shadowMap, q, z ) * 2.0 + texture2DCompare( shadowMap, q + vec2( tx.x, tx.y * 0.4 ), z ) + texture2DCompare( shadowMap, q + vec2( -tx.x * 0.4, tx.y ), z )
+      + texture2DCompare( shadowMap, q - vec2( tx.x, tx.y * 0.4 ), z ) + texture2DCompare( shadowMap, q + vec2( tx.x * 0.4, -tx.y ), z ) ) / 6.0;
+  ` + C.shadowmap_pars_fragment.slice(b); }
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x7d8aa6, 60, 430);
@@ -194,7 +201,7 @@ const G = { quality,
   },
   spinWindmill() { this.millSpin = 14; if (!this.state.seen.mill) { this.state.seen.mill = 1; sfx('windmill'); const p = world.windmill.position; for (let i = 0; i < 10; i++) this.motes.add(new THREE.Vector3(p.x + (Math.random() - 0.5) * 7, p.y + 7 + Math.random() * 3, p.z + 4 + (Math.random() - 0.5) * 5), false); ui.hint('The old mill remembers the wind.', 5); save(); } },
 };
-window.__G = G; G.P = P; G.regionAt = regionAt; G.groundAt = groundAt; G.ui = ui; G.save = () => save();
+window.__G = G; window.__R = renderer; G.P = P; G.regionAt = regionAt; G.groundAt = groundAt; G.ui = ui; G.save = () => save();
 // The isles in story order. Each has three lamps of its own kind and a heartstone; waking the heartstone sets `flag`.
 const ISLE = {
   main: { name: 'Emberfall', flag: 'heart', lampKey: 'braziers', wave: 84, one: 'brazier lit', sub: 'Colour returns where the fire reaches', goal: 'Light the three braziers of Emberfall', all: ['all three burn', 'The heart stirs', 'Go to the heartstone at the centre of the isle'], wake: 'Wake the heartstone at the centre of the isle' },
@@ -832,19 +839,14 @@ function startPlay() {
 // ---------- boot ----------
 // Ready the shaders of everything in view before the first frame. The graphics driver compiles them on its own threads where it can,
 // so the loading bar keeps moving; drawing without this froze the page until every one was done (minutes, on an Xbox).
-// The rest of this world, a few surfaces at a time while you are on the start screen, so walking to the next isle never waits for them.
-function warmNeighbours() {
-  if (params.get('sim')) return; const seen = new Set(), list = [], w = worldKey(G.level); scene.traverse((o) => { if (!(o.isMesh || o.isPoints || o.isSprite) || !o.material) return; let r = o; while (r.parent && r.parent !== scene) r = r.parent; if (!r.userData.levels?.some((l) => worldKey(l) === w)) return;
-    for (const m of [].concat(o.material)) { const k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.receiveShadow ? 'r' : ''); if (!renderer.properties.get(m).currentProgram && !seen.has(k)) { seen.add(k); list.push(o); } } });
-  const next = () => { if (!list.length) return; if (!G.covered) { const part = list.splice(0, 6); renderer.setRenderTarget(composer ? composer.readBuffer : null); renderer.compile({ traverse: (f) => part.forEach(f), traverseVisible() {} }, camera, scene); renderer.setRenderTarget(null); } setTimeout(next, 60); }; setTimeout(next, 1500);
-}
 async function prepareShaders(tell) {
-  const seen = new Map(), waiting = new Set(); scene.traverse((o) => {
-    if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material || !o.layers.test(camera.layers)) return;
-    for (const m of [].concat(o.material)) { const k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.receiveShadow ? 'r' : ''); if (!seen.has(k)) seen.set(k, o); } });
+  const seen = new Map(), waiting = new Set(), w = worldKey(G.level); // the whole of this world, so walking to the next isle never waits
+  for (const root of scene.children) { const lv = root.userData.levels; if (lv?.length && !lv.some((l) => worldKey(l) === w)) continue; root.traverse((o) => {
+    if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
+    for (const m of [].concat(o.material)) { const k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.receiveShadow ? 'r' : ''); if (!seen.has(k)) seen.set(k, o); } }); }
   const list = [...new Set(seen.values())], part = { traverse: (f) => list.forEach(f), traverseVisible() {} };
   renderer.setRenderTarget(composer ? composer.readBuffer : null); for (const m of renderer.compile(part, camera, scene)) waiting.add(renderer.properties.get(m).currentProgram); renderer.setRenderTarget(null);
-  const all = waiting.size, t0 = performance.now(); if (!renderer.extensions.get('KHR_parallel_shader_compile')) return;
+  const all = waiting.size, t0 = performance.now(); if (!G.ready) REPORT.programs = all; if (!renderer.extensions.get('KHR_parallel_shader_compile')) return;
   while (waiting.size && performance.now() - t0 < 180000) { for (const p of waiting) if (!p || p.isReady()) waiting.delete(p); tell(1 - waiting.size / all, all - waiting.size, all); await new Promise((r) => setTimeout(r, 30)); }
 }
 // ---------- building one world at a time ----------
@@ -862,12 +864,15 @@ function worldSteps(w) {
 }
 // All at once, if it was not done behind a loading screen (a test that jumps, a respawn).
 function needWorld(level) { const w = worldKey(level); if (!built.has(w) || world.grassJobs.some((j) => j.w === w)) { for (const s of worldSteps(w)) s(); built.add(w); } }
+// What check.html shows: how the last start and the last play went on this machine. It stays on the machine.
+const REPORT = { at: 0, q: quality, steps: [], done: 0, programs: 0, paint: 0, sails: [], play: null };
+const report = () => { try { localStorage.setItem('wispwild-report', JSON.stringify(REPORT)); } catch { /* storage is full or off */ } };
 const breathe = () => new Promise((r) => setTimeout(r, 0));
 G.loadWorld = (level, name) => {
   const w = worldKey(level); if (params.get('sim') || (built.has(w) && !world.grassJobs.some((j) => j.w === w))) return null;
   const job = { done: false }; ui.sail(name); G.covered = world.hold = true;
-  (async () => { await new Promise((r) => setTimeout(r, 60)); const steps = worldSteps(w); let t = performance.now();
-    for (let i = 0; i < steps.length; i++) { steps[i](); if (performance.now() - t > 40) { ui.sailProgress(0.8 * (i + 1) / steps.length); await breathe(); t = performance.now(); } } built.add(w); job.done = true; })();
+  (async () => { await new Promise((r) => setTimeout(r, 60)); const steps = worldSteps(w), t00 = performance.now(); let t = t00;
+    for (let i = 0; i < steps.length; i++) { steps[i](); if (performance.now() - t > 40) { ui.sailProgress(0.8 * (i + 1) / steps.length); await breathe(); t = performance.now(); } } built.add(w); REPORT.sails.push([name, Math.round(performance.now() - t00)]); report(); job.done = true; })();
   return job;
 };
 // In the dark, after you have been moved: have the graphics chip ready before the picture comes back.
@@ -879,11 +884,11 @@ G.paintWorld = () => {
 async function boot() {
   resize(); setupComposer(); resize();
   const manager = new THREE.LoadingManager(); manager.onProgress = (_u, a, b) => ui.loadProgress(0.6 * a / b);
-  const step = (f, note) => { ui.loadProgress(f, note); return new Promise((r) => setTimeout(r, 30)); }; // let the bar redraw between the long steps
+  REPORT.at = Date.now(); const step = (f, note) => { REPORT.steps.push([Math.round(performance.now()), note.replace('…', '')]); report(); ui.loadProgress(f, note); return new Promise((r) => setTimeout(r, 30)); }; // let the bar redraw between the long steps
   const loader = new GLTFLoader(manager), get = (u) => loader.loadAsync(u);
   const worldNames = ['tree_single_A', 'tree_single_B', 'rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E', 'cloud_big', 'cloud_small', 'waterlily_A', 'waterplant_A', 'building_home_A_blue', 'building_home_B_blue', 'building_windmill_blue', 'building_well_blue', 'building_destroyed', 'barrel', 'crate_A_big', 'tent', 'flag_blue', 'sack', 'wheelbarrow'];
   const [mage, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
-  const assets = G.assets = {}; await loadCast(mage, renderer, quality); worldNames.forEach((n, i) => { assets[n] = models[i].scene; });
+  const assets = G.assets = {}; await loadCast(mage, renderer, quality); worldNames.forEach((n, i) => { assets[n] = models[i].scene; if (!DETAIL.on) mattModel(assets[n]); });
 
   load(); if (params.get('fresh')) G.state = freshState();
   if (params.get('give')) G.state.wisps = +params.get('give') > 1 ? ['ember', 'gale', 'terra', 'tide'] : ['ember', 'gale', 'terra'];
@@ -932,18 +937,18 @@ async function boot() {
     for (let i = 0; i < steps.length; i++) { steps[i](); if (performance.now() - t > 60) { await step(0.78 + 0.11 * (i + 1) / steps.length, 'Growing the grass…'); t = performance.now(); } }
     built.add(w); showLevel(G, lv); }
   updateCamera(0, true); await step(0.89, 'Painting the world…'); await prepareShaders((k, n, all) => ui.loadProgress(0.89 + 0.1 * k, `Painting the world… ${n} of ${all}`)); await step(1, 'Opening the gate…');
-  G.mode = 'title'; G.ready = true; ui.titleReady(); drawTitle(); localStorage.removeItem(BOOT_KEY);
+  G.mode = 'title'; G.ready = true; REPORT.done = Math.round(performance.now()); report(); ui.titleReady(); drawTitle(); localStorage.removeItem(BOOT_KEY);
   if (crashed) ui.hint('The last visit did not finish loading, so picture quality is now Low. You can raise it in the pause menu.', 10);
   initInput(canvas, () => { if (G.mode === 'play') initAudio(); });
   if (params.get('autostart') || sessionStorage.getItem('wispwild-begin')) { sessionStorage.removeItem('wispwild-begin'); startPlay(); }
 
-  warmNeighbours();
   let last = performance.now(), fpsT = 0, frames = 0, low = 0, tick = false, steady = false, drawn = 0, skip = false; if (quality === 0) renderer.shadowMap.autoUpdate = false;
   function frame(now) {
     requestAnimationFrame(frame);
     // A machine that cannot hold 60 pictures a second looks far smoother at an even 30 than jumping between the two.
     if (steady && now - drawn < 25) return; drawn = now;
-    const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw));
+    const raw = (now - last) / 1000; last = now;
+    if (G.mode === 'play' && !document.hidden && !G.covered && !skip) { const P = REPORT.play ??= { n: 0, t: 0, worst: 0, long: 0, hist: [0, 0, 0, 0] }; P.n++; P.t += raw; if (raw > 0.1) P.long++; if (raw > P.worst && P.n > 30) { P.worst = raw; P.where = G.level; } P.hist[raw < 0.02 ? 0 : raw < 0.036 ? 1 : raw < 0.06 ? 2 : 3]++; if (P.n % 300 === 0) { P.sharp = resScale; P.steady = steady; P.level = G.level; report(); } } const dt = Math.min(0.05, Math.max(0.001, raw));
     if (!params.get('sim')) { pollInput(); update(dt); }
     if (G.covered) { skip = true; return; } if (skip) { skip = false; fpsT = frames = 0; return; } // a loading screen is up: the time belongs to the building
     const mv = G.mapView; if (renderPass) { renderPass.scene = mv ? mv.scene : scene; renderPass.camera = mv ? mv.camera : camera; finish.enabled = !mv; }

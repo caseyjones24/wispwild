@@ -3,6 +3,7 @@
 // the end. His staff is held for him: planted beside him when he stands, upright in the fist when he runs, and left to
 // the animation when he casts. The flame in its crook burns in the ready wisp's colour and grows with every stage.
 import * as THREE from 'three';
+import { shiny } from './shaders.js';
 import { glowSprite, burst } from './fx.js';
 import { sfx } from './audio.js';
 import { Person, HERO_STAGES, goldEnv } from './cast.js';
@@ -17,7 +18,7 @@ export function heroStage(s) { // from what is awake, so an older save is dresse
 
 // A gnarled crook, y along the shaft, the hand at 0.
 export function makeStaff(color = 0xa06a3c) {
-  const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color, roughness: 0.85 }), gold = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 0.55, roughness: 0.4, envMap: goldEnv(), envMapIntensity: 0.9 });
+  const g = new THREE.Group(), wood = shiny({ color, roughness: 0.85 }), gold = shiny({ color: 0xd9a441, metalness: 0.55, roughness: 0.4, envMap: goldEnv(), envMapIntensity: 0.9 });
   const tube = (pts, r, n = 26) => {
     const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), G = new THREE.TubeGeometry(c, n, 1, 9), p = G.attributes.position, q = new THREE.Vector3(), o = new THREE.Vector3();
     for (let i = 0; i <= n; i++) { c.getPointAt(i / n, o); const k = r(i / n); for (let j = 0; j <= 9; j++) { const m = i * 10 + j; q.fromBufferAttribute(p, m).sub(o).multiplyScalar(k * (1 + 0.07 * Math.sin((j % 9) * 1.4 + i * 0.9))).add(o); p.setXYZ(m, q.x, q.y, q.z); } }
