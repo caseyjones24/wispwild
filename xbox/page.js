@@ -3,6 +3,7 @@
   if (!window.chrome || !chrome.webview) return;
   // The TV view is 1920 x 1080. The game picks how sharp to draw from the window's size: answer as Edge on the Xbox does (1.5 screen dots each).
   if (innerHeight > 800 && !/check\.html/.test(location.pathname)) { const k = innerHeight / 720; for (const n of ['innerWidth', 'innerHeight']) { const d = Object.getOwnPropertyDescriptor(window, n); Object.defineProperty(window, n, { configurable: true, get: () => Math.round(d.get.call(window) / k) }); } }
+  try { if (localStorage.getItem('wispwild-quality') === null) localStorage.setItem('wispwild-quality', '0'); } catch { /* storage is off */ } // a new install starts on Low
   // The controller: the page's own if it works, else what the app sends.
   const real = navigator.getGamepads.bind(navigator); let sent = null, ok = false;
   chrome.webview.addEventListener('message', (e) => {
