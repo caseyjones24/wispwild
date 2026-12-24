@@ -125,7 +125,7 @@ export class Cinder {
 
   update(dt) {
     const G = this.G, pl = G.player; this.tex.offset.x += dt * 0.03; this.tex.offset.y += dt * 0.017; this.heart.update(dt, G);
-    if (!CINDER_ISLES.includes(G.level)) return;
+    this.lava.visible = CINDER_ISLES.includes(G.level); if (!this.lava.visible) return; // 48,000 triangles nobody else can see
     // cooled lava creeps back
     let dirty = false; for (const c of this.cells) if (c.cool > 0) { c.cool -= dt; if (c.cool <= 0) c.cool = 0; if (c.cool < 3) { this.setCell(c); dirty = true; } }
     if (dirty) { this.lava.instanceMatrix.needsUpdate = true; this.lava.instanceColor.needsUpdate = true; }

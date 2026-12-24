@@ -14,6 +14,7 @@ import { WORLDS } from './voyage.js';
 import { WORLDS as HALL, KNOWN } from './keepsakes.js';
 import { worldOfLevel } from './atlas.js';
 
+let FINE = 1; // how finely the far shapes are cut: Low 0.45, Medium 0.65, High 1
 const D = 900; // how far from the camera the sun and planets are drawn
 const ELEV = 0.33; // the sun's height in the sky (radians)
 const tmp = new THREE.Vector3(), cA = new THREE.Color(), cB = new THREE.Color();
@@ -24,6 +25,7 @@ function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; 
 
 export class Backdrop {
   constructor(G, scene, sky, sunDir) {
+    FINE = [0.45, 0.65, 1][G.quality ?? 1];
     this.G = G; this.sky = sky; this.t = 0;
     const h = new THREE.Vector2(sunDir.x, sunDir.z).normalize(); this.azSun = Math.atan2(h.y, h.x);
     this.dir = new THREE.Vector3(Math.cos(this.azSun) * Math.cos(ELEV), Math.sin(ELEV), Math.sin(this.azSun) * Math.cos(ELEV));
@@ -93,7 +95,7 @@ function noise(x, y, z) { const i = Math.floor(x), j = Math.floor(y), k = Math.f
   return m(m(m(H3(i, j, k), H3(i + 1, j, k), u), m(H3(i, j + 1, k), H3(i + 1, j + 1, k), u), v), m(m(H3(i, j, k + 1), H3(i + 1, j, k + 1), u), m(H3(i, j + 1, k + 1), H3(i + 1, j + 1, k + 1), u), v), w) * 2 - 1; }
 // A floating rock: a rolling top with a broken rim, and an underside that hangs down in several points.
 function rock(r, up, down, seed) {
-  const N = 44, pos = [], idx = [], ring = (a, f, k) => noise(Math.cos(a) * f + seed, Math.sin(a) * f, k), rim = (a) => r * (1 + 0.2 * ring(a, 1.6, 3) + 0.1 * ring(a, 5, 8)), top = [0, 0.3, 0.55, 0.78, 0.92, 1];
+  const N = Math.round(44 * FINE), pos = [], idx = [], ring = (a, f, k) => noise(Math.cos(a) * f + seed, Math.sin(a) * f, k), rim = (a) => r * (1 + 0.2 * ring(a, 1.6, 3) + 0.1 * ring(a, 5, 8)), top = [0, 0.3, 0.55, 0.78, 0.92, 1];
   const low = [[0.03, 1.03], [0.1, 0.97], [0.17, 0.98], [0.26, 0.82], [0.36, 0.76], [0.47, 0.56], [0.6, 0.43], [0.74, 0.25], [0.88, 0.12], [1, 0.02]]; // cliffs in broken steps
   const tips = [0, 1, 2, 3].map((k) => { const a = k * 1.7 + seed, d = 0.3 + 0.32 * H3(k, seed, 1); return [Math.cos(a) * d, Math.sin(a) * d, 0.55 + 0.6 * H3(seed, k, 2)]; }); // where it hangs lowest
   for (const t of top) for (let i = 0; i < N; i++) { const a = i / N * 6.283185, d = rim(a) * t, x = Math.cos(a) * d, z = Math.sin(a) * d; pos.push(x, up * (1 - t * t) * (0.7 + 0.9 * noise(x / r * 2.4 + seed, z / r * 2.4, 1)) + up * 0.35 * ring(a, 2.5, 5) * t, z); }
@@ -104,9 +106,9 @@ function rock(r, up, down, seed) {
 // The plain shape with enough points to wear, worn: weathered stone, or a soft crown (`leaf`).
 function worn(geo, leaf) {
   const p = geo.parameters || {}, T = geo.type; let g = geo, amp = 0.1, size = 1;
-  if (T === 'CylinderGeometry' || T === 'ConeGeometry') { const rt = p.radiusTop ?? 0, rb = p.radiusBottom ?? p.radius, R = Math.max(rt, rb), big = p.radialSegments > 4; g = new THREE.CylinderGeometry(Math.max(rt, R * 0.03), Math.max(rb, R * 0.03), p.height, big ? 18 : 6, Math.min(12, Math.max(3, Math.round(p.height / R * 2.5)))); size = R; amp = big ? 0.13 : 0; }
-  else if (T === 'SphereGeometry') { g = new THREE.SphereGeometry(p.radius, 18, 11, p.phiStart, p.phiLength, p.thetaStart, p.thetaLength); size = p.radius; amp = leaf ? 0.16 : 0.05; }
-  else if (T === 'DodecahedronGeometry' || T === 'IcosahedronGeometry') { g = new THREE.SphereGeometry(p.radius, 18, 12); size = p.radius; amp = 0.17; }
+  if (T === 'CylinderGeometry' || T === 'ConeGeometry') { const rt = p.radiusTop ?? 0, rb = p.radiusBottom ?? p.radius, R = Math.max(rt, rb), big = p.radialSegments > 4; g = new THREE.CylinderGeometry(Math.max(rt, R * 0.03), Math.max(rb, R * 0.03), p.height, big ? Math.max(8, Math.round(18 * FINE)) : 6, Math.min(12, Math.max(3, Math.round(p.height / R * 2.5 * FINE)))); size = R; amp = big ? 0.13 : 0; }
+  else if (T === 'SphereGeometry') { g = new THREE.SphereGeometry(p.radius, Math.round(18 * FINE), Math.round(11 * FINE), p.phiStart, p.phiLength, p.thetaStart, p.thetaLength); size = p.radius; amp = leaf ? 0.16 : 0.05; }
+  else if (T === 'DodecahedronGeometry' || T === 'IcosahedronGeometry') { g = new THREE.SphereGeometry(p.radius, Math.round(18 * FINE), Math.round(12 * FINE)); size = p.radius; amp = 0.17; }
   else if (T === 'TorusGeometry') { g = new THREE.TorusGeometry(p.radius, p.tube, 8, 30, p.arc); size = p.tube; amp = 0.1; }
   else if (T === 'BoxGeometry') return geo;
   if (g !== geo) { geo.computeBoundingBox(); g.computeBoundingBox(); const a = geo.boundingBox, b = g.boundingBox; g.scale(1, (a.max.y - a.min.y) / (b.max.y - b.min.y), 1); geo.dispose(); } // keep a squashed dome squashed

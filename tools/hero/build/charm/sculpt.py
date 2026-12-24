@@ -5,7 +5,7 @@ import numpy as np, json, struct, sys, os
 from multiprocessing import Pool
 import fast_simplification
 from skimage.measure import marching_cubes
-A=np.array; RIG=sys.argv[1]; OUT=sys.argv[2]
+A=np.array; RIG=sys.argv[1]; OUT=sys.argv[2]; THIN=float(sys.argv[3]) if len(sys.argv)>3 else 1 # 0.3 for cast-lite.bin
 L=np.linalg.norm
 def st(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def smin(a,b,k): h=np.clip(.5+.5*(b-a)/k,0,1); return b*(1-h)+a*h-k*h*(1-h)
@@ -56,7 +56,7 @@ class Man:
         lo,hi=A(p['b'][0],float),A(p['b'][1],float); h=p['h']*1.55; n=np.ceil((hi-lo)/h).astype(int)+1; ax=[lo[i]+h*np.arange(n[i]) for i in range(3)]; X=np.stack(np.meshgrid(*ax,indexing='ij'),-1).reshape(-1,3)
         D=np.concatenate([p['f'](x) for x in np.array_split(X,max(1,len(X)//200000))]).reshape(n)
         if D.min()>0: print('EMPTY',p['name']); return None
-        V,T,_,_=marching_cubes(D,0,spacing=(h,)*3); V=V+lo; want=int(min(len(T),max(60,k*p.get('k',1)*len(T)**.62)))
+        V,T,_,_=marching_cubes(D,0,spacing=(h,)*3); V=V+lo; want=int(min(len(T),max(60 if THIN==1 else 24,THIN*k*p.get('k',1)*len(T)**.62)))
         if want<len(T): V,T=fast_simplification.simplify(V.astype('f4'),T.astype('i4'),target_count=want,agg=3); V=V.astype(float)
         E=np.eye(3)*h*.5; G=lambda V,e:np.stack([p['f'](V+E[i]*e)-p['f'](V-E[i]*e) for i in range(3)],1)/(h*e)
         for _ in range(2): g=G(V,1); V=V-np.clip(p['f'](V),-h,h)[:,None]*g/np.maximum((g*g).sum(1),.2)[:,None]

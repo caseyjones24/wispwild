@@ -78,7 +78,7 @@ export class Wonders {
       const nest = mesh(new THREE.CylinderGeometry(4.8, 3.2, 1.4, 12), lit(0x6a4630), s, T.x, by + H - 0.7, T.z);
       for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.3, b = mesh(new THREE.CylinderGeometry(0.3, 0.6, 7, 6), bark, s, T.x + Math.cos(a) * 4, by + H + 1.2, T.z + Math.sin(a) * 4); b.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9); }
       { const puffs = [], R = rng(77); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = i < 4 ? 1.5 : 3 + (i % 3) * 1.3, w = 2.7 + (i % 4) * 0.5; puffs.push({ x: T.x + Math.cos(a) * r, y: by + H + 5.4 + (i % 4) * 0.8 + (i < 4 ? 1.6 : 0), z: T.z + Math.sin(a) * r, rx: w, ry: w * 0.62, c: [0xe07a22, 0xc8402a, 0xf0a92e][i % 3] }); }
-        crown(s, puffs, 1000, 0.3, R); }
+        const n = [320, 640, 1000][G.quality ?? 1]; crown(s, puffs, n, 0.3 * Math.sqrt(1000 / n), R); }
       G.platforms.push({ x: T.x, z: T.z, r: 4.7, top: by + H, bottom: by + H - 1.4, solid: true, mesh: nest }); colliders.push({ x: T.x, z: T.z, r: 2.9, top: by + H - 1.5 });
       this.leafAt = new THREE.Vector3(T.x, by + H + 6, T.z);
       const C0 = P('main', 0, 0), a0 = Math.atan2(C0.z - T.z, C0.x - T.x); // the lanterns stand on the side facing the middle of the isle

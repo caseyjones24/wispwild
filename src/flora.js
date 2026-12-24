@@ -30,18 +30,19 @@ const o2 = (o) => o.pos.length / 3;
 const part = () => ({ pos: [], nor: [], col: [], idx: [] }), done = (o) => geoOf(o.pos, o.nor, o.col, o.idx);
 
 // Trees are one unit tall, like the models they replace, so the layout and colliders stay as they were.
-export function broadleaf(R, leaves) {
+// `far` cuts the wood with fewer sides. The puffs are chosen first, so near and far versions of a tree (same seed) match.
+export function broadleaf(R, leaves, far) {
   const w = part(), l = part(), top = new THREE.Vector3((R() - 0.5) * 0.08, 0.46, (R() - 0.5) * 0.08), mid = new THREE.Vector3(top.x, 0.62, top.z);
-  limb(w, new THREE.Vector3(0, -0.04, 0), top, 0.05, 0.028, R, 5, 9); for (let i = 0; i < 5; i++) { const an = i / 5 * 6.28 + R(); limb(w, new THREE.Vector3(0, 0.03, 0), new THREE.Vector3(Math.cos(an) * 0.095, -0.035, Math.sin(an) * 0.095), 0.03, 0.008, R, 2, 5); }
   const ps = [[top.x, 0.8, top.z, 0.2, 0.17]]; for (let i = 0; i < 6; i++) { const an = i / 6 * 6.28 + R() * 0.7, d = 0.17 + R() * 0.07; ps.push([Math.cos(an) * d, 0.53 + R() * 0.16, Math.sin(an) * d, 0.145 + R() * 0.05, 0.115 + R() * 0.035]); }
+  limb(w, new THREE.Vector3(0, -0.04, 0), top, 0.05, 0.028, R, far ? 2 : 5, far ? 5 : 9); if (!far) for (let i = 0; i < 5; i++) { const an = i / 5 * 6.28 + R(); limb(w, new THREE.Vector3(0, 0.03, 0), new THREE.Vector3(Math.cos(an) * 0.095, -0.035, Math.sin(an) * 0.095), 0.03, 0.008, R, 2, 5); }
   const area = ps.reduce((s, p) => s + p[3] * p[3], 0);
-  for (const p of ps) { const c = new THREE.Vector3(p[0], p[1], p[2]); limb(w, new THREE.Vector3(top.x * 0.7, 0.3 + R() * 0.12, top.z * 0.7), c, 0.02, 0.006, R, 3, 5); puff(l, c, p[3], p[4], Math.round(leaves * p[3] * p[3] / area), 0.026 * Math.sqrt(900 / leaves), R, mid); }
+  for (const p of ps) { const c = new THREE.Vector3(p[0], p[1], p[2]); limb(w, new THREE.Vector3(top.x * 0.7, 0.3 + R() * 0.12, top.z * 0.7), c, 0.02, 0.006, R, far ? 1 : 3, far ? 3 : 5); puff(l, c, p[3], p[4], Math.round(leaves * p[3] * p[3] / area), 0.026 * Math.sqrt(900 / leaves), R, mid); }
   return { wood: done(w), leaf: done(l) };
 }
 // `snow` lays white along the tops and tips of the boughs; its colours are then the tree's own, not the instance's.
-export function conifer(R, leaves, snow) {
+export function conifer(R, leaves, snow, far) {
   const w = part(), l = part();
-  limb(w, new THREE.Vector3(0, -0.04, 0), new THREE.Vector3(0, 0.95, 0), 0.036, 0.005, R, 6, 7);
+  limb(w, new THREE.Vector3(0, -0.04, 0), new THREE.Vector3(0, 0.95, 0), 0.036, 0.005, R, far ? 1 : 6, far ? 4 : 7);
   const T = 8; for (let i = 0; i < T; i++) { // tiers of drooping boughs, each a flat fan of needles
     const k = i / (T - 1), y = 0.2 + k * 0.68, rr = 0.27 * (1 - k * 0.84), cnt = Math.round(leaves * 2.2 / T * (1.45 - k * 0.9)); for (let j = 0; j < cnt; j++) {
       const an = R() * 6.2832, q = Math.sqrt(0.06 + R() * 0.94), rag = 1 + 0.16 * Math.sin(an * 7 + i * 2), r = rr * q * rag, s = 0.024 * Math.sqrt(900 / leaves) * (0.8 + R() * 0.5), c = Math.cos(an), sn = Math.sin(an), yy = y + rr * 0.45 * (1 - q) - q * q * rr * 0.25 + (R() - 0.5) * 0.02, e = o2(l);
@@ -65,16 +66,23 @@ export function leafMat(o = {}) {
   m.customProgramCacheKey = () => 'lit-leaf'; return m;
 }
 
-// Plant every tree of one level. mats: placement matrices; cols: the crown colours to draw from.
+// Plant every tree of one level. mats: placement matrices; cols: the crown colours to draw from. Trees stand in square
+// patches of one shape each, so patches out of sight are skipped, and patches far from you wear a lighter tree (thinTrees).
+const PATCH = 34, woods = [], seeded = (a) => () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
+const LEAVES = [[200, 70, 34], [460, 150, 46], [1000, 420, 70]]; // by quality: leaves near, leaves far, and where far begins
 export function plant(scene, kind, mats, cols, R, quality, snow = false) {
-  if (!mats.length) return []; const out = [], VAR = 3, leaves = [320, 620, 1000][quality], groups = Array.from({ length: VAR }, () => []); mats.forEach((m, i) => groups[i % VAR].push(m));
+  if (!mats.length) return []; const out = [], [near, few, reach] = LEAVES[quality], cells = new Map(), seed = 1 + Math.floor(R() * 1e6), shapes = [];
+  for (const m of mats) { const i = Math.floor(m.elements[12] / PATCH), j = Math.floor(m.elements[14] / PATCH), k = i + '|' + j; if (!cells.has(k)) cells.set(k, { v: (((i * 2 + j) % 3) + 3) % 3, at: [] }); cells.get(k).at.push(m); }
+  const tree = (sd, n, far) => (kind === 'broad' ? broadleaf(seeded(sd), n, far) : conifer(seeded(sd), n, snow, far));
   const lm = leafMat(), wm = patchLit(new THREE.MeshLambertMaterial({ vertexColors: true, color: kind === 'broad' ? 0x7a5a44 : 0x5e4334 })), c = new THREE.Color();
-  for (const g of groups) { if (!g.length) continue; const t = (kind === 'broad' ? broadleaf : conifer)(R, leaves, snow);
-    const w = new THREE.InstancedMesh(t.wood, wm, g.length), l = new THREE.InstancedMesh(t.leaf, lm, g.length);
-    g.forEach((m, i) => { w.setMatrixAt(i, m); l.setMatrixAt(i, m); c.set(cols[Math.floor(R() * cols.length)]).offsetHSL((R() - 0.5) * 0.02, 0, (R() - 0.5) * 0.05); l.setColorAt(i, c); });
-    for (const o of [w, l]) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; scene.add(o); out.push(o); } }
+  for (const { v: k, at } of cells.values()) { const t = shapes[k] ??= [tree(seed + k * 77, near, false), tree(seed + k * 77, few, true)];
+    const w = new THREE.InstancedMesh(t[0].wood, wm, at.length), l = new THREE.InstancedMesh(t[0].leaf, lm, at.length); let x = 0, z = 0;
+    at.forEach((m, i) => { w.setMatrixAt(i, m); l.setMatrixAt(i, m); x += m.elements[12] / at.length; z += m.elements[14] / at.length; c.set(cols[Math.floor(R() * cols.length)]).offsetHSL((R() - 0.5) * 0.02, 0, (R() - 0.5) * 0.05); l.setColorAt(i, c); });
+    for (const o of [w, l]) { o.castShadow = o.receiveShadow = true; o.computeBoundingSphere(); o.boundingSphere.radius += 1.5; scene.add(o); out.push(o); }
+    woods.push({ x, z, reach, w, l, t, far: false }); }
   return out;
 }
+export function thinTrees(pos) { for (const p of woods) { const d = Math.hypot(pos.x - p.x, pos.z - p.z), far = d > p.reach + (p.far ? 0 : 5); if (far === p.far) continue; p.far = far; const t = p.t[far ? 1 : 0]; p.w.geometry = t.wood; p.l.geometry = t.leaf; } }
 export const AUTUMN = [0xe8912c, 0xe8912c, 0xd9622a, 0xf0b23c, 0xf0b23c, 0xc2452c, 0xb9a63a], EVERGREEN = [0x4f7a4a, 0x47704c, 0x5f8450], SUMMER = [0x7fae48, 0x8fb84a, 0xb9b344];
 
 // A flower on a stem: five petals round a gold eye. The instance colour is the petals'.
@@ -118,5 +126,5 @@ let frond; export function frondGeo() {
 }
 // A mushroom's cap (one unit in radius) and the gills under it.
 const lathe = (pts, n, col) => { const g = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), n), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const q = col(Math.hypot(p.getX(i), p.getZ(i)), p.getY(i), Math.atan2(p.getZ(i), p.getX(i))); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = q; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv'); return g; };
-export const capGeo = (() => { let g; return () => g ??= lathe([[1.0, -0.13], [1.035, -0.05], [1.02, 0.06], [0.95, 0.28], [0.82, 0.52], [0.63, 0.74], [0.4, 0.89], [0.18, 0.97], [0.001, 1]], 36, (r, y) => 0.62 + 0.42 * Math.max(0, y) ** 0.6 + (y > 0.9 ? 0.06 : 0)); })();
+export const capGeo = (() => { const g = {}; return (n = 36) => g[n] ??= lathe([[1.0, -0.13], [1.035, -0.05], [1.02, 0.06], [0.95, 0.28], [0.82, 0.52], [0.63, 0.74], [0.4, 0.89], [0.18, 0.97], [0.001, 1]].filter((_, i) => n > 20 || i % 2 === 0), n, (r, y) => 0.62 + 0.42 * Math.max(0, y) ** 0.6 + (y > 0.9 ? 0.06 : 0)); })();
 export const gillGeo = (() => { let g; return () => g ??= lathe([[0.12, 0.22], [0.3, 0.14], [0.65, 0.02], [0.92, -0.08], [1.0, -0.13]], 72, (r, y, a) => (Math.round((a + 4) / 6.2832 * 72) % 2 ? 0.95 : 0.6) * (0.45 + 0.6 * r)); })();

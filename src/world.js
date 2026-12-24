@@ -1,8 +1,8 @@
 // The floating islands: shapes, ground height queries, terrain meshes, trees, rocks, buildings.
 import * as THREE from 'three';
-import { U, patchLit, patchSeason, patchGround, patchRock, patchTree, makeGrass, makeWater } from './shaders.js';
+import { U, patchLit, patchSeason, patchGround, patchRock, patchTree, makeGrass, thinGrass, makeWater } from './shaders.js';
 import { glowSprite } from './fx.js';
-import { plant, litter, flowerGeo, AUTUMN, EVERGREEN, SUMMER } from './flora.js';
+import { thinTrees, plant, litter, flowerGeo, AUTUMN, EVERGREEN, SUMMER } from './flora.js';
 
 // ---------- deterministic noise ----------
 export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -445,9 +445,16 @@ export function localH(isl, lx, lz) {
 }
 
 // Highest walkable ground at (x,z) that is not above yRef (plus a small step). Returns -Infinity over open sky.
+// The islands that could be under a point are looked up in a coarse grid, because this is asked hundreds of times a frame.
+const CELL = 64, NONE = []; let near = null;
+function nearIsles(x, z) {
+  if (!near || near.n !== ISLANDS.length) { near = new Map(); near.n = ISLANDS.length; for (const isl of ISLANDS) { const r = isl.R * (isl.S || 1) * 1.23, f = (v) => Math.floor(v / CELL);
+    for (let i = f(isl.cx - r); i <= f(isl.cx + r); i++) for (let j = f(isl.cz - r); j <= f(isl.cz + r); j++) { const k = i * 100003 + j; if (near.has(k)) near.get(k).push(isl); else near.set(k, [isl]); } } }
+  return near.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)) || NONE;
+}
 export function groundAt(x, z, yRef = 1e9) {
   let best = -Infinity;
-  for (const isl of ISLANDS) {
+  for (const isl of nearIsles(x, z)) {
     const S = isl.S || 1, lx = (x - isl.cx) / S, lz = (z - isl.cz) / S, r2 = lx * lx + lz * lz;
     if (r2 > isl.R * isl.R * 1.5) continue;
     if (Math.sqrt(r2) > edgeR(isl, Math.atan2(lz, lx))) continue;
@@ -750,7 +757,7 @@ export function growGrass(ms, x, z, near = 0) {
       if (!all && (j.n & 255) === 0 && performance.now() - t0 > ms) return true;
     }
     // one grass mesh per island, so far-away islands can be switched off
-    const gm = makeGrass(j.blades || []); gm.userData = { x: isl.cx, z: isl.cz, R: isl.R * S, isle: isl.id }; if (isl.pal === 'year') gm.material.uniforms.uSeasonOn.value = 1; if (isl.id === 'main') gm.material.uniforms.uGold.value = 1; world.scene.add(gm); world.grassMeshes.push(gm); world.onGrass?.(gm);
+    const gm = makeGrass(j.blades || [], world.quality); gm.userData = { x: isl.cx, z: isl.cz, R: isl.R * S, isle: isl.id, thin: [[16, 62, 0.22], [24, 90, 0.35], [40, 130, 0.6]][world.quality] }; if (isl.pal === 'year') gm.material.uniforms.uSeasonOn.value = 1; if (isl.id === 'main') gm.material.uniforms.uGold.value = 1; world.scene.add(gm); world.grassMeshes.push(gm); world.onGrass?.(gm);
     jobs.splice(bi, 1); gm.userData.job = j; j.blades = null;
     if (!all && performance.now() - t0 > ms) return true;
   }
@@ -760,7 +767,7 @@ export function growGrass(ms, x, z, near = 0) {
 // Give back the grass of worlds you have left; it grows again, just the same, when you return.
 function mowFar(pos) {
   for (let i = world.grassMeshes.length - 1; i >= 0; i--) { const gm = world.grassMeshes[i], j = gm.userData.job; if (Math.hypot(pos.x - gm.userData.x, pos.z - gm.userData.z) < 1500 + gm.userData.R) continue;
-    world.scene.remove(gm); gm.geometry.dispose(); gm.material.dispose(); world.grassMeshes.splice(i, 1); j.n = 0; j.R = rng(555 + j.isl.seed * 7919); world.grassJobs.push(j); }
+    world.scene.remove(gm); for (const c of gm.children) c.geometry.dispose(); gm.material.dispose(); world.grassMeshes.splice(i, 1); j.n = 0; j.R = rng(555 + j.isl.seed * 7919); world.grassJobs.push(j); }
 }
 export function buildWorld(scene, assets, quality) {
   let R = rng(1234);
@@ -842,11 +849,11 @@ export function buildWorld(scene, assets, quality) {
   }
 
   // ----- grass -----
-  const density = [0.6, 1.5, 2.3][quality], Rm = R; world.grassMeshes = [];
+  const density = [0.5, 1.5, 2.3][quality], Rm = R; world.grassMeshes = [];
   R = rng(555); // grass and decoration use their own sequence so the layout is the same at every quality level
   // Grass is grown a little at a time after loading (growGrass, from the main loop), nearest island first, so the
   // page never freezes building blades for isles far away. Each island has its own seed, so the order does not matter.
-  world.grassJobs = []; world.scene = scene;
+  world.grassJobs = []; world.scene = scene; world.quality = quality;
   for (const isl of ISLANDS) {
     if (!isl.grass || isl.noBlades) continue; // Tinderfell's grass is its own: it burns
     const S = isl.S || 1;
@@ -962,7 +969,8 @@ export function buildWorld(scene, assets, quality) {
 export function updateWorld(dt, t, pos) {
   for (const c of world.decoClouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 400) c.position.x = -400; c.visible = !ISLANDS.some((isl) => Math.hypot(c.position.x - isl.cx, c.position.z - isl.cz) < isl.R * (isl.S || 1) + 55); }
   if (((world.tick = (world.tick || 0) + 1) & 63) === 0) mowFar(pos);
-  for (const gm of world.grassMeshes) gm.visible = Math.hypot(pos.x - gm.userData.x, pos.z - gm.userData.z) < gm.userData.R + 120;
+  for (const gm of world.grassMeshes) { gm.visible = Math.hypot(pos.x - gm.userData.x, pos.z - gm.userData.z) < gm.userData.R + 120; if (gm.visible) thinGrass(gm, pos); }
+  if ((world.tick & 7) === 0) thinTrees(pos);
   world.lake.visible = LAKE.level > -8; world.lake.position.y = MIST.y + LAKE.level;
   if (world.beams.visible) { if (world.beamLock) world.beams.rotation.y += Math.atan2(Math.sin(-world.beams.rotation.y), Math.cos(-world.beams.rotation.y)) * Math.min(1, dt); else world.beams.rotation.y += dt * 0.5; } // once it finds the next isle, the beam holds still, pointing east
 }

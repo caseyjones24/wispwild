@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { patchLit } from './shaders.js';
 
-let BOOK = null, RIG = null, ENV = null, BIND = null;
+let BOOK = null, FULL = null, LITE = null, RIG = null, ENV = null, BIND = null;
 const tmp = new THREE.Vector3(), q1 = new THREE.Quaternion(), e1 = new THREE.Euler();
 
 // A small sky for gold to reflect: warm sun, blue above, meadow below.
@@ -17,9 +17,11 @@ function skyEnv(renderer) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffe2b8).multiplyScalar(26) })); m.position.set(5, 6, 4); s.add(m);
   const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(s, 0.02, 0.1, 50).texture; pm.dispose(); return t;
 }
-export async function loadCast(rigGltf, renderer, url = new URL('../assets/cast/cast.bin', import.meta.url)) {
-  const buf = await (await fetch(url)).arrayBuffer(), n = new DataView(buf).getUint32(0, true);
-  BOOK = { ...JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), buf, at: 4 + n }; RIG = { scene: cloneSkinned(rigGltf.scene), animations: rigGltf.animations }; ENV = skyEnv(renderer);
+// Two wardrobes with the same parts: cast.bin in full, and cast-lite.bin with under a third of the triangles. Low wears lite;
+// Medium dresses the hero in full and everyone else in lite; High is all full. Shadows are always cast by a lite body.
+const book = async (name) => { const buf = await (await fetch(new URL('../assets/cast/' + name, import.meta.url))).arrayBuffer(), n = new DataView(buf).getUint32(0, true); return { ...JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), buf, at: 4 + n }; };
+export async function loadCast(rigGltf, renderer, quality = 2) {
+  const [lite, full] = await Promise.all([book('cast-lite.bin'), quality > 0 ? book('cast.bin') : null]); LITE = lite; FULL = full || lite; BOOK = quality > 1 ? FULL : LITE; RIG = { scene: cloneSkinned(rigGltf.scene), animations: rigGltf.animations }; ENV = skyEnv(renderer);
 }
 
 // ---------- materials ----------
@@ -70,7 +72,7 @@ function eyeMaterial(look, lit) {
 // ---------- dressing ----------
 const MATK = { cloth: 0, skin: 0, hair: 0, leather: 0.06, metal: 0.5, glow: 1 };
 const BASE = { t: 0xd9a441, l: 0x6b3f22, l2: 0x9c6233, l3: 0xc0a070, b: 0x8a5530, b2: 0xb07a46, sole: 0x3f2616, p: 0x6a4a33, s: 0xecdcb8, g: 0x8f5a30, book: 0x8c2f2a, pages: 0xf0e2bf, skin: 0xf2bd94, hair: 0x74401d, lip: 0xb8604e, mouth: 0x4a1a18, d: 0x8a7250, d2: 0x7a5a48, h: 0xd8b878, h2: 0x8a4a3a, t2: 0xe8dcc0, lens: 0x9ad8e8, glow: 0xffffff, a: 0x2c62a6, c: 0x14386a };
-function merge(names, pal, gold) {
+function merge(names, pal, gold, BOOK) {
   const P = names.map((n) => { const p = BOOK.parts[n]; if (!p) throw new Error('no cast part ' + n); return p; }); let nv = 0, nt = 0; for (const p of P) { nv += p[0]; nt += p[1]; }
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), col = new Uint8Array(nv * 4), jo = new Uint8Array(nv * 4), we = new Uint8Array(nv * 4), idx = new (nv > 65535 ? Uint32Array : Uint16Array)(nt * 3), c = new THREE.Color(); let v = 0, t = 0;
   for (const [n, k, oP, oN, oC, oJ, oW, oT, slot, mat] of P) {
@@ -96,9 +98,12 @@ export class Person {
     this.skel = new THREE.Skeleton(bones, inv); this.par = par; this.t = Math.random() * 9; this.blinkT = 1 + Math.random() * 3; this.gz = new THREE.Vector2(); this.gzT = 0; this.sw = { a: 0, v: 0, s: 0, sv: 0 }; this.joy = 0; this.wear(look);
   }
   wear(look) {
-    if (this.look === look) return; this.look = look; for (const m of [this.body, this.eyes]) if (m) { this.par.remove(m); m.geometry.dispose(); } this.eyes?.material.dispose();
-    const eye = look.parts.filter((n) => BOOK.parts[n]?.[9] === 'eye'), rest = look.parts.filter((n) => !eye.includes(n)), mk = (g, m) => { const o = new THREE.SkinnedMesh(g, m); o.bind(this.skel, new THREE.Matrix4()); o.boundingSphere = g.boundingSphere; o.frustumCulled = false; o.receiveShadow = true; this.par.add(o); if (this.layer) o.layers.set(this.layer); return o; };
-    this.body = mk(merge(rest, look.pal, look.gold !== false), bodyMaterial(this.lit)); this.body.castShadow = true; this.eyes = mk(merge(eye, look.pal), eyeMaterial(look, this.lit)); this.eyes.renderOrder = 1; this.body.name = 'cast_body'; this.eyes.name = 'cast_eyes';
+    if (this.look === look) return; this.look = look; for (const m of [this.body, this.eyes, this.shade]) if (m) { this.par.remove(m); m.geometry.dispose(); } this.eyes?.material.dispose();
+    const own = this.lit ? BOOK : FULL, eye = look.parts.filter((n) => BOOK.parts[n]?.[9] === 'eye'), rest = look.parts.filter((n) => !eye.includes(n)), mk = (g, m) => { const o = new THREE.SkinnedMesh(g, m); o.bind(this.skel, new THREE.Matrix4()); o.boundingSphere = g.boundingSphere; o.frustumCulled = false; o.receiveShadow = true; this.par.add(o); if (this.layer) o.layers.set(this.layer); return o; };
+    this.body = mk(merge(rest, look.pal, look.gold !== false, own), bodyMaterial(this.lit)); this.eyes = mk(merge(eye, look.pal, true, own), eyeMaterial(look, this.lit)); this.eyes.renderOrder = 1; this.body.name = 'cast_body'; this.eyes.name = 'cast_eyes';
+    if (own === LITE) { this.shade = null; this.body.castShadow = true; return; } // else a lite body that only the shadow map ever draws
+    const g = merge(rest, look.pal, false, LITE), sh = this.shade = mk(g, bodyMaterial(this.lit)); sh.name = 'cast_shade'; sh.castShadow = true; sh.receiveShadow = false; g.setDrawRange(0, 0);
+    sh.onBeforeShadow = () => { g.drawRange.count = Infinity; }; sh.onAfterShadow = () => { g.drawRange.count = 0; };
   }
   // Call after the mixer. fwd and up: how fast they move, for the cloak and the tip of the hood.
   update(dt, fwd = 0, up = 0) {

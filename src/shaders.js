@@ -264,7 +264,11 @@ export function makeCloudSea() {
 
 // ---------- Grass ----------
 // One merged mesh. Each blade is 5 vertices; the vertex shader builds the shape and wind sway.
-export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
+// An island's grass is cut into square patches, so what is behind you is not drawn, and far patches draw only some of
+// their blades (they are in random order, so the first part of a patch is an even thinning of it), each a little wider.
+const PATCH = 26;
+let bladeP = null, bladeI = null;
+function patch(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
   // Instanced: one five-vertex blade shared by all, and 8 floats per blade (root, angle, height, colour).
   // Seven times lighter than a copy of the blade per blade, which matters on consoles.
   const n = blades.length, inst = new Float32Array(n * 8);
@@ -274,14 +278,19 @@ export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
     if (b.x < lo[0]) lo[0] = b.x; if (b.y < lo[1]) lo[1] = b.y; if (b.z < lo[2]) lo[2] = b.z; if (b.x > hi[0]) hi[0] = b.x; if (b.y + b.h > hi[1]) hi[1] = b.y + b.h; if (b.z > hi[2]) hi[2] = b.z;
   }
   const geo = new THREE.InstancedBufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -0.7, 0.5, 0, 0.7, 0.5, 0, 0, 1, 0]), 3)); // x across the blade, y up it
-  geo.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]);
+  geo.setAttribute('position', bladeP ??= new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -0.7, 0.5, 0, 0.7, 0.5, 0, 0, 1, 0]), 3)); // x across the blade, y up it
+  geo.setIndex(bladeI ??= new THREE.BufferAttribute(new Uint16Array([0, 1, 2, 1, 3, 2, 2, 3, 4]), 1));
   const buf = new THREE.InstancedInterleavedBuffer(inst, 8);
   geo.setAttribute('aRoot', new THREE.InterleavedBufferAttribute(buf, 3, 0)); geo.setAttribute('aAH', new THREE.InterleavedBufferAttribute(buf, 2, 3)); geo.setAttribute('aCol', new THREE.InterleavedBufferAttribute(buf, 3, 5));
   geo.instanceCount = n;
   // bounds are set by hand: the level system and culling read them, and the template blade alone says nothing about where the grass is
-  geo.boundingBox = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
+  geo.boundingBox = new THREE.Box3(new THREE.Vector3(...lo), new THREE.Vector3(...hi)); geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere()); geo.boundingSphere.radius += 0.6;
   buf.onUpload(function () { this.array = null; }); // once on the GPU the copy in memory is not needed
+  return geo;
+}
+// Called every frame for the grass in view: how many blades each patch draws from here.
+export function thinGrass(g, pos) { const [near, far, least] = g.userData.thin; for (const m of g.children) { const d = Math.hypot(pos.x - m.userData.x, pos.z - m.userData.z), k = Math.min(1, Math.max(0, (d - near) / (far - near))); m.geometry.instanceCount = Math.ceil(m.userData.n * (1 - (1 - least) * k)); } }
+export function makeGrass(blades, quality = 1) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, fog: true, lights: true, // lights: so it can take the sun's shadows
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, THREE.UniformsLib.lights, { uW: { value: 0.066 }, uGold: { value: 0.3 }, uTone: { value: 1 } }]),
@@ -296,7 +305,7 @@ export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
         float t = position.y, ang = aAH.x, h = aAH.y;
         vec3 p = aRoot;
         vec2 dir = vec2(cos(ang), sin(ang));
-        p.xz += dir * position.x * uW * (1.0 - t * 0.15);
+        p.xz += dir * position.x * uW * (1.0 + 0.9 * smoothstep(22.0, 80.0, distance(p.xz, uPlayer.xz))) * (1.0 - t * 0.15);
         p.xz += vec2(-dir.y, dir.x) * t * t * h * 0.38; // blades lean, each its own way
         p.y += t * h;
         float sway = sin(uTime * 1.8 + p.x * 0.35 + p.z * 0.28 + ang * 3.0) * 0.16 + sin(uTime * 0.7 + p.x * 0.07 - p.z * 0.05) * 0.22;
@@ -337,9 +346,10 @@ export function makeGrass(blades) { // blades: [{x,y,z,h,ang,r,g,b}]
   });
   mat.uniforms.uTime = U.uTime; mat.uniforms.uPlayer = U.uPlayer; mat.uniforms.uLit = U.uLit; mat.uniforms.uGlobal = U.uGlobal; mat.uniforms.uLight = U.uLight;
   Object.assign(mat.uniforms, { uSeaFrom: SEASON.from, uSeaTo: SEASON.to, uSeaWave: SEASON.wave, uSeasonOn: { value: 0 } }); // 1 on Yearwood's grass
-  const m = new THREE.Mesh(geo, mat);
-  m.frustumCulled = false; m.receiveShadow = true;
-  return m;
+  const g = new THREE.Group(), cells = new Map(); g.material = mat;
+  for (const b of blades) { const k = Math.floor(b.x / PATCH) + '|' + Math.floor(b.z / PATCH); if (cells.has(k)) cells.get(k).push(b); else cells.set(k, [b]); }
+  for (const list of cells.values()) { const geo = patch(list), m = new THREE.Mesh(geo, mat), c = geo.boundingSphere.center; m.receiveShadow = true; m.userData = { n: list.length, x: c.x, z: c.z }; g.add(m); }
+  return g;
 }
 
 // ---------- Water ----------

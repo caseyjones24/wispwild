@@ -847,7 +847,7 @@ async function boot() {
   const loader = new GLTFLoader(manager), get = (u) => loader.loadAsync(u);
   const worldNames = ['tree_single_A', 'tree_single_B', 'rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E', 'cloud_big', 'cloud_small', 'waterlily_A', 'waterplant_A', 'building_home_A_blue', 'building_home_B_blue', 'building_windmill_blue', 'building_well_blue', 'building_destroyed', 'barrel', 'crate_A_big', 'tent', 'flag_blue', 'sack', 'wheelbarrow'];
   const [mage, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
-  const assets = G.assets = {}; await loadCast(mage, renderer); worldNames.forEach((n, i) => { assets[n] = models[i].scene; });
+  const assets = G.assets = {}; await loadCast(mage, renderer, quality); worldNames.forEach((n, i) => { assets[n] = models[i].scene; });
 
   load(); if (params.get('fresh')) G.state = freshState();
   if (params.get('give')) G.state.wisps = +params.get('give') > 1 ? ['ember', 'gale', 'terra', 'tide'] : ['ember', 'gale', 'terra'];
@@ -901,16 +901,20 @@ async function boot() {
   initInput(canvas, () => { if (G.mode === 'play') initAudio(); });
   if (params.get('autostart') || sessionStorage.getItem('wispwild-begin')) { sessionStorage.removeItem('wispwild-begin'); startPlay(); }
 
-  let last = performance.now(), fpsT = 0, frames = 0, low = 0;
+  let last = performance.now(), fpsT = 0, frames = 0, low = 0, tick = false; if (quality === 0) renderer.shadowMap.autoUpdate = false;
   function frame(now) {
     requestAnimationFrame(frame);
     const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw));
     if (!params.get('sim')) { pollInput(); update(dt); }
-    if (world.grassJobs.length) { const q = G.player.pos; growGrass(0, q.x, q.z, 14); growGrass(G.mode === 'play' ? 3 : 8, q.x, q.z); } // never let grass pop in at your feet
+    if (world.grassJobs.length) { const q = G.player.pos; growGrass(0, q.x, q.z, 14); growGrass(3, q.x, q.z); } // never let grass pop in at your feet
     const mv = G.mapView; if (renderPass) { renderPass.scene = mv ? mv.scene : scene; renderPass.camera = mv ? mv.camera : camera; finish.enabled = !mv; }
-    if (composer) composer.render(); else renderer.render(mv ? mv.scene : scene, mv ? mv.camera : camera);
+    // Only what this level can see takes part in the drawing. The other worlds hold tens of thousands of objects: walking through
+    // them, just to skip them, cost more than anything else the processor did in a frame.
+    const all = scene.children; scene.children = all.filter((o) => o.visible && (o.layers.mask & 1));
+    if (quality === 0) renderer.shadowMap.needsUpdate = (tick = !tick); // Low: shadows are redrawn every other frame
+    try { if (composer) composer.render(); else renderer.render(mv ? mv.scene : scene, mv ? mv.camera : camera); } finally { scene.children = all; }
     // if the console can't keep up, quietly lower the internal resolution
-    frames++; fpsT += raw; if (fpsT >= 2) { const fps = frames / fpsT; G.fps = fps; frames = 0; fpsT = 0; if (G.mode === 'play' && !params.get('nodyn')) { if (fps < 42 && resScale > 0.55) { if (++low >= 2) { resScale = Math.max(0.55, resScale - 0.15); resize(); low = 0; } } else low = 0; } }
+    frames++; fpsT += raw; if (fpsT >= 1.5) { const fps = frames / fpsT; G.fps = fps; frames = 0; fpsT = 0; if (!document.hidden && !params.get('nodyn')) { const floor = quality === 0 ? 0.6 : 0.55; if (fps < 42 && resScale > floor) { if (++low >= 2) { resScale = Math.max(floor, resScale - 0.15); resize(); low = 0; } } else low = 0; } }
   }
   requestAnimationFrame(frame);
 }

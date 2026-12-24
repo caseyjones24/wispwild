@@ -5,7 +5,7 @@ jobs:
   time:
     runs-on: windows-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { include: [{ ref: 0b2cff6, q: 1 }, { ref: 728aa36, q: 1 }, { ref: 728aa36, q: 0 }, { ref: HEAD, q: 1 }, { ref: HEAD, q: 0 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ ref: 0b2cff6, q: 1 }, { ref: 0b2cff6, q: 0 }, { ref: b295b14, q: 1 }, { ref: b295b14, q: 0 }, { ref: HEAD, q: 1 }, { ref: HEAD, q: 0 }] } }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
