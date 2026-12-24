@@ -88,6 +88,7 @@ A complete game with a beginning, twenty-six worlds past the home isles, and an 
 - **Critters**: five creatures to befriend, each with its own need (warmth, water, a breeze, lamp light, or a dodge to catch it). They move to Lantern Rest and each gives a small perk.
 - **Sparklings**: 46 lost baby wisps hidden in awkward places. Sable rewards you as you bring them home.
 - Faint shafts of light mark each island's goals from a distance. Also: bouncy leaf pads grown with water, a relightable lighthouse, a hidden sky islet, a windmill with a secret, saving.
+- **Three saves**: pick, start or erase one under Saves on the start screen.
 
 ## Controls
 

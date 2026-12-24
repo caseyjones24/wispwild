@@ -163,7 +163,7 @@ Things worth knowing before changing them:
 - **Lights.** three.js r170 uses physical light units, so intensities around 3 are normal here.
 - **Layout randomness** uses seeded generators so the island is identical every run and at every quality level. Enemy wandering uses `Math.random`.
 - **Trials and home.** State keys: `blossoms`, `solved`, `runBest` (trials), `villagers`, `critters`, `garden` (home). Every spell touches them through the hook methods on `G.quests` and `G.home`; anything new that fire, water or wind should affect goes there. Auto-aim bonuses matter: a big bonus on a far target steals shots from lamps in front of the player (this broke the Duskmoor route once).
-- **Save.** `localStorage` key `wispwild-save-v1` holds `G.state`. Position is not saved; you restart at the last checkpoint (home or the last island you stood on). Grown seed pads are not saved either. New motes must be added after existing ones in `populate()`, because saves store collected motes by index.
+- **Save.** `localStorage` key `wispwild-save-v1` holds `G.state`. There are three saves: Save 1 keeps that key, the others add `-2` and `-3`; `wispwild-slot` is the last one played (`slot`, `slotKey`, `openSlot` in `main.js`; opening another reloads the page, because the world is built from the save). The start screen's Saves list switches and erases; New journey takes an empty slot and only asks which to replace when all three are used. Test: `node tools/savetest.js`. Position is not saved; you restart at the last checkpoint (home or the last island you stood on). Grown seed pads are not saved either. New motes must be added after existing ones in `populate()`, because saves store collected motes by index.
 
 ## Not verified, and known rough edges
 

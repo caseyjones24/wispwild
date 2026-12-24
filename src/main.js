@@ -91,7 +91,13 @@ import { Story, CHAPTERS } from './story.js';
 import { showLevel, levelFor, lookOf, placeNew } from './levels.js';
 
 const params = new URLSearchParams(location.search);
-const SAVE_KEY = 'wispwild-save-v1', QUALITY_KEY = 'wispwild-quality';
+const QUALITY_KEY = 'wispwild-quality', SLOT_KEY = 'wispwild-slot', SLOTS = 3;
+// Three saves. The first keeps the key the game always used, so a save from before there were slots is Save 1.
+const slotKey = (n) => 'wispwild-save-v1' + (n > 1 ? `-${n}` : ''), readSlot = (n) => { try { const s = JSON.parse(localStorage.getItem(slotKey(n))); return s && s.wisps ? s : null; } catch (e) { return null; } };
+const slotNums = Array.from({ length: SLOTS }, (_, i) => i + 1);
+let slot = Math.min(SLOTS, Math.max(1, parseInt(localStorage.getItem(SLOT_KEY), 10) || 1));
+if (!sessionStorage.getItem('wispwild-begin') && !readSlot(slot)) slot = slotNums.find(readSlot) || slot; // the last one played was erased: offer one that is not
+const SAVE_KEY = slotKey(slot);
 // If the last visit never finished loading (a console tab that ran out of memory), start on Low so it cannot keep crashing.
 const BOOT_KEY = 'wispwild-booting', crashed = !params.get('q') && localStorage.getItem(BOOT_KEY) && (localStorage.getItem(QUALITY_KEY) ?? '1') !== '0';
 if (crashed) localStorage.setItem(QUALITY_KEY, '0');
@@ -708,7 +714,7 @@ function optionsMenu() {
   ui.openPause([
     { label: () => `On-screen checklist: ${G.state.opt?.track === 0 ? 'off' : 'on'}`, act: () => { const o = G.state.opt = G.state.opt || {}; o.track = o.track === 0 ? 1 : 0; save(); } },
     { label: () => `Picture quality: ${QNAMES[quality]} &nbsp;<small>(reloads)</small>`, act: () => { localStorage.setItem(QUALITY_KEY, (quality + 1) % 3); save(); location.reload(); } },
-    { label: () => sure ? 'Press again to erase your save' : 'Erase save and start over', act: () => { if (!sure) { sure = true; return; } localStorage.removeItem(SAVE_KEY); location.reload(); } },
+    { label: () => sure ? `Press again to erase Save ${slot}` : `Erase Save ${slot} and start over`, act: () => { if (!sure) { sure = true; return; } localStorage.removeItem(SAVE_KEY); openSlot(slot, false); } },
     { label: () => 'Back', act: () => openPause(6) },
   ], 'Options'); ui.pause.onBack = () => openPause(6);
 }
@@ -727,7 +733,8 @@ function openPause(sel = 0) {
   ui.pause.sel = sel; ui.drawPause();
 }
 // ---------- the start screen ----------
-const TITLE = { sel: 0, sure: false, controls: false, items: [] };
+const TITLE = { sel: 0, sure: false, controls: false, items: [], list: null };
+function openSlot(n, play) { localStorage.setItem(SLOT_KEY, n); if (play) sessionStorage.setItem('wispwild-begin', '1'); location.reload(); } // the world is built from the save, so another save means loading again
 function titleView(t) { // close by, drifting to and fro in front of you, with you off to the right so the title has the left of the screen
   const p = G.player.pos, a = G.player.yaw + 0.25 + Math.sin(t * 0.13) * 0.55, R = 5.4 + Math.sin(t * 0.09) * 0.5, pos = new THREE.Vector3(p.x + Math.sin(a) * R, 0, p.z + Math.cos(a) * R);
   const clear = (h) => { for (let i = 1; i <= 14; i++) { const f = i / 14, x = p.x + (pos.x - p.x) * f, z = p.z + (pos.z - p.z) * f, y = p.y + 1.4 + (h - 1.4) * f; // can you be seen from this height?
@@ -737,27 +744,40 @@ function titleView(t) { // close by, drifting to and fro in front of you, with y
   const fx = -Math.sin(a), fz = -Math.cos(a), at = new THREE.Vector3(p.x + fz * 1.75, p.y + 1.15, p.z - fx * 1.75); // a point to your left, so you stand right of centre
   return (TITLE.view = { pos, at });
 }
-function saveLine() {
-  const s = G.state, hearts = Object.values(ISLE).filter((i) => s[i.flag]).length, worlds = 1 + ['cinder', ...SOLO].filter((w) => s.wonders?.[w]).length;
+function saveLine(s = G.state) {
+  const hearts = Object.values(ISLE).filter((i) => s[i.flag]).length, worlds = 1 + ['cinder', ...SOLO].filter((w) => s.wonders?.[w]).length;
   const m = Math.round((s.playSecs || 0) / 60), time = m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
   const at = s.checkpoint === 'home' || !ISLE[s.checkpoint] ? 'Lantern Rest' : ISLE[s.checkpoint].name;
   return [at, hearts ? `${hearts} heart${hearts > 1 ? 's' : ''} awake` : null, worlds > 1 ? `${worlds} worlds` : null, time].filter(Boolean).join(' &nbsp;&middot;&nbsp; ');
 }
+const ASK = { saves: 'your saves', new: 'all three saves are used: which should the new journey replace?', erase: 'which save should go?' };
+function titleList(list, sel = 0) { TITLE.list = list; TITLE.sel = sel; TITLE.sure = false; }
+function slotItem(n) { // one save in a list: play it, or (after a second press) replace or erase it
+  const sv = n === slot && G.state.wisps.length ? G.state : readSlot(n), L = TITLE.list, sure = TITLE.sure && TITLE.sel === n - 1;
+  return { label: sure ? `${L === 'new' ? 'Replace' : 'Erase'} Save ${n}? Press again` : `Save ${n}`, sub: sure ? 'It will be gone for good' : sv ? saveLine(sv) : L === 'saves' ? 'Empty. Start a new journey here' : 'Empty', dim: !sv && L !== 'saves',
+    act: () => {
+      if (L === 'saves') return n === slot && sv ? startPlay() : openSlot(n, true);
+      if (!sv) return; if (!TITLE.sure) { TITLE.sure = true; return; }
+      localStorage.removeItem(slotKey(n)); if (L === 'new') openSlot(n, true); else if (n === slot) location.reload(); else titleList('saves', n - 1); } };
+}
 function titleItems() {
-  const has = G.state.wisps.length > 0;
+  const has = G.state.wisps.length > 0, used = slotNums.filter((n) => readSlot(n)).length;
+  if (TITLE.list) return [...slotNums.map(slotItem), TITLE.list === 'saves' && used && { label: 'Erase a save', act: () => titleList('erase') }, { label: 'Back', act: titleBack }].filter(Boolean);
   return [
-    has && { label: 'Continue', sub: saveLine(), act: startPlay },
-    { label: !has ? 'Begin' : TITLE.sure ? 'Erase your journey? Press again' : 'New journey', sub: has && TITLE.sure ? 'Your save will be gone for good' : null,
-      act: () => { if (!has) return startPlay(); if (!TITLE.sure) { TITLE.sure = true; return; } localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('wispwild-begin', '1'); location.reload(); } },
+    has && { label: 'Continue', sub: `Save ${slot} &nbsp;&middot;&nbsp; ${saveLine()}`, act: startPlay },
+    { label: has ? 'New journey' : 'Begin', sub: has && used < SLOTS ? 'Your other saves are kept' : null,
+      act: () => { if (!has) return startPlay(); const free = slotNums.find((n) => !readSlot(n) && n !== slot); if (free) openSlot(free, true); else titleList('new'); } },
+    used && { label: 'Saves', act: () => titleList('saves', slot - 1) },
     { label: 'Controls', act: () => { TITLE.controls = true; ui.titleControls(true); } },
     { label: `Picture quality: ${QNAMES[quality]}`, sub: 'Low is smoothest. Changing it reloads the page.', act: () => { localStorage.setItem(QUALITY_KEY, (quality + 1) % 3); location.reload(); } },
   ].filter(Boolean);
 }
-function drawTitle() { const s = G.state; document.querySelector('.title-over').textContent = s.sunEnd ? 'good morning' : s.heart3 && G.story ? CHAPTERS[G.story.ch].name.toLowerCase() : s.heart ? 'a world finding its light' : 'a world waiting for its light';
+function titleBack() { if (TITLE.list === 'erase') titleList('saves', SLOTS); else { titleList(null); TITLE.sel = Math.max(0, titleItems().findIndex((it) => it.label === 'Saves')); } }
+function drawTitle() { const s = G.state; document.querySelector('.title-over').textContent = TITLE.list ? ASK[TITLE.list] : s.sunEnd ? 'good morning' : s.heart3 && G.story ? CHAPTERS[G.story.ch].name.toLowerCase() : s.heart ? 'a world finding its light' : 'a world waiting for its light';
   TITLE.items = titleItems(); TITLE.sel = Math.min(TITLE.sel, TITLE.items.length - 1); ui.titleMenu(TITLE.items, TITLE.sel, pickTitle); }
 function pickTitle(i, go) {
   if (G.mode !== 'title' || TITLE.controls) return;
-  if (i !== TITLE.sel) { TITLE.sel = i; if (TITLE.items[i] && !/^Erase/.test(TITLE.items[i].label)) TITLE.sure = false; sfx('ui'); drawTitle(); }
+  if (i !== TITLE.sel) { TITLE.sel = i; TITLE.sure = false; sfx('ui'); drawTitle(); }
   if (go) { initAudio(); sfx('ui'); TITLE.items[i].act(); if (G.mode === 'title') drawTitle(); }
 }
 function updateTitle(inp) {
@@ -766,7 +786,7 @@ function updateTitle(inp) {
   const n = TITLE.items.length;
   if (P.down || P.up) { TITLE.sel = (TITLE.sel + (P.down ? 1 : n - 1)) % n; TITLE.sure = false; sfx('ui'); drawTitle(); }
   if (P.confirm || P.jump || P.pause) pickTitle(TITLE.sel, true);
-  if (P.back && TITLE.sure) { TITLE.sure = false; drawTitle(); }
+  if (P.back && TITLE.sure) { TITLE.sure = false; drawTitle(); } else if (P.back && TITLE.list) { sfx('ui'); titleBack(); drawTitle(); }
 }
 
 function startPlay() {
