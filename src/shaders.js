@@ -45,10 +45,18 @@ export function patchSeason(mat) { // patchLit, plus the season tint (for Yearwo
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', SEASON_PARS + '\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = seasonTint(diffuseColor.rgb);'); };
   mat.customProgramCacheKey = () => 'lit-season'; return mat; }
 
+// Low quality leaves the surface detail out (main.js sets this before anything is compiled): plain, quick shaders for a machine that cannot take the rest.
+export const DETAIL = { on: true };
+// The noise all the surface detail is made of: one fetch from a small repeating block of random numbers. It used to be worked out
+// from hashes in the shader, 8 a sample and some 40 samples a pixel, and compiling that kept the Xbox stuck at the loading bar.
+let noiseTex = null;
+function noise3() {
+  if (noiseTex) return noiseTex; const N = 32, d = new Uint8Array(N * N * N); let s = 20261; for (let i = 0; i < d.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; d[i] = s >>> 24; }
+  const t = noiseTex = new THREE.Data3DTexture(d, N, N, N); t.format = THREE.RedFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
 const NOISE3 = /* glsl */`
+uniform sampler3D uNoise;
 float h31(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-float vn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float vn(vec3 p) { vec3 i = floor(p), f = p - i; return textureLod(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 32.0, 0.0).r; }
 float fb(vec3 p) { return vn(p) * 0.55 + vn(p * 2.1 + 7.0) * 0.28 + vn(p * 4.3 + 3.0) * 0.17; }`;
 // Props that went through soften.js carry aSoft: their own coordinates in world units (grain along y) and w = 2. Brown is wood,
 // grey is stone, the rest gets a soft mottle; and all of it catches a little sky along its edges.
@@ -76,7 +84,7 @@ export function patchLit(mat) {
   if (mat.userData.litPatched) return mat;
   mat.userData.litPatched = true;
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uLit = U.uLit; sh.uniforms.uGlobal = U.uGlobal;
+    sh.uniforms.uLit = U.uLit; sh.uniforms.uGlobal = U.uGlobal; sh.uniforms.uNoise = { value: noise3() };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWPos; attribute vec4 aSoft; varying vec4 vSoft;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSoft = aSoft;')
@@ -88,7 +96,7 @@ export function patchLit(mat) {
           vWPos = (modelMatrix * wp).xyz; }`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec4 vSoft;\n' + LIT_PARS + NOISE3)
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + SOFT)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + (DETAIL.on ? SOFT : ''))
       .replace('#include <tonemapping_fragment>', EDGE + 'gl_FragColor.rgb = applyAsleep(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
   };
   mat.customProgramCacheKey = () => 'lit';
@@ -96,7 +104,7 @@ export function patchLit(mat) {
 }
 // Surface detail for the ground and for rocks, worked out in the shader from the world position (no textures to load).
 const detailed = (mat, key, pars, color, normal) => { patchLit(mat); const base = mat.onBeforeCompile;
-  mat.onBeforeCompile = (sh) => { base(sh); sh.fragmentShader = sh.fragmentShader.replace('void main() {', pars + '\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n' + color).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal); };
+  mat.onBeforeCompile = (sh) => { base(sh); if (!DETAIL.on) return; sh.fragmentShader = sh.fragmentShader.replace('void main() {', pars + '\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n' + color).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + normal); };
   const k0 = mat.customProgramCacheKey(); mat.customProgramCacheKey = () => k0 + '-' + key; return mat; };
 // The ground, by what it is made of. Everything is worked out from the world position.
 const BUMP = /* glsl */`if (gFade > 0.01) { vec2 p = vWPos.xz; float e = 0.05, h0 = gh(p); vec2 g = vec2(gh(p + vec2(e, 0.0)) - h0, gh(p + vec2(0.0, e)) - h0) / e; normal = normalize(normal - (viewMatrix * vec4(g.x, 0.0, g.y, 0.0)).xyz * gFade); }`;
@@ -163,7 +171,7 @@ uniform float uKind, uGrain; uniform mat3 normalMatrix;
 float hh(vec3 p) { if (uKind < 0.5) return fb(p * 2.2) * 0.05 + vn(p * 11.0) * 0.012; if (uKind < 1.5) return smoothstep(0.25, 0.75, vn(p * 2.3)) * 0.1 + sin(p.y * 24.0 + fb(p * 1.3) * 7.0) * 0.009 + fb(p * 7.0) * 0.03;
   if (uKind < 2.5) { float a = atan(p.x, p.z); return fb(vec3(sin(a) * 9.0, p.y * 1.1, cos(a) * 9.0)) * 0.05 + smoothstep(0.62, 0.85, vn(p * 5.5)) * 0.04; } if (uKind < 3.5) return fb(p * 2.0) * 0.13 + smoothstep(0.45, 0.55, vn(p * 3.2)) * 0.03 + vn(p * 13.0) * 0.012; return vn(vec3(p.x * 3.0, p.y * 26.0, p.z * 3.0)) * 0.006 + fb(p * 1.6) * 0.03; }`;
 export function patchHide(mat, kind = 0, grain = 1) { patchLit(mat); const base = mat.onBeforeCompile;
-  mat.onBeforeCompile = (sh) => { base(sh); sh.uniforms.uKind = { value: kind }; sh.uniforms.uGrain = { value: grain };
+  mat.onBeforeCompile = (sh) => { base(sh); if (!DETAIL.on) return; sh.uniforms.uKind = { value: kind }; sh.uniforms.uGrain = { value: grain };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'varying vec3 vObj;' + HIDE + '\nvoid main() {')
       .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>

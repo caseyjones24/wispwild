@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FinishPass, makeTarget } from './post.js';
-import { U, SKY, makeSky, makeCloudSea, patchLit } from './shaders.js';
+import { U, SKY, makeSky, makeCloudSea, patchLit, DETAIL } from './shaders.js';
 const patchLitMat = (color) => patchLit(new THREE.MeshLambertMaterial({ color, flatShading: true }));
 import { soften } from './soften.js';
 import { dress } from './dress.js';
@@ -103,6 +103,7 @@ const BOOT_KEY = 'wispwild-booting', crashed = !params.get('q') && localStorage.
 if (crashed) localStorage.setItem(QUALITY_KEY, '0');
 try { localStorage.setItem(BOOT_KEY, '1'); } catch (e) { /* private mode */ }
 const quality = Math.min(2, Math.max(0, parseInt(params.get('q') ?? localStorage.getItem(QUALITY_KEY) ?? '1', 10)));
+DETAIL.on = quality > 0;
 const QNAMES = ['Low', 'Medium', 'High'];
 
 const canvas = document.getElementById('game');
@@ -828,10 +829,21 @@ function startPlay() {
 }
 
 // ---------- boot ----------
+// Ready the shaders of everything in view before the first frame. The graphics driver compiles them on its own threads where it can,
+// so the loading bar keeps moving; drawing without this froze the page until every one was done (minutes, on an Xbox).
+async function prepareShaders(tell) {
+  const seen = new Map(), waiting = new Set(); scene.traverse((o) => {
+    if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material || !o.layers.test(camera.layers)) return;
+    for (const m of [].concat(o.material)) { const k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.receiveShadow ? 'r' : ''); if (!seen.has(k)) seen.set(k, o); } });
+  const list = [...new Set(seen.values())], part = { traverse: (f) => list.forEach(f), traverseVisible() {} };
+  renderer.setRenderTarget(composer ? composer.readBuffer : null); for (const m of renderer.compile(part, camera, scene)) waiting.add(renderer.properties.get(m).currentProgram); renderer.setRenderTarget(null);
+  const all = waiting.size, t0 = performance.now(); if (!renderer.extensions.get('KHR_parallel_shader_compile')) return;
+  while (waiting.size && performance.now() - t0 < 180000) { for (const p of waiting) if (!p || p.isReady()) waiting.delete(p); tell(1 - waiting.size / all, all - waiting.size, all); await new Promise((r) => setTimeout(r, 30)); }
+}
 async function boot() {
   resize(); setupComposer(); resize();
   const manager = new THREE.LoadingManager(); manager.onProgress = (_u, a, b) => ui.loadProgress(0.6 * a / b);
-  const step = (f) => { ui.loadProgress(f); return new Promise((r) => setTimeout(r, 0)); }; // let the bar redraw between the long steps
+  const step = (f, note) => { ui.loadProgress(f, note); return new Promise((r) => setTimeout(r, 30)); }; // let the bar redraw between the long steps
   const loader = new GLTFLoader(manager), get = (u) => loader.loadAsync(u);
   const worldNames = ['tree_single_A', 'tree_single_B', 'rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E', 'cloud_big', 'cloud_small', 'waterlily_A', 'waterplant_A', 'building_home_A_blue', 'building_home_B_blue', 'building_windmill_blue', 'building_well_blue', 'building_destroyed', 'barrel', 'crate_A_big', 'tent', 'flag_blue', 'sack', 'wheelbarrow'];
   const [mage, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
@@ -849,13 +861,13 @@ async function boot() {
   if (params.get('cp')) G.state.checkpoint = params.get('cp');
   if (params.get('awake')) Object.assign(G.state, { braziers: [1, 1, 1], heart: true, lighthouse: true });
   initFx(scene); setFxScale(innerHeight * renderer.getPixelRatio());
-  await step(0.64); buildWorld(scene, assets, quality); await step(0.8);
+  await step(0.62, 'Raising the isles…'); buildWorld(scene, assets, quality); await step(0.68, 'Waking the creatures…');
   G.player = new Player(mage); scene.add(G.player.root);
   G.motes = new Motes(scene); G.spells = new Spells(G);
-  populate(G, assets, rng(99)); await step(0.88);
+  populate(G, assets, rng(99)); await step(0.72, 'Lighting the lamps…');
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
   G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.tide = new Tide(G); G.guardians = new Guardians(G); G.allLamps.push(...G.guardians.by.rime.bowls); G.keepsakes = new Keepsakes(G); G.bloom = new Bloom(G); G.moon = new Moon(G); G.allLamps.push(...G.moon.lights()); G.dune = new Dune(G); G.storm = new Storm(G); G.prism = new Prism(G); G.echo = new Echo(G); G.cap = new Cap(G); G.bub = new Bub(G); G.tee = new Tee(G); G.roll = new Roll(G); G.ring = new Ring(G); G.year = new Year(G); G.tind = new Tind(G); G.weir = new Weir(G); G.wool = new Wool(G); G.trun = new Trun(G); G.lode = new Lode(G); G.slip = new Slip(G); G.sway = new Sway(G); G.span = new Span(G); G.mum = new Mum(G); G.gliss = new Gliss(G); G.allLamps.push(...G.gliss.lights(), ...G.slip.lights(), ...G.sway.lights(), ...G.span.lights(), ...G.mum.lights(), ...G.lode.lights(), ...G.trun.lights(), ...G.wool.lights(), ...G.weir.lights(), ...G.tind.lights(), ...G.year.lights(), ...G.ring.lights(), ...G.roll.lights(), ...G.tee.lights(), ...G.dune.lights(), ...G.storm.lights(), ...G.prism.lights(), ...G.echo.lights(), ...G.cap.lights(), ...G.bub.lights()); G.sun = new Sun(G); G.allLamps.push(...G.sun.lights()); G.extras = [G.rime, G.clock, G.tide, G.bloom, G.moon, G.dune, G.storm, G.prism, G.echo, G.cap, G.bub, G.tee, G.roll, G.ring, G.year, G.tind, G.weir, G.wool, G.trun, G.lode, G.slip, G.sway, G.span, G.mum, G.gliss, G.guardians, G.keepsakes, G.sun]; G.voyage = new Voyage(G); G.backdrop = new Backdrop(G, scene, sky, sunDir); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
-  await step(0.94); G.home = new Home(G);
+  await step(0.76, 'Setting out the villages…'); G.home = new Home(G);
   // restore saved progress
   const s = G.state; slotWisps(); G.player.maxHp = s.maxHp; G.player.hp = s.maxHp;
   for (const i in s.motesTaken) G.motes.kill(+i);
@@ -879,11 +891,12 @@ async function boot() {
   const tp = params.get('tp'); if (tp) { const [x, y, z] = tp.split(',').map(Number); G.player.teleport(new THREE.Vector3(x, y, z)); }
   if (params.get('yaw')) cam.yaw = +params.get('yaw'); if (params.get('pitch')) cam.pitch = +params.get('pitch');
   G.player.root.userData.global = true; G.ferryStone.mesh.userData.global = true; sky.userData.global = true; cloudSea.userData.global = true;
-  soften(scene, quality, (o) => levelAt(o.matrixWorld.elements[12], o.matrixWorld.elements[14])); // round off every prop, in every world, at once
-  dress(G, scene, quality); // ferns, flowers, pebbles, corals: what grows at your feet in each world
-  world.onGrass = (gm) => placeNew(gm); growGrass(0, G.player.pos.x, G.player.pos.z, 12); // the grass you start on; the rest grows in the background
+  await step(0.8, 'Smoothing the stones…'); soften(scene, quality, (o) => levelAt(o.matrixWorld.elements[12], o.matrixWorld.elements[14])); // round off every prop, in every world, at once
+  await step(0.84, 'Planting the flowers…'); dress(G, scene, quality); // ferns, flowers, pebbles, corals: what grows at your feet in each world
+  await step(0.87, 'Growing the grass…'); world.onGrass = (gm) => placeNew(gm); growGrass(0, G.player.pos.x, G.player.pos.z, 12); // the grass you start on; the rest grows in the background
   G.region = regionAt(G.player.pos.x, G.player.pos.z, G.player.pos.y) || G.region; showLevel(G, levelFor(G.region));
-  updateCamera(0, true); G.mode = 'title'; G.ready = true; ui.titleReady(); drawTitle(); localStorage.removeItem(BOOT_KEY);
+  updateCamera(0, true); await step(0.89, 'Painting the world…'); await prepareShaders((k, n, all) => ui.loadProgress(0.89 + 0.1 * k, `Painting the world… ${n} of ${all}`)); await step(1, 'Opening the gate…');
+  G.mode = 'title'; G.ready = true; ui.titleReady(); drawTitle(); localStorage.removeItem(BOOT_KEY);
   if (crashed) ui.hint('The last visit did not finish loading, so picture quality is now Low. You can raise it in the pause menu.', 10);
   initInput(canvas, () => { if (G.mode === 'play') initAudio(); });
   if (params.get('autostart') || sessionStorage.getItem('wispwild-begin')) { sessionStorage.removeItem('wispwild-begin'); startPlay(); }

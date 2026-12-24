@@ -1,0 +1,17 @@
+name: Windows start time
+on: { push: { branches: ['claude/amazing-tesla-myoqla'], paths: ['.github/workflows/wintime.yml', 'tools/wintime.js'] } }
+permissions: { contents: read }
+jobs:
+  time:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { include: [{ ref: 0b2cff6, q: 1 }, { ref: 728aa36, q: 1 }, { ref: 728aa36, q: 0 }, { ref: HEAD, q: 1 }, { ref: HEAD, q: 0 }] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - shell: bash
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+        run: |
+          git worktree add ../${{ matrix.ref }} ${{ matrix.ref }} --detach
+          mkdir ../t && cp tools/wintime.js ../t && cd ../t && npm init -y >/dev/null && npm i playwright >/dev/null
+          node wintime.js ../${{ matrix.ref }} ${{ matrix.q }}

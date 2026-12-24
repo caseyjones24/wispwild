@@ -66,7 +66,7 @@ export const ui = {
     }
   },
   // ----- title -----
-  loadProgress(f) { $('load-fill').style.width = Math.round(f * 100) + '%'; },
+  loadProgress(f, note) { $('load-fill').style.width = Math.round(f * 100) + '%'; if (note) $('load-note').textContent = note; },
   titleReady() { $('load-bar').classList.add('hidden'); $('load-note').classList.add('hidden'); $('title-menu').classList.remove('hidden'); },
   titleMenu(items, sel, onPick) { // the start screen's list: a soft wisp marks the chosen line
     const m = $('title-menu'); m.innerHTML = items.map((it, i) => `<div class="tm-item${i === sel ? ' sel' : ''}${it.dim ? ' dim' : ''}" data-i="${i}">${it.label}${it.sub ? `<span class="tm-sub">${it.sub}</span>` : ''}</div>`).join('');
