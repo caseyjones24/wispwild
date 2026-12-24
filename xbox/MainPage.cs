@@ -18,7 +18,7 @@ namespace Wispwild
     public sealed class MainPage : Page
     {
         const string Home = "https://caseyjones24.github.io/wispwild/";
-        readonly WebView2 web = new WebView2 { DefaultBackgroundColor = Color.FromArgb(255, 11, 15, 26) };
+        readonly WebView2 web = new WebView2();
         readonly TextBlock note = new TextBlock { Foreground = new SolidColorBrush(Color.FromArgb(255, 239, 230, 208)), FontSize = 34, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 1300 };
         readonly DispatcherTimer tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(8) };
         bool sendPad = true, onCheck, failed, starting, swapped;

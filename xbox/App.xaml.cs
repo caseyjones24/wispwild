@@ -12,6 +12,7 @@ namespace Wispwild
         {
             // read once, when the browser part starts: sound may begin without a click
             Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required");
+            Environment.SetEnvironmentVariable("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "FF0B0F1A");
             InitializeComponent();
         }
 
