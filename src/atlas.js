@@ -1,14 +1,14 @@
 // The map (View button or d-pad up, M or Tab) and the on-screen checklist of the current isle's goals.
 // It only reads game state; nothing here changes the game.
 import { PAGES } from './story.js';
-import { ISLANDS, ROADS, LEVEL_OF, CINDER_ISLES, SOLO, surfaceAt } from './world.js';
+import { ISLANDS, ROADS, LEVEL_OF, worldKey, surfaceAt } from './world.js';
 import { sfx } from './audio.js';
 import { VIEW_BTN, DPAD_UP } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow', clock: 'Clockroot', tide: 'Tidewell', bloom: 'Bloomreach', moon: 'Hollowmoon', dune: 'Dunereach', storm: 'Stormcrest', prism: 'Prismhold', echo: 'Echovale', cap: 'Capwood', bub: 'Bubblemere', tee: 'Teeterfall', roll: 'Tumbledown', ring: 'Ringwold', tind: 'Tinderfell', weir: 'Weirholm', wool: 'Woolbright', trun: 'Trundlewick', lode: 'Lodemoor', slip: 'Slipdale', span: 'Spanfell', mum: 'Mummerfold', gliss: 'Glissmere', sway: 'Swaybough', year: 'Yearwood', sun: 'The Sun' };
 const WORLD_IDS = ['wisp', 'cinder', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'sun'];
-export const worldOfLevel = (l) => { if (!l) return 'wisp'; if (l === 'sun') return 'sun'; if (l.startsWith('road-')) l = l.slice(5); return CINDER_ISLES.includes(l) ? 'cinder' : SOLO.includes(l) ? l : 'wisp'; };
+export const worldOfLevel = worldKey;
 // land colour of each level when awake (asleep land is grey)
 const TINT = { home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
   cinder: [222, 104, 60], cspout: [230, 132, 64], craft: [214, 150, 96], chollow: [200, 92, 70], rime: [222, 238, 255], clock: [204, 162, 96], tide: [232, 212, 154] };

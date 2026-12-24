@@ -2,7 +2,7 @@
 // Only decoration: nothing here can be bumped into, and it keeps clear of paths, water and everything the puzzles use.
 // It also tells the grass which spots are taken, so blades do not poke through a plate or a stone floor.
 import * as THREE from 'three';
-import { ISLANDS, LEVEL_OF, colliders, distToPaths, edgeR, groundAt, localH, rng, surface, world } from './world.js';
+import { ISLANDS, LEVEL_OF, colliders, distToPaths, edgeR, groundAt, localH, rng, surface, world, worldKey } from './world.js';
 import { patchLit, patchRock } from './shaders.js';
 import { clump, capGeo, flowerGeo, leafMat, plant } from './flora.js';
 import { softRock } from './soften.js';
@@ -103,17 +103,20 @@ const GROWS = {
 const GROVES = { tee: [[0xa8b040, 0xc8a840, 0x8fa844]], roll: [[0x8a9a50, 0xa88a58], [0x5a7258, 0x667a5a]], ring: [[0x6a9a88, 0x8a80b0, 0x7aa890]], wool: [[0x8ab858, 0xa0c060, 0xf0c0d0]], trun: [[0xc89a3c, 0xb8803a, 0xa8a048]], lode: [[0x7a8a98, 0x8890a8], [0x4a5a66, 0x566674]],
   slip: [[0xd09a48, 0xc87a3c, 0xb8a050]], span: [[0x8a9a60, 0xa08a78], [0x5a7058, 0x647a60]], mum: [[0x90b058, 0xd8a050, 0xa8b860]], echo: [[0x9ac0a8, 0xb8d0c0, 0xd8e4d0]], clock: [[0x8aa83c, 0xa8a03c, 0x6f9434]], bloom: [[0x4a9a3c, 0x6ab044, 0x3a8a40]], weir: [[0x5fa050, 0x74ac54]], storm: [null, [0x3f6a5c, 0x4a7466]] };
 
-export function dress(G, scene, quality) {
+const geos = {}, mats = {}, stuff = {}; // shared by every world
+// Dress the isles of world `w`; `roots` are the things that stand in it.
+export function dress(G, scene, quality, w, roots) {
+  const ISLES = ISLANDS.filter((i) => worldKey(LEVEL_OF(i.id)) === w);
   // everything that stands on the ground, as the cells it covers
   const box = new THREE.Box3(), b2 = new THREE.Box3(), im = new THREE.Matrix4();
   const spot = (b) => { const w = b.max.x - b.min.x, d = b.max.z - b.min.z; if (!(w < 44 && d < 44)) return; const x = (b.min.x + b.max.x) / 2, z = (b.min.z + b.max.z) / 2, y = groundAt(x, z, b.max.y + 3); if (y === -Infinity || b.min.y > y + 1.4 || b.max.y < y - 0.5) return; mark(b.min.x, b.max.x, b.min.z, b.max.z); };
-  scene.updateMatrixWorld(); scene.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || !o.geometry?.attributes.position || o.userData.top || o.parent?.userData.isle || o.material?.blending === THREE.AdditiveBlending) return;
+  scene.updateMatrixWorld(); for (const root of roots) root.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || !o.geometry?.attributes.position || o.userData.top || o.parent?.userData.isle || o.material?.blending === THREE.AdditiveBlending) return;
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); box.copy(o.geometry.boundingBox); if (box.isEmpty()) return;
     if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im); im.premultiply(o.matrixWorld); spot(b2.copy(box).applyMatrix4(im)); } } else spot(b2.copy(box).applyMatrix4(o.matrixWorld)); });
   world.taken = (x, z) => taken.has(key(x, z));
 
-  const geos = {}, mats = {}, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color(), by = {}, keepOut = G.gliss?.clear && ((x, z) => G.gliss.clear(p.set(x, 0, z), 0.5));
-  for (const isl of ISLANDS) {
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color(), by = {}, keepOut = G.gliss?.clear && ((x, z) => G.gliss.clear(p.set(x, 0, z), 0.5));
+  for (const isl of ISLES) {
     const pal = isl.pal || (GROWS[isl.id] ? isl.id : null), list = GROWS[pal]; if (!list || isl.R < 7) continue;
     const S = isl.S || 1, lv = LEVEL_OF(isl.id), R = rng(isl.seed * 131 + 9), area = (isl.R * S / 70) ** 2;
     for (const [kind, count, cols, lo, hi] of list) {
@@ -128,7 +131,7 @@ export function dress(G, scene, quality) {
           const id = lv + '|' + kind; (by[id] ??= { lv, kind, at: [] }).at.push([x, isl.cy + h, z, z0, ry, cols[pick], tone]); n++; }
       } }
   }
-  for (const isl of ISLANDS) { const g = isl.id === isl.pal && GROVES[isl.pal]; if (!g) continue; const S = isl.S || 1, R = rng(isl.seed * 57 + 3), sets = [[], []];
+  for (const isl of ISLES) { const g = isl.id === isl.pal && GROVES[isl.pal]; if (!g) continue; const S = isl.S || 1, R = rng(isl.seed * 57 + 3), sets = [[], []];
     for (let q4 = 0; q4 < 8; q4++) { const a0 = 0.7854 + (q4 >> 1) * 1.5708 + (R() - 0.5) * 0.6, r0 = 0.66 + R() * 0.24, n = 3 + Math.floor(R() * 3);
       for (let k = 0, t = 0; k < n && t < 14; t++) { const a = a0 + (R() - 0.5) * 0.3, r = r0 * edgeR(isl, a) + (R() - 0.5) * 7, lx = Math.cos(a) * r, lz = Math.sin(a) * r, z0 = 4.6 + R() * 2.6, ry = R() * 6.283, w = g[0] && (!g[1] || R() < 0.55) ? 0 : 1, x = isl.cx + lx * S, z = isl.cz + lz * S, h = localH(isl, lx, lz);
         if (r > edgeR(isl, a) * 0.93 || near(x, z, 3.5) || (isl.paths.length && distToPaths(isl, lx, lz) < 3) || Math.abs(localH(isl, lx + 1, lz) - h) + Math.abs(localH(isl, lx, lz + 1) - h) > 0.9 || colliders.some((c) => c.top > isl.cy + h && Math.hypot(c.x - x, c.z - z) < c.r + 3.5) || G.platforms.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 4)) continue;
@@ -136,8 +139,8 @@ export function dress(G, scene, quality) {
     for (const w of [0, 1]) if (sets[w].length) for (const o of plant(scene, w ? 'pine' : 'broad', sets[w], g[w], R, quality)) o.userData.level = LEVEL_OF(isl.id); }
 
   // the set pieces, in the corners between the compass points and here and there along the edge
-  const stuff = { rock: patchRock(new THREE.MeshLambertMaterial({ vertexColors: true }), true), soft: patchLit(new THREE.MeshLambertMaterial({ vertexColors: true })), glass: patchLit(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x181c28 })) };
-  for (const isl of ISLANDS) { const list = isl.id === isl.pal && CORNERS[isl.pal]; if (!list) continue; const S = isl.S || 1, R = rng(isl.seed * 71 + 5), lots = {}, n = Math.round([12, 20, 26][quality] * Math.min(1.4, (isl.R * S / 70) ** 2 + 0.25)); let sum = 0; for (const l of list) sum += l[1];
+  if (!stuff.rock) Object.assign(stuff, { rock: patchRock(new THREE.MeshLambertMaterial({ vertexColors: true }), true), soft: patchLit(new THREE.MeshLambertMaterial({ vertexColors: true })), glass: patchLit(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x181c28 })) });
+  for (const isl of ISLES) { const list = isl.id === isl.pal && CORNERS[isl.pal]; if (!list) continue; const S = isl.S || 1, R = rng(isl.seed * 71 + 5), lots = {}, n = Math.round([12, 20, 26][quality] * Math.min(1.4, (isl.R * S / 70) ** 2 + 0.25)); let sum = 0; for (const l of list) sum += l[1];
     for (let k = 0, t = 0; k < n && t < n * 14; t++) { let w = R() * sum, i = 0; while (i < list.length - 1 && (w -= list[i][1]) > 0) i++; const [kind, , cols, lo, hi] = list[i], z0 = lo + R() ** 1.7 * (hi - lo), a = 0.7854 + Math.floor(R() * 4) * 1.5708 + (R() - 0.5) * 1.05, r = Math.sqrt(0.2 + R() * 0.68) * edgeR(isl, a), lx = Math.cos(a) * r, lz = Math.sin(a) * r, ry = R() * 6.283, col = cols[Math.floor(R() * cols.length)], tone = R(), x = isl.cx + lx * S, z = isl.cz + lz * S, h = localH(isl, lx, lz), wide = z0 * (kind === 'log' ? 0.85 : 0.5);
       if (isl.wet?.(lx, lz) || (isl.lakeR && Math.hypot(lx, lz) < isl.lakeR + 3) || near(x, z, Math.ceil((wide + 1.4) * 2) / 2) || (isl.paths.length && distToPaths(isl, lx, lz) < 3) || Math.abs(localH(isl, lx + 1, lz) - h) + Math.abs(localH(isl, lx, lz + 1) - h) > 0.8 || (isl.pal === 'tide' && h < 1.6) || (isl.id === 'gliss' && keepOut && (h < 0.4 || keepOut(x, z)))) continue;
       if (colliders.some((c) => c.top > isl.cy + h - 1 && Math.hypot(c.x - x, c.z - z) < c.r + wide + 2.6) || G.platforms.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + wide + 3)) continue;

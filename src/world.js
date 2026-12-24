@@ -6,7 +6,9 @@ import { thinTrees, plant, litter, flowerGeo, AUTUMN, EVERGREEN, SUMMER } from '
 
 // ---------- deterministic noise ----------
 export function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function hash2(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
+// Only ever asked at whole numbers, and neighbours ask for the same ones again and again: remember the last answer per slot.
+const HX = new Float64Array(16384).fill(NaN), HZ = new Float64Array(16384), HV = new Float64Array(16384);
+function hash2(x, z) { const k = (Math.imul(x, 73856093) ^ Math.imul(z, 19349663)) >>> 7 & 16383; if (HX[k] === x && HZ[k] === z) return HV[k]; const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; HX[k] = x; HZ[k] = z; return HV[k] = s - Math.floor(s); }
 function vnoise(x, z) { const xi = Math.floor(x), zi = Math.floor(z); let fx = x - xi, fz = z - zi; fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);
   const a = hash2(xi, zi), b = hash2(xi + 1, zi), c = hash2(xi, zi + 1), d = hash2(xi + 1, zi + 1); return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz; }
 export function fbm(x, z) { let v = 0, a = 0.5; for (let i = 0; i < 4; i++) { v += a * vnoise(x, z); x = x * 2.03 + 7.1; z = z * 2.03 + 3.7; a *= 0.5; } return v; }
@@ -643,14 +645,15 @@ const FOREST = { home: { broad: SUMMER, pine: EVERGREEN, every: 5 }, main: { bro
 // What each world's ground is made of (see GROUND in shaders.js); anything not listed is grass and earth.
 const GROUND_OF = { dune: 'sand', bub: 'sand', rime: 'snow', gliss: 'snow', cinder: 'rock', prism: 'rock', sun: 'rock', tide: 'rock', moon: 'dust' };
 const FULL = new Set(['home', 'keep', 'main', 'perch', 'step1', 'step2', 'crown']); // Emberfall and home: the densest grass
-function buildIsland(isl, collide = true) {
-  const S = isl.S || 1, NR = Math.max(6, Math.round(isl.R * S * 0.95)), NS = Math.max(20, Math.round(isl.R * S * 2.6));
+function buildIsland(isl, grp = new THREE.Group()) {
+  const S = isl.S || 1, fine = isl.far ? 0.45 : 1, NR = Math.max(6, Math.round(isl.R * S * 0.95 * fine)), NS = Math.max(20, Math.round(isl.R * S * 2.6 * fine)), grow = [];
   const pos = [], col = [], idx = [];
-  pos.push(0, localH(isl, 0, 0), 0); const s0 = surface(isl, 0, 0).color; col.push(s0.r, s0.g, s0.b);
+  pos.push(0, localH(isl, 0, 0), 0); const s0 = surface(isl, 0, 0); grow.push(s0.grow); col.push(s0.color.r, s0.color.g, s0.color.b);
   for (let i = 1; i <= NR; i++) for (let j = 0; j < NS; j++) {
     const a = j / NS * Math.PI * 2, r = (i / NR) * edgeR(isl, a), lx = Math.cos(a) * r, lz = Math.sin(a) * r;
-    pos.push(lx * S, localH(isl, lx, lz), lz * S); const s = surface(isl, lx, lz).color; col.push(s.r, s.g, s.b);
+    pos.push(lx * S, localH(isl, lx, lz), lz * S); const s = surface(isl, lx, lz); grow.push(s.grow); col.push(s.color.r, s.color.g, s.color.b);
   }
+  isl.field = { NR, NS, y: Float32Array.from({ length: grow.length }, (_, i) => pos[i * 3 + 1]), col: Float32Array.from(col), grow: Float32Array.from(grow) }; // the grass reads this instead of working it all out again
   const vi = (i, j) => 1 + (i - 1) * NS + (j % NS);
   for (let j = 0; j < NS; j++) idx.push(0, vi(1, j + 1), vi(1, j));
   for (let i = 1; i < NR; i++) for (let j = 0; j < NS; j++) idx.push(vi(i, j), vi(i, j + 1), vi(i + 1, j), vi(i, j + 1), vi(i + 1, j + 1), vi(i + 1, j));
@@ -710,7 +713,7 @@ function buildIsland(isl, collide = true) {
   const underMesh = new THREE.Mesh(under, patchRock(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: !isl.pal }), !!isl.pal));
   underMesh.castShadow = false; underMesh.receiveShadow = true;
 
-  const grp = new THREE.Group(); grp.add(topMesh, underMesh); grp.position.set(isl.cx, isl.cy, isl.cz); grp.userData.isle = isl.id; topMesh.userData.top = true;
+  grp.add(topMesh, underMesh); grp.position.set(isl.cx, isl.cy, isl.cz); grp.userData.isle = isl.id; topMesh.userData.top = true;
   return grp;
 }
 
@@ -739,39 +742,44 @@ function placeModel(scene, model, pos, scale, rotY = 0, shadow = true) {
 export function placeProp(scene, model, id, lx, lz, s, ry = 0, cr = 0) { const p = P(id, lx, lz, -0.05); const o = placeModel(scene, model, p, s, ry); if (cr) colliders.push({ x: p.x, z: p.z, r: cr, top: p.y + 6 }); return o; }
 export const world = { windmill: null, lighthouse: null, water: null, grassMeshes: [], decoClouds: [] };
 
-// Grow grass for up to `ms` milliseconds: the island nearest (x, z) first. With `near`, instead finish at once every island
-// whose edge is closer than that (the island you start on, or one you are about to step onto).
-export function growGrass(ms, x, z, near = 0) {
-  const all = near > 0;
-  const jobs = world.grassJobs; if (!jobs || !jobs.length) return false; const t0 = performance.now();
-  while (jobs.length) {
-    let bi = 0, bd = 1e9; for (let i = 0; i < jobs.length; i++) { const j = jobs[i], d = Math.hypot(j.isl.cx - x, j.isl.cz - z) - j.isl.R * j.S; if (d < bd) { bd = d; bi = i; } }
-    if (all ? bd > near : bd > 700) return !all ? false : true; // other worlds' grass waits until you sail there
-    const j = jobs[bi], isl = j.isl, R = j.R, S = j.S;
-    while (j.n < j.count) {
-      j.n++;
-      const a = R() * 6.28, r = Math.sqrt(R()) * edgeR(isl, a) * 0.985, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
-      const s = surface(isl, lx, lz); if (R() > s.grow || isl.wet?.(lx, lz) || world.taken?.(isl.cx + lx * S, isl.cz + lz * S)) continue;
-      const tall = fbm(lx * 0.15 + 5, lz * 0.15 + isl.seed);
-      (j.blades ??= []).push({ x: isl.cx + lx * S, y: isl.cy + localH(isl, lx, lz) - 0.03, z: isl.cz + lz * S, h: (0.24 + tall * 0.5 + R() * 0.16) * 1.1 * (isl.turf || 1), ang: R() * 6.28, r: s.color.r, g: s.color.g, b: s.color.b });
-      if (!all && (j.n & 255) === 0 && performance.now() - t0 > ms) return true;
-    }
-    // one grass mesh per island, so far-away islands can be switched off
-    const gm = makeGrass(j.blades || [], world.quality); gm.userData = { x: isl.cx, z: isl.cz, R: isl.R * S, isle: isl.id, thin: [[16, 62, 0.22], [24, 90, 0.35], [40, 130, 0.6]][world.quality] }; if (isl.pal === 'year') gm.material.uniforms.uSeasonOn.value = 1; if (isl.id === 'main') gm.material.uniforms.uGold.value = 1; world.scene.add(gm); world.grassMeshes.push(gm); world.onGrass?.(gm);
-    jobs.splice(bi, 1); gm.userData.job = j; j.blades = null;
-    if (!all && performance.now() - t0 > ms) return true;
+// What the ground is like at `k` (0 the middle, 1 the edge) of the way out along `ang`, blended from the island's own mesh.
+const FA = { y: 0, r: 0, g: 0, b: 0, grow: 0 };
+function fieldAt(isl, k, ang) {
+  const { NR, NS, y, col, grow } = isl.field, fi = Math.min(NR - 0.001, k * NR), fj = ang / 6.283185307 * NS, i = Math.floor(fi), j = Math.floor(fj), u = fi - i, v = fj - j, at = (a, b) => a === 0 ? 0 : 1 + (a - 1) * NS + b % NS;
+  const p = [at(i, j), at(i, j + 1), at(i + 1, j), at(i + 1, j + 1)], w = [(1 - u) * (1 - v), (1 - u) * v, u * (1 - v), u * v]; FA.y = FA.r = FA.g = FA.b = FA.grow = 0;
+  for (let q = 0; q < 4; q++) { const n = p[q], m = w[q]; FA.y += y[n] * m; FA.grow += grow[n] * m; FA.r += col[n * 3] * m; FA.g += col[n * 3 + 1] * m; FA.b += col[n * 3 + 2] * m; } return FA;
+}
+// The world (a place on the star map) that a level belongs to. 'wisp' is home and the story isles.
+export const worldKey = (l) => { if (!l) return 'wisp'; if (l === 'sun') return 'sun'; if (l.startsWith('road-')) l = l.slice(5); return CINDER_ISLES.includes(l) ? 'cinder' : SOLO.includes(l) ? l : 'wisp'; };
+// The ground you see is only made for the world you are in; the heights the game stands on (groundAt) need no mesh.
+export function groundJobs(w) { return (world.grounds || []).filter((q) => !q.done && q.w === w); }
+export function makeGround(q) { q.done = true; buildIsland(q.isl, q.grp); }
+// Grow all the grass of one isle of world `w`; false when there is none left to grow.
+export function growOne(w) {
+  const jobs = world.grassJobs, bi = jobs.findIndex((j) => j.w === w); if (bi < 0) return false;
+  const j = jobs[bi], isl = j.isl, R = j.R, S = j.S;
+  while (j.n < j.count) {
+    j.n++;
+    const a = R() * 6.28, r = Math.sqrt(R()) * edgeR(isl, a) * 0.985, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
+    const s = fieldAt(isl, r / edgeR(isl, a), a); if (R() > s.grow || isl.wet?.(lx, lz) || world.taken?.(isl.cx + lx * S, isl.cz + lz * S)) continue;
+    const tall = fbm(lx * 0.15 + 5, lz * 0.15 + isl.seed);
+    (j.blades ??= []).push({ x: isl.cx + lx * S, y: isl.cy + s.y - 0.03, z: isl.cz + lz * S, h: (0.24 + tall * 0.5 + R() * 0.16) * 1.1 * (isl.turf || 1), ang: R() * 6.28, r: s.r, g: s.g, b: s.b });
   }
-  return false;
+  // one grass mesh per island, so far-away islands can be switched off
+  const gm = makeGrass(j.blades || [], world.quality); gm.userData = { x: isl.cx, z: isl.cz, R: isl.R * S, isle: isl.id, thin: [[16, 62, 0.22], [24, 90, 0.35], [40, 130, 0.6]][world.quality] }; if (isl.pal === 'year') gm.material.uniforms.uSeasonOn.value = 1; if (isl.id === 'main') gm.material.uniforms.uGold.value = 1; world.scene.add(gm); world.grassMeshes.push(gm); world.onGrass?.(gm);
+  jobs.splice(bi, 1); gm.userData.job = j; j.blades = null;
+  return true;
 }
 
 // Give back the grass of worlds you have left; it grows again, just the same, when you return.
 function mowFar(pos) {
+  if (world.hold) return; // sailing: the new world is ready, and you are not there yet
   for (let i = world.grassMeshes.length - 1; i >= 0; i--) { const gm = world.grassMeshes[i], j = gm.userData.job; if (Math.hypot(pos.x - gm.userData.x, pos.z - gm.userData.z) < 1500 + gm.userData.R) continue;
     world.scene.remove(gm); for (const c of gm.children) c.geometry.dispose(); gm.material.dispose(); world.grassMeshes.splice(i, 1); j.n = 0; j.R = rng(555 + j.isl.seed * 7919); world.grassJobs.push(j); }
 }
 export function buildWorld(scene, assets, quality) {
   let R = rng(1234);
-  for (const isl of ISLANDS) scene.add(buildIsland(isl));
+  world.grounds = ISLANDS.map((isl) => { const grp = new THREE.Group(); scene.add(grp); return { isl, grp, w: worldKey(LEVEL_OF(isl.id)), done: false }; });
 
   // far-off islands, to promise more world (not reachable yet)
   const far = [
@@ -780,7 +788,7 @@ export function buildWorld(scene, assets, quality) {
     { id: 'far3', cx: -300, cy: 40, cz: -140, R: 44, depth: 36, seed: 13, wob: 0.12, grass: 1, paths: [], h: (x, z) => 15 * g(x + 8, z, 12) + (fbm(x * 0.05, z * 0.05) - 0.5) * 5 },
     { id: 'far4', cx: 175, cy: 60, cz: 300, R: 36, depth: 30, seed: 14, wob: 0.12, grass: 1, paths: [], h: (x, z) => 10 * g(x, z, 10) },
   ];
-  for (const f of far) scene.add(buildIsland(f));
+  for (const f of far) scene.add(buildIsland({ ...f, far: true }));
   for (let i = 0; i < 14; i++) { // drifting rock crumbs
     const a = R() * 6.28, d = 70 + R() * 220, cxx = Math.cos(a) * d, czz = -88 + Math.sin(a) * d;
     const near = ISLANDS.some((isl) => Math.hypot(cxx - isl.cx, czz - isl.cz) < isl.R * (isl.S || 1) * 1.2 + 14) || LANES.some(([p, q]) => segDist(cxx, czz, p, q) < 30);
@@ -851,13 +859,12 @@ export function buildWorld(scene, assets, quality) {
   // ----- grass -----
   const density = [0.5, 1.5, 2.3][quality], Rm = R; world.grassMeshes = [];
   R = rng(555); // grass and decoration use their own sequence so the layout is the same at every quality level
-  // Grass is grown a little at a time after loading (growGrass, from the main loop), nearest island first, so the
-  // page never freezes building blades for isles far away. Each island has its own seed, so the order does not matter.
+  // Grass is grown with the rest of its world (growOne, from worldSteps in main.js), so nothing grows while you play and the
   world.grassJobs = []; world.scene = scene; world.quality = quality;
   for (const isl of ISLANDS) {
     if (!isl.grass || isl.noBlades) continue; // Tinderfell's grass is its own: it burns
     const S = isl.S || 1;
-    world.grassJobs.push({ isl, S, R: rng(555 + isl.seed * 7919), n: 0, count: Math.round(isl.R * isl.R * S * S * Math.PI * 7.5 * density * (FULL.has(isl.id) ? 1.5 : 1.3) * (isl.sparse || 1)), blades: [] });
+    world.grassJobs.push({ isl, S, w: worldKey(LEVEL_OF(isl.id)), R: rng(555 + isl.seed * 7919), n: 0, count: Math.round(isl.R * isl.R * S * S * Math.PI * 7.5 * density * (FULL.has(isl.id) ? 1.5 : 1.3) * (isl.sparse || 1)), blades: [] });
   }
 
   // flowers: small bright dots, instanced

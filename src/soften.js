@@ -88,17 +88,17 @@ function remake(g, sc, isFlat, pale, laid) {
 function laidKind(o, g, m, sc) { if (o.userData.look === 'brick') return 1; if (o.userData.look === 'straw') return 3; const p = g.parameters; if (g.type !== 'CylinderGeometry' || o.userData.look || !m.isMeshLambertMaterial || o.isInstancedMesh) return 0; m.color.getHSL(hsl); if (hsl.s > 0.5) return 0;
   const R = p.radiusBottom * sc.x, T = p.radiusTop * sc.x, H = p.height * sc.y; return T > 3.4 && H > 0.9 && H < 1.7 && R > T * 0.8 && R < T * 0.95 ? 2 : R > 0.6 && R < 1.35 && T > R * 0.7 && H > 7 && !(m.color.r > m.color.b * 3) ? 1 : 0; }
 const hsl = {}; let levelAt = null; // levelAt(mesh): the level a prop stands on
-// Soften everything under `root`. Safe to call again on the same things.
-export function soften(root, quality, levels) {
-  if (quality !== undefined) Q = quality; if (levels) levelAt = levels; const mats = new Set(), left = []; root.updateWorldMatrix(false, true);
-  root.traverse((o) => {
+// Soften everything under `roots` (one object or a list). Safe to call again on the same things.
+export function soften(roots, quality, levels) {
+  if (quality !== undefined) Q = quality; if (levels) levelAt = levels; const mats = new Set(), left = [];
+  for (const root of [].concat(roots)) { root.updateWorldMatrix(false, true); root.traverse((o) => {
     if (!o.isMesh || o.isSkinnedMesh || o.userData.crisp || !o.geometry || done.has(o.geometry)) return; const m = o.material; if (Array.isArray(m) || !m || m.isShaderMaterial || m.map) return;
     let n = null; const g = o.geometry; if (g.type === 'CylinderGeometry') { const s3 = o.getWorldScale(new THREE.Vector3()), kind = columnKind(o, s3); if (window.__crag && kind) window.__crag.push([o, kind]); if (kind && carve(o, s3, kind, Q, levelAt?.(o))) { done.set(o.geometry, 1); return; } }
     if (m.flatShading && !flat.has(m)) flat.set(m, 1); const isFlat = flat.has(m); if (isFlat) mats.add(m);
     if (TYPES[g.type] && g.parameters && !g.attributes.color && !m.vertexColors && !(m.isMeshBasicMaterial && g.type === 'BoxGeometry')) { const sc = new THREE.Vector3(); o.getWorldScale(sc); if (o.isInstancedMesh && o.count) { const im = new THREE.Matrix4(); o.getMatrixAt(o.count >> 1, im); const s2 = new THREE.Vector3().setFromMatrixScale(im); if (s2.x > 0.01) sc.multiply(s2); } sc.x = Math.max(0.02, Math.abs(sc.x)); sc.y = Math.max(0.02, Math.abs(sc.y)); sc.z = Math.max(0.02, Math.abs(sc.z));
       m.color?.getHSL(hsl); n = remake(g, sc, isFlat, hsl.l > 0.8, laidKind(o, g, m, sc)); }
     if (n) { done.set(n, 1); if (o.isInstancedMesh && Object.keys(g.attributes).some((k) => g.attributes[k].isInstancedBufferAttribute)) { left.push(o); return; } o.geometry = n; } else if (isFlat) left.push(o);
-  });
+  }); }
   // the shapes that stay cut (gems, hulls, bent sails) carry their flat faces in the shape itself, so one material can serve both
   const fl = new Map(); for (const o of left) { const g = o.geometry; if (done.has(g)) continue; let f = fl.get(g); if (!f) { f = g.index ? g.toNonIndexed() : g; if (f !== g) { f.computeVertexNormals(); f.userData = g.userData; } else f.computeVertexNormals(); done.set(f, 1); fl.set(g, f); } o.geometry = f; }
   for (const m of mats) if (m.flatShading) { m.flatShading = false; m.needsUpdate = true; }

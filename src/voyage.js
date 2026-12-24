@@ -179,10 +179,13 @@ export class Voyage {
   sail(w) { const G = this.G; this.travel = { t: 0, w, moved: false }; G.player.frozen = true; G.ui.fadeTo(1, 1.2); sfx('combo'); rumble(0.6, 0.6, 500); }
   update(dt) {
     const G = this.G, s = this.ship; if (s.visible) { const u = s.userData; u.prop.rotation.z += dt * (this.travel ? 14 : 2); s.position.y = this.moors[this.at].c.y + Math.sin(G.time * 1.1) * 0.06; u.beacon.scale.setScalar(2 + Math.sin(G.time * 3) * 0.3); }
-    const tr = this.travel; if (!tr) return; tr.t += dt; const pl = G.player;
-    if (tr.t > 1.4 && !tr.moved) { // in the dark: the ship crosses the sky
+    const tr = this.travel; if (!tr) return; const pl = G.player;
+    if (tr.wait) { if (!tr.wait.done) return; tr.wait = null; } // the loading screen is up
+    tr.t += dt; if (tr.t > 1.4 && !tr.built) { tr.built = true; tr.wait = G.loadWorld(tr.w.home, tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name); if (tr.wait) return; }
+    if (tr.moved && !tr.shown) { tr.shown = true; G.ui.sail(null); G.ui.fadeTo(0, 1.6); }
+    if (tr.built && !tr.moved) { // in the dark: the ship crosses the sky
       tr.moved = true; const dest = tr.w.home; this.moorAt(dest); const h = this.helmPos(); pl.teleport(h.clone().add(v3.set(0, 0.2, 0)).addScaledVector(this.moors[dest].dir, -0.01), this.ship.rotation.y); pl.lastSafe.copy(this.moors[dest].shore);
-      G.region = dest; showLevel(G, levelFor(dest)); G.snapCamera(); G.ui.fadeTo(0, 1.6);
+      G.region = dest; showLevel(G, levelFor(dest)); G.snapCamera(); tr.wait = G.paintWorld();
     }
     if (tr.t > 2.4) {
       this.travel = null; pl.frozen = false; G.state.checkpoint = tr.w.home; const L = lookOf(levelFor(tr.w.home));

@@ -10,7 +10,7 @@ import { U, SKY, makeSky, makeCloudSea, patchLit, DETAIL } from './shaders.js';
 const patchLitMat = (color) => patchLit(new THREE.MeshLambertMaterial({ color, flatShading: true }));
 import { soften } from './soften.js';
 import { dress } from './dress.js';
-import { buildWorld, growGrass, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp, regionAt, CINDER_ISLES, SOLO, MOON, SUN, STORM, levelAt } from './world.js';
+import { buildWorld, growOne, groundJobs, makeGround, worldKey, updateWorld, world, P, groundAt, rng, colliders, LAKE, placeProp, regionAt, CINDER_ISLES, SOLO, MOON, SUN, STORM, levelAt } from './world.js';
 import { initFx, updateFx, setFxScale, burst, glowSprite, spawn, lightBeam, tickBeacons } from './fx.js';
 import { initAudio, updateAudio, sfx, setAwake, setMusic } from './audio.js';
 import { initInput, pollInput, consumeMouse, input, rumble } from './input.js';
@@ -502,8 +502,9 @@ function updateFerry(dt) {
   if (f.t < 0.8) { fs.top += dt * 3; fs.bottom = fs.top - 1.2; fs.mesh.position.y = fs.top; fs.mesh.rotation.y += dt * 2; return; }
   if (!f.moved) { // in the dark: move the stone, the player and the level
     f.moved = true; const p = FERRY_POS()[f.dest]; fs.x = p.x; fs.z = p.z; fs.top = p.y + 2.4; fs.bottom = fs.top - 1.2; fs.mesh.position.set(fs.x, fs.top, fs.z);
-    pl.pos.set(fs.x, fs.top, fs.z); pl.lastSafe.copy(p); G.region = f.dest; showLevel(G, levelFor(f.dest)); updateCamera(0, true); ui.fadeTo(0, 1.1);
+    pl.pos.set(fs.x, fs.top, fs.z); pl.lastSafe.copy(p); G.region = f.dest; showLevel(G, levelFor(f.dest)); updateCamera(0, true); f.wait = G.paintWorld() || { done: true };
   }
+  if (f.wait) { if (!f.wait.done) { f.t = 0.85; return; } f.wait = null; ui.fadeTo(0, 1.1); }
   if (f.t < 1.6) { fs.top = Math.max(FERRY_POS()[f.dest].y, fs.top - dt * 3); fs.bottom = fs.top - 1.2; fs.mesh.position.y = fs.top; fs.mesh.rotation.y += dt; return; }
   {
     G.ferry = null; fs.at = f.dest; fs.top = FERRY_POS()[f.dest].y; fs.bottom = fs.top - 1.2; fs.mesh.position.y = fs.top; G.state.checkpoint = f.dest; sfx('land');
@@ -831,6 +832,12 @@ function startPlay() {
 // ---------- boot ----------
 // Ready the shaders of everything in view before the first frame. The graphics driver compiles them on its own threads where it can,
 // so the loading bar keeps moving; drawing without this froze the page until every one was done (minutes, on an Xbox).
+// The rest of this world, a few surfaces at a time while you are on the start screen, so walking to the next isle never waits for them.
+function warmNeighbours() {
+  if (params.get('sim')) return; const seen = new Set(), list = [], w = worldKey(G.level); scene.traverse((o) => { if (!(o.isMesh || o.isPoints || o.isSprite) || !o.material) return; let r = o; while (r.parent && r.parent !== scene) r = r.parent; if (!r.userData.levels?.some((l) => worldKey(l) === w)) return;
+    for (const m of [].concat(o.material)) { const k = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.receiveShadow ? 'r' : ''); if (!renderer.properties.get(m).currentProgram && !seen.has(k)) { seen.add(k); list.push(o); } } });
+  const next = () => { if (!list.length) return; if (!G.covered) { const part = list.splice(0, 6); renderer.setRenderTarget(composer ? composer.readBuffer : null); renderer.compile({ traverse: (f) => part.forEach(f), traverseVisible() {} }, camera, scene); renderer.setRenderTarget(null); } setTimeout(next, 60); }; setTimeout(next, 1500);
+}
 async function prepareShaders(tell) {
   const seen = new Map(), waiting = new Set(); scene.traverse((o) => {
     if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material || !o.layers.test(camera.layers)) return;
@@ -840,6 +847,35 @@ async function prepareShaders(tell) {
   const all = waiting.size, t0 = performance.now(); if (!renderer.extensions.get('KHR_parallel_shader_compile')) return;
   while (waiting.size && performance.now() - t0 < 180000) { for (const p of waiting) if (!p || p.isReady()) waiting.delete(p); tell(1 - waiting.size / all, all - waiting.size, all); await new Promise((r) => setTimeout(r, 30)); }
 }
+// ---------- building one world at a time ----------
+// Only the world you stand in has its ground, its smooth stones, its undergrowth and its grass. The others wait until you sail
+// there: worldSteps() is the list of what is left to do, and G.loadWorld() works through it behind the loading screen.
+const built = new Set(), begun = new Set(); let things = [];
+function worldSteps(w) {
+  const steps = groundJobs(w).map((q) => () => makeGround(q));
+  if (!begun.has(w)) { begun.add(w); let roots; const left = things.filter((o) => { const lv = o.userData.levels; return !lv?.length || lv.some((l) => worldKey(l) === w); }), take = new Set(left);
+    things = things.filter((o) => !take.has(o)); roots = left.filter((o) => o.parent === scene);
+    for (let i = 0; i < roots.length; i += 60) { const part = roots.slice(i, i + 60); steps.push(() => soften(part, quality, (o) => levelAt(o.matrixWorld.elements[12], o.matrixWorld.elements[14]))); }
+    steps.push(() => { dress(G, scene, quality, w, scene.children.filter((o) => { const lv = o.userData.levels; return !lv?.length || lv.some((l) => worldKey(l) === w); })); if (G[w]?.cols && w === 'lode') G.lode.cols = null; }); }
+  for (const j of world.grassJobs) if (j.w === w) steps.push(() => growOne(w));
+  return steps;
+}
+// All at once, if it was not done behind a loading screen (a test that jumps, a respawn).
+function needWorld(level) { const w = worldKey(level); if (!built.has(w) || world.grassJobs.some((j) => j.w === w)) { for (const s of worldSteps(w)) s(); built.add(w); } }
+const breathe = () => new Promise((r) => setTimeout(r, 0));
+G.loadWorld = (level, name) => {
+  const w = worldKey(level); if (params.get('sim') || (built.has(w) && !world.grassJobs.some((j) => j.w === w))) return null;
+  const job = { done: false }; ui.sail(name); G.covered = world.hold = true;
+  (async () => { await new Promise((r) => setTimeout(r, 60)); const steps = worldSteps(w); let t = performance.now();
+    for (let i = 0; i < steps.length; i++) { steps[i](); if (performance.now() - t > 40) { ui.sailProgress(0.8 * (i + 1) / steps.length); await breathe(); t = performance.now(); } } built.add(w); job.done = true; })();
+  return job;
+};
+// In the dark, after you have been moved: have the graphics chip ready before the picture comes back.
+G.paintWorld = () => {
+  if (params.get('sim')) return null; const job = { done: false }; G.covered = true;
+  (async () => { try { await prepareShaders((k) => ui.sailProgress(0.8 + 0.2 * k)); } finally { G.covered = world.hold = false; } for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r)); job.done = true; })(); // three frames drawn in the dark
+  return job;
+};
 async function boot() {
   resize(); setupComposer(); resize();
   const manager = new THREE.LoadingManager(); manager.onProgress = (_u, a, b) => ui.loadProgress(0.6 * a / b);
@@ -891,22 +927,25 @@ async function boot() {
   const tp = params.get('tp'); if (tp) { const [x, y, z] = tp.split(',').map(Number); G.player.teleport(new THREE.Vector3(x, y, z)); }
   if (params.get('yaw')) cam.yaw = +params.get('yaw'); if (params.get('pitch')) cam.pitch = +params.get('pitch');
   G.player.root.userData.global = true; G.ferryStone.mesh.userData.global = true; sky.userData.global = true; cloudSea.userData.global = true;
-  await step(0.8, 'Smoothing the stones…'); soften(scene, quality, (o) => levelAt(o.matrixWorld.elements[12], o.matrixWorld.elements[14])); // round off every prop, in every world, at once
-  await step(0.84, 'Planting the flowers…'); dress(G, scene, quality); // ferns, flowers, pebbles, corals: what grows at your feet in each world
-  await step(0.87, 'Growing the grass…'); world.onGrass = (gm) => placeNew(gm); growGrass(0, G.player.pos.x, G.player.pos.z, 12); // the grass you start on; the rest grows in the background
-  G.region = regionAt(G.player.pos.x, G.player.pos.z, G.player.pos.y) || G.region; showLevel(G, levelFor(G.region));
+  world.onGrass = (gm) => placeNew(gm); G.needWorld = needWorld; G.region = regionAt(G.player.pos.x, G.player.pos.z, G.player.pos.y) || G.region;
+  { const lv = levelFor(G.region), w = worldKey(lv); showLevel({ scene, quiet: true }, lv); things = [...scene.children]; const steps = worldSteps(w); let t = performance.now(); // showLevel here only sorts everything into levels
+    for (let i = 0; i < steps.length; i++) { steps[i](); if (performance.now() - t > 60) { await step(0.78 + 0.11 * (i + 1) / steps.length, 'Growing the grass…'); t = performance.now(); } }
+    built.add(w); showLevel(G, lv); }
   updateCamera(0, true); await step(0.89, 'Painting the world…'); await prepareShaders((k, n, all) => ui.loadProgress(0.89 + 0.1 * k, `Painting the world… ${n} of ${all}`)); await step(1, 'Opening the gate…');
   G.mode = 'title'; G.ready = true; ui.titleReady(); drawTitle(); localStorage.removeItem(BOOT_KEY);
   if (crashed) ui.hint('The last visit did not finish loading, so picture quality is now Low. You can raise it in the pause menu.', 10);
   initInput(canvas, () => { if (G.mode === 'play') initAudio(); });
   if (params.get('autostart') || sessionStorage.getItem('wispwild-begin')) { sessionStorage.removeItem('wispwild-begin'); startPlay(); }
 
-  let last = performance.now(), fpsT = 0, frames = 0, low = 0, tick = false; if (quality === 0) renderer.shadowMap.autoUpdate = false;
+  warmNeighbours();
+  let last = performance.now(), fpsT = 0, frames = 0, low = 0, tick = false, steady = false, drawn = 0, skip = false; if (quality === 0) renderer.shadowMap.autoUpdate = false;
   function frame(now) {
     requestAnimationFrame(frame);
+    // A machine that cannot hold 60 pictures a second looks far smoother at an even 30 than jumping between the two.
+    if (steady && now - drawn < 25) return; drawn = now;
     const raw = (now - last) / 1000; last = now; const dt = Math.min(0.05, Math.max(0.001, raw));
     if (!params.get('sim')) { pollInput(); update(dt); }
-    if (world.grassJobs.length) { const q = G.player.pos; growGrass(0, q.x, q.z, 14); growGrass(3, q.x, q.z); } // never let grass pop in at your feet
+    if (G.covered) { skip = true; return; } if (skip) { skip = false; fpsT = frames = 0; return; } // a loading screen is up: the time belongs to the building
     const mv = G.mapView; if (renderPass) { renderPass.scene = mv ? mv.scene : scene; renderPass.camera = mv ? mv.camera : camera; finish.enabled = !mv; }
     // Only what this level can see takes part in the drawing. The other worlds hold tens of thousands of objects: walking through
     // them, just to skip them, cost more than anything else the processor did in a frame.
@@ -914,7 +953,7 @@ async function boot() {
     if (quality === 0) renderer.shadowMap.needsUpdate = (tick = !tick); // Low: shadows are redrawn every other frame
     try { if (composer) composer.render(); else renderer.render(mv ? mv.scene : scene, mv ? mv.camera : camera); } finally { scene.children = all; }
     // if the console can't keep up, quietly lower the internal resolution
-    frames++; fpsT += raw; if (fpsT >= 1.5) { const fps = frames / fpsT; G.fps = fps; frames = 0; fpsT = 0; if (!document.hidden && !params.get('nodyn')) { const floor = quality === 0 ? 0.6 : 0.55; if (fps < 42 && resScale > floor) { if (++low >= 2) { resScale = Math.max(floor, resScale - 0.15); resize(); low = 0; } } else low = 0; } }
+    frames++; fpsT += raw; if (fpsT >= 1.5) { const fps = frames / fpsT; G.fps = fps; frames = 0; fpsT = 0; if (!document.hidden && !params.get('nodyn')) { const floor = quality === 0 ? 0.6 : 0.55; if (fps < (steady ? 27 : 42) && resScale > floor) { if (++low >= 2) { resScale = Math.max(floor, resScale - 0.15); resize(); low = 0; } } else if (fps < 54 && !steady) { if (++low >= 2) { steady = true; low = 0; } } else low = 0; } }
   }
   requestAnimationFrame(frame);
 }

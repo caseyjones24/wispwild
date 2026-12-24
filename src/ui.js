@@ -49,6 +49,8 @@ export const ui = {
   prompt(html) { const e = $('prompt'); if (!html) { e.classList.add('hidden'); return; } if (e.innerHTML !== html) e.innerHTML = html; e.classList.remove('hidden'); },
   banner(small, big, sub = '') { $('banner-small').innerHTML = small; $('banner-big').textContent = big; $('banner-sub').innerHTML = sub; const b = $('banner'); b.classList.add('hidden'); void b.offsetWidth; b.classList.remove('hidden'); bannerTimer = 4.6; },
   fadeTo(amount, secs = 0.6, color = '#0b0f1a') { const f = $('fade'); f.style.background = color; f.style.transition = `opacity ${secs}s`; f.style.opacity = amount; },
+  sail(name, over = 'sailing to') { $('sail').classList.toggle('hidden', !name); if (name) { $('sail-over').textContent = over; $('sail-name').textContent = name; $('sail-fill').style.width = '0'; } }, // the loading screen between worlds
+  sailProgress(f) { $('sail-fill').style.width = Math.round(f * 100) + '%'; },
   flash(amount = 0.8, color = '#fff') { const f = $('fade'); f.style.transition = 'none'; f.style.background = color; f.style.opacity = amount; void f.offsetWidth; f.style.transition = 'opacity 1.6s'; f.style.opacity = 0; },
   say(name, lines, onDone) { dlg.name = name; dlg.lines = lines; dlg.i = 0; dlg.shown = 0; dlg.onDone = onDone; dlg.active = true; dlg.t = 0; $('dialogue').classList.remove('hidden'); $('dlg-name').textContent = name; $('dlg-text').textContent = ''; },
   update(dt, input) {

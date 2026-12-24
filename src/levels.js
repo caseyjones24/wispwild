@@ -25,6 +25,7 @@ const setLayer = (o, hide) => o.traverse((x) => { if (hide) x.layers.set(HIDDEN)
 // went home, a villager rescued) land in the right level.
 let current = null;
 export function showLevel(G, level) {
+  G.needWorld?.(level); // a world is only built when you go there
   const seen = levelSees(level); G.level = level; G.seen = seen; current = seen;
   for (const o of G.scene.children) {
     const lv = levelsOf(o); o.userData.levels = lv;
