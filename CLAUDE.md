@@ -169,6 +169,20 @@ Things worth knowing before changing them:
 
 The owner has a Windows developer account and an **Xbox One S** in Developer Mode, and asked to build for it. `xbox/` is a small UWP app (C#, WinUI 2 WebView2) that shows the live site full screen, so a new version of the game needs no new install. It asks for `expandedResources` (a game gets 5 GB and the whole GPU, an app 1 GB and 45%); in the Device Portal settings "Treat UWP apps as games by default" does the same. `page.js` runs before the game: it reports a 720-line window so the game draws as many dots as in Edge, starts a new install on Low, and passes the controller on from the app until the page sees it by itself. LB + RB + View held for a second swaps between the game and `check.html`. `.github/workflows/xbox.yml` builds, signs (a throwaway certificate), installs and starts it on a Windows runner; the artifact `wispwild-xbox` holds the app and its five x64 dependencies, installed through the Device Portal (`https://<Xbox address>:11443`). Its saves are its own, not Edge's. Whether it runs faster than Edge on the console is not measured yet. The console publishing account (ID@Xbox) is a separate matter and still pending.
 
+## The Unity version (`unity/`)
+
+The owner asked for the game in Unity, to run natively on the Xbox One S. First slice: the home islet and Emberfall only, to compare with the browser version on the console. **State: all code is written and passes a C# check against Unity's libraries; it has never run in Unity, so expect faults at the first run.** Only an empty project has been built into an Xbox package, and that was never installed.
+
+- Unity 6000.3.31f1, built-in render pipeline, no scene content: `Boot.cs` starts `Game.Go()`, everything is made from code and `Assets/Resources/world.bytes`.
+- `tools/export.cjs` writes `world.bytes` from the running browser game (shapes, trees, grass, people, clips, places). Run it again after changing Emberfall in the browser version.
+- Coordinates: game code uses the browser's (z south); `Space3.U` turns them into Unity's. Colours are set with `SetVector` in linear space, never `SetColor`.
+- `Game.cs` (G: shared state and story beats; Game: loop, camera, menus, saving), `Player.cs`, `Person.cs` (hero, Sable, the flame), `Spells.cs`, `Things.cs`, `World.cs` (ground, platforms), `Render.cs` (cameras, shadow map, bloom, resolution steps), `Ui.cs`, `Sound.cs` (synth), `Pad.cs`, `Test.cs`.
+- Differences from the browser version: Tide sits on a rock in Emberfall's pond, two seed pods grow toward the Crown, there is one save, and there is no mist veil on the bridge because both islets are always drawn.
+- Shaders keep to Direct3D feature level 10 (`#pragma target 4.0`, no compute). `tools/shadercheck.py` checks them roughly without Unity.
+- Building, on the owner's PC: `tools/build.ps1 -Sha <commit> -What Windows` or `Xbox`; it works in `%USERPROFILE%\Wispwild` and writes `state.txt`, `build.log`, `msbuild.log`.
+- Checking a build: `Wispwild.exe -tour <folder>` plays through the slice by itself, saves pictures and writes PASS or FAIL lines to `tour.txt`. It never touches the save.
+- Look at first: which way shadows fall and their bias, whether the picture is upside down, tree instancing, bloom strength.
+
 ## Not verified, and known rough edges
 
 - **Never run on a real Xbox or any real GPU.** Performance, controller feel and audio start are untested on hardware. First thing to check on the console: does it hold a steady frame rate at Medium, and does the B button dodge or does Edge treat it as "back"? (LT also dodges for that reason.)
