@@ -23,7 +23,7 @@ namespace Wisp {
   public class ClipDef { public string name; public float dur; public int n; public Track[] tracks; }
   public class Isle { public string id, level; public float cx, cy, cz, R, S, seed, wob, half; public int n; public float[] h; }
   public class Col { public float x, z, r, top, bottom; public bool camOnly; }
-  public class Plat { public float x, z, r, top, bottom, vx, vy, vz, bounce; public bool solid = true; }
+  public class Plat { public float x, z, r, top, bottom, vx, vy, vz, bounce, bounceT; public bool solid = true; }
   public class Ramp { public Vector3 a, b; public float w; }
 
   public static class Data {
