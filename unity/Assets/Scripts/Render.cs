@@ -17,6 +17,7 @@ namespace Wisp {
     class Turf { public Vector3 c; public float r; public GameObject[] part = new GameObject[3]; } static readonly List<Turf> turf = new List<Turf>(); static readonly float[] Reach = { 105, 58, 30 };
 
     // ---------- building ----------
+    public static void Forget() { far.Clear(); trees.Clear(); turf.Clear(); treeAt = 0; }
     public static void Init() {
       SunDir = Data.Spot("sun").normalized; bakDir = Data.Spot("sundir").normalized;
       Color ac = Mats.Hex(0x8792ad), bc = Mats.Hex(0xfff0dc), a = Mats.Hex(0x3a4563), b = Mats.Hex(0xe8a98c); for (int i = 0; i < 3; i++) { shA[i] = a[i] / ac[i]; shB[i] = b[i] / bc[i]; }

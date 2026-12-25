@@ -56,7 +56,7 @@ namespace Wisp {
       foreach (var b in G.braziers) if (!b.lit && Vector3.Distance(b.top, p) < r + 1.2f) { b.Light(); hit = true; } foreach (var b in G.brambles) if (b.state == 0 && World.Flat(b.pos, p) < r + 1.3f && Mathf.Abs(b.pos.y + 1.5f - p.y) < r + 2.5f) hit |= b.Ignite();
       foreach (var t in G.torches) if (Vector3.Distance(t.top, p) < r + 1.3f) hit |= t.Fill(); foreach (var k in G.kindling) if (Vector3.Distance(k.top, p) < r + 1.6f) hit |= k.Ignite(); foreach (var l in G.lanterns) if (Vector3.Distance(l.Top, p) < r + 1.5f) hit |= l.Ignite();
       if (dmg > 0) foreach (var g in G.glooms) if (!g.dead && World.Flat(g.pos, p) < r + 0.9f && Mathf.Abs(g.pos.y + 0.8f - p.y) < r + 1.4f) { g.Damage(dmg, p); hit = true; } return hit; }
-    public bool WaterAt(Vector3 p, float r) { bool hit = false, Near(Vector3 q, float rr, float dy = 5) => World.Flat(q, p) < rr && Mathf.Abs(q.y - p.y) < dy;
+    public bool WaterAt(Vector3 p, float r) { bool hit = false; bool Near(Vector3 q, float rr, float dy = 5) => World.Flat(q, p) < rr && Mathf.Abs(q.y - p.y) < dy;
       foreach (var s in G.seeds) if (!s.grown && Near(s.pos, r)) hit |= s.Grow(); foreach (var b in G.brambles) if (Near(b.pos, r + 1)) hit |= b.Douse(); foreach (var g in G.glooms) if (!g.dead && Near(g.pos, r + 0.6f)) { g.soak = 5; g.hitT = 0.2f; hit = true; } foreach (var t in G.torches) if (Near(t.pos, r + 1.2f)) hit |= t.Out(); foreach (var k in G.kindling) if (Near(k.pos, r + 1.5f)) hit |= k.Douse(); foreach (var l in G.lanterns) if (Near(l.pos, r + 1.4f, 4)) hit |= l.Douse();
       foreach (var w in whirls) if (Near(w.pos, r + 2, 16)) { w.life = Mathf.Min(w.life, 0.05f); Fx.Burst(w.pos + Vector3.up * 2, 50, 0xe8f4ff, 7, 1.2f, 0.9f, false, 4); hit = true; } return hit; }
 

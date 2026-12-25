@@ -42,7 +42,7 @@ namespace Wisp {
     static readonly VertexAttributeDescriptor[] Layout = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm16, 4),
       new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float16, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float16, 4) };
 
-    public static void Load() {
+    static bool loaded; public static void Load() { if (loaded) return; loaded = true;
       if (Mats.Count > 0) return; var asset = Resources.Load<TextAsset>("world"); byte[] all;
       using (var z = new GZipStream(new MemoryStream(asset.bytes), CompressionMode.Decompress)) using (var m = new MemoryStream()) { z.CopyTo(m); all = m.ToArray(); }
       Resources.UnloadAsset(asset); r = new BinaryReader(new MemoryStream(all));

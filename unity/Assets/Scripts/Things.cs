@@ -47,7 +47,7 @@ namespace Wisp {
 
   public class Gloomling { public Vector3 pos, vel; public int hp = 2; public bool dead, air; public float soak, stun, frozen, hitT; readonly Vector3 home; float t = Random.value * 9, wander = Random.value * 6.28f; readonly Model m; readonly Transform body, ice; readonly Material mat; bool white;
     public Gloomling(Vector3 p) { pos = home = p; m = Model.Make("gloomling"); m.Pos = p; body = m["body"]; ice = m["ice"]; mat = m.Own("body"); }
-    public Vector3 Mid => pos + Vector3.up * 0.8f;
+    public void Hide() => m.On = false; public Vector3 Mid => pos + Vector3.up * 0.8f;
     public void Damage(int n, Vector3 from, float knock = 9) { if (dead) return; if (frozen > 0) { Fx.Burst(Mid, 40, 0xdff6ff, 9, 0.8f, 0.5f); Sound.Play("ice"); frozen = 0; Die(true); return; } if (soak > 0) n++; hp -= n; hitT = 0.25f; Sound.Play("hit"); float dx = pos.x - from.x, dz = pos.z - from.z, d = World.Hyp(dx, dz); if (d < 0.01f) d = 1; vel = new Vector3(dx / d * knock, 6, dz / d * knock); air = true; Fx.Burst(Mid, 10, 0xb9a2ff, 4, 0.4f, 0.4f); if (hp <= 0) Die(true); }
     public void Freeze() { if (dead) return; frozen = stun = 6; soak = 0; ice.gameObject.SetActive(true); air = true; vel = Vector3.zero; Sound.Play("ice"); Fx.Burst(Mid, 20, 0xdff6ff, 4, 0.6f, 0.4f); G.HintOnce("frozen", "Wind froze the soaked gloomling. One more hit of anything will shatter it.", 7); }
     public void Die(bool drop) { if (dead) return; dead = true; m.On = false; Sound.Play("pop"); Fx.Burst(Mid, 26, 0x6a4fb0, 6, 0.7f, 0.6f); Fx.Burst(Mid, 12, 0xfff0a8, 3, 0.9f, 0.35f, false, 2); if (drop) for (int i = 0; i < 3; i++) G.motes.Add(pos + new Vector3(Fx.S(0.8f), 1.2f, Fx.S(0.8f))); else G.AddMotes(3); }

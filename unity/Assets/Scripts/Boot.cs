@@ -4,5 +4,5 @@ using UnityEngine;
 public static class Boot
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Go() { Debug.Log("Wispwild " + Application.version + " on " + SystemInfo.graphicsDeviceName + " " + SystemInfo.graphicsDeviceVersion); }
+    static void Go() { Debug.Log("Wispwild " + Application.version + " on " + SystemInfo.graphicsDeviceName + " " + SystemInfo.graphicsDeviceVersion); Wisp.Game.Go(); }
 }

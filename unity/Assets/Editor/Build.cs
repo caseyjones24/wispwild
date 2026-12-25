@@ -18,6 +18,9 @@ public static class Build
         PlayerSettings.SplashScreen.showUnityLogo = false;
         if (!File.Exists(Scene)) { var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); EditorSceneManager.SaveScene(s, Scene); }
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
+        // controllers and keyboard through the Input System package
+        var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]); var h = ps.FindProperty("activeInputHandler"); if (h != null && h.intValue != 1) { h.intValue = 1; ps.ApplyModifiedPropertiesWithoutUndo(); }
+        PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720; PlayerSettings.resizableWindow = true;
         AssetDatabase.SaveAssets();
     }
 
@@ -39,9 +42,18 @@ public static class Build
         Make(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, "Build/Windows/Wispwild.exe");
     }
 
+    // On the Xbox a game that asks for this gets 5 GB of memory and the whole graphics chip, not the small share of an app.
+    static void AskForAll(string path)
+    {
+        var f = path + "/Wispwild/Package.appxmanifest"; var x = File.ReadAllText(f); if (x.Contains("expandedResources")) return;
+        const string ns = "http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"; if (!x.Contains("xmlns:rescap=")) { int i = x.IndexOf("<Package ") + 9; x = x.Insert(i, "xmlns:rescap=\"" + ns + "\" "); }
+        const string cap = "<rescap:Capability Name=\"expandedResources\" />"; int c = x.IndexOf("<Capabilities>"); x = c >= 0 ? x.Insert(c + 14, "\n    " + cap) : x.Replace("</Package>", "  <Capabilities>\n    " + cap + "\n  </Capabilities>\n</Package>"); File.WriteAllText(f, x); Debug.Log("MANIFEST asks for expandedResources");
+    }
+
     static void Make(BuildTarget t, BuildTargetGroup g, string path)
     {
         var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = t, targetGroup = g, locationPathName = path });
+        if (t == BuildTarget.WSAPlayer && r.summary.result == BuildResult.Succeeded) AskForAll(path);
         Debug.Log("RESULT " + r.summary.result + " errors " + r.summary.totalErrors + " seconds " + (int)r.summary.totalTime.TotalSeconds);
         EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);
     }
