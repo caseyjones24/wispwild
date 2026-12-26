@@ -75,17 +75,18 @@ Post.shader already has it (pass 0, used in pass 4, as Picture.Finish calls it),
 |---|---|---|
 | WLit | `PLAIN K_LIT K_LEAF K_ROCK K_ROCKT K_ROCKS`, each with and without `MANY` | props, trees, rocks; `K_ROCKS` is the glossy boulder with a picture |
 | WGround | `K_TURF K_SAND K_SNOW K_SLAB K_DUST K_ROCKV` | the ground, tall rock |
-| WFoe | `K_HIDE K_GLOOM K_CRUST K_HEART` | creatures, slag, the heartstone on Low |
+| WFoe | `K_HIDE K_GLOOM K_CRUST K_HEART`, each with and without `MANY` | creatures, slag, the heartstone on Low; `K_HIDE MANY` is a group with a pattern on it (Highwick) |
 | WShiny | `K_PLAIN K_LIT K_HEART` | three's Standard material: glass, ice, gold, the heartstone |
 | WCast | none, `PLAIN` | people; `PLAIN` on Low |
 | WEye | | eyes |
 | WBasic | none, `MANY` | unlit things, lines, sprites |
-| WPoints | | sparks, stars |
+| WPoints | | sparks, stars; `_Spark=2` is Duskmoor's lights, each with its own colour and size |
 | WSky WSea WWater WGrass | | |
-| WAir | `K_BEAM K_VEIL K_AURORA K_WISP K_FLAME K_NIGHT K_CAGE` | light and air; the one wireframe |
+| WLantern | | the Lantern Sea: moves with the swell, grey while its heart sleeps |
+| WAir | `K_BEAM K_VEIL K_AURORA K_WISP K_FLAME K_NIGHT K_CAGE K_RACE K_DOME` | light and air; the one wireframe; the water in Mistmere's flumes; Duskmoor's dome (which has a clock of its own: `Looks.OwnTime`) |
 | WShadow | | the sun's map |
 
-43 variants. `W.cginc`: what all share. `WSurf.cginc`: everything the sun shines on. `WEnv.cginc`: the painted sky that gold and cloth mirror. On Low, `LookAt.plain` turns ground, rock, hide and props into `PLAIN`.
+50 variants. `W.cginc`: what all share. `WSurf.cginc`: everything the sun shines on. `WEnv.cginc`: the painted sky that gold and cloth mirror. On Low, `LookAt.plain` turns ground, rock, hide and props into `PLAIN`.
 A surface not in the list gets plain light and one line in the log ("unknown look: ...").
 
 ## Checks
@@ -238,6 +239,10 @@ Where 99 in 100 is above .005 it is a few dots at edges, in shadow lines, or in 
 | Shader | 0x9042333a | mesh |  | front | normal, yes | no | 21 | 01 | 1296 | 40 places | WAir K_WISP |
 | Shader | 0xa1dec167 | mesh |  | both | add, no | no | 17 | 01 | 162 | 40 places | WAir K_VEIL |
 | Shader | 0xb2e8ce05 | mesh |  | front | normal, no | no | -5 | 01 | 162 | 40 places | WSea |
+| Shader | 0x0a89bf8b | | | | | | | | | reed | WLantern |
+| Shader | 0x85c404b6 | | | | | | | | | mist | WAir K_RACE |
+| Shader | 0xc268f9ca | | | | | | | | | dusk | WAir K_DOME |
+| Shader | 0x64c7c5de | points | | | | | | | | dusk, hush | WPoints (_Spark=2) |
 | Shader | 0x1365aef5 | mesh |  | front | normal, no | no | 0 | 01 | 54 | star map | WAir K_NIGHT |
 | Shader | 0xd05563cc | points |  | front | custom:201,205, no | no | 20 | 01 | 162 | 40 places | WPoints (_Spark=1) |
 | Shader | 0xeedf9f55 | mesh |  | front | normal, no | no | 7 | 01 | 248 | 40 places | WAir K_FLAME (_FlameK=0.62 _FlameA=0.95) |

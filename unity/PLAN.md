@@ -8,10 +8,10 @@ The game logic is **translated by a tool**, not rewritten by hand. `src/` stays 
 
 Status: **built and toured on Windows with no faults, packaged for the Xbox, not yet run there** (`HANDOFF.md` has the figures).
 
-- Emberfall and 37 other places, 380 steps each: the same as the browser version, position by position.
+- All 40 places of the live game at 0ccdcf1, 380 steps each: the same as the browser version, position by position.
 - 38 random play sessions of about 1600 steps, one per world, comparing the player, the foes, the save and every word on the screen: the same. The page, laid out again from nothing after every look, comes out in the same places.
 - 12 sessions of 4000 steps in the build as it ships: no faults.
-- These comparisons use `--exact`. The real build has one deliberate difference: enemies roughly a hundred paces away or more think every eighth step (marked `loose` in `tools/translate/faster.json`).
+- These comparisons use `--exact`. The real build differs on purpose in a few places (all marked `loose` in `tools/translate/faster.json`): enemies roughly a hundred paces away or more think every eighth step; behind the title the hero is turned to a side that is open, the Hush stays asleep and no name card shows; the save line names every place; and the menus say "starts again" where the browser says "reloads".
 
 ## Speed, measured in the container
 
