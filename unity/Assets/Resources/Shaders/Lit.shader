@@ -49,6 +49,9 @@ Shader "Wisp/Lit" {
 
     float4 frag(V i, bool front : SV_IsFrontFace) : SV_Target {
       float3 p = i.tw.xyz, n = normalize(i.tn), c = i.c, vd = normalize(_CamT - p); float dist = distance(p, _CamT);
+      #if K_LEAF || K_ROCK || K_ROCKV
+        seeThrough(p, i.p.xy);
+      #endif
       #if !K_LEAF
         if (!front) n = -n;
       #endif

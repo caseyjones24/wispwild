@@ -4,5 +4,10 @@ using UnityEngine;
 public static class Boot
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void Go() { Debug.Log("Wispwild " + Application.version + " on " + SystemInfo.graphicsDeviceName + " " + SystemInfo.graphicsDeviceVersion); Wisp.Game.Go(); }
+    static void Go() {
+#if ENABLE_WINMD_SUPPORT
+        // On the Xbox: use the whole television, not the part inside a border.
+        UnityEngine.WSA.Application.InvokeOnUIThread(() => { try { Windows.UI.ViewManagement.ApplicationView.GetForCurrentView().SetDesiredBoundsMode(Windows.UI.ViewManagement.ApplicationViewBoundsMode.UseCoreWindow); } catch (System.Exception e) { Debug.Log("bounds: " + e.Message); } }, false);
+#endif
+        Debug.Log("Wispwild " + Application.version + " on " + SystemInfo.graphicsDeviceName + " " + SystemInfo.graphicsDeviceVersion); Wisp.Game.Go(); }
 }

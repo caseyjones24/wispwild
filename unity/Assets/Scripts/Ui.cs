@@ -71,8 +71,9 @@ namespace Wisp {
     public static void Pop(string b) { int i = b == "Y" ? 0 : b == "X" ? 1 : 2; if (i < pops.Count) pops[i] = 1; }
     static void Panelled(RectTransform r, RectTransform inner, string text, float size, float maxW, float ay, float y) { var s = Rich(inner, text, size, maxW, false, Paper); Put(r, 0.5f, ay, 0, y, s.x + 5, s.y + 1.4f); Put(inner, 0.5f, 0.5f, 0, 0, s.x, s.y); }
     public static void Objective(string text, float secs = 7) { Panelled(objective, objIn, text, 2.9f, 100, 1, -5); objT = secs; }
-    public static void Hint(string text, float secs = 8) { Panelled(hint, hintIn, text, 2.5f, 108, 0, 3); hintT = secs; }
-    public static void Prompt(string text) { if (text == lastPrompt) return; lastPrompt = text; prompt.gameObject.SetActive(text != null); if (text != null) Panelled(prompt, promptIn, text, 2.9f, 100, 0, 14); }
+    public static void Hint(string text, float secs = 8) { Panelled(hint, hintIn, text, 2.5f, 84, 0, 5); hintT = secs; } // clear of the spells on the right
+    public static void Prompt(string text) { if (text == lastPrompt) return; lastPrompt = text; prompt.gameObject.SetActive(text != null); if (text != null) Panelled(prompt, promptIn, text, 2.9f, 100, 0, 14.6f); }
+    public static void Hush() { objT = hintT = 0; } // what it said is done
     public static void Banner(string small, string big, string sub = "") { bSmall.text = small; bBig.text = big; bSub.text = sub; bannerT = 4.6f; }
     public static void Flash(float a, int hex) { fade.color = C(hex, a); fadeA = a; fadeTo = 0; fadeV = 1 / 1.6f; } public static void Fade(float to, float secs, int hex = 0x0b0f1a) { fade.color = C(hex, fadeA); fadeTo = to; fadeV = 1 / secs; }
 
@@ -85,7 +86,7 @@ namespace Wisp {
     // ---------- menus ----------
     static List<Item> items; static int sel; static bool onTitle; static float repeat; static readonly List<(RectTransform r, Text t, Image bar)> rows = new List<(RectTransform, Text, Image)>(); static Action back; static string pageNow; static RectTransform titleList;
     public static bool Open => items != null; public static bool HudOn { set => hudG.alpha = value ? 1 : 0; }
-    public static void Title(List<Item> l) { onTitle = true; title.gameObject.SetActive(true); titleG.alpha = 1; if (!titleList) { titleList = Put(Rect(title), 0, 0.5f, 12.5f, -13, 60, 40); titlePage = Put(Rect(title), 0, 0.5f, 60, -13, 90, 40); } Clear(titlePage); Build(titleList, l, 3.8f, null); }
+    public static void Title(List<Item> l) { onTitle = true; title.gameObject.SetActive(true); titleG.alpha = 1; if (!titleList) { titleList = Put(Rect(title), 0, 0.5f, 12.5f, -20, 60, 40); titlePage = Put(Rect(title), 0, 0.5f, 60, -20, 90, 40); } Clear(titlePage); Build(titleList, l, 3.8f, null); }
     static RectTransform titlePage; public static void Menu(string name, List<Item> l, Action onBack) { onTitle = false; menu.gameObject.SetActive(true); menuName.text = name; Clear(pageR); Build(list, l, 3.3f, onBack); }
     static void Build(RectTransform on, List<Item> l, float size, Action onBack) { items = l; sel = 0; back = onBack; pageNow = null; Clear(on); rows.Clear(); for (int i = 0; i < l.Count; i++) { var r = Put(Rect(on), 0, 1, 0, -i * size * 1.75f, 40, size * 1.6f); var bar = Img(r, null, Amber); Put(bar.rectTransform, 0, 0.5f, 0, 0, 0.45f, size * 1.2f); var t = Shade(Txt(r, l[i].label(), size, med, Paper, TextAnchor.MiddleLeft)); Put(t.rectTransform, 0, 0.5f, 2.4f, 0, 60, size * 1.6f); rows.Add((r, t, bar)); } }
     public static void Close() { items = null; menu.gameObject.SetActive(false); title.gameObject.SetActive(false); }

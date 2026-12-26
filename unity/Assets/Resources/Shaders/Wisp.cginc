@@ -29,6 +29,10 @@ float sunShadow(float3 tw, float3 tn) {
   k += UNITY_SAMPLE_SHADOW(_SunShadow, float3(s.xy + float2(t.x, t.y * 0.4), s.z)); k += UNITY_SAMPLE_SHADOW(_SunShadow, float3(s.xy + float2(-t.x * 0.4, t.y), s.z));
   k += UNITY_SAMPLE_SHADOW(_SunShadow, float3(s.xy - float2(t.x, t.y * 0.4), s.z)); k += UNITY_SAMPLE_SHADOW(_SunShadow, float3(s.xy + float2(t.x * 0.4, -t.y), s.z));
   return lerp(k / 6.0, 1.0, smoothstep(0.42, 0.495, max(e.x, e.y))); }
+// Whatever stands between you and the hero (a crown of leaves, a rock, a stone pillar) thins out in a fine grain, so that he is never lost.
+void seeThrough(float3 tw, float2 px) { float3 v = _Player + float3(0, 1, 0) - _CamT, q = tw - _CamT; float far = length(v), along = dot(q, v / far), off = length(q - v / far * along);
+  float k = (1.0 - smoothstep(0.9, 2.0, off)) * (1.0 - smoothstep(far - 2.4, far - 1.3, along)) * smoothstep(_Player.y + 0.05, _Player.y + 0.4, tw.y); k = max(k, 1.0 - smoothstep(1.0, 2.6, length(q)));
+  clip(frac(52.9829189 * frac(dot(floor(px), float2(0.06711056, 0.00583715)))) - k * 0.92); }
 float3 hemiLight(float3 tn) { return lerp(_HemiGround, _HemiSky, tn.y * 0.5 + 0.5); }
 
 float h31(float3 p) { p = frac(p * float3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return frac((p.x + p.y) * p.z); }

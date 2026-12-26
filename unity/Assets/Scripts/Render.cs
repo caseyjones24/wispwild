@@ -87,9 +87,16 @@ namespace Wisp {
       foreach (var g in turf) { float d = World.Hyp(g.c.x - p.x, g.c.z - p.z) - g.r; for (int i = 0; i < 3; i++) { var o = g.part[i]; if (!o) continue; bool on = d < Reach[i] + (o.activeSelf ? 3 : 0); if (o.activeSelf != on) o.SetActive(on); } } }
 
     // ---------- the target, and how sharp it is ----------
-    static readonly int[] Steps = { 1080, 972, 900, 810, 720, 648 }; static int step = 0, w, h; static float slow, fast, hold = 4; public static int Fixed; public static float Ms = 16; public static int Lines => rt ? rt.height : 0;
+    static readonly int[] Steps = { 1080, 972, 900, 810, 720, 648 }; static int step =
+#if UNITY_WSA && !UNITY_EDITOR
+      2,
+#else
+      0,
+#endif
+      w, h; public static bool Thirty { get; private set; } // Thirty: thirty even frames a second, for a machine that cannot hold sixty
+    static float slow, fast, hold = 4; public static int Fixed; public static float Ms = 16; public static int Lines => rt ? rt.height : 0;
     static void Sharpen() { Ms = Mathf.Lerp(Ms, Time.unscaledDeltaTime * 1000, 0.05f); if (Fixed == 0 && (hold -= Time.unscaledDeltaTime) < 0) { // fewer lines when frames run late, more again when there is time to spare
-          if (Ms > 18.5f) { slow += Time.unscaledDeltaTime; fast = 0; } else if (Ms < 17.2f) { fast += Time.unscaledDeltaTime; slow = 0; } else slow = fast = 0; if (slow > 0.8f && step < Steps.Length - 1) { step++; slow = 0; hold = 1.5f; tries++; } else if (fast > 12 + tries * 8 && step > 0) { step--; fast = 0; hold = 1.5f; } }
+          float goal = Thirty ? 33.3f : 16.7f; if (Ms > goal * 1.11f) { slow += Time.unscaledDeltaTime; fast = 0; } else if (Ms < goal * 1.03f) { fast += Time.unscaledDeltaTime; slow = 0; } else slow = fast = 0; if (slow > 0.8f && step < Steps.Length - 1) { step++; slow = 0; hold = 1.5f; tries++; } else if (slow > 1.5f && !Thirty) { Thirty = true; QualitySettings.vSyncCount = 2; step = 2; slow = 0; hold = 3; tries = 0; } else if (fast > 12 + tries * 8 && step > 0) { step--; fast = 0; hold = 1.5f; } }
       int lines = Mathf.Min(Fixed > 0 ? Fixed : Steps[step], Mathf.Max(Screen.height, 360)), wide = Mathf.RoundToInt(lines * (float)Screen.width / Mathf.Max(1, Screen.height)); if (rt && lines == h && wide == w) return; w = wide; h = lines;
       if (rt) { cam.targetTexture = null; rt.Release(); UnityEngine.Object.Destroy(rt); } rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGBHalf) { antiAliasing = 2, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, useMipMap = false }; rt.Create(); cam.targetTexture = rt; }
     static int tries;
