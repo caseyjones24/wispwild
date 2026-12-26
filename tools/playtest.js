@@ -47,7 +47,7 @@ const { chromium } = require('playwright');
   check('ember lights brazier 1', r.lit, JSON.stringify(r));
   await ev(() => __sim(240)); await shot('s2-brazier');
   // gloomling: hurts player, flees light, dies to 2 bolts
-  r = await ev(() => { __G.peace = false; const g = __G.gloomlings[2]; T.tp(g.pos.x + 1, g.pos.y + 0.5, g.pos.z); const hp0 = __G.player.hp; __sim(40); const hp1 = __G.player.hp; __G.player.hp = 3; __G.player.iframes = 9; T.tp(g.pos.x + 7, g.pos.y + 0.5, g.pos.z); for (let i = 0; i < 4 && !g.dead; i++) { T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); } __G.peace = true; return { hp0, hp1, dead: g.dead, motes: __G.state.motes }; });
+  r = await ev(() => { __G.peace = false; const g = __G.gloomlings[2]; T.tp(g.pos.x + 1, g.pos.y + 0.5, g.pos.z); const hp0 = __G.player.hp; let hp1 = hp0; for (let i = 0; i < 300 && hp1 === hp0; i++) { __sim(1); hp1 = __G.player.hp; } /* it crouches, then lunges */ __G.player.hp = 3; __G.player.iframes = 9; T.tp(g.pos.x + 7, g.pos.y + 0.5, g.pos.z); for (let i = 0; i < 4 && !g.dead; i++) { T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); } __G.peace = true; return { hp0, hp1, dead: g.dead, motes: __G.state.motes }; });
   check('gloomling hurts, then dies to ember', r.hp1 < r.hp0 && r.dead, JSON.stringify(r));
   // brambles + brazier 2
   r = await ev(() => { [3, 5, 9].forEach((i) => __G.gloomlings[i].die(__G, false)); const b = __G.braziers[1]; T.tp(b.pos.x, b.pos.y + 1.5, b.pos.z + 12); T.face(b.pos.x, b.pos.z); __sim(1, { press: ['spell1'] }); __sim(420); const burnt = __G.brambles.filter((x) => x.state === 2).length; T.face(b.pos.x, b.pos.z); __sim(1, { press: ['spell1'] }); __sim(80); return { burnt, lit: b.lit }; });

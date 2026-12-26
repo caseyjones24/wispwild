@@ -14,6 +14,10 @@ Changes after the owner's third request (each island should feel like its own le
 
 Not yet done: nobody has played the new content with a controller. The ring-run limits (18, 26 and 34 seconds, about 1.5 times a scripted bot's time) are guesses, as are the wind-road spacing and the vent height (16). The six-reviewer bug hunt mentioned in older notes was never rerun.
 
+## Fights on Emberfall (branch `claude/emberfall-fights`, waiting for the owner's verdict)
+
+Emberfall's plain gloomlings (`fighter` in `entities.js`: isle `main`, class `Gloomling` itself, so not Chiefs or other isles) fight in turns: `notice`, stalk and circle, `tell` (0.62 s crouched and glowing), `lunge` (0.5 s), `rest`. One attacks at a time (`G.gloomTurn`, then a `G.gloomRest` pause). They hurt only in the lunge. A dodge as it arrives (`beaten`) makes it trip onto its back (`down`, `open`): one spark finishes it for 5 motes, and you may dodge again at once. A lunge into a tree, rock or raised pillar (`bonk`) does the same; off the edge it falls. A hit breaks the crouch. `G.hitStop(t)` and `G.slowMo(t)` slow `update()` for a moment. If the owner likes it, widen `fighter` to the other isles. The owner disliked the hero's hood: the hero's stages now wear `hair_short` and `ears` instead.
+
 ## The story (read `STORY.md` before touching any text)
 
 The owner said the story is the most important thing about the game and asked for a new direction: every world used to open the next in a line of 26, the game thanked you for playing after five of them, and nobody learned anything on the way. Now:

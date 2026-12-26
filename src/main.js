@@ -155,6 +155,9 @@ const G = { quality,
   scene, camera, time: 0, platforms: [], player: null, MAIN_Y: 2, MIST_Y: 4, dark: 0, darkT: 0, region: 'home', mode: 'loading', cut: null, ferry: null, warm: 0, shakeAmt: 0,
   state: freshState(),
   shake(a) { this.shakeAmt = Math.max(this.shakeAmt, a); },
+  stopT: 0, slowT: 0, gloomTurn: null, gloomRest: 0,
+  hitStop(t) { this.stopT = Math.max(this.stopT, t); }, // a blow lands: play all but stands still for a moment
+  slowMo(t) { this.slowT = Math.max(this.slowT, t); }, // a last-instant dodge: a breath of slow motion
   addMotes(n) { n = Math.round(n * (this.moteMul || 1)); this.state.motes += n; for (let i = 0; i < n; i++) sfx('mote'); ui.motes(this.state.motes); queueSave(); },
   banner(a, b, c) { ui.banner(a, b, c); },
   hearts() { return ORDER.map((id) => this.heartOf[id]).concat(this.sun ? [this.sun.heart] : []); },
@@ -171,6 +174,7 @@ const G = { quality,
   },
   hintOnce(key, text, secs = 8) { if (this.state.seen[key]) return; this.state.seen[key] = 1; ui.hint(text, secs); },
   onArenaLamp() { rumble(0.5, 0.5, 200); const n = this.arenaLamps.filter((l) => l.lit).length; if (n < 4) ui.objective(`Light the four lamps around the Hush &nbsp; ${n} / 4`, 6); },
+  onNearDodge() { rumble(0.25, 0.6, 120); G.player.dodgeCd = Math.min(G.player.dodgeCd, 0.15); }, // you may dodge again at once
   onHushWakes() { ui.banner('the last dark', 'The Hush', 'Fire for the braziers, water for the springs'); ui.objective('Light the four lamps around the Hush &nbsp; 0 / 4', 10); sfx('terra'); this.shake(0.6); },
   onHushRises(h) {
     ui.hint('The Hush rises and snuffs the lamps. Light them again.', 6); this.shake(0.6); rumble(1, 0.6, 400);
@@ -618,6 +622,7 @@ function updateLook(dt) {
 
 // ---------- main update ----------
 function update(dt) {
+  if (G.stopT > 0) { G.stopT -= dt; dt *= 0.08; } else if (G.slowT > 0) { G.slowT -= dt; dt *= 0.35; } G.gloomRest = Math.max(0, G.gloomRest - dt); if (G.gloomTurn?.dead) G.gloomTurn = null;
   G.time += dt; U.uTime.value = G.time; if (G.mode === 'play' && !ui.pause.open) G.state.playSecs = (G.state.playSecs || 0) + dt;
   const pl = G.player, s = G.state;
   if (G.mode === 'title') {
