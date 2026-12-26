@@ -2,3 +2,5 @@ node_modules/
 *.log
 .DS_Store
 tools/*.png
+# pictures tools/playtest.js leaves in the root folder
+/*.png
