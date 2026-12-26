@@ -9,7 +9,7 @@ import { Hollin } from './hollin.js';
 import { Fair } from './fair.js';
 
 export class Lands {
-  constructor(G) { G.lands = this; this.wick = new Wick(G); this.reed = new LowSea(G); this.down = new Downs(G); this.holl = new Hollin(G); this.fair = new Fair(G); this.list = [this.wick, this.reed, this.down, this.holl, this.fair]; }
+  constructor(G) { this.G = G; G.lands = this; this.wick = new Wick(G); this.reed = new LowSea(G); this.down = new Downs(G); this.holl = new Hollin(G); this.fair = new Fair(G); this.list = [this.wick, this.reed, this.down, this.holl, this.fair]; }
   hearts() { return this.list.map((l) => l.heart); }
   lights() { return this.list.flatMap((l) => l.lights()); }
   get boss() { return this.list.map((l) => l.boss).find(Boolean) || null; }
@@ -19,6 +19,7 @@ export class Lands {
   cast(kind) { return this.list.some((l) => l.cast?.(kind)); } // spells cast from a hare or a house go to it first
   goals(level) { for (const l of this.list) if (l.lv === level) return l.goals(level); return null; }
   next(level) { for (const l of this.list) if (l.lv === level) return l.next(); return null; }
-  at(who) { for (const l of this.list) { const p = l.at(who); if (p) return p; } return null; }
-  named(who) { for (const l of this.list) { const n = l.named(who); if (n) return n; } return null; }
+  near() { const lv = this.G.level; return [...this.list].sort((a, b) => (b.lv === lv) - (a.lv === lv)); } // the land you are in answers first
+  at(who) { for (const l of this.near()) { const p = l.at(who); if (p) return p; } return null; }
+  named(who) { for (const l of this.near()) { const n = l.named(who); if (n) return n; } return null; }
 }

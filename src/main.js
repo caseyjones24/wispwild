@@ -621,6 +621,7 @@ function updateLook(dt) {
   // sky, fog and sun are warm wherever the land is awake, and cool again out in the dark
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const cover = (h) => h.wave > 1 ? 1 - sm(h.wave - 14, h.wave + 22, Math.hypot(pl.pos.x - h.pos.x, pl.pos.z - h.pos.z)) : 0;
+  const night = G.level === 'holl' && !s.holl?.open; if (s.heart3 && !G.cut) U.uGlobal.value = night ? 0 : 1; // Hollin End is dark until she is found, whatever else is awake
   let want = Math.max(...G.hearts().map(cover), U.uGlobal.value); if (s.lighthouse) want = Math.max(want, 0.7 * (1 - sm(22, 48, Math.hypot(pl.pos.x - world.lighthouse.position.x, pl.pos.z - world.lighthouse.position.z))));
   G.warm += (want - G.warm) * Math.min(1, dt * 1.3); const k = G.warm; skyWarm.value = k; setAwake(k > 0.5 ? 1 : 0);
   // Mistmere's lake rises once its three springs run
