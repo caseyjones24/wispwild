@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/entities.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_entities {
 static readonly Site[] S = new Site[3116];
 static readonly Lit L0 = new Lit(N.ember, N.gale, N.terra, N.tide);

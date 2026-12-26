@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/crag.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_crag {
 static readonly Site[] S = new Site[239];
 static readonly Lit L0 = new Lit(N.main, N.mist, N.gale, N.dusk, N.hush, N.cap, N.echo, N.prism, N.storm, N.wool, N.clock, N.tee, N.tind, N.bub, N.tide, N.rime, N.gliss, N.bloom, N.dune, N.ring, N.year, N.weir, N.trun, N.lode, N.slip, N.sway, N.span, N.mum, N.moon, N.cinder, N.sun);

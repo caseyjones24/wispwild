@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/spells.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_spells {
 static readonly Site[] S = new Site[1605];
 static readonly Lit L0 = new Lit(N.ember, N.gale, N.terra, N.tide, N.combo);
@@ -658,7 +660,7 @@ return (Val)(false);
 }
 public static Val Spells_24_update(Val self, Val dt_238) { Val G_239 = J.Get(self, N.G, ref S[889]);
 Val pl_240 = J.Get(G_239, N.player, ref S[890]);
-{ Arr t84 = J.Keys(J.Get(self, N.cd, ref S[891])); for (int it84 = 0; it84 < t84.n; it84++) { string k_241 = J.S(t84.a[it84]);
+{ Arr t84 = J.Walk(J.Get(self, N.cd, ref S[891])); for (int it84 = 0; it84 < t84.n; it84++) { string k_241 = J.S(t84.a[it84]);
 { _ = J.SetK(J.Get(self, N.cd, ref S[897]), k_241, Lib.Max(0d, (J.N(J.GetK(J.Get(self, N.cd, ref S[893]), k_241)) - (((J.N(dt_238) * (J.NN(out Val t86, J.Get(G_239, N.cdRate, ref S[894])) ? J.N(t86) : 1d)) * ((k_241 == "combo") ? (J.NN(out Val t87, J.Get(G_239, N.comboRate, ref S[895])) ? J.N(t87) : 1d) : 1d)) * (((k_241 == "tide") && J.T(J.Get(G_239, N.gourd, ref S[896]))) ? 2d : 1d)))));
 } } }
 { double i_242 = (J.Len(J.Get(self, N.splashes, ref S[898])) - 1d);

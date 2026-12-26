@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/roundhouse.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_roundhouse {
 static readonly Site[] S = new Site[619];
 static readonly Lit L0 = new Lit(N.up, N.h, N.@fixed);

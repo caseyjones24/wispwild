@@ -10,7 +10,7 @@ namespace Wisp.Js {
   public sealed class Arr : Native {
     public Val[] a; public int n; public Arr(Val[] v) { a = v; n = v.Length; } public Arr(Val[] v, int n) { a = v; this.n = n; }
     public Arr Add(Val v) { if (n == a.Length) Array.Resize(ref a, Math.Max(4, n * 2)); a[n++] = v; return this; }
-    public Arr AddAll(Val v) { var w = J.It(v); int m = w.n; for (int i = 0; i < m; i++) Add(w.a[i]); return this; }
+    public Arr AddAll(Val v) { var w = J.It(v); int m = w.n; if (n + m > a.Length) Array.Resize(ref a, n == 0 ? m : Math.Max(n + m, n * 2)); Array.Copy(w.a, 0, a, n, m); n += m; return this; }
     public void Put(int i, Val v) { while (n <= i) Add(default); a[i] = v; }
     public Val[] ToArgs() { var v = new Val[n]; Array.Copy(a, v, n); return v; }
     public string Join(string sep) { var s = new StringBuilder(); for (int i = 0; i < n; i++) { if (i > 0) s.Append(sep); if (!a[i].IsNone) s.Append(J.S(a[i])); } return s.ToString(); }
@@ -120,7 +120,7 @@ namespace Wisp.Js {
     // ---- objects ----
     public static Val Object_assign(Val to, params Val[] from) { if (to.o is Obj t) foreach (var f in from) if (f.o is Obj b) foreach (var k in b.Keys()) { int id = Names.Id(k); t.Set(id, b.Get(id)); } return to; }
     public static Val Object_assign(Arr all) { var v = all.ToArgs(); return Object_assign(v[0], v.Skip(1).ToArray()); }
-    public static Val Object_keys(Val v) => J.Keys(v); public static Val Object_values(Val v) { if (v.o is Arr a) return a.Slice(0, a.n); var r = J.A0(); if (v.o is Obj b) foreach (var k in b.Keys()) r.Add(b.Get(Names.Id(k))); return r; } public static Val Object_entries(Val v) { var r = J.A0(); var k = J.Keys(v); for (int i = 0; i < k.n; i++) r.Add(J.A(k.a[i], J.GetK(v, k.a[i]))); return r; }
+    public static Val Object_keys(Val v) => J.Keys(v); public static Val Object_values(Val v) { if (v.o is Arr a) return a.Slice(0, a.n); if (v.o is Obj p && p.Simple) return new Arr((Val[])p.Values()); var r = J.A0(); if (v.o is Obj b) foreach (var k in b.Keys()) r.Add(b.Get(Names.Id(k))); return r; } public static Val Object_entries(Val v) { var r = J.A0(); var k = J.Keys(v); for (int i = 0; i < k.n; i++) r.Add(J.A(k.a[i], J.GetK(v, k.a[i]))); return r; }
     public static Val Object_fromEntries(Val v) { var r = new Obj(); var l = J.It(v); for (int i = 0; i < l.n; i++) r.PutK(J.At(l.a[i], 0), J.At(l.a[i], 1)); return r; } public static Val Object_defineProperty(Val o, Val k, Val d) { var b = (Obj)d.o; if (b.Has(N.get) || b.Has(N.set)) ((Obj)o.o).Define(Names.Id(J.S(k)), b.Get(N.get).o as Fn, b.Get(N.set).o as Fn); else J.SetK(o, k, b.Get(N.value)); return o; }
     public static Val Array_from(Val v, Val f = default) { Arr r; if (v.o is Arr || v.o is string || v.o is TArr || v.o is JMap) r = J.It(v).Slice(0, int.MaxValue); else { r = new Arr(new Val[(int)J.N(((Obj)v.o).Get(N.length))]); } if (f.o is Fn g) for (int i = 0; i < r.n; i++) r.a[i] = g.Call(default, r.a[i], i); return r; }
     public static Val Array_isArray(Val v) => v.o is Arr; public static Val New_Array(params Val[] v) => v.Length == 1 && v[0].IsNum ? new Arr(new Val[(int)v[0].n]) : new Arr(v); public static Val New_Array(Arr v) => New_Array(v.ToArgs()); public static Val Array(params Val[] v) => New_Array(v);

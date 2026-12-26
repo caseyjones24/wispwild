@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/quests.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_quests {
 static readonly Site[] S = new Site[1633];
 static readonly Lit L0 = new Lit(N.color);
@@ -955,7 +957,7 @@ _ = J.Set(self, N.all, ref S[1337], Lib.Object_values(J.Get(self, N.blossoms, re
 return default(Val);
 }
 public static Val Quests_30_restore(Val self) { Val st_319 = J.Get(J.Get(self, N.G, ref S[1338]), N.state, ref S[1339]);
-{ Arr t76 = J.Keys(J.Get(self, N.blossoms, ref S[1340])); for (int it76 = 0; it76 < t76.n; it76++) { string id_320 = J.S(t76.a[it76]);
+{ Arr t76 = J.Walk(J.Get(self, N.blossoms, ref S[1340])); for (int it76 = 0; it76 < t76.n; it76++) { string id_320 = J.S(t76.a[it76]);
 { if (J.T(J.GetK(J.Get(st_319, N.blossoms, ref S[1341]), id_320))) { _ = J.M(J.GetK(J.Get(self, N.blossoms, ref S[1342]), id_320), N.take, ref S[1343]);
 }
 } } }
@@ -1009,7 +1011,7 @@ _ = J.M(J.Get(G_331, N.ui, ref S[1396]), N.banner, ref S[1397], "heart blossoms"
 _ = J.M(G_331, N.save, ref S[1402]);
 return default(Val);
 }
-public static Val Quests_30_count(Val self) { return (Val)(J.Len(Lib.Object_keys(J.Get(J.Get(J.Get(self, N.G, ref S[1403]), N.state, ref S[1404]), N.blossoms, ref S[1405]))));
+public static Val Quests_30_count(Val self) { return (Val)(J.KeyN(J.Get(J.Get(J.Get(self, N.G, ref S[1403]), N.state, ref S[1404]), N.blossoms, ref S[1405])));
 }
 public static Val Quests_30_countOn(Val self, Val isle_334) { return J.A(J.Len(J.M(J.Get(self, N.all, ref S[1406]), N.filter, ref S[1407], J.F1((_74, b_335) => (J.T(out Val t86, (Val)(J.Eq(J.Get(b_335, N.isle, ref S[1408]), isle_334))) ? J.Get(b_335, N.taken, ref S[1409]) : t86)))), J.Len(J.M(J.Get(self, N.all, ref S[1410]), N.filter, ref S[1411], J.F1((_75, b_336) => (Val)(J.Eq(J.Get(b_336, N.isle, ref S[1412]), isle_334))))));
 }

@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/missions.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_missions {
 static readonly Site[] S = new Site[902];
 static readonly Lit L0 = new Lit(N.main, N.mist, N.gale, N.dusk, N.cinder, N.cspout, N.craft, N.chollow, N.rime, N.clock, N.bub, N.tee, N.sway, N.gliss, N.mum, N.span, N.slip, N.lode, N.trun, N.wool, N.weir, N.tind, N.year, N.ring, N.roll, N.cap, N.echo, N.prism, N.storm, N.dune, N.moon, N.bloom, N.tide);
@@ -388,9 +390,9 @@ public static Val Missions_16_gust(Val self, Val pl_140, Val f_141) { if (((J.T(
 }
 return default(Val);
 }
-public static Val Missions_16_count(Val self) { return (Val)(J.Len(Lib.Object_keys((J.T(out Val t53, J.Get(J.Get(J.Get(self, N.G, ref S[478]), N.state, ref S[479]), N.shards, ref S[480])) ? t53 : (Val)J.O0()))));
+public static Val Missions_16_count(Val self) { return (Val)(J.KeyN((J.T(out Val t53, J.Get(J.Get(J.Get(self, N.G, ref S[478]), N.state, ref S[479]), N.shards, ref S[480])) ? t53 : (Val)J.O0())));
 }
-public static Val Missions_16_total(Val self) { return (Val)(J.Len(Lib.Object_keys(J.Get(self, N.shards, ref S[481]))));
+public static Val Missions_16_total(Val self) { return (Val)(J.KeyN(J.Get(self, N.shards, ref S[481])));
 }
 public static Val Missions_16_open(Val self, Val id_142) { return (Val)(!!J.T(J.GetK(J.Get(J.Get(self, N.G, ref S[482]), N.state, ref S[483]), J.Get(J.GetK(MISSIONS_12, id_142), N.flag, ref S[484]))));
 }
@@ -507,7 +509,7 @@ Val pl_195 = default(Val);
 G_191 = J.Get(self, N.G, ref S[703]);
 id_192 = J.Get(G_191, N.level, ref S[704]);
 st_193 = J.Get(G_191, N.state, ref S[705]);
-{ Arr t65 = J.Keys(J.Get(self, N.shards, ref S[706])); for (int it65 = 0; it65 < t65.n; it65++) { string k_197 = J.S(t65.a[it65]);
+{ Arr t65 = J.Walk(J.Get(self, N.shards, ref S[706])); for (int it65 = 0; it65 < t65.n; it65++) { string k_197 = J.S(t65.a[it65]);
 { Val sh_198 = J.GetK(J.Get(self, N.shards, ref S[707]), k_197);
 if ((!J.T(J.Get(sh_198, N.shown, ref S[708])) || J.T(J.GetK(J.Get(st_193, N.shards, ref S[709]), k_197)))) { continue;
 }

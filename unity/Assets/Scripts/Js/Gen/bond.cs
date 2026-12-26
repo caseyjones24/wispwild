@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/bond.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_bond {
 static readonly Site[] S = new Site[97];
 static readonly Lit L0 = new Lit(N.ember, N.gale, N.terra, N.tide);
@@ -47,7 +49,7 @@ _ = J.Set(s_10, N.bond, ref S[8], (Val)J.O0());
 } } }
 }
 _ = J.Set(s_10, N.evo, ref S[14], (J.T(out Val t3, J.Get(s_10, N.evo, ref S[13])) ? t3 : (Val)J.O0()));
-{ Arr t4 = J.Keys(EVO_5); for (int it4 = 0; it4 < t4.n; it4++) { string k_14 = J.S(t4.a[it4]);
+{ Arr t4 = J.Walk(EVO_5); for (int it4 = 0; it4 < t4.n; it4++) { string k_14 = J.S(t4.a[it4]);
 { _ = J.M(self, N.look, ref S[15], k_14);
 } } }
 return default(Val);

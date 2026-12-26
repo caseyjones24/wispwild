@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/folk.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_folk {
 static readonly Site[] S = new Site[2265];
 static readonly Lit L0 = new Lit(N.ferro, N.brannoch, N.pell, N.marrow, N.tamsin, N.luma, N.sef, N.corra, N.quill, N.wenna, N.wendel, N.ivo, N.marlo, N.posy, N.pim, N.ottilie, N.hobb, N.bram, N.brook, N.hollis, N.aldo, N.tobin, N.coral, N.fennel, N.wynn, N.iris);

@@ -1,13 +1,15 @@
 // Written by unity/tools/translate from src/ui.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_ui {
 static readonly Site[] S = new Site[256];
 static readonly Lit L0 = new Lit(N.ember, N.gale, N.terra, N.tide);
 static readonly Lit L1 = new Lit(N.name, N.color, N.css);
-static readonly Lit L2 = new Lit(N.s2750_, N.s2751_, N.s2752_, N.s2753_, N.s2754_, N.s2755_);
+static readonly Lit L2 = new Lit(N.s2751_, N.s2752_, N.s2753_, N.s2754_, N.s2755_, N.s2756_);
 static readonly Lit L3 = new Lit(N.name, N.css);
 static readonly Lit L4 = new Lit(N.lines, N.i, N.shown, N.name, N.onDone, N.active, N.t);
 static readonly Lit L5 = new Lit(N.dialogueActive, N.showHud, N.hearts, N.motes, N.refreshSlots, N.slots, N.sparks, N.dark, N.boss, N.objective, N.hint, N.prompt, N.banner, N.fadeTo, N.sail, N.sailProgress, N.flash, N.say, N.update, N.loadProgress, N.titleReady, N.titleMenu, N.titleControls, N.hideTitle, N.pause, N.openPause, N.closePause, N.drawPause, N.updatePause, N.error);

@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/wonders.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_wonders {
 static readonly Site[] S = new Site[1217];
 static readonly Lit L0 = new Lit(N.s1647_, N.s1648_, N.s1649_, N.s1650_);
@@ -731,7 +733,7 @@ public static Val Wonders_29_landFish(Val self, Val fish_280) { Val G_281 = J.Ge
 Val W_282 = J.Get(J.Get(G_281, N.state, ref S[901]), N.wonders, ref S[902]);
 bool fresh_283 = !J.T(J.GetK(J.Get(W_282, N.fish, ref S[903]), J.Get(fish_280, N.name, ref S[904])));
 _ = J.SetK(J.Get(W_282, N.fish, ref S[909]), J.Get(fish_280, N.name, ref S[906]), J.Add((J.T(out Val t60, J.GetK(J.Get(W_282, N.fish, ref S[907]), J.Get(fish_280, N.name, ref S[908]))) ? t60 : (Val)(0d)), (Val)(1d)));
-double kinds_284 = J.Len(Lib.Object_keys(J.Get(W_282, N.fish, ref S[910])));
+double kinds_284 = J.KeyN(J.Get(W_282, N.fish, ref S[910]));
 _ = M_audio.sfx_20((Val)("splash"), 1d);
 _ = M_audio.sfx_20((Val)("spark"), 1d);
 _ = M_input.rumble_8(0.4d, 0.3d, 150d);
@@ -800,7 +802,7 @@ Val h_298 = default(Val);
 G_297 = J.Get(self, N.G, ref S[1039]);
 if ((near_25(pl_296, J.Get(self, N.tip, ref S[1040]), (Val)(3d)) && (Math.Abs((J.Yn(pl_296, ref S[1044]) - J.Yn(J.Get(self, N.tip, ref S[1045]), ref S[1046]))) < 1.5d))) { if (!J.T(J.M(self, N.lakeFull, ref S[1047]))) { return J.O(L25, "<span class=\"btn x\">X</span> Look at the lake", J.F0((_56) => J.M(J.Get(G_297, N.ui, ref S[1048]), N.hint, ref S[1049], "The lake is dry. Wake its springs and the fish will come back.", 5d)));
 }
-double kinds_299 = J.Len(Lib.Object_keys(J.Get(J.Get(J.Get(G_297, N.state, ref S[1050]), N.wonders, ref S[1051]), N.fish, ref S[1052])));
+double kinds_299 = J.KeyN(J.Get(J.Get(J.Get(G_297, N.state, ref S[1050]), N.wonders, ref S[1051]), N.fish, ref S[1052]));
 return J.O(L25, string.Concat(new string[] { "<span class=\"btn x\">X</span> Read the fisher's board &nbsp;(", J.S(kinds_299), " / ", J.S(J.Len(FISH_28)), " kinds)" }), J.F0((_57) => J.M(J.Get(G_297, N.ui, ref S[1053]), N.hint, ref S[1054], "Chalked on the board: <i>They jump when the water is stirred. Blow one out of the air and it is yours.</i>", 7d)));
 }
 h_298 = J.Get(self, N.harp, ref S[1055]);

@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/keepsakes.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_keepsakes {
 static readonly Site[] S = new Site[387];
 static readonly Lit L0 = new Lit(N.id, N.name, N.col, N.awake, N.guard, N.gname, N.deg);

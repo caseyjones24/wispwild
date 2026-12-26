@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/levels.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_levels {
 static readonly Site[] S = new Site[62];
 static readonly Lit L0 = new Lit(N.home, N.main, N.mist, N.gale, N.dusk, N.cinder, N.cspout, N.craft, N.chollow, N.clock, N.bloom, N.moon, N.spire, N.dune, N.storm, N.gliss, N.mum, N.span, N.sway, N.slip, N.lode, N.trun, N.wool, N.weir, N.tind, N.year, N.ring, N.roll, N.tee, N.bub, N.cap, N.echo, N.prism, N.sun, N.tide, N.rime, N.hush);

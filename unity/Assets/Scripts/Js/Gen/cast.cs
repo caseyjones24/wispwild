@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/cast.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_cast {
 static readonly Site[] S = new Site[341];
 static readonly Lit L0 = new Lit(N.cloth, N.skin, N.hair, N.leather, N.metal, N.glow);
@@ -407,7 +409,7 @@ _ = J.M(g_91, N.setAttribute, ref S[312], "color", J.New(A_92, col_84, 4d, true)
 _ = J.M(g_91, N.setAttribute, ref S[313], "skinIndex", J.New(A_92, jo_85, 4d));
 _ = J.M(g_91, N.setAttribute, ref S[314], "skinWeight", J.New(A_92, we_86, 4d, true));
 _ = J.M(g_91, N.setIndex, ref S[315], J.New(A_92, idx_87, 1d));
-{ Arr t39 = J.Keys(J.Get(g_91, N.attributes, ref S[316])); for (int it39 = 0; it39 < t39.n; it39++) { string k_119 = J.S(t39.a[it39]);
+{ Arr t39 = J.Walk(J.Get(g_91, N.attributes, ref S[316])); for (int it39 = 0; it39 < t39.n; it39++) { string k_119 = J.S(t39.a[it39]);
 { _ = J.M(J.GetK(J.Get(g_91, N.attributes, ref S[317]), k_119), N.onUpload, ref S[318], J.F0((self64) => { _ = J.Set(self64, N.array, ref S[319], Val.Null);
 return default(Val);
 }));

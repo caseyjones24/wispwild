@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/cisles.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_cisles {
 static readonly Site[] S = new Site[1010];
 static readonly Lit L0 = new Lit(N.a, N.d);
@@ -588,7 +590,7 @@ return Val.Null;
 public static Val CIsles_46_update(Val self, Val dt_260) { Val G_261 = J.Get(self, N.G, ref S[745]);
 Val pl_262 = J.Get(G_261, N.player, ref S[746]);
 Val t_263 = J.Get(G_261, N.time, ref S[747]);
-{ Arr t70 = J.Keys(J.Get(self, N.hearts, ref S[748])); for (int it70 = 0; it70 < t70.n; it70++) { string id_265 = J.S(t70.a[it70]);
+{ Arr t70 = J.Walk(J.Get(self, N.hearts, ref S[748])); for (int it70 = 0; it70 < t70.n; it70++) { string id_265 = J.S(t70.a[it70]);
 { _ = J.M(J.GetK(J.Get(self, N.hearts, ref S[749]), id_265), N.update, ref S[750], dt_260, G_261);
 } } }
 { Arr t71 = J.It(J.Get(self, N.bells, ref S[751])); for (int it71 = 0; it71 < t71.n; it71++) { Val b_266 = t71.a[it71];

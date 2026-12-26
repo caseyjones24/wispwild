@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/gliss.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_gliss {
 static readonly Site[] S = new Site[1648];
 static readonly Lit L0 = new Lit(N.emissive);
@@ -200,7 +202,7 @@ Val lvY_59 = J.O(L1, J.Add(J.Y(M_world.GLISS_54, ref S[55]), J.Get(M_world.GL_10
 Val waters_60 = J.A();
 Val drifts_61 = J.A();
 Val cracks_62 = J.A();
-{ Arr t6 = J.Keys(J.Get(M_world.GL_103, N.rinks, ref S[61])); for (int it6 = 0; it6 < t6.n; it6++) { string k_85 = J.S(t6.a[it6]);
+{ Arr t6 = J.Walk(J.Get(M_world.GL_103, N.rinks, ref S[61])); for (int it6 = 0; it6 < t6.n; it6++) { string k_85 = J.S(t6.a[it6]);
 { Val D_86 = J.GetK(J.Get(M_world.GL_103, N.rinks, ref S[62]), k_85);
 Val R_87 = J.O(L2, k_85, (J.Xn(M_world.GLISS_54, ref S[63]) + J.Gn(D_86, N.x0, ref S[64])), (J.Zn(M_world.GLISS_54, ref S[65]) + J.Gn(D_86, N.z0, ref S[66])), (!J.Eq(J.Y(D_86, ref S[67]), default(Val)) ? (Val)((J.Yn(M_world.GLISS_54, ref S[68]) + J.Yn(D_86, ref S[69]))) : J.GetK(lvY_59, J.Get(D_86, N.lv, ref S[70]))), J.Len(J.At(J.Get(D_86, N.rows, ref S[71]), 0d)), J.Len(J.Get(D_86, N.rows, ref S[72])), !!J.T(J.Get(D_86, N.wall, ref S[73])), J.M(J.Get(D_86, N.rows, ref S[74]), N.map, ref S[75], J.F1((_8, r_90) => J.M(r_90, N.split, ref S[76], ""))));
 double n_88 = (J.N(J.Get(R_87, N.cols, ref S[77])) * J.Gn(R_87, N.nr, ref S[78]));
@@ -514,7 +516,7 @@ if (J.Eq(c_211, (Val)("s"))) { return (Val)(((J.N(J.GetK(J.Get(R_208, N.t, ref S
 }
 return c_211;
 }
-public static Val Gliss_46_cellAt(Val self, Val x_213, Val z_214, Val y_215) { { Arr t35 = J.Keys(J.Get(self, N.rinks, ref S[527])); for (int it35 = 0; it35 < t35.n; it35++) { string k_216 = J.S(t35.a[it35]);
+public static Val Gliss_46_cellAt(Val self, Val x_213, Val z_214, Val y_215) { { Arr t35 = J.Walk(J.Get(self, N.rinks, ref S[527])); for (int it35 = 0; it35 < t35.n; it35++) { string k_216 = J.S(t35.a[it35]);
 { Val R_217 = J.GetK(J.Get(self, N.rinks, ref S[528]), k_216);
 if ((Math.Abs((J.N(y_215) - J.Yn(R_217, ref S[530]))) > 1.2d)) { continue;
 }
@@ -898,7 +900,7 @@ if ((J.N(l_358) > 0.97d)) { _ = J.C(consider_342, J.M(J.M(J.M(self, N.bpos, ref 
 }
 } } }
 }
-{ Arr t66 = J.Keys(J.Get(self, N.rinks, ref S[1131])); for (int it66 = 0; it66 < t66.n; it66++) { string key_359 = J.S(t66.a[it66]);
+{ Arr t66 = J.Walk(J.Get(self, N.rinks, ref S[1131])); for (int it66 = 0; it66 < t66.n; it66++) { string key_359 = J.S(t66.a[it66]);
 { Val R_360 = J.GetK(J.Get(self, N.rinks, ref S[1132]), key_359);
 if ((Math.Abs((J.Yn(R_360, ref S[1135]) - J.Yn(p_346, ref S[1136]))) > 6d)) { continue;
 }
@@ -985,7 +987,7 @@ _ = J.Set(b_386, N.j, ref S[1218], J.At(J.Get(b_386, N.home, ref S[1217]), 1d));
 _ = J.Set(b_386, N.y, ref S[1221], J.Y(J.Get(b_386, N.R, ref S[1219]), ref S[1220]));
 _ = J.M(self, N.place, ref S[1222], b_386);
 } } }
-{ Arr t70 = J.Keys(J.Get(self, N.rinks, ref S[1223])); for (int it70 = 0; it70 < t70.n; it70++) { string k_387 = J.S(t70.a[it70]);
+{ Arr t70 = J.Walk(J.Get(self, N.rinks, ref S[1223])); for (int it70 = 0; it70 < t70.n; it70++) { string k_387 = J.S(t70.a[it70]);
 { _ = J.M(J.Get(J.GetK(J.Get(self, N.rinks, ref S[1224]), k_387), N.t, ref S[1225]), N.fill, ref S[1226], 0d);
 _ = J.M(J.Get(J.GetK(J.Get(self, N.rinks, ref S[1227]), k_387), N.plug, ref S[1228]), N.fill, ref S[1229], 0d);
 } } }
@@ -999,7 +1001,7 @@ public static Val Gliss_46_clear(Val self, Val p_389, Val r_390) { double ox_391
 double oz_392 = (J.Zn(p_389, ref S[1236]) - J.Zn(M_world.GLISS_54, ref S[1237]));
 if (M_world.glissOnIce_107(J.Xn(p_389, ref S[1238]), J.Zn(p_389, ref S[1239]))) { return (Val)(true);
 }
-{ Arr t72 = J.Keys(J.Get(M_world.GL_103, N.rinks, ref S[1240])); for (int it72 = 0; it72 < t72.n; it72++) { string k_394 = J.S(t72.a[it72]);
+{ Arr t72 = J.Walk(J.Get(M_world.GL_103, N.rinks, ref S[1240])); for (int it72 = 0; it72 < t72.n; it72++) { string k_394 = J.S(t72.a[it72]);
 { Val D_395 = J.GetK(J.Get(M_world.GL_103, N.rinks, ref S[1241]), k_394);
 double w_396 = (J.Len(J.At(J.Get(D_395, N.rows, ref S[1242]), 0d)) * CS_20);
 double h_397 = (J.Len(J.Get(D_395, N.rows, ref S[1243])) * CS_20);
@@ -1078,7 +1080,7 @@ _ = J.Set(self, N.wasHere, ref S[1347], true);
 S_427 = J.Get(J.Get(G_426, N.state, ref S[1348]), N.gliss, ref S[1349]);
 Val pl_428 = J.Get(G_426, N.player, ref S[1350]);
 p_429 = J.Get(pl_428, N.pos, ref S[1351]);
-{ Arr t79 = J.Keys(J.Get(self, N.rinks, ref S[1352])); for (int it79 = 0; it79 < t79.n; it79++) { string k_435 = J.S(t79.a[it79]);
+{ Arr t79 = J.Walk(J.Get(self, N.rinks, ref S[1352])); for (int it79 = 0; it79 < t79.n; it79++) { string k_435 = J.S(t79.a[it79]);
 { Val R_436 = default(Val);
 R_436 = J.GetK(J.Get(self, N.rinks, ref S[1353]), k_435);
 Val T_437 = J.Get(R_436, N.t, ref S[1354]);

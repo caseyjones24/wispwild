@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
   public sealed class Tag { readonly string s; public Tag(string s) { this.s = s; } public override string ToString() => s; }
@@ -27,14 +28,16 @@ namespace Wisp.Js {
   // Which field is in which slot. Objects made the same way share their shapes.
   public sealed class Shape {
     public const int Acc = 1 << 30; // a field that is worked out by a getter
-    public readonly Cls cls; public readonly Shape up; public readonly int key, n; Dictionary<int, Shape> next; Dictionary<int, int> index; int asked;
+    public readonly Cls cls; public readonly Shape up; public readonly int key, n; Dictionary<int, Shape> next; Dictionary<int, int> index; int asked; public Val[] named; public byte simple;
     public Shape(Cls cls) { this.cls = cls; key = -1; }
     Shape(Shape up, int key) { cls = up.cls; this.up = up; this.key = key; n = up.n + 1; }
     public Shape Add(int k) { next ??= new Dictionary<int, Shape>(); if (!next.TryGetValue(k, out var s)) next[k] = s = new Shape(this, k); return s; }
+    // The same through a small table of the last answers: the places in the code that see many kinds of thing come here for each of them.
+    readonly long[] memo = new long[16]; public int Quick(int k) { long m = memo[k & 15]; if ((int)(m >> 32) == k + 1) return (int)m; int at = Find(k); memo[k & 15] = (long)(k + 1) << 32 | (uint)at; return at; }
     public int Find(int k) { if (index != null) return index.TryGetValue(k, out int at) ? at : -1; if (n > 8 && ++asked > 3) { index = new Dictionary<int, int>(n); for (var s = this; s.up != null; s = s.up) index[s.key] = s.n - 1; return Find(k); } for (var s = this; s.up != null; s = s.up) if (s.key == k) return s.n - 1; return -1; }
     public int[] Keys() { var a = new int[n]; for (var s = this; s.up != null; s = s.up) a[s.n - 1] = s.key; return a; }
   }
-  public struct Site { public Shape shape; public int at; public Val val; }
+  public struct Site { public Shape shape; public int at; public Val val; public Shape shape2; public int at2; public Val val2; } // the last shape seen here, and the one before it
   public sealed class Lit { public readonly Shape shape; public Lit(params int[] keys) { var s = Obj.Plain; foreach (int k in keys) s = s.Add(k); shape = s; } }
   public sealed class Accessor { public Fn get, set; }
 
@@ -47,7 +50,7 @@ namespace Wisp.Js {
 
     int Own(int id) => shape != null ? shape.Find(id) : map != null && map.TryGetValue(id, out int at) ? at : -1;
     void ToTable() { map = new Dictionary<int, int>(); order = new List<int>(); var k = shape.Keys(); for (int i = 0; i < k.Length; i++) { map[k[i]] = i; order.Add(k[i]); } shape = null; }
-    void Append(int id, Val v, bool table) { int n; if (shape != null && table && shape.n >= 24 && cls == null) ToTable(); if (shape != null) { n = shape.n; shape = shape.Add(id); } else { map ??= new Dictionary<int, int>(); order ??= new List<int>(); n = order.Count; map[id] = n; order.Add(id); } if (slots.Length <= n) Array.Resize(ref slots, Math.Max(4, n + (n >> 1) + 1)); slots[n] = v; }
+    void Append(int id, Val v, bool table) { named = null; int n; if (shape != null && table && shape.n >= 24 && cls == null) ToTable(); if (shape != null) { n = shape.n; shape = shape.Add(id); } else { map ??= new Dictionary<int, int>(); order ??= new List<int>(); n = order.Count; map[id] = n; order.Add(id); } if (slots.Length <= n) Array.Resize(ref slots, Math.Max(4, n + (n >> 1) + 1)); slots[n] = v; }
 
     // A field, the slow way: own, then a getter, then the class.
     public virtual Val Get(int id) { int at = Own(id); if (at >= 0) return slots[at]; at = Own(id | Shape.Acc); if (at >= 0) { var g = ((Accessor)slots[at].o).get; return g != null ? g.Call(this) : default; } if (cls != null) { if (cls.FindMethod(id, out var m)) return m; var g = cls.FindGetter(id); if (g != null) return g.Call(this); if (id == N.constructor) return cls; } return default; }
@@ -55,10 +58,15 @@ namespace Wisp.Js {
     public void Put(int id, Val v, bool table) { int at = Own(id); if (at >= 0) { slots[at] = v; return; } at = Own(id | Shape.Acc); if (at >= 0) { ((Accessor)slots[at].o).set?.Call(this, v); return; } if (cls != null) { var s = cls.FindSetter(id); if (s != null) { s.Call(this, v); return; } } Append(id, v, table); }
     public virtual bool Has(int id) => Own(id) >= 0 || Own(id | Shape.Acc) >= 0 || cls != null && (cls.FindMethod(id, out _) || cls.FindGetter(id) != null);
     public virtual bool HasOwn(int id) => Own(id) >= 0 || Own(id | Shape.Acc) >= 0;
-    public virtual bool Delete(int id) { int at = Own(id), k = id; if (at < 0) { k = id | Shape.Acc; at = Own(k); } if (at < 0) return true; if (shape != null) ToTable(); order.RemoveAt(at); map.Clear(); for (int i = 0; i < order.Count; i++) map[order[i]] = i; Array.Copy(slots, at + 1, slots, at, slots.Length - at - 1); return true; }
+    public virtual bool Delete(int id) { named = null; int at = Own(id), k = id; if (at < 0) { k = id | Shape.Acc; at = Own(k); } if (at < 0) return true; if (shape != null) ToTable(); order.RemoveAt(at); map.Clear(); for (int i = 0; i < order.Count; i++) map[order[i]] = i; Array.Copy(slots, at + 1, slots, at, slots.Length - at - 1); return true; }
     public void Define(int id, Fn get, Fn set) { int at = Own(id | Shape.Acc); if (at < 0) { if (Own(id) >= 0) Delete(id); Append(id | Shape.Acc, default, false); at = Own(id | Shape.Acc); slots[at] = new Val(new Accessor(), 0); } var a = (Accessor)slots[at].o; if (get != null) a.get = get; if (set != null) a.set = set; }
     // The names of the fields, numbers first, as a browser lists them.
-    public virtual List<string> Keys() { var ids = shape != null ? new List<int>(shape.Keys()) : order ?? new List<int>(); var r = new List<string>(ids.Count); List<uint> nums = null; foreach (int id in ids) { string s = Names.Of(id & ~Shape.Acc); if (s.Length > 0 && s.Length < 10 && s[0] >= '0' && s[0] <= '9' && uint.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out uint u) && u.ToString(CultureInfo.InvariantCulture) == s) (nums ??= new List<uint>()).Add(u); else r.Add(s); } if (nums != null) { nums.Sort(); r.InsertRange(0, nums.ConvertAll(u => u.ToString(CultureInfo.InvariantCulture))); } return r; }
+    public virtual List<string> Keys() { var v = Named(); var r = new List<string>(v.Length); foreach (var x in v) r.Add((string)x.o); return r; }
+    // Do its fields stand in the order a browser lists them, with nothing to work out? Then its values can be copied as they lie.
+    public bool Simple { get { if (shape == null || this is Native) return false; if (shape.simple == 0) { shape.simple = 1; foreach (int id in shape.Keys()) if ((id & Shape.Acc) != 0 || Names.Of(id) is var s && s.Length > 0 && s[0] >= '0' && s[0] <= '9') shape.simple = 2; } return shape.simple == 1; } } public Val[] Values() { var v = new Val[shape.n]; Array.Copy(slots, v, v.Length); return v; }
+    // The same list, kept until a field comes or goes. Nobody may write in it.
+    Val[] named; public Val[] Named() { if (shape != null) return shape.named ??= List(shape.Keys()); if (named == null || named.Length != order.Count) named = List(order.ToArray()); return named; }
+    static Val[] List(int[] ids) { var r = new List<string>(ids.Length); List<uint> nums = null; foreach (int id in ids) { string s = Names.Of(id & ~Shape.Acc); if (s.Length > 0 && s.Length < 10 && s[0] >= '0' && s[0] <= '9' && uint.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out uint u) && u.ToString(CultureInfo.InvariantCulture) == s) (nums ??= new List<uint>()).Add(u); else r.Add(s); } if (nums != null) { nums.Sort(); r.InsertRange(0, nums.ConvertAll(u => u.ToString(CultureInfo.InvariantCulture))); } var v = new Val[r.Count]; for (int i = 0; i < v.Length; i++) v[i] = r[i]; return v; }
     // A method called by name. n is how many arguments there are; `all` holds them when there are more than four.
     public virtual Val Do(int id, int n, in Val a, in Val b, in Val c, in Val d, Val[] all) { var f = Get(id); if (f.o is Fn g) return g.Apply(this, n, a, b, c, d, all); if (id == N.hasOwnProperty) return a.o != null && HasOwn(Names.Id(J.S(a))); if (id == N.toString) return "[object Object]"; throw new JsError($"{GetType().Name} {cls?.name} has no function '{Names.Of(id)}'"); }
 
@@ -147,15 +155,17 @@ namespace Wisp.Js {
 
     // ---- fields ----
     // a property that only ever holds numbers
-    public static double Gn(Val v, int id, ref Site s) { if (v.o is Obj ob && s.at >= 0 && ob.shape != null && ReferenceEquals(ob.shape, s.shape)) { ref var q = ref ob.slots[s.at]; return ReferenceEquals(q.o, Val.NumT) ? q.n : N(q); } return N(Get(v, id, ref s)); }
+    [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)] public static double Gn(Val v, int id, ref Site s) { if (v.o is Obj ob && s.at >= 0 && ob.shape != null && ReferenceEquals(ob.shape, s.shape)) { ref var q = ref ob.slots[s.at]; return ReferenceEquals(q.o, Val.NumT) ? q.n : N(q); } return N(Get(v, id, ref s)); }
     // --check: says once where a value the translator took for a number is something else (NA: in a sum; NC: kept, so a missing one matters too)
     static readonly System.Collections.Generic.HashSet<string> said = new System.Collections.Generic.HashSet<string>();
     public static double NA(Val v, string at) { if (v.o != null && !ReferenceEquals(v.o, Val.NumT) && !ReferenceEquals(v.o, Val.BoolT) && said.Add("a" + at)) Say("not a number: " + at + " is " + TypeOf(v) + " " + S(v)); return N(v); }
     public static double NC(Val v, string at) { if (!ReferenceEquals(v.o, Val.NumT) && said.Add("c" + at)) Say("no number: " + at + " is " + TypeOf(v)); return N(v); }
-    public static Val Get(Val v, int id, ref Site s) { if (v.o is Obj ob) { var sh = ob.shape; if (sh == null) return ob.Get(id); if (ReferenceEquals(sh, s.shape)) return s.at >= 0 ? ob.slots[s.at] : s.at == -1 ? s.val : ((Fn)s.val.o).Call(v); return Miss(ob, sh, id, ref s); } return Prim(v, id); }
-    static Val Miss(Obj ob, Shape sh, int id, ref Site s) { int at = sh.Find(id); if (at >= 0) { s.shape = sh; s.at = at; return ob.slots[at]; } if (sh.Find(id | Shape.Acc) >= 0) return ob.Get(id); var c = sh.cls; if (c != null) { if (c.FindMethod(id, out var m)) { s.shape = sh; s.at = -1; s.val = m; return m; } var g = c.FindGetter(id); if (g != null) { s.shape = sh; s.at = -2; s.val = g; return g.Call(ob); } if (id == Js.N.constructor) return c; } s.shape = sh; s.at = -1; s.val = default; return default; }
+    [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)] public static Val Get(Val v, int id, ref Site s) { if (v.o is Obj ob) { var sh = ob.shape; if (sh == null) return ob.Get(id); if (ReferenceEquals(sh, s.shape)) return s.at >= 0 ? ob.slots[s.at] : s.at == -1 ? s.val : ((Fn)s.val.o).Call(v); return Miss(ob, sh, id, ref s); } return Prim(v, id); }
+    [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)] static Val Miss(Obj ob, Shape sh, int id, ref Site s) { if (ReferenceEquals(sh, s.shape2)) return s.at2 >= 0 ? ob.slots[s.at2] : s.at2 == -1 ? s.val2 : ((Fn)s.val2.o).Call(ob);
+      int at = sh.Quick(id); if (at >= 0) { if (s.shape2 == null || (++turns & 31) == 0) Keep(ref s, sh, at, default); return ob.slots[at]; } if (sh.Find(id | Shape.Acc) >= 0) return ob.Get(id); var c = sh.cls; if (c != null) { if (c.FindMethod(id, out var m)) { Keep(ref s, sh, -1, m); return m; } var g = c.FindGetter(id); if (g != null) { Keep(ref s, sh, -2, g); return g.Call(ob); } if (id == Js.N.constructor) return c; } Keep(ref s, sh, -1, default); return default; }
+    static int turns; static void Keep(ref Site s, Shape sh, int at, in Val v) { s.shape2 = s.shape; s.at2 = s.at; s.val2 = s.val; s.shape = sh; s.at = at; s.val = v; }
     static Val Prim(Val v, int id) { if (v.o is string t) return id == Js.N.length ? t.Length : default(Val); if (v.IsNone) throw new JsError($"cannot read '{Names.Of(id)}' of {S(v)}"); return default; }
-    public static Val Set(Val v, int id, ref Site s, Val x) { if (v.o is Obj ob) { var sh = ob.shape; if (sh != null) { if (ReferenceEquals(sh, s.shape)) { ob.slots[s.at] = x; return x; } int at = sh.Find(id); if (at >= 0) { s.shape = sh; s.at = at; ob.slots[at] = x; return x; } } ob.Set(id, x); return x; } if (v.IsNone) throw new JsError($"cannot set '{Names.Of(id)}' of {S(v)}"); return x; }
+    [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)] public static Val Set(Val v, int id, ref Site s, Val x) { if (v.o is Obj ob) { var sh = ob.shape; if (sh != null) { if (ReferenceEquals(sh, s.shape)) { ob.slots[s.at] = x; return x; } int at = sh.Find(id); if (at >= 0) { s.shape = sh; s.at = at; ob.slots[at] = x; return x; } } ob.Set(id, x); return x; } if (v.IsNone) throw new JsError($"cannot set '{Names.Of(id)}' of {S(v)}"); return x; }
     public static double Set(Val v, int id, ref Site s, double x) { Set(v, id, ref s, (Val)x); return x; }
     public static double Len(Val v) { if (v.o is Arr a) return a.n; if (v.o is string s) return s.Length; if (v.o is Obj b) return N(b.Get(Js.N.length)); if (v.IsNone) throw new JsError("cannot read 'length' of " + S(v)); return double.NaN; }
     public static Val At(Val v, double i) { if (v.o is Arr a) { int k = (int)i; return k == i && (uint)k < (uint)a.n ? a.a[k] : default; } if (v.o is TArr t) { int k = (int)i; return k == i && (uint)k < (uint)t.n ? t[k] : default(Val); } if (v.o is string s) { int k = (int)i; return k == i && (uint)k < (uint)s.Length ? s.Substring(k, 1) : default(Val); } return GetK(v, S(i)); }
@@ -166,7 +176,7 @@ namespace Wisp.Js {
     public static Val SetK(Val v, Val k, Val x) => k.IsNum ? SetK(v, k.n, x) : SetK(v, S(k), x);
 
     // ---- calls ----
-    static Val Fnd(Val v, int id, ref Site s, out Obj hand) { hand = null; if (v.o is Obj ob) { var sh = ob.shape; if (sh != null) { if (ReferenceEquals(sh, s.shape)) { if (s.at >= 0) return ob.slots[s.at]; if (s.at == -1 && s.val.o != null) return s.val; } var f = Miss(ob, sh, id, ref s); if (f.o != null) return f; } hand = ob; return default; } hand = null; return default; }
+    [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)] static Val Fnd(Val v, int id, ref Site s, out Obj hand) { hand = null; if (v.o is Obj ob) { var sh = ob.shape; if (sh != null) { if (ReferenceEquals(sh, s.shape)) { if (s.at >= 0) return ob.slots[s.at]; if (s.at == -1 && s.val.o != null) return s.val; } var f = Miss(ob, sh, id, ref s); if (f.o != null) return f; } hand = ob; return default; } hand = null; return default; }
     static Fn AsFn(Val f, int id) => f.o as Fn ?? throw new JsError($"'{Names.Of(id)}' is {TypeOf(f)}, not a function");
     public static Val M(Val o, int id, ref Site s) { var f = Fnd(o, id, ref s, out var h); return f.o != null ? AsFn(f, id).Call(o) : h != null ? h.Do(id, 0, U, U, U, U, null) : PrimDo(o, id, 0, U, U, null); }
     public static Val M(Val o, int id, ref Site s, Val a) { var f = Fnd(o, id, ref s, out var h); return f.o != null ? AsFn(f, id).Call(o, a) : h != null ? h.Do(id, 1, a, U, U, U, null) : PrimDo(o, id, 1, a, U, null); }
@@ -190,7 +200,8 @@ namespace Wisp.Js {
     // ---- making and taking apart ----
     public static Val O(Lit l, params Val[] v) => new Obj(l.shape, v); public static Obj O0() => new Obj(); public static Val A(params Val[] v) => new Arr(v); public static Arr A0() => new Arr(new Val[4], 0);
     public static Val From(Val v, int i) => It(v).Slice(i, int.MaxValue); public static Val Without(Val v, params int[] ids) { var r = new Obj(); if (v.o is Obj b) foreach (var k in b.Keys()) { int id = Names.Id(k); if (Array.IndexOf(ids, id) < 0) r.Put(id, b.Get(id), false); } return r; }
-    public static Arr Keys(Val v) { var r = A0(); if (v.o is Arr a) for (int i = 0; i < a.n; i++) r.Add(S((double)i)); else if (v.o is Obj b) foreach (var k in b.Keys()) r.Add(k); return r; }
+    public static Arr Keys(Val v) { if (v.o is Obj p && !(v.o is Native)) return new Arr((Val[])p.Named().Clone()); var r = A0(); if (v.o is Arr a) for (int i = 0; i < a.n; i++) r.Add(S((double)i)); else if (v.o is Obj b) foreach (var k in b.Keys()) r.Add(k); return r; }
+    public static double KeyN(Val v) => v.o is Obj p && !(v.o is Native) ? p.Named().Length : Keys(v).n; public static Arr Walk(Val v) => v.o is Obj p && !(v.o is Native) ? new Arr(p.Named()) : Keys(v); // for (const k in v): only looked through
     // What `for (x of v)` walks: a list is walked as it is, so things added on the way are met too.
     public static Arr It(Val v) { if (v.o is Arr a) return a; var r = A0(); if (v.o is string s) { foreach (char c in s) r.Add(c.ToString()); return r; } if (v.o is TArr t) { for (int i = 0; i < t.n; i++) r.Add(t[i]); return r; } if (v.o is JMap m) return m.Walk(); throw new JsError($"{S(v)} cannot be walked"); }
   }

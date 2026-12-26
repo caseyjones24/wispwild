@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/charms.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_charms {
 static readonly Site[] S = new Site[336];
 static readonly Lit L0 = new Lit(N.slag, N.brass, N.rime, N.seed, N.moon, N.feather, N.floe, N.mask, N.horn, N.crown, N.daub, N.lodec, N.kettle, N.fleece, N.mill, N.wild, N.acorn, N.halo, N.tumble, N.anvil, N.maw, N.spore, N.choir, N.prismc, N.scarab, N.pearl);

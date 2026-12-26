@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/world.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_world {
 static readonly Site[] S = new Site[1947];
 static readonly Lit L0 = new Lit(N.x, N.y, N.z);
@@ -1301,7 +1303,7 @@ Val p_941 = P_134((Val)("main"), ((-4d) + (Lib.Cos(a_940) * 6.5d)), ((-40d) + (L
 _ = J.M(J.At(RS_833("main"), (i_939 % 5d)), N.push, ref S[1548], M_834(p_941, (Val)(14d), (Val)(a_940), 2.6d));
 _ = J.M(colliders_141, N.push, ref S[1549], J.O(L62, J.X(p_941, ref S[1550]), J.Z(p_941, ref S[1551]), 1.5d, (J.Yn(p_941, ref S[1552]) + 3d)));
 } } }
-{ Arr t74 = J.Keys(spots_831); for (int it74 = 0; it74 < t74.n; it74++) { string lv_942 = J.S(t74.a[it74]);
+{ Arr t74 = J.Walk(spots_831); for (int it74 = 0; it74 < t74.n; it74++) { string lv_942 = J.S(t74.a[it74]);
 { Val F_945 = default(Val);
 Val sp_943 = J.GetK(spots_831, lv_942);
 Val tag_944(Val list_952) => J.M(list_952, N.forEach, ref S[1553], J.F1((_187, m_953) => { _ = J.Set(J.Get(m_953, N.userData, ref S[1555]), N.level, ref S[1556], lv_942);

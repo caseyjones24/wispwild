@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/atlas.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_atlas {
 static readonly Site[] S = new Site[1147];
 static readonly Lit L0 = new Lit(N.wisp, N.cinder, N.rime, N.clock, N.tide, N.bloom, N.moon, N.dune, N.storm, N.prism, N.echo, N.cap, N.bub, N.tee, N.roll, N.ring, N.tind, N.weir, N.wool, N.trun, N.lode, N.slip, N.span, N.mum, N.gliss, N.sway, N.year, N.sun);
@@ -511,7 +513,7 @@ _ = J.M(ctx_210, N.drawImage, ref S[670], J.Get(L_209, N.c, ref S[671]), X_214(J
 _ = J.M(ctx_210, N.restore, ref S[678]);
 mk_218 = J.A();
 Val add_219(Val p_231, string kind_232, Val done_233, Val col_234) => (J.T(out Val t54, p_231) ? J.M(mk_218, N.push, ref S[679], J.O(L16, J.X(p_231, ref S[680]), J.Z(p_231, ref S[681]), kind_232, done_233, col_234)) : t54);
-{ Arr t55 = J.Keys(J.Get(G_202, N.lampsOf, ref S[682])); for (int it55 = 0; it55 < t55.n; it55++) { string id_235 = J.S(t55.a[it55]);
+{ Arr t55 = J.Walk(J.Get(G_202, N.lampsOf, ref S[682])); for (int it55 = 0; it55 < t55.n; it55++) { string id_235 = J.S(t55.a[it55]);
 { _ = J.M(J.GetK(J.Get(G_202, N.lampsOf, ref S[683]), id_235), N.forEach, ref S[684], J.F2((_75, b_236, i_237) => add_219(J.Get(b_236, N.pos, ref S[685]), "lamp", (Val)(!!J.T(J.GetK(J.GetK(s_203, J.Get(J.GetK(I_204, id_235), N.lampKey, ref S[686])), i_237))), default(Val))));
 } } }
 _ = J.M(J.Get(J.Get(G_202, N.cinder, ref S[687]), N.vents, ref S[688]), N.forEach, ref S[689], J.F2((_76, v_238, i_239) => add_219(J.Get(v_238, N.pos, ref S[690]), "lamp", (Val)(!!J.T(J.GetK(J.Get(J.Get(s_203, N.cinder, ref S[691]), N.vents, ref S[692]), i_239))), default(Val))));
@@ -534,7 +536,7 @@ _ = J.M(J.Get(J.Get(G_202, N.roll, ref S[793]), N.gongs, ref S[794]), N.forEach,
 { Arr t56 = J.It(J.Get(G_202, N.arenaLamps, ref S[800])); for (int it56 = 0; it56 < t56.n; it56++) { Val l_262 = t56.a[it56];
 { _ = add_219(J.Get(l_262, N.pos, ref S[801]), "lamp", (J.T(out Val t57, J.Get(l_262, N.lit, ref S[802])) ? t57 : J.Get(s_203, N.heart3, ref S[803])), default(Val));
 } } }
-{ Arr t58 = J.Keys(J.Get(G_202, N.heartOf, ref S[804])); for (int it58 = 0; it58 < t58.n; it58++) { string id_263 = J.S(t58.a[it58]);
+{ Arr t58 = J.Walk(J.Get(G_202, N.heartOf, ref S[804])); for (int it58 = 0; it58 < t58.n; it58++) { string id_263 = J.S(t58.a[it58]);
 { Val h_264 = J.GetK(J.Get(G_202, N.heartOf, ref S[805]), id_263);
 if (J.T((J.NN(out Val t59, h_264) ? J.Get(t59, N.pos, ref S[806]) : default(Val)))) { _ = add_219(J.Get(h_264, N.pos, ref S[807]), "heart", (Val)(!!J.T(J.GetK(s_203, J.Get(J.GetK(I_204, id_263), N.flag, ref S[808])))), default(Val));
 }
@@ -551,7 +553,7 @@ if (J.T((J.NN(out Val t59, h_264) ? J.Get(t59, N.pos, ref S[806]) : default(Val)
 { if (!J.T(J.GetK(J.Get(s_203, N.caches, ref S[820]), J.Get(c_267, N.to, ref S[821])))) { _ = add_219(J.Get(c_267, N.pos, ref S[822]), "cache", (Val)(false), default(Val));
 }
 } } }
-{ Arr t64 = J.Keys(J.Get(G_202, N.wisps, ref S[823])); for (int it64 = 0; it64 < t64.n; it64++) { string k_268 = J.S(t64.a[it64]);
+{ Arr t64 = J.Walk(J.Get(G_202, N.wisps, ref S[823])); for (int it64 = 0; it64 < t64.n; it64++) { string k_268 = J.S(t64.a[it64]);
 { if (!J.T(J.M(J.Get(s_203, N.wisps, ref S[824]), N.includes, ref S[825], k_268))) { _ = add_219(J.Get(J.Get(J.GetK(J.Get(G_202, N.wisps, ref S[826]), k_268), N.obj, ref S[827]), N.position, ref S[828]), "wisp", (Val)(false), J.GetK(WISP_COL_21, k_268));
 }
 } } }
@@ -564,7 +566,7 @@ if (J.T(J.Get(G_202, N.keeper, ref S[840]))) { _ = add_219(J.Get(J.Get(G_202, N.
 if (J.T((J.NN(out Val t66, J.Get(G_202, N.ray, ref S[843])) ? J.M(t66, N.mapMark, ref S[844]) : default(Val)))) { _ = add_219(J.M(J.Get(G_202, N.ray, ref S[845]), N.mapMark, ref S[846]), "ray", (Val)(false), default(Val));
 }
 if ((J.T((J.NN(out Val t67, J.Get(s_203, N.tower, ref S[847])) ? J.Get(t67, N.done, ref S[848]) : default(Val))) && J.T(J.Get(G_202, N.missions, ref S[849])))) { Val M_269 = J.Get(G_202, N.missions, ref S[850]);
-{ Arr t68 = J.Keys(J.Get(M_269, N.tokens, ref S[851])); for (int it68 = 0; it68 < t68.n; it68++) { string id_270 = J.S(t68.a[it68]);
+{ Arr t68 = J.Walk(J.Get(M_269, N.tokens, ref S[851])); for (int it68 = 0; it68 < t68.n; it68++) { string id_270 = J.S(t68.a[it68]);
 { if (!J.T((J.NN(out Val t69, J.Get(M_269, N.open, ref S[852])) ? J.CS(t69, M_269, id_270) : default(Val)))) { continue;
 }
 if (!J.T(J.M(M_269, N.done, ref S[853], id_270, "tokens"))) { _ = J.M(J.GetK(J.Get(M_269, N.tokens, ref S[854]), id_270), N.forEach, ref S[855], J.F1((_93, t_271) => (J.T(out Val t70, (Val)(!J.T(J.Get(t_271, N.got, ref S[856])))) ? add_219(J.Get(t_271, N.p, ref S[857]), "shard", (Val)(false), default(Val)) : t70)));

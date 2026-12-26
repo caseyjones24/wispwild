@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/prism.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_prism {
 static readonly Site[] S = new Site[620];
 static readonly Lit L0 = new Lit(N.none, N.fire, N.wind, N.water, N.stone);

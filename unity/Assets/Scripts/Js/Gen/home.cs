@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/home.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_home {
 static readonly Site[] S = new Site[937];
 static readonly Lit L0 = new Lit(N.bram, N.wren, N.moss);
@@ -203,7 +205,7 @@ _ = J.Set(self, N.v, ref S[275], (Val)J.O0());
 _ = J.Set(self, N.critters, ref S[276], (Val)J.O0());
 _ = J.Set(self, N.plots, ref S[277], J.A());
 _ = J.Set(self, N.giftT, ref S[278], 0d);
-{ Arr t14 = J.Keys(VILLAGERS_19); for (int it14 = 0; it14 < t14.n; it14++) { string id_64 = J.S(t14.a[it14]);
+{ Arr t14 = J.Walk(VILLAGERS_19); for (int it14 = 0; it14 < t14.n; it14++) { string id_64 = J.S(t14.a[it14]);
 { Val d_65 = J.GetK(VILLAGERS_19, id_64);
 Val pos_66 = J.CSN(M_world.P_134_v, default(Val), J.A0().AddAll(J.Get(d_65, N.at, ref S[279])));
 Val k_67 = J.New((Val)M_entities.Keeper_89, ("v-" + id_64), pos_66, s_62);
@@ -233,7 +235,7 @@ _ = J.Set(v_69, N.trap, ref S[316], l_74);
 }
 _ = J.SetK(J.Get(self, N.v, ref S[318]), id_64, v_69);
 } } }
-{ Arr t18 = J.Keys(CRITTERS_20); for (int it18 = 0; it18 < t18.n; it18++) { string id_75 = J.S(t18.a[it18]);
+{ Arr t18 = J.Walk(CRITTERS_20); for (int it18 = 0; it18 < t18.n; it18++) { string id_75 = J.S(t18.a[it18]);
 { _ = J.SetK(J.Get(self, N.critters, ref S[320]), id_75, J.New((Val)Critter_23, id_75, J.GetK(CRITTERS_20, id_75), s_62));
 } } }
 _ = J.Set(self, N.board, ref S[321], Val.Null);
@@ -244,11 +246,11 @@ public static Val Home_25_restore(Val self) { Val st_76 = J.Get(J.Get(self, N.G,
 _ = J.Set(st_76, N.villagers, ref S[326], (J.T(out Val t20, J.Get(st_76, N.villagers, ref S[325])) ? t20 : (Val)J.O0()));
 _ = J.Set(st_76, N.critters, ref S[328], (J.T(out Val t21, J.Get(st_76, N.critters, ref S[327])) ? t21 : (Val)J.O0()));
 _ = J.Set(st_76, N.garden, ref S[330], (J.T(out Val t22, J.Get(st_76, N.garden, ref S[329])) ? t22 : J.A()));
-{ Arr t23 = J.Keys(J.Get(self, N.v, ref S[331])); for (int it23 = 0; it23 < t23.n; it23++) { string id_77 = J.S(t23.a[it23]);
+{ Arr t23 = J.Walk(J.Get(self, N.v, ref S[331])); for (int it23 = 0; it23 < t23.n; it23++) { string id_77 = J.S(t23.a[it23]);
 { if (J.T(J.GetK(J.Get(st_76, N.villagers, ref S[332]), id_77))) { _ = J.M(self, N.moveHome, ref S[333], id_77, true);
 }
 } } }
-{ Arr t24 = J.Keys(J.Get(self, N.critters, ref S[334])); for (int it24 = 0; it24 < t24.n; it24++) { string id_78 = J.S(t24.a[it24]);
+{ Arr t24 = J.Walk(J.Get(self, N.critters, ref S[334])); for (int it24 = 0; it24 < t24.n; it24++) { string id_78 = J.S(t24.a[it24]);
 { if (J.T(J.GetK(J.Get(st_76, N.critters, ref S[335]), id_78))) { _ = J.M(self, N.critterHome, ref S[336], J.GetK(J.Get(self, N.critters, ref S[337]), id_78));
 }
 } } }
@@ -438,7 +440,7 @@ return default(Val);
 }
 }
 } } }
-{ Arr t50 = J.Keys(J.Get(self, N.v, ref S[683])); for (int it50 = 0; it50 < t50.n; it50++) { string id_137 = J.S(t50.a[it50]);
+{ Arr t50 = J.Walk(J.Get(self, N.v, ref S[683])); for (int it50 = 0; it50 < t50.n; it50++) { string id_137 = J.S(t50.a[it50]);
 { Val v_138 = default(Val);
 v_138 = J.GetK(J.Get(self, N.v, ref S[684]), id_137);
 if (((!J.T(J.Get(v_138, N.atHome, ref S[685])) && J.T(J.Get(J.Get(J.Get(v_138, N.k, ref S[686]), N.model, ref S[687]), N.visible, ref S[688]))) && near_133(J.Get(J.Get(v_138, N.k, ref S[689]), N.pos, ref S[690]), (J.T(J.Get(v_138, N.freed, ref S[691])) ? 3.6d : 5d)))) { return (J.T(J.Get(v_138, N.freed, ref S[692])) ? J.O(L14, string.Concat("<span class=\"btn x\">X</span> Talk to ", J.S(J.At(J.M(J.Get(J.Get(v_138, N.d, ref S[693]), N.name, ref S[694]), N.split, ref S[695], ","), 0d))), J.F0((_23) => J.M(J.Get(G_131, N.ui, ref S[696]), N.say, ref S[697], J.Get(J.Get(v_138, N.d, ref S[698]), N.name, ref S[699]), J.Get(J.Get(v_138, N.d, ref S[700]), N.found, ref S[701]), J.F0((_24) => J.M(self, N.moveHome, ref S[702], id_137, false))))) : J.Last(J.M(G_131, N.hintOnce, ref S[703], ("trap-" + id_137), J.Get(J.Get(v_138, N.d, ref S[704]), N.hint, ref S[705]), 6d), Val.Null));
@@ -500,7 +502,7 @@ public static Val Home_25_beams(Val self) { Val G_152 = default(Val);
 G_152 = J.Get(self, N.G, ref S[813]);
 Val st_153 = J.Get(G_152, N.state, ref S[814]);
 if ((J.T(J.Get(J.Get(st_153, N.up, ref S[815]), N.compass, ref S[816])) && !J.T(J.Get(self, N.trialBeams, ref S[817])))) { _ = J.Set(self, N.trialBeams, ref S[818], J.A());
-{ Arr t58 = J.Keys(J.Get(J.Get(G_152, N.quests, ref S[819]), N.blossoms, ref S[820])); for (int it58 = 0; it58 < t58.n; it58++) { string id_154 = J.S(t58.a[it58]);
+{ Arr t58 = J.Walk(J.Get(J.Get(G_152, N.quests, ref S[819]), N.blossoms, ref S[820])); for (int it58 = 0; it58 < t58.n; it58++) { string id_154 = J.S(t58.a[it58]);
 { Val b_155 = M_entities.beacon_35(16765562d);
 _ = J.Set(J.Get(b_155, N.material, ref S[822]), N.opacity, ref S[823], 0.14d);
 _ = J.M(J.Get(b_155, N.position, ref S[824]), N.copy, ref S[825], J.Get(J.GetK(J.Get(J.Get(G_152, N.quests, ref S[826]), N.blossoms, ref S[827]), id_154), N.pos, ref S[828]));
@@ -563,7 +565,7 @@ _ = J.Set(self, N.wasAway, ref S[930], !J.Eq(J.Get(G_159, N.region, ref S[929]),
 return default(Val);
 }
 public static Val Home_25_journal(Val self) { Val st_171 = J.Get(J.Get(self, N.G, ref S[931]), N.state, ref S[932]);
-return (Val)(string.Concat(new string[] { "Villagers ", J.S(J.Len(Lib.Object_keys((J.T(out Val t69, J.Get(st_171, N.villagers, ref S[933])) ? t69 : (Val)J.O0())))), "/3 &nbsp;&middot;&nbsp; Friends ", J.S(J.Len(Lib.Object_keys((J.T(out Val t70, J.Get(st_171, N.critters, ref S[934])) ? t70 : (Val)J.O0())))), "/5" }));
+return (Val)(string.Concat(new string[] { "Villagers ", J.S(J.KeyN((J.T(out Val t69, J.Get(st_171, N.villagers, ref S[933])) ? t69 : (Val)J.O0()))), "/3 &nbsp;&middot;&nbsp; Friends ", J.S(J.KeyN((J.T(out Val t70, J.Get(st_171, N.critters, ref S[934])) ? t70 : (Val)J.O0()))), "/5" }));
 }
 public static Val dropCollider_18(Val c_26) { double i_27 = J.N(J.M(M_world.colliders_141, N.indexOf, ref S[935], c_26));
 if ((i_27 >= 0d)) { _ = J.M(M_world.colliders_141, N.splice, ref S[936], i_27, 1d);

@@ -1,8 +1,10 @@
 // Written by unity/tools/translate from src/audio.js. Do not edit: change the browser game and run the tool again.
 #pragma warning disable
 using System;
+using Unity.IL2CPP.CompilerServices;
 
 namespace Wisp.Js {
+[Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_audio {
 static readonly Site[] S = new Site[120];
 static readonly Lit L0 = new Lit(N.home, N.main, N.mist, N.gale, N.dusk, N.hush, N.cinder, N.cspout, N.craft, N.clock, N.tide, N.bloom, N.storm, N.prism, N.echo, N.bub, N.tee, N.year, N.wool, N.sway, N.gliss, N.mum, N.span, N.slip, N.lode, N.trun, N.weir, N.tind, N.ring, N.roll, N.cap, N.moon, N.dune, N.sun, N.rime, N.chollow);
