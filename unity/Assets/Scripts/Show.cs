@@ -36,7 +36,7 @@ namespace Wisp {
     static void Run() { go.Wait(); for (;;) { if (ending) return; try { again = false; All.Init(); while (!again) { Rest(); if (ending) return; watch.Restart(); try { Lib.Pass(ms, true); } catch (Exception e) when (!(e is ThreadAbortException)) { Fault(e); } GameMs = watch.Elapsed.TotalMilliseconds; Turns++; } } catch (Exception e) { Fault(e); if (ending) return; for (;;) { Rest(); if (ending) return; if (again) break; } } Clear(); } }
     // The game's turn is over (or it stops for a breath while it builds): Unity may look at everything until it says go again.
     static void Rest() { done.Release(); go.Wait(); if (ending) throw new OperationCanceledException(); }
-    static void Fault(Exception e) { while (e.InnerException != null) e = e.InnerException; if (e is OperationCanceledException) return; Faults++; string s = e.ToString(); if (s == LastFault) return; LastFault = s; Debug.LogError("game: " + s); try { Page.Tell("error", new Obj().Put(N.message, e.Message).Put(N.filename, "").Put(N.lineno, 0)); } catch (Exception) { } }
+    public static void Fault(Exception e) { while (e.InnerException != null) e = e.InnerException; if (e is OperationCanceledException) return; Faults++; string s = e.ToString(); if (s == LastFault) return; LastFault = s; Debug.LogError("game: " + s); try { Page.Tell("error", new Obj().Put(N.message, e.Message).Put(N.filename, "").Put(N.lineno, 0)); } catch (Exception) { } }
     // The page is loaded afresh, as in a browser: after another save was picked, for one.
     static void Clear() { All.Again(); Lib.Forget(); Page.Forget(); Js.AudioContext.Install(); }
 

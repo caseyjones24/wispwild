@@ -21,7 +21,7 @@ namespace Wisp {
     // ---------- one thing ----------
     public sealed class Twin {
       public readonly Obj3 o; public readonly GameObject go; public readonly Transform t; public Twin up; public readonly List<Twin> kids = new List<Twin>(0); public int seen; public bool on = true;
-      readonly Three.Drawable d; readonly Three.InstancedMesh many; readonly Three.SkinnedMesh skin; readonly int kind; Shape shape; Crowd crowd; object mat; Paint[] paints; Renderer r; MeshFilter f; int layer = -1; bool wide, takes = true; double order, cx, cy;
+      readonly Three.Drawable d; readonly Three.InstancedMesh many; readonly Three.SkinnedMesh skin; readonly int kind; Shape shape; Crowd crowd; object mat; Paint[] paints; Renderer r; MeshFilter f; int layer = -1; public bool Bad; bool wide, takes = true; double order, cx, cy;
       double px = double.NaN, py, pz, qx, qy, qz, qw, sx = 1, sy = 1, sz = 1;
 
       public Twin(Obj3 o, Twin up, Transform holder) {
@@ -74,7 +74,8 @@ namespace Wisp {
       var w = o.Twin as Twin;
       if (!o.visible) { if (w != null) { w.seen = Now; w.Show(false); } return; }
       if (w == null) { o.Twin = w = new Twin(o, up, holder); moved = true; } else if (!ReferenceEquals(w.up, up)) { w.Join(up, holder); moved = true; }
-      if (!w.on) { w.Show(true); moved = true; } w.seen = Now; Things++; moved = w.Place(moved); w.Dress(); var k = o.kids; int n = k == null ? 0 : k.n;
+      if (!w.on) { w.Show(true); moved = true; } w.seen = Now; Things++; moved = w.Place(moved); if (!w.Bad) try { w.Dress(); } catch (System.Exception e) { w.Bad = true; Show.Fault(e); } // one thing that cannot be drawn must not take the rest with it
+      var k = o.kids; int n = k == null ? 0 : k.n;
       for (int i = 0; i < n; i++) Walk((Obj3)k.a[i].o, w, holder, moved); if (w.kids.Count > 0 && w.kids.Count != n) w.Weed(); }
 
     // Called for every picture the game asks for: its scene and the camera it is seen through.

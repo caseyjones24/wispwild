@@ -24,7 +24,7 @@ namespace Wisp.Js {
     // What everything here is built on: a class can say which of its methods may be asked for before they are called (`x.set?.(...)`, `x[name](...)`).
     public abstract class Thing : Native {
       static readonly Dictionary<int, Val> asked = new Dictionary<int, Val>();
-      protected virtual bool Can(int id) => false;
+      protected virtual bool Can(int id) => false; public Val Own(int id) => base.Get(id); // what the game itself put there
       public override Val Get(int id) { var v = base.Get(id); if (v.o != null || !Can(id)) return v; if (!asked.TryGetValue(id, out v)) asked[id] = v = new Fn((Val self, Val[] a) => ((Obj)self.o).Do(id, a.Length, J.Arg(a, 0), J.Arg(a, 1), J.Arg(a, 2), J.Arg(a, 3), a)); return v; }
       public override bool Has(int id) => base.Has(id) || Get(id).o != null; public override bool HasOwn(int id) => Has(id) && !Can(id);
       protected List<string> Named(params string[] own) { var r = new List<string>(own); r.AddRange(base.Keys()); return r; }
