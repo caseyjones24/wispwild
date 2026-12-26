@@ -96,6 +96,7 @@ namespace Wisp.Js {
       if (v.o is Tag && ReferenceEquals(v.o, Val.BoolT) && id == Js.N.toString) return S(v); throw new JsError($"cannot call '{Names.Of(id)}' of {S(v)}"); }
     static Val MatchAll(JRegex q, string s) { var r = A0(); foreach (Match m in q.r.Matches(s)) r.Add(m.Value); return r.n == 0 ? Val.Null : r; }
     static string Fixed(double d, int k) => double.IsNaN(d) ? "NaN" : Math.Abs(d) < 7e27 ? Math.Round((decimal)d, k, MidpointRounding.AwayFromZero).ToString("F" + k, CultureInfo.InvariantCulture) : S(d);
+    public static double Xn(Val v, ref Site s) => v.o is Three.Vector3 q ? q.x : Gn(v, Js.N.x, ref s); public static double Yn(Val v, ref Site s) => v.o is Three.Vector3 q ? q.y : Gn(v, Js.N.y, ref s); public static double Zn(Val v, ref Site s) => v.o is Three.Vector3 q ? q.z : Gn(v, Js.N.z, ref s);
     public static Val X(Val v, ref Site s) => v.o is Three.Vector3 q ? q.x : Get(v, Js.N.x, ref s); public static Val Y(Val v, ref Site s) => v.o is Three.Vector3 q ? q.y : Get(v, Js.N.y, ref s); public static Val Z(Val v, ref Site s) => v.o is Three.Vector3 q ? q.z : Get(v, Js.N.z, ref s);
   }
 

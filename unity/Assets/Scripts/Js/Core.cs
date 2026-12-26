@@ -146,6 +146,12 @@ namespace Wisp.Js {
     public static Val Void(Val v) => default; public static Val Last(params Val[] v) => v[v.Length - 1]; public static bool Delete(Val o, Val k) => !(o.o is Obj b) || b.Delete(Names.Id(S(k)));
 
     // ---- fields ----
+    // a property that only ever holds numbers
+    public static double Gn(Val v, int id, ref Site s) { if (v.o is Obj ob && s.at >= 0 && ob.shape != null && ReferenceEquals(ob.shape, s.shape)) { ref var q = ref ob.slots[s.at]; return ReferenceEquals(q.o, Val.NumT) ? q.n : N(q); } return N(Get(v, id, ref s)); }
+    // --check: says once where a value the translator took for a number is something else (NA: in a sum; NC: kept, so a missing one matters too)
+    static readonly System.Collections.Generic.HashSet<string> said = new System.Collections.Generic.HashSet<string>();
+    public static double NA(Val v, string at) { if (v.o != null && !ReferenceEquals(v.o, Val.NumT) && !ReferenceEquals(v.o, Val.BoolT) && said.Add("a" + at)) Say("not a number: " + at + " is " + TypeOf(v) + " " + S(v)); return N(v); }
+    public static double NC(Val v, string at) { if (!ReferenceEquals(v.o, Val.NumT) && said.Add("c" + at)) Say("no number: " + at + " is " + TypeOf(v)); return N(v); }
     public static Val Get(Val v, int id, ref Site s) { if (v.o is Obj ob) { var sh = ob.shape; if (sh == null) return ob.Get(id); if (ReferenceEquals(sh, s.shape)) return s.at >= 0 ? ob.slots[s.at] : s.at == -1 ? s.val : ((Fn)s.val.o).Call(v); return Miss(ob, sh, id, ref s); } return Prim(v, id); }
     static Val Miss(Obj ob, Shape sh, int id, ref Site s) { int at = sh.Find(id); if (at >= 0) { s.shape = sh; s.at = at; return ob.slots[at]; } if (sh.Find(id | Shape.Acc) >= 0) return ob.Get(id); var c = sh.cls; if (c != null) { if (c.FindMethod(id, out var m)) { s.shape = sh; s.at = -1; s.val = m; return m; } var g = c.FindGetter(id); if (g != null) { s.shape = sh; s.at = -2; s.val = g; return g.Call(ob); } if (id == Js.N.constructor) return c; } s.shape = sh; s.at = -1; s.val = default; return default; }
     static Val Prim(Val v, int id) { if (v.o is string t) return id == Js.N.length ? t.Length : default(Val); if (v.IsNone) throw new JsError($"cannot read '{Names.Of(id)}' of {S(v)}"); return default; }
