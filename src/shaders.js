@@ -389,3 +389,33 @@ export function makeWater(radius) {
   mat.uniforms.uTime = U.uTime; mat.uniforms.uLit = U.uLit; mat.uniforms.uGlobal = U.uGlobal;
   return new THREE.Mesh(new THREE.CircleGeometry(radius, 40).rotateX(-Math.PI / 2), mat);
 }
+
+// ---------- the Lantern Sea: water you sail on. The same waves are worked out in boat.js (`Sea.height`), so keep the two alike. ----------
+export const WAVES = [[0.17, 0.11, 1.3, 1.0], [-0.1, 0.2, 1.7, 0.6]]; // across x, across z, speed, height
+export function makeSea(size, n, radius, depthAt) {
+  const geo = new THREE.PlaneGeometry(size, size, n, n).rotateX(-Math.PI / 2), P = geo.attributes.position, D = new Float32Array(P.count); for (let i = 0; i < P.count; i++) D[i] = depthAt(P.getX(i), P.getZ(i)); geo.setAttribute('aD', new THREE.BufferAttribute(D, 1)); geo.deleteAttribute('normal'); geo.deleteAttribute('uv');
+  const w = WAVES.map((q) => `${q[3].toFixed(3)} * sin(p.x * ${q[0].toFixed(3)} + p.z * ${q[1].toFixed(3)} - uSeaT * ${q[2].toFixed(3)})`).join(' + ');
+  const mat = new THREE.ShaderMaterial({ transparent: true, fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uR: { value: radius }, uSeaT: { value: 0 }, uSw: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uSa: { value: new THREE.Vector2() } }]),
+    vertexShader: /* glsl */`attribute float aD; uniform float uSeaT; uniform vec4 uSw[2]; uniform vec2 uSa; varying vec3 vWPos; varying vec2 vL; varying float vD, vH, vF;
+      #include <fog_pars_vertex>
+      float swell(vec3 p, vec4 s, float a){ vec2 d = p.xz - s.xy; float u = dot(d, s.zw), c = d.x * s.w - d.y * s.z; return a * exp(-u * u / 22.0 - c * c / 150.0); }
+      void main(){ vec3 p = position; float e = smoothstep(0.0, 5.0, aD), h = (${w}) * e, s = (swell(p, uSw[0], uSa.x) + swell(p, uSw[1], uSa.y)) * e; vL = p.xz; vD = aD; vH = h; vF = s; p.y += h + s;
+      vec4 w = modelMatrix * vec4(p, 1.0); vWPos = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+      #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`uniform float uTime, uR; varying vec2 vL; varying float vD, vH, vF;
+      ${LIT_PARS}
+      #include <fog_pars_fragment>
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+      void main(){ if (length(vL) > uR) discard; vec2 p = vWPos.xz; float n = noise(p * 0.45 + uTime * 0.3) + noise(p * 1.1 - uTime * 0.4) * 0.5, lines = smoothstep(0.87, 0.94, fract(n * 2.0 + uTime * 0.07));
+        vec3 dx = dFdx(vWPos), dy = dFdy(vWPos), nn = normalize(cross(dx, dy)); if (nn.y < 0.0) nn = -nn; float lit = dot(nn, normalize(vec3(-0.5, 0.75, 0.42)));
+        float sh = 1.0 - smoothstep(0.0, 4.6, vD); vec3 c = mix(vec3(0.045, 0.33, 0.50), vec3(0.26, 0.76, 0.76), clamp(sh * 0.85 + vH * 0.13 + 0.12, 0.0, 1.0)); c *= 0.62 + 0.55 * lit;
+        float foam = smoothstep(0.75, 1.5, vH + n * 0.45 - 0.2) * 0.35 + smoothstep(0.55, 0.9, sh + n * 0.16) * 0.5 + smoothstep(1.2, 3.0, vF + n) * 0.6;
+        c += vec3(0.8, 0.95, 1.0) * (lines * 0.22 + clamp(foam, 0.0, 0.85)); gl_FragColor = vec4(applyAsleep(c), 0.93);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }` });
+  mat.uniforms.uTime = U.uTime; mat.uniforms.uLit = U.uLit; mat.uniforms.uGlobal = U.uGlobal; const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; return m;
+}

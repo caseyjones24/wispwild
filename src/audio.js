@@ -54,6 +54,8 @@ export function sfx(name, a = 1) {
     case 'terra': noise(t, 0.6, 160, 50, 0.5, 0.6, 'lowpass'); tone(70, t, 0.5, 'sine', 0.4, sfxGain, 40, 0); break;
     case 'combo': noise(t, 0.9, 300, 3000, 0.3, 0.9); [0, 4, 7, 12].forEach((n, i) => tone(hz(n), t + i * 0.05, 0.7, 'triangle', 0.14, sfxGain, null, 0.6)); break;
     case 'hit': noise(t, 0.12, 1200, 300, 0.3, 1); tone(220, t, 0.1, 'square', 0.08, sfxGain, 110); break;
+    case 'growl': tone(95, t, 0.5, 'sawtooth', 0.13 * a, sfxGain, 210, 0.15); noise(t, 0.45, 220, 700, 0.12 * a, 1.6); break; // a gloomling crouches to lunge
+    case 'slip': tone(700, t, 0.3, 'sine', 0.16, sfxGain, 240, 0.4); [19, 24, 31].forEach((n, i) => tone(hz(n), t + 0.05 + i * 0.05, 0.5, 'triangle', 0.13, sfxGain, null, 0.7)); break; // you dodged it at the last instant
     case 'pop': tone(500, t, 0.18, 'sine', 0.22, sfxGain, 1100, 0.3); noise(t, 0.15, 1500, 4000, 0.12); break;
     case 'hurt': tone(240, t, 0.3, 'sawtooth', 0.18, sfxGain, 90, 0.1); noise(t, 0.2, 700, 200, 0.2); break;
     case 'talk': tone(420 + Math.random() * 160, t, 0.06, 'triangle', 0.06, sfxGain, null, 0); break;
@@ -87,6 +89,8 @@ const CHORDS_AWAKE = [[0, 4, 7, 12], [-3, 0, 4, 9], [-7, -3, 0, 5], [-5, -1, 2, 
 const STYLES = {
   home: { tr: 0, beat: 0.48, dens: 1, voice: 'sine' },
   main: { tr: 2, beat: 0.42, dens: 1.15, voice: 'triangle' },  // brisker, warmer
+  reed: { tr: 2, beat: 0.44, dens: 0.95, voice: 'triangle' }, // a slow shanty
+  wick: { tr: 7, beat: 0.37, dens: 1.1, voice: 'triangle' }, // a harvest reel
   mist: { tr: -2, beat: 0.56, dens: 0.7, voice: 'sine' },      // slow drops of sound
   gale: { tr: 5, beat: 0.36, dens: 1.25, voice: 'triangle' },  // quick and high
   dusk: { tr: -4, beat: 0.62, dens: 0.55, voice: 'sine' },     // sparse and low

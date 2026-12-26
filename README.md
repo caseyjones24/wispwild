@@ -15,11 +15,13 @@ The light has gone out of a world of floating islands, and the colour went with 
 A complete game with a beginning, twenty-six worlds past the home isles, and an ending at the sun:
 
 - **Lantern Rest**: the home islet, with Sable the keeper and a dark lighthouse.
-- **Emberfall**: the first island. Light its three braziers, then wake its heartstone and watch colour flood back.
-- **Mistmere**: the second island, reached by a flying ferry stone once Emberfall is awake and the lighthouse is lit. Its lake is dry. Wake its three springs and the lake refills.
-- **Galecrest**: a windy island. Its three chimes sit on floating crests, reached by riding columns of rising air. One column only blows while a windmill spins, so you gust the windmill and hurry.
-- **Duskmoor**: an island in thick dark that wears you down unless you stay in lamp light. Its old lanterns burn out after half a minute, so you move from light to light to reach its three pyres.
-- **Hushpeak**: the last island. Bounce up a spiral of floating tiers to the arena at the top and face the Hush, the thing that swallowed the light. It cannot be hurt until all four lamps around it are lit (two with fire, two with water); then it falls and you can strike. Beat it and dawn breaks over every island.
+- **Emberfall**: the first island. Set light to haystacks, ride the hot air up its tower, and jump off the top with the last flame: colour floods back beneath you.
+- **Mistmere**: the second island, reached by a flying ferry stone once Emberfall is awake and the lighthouse is lit. Its lake is dry. Throw water into the old wooden flumes and surf the wave uphill, jumping the gaps and burning the thorns, to let out the last water at the top. Then hold on.
+- **Galecrest**: a windy island hung with bells. A gust throws you from bell to bell, each a note higher than the last. Play a long enough tune without landing and the great bell answers.
+- **Duskmoor**: an island in thick dark. Lost lights gather round you as you run; the more you have, the bigger your light, until the dark is afraid of you. Break the dome over the heartstone and let them all go.
+- **Highwick** (north of Emberfall): a harvest village behind shut doors. Fly there in a hot-air balloon, light the hearths from the rooftops, ride a very fast pig, and see the village through one long night.
+- **The Lantern Sea** (east of Mistmere): a whole sea with real waves and a small boat of your own. Bring four lost boats home, ride a whale, race the harbour, and take on the eel round the lighthouse.
+- **Hushpeak**: the last island. Climb by seed pads or by bells to the arena at the top and face the Hush, the thing that swallowed the light, with everything the other islands taught you. Beat it and dawn breaks over every island.
 - **Four wisps**: Ember (fire), Gale (wind and gliding), Terra (stone), Tide (water).
 - **Six combined spells**, one for every pair of wisps:
 
@@ -84,7 +86,7 @@ A complete game with a beginning, twenty-six worlds past the home isles, and an 
 - **A page on every world**: once a world's heart is awake, a page comes down beside it. Read them again, with the story so far, under Story in the pause menu.
 - **Two ways to wake a heart**: do the world's three tasks, or walk up to its guardian and call it out. Beat it and the heart is free.
 - **Room to move**: the islands are 1.6 times wider than at first, and the boss arena has ruined columns that block the Hush's orbs and stumps that lift you out of its ground wave.
-- **Lost villagers**: Bram is shut in thorns on Emberfall, Wren is frozen in ice on Mistmere, Moss is sitting by a cold campfire on Duskmoor. Rescued, they move to Lantern Rest: Bram plants a garden (seeds grow only while watered, and fire burns them), Wren opens a stall, and Moss keeps a board of every trial and your best times.
+- **The people of the isles**: Bram sits by Emberfall's last flame, Wren keeps the last of Mistmere's water behind a gate, Nell has tied up Galecrest's great bell and Moss has eleven lights in a jar on Duskmoor. Each lets go of it as their isle wakes, then moves to Lantern Rest: Bram plants a garden (seeds grow only while watered, and fire burns them), Wren opens a stall, Nell hangs bells you can ring with a gust, and Moss keeps a board of every trial and your best times.
 - **Critters**: five creatures to befriend, each with its own need (warmth, water, a breeze, lamp light, or a dodge to catch it). They move to Lantern Rest and each gives a small perk.
 - **Sparklings**: 46 lost baby wisps hidden in awkward places. Sable rewards you as you bring them home.
 - Faint shafts of light mark each island's goals from a distance. Also: bouncy leaf pads grown with water, a relightable lighthouse, a hidden sky islet, a windmill with a secret, saving.

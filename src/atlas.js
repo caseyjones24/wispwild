@@ -10,14 +10,14 @@ const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow'
 const WORLD_IDS = ['wisp', 'cinder', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'sun'];
 export const worldOfLevel = worldKey;
 // land colour of each level when awake (asleep land is grey)
-const TINT = { home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
+const TINT = { reed: [92, 160, 206], wick: [226, 176, 84], home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
   cinder: [222, 104, 60], cspout: [230, 132, 64], craft: [214, 150, 96], chollow: [200, 92, 70], rime: [222, 238, 255], clock: [204, 162, 96], tide: [232, 212, 154] };
 const ROAD_TINT = [150, 200, 226];
-const LABEL = { home: 'Lantern Rest', keep: 'Hall of Worlds' };
+const LABEL = { reed: 'The Lantern Sea', wick: 'Highwick', home: 'Lantern Rest', keep: 'Hall of Worlds' };
 // what you do with the three lamps of each isle, in a few words
-const TASK = { main: 'Light the braziers', mist: 'Wake the springs', gale: 'Ring the chimes', dusk: 'Light the pyres', cinder: 'Seal the ash vents', cspout: 'Light the forges',
+const TASK = { main: 'Take the flame from the tower', mist: 'Wake the last water', gale: 'Ring the great bell', dusk: 'Break the dark dome', cinder: 'Seal the ash vents', cspout: 'Light the forges',
   craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines', bloom: 'Open the sunflowers', moon: 'Light the moon beacons', dune: 'Wake the sundials', storm: 'Strike the lightning rods', prism: 'Light the prism lamps', echo: 'Light the echo lamps', cap: 'Light the glowcaps', bub: 'Light the pearl lamps', tee: 'Light the brass lamps', roll: 'Ring the gongs', ring: 'Light the beacons', year: 'Light the beacons', tind: 'Light the beacons', weir: 'Light the beacons', wool: 'Fill the folds', trun: 'Light the beacons', lode: 'Light the beacons', slip: 'Light the kilns', span: 'Light the beacons', mum: 'Light the stage lanterns', gliss: 'Light the frost lanterns', sway: 'Light the lanterns' };
-const WISP_ON = { home: ['ember'], main: ['gale', 'terra'], mist: ['tide'] };
+const WISP_ON = { home: ['ember'], main: ['gale'], mist: ['tide'], gale: ['terra'] };
 const WISP_COL = { ember: '#ff9a4a', gale: '#8fe9ff', terra: '#b6e36a', tide: '#6aa8ff' };
 const sum = (a) => (a || []).reduce((x, y) => x + (y ? 1 : 0), 0);
 
@@ -36,17 +36,21 @@ export class Atlas {
     if (!level) return null;
     if (level.startsWith('road-')) {
       const to = level.slice(5), c = G.caches.find((x) => x.to === to);
-      row(`Cross to ${I[to]?.name || to}`, s[I[to]?.flag] || s.checkpoint === to ? 1 : 0);
+      row(`Cross to ${I[to]?.name || LABEL[to] || to}`, s[to]?.met || s[I[to]?.flag] || s.checkpoint === to ? 1 : 0);
       if (c) row('Open the wayfarer\'s cache', s.caches[to] ? 1 : 0);
       return { title: 'Wind road', rows };
     }
+    { const q = G.lands?.goals(level); if (q) return q; }
     if (level === 'spire') { const sp = s.spire || {}; row('Light the three torches', sp.f1 ? 3 : G.spire.torches.filter((c) => c.lit).length, 3); row('Climb the saplings', sp.f3 || G.player.pos.y > G.spire.y0 + 26 ? 1 : 0); row('Turn the three pinwheels', sp.f3 ? 3 : G.spire.wheels.filter((c) => c.lit).length, 3); row('Clear the crown and open the chest', sp.done ? 1 : 0); return { title: 'The Windward Spire', rows }; }
     const title = LABEL[level] || I[level]?.name || (level === 'sun' ? 'The Sun' : level);
     for (const k of WISP_ON[level] || []) row(`Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) ? 1 : 0);
-    if (TASK[level]) row(TASK[level], this.lampsDone(level), 3);
-    if (level === 'hush') { row('Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('Light the four lamps', s.heart3 ? 4 : G.arenaLamps.filter((l) => l.lit).length, 4); row('Defeat the Hush', s.heart3 ? 1 : 0); }
+    if (TASK[level]) G.showpiece[level] ? row(TASK[level], G.showpiece[level].taken ? 1 : 0) : row(TASK[level], this.lampsDone(level), 3);
+    if (level === 'hush') { row('Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('Defeat the Hush', s.heart3 ? 1 : 0); }
     else if (I[level]?.flag) row('Wake the heartstone', s[I[level].flag] ? 1 : 0);
     const gd = G.guardians?.all.find((g) => g.isle === level); if (gd) row(s[I[level].flag] || gd.dead ? `Defeat ${gd.name}` : `Or call out ${gd.name}`, gd.dead ? 1 : 0); if (G.story && s[I[level]?.flag] && PAGES[level]) row('Read the page by the heartstone', G.story.S.pages[level] ? 1 : 0);
+    if (level === 'dusk' && !G.glim.taken) row('Lights with you', Math.min(100, G.glim.n), 100);
+    if (level === 'mist' && s.heart2) row('Find where the fish came from', s.reed?.met ? 1 : 0);
+    if (level === 'main' && s.heart) row('Fly the old balloon', s.wick?.met ? 1 : 0);
     if (level === 'gale' && s.heart4) row('Meet Loft the skyray', s.ray ? 1 : 0);
     if (level === 'sun') { const su = s.sun || {}; row('Light the three sun lamps', (su.lamps || []).reduce((a, c) => a + c, 0), 3); row('Reach the core', su.done ? 1 : 0); if (su.done) row('Give the light back', su.given || s.sunEnd ? 1 : 0); }
     for (const m of G.missions?.rows(level) || []) row(m.t, m.n, m.of);
@@ -56,6 +60,7 @@ export class Atlas {
   }
   lamps(id) { // the three goals of an isle, with where they are
     const G = this.G, s = G.state, I = this.ISLE;
+    if (G.showpiece[id]) return [{ pos: G.showpiece[id].T, done: G.showpiece[id].taken }];
     if (G.lampsOf[id]) return G.lampsOf[id].map((b, i) => ({ pos: b.pos, done: !!s[I[id].lampKey][i] }));
     if (id === 'cinder') return G.cinder.vents.map((v, i) => ({ pos: v.pos, done: !!s.cinder.vents[i] }));
     const ci = { cspout: [G.cisles.forges, 'forge'], craft: [G.cisles.bells, 'bells'], chollow: [G.cisles.nests, 'nests'] }[id];
@@ -66,9 +71,11 @@ export class Atlas {
   // ----- the next step of the story, wherever it is: a nudge, not a route -----
   next() {
     const G = this.G, s = G.state, I = this.ISLE, lv = G.level, pl = G.player.pos, W = s.wonders || {};
+    { const q = G.lands?.next(lv); if (q) return q; }
     const near = (list) => list.filter((q) => !q.done).sort((a, b) => Math.hypot(a.pos.x - pl.x, a.pos.z - pl.z) - Math.hypot(b.pos.x - pl.x, b.pos.z - pl.z))[0]?.pos;
     const isle = (id, how, at) => { // the usual three goals then the heartstone, or how to get there first
       if (lv !== id) return { t: how, at, lv: 'go' };
+      const one = G.showpiece[id]; if (one && !G.heartOf[id].ready) return one.taken ? { t: one.after || 'Jump', at: null, lv: id } : { t: TASK[id], at: one.T, lv: id };
       const ls = this.lamps(id), n = ls.filter((q) => q.done).length;
       if (n < 3 && !G.heartOf[id].ready) return { t: `${TASK[id]} &nbsp;${n} / 3`, at: near(ls), lv: id };
       return { t: 'Wake the heartstone', at: G.heartOf[id].pos, lv: id };
@@ -82,13 +89,14 @@ export class Atlas {
     };
     if (!s.wisps.length) return { t: 'Something is glowing near Sable\'s tent', at: G.wisps.ember.obj.position };
     if (!s.heart) {
-      for (const k of WISP_ON.main) if (!s.wisps.includes(k) && lv === 'main') return { t: `A ${k === 'gale' ? 'Gale' : 'Terra'} wisp is hiding on Emberfall`, at: G.wisps[k].obj.position };
+      for (const k of WISP_ON.main) if (!s.wisps.includes(k) && lv === 'main') return { t: 'A Gale wisp is hiding on Emberfall\'s hill', at: G.wisps[k].obj.position };
       return isle('main', 'Cross the bridge to Emberfall', G.heartOf.main.pos);
     }
     if (!s.lighthouse) return { t: s.motes >= 25 ? 'Bring your motes to Sable' : `Gather motes for Sable's lantern &nbsp;${s.motes} / 25`, at: G.keeper.pos };
     if (!s.wisps.includes('tide')) return lv === 'mist' ? { t: 'A Tide wisp is waiting on Mistmere', at: G.wisps.tide.obj.position } : { t: 'Ride the ferry stone to Mistmere', at: ferry };
+    if (lv === 'gale' && !s.wisps.includes('terra')) return { t: 'A Terra wisp is hiding on Galecrest', at: G.wisps.terra.obj.position };
     for (const id of ['mist', 'gale', 'dusk']) if (!s[I[id].flag]) return isle(id, `Ride the ferry stone to ${I[id].name}`, ferry);
-    if (!s.heart3) return lv === 'hush' ? { t: 'Climb Hushpeak and face the Hush', at: G.arenaLamps[0].pos } : { t: 'Ride the ferry stone to Hushpeak', at: ferry };
+    if (!s.heart3) return lv === 'hush' ? { t: 'Climb Hushpeak and face the Hush', at: G.heart3.pos } : { t: 'Ride the ferry stone to Hushpeak', at: ferry };
     if (s.sunEnd) return tail(); if (G.story.S.told === 0) return G.story.next();
     if (!W.cinder) { const st = G.wonders.stones, n = st.filter((q) => q.lit).length;
       if (n < 5) return { t: `Duskmoor's star stones are dark &nbsp;${n} / 5`, at: near(st.map((q) => ({ pos: q.pos, done: q.lit }))) };
@@ -154,11 +162,11 @@ export class Atlas {
     return (this.lands[world] = { x0, z0, x1, z1, cell, W, H, ys, lv, ymin, ymax, c, key: '', isl });
   }
   paintLand(L) {
-    const s = this.G.state, key = Object.keys(this.ISLE).map((id) => s[this.ISLE[id].flag] ? 1 : 0).join('') + (s.heart3 ? 'd' : ''); if (L.key === key) return; L.key = key;
+    const s = this.G.state, key = Object.keys(this.ISLE).map((id) => s[this.ISLE[id].flag] ? 1 : 0).join('') + (s.heart3 ? 'd' : '') + (s.wick?.open ? 'w' : '') + (s.reed?.open ? 'r' : ''); if (L.key === key) return; L.key = key;
     const ctx = L.c.getContext('2d'), img = ctx.createImageData(L.W, L.H), d = img.data, span = Math.max(1, L.ymax - L.ymin);
     for (let k = 0; k < L.W * L.H; k++) {
-      const y = L.ys[k]; if (y !== y) continue; const l = L.lv[k] || 'home', road = l.startsWith('road-'), awake = road || s.heart3 && worldOfLevel(l) === 'wisp' || s[this.ISLE[l === 'keep' ? 'home' : l]?.flag] || l === 'home';
-      const t = TINT[l] || (road ? ROAD_TINT : TINT.home), shade = 0.62 + 0.5 * (y - L.ymin) / span;
+      const y = L.ys[k]; if (y !== y) continue; const l = L.lv[k] || 'home', road = l.startsWith('road-'), awake = road || s.heart3 && worldOfLevel(l) === 'wisp' || s[this.ISLE[l === 'keep' ? 'home' : l]?.flag] || l === 'home' || s[l]?.open;
+      const t = l === 'reed' && y > -0.2 ? TINT.home : TINT[l] || (road ? ROAD_TINT : TINT.home), shade = 0.62 + 0.5 * (y - L.ymin) / span;
       const gy = 0.3 * t[0] + 0.55 * t[1] + 0.15 * t[2], m = awake ? 1 : 0.12, c = (v) => Math.min(255, (gy * 0.8 + (v - gy * 0.8) * m) * shade);
       d[k * 4] = c(t[0]); d[k * 4 + 1] = c(t[1]); d[k * 4 + 2] = c(t[2]); d[k * 4 + 3] = 255;
     }
@@ -180,11 +188,11 @@ export class Atlas {
     ctx.drawImage(L.c, X(L.x0), Z(L.z0), L.W * L.cell * sc, L.H * L.cell * sc); ctx.restore();
     // markers
     const mk = [], add = (p, kind, done, col) => p && mk.push({ x: p.x, z: p.z, kind, done, col });
+    for (const id in G.showpiece) add(G.showpiece[id].T, 'lamp', G.showpiece[id].taken);
     for (const id in G.lampsOf) G.lampsOf[id].forEach((b, i) => add(b.pos, 'lamp', !!s[I[id].lampKey][i]));
     G.cinder.vents.forEach((v, i) => add(v.pos, 'lamp', !!s.cinder.vents[i]));
     G.cisles.forges.forEach((f, i) => add(f.pos, 'lamp', !!s.cisles.forge[i])); G.cisles.bells.forEach((b, i) => add(b.pos, 'lamp', !!s.cisles.bells[i])); G.cisles.nests.forEach((n, i) => add(n.pos, 'lamp', !!s.cisles.nests[i]));
     G.rime.fires.forEach((f, i) => add(f.pos, 'lamp', !!s.rime.fires[i])); G.clock.clocks.forEach((c, i) => add(c.pos, 'lamp', !!s.clock.clocks[i])); G.tide.shrines.forEach((c, i) => add(c.pos, 'lamp', !!s.tide.shrines[i])); G.bloom.mesas.forEach((m) => add(m.c, 'lamp', !!s.bloom.flowers[m.k])); G.moon.bridges.forEach((b) => add(b.beacon.pos, 'lamp', !!s.moon.beacons[b.k])); G.dune.dials.forEach((d) => add(d.pos, 'lamp', !!s.dune.dials[d.i])); G.storm.rods.forEach((r) => add(r.pos, 'lamp', !!s.storm.rods[r.i])); G.prism.lamps.forEach((l) => add(l.pos, 'lamp', !!s.prism.lamps[l.i])); G.echo.lamps.forEach((l) => add(l.pos, 'lamp', !!s.echo.lamps[l.i])); G.cap.lamps.forEach((l) => add(l.pos, 'lamp', !!s.cap.lamps[l.i])); G.bub.lamps.forEach((l) => add(l.pos, 'lamp', !!s.bub.lamps[l.pearl])); G.tee.lamps.forEach((l) => add(l.pos, 'lamp', !!s.tee.lamps[l.i])); G.roll.gongs.forEach((g) => add(g.pos, 'lamp', !!s.roll.gongs[g.i]));
-    for (const l of G.arenaLamps) add(l.pos, 'lamp', l.lit || s.heart3);
     for (const id in G.heartOf) { const h = G.heartOf[id]; if (h?.pos) add(h.pos, 'heart', !!s[I[id].flag]); }
     for (const g of G.guardians.all) if (s[I[g.isle]?.flag]) add(g.home, 'guard', g.dead);
     for (const b of G.quests.all) if (!b.taken) add(b.pos, 'bloom', false);
