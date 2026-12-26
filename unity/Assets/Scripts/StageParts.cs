@@ -48,7 +48,7 @@ namespace Wisp {
         float At(int i) => fl != null ? fl[i] : norm ? (float)(src[i] / (src is U8 ? 255.0 : src is U16 ? 65535.0 : src is I8 ? 127.0 : 32767.0)) : (float)src[i];
         for (int i = 0; i < n; i++) { int s = i * step + off, d = first + i * each * on;
           switch (p.way) {
-            case 1: { float x = At(s), y = At(s + 1), z = -(size > 2 ? At(s + 2) : 0); w[d] = F(x); w[d + 1] = F(y); w[d + 2] = F(z); if (x < lo.x) lo.x = x; if (y < lo.y) lo.y = y; if (z < lo.z) lo.z = z; if (x > hi.x) hi.x = x; if (y > hi.y) hi.y = y; if (z > hi.z) hi.z = z; break; }
+            case 1: { float x = At(s), y = At(s + 1), z = -(size > 2 ? At(s + 2) : 0); w[d] = F(x); w[d + 1] = F(y); w[d + 2] = F(z); if (!(Mathf.Abs(x) < 1e6f && Mathf.Abs(y) < 1e6f && Mathf.Abs(z) < 1e6f)) break; /* a spark over the void sits at minus infinity: it has no part in the size */ if (x < lo.x) lo.x = x; if (y < lo.y) lo.y = y; if (z < lo.z) lo.z = z; if (x > hi.x) hi.x = x; if (y > hi.y) hi.y = y; if (z > hi.z) hi.z = z; break; }
             case 2: w[d] = Short(At(s)) | Short(At(s + 1)) << 16; w[d + 1] = Short(-At(s + 2)); break;
             case 3: w[d] = Half(At(s)) | Half(At(s + 1)) << 16; w[d + 1] = Half(At(s + 2)) | Half(size > 3 ? At(s + 3) : 1) << 16; break;
             case 4: w[d] = (uint)src[s] | (uint)src[s + 1] << 8 | (uint)src[s + 2] << 16 | (uint)src[s + 3] << 24; break;
