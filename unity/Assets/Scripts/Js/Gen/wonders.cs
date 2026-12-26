@@ -7,7 +7,7 @@ namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_wonders {
 static readonly Site[] S = new Site[1217];
-static readonly Lit L0 = new Lit(N.s1647_, N.s1648_, N.s1649_, N.s1650_);
+static readonly Lit L0 = new Lit(N.s1644_, N.s1645_, N.s1646_, N.s1647_);
 static readonly Lit L1 = new Lit(N.emissive);
 static readonly Lit L2 = new Lit(N.x, N.z, N.r, N.top, N.bottom, N.solid, N.mesh);
 static readonly Lit L3 = new Lit(N.n, N.color, N.speed, N.life, N.size, N.up);

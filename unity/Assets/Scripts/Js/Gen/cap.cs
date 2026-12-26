@@ -433,43 +433,37 @@ _ = M_fx.spawn_19(J.M(v3_25, N.set, ref S[558], (J.Xn(p_166, ref S[559]) + (Lib.
 }
 return default(Val);
 }
-public static Val mulberry_27(double seed_167) { double a_168 = default(double);
-a_168 = (double)((uint)J.I(seed_167) >> (J.I(0d) & 31));
-return J.F0((_29) => { _ = (a_168 = (double)(J.I((a_168 + 1831565813d)) | J.I(0d)));
-double t_169 = Lib.Imul((double)(J.I(a_168) ^ J.I((double)((uint)J.I(a_168) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_168)));
-_ = (t_169 = (double)(J.I((t_169 + Lib.Imul((double)(J.I(t_169) ^ J.I((double)((uint)J.I(t_169) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_169))))) ^ J.I(t_169)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_169) ^ J.I((double)((uint)J.I(t_169) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_27(double seed_167) { return Lib.Quick_dice(seed_167);
 }
-public static Val spotGeo_29(double i_170) { if (J.T(J.At(SPOTS_28, i_170))) { return J.At(SPOTS_28, i_170);
+public static Val spotGeo_29(double i_168) { if (J.T(J.At(SPOTS_28, i_168))) { return J.At(SPOTS_28, i_168);
 }
-Val o_171 = (Val)new Three.Object3D();
-Val base_172 = (Val)new Three.SphereGeometry(1d, 10d, 6d);
-Val pos_173 = J.A();
-Val nor_174 = J.A();
-Val idx_175 = J.A();
-{ double k_177 = 0d;
-for (; (k_177 < 9d); k_177++) { { double a_178 = ((k_177 * 2.4d) + i_170);
-double t_179 = (0.16d + (Math.Sqrt((k_177 / 9d)) * 0.68d));
-double y_180 = (Math.Sqrt(Lib.Max(0d, (1d - ((t_179 * t_179) * 0.99d)))) * 0.985d);
-double s_181 = (0.07d + ((((k_177 * 7d) + i_170) % 4d) * 0.028d));
-double b_182 = (J.Len(pos_173) / 3d);
-_ = J.M(J.Get(o_171, N.position, ref S[562]), N.set, ref S[563], (Lib.Cos(a_178) * t_179), y_180, (Lib.Sin(a_178) * t_179));
-_ = J.M(o_171, N.lookAt, ref S[564], ((Lib.Cos(a_178) * t_179) * 2d), (y_180 * 2d), ((Lib.Sin(a_178) * t_179) * 2d));
-_ = J.M(J.Get(o_171, N.scale, ref S[565]), N.set, ref S[566], s_181, s_181, 0.035d);
-_ = J.M(o_171, N.updateMatrix, ref S[567]);
-Val g_183 = J.M(J.M(base_172, N.clone, ref S[568]), N.applyMatrix4, ref S[569], J.Get(o_171, N.matrix, ref S[570]));
-_ = J.MN(pos_173, N.push, ref S[574], J.A0().AddAll(J.Get(J.Get(J.Get(g_183, N.attributes, ref S[571]), N.position, ref S[572]), N.array, ref S[573])));
-_ = J.MN(nor_174, N.push, ref S[578], J.A0().AddAll(J.Get(J.Get(J.Get(g_183, N.attributes, ref S[575]), N.normal, ref S[576]), N.array, ref S[577])));
-{ Arr t45 = J.It(J.Get(J.Get(g_183, N.index, ref S[579]), N.array, ref S[580])); for (int it45 = 0; it45 < t45.n; it45++) { Val j_184 = t45.a[it45];
-{ _ = J.M(idx_175, N.push, ref S[581], J.Add((Val)(b_182), j_184));
+Val o_169 = (Val)new Three.Object3D();
+Val base_170 = (Val)new Three.SphereGeometry(1d, 10d, 6d);
+Val pos_171 = J.A();
+Val nor_172 = J.A();
+Val idx_173 = J.A();
+{ double k_175 = 0d;
+for (; (k_175 < 9d); k_175++) { { double a_176 = ((k_175 * 2.4d) + i_168);
+double t_177 = (0.16d + (Math.Sqrt((k_175 / 9d)) * 0.68d));
+double y_178 = (Math.Sqrt(Lib.Max(0d, (1d - ((t_177 * t_177) * 0.99d)))) * 0.985d);
+double s_179 = (0.07d + ((((k_175 * 7d) + i_168) % 4d) * 0.028d));
+double b_180 = (J.Len(pos_171) / 3d);
+_ = J.M(J.Get(o_169, N.position, ref S[562]), N.set, ref S[563], (Lib.Cos(a_176) * t_177), y_178, (Lib.Sin(a_176) * t_177));
+_ = J.M(o_169, N.lookAt, ref S[564], ((Lib.Cos(a_176) * t_177) * 2d), (y_178 * 2d), ((Lib.Sin(a_176) * t_177) * 2d));
+_ = J.M(J.Get(o_169, N.scale, ref S[565]), N.set, ref S[566], s_179, s_179, 0.035d);
+_ = J.M(o_169, N.updateMatrix, ref S[567]);
+Val g_181 = J.M(J.M(base_170, N.clone, ref S[568]), N.applyMatrix4, ref S[569], J.Get(o_169, N.matrix, ref S[570]));
+_ = J.MN(pos_171, N.push, ref S[574], J.A0().AddAll(J.Get(J.Get(J.Get(g_181, N.attributes, ref S[571]), N.position, ref S[572]), N.array, ref S[573])));
+_ = J.MN(nor_172, N.push, ref S[578], J.A0().AddAll(J.Get(J.Get(J.Get(g_181, N.attributes, ref S[575]), N.normal, ref S[576]), N.array, ref S[577])));
+{ Arr t45 = J.It(J.Get(J.Get(g_181, N.index, ref S[579]), N.array, ref S[580])); for (int it45 = 0; it45 < t45.n; it45++) { Val j_182 = t45.a[it45];
+{ _ = J.M(idx_173, N.push, ref S[581], J.Add((Val)(b_180), j_182));
 } } }
 } } }
-Val g_176 = (Val)new Three.BufferGeometry();
-_ = J.M(g_176, N.setAttribute, ref S[582], "position", (Val)new Three.Float32BufferAttribute(pos_173, 3d));
-_ = J.M(g_176, N.setAttribute, ref S[583], "normal", (Val)new Three.Float32BufferAttribute(nor_174, 3d));
-_ = J.M(g_176, N.setIndex, ref S[584], idx_175);
-return J.SetK(SPOTS_28, i_170, g_176);
+Val g_174 = (Val)new Three.BufferGeometry();
+_ = J.M(g_174, N.setAttribute, ref S[582], "position", (Val)new Three.Float32BufferAttribute(pos_171, 3d));
+_ = J.M(g_174, N.setAttribute, ref S[583], "normal", (Val)new Three.Float32BufferAttribute(nor_172, 3d));
+_ = J.M(g_174, N.setIndex, ref S[584], idx_173);
+return J.SetK(SPOTS_28, i_168, g_174);
 }
 }
 }

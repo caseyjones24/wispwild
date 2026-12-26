@@ -6,7 +6,7 @@ using Unity.IL2CPP.CompilerServices;
 namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_soften {
-static readonly Site[] S = new Site[344];
+static readonly Site[] S = new Site[338];
 static readonly Lit L0 = new Lit(N.LatheGeometry, N.BoxGeometry, N.CylinderGeometry, N.ConeGeometry, N.DodecahedronGeometry, N.IcosahedronGeometry, N.SphereGeometry, N.TorusGeometry, N.CapsuleGeometry);
 static readonly Lit L1 = new Lit(N.pos, N.idx);
 public static double Q_4;
@@ -285,128 +285,112 @@ Val Y_172 = J.M(Lib.New_Array(16d), N.fill, ref S[58], 0d);
 Val n_173 = J.Get(a_169, N.count, ref S[59]);
 Val h_174 = J.A(0d, 0d, 0d, 1d);
 Val w_175 = J.A(0d, 0d, 0d, 1d);
-bool same_176 = true;
+Val same_176 = Lib.Quick_fit(a_169, b_170, X_171, Y_172);
+if (J.T(same_176)) { return I_9;
+}
+Val A_177 = J.M((Val)new Three.Matrix4(), N.fromArray, ref S[60], X_171);
+if ((Math.Abs(J.N(J.M(A_177, N.determinant, ref S[62]))) < 1e-12d)) { return Val.Null;
+}
+_ = J.M(J.M(A_177, N.invert, ref S[63]), N.premultiply, ref S[64], J.M((Val)new Three.Matrix4(), N.fromArray, ref S[65], Y_172));
+_ = J.M(g_166, N.computeBoundingSphere, ref S[66]);
+double tol_178 = (J.N(J.Get(J.Get(g_166, N.boundingSphere, ref S[67]), N.radius, ref S[68])) * 0.004d);
 { double i_179 = 0d;
-for (; (i_179 < J.N(n_173)); i_179++) { { _ = J.SetK(h_174, 0d, J.M(a_169, N.getX, ref S[60], i_179));
-_ = J.SetK(h_174, 1d, J.M(a_169, N.getY, ref S[61], i_179));
-_ = J.SetK(h_174, 2d, J.M(a_169, N.getZ, ref S[62], i_179));
-_ = J.SetK(w_175, 0d, J.M(b_170, N.getX, ref S[63], i_179));
-_ = J.SetK(w_175, 1d, J.M(b_170, N.getY, ref S[64], i_179));
-_ = J.SetK(w_175, 2d, J.M(b_170, N.getZ, ref S[65], i_179));
-if ((same_176 && (((Math.Abs((J.N(J.At(h_174, 0d)) - J.N(J.At(w_175, 0d)))) + Math.Abs((J.N(J.At(h_174, 1d)) - J.N(J.At(w_175, 1d))))) + Math.Abs((J.N(J.At(h_174, 2d)) - J.N(J.At(w_175, 2d))))) > 0.0001d))) { _ = (same_176 = false);
-}
-{ double c_180 = 0d;
-for (; (c_180 < 4d); c_180++) { { { double r_181 = 0d;
-for (; (r_181 < 4d); r_181++) { { _ = J.SetK(X_171, J.Tmp(out double t16, ((c_180 * 4d) + r_181)), J.Add(J.GetK(X_171, t16), (Val)((J.N(J.At(h_174, r_181)) * J.N(J.At(h_174, c_180))))));
-_ = J.SetK(Y_172, J.Tmp(out double t17, ((c_180 * 4d) + r_181)), J.Add(J.GetK(Y_172, t17), (Val)((J.N(J.At(w_175, r_181)) * J.N(J.At(h_174, c_180))))));
-} } }
-} } }
-} } }
-if (same_176) { return I_9;
-}
-Val A_177 = J.M((Val)new Three.Matrix4(), N.fromArray, ref S[66], X_171);
-if ((Math.Abs(J.N(J.M(A_177, N.determinant, ref S[68]))) < 1e-12d)) { return Val.Null;
-}
-_ = J.M(J.M(A_177, N.invert, ref S[69]), N.premultiply, ref S[70], J.M((Val)new Three.Matrix4(), N.fromArray, ref S[71], Y_172));
-_ = J.M(g_166, N.computeBoundingSphere, ref S[72]);
-double tol_178 = (J.N(J.Get(J.Get(g_166, N.boundingSphere, ref S[73]), N.radius, ref S[74])) * 0.004d);
-{ double i_182 = 0d;
-for (; (i_182 < J.N(n_173)); i_182++) { { _ = J.M(J.M(v_8, N.fromBufferAttribute, ref S[75], a_169, i_182), N.applyMatrix4, ref S[76], A_177);
-if ((((Math.Abs((J.Xn(v_8, ref S[83]) - J.N(J.M(b_170, N.getX, ref S[84], i_182)))) + Math.Abs((J.Yn(v_8, ref S[85]) - J.N(J.M(b_170, N.getY, ref S[86], i_182))))) + Math.Abs((J.Zn(v_8, ref S[87]) - J.N(J.M(b_170, N.getZ, ref S[88], i_182))))) > tol_178)) { return Val.Null;
+for (; (i_179 < J.N(n_173)); i_179++) { { _ = J.M(J.M(v_8, N.fromBufferAttribute, ref S[69], a_169, i_179), N.applyMatrix4, ref S[70], A_177);
+if ((((Math.Abs((J.Xn(v_8, ref S[77]) - J.N(J.M(b_170, N.getX, ref S[78], i_179)))) + Math.Abs((J.Yn(v_8, ref S[79]) - J.N(J.M(b_170, N.getY, ref S[80], i_179))))) + Math.Abs((J.Zn(v_8, ref S[81]) - J.N(J.M(b_170, N.getZ, ref S[82], i_179))))) > tol_178)) { return Val.Null;
 }
 } } }
 return A_177;
 }
-public static Val grain_21(Val g_183, Val sc_184, double axis_185, double laid_186) { Val p_187 = J.Get(J.Get(g_183, N.attributes, ref S[89]), N.position, ref S[90]);
-Val N_188 = J.Get(J.Get(g_183, N.attributes, ref S[91]), N.normal, ref S[92]);
-Val a_189 = Lib.New_Float32Array((J.N(J.Get(p_187, N.count, ref S[93])) * 4d));
-double u_190 = ((axis_185 + 1d) % 3d);
-double t_191 = ((axis_185 + 2d) % 3d);
-Val c_192 = J.A(0d, 0d, 0d);
-{ double i_193 = 0d;
-for (; (i_193 < J.N(J.Get(p_187, N.count, ref S[95]))); i_193++) { { _ = J.SetK(c_192, 0d, (J.N(J.M(p_187, N.getX, ref S[96], i_193)) * J.Xn(sc_184, ref S[97])));
-_ = J.SetK(c_192, 1d, (J.N(J.M(p_187, N.getY, ref S[98], i_193)) * J.Yn(sc_184, ref S[99])));
-_ = J.SetK(c_192, 2d, (J.N(J.M(p_187, N.getZ, ref S[100], i_193)) * J.Zn(sc_184, ref S[101])));
-_ = J.SetK(a_189, (i_193 * 4d), J.At(c_192, t_191));
-_ = J.SetK(a_189, ((i_193 * 4d) + 1d), J.At(c_192, axis_185));
-_ = J.SetK(a_189, ((i_193 * 4d) + 2d), J.At(c_192, u_190));
-_ = J.SetK(a_189, ((i_193 * 4d) + 3d), (!J.T(laid_186) ? 2d : ((laid_186 == 3d) ? 5d : ((Math.Abs(J.N(J.M(N_188, N.getY, ref S[103], i_193))) < 0.5d) ? 3d : ((laid_186 == 2d) ? 4d : 2d)))));
+public static Val grain_21(Val g_180, Val sc_181, double axis_182, double laid_183) { Val p_184 = J.Get(J.Get(g_180, N.attributes, ref S[83]), N.position, ref S[84]);
+Val N_185 = J.Get(J.Get(g_180, N.attributes, ref S[85]), N.normal, ref S[86]);
+Val a_186 = Lib.New_Float32Array((J.N(J.Get(p_184, N.count, ref S[87])) * 4d));
+double u_187 = ((axis_182 + 1d) % 3d);
+double t_188 = ((axis_182 + 2d) % 3d);
+Val c_189 = J.A(0d, 0d, 0d);
+{ double i_190 = 0d;
+for (; (i_190 < J.N(J.Get(p_184, N.count, ref S[89]))); i_190++) { { _ = J.SetK(c_189, 0d, (J.N(J.M(p_184, N.getX, ref S[90], i_190)) * J.Xn(sc_181, ref S[91])));
+_ = J.SetK(c_189, 1d, (J.N(J.M(p_184, N.getY, ref S[92], i_190)) * J.Yn(sc_181, ref S[93])));
+_ = J.SetK(c_189, 2d, (J.N(J.M(p_184, N.getZ, ref S[94], i_190)) * J.Zn(sc_181, ref S[95])));
+_ = J.SetK(a_186, (i_190 * 4d), J.At(c_189, t_188));
+_ = J.SetK(a_186, ((i_190 * 4d) + 1d), J.At(c_189, axis_182));
+_ = J.SetK(a_186, ((i_190 * 4d) + 2d), J.At(c_189, u_187));
+_ = J.SetK(a_186, ((i_190 * 4d) + 3d), (!J.T(laid_183) ? 2d : ((laid_183 == 3d) ? 5d : ((Math.Abs(J.N(J.M(N_185, N.getY, ref S[97], i_190))) < 0.5d) ? 3d : ((laid_183 == 2d) ? 4d : 2d)))));
 } } }
-_ = J.M(g_183, N.setAttribute, ref S[104], "aSoft", (Val)new Three.BufferAttribute(a_189, 4d));
-return g_183;
+_ = J.M(g_180, N.setAttribute, ref S[98], "aSoft", (Val)new Three.BufferAttribute(a_186, 4d));
+return g_180;
 }
-public static double round_22(double r_194) => (J.T(out double t18, (double)(J.I(((r_194 < 0.12d) ? 8d : ((r_194 < 0.4d) ? 12d : ((r_194 < 1.4d) ? 18d : ((r_194 < 5d) ? 28d : 40d))))) >> (J.I((J.T(Q_4) ? 0d : 1d)) & 31))) ? t18 : 4d);
-public static Val remake_23(Val g_195, Val sc_196, Val isFlat_197, bool pale_198, double laid_199) { Val p_200 = J.Get(g_195, N.parameters, ref S[105]);
-Val t_201 = J.Get(g_195, N.type, ref S[106]);
-Val A_202 = change_20(g_195, default(Val));
-bool bent_203 = !J.T(A_202);
-double S_204 = Lib.Max(Lib.Max(J.Xn(sc_196, ref S[107]), J.Yn(sc_196, ref S[108])), J.Zn(sc_196, ref S[109]));
-Val sk_205 = J.M(J.M(J.A(J.X(sc_196, ref S[110]), J.Y(sc_196, ref S[111]), J.Z(sc_196, ref S[112])), N.map, ref S[113], J.F1((_19, x_210) => J.M(x_210, N.toPrecision, ref S[114], 2d))), N.join, ref S[115]);
-Val key_206 = J.M(J.A(t_201, (J.Eq(t_201, (Val)("LatheGeometry")) ? J.Get(g_195, N.uuid, ref S[116]) : (Val)("")), J.M(J.M(Lib.Object_values(p_200), N.map, ref S[117], J.F1((_20, x_211) => ((J.TypeOf(x_211) == "number") ? (Val)(J.N(J.M(x_211, N.toFixed, ref S[118], 4d))) : x_211))), N.join, ref S[119]), sk_205, isFlat_197, pale_198, laid_199, (bent_203 ? J.Get(g_195, N.uuid, ref S[120]) : J.M(J.M(J.Get(A_202, N.elements, ref S[121]), N.map, ref S[122], J.F1((_21, e_212) => J.M(e_212, N.toFixed, ref S[123], 3d))), N.join, ref S[124]))), N.join, ref S[125], "|");
-if (J.T(J.M(cache_5, N.has, ref S[126], key_206))) { return J.M(cache_5, N.get, ref S[127], key_206);
+public static double round_22(double r_191) => (J.T(out double t16, (double)(J.I(((r_191 < 0.12d) ? 8d : ((r_191 < 0.4d) ? 12d : ((r_191 < 1.4d) ? 18d : ((r_191 < 5d) ? 28d : 40d))))) >> (J.I((J.T(Q_4) ? 0d : 1d)) & 31))) ? t16 : 4d);
+public static Val remake_23(Val g_192, Val sc_193, Val isFlat_194, bool pale_195, double laid_196) { Val p_197 = J.Get(g_192, N.parameters, ref S[99]);
+Val t_198 = J.Get(g_192, N.type, ref S[100]);
+Val A_199 = change_20(g_192, default(Val));
+bool bent_200 = !J.T(A_199);
+double S_201 = Lib.Max(Lib.Max(J.Xn(sc_193, ref S[101]), J.Yn(sc_193, ref S[102])), J.Zn(sc_193, ref S[103]));
+Val sk_202 = J.M(J.M(J.A(J.X(sc_193, ref S[104]), J.Y(sc_193, ref S[105]), J.Z(sc_193, ref S[106])), N.map, ref S[107], J.F1((_19, x_207) => J.M(x_207, N.toPrecision, ref S[108], 2d))), N.join, ref S[109]);
+Val key_203 = J.M(J.A(t_198, (J.Eq(t_198, (Val)("LatheGeometry")) ? J.Get(g_192, N.uuid, ref S[110]) : (Val)("")), J.M(J.M(Lib.Object_values(p_197), N.map, ref S[111], J.F1((_20, x_208) => ((J.TypeOf(x_208) == "number") ? (Val)(J.N(J.M(x_208, N.toFixed, ref S[112], 4d))) : x_208))), N.join, ref S[113]), sk_202, isFlat_194, pale_195, laid_196, (bent_200 ? J.Get(g_192, N.uuid, ref S[114]) : J.M(J.M(J.Get(A_199, N.elements, ref S[115]), N.map, ref S[116], J.F1((_21, e_209) => J.M(e_209, N.toFixed, ref S[117], 3d))), N.join, ref S[118]))), N.join, ref S[119], "|");
+if (J.T(J.M(cache_5, N.has, ref S[120], key_203))) { return J.M(cache_5, N.get, ref S[121], key_203);
 }
-Val o_207 = Val.Null;
-double axis_208 = 1d;
-Val B_209 = (J.T(out Val t19, A_202) ? t19 : I_9);
-if (J.Eq(t_201, (Val)("BoxGeometry"))) { double e_215 = default(double);
-if ((bent_203 || (((J.N((J.T(out Val t23, J.Get(p_200, N.widthSegments, ref S[131])) ? t23 : (Val)(1d))) * J.N((J.T(out Val t24, J.Get(p_200, N.heightSegments, ref S[132])) ? t24 : (Val)(1d)))) * J.N((J.T(out Val t25, J.Get(p_200, N.depthSegments, ref S[133])) ? t25 : (Val)(1d)))) > 1d))) { return Val.Null;
+Val o_204 = Val.Null;
+double axis_205 = 1d;
+Val B_206 = (J.T(out Val t17, A_199) ? t17 : I_9);
+if (J.Eq(t_198, (Val)("BoxGeometry"))) { double e_212 = default(double);
+if ((bent_200 || (((J.N((J.T(out Val t21, J.Get(p_197, N.widthSegments, ref S[125])) ? t21 : (Val)(1d))) * J.N((J.T(out Val t22, J.Get(p_197, N.heightSegments, ref S[126])) ? t22 : (Val)(1d)))) * J.N((J.T(out Val t23, J.Get(p_197, N.depthSegments, ref S[127])) ? t23 : (Val)(1d)))) > 1d))) { return Val.Null;
 }
-Val D_213 = J.A(J.Get(p_200, N.width, ref S[134]), J.Get(p_200, N.height, ref S[135]), J.Get(p_200, N.depth, ref S[136]));
-Val W_214 = J.M(D_213, N.map, ref S[137], J.F2((_22, x_216, i_217) => (Val)((J.N(x_216) * J.N(J.GetK(J.A(J.X(sc_196, ref S[138]), J.Y(sc_196, ref S[139]), J.Z(sc_196, ref S[140])), i_217))))));
-e_215 = Lib.Min(0.2d, (J.N(Lib.Math_minN(J.A0().AddAll(W_214))) * 0.2d));
-_ = (o_207 = J.CSN(softBox_13_v, default(Val), J.A0().AddAll(D_213).Add(J.M(W_214, N.map, ref S[141], J.F2((_23, x_218, i_219) => (Val)((e_215 / Lib.Max(0.000001d, J.N(J.GetK(J.A(J.X(sc_196, ref S[142]), J.Y(sc_196, ref S[143]), J.Z(sc_196, ref S[144])), i_219))))))))));
-_ = (axis_208 = J.N(J.M(W_214, N.indexOf, ref S[145], Lib.Math_maxN(J.A0().AddAll(W_214)))));
-} else if ((J.Eq(t_201, (Val)("CylinderGeometry")) || J.Eq(t_201, (Val)("ConeGeometry")))) { if (((J.T(J.Get(p_200, N.openEnded, ref S[146])) || (J.N(J.Get(p_200, N.thetaLength, ref S[148])) < 6.28d)) || ((!bent_203 && (J.N(J.Get(p_200, N.heightSegments, ref S[150])) > 1d)) && J.T(0d)))) { return Val.Null;
+Val D_210 = J.A(J.Get(p_197, N.width, ref S[128]), J.Get(p_197, N.height, ref S[129]), J.Get(p_197, N.depth, ref S[130]));
+Val W_211 = J.M(D_210, N.map, ref S[131], J.F2((_22, x_213, i_214) => (Val)((J.N(x_213) * J.N(J.GetK(J.A(J.X(sc_193, ref S[132]), J.Y(sc_193, ref S[133]), J.Z(sc_193, ref S[134])), i_214))))));
+e_212 = Lib.Min(0.2d, (J.N(Lib.Math_minN(J.A0().AddAll(W_211))) * 0.2d));
+_ = (o_204 = J.CSN(softBox_13_v, default(Val), J.A0().AddAll(D_210).Add(J.M(W_211, N.map, ref S[135], J.F2((_23, x_215, i_216) => (Val)((e_212 / Lib.Max(0.000001d, J.N(J.GetK(J.A(J.X(sc_193, ref S[136]), J.Y(sc_193, ref S[137]), J.Z(sc_193, ref S[138])), i_216))))))))));
+_ = (axis_205 = J.N(J.M(W_211, N.indexOf, ref S[139], Lib.Math_maxN(J.A0().AddAll(W_211)))));
+} else if ((J.Eq(t_198, (Val)("CylinderGeometry")) || J.Eq(t_198, (Val)("ConeGeometry")))) { if (((J.T(J.Get(p_197, N.openEnded, ref S[140])) || (J.N(J.Get(p_197, N.thetaLength, ref S[142])) < 6.28d)) || ((!bent_200 && (J.N(J.Get(p_197, N.heightSegments, ref S[144])) > 1d)) && J.T(0d)))) { return Val.Null;
 }
-Val rt_220 = (J.NN(out Val t26, J.Get(p_200, N.radiusTop, ref S[151])) ? t26 : (Val)(0d));
-Val rb_221 = (J.NN(out Val t27, J.Get(p_200, N.radiusBottom, ref S[152])) ? t27 : J.Get(p_200, N.radius, ref S[153]));
-double r_222 = Lib.Max(J.N(rt_220), J.N(rb_221));
-double R_223 = (r_222 * Lib.Max(J.Xn(sc_196, ref S[154]), J.Zn(sc_196, ref S[155])));
-Val n_224 = J.Get(p_200, N.radialSegments, ref S[156]);
-double thin_225 = Lib.Min(R_223, (J.Gn(p_200, N.height, ref S[157]) * J.Yn(sc_196, ref S[158])));
-Val cut_226 = (J.T(out Val t28, (Val)((((!bent_203 && !J.T(laid_199)) && (J.N(n_224) <= 6d)) && (R_223 > 0.35d)))) ? (J.T(out Val t30, isFlat_197) ? t30 : (Val)((J.N(n_224) <= 4d))) : t28);
-if ((J.N(rb_221) < 0.001d)) { return Val.Null;
+Val rt_217 = (J.NN(out Val t24, J.Get(p_197, N.radiusTop, ref S[145])) ? t24 : (Val)(0d));
+Val rb_218 = (J.NN(out Val t25, J.Get(p_197, N.radiusBottom, ref S[146])) ? t25 : J.Get(p_197, N.radius, ref S[147]));
+double r_219 = Lib.Max(J.N(rt_217), J.N(rb_218));
+double R_220 = (r_219 * Lib.Max(J.Xn(sc_193, ref S[148]), J.Zn(sc_193, ref S[149])));
+Val n_221 = J.Get(p_197, N.radialSegments, ref S[150]);
+double thin_222 = Lib.Min(R_220, (J.Gn(p_197, N.height, ref S[151]) * J.Yn(sc_193, ref S[152])));
+Val cut_223 = (J.T(out Val t26, (Val)((((!bent_200 && !J.T(laid_196)) && (J.N(n_221) <= 6d)) && (R_220 > 0.35d)))) ? (J.T(out Val t28, isFlat_194) ? t28 : (Val)((J.N(n_221) <= 4d))) : t26);
+if ((J.N(rb_218) < 0.001d)) { return Val.Null;
 }
-_ = (o_207 = softCyl_14(J.N(rt_220), J.N(rb_221), J.Gn(p_200, N.height, ref S[159]), (J.T(cut_226) ? n_224 : (Val)(Lib.Max(J.N(n_224), round_22(R_223)))), (J.T(out Val t31, J.Get(p_200, N.thetaStart, ref S[160])) ? t31 : (Val)(0d)), cut_226, (Lib.Min(0.22d, (thin_225 * 0.22d)) / S_204), ((bent_203 || (laid_199 == 3d)) ? 0.09d : 0d)));
-if (bent_203) { _ = J.M(g_195, N.computeBoundingBox, ref S[161]);
-Val a_227 = J.Get(g_195, N.boundingBox, ref S[162]);
-_ = J.M(o_207, N.translate, ref S[163], ((J.Xn(J.Get(a_227, N.min, ref S[164]), ref S[165]) + J.Xn(J.Get(a_227, N.max, ref S[166]), ref S[167])) / 2d), ((J.Yn(J.Get(a_227, N.min, ref S[168]), ref S[169]) + J.Yn(J.Get(a_227, N.max, ref S[170]), ref S[171])) / 2d), ((J.Zn(J.Get(a_227, N.min, ref S[172]), ref S[173]) + J.Zn(J.Get(a_227, N.max, ref S[174]), ref S[175])) / 2d));
+_ = (o_204 = softCyl_14(J.N(rt_217), J.N(rb_218), J.Gn(p_197, N.height, ref S[153]), (J.T(cut_223) ? n_221 : (Val)(Lib.Max(J.N(n_221), round_22(R_220)))), (J.T(out Val t29, J.Get(p_197, N.thetaStart, ref S[154])) ? t29 : (Val)(0d)), cut_223, (Lib.Min(0.22d, (thin_222 * 0.22d)) / S_201), ((bent_200 || (laid_196 == 3d)) ? 0.09d : 0d)));
+if (bent_200) { _ = J.M(g_192, N.computeBoundingBox, ref S[155]);
+Val a_224 = J.Get(g_192, N.boundingBox, ref S[156]);
+_ = J.M(o_204, N.translate, ref S[157], ((J.Xn(J.Get(a_224, N.min, ref S[158]), ref S[159]) + J.Xn(J.Get(a_224, N.max, ref S[160]), ref S[161])) / 2d), ((J.Yn(J.Get(a_224, N.min, ref S[162]), ref S[163]) + J.Yn(J.Get(a_224, N.max, ref S[164]), ref S[165])) / 2d), ((J.Zn(J.Get(a_224, N.min, ref S[166]), ref S[167]) + J.Zn(J.Get(a_224, N.max, ref S[168]), ref S[169])) / 2d));
 }
-} else if ((J.Eq(t_201, (Val)("DodecahedronGeometry")) || J.Eq(t_201, (Val)("IcosahedronGeometry")))) { double R_228 = (J.N(J.Get(p_200, N.radius, ref S[176])) * S_204);
-if ((R_228 < 0.05d)) { return Val.Null;
+} else if ((J.Eq(t_198, (Val)("DodecahedronGeometry")) || J.Eq(t_198, (Val)("IcosahedronGeometry")))) { double R_225 = (J.N(J.Get(p_197, N.radius, ref S[170])) * S_201);
+if ((R_225 < 0.05d)) { return Val.Null;
 }
-_ = (o_207 = softRock_19(J.Get(p_200, N.radius, ref S[177]), (((R_228 < 0.4d) ? 1d : ((R_228 < 2d) ? 3d : 5d)) - (J.T(Q_4) ? 0d : 1d)), (Val)((bent_203 ? (J.N(J.Get(g_195, N.id, ref S[178])) % 7d) : (Lib.Round((J.N(J.Get(p_200, N.radius, ref S[179])) * 31d)) % 7d))), (Val)((pale_198 || (J.N((J.T(out Val t34, J.Get(p_200, N.detail, ref S[181])) ? t34 : (Val)(0d))) > 0d)))));
-if (bent_203) { _ = J.M(g_195, N.computeBoundingBox, ref S[182]);
-_ = J.M(o_207, N.computeBoundingBox, ref S[183]);
-Val a_229 = J.Get(g_195, N.boundingBox, ref S[184]);
-Val b_230 = J.Get(o_207, N.boundingBox, ref S[185]);
-Val s_231 = J.M(J.M(a_229, N.getSize, ref S[186], (Val)new Three.Vector3()), N.divide, ref S[187], J.M(b_230, N.getSize, ref S[188], (Val)new Three.Vector3()));
-Val c_232 = J.M(a_229, N.getCenter, ref S[189], (Val)new Three.Vector3());
-Val m_233 = J.M(J.M(b_230, N.getCenter, ref S[190], (Val)new Three.Vector3()), N.multiply, ref S[191], s_231);
-_ = J.M(o_207, N.scale, ref S[192], J.X(s_231, ref S[193]), J.Y(s_231, ref S[194]), J.Z(s_231, ref S[195]));
-_ = J.M(o_207, N.translate, ref S[196], (J.Xn(c_232, ref S[197]) - J.Xn(m_233, ref S[198])), (J.Yn(c_232, ref S[199]) - J.Yn(m_233, ref S[200])), (J.Zn(c_232, ref S[201]) - J.Zn(m_233, ref S[202])));
+_ = (o_204 = softRock_19(J.Get(p_197, N.radius, ref S[171]), (((R_225 < 0.4d) ? 1d : ((R_225 < 2d) ? 3d : 5d)) - (J.T(Q_4) ? 0d : 1d)), (Val)((bent_200 ? (J.N(J.Get(g_192, N.id, ref S[172])) % 7d) : (Lib.Round((J.N(J.Get(p_197, N.radius, ref S[173])) * 31d)) % 7d))), (Val)((pale_195 || (J.N((J.T(out Val t32, J.Get(p_197, N.detail, ref S[175])) ? t32 : (Val)(0d))) > 0d)))));
+if (bent_200) { _ = J.M(g_192, N.computeBoundingBox, ref S[176]);
+_ = J.M(o_204, N.computeBoundingBox, ref S[177]);
+Val a_226 = J.Get(g_192, N.boundingBox, ref S[178]);
+Val b_227 = J.Get(o_204, N.boundingBox, ref S[179]);
+Val s_228 = J.M(J.M(a_226, N.getSize, ref S[180], (Val)new Three.Vector3()), N.divide, ref S[181], J.M(b_227, N.getSize, ref S[182], (Val)new Three.Vector3()));
+Val c_229 = J.M(a_226, N.getCenter, ref S[183], (Val)new Three.Vector3());
+Val m_230 = J.M(J.M(b_227, N.getCenter, ref S[184], (Val)new Three.Vector3()), N.multiply, ref S[185], s_228);
+_ = J.M(o_204, N.scale, ref S[186], J.X(s_228, ref S[187]), J.Y(s_228, ref S[188]), J.Z(s_228, ref S[189]));
+_ = J.M(o_204, N.translate, ref S[190], (J.Xn(c_229, ref S[191]) - J.Xn(m_230, ref S[192])), (J.Yn(c_229, ref S[193]) - J.Yn(m_230, ref S[194])), (J.Zn(c_229, ref S[195]) - J.Zn(m_230, ref S[196])));
 }
-} else if (bent_203) { return Val.Null;
-} else if (J.Eq(t_201, (Val)("LatheGeometry"))) { if (!J.T(laid_199)) { return Val.Null;
+} else if (bent_200) { return Val.Null;
+} else if (J.Eq(t_198, (Val)("LatheGeometry"))) { if (!J.T(laid_196)) { return Val.Null;
 }
-_ = (o_207 = (Val)new Three.LatheGeometry(J.Get(p_200, N.points, ref S[203]), Lib.Max(J.N(J.Get(p_200, N.segments, ref S[204])), 44d)));
-_ = J.M(o_207, N.deleteAttribute, ref S[205], "uv");
-} else if (J.Eq(t_201, (Val)("SphereGeometry"))) { double n_234 = (round_22((J.N(J.Get(p_200, N.radius, ref S[206])) * S_204)) + 4d);
-if (((J.N(J.Get(p_200, N.widthSegments, ref S[208])) >= n_234) || ((J.N(J.Get(p_200, N.widthSegments, ref S[210])) <= 5d) && ((J.N(J.Get(p_200, N.radius, ref S[212])) * S_204) > 0.5d)))) { return Val.Null;
+_ = (o_204 = (Val)new Three.LatheGeometry(J.Get(p_197, N.points, ref S[197]), Lib.Max(J.N(J.Get(p_197, N.segments, ref S[198])), 44d)));
+_ = J.M(o_204, N.deleteAttribute, ref S[199], "uv");
+} else if (J.Eq(t_198, (Val)("SphereGeometry"))) { double n_231 = (round_22((J.N(J.Get(p_197, N.radius, ref S[200])) * S_201)) + 4d);
+if (((J.N(J.Get(p_197, N.widthSegments, ref S[202])) >= n_231) || ((J.N(J.Get(p_197, N.widthSegments, ref S[204])) <= 5d) && ((J.N(J.Get(p_197, N.radius, ref S[206])) * S_201) > 0.5d)))) { return Val.Null;
 }
-double part_235 = (J.N(J.Get(p_200, N.thetaLength, ref S[213])) / Math.PI);
-_ = (o_207 = (Val)new Three.SphereGeometry(J.Get(p_200, N.radius, ref S[214]), n_234, Lib.Max(J.N(J.Get(p_200, N.heightSegments, ref S[215])), (Lib.Round(((n_234 * 0.62d) * part_235)) + 1d)), J.Get(p_200, N.phiStart, ref S[216]), J.Get(p_200, N.phiLength, ref S[217]), J.Get(p_200, N.thetaStart, ref S[218]), J.Get(p_200, N.thetaLength, ref S[219])));
-_ = J.M(o_207, N.deleteAttribute, ref S[220], "uv");
-} else if (J.Eq(t_201, (Val)("TorusGeometry"))) { double R_236 = (J.N(J.Get(p_200, N.radius, ref S[221])) * S_204);
-double ts_237 = ((R_236 < 0.6d) ? 20d : ((R_236 < 3d) ? 32d : 56d));
-double rs_238 = (((J.N(J.Get(p_200, N.tube, ref S[223])) * S_204) < 0.12d) ? 6d : 12d);
-if (((J.N(J.Get(p_200, N.radialSegments, ref S[225])) <= 4d) && ((J.N(J.Get(p_200, N.tube, ref S[227])) * S_204) > 0.3d))) { return Val.Null;
+double part_232 = (J.N(J.Get(p_197, N.thetaLength, ref S[207])) / Math.PI);
+_ = (o_204 = (Val)new Three.SphereGeometry(J.Get(p_197, N.radius, ref S[208]), n_231, Lib.Max(J.N(J.Get(p_197, N.heightSegments, ref S[209])), (Lib.Round(((n_231 * 0.62d) * part_232)) + 1d)), J.Get(p_197, N.phiStart, ref S[210]), J.Get(p_197, N.phiLength, ref S[211]), J.Get(p_197, N.thetaStart, ref S[212]), J.Get(p_197, N.thetaLength, ref S[213])));
+_ = J.M(o_204, N.deleteAttribute, ref S[214], "uv");
+} else if (J.Eq(t_198, (Val)("TorusGeometry"))) { double R_233 = (J.N(J.Get(p_197, N.radius, ref S[215])) * S_201);
+double ts_234 = ((R_233 < 0.6d) ? 20d : ((R_233 < 3d) ? 32d : 56d));
+double rs_235 = (((J.N(J.Get(p_197, N.tube, ref S[217])) * S_201) < 0.12d) ? 6d : 12d);
+if (((J.N(J.Get(p_197, N.radialSegments, ref S[219])) <= 4d) && ((J.N(J.Get(p_197, N.tube, ref S[221])) * S_201) > 0.3d))) { return Val.Null;
 }
-double f_239 = (J.N(J.Get(p_200, N.arc, ref S[228])) / 6.283185d);
-_ = (o_207 = (Val)new Three.TorusGeometry(J.Get(p_200, N.radius, ref S[229]), J.Get(p_200, N.tube, ref S[230]), Lib.Max(J.N(J.Get(p_200, N.radialSegments, ref S[231])), (double)(J.I(rs_238) >> (J.I((J.T(Q_4) ? 0d : 1d)) & 31))), Lib.Max(J.N(J.Get(p_200, N.tubularSegments, ref S[232])), Lib.Round((ts_237 * f_239))), J.Get(p_200, N.arc, ref S[233])));
-_ = J.M(o_207, N.deleteAttribute, ref S[234], "uv");
-} else if (J.Eq(t_201, (Val)("CapsuleGeometry"))) { _ = (o_207 = (Val)new Three.CapsuleGeometry(J.Get(p_200, N.radius, ref S[235]), J.Len(p_200), 6d, Lib.Max(14d, J.N(J.Get(p_200, N.radialSegments, ref S[236])))));
-_ = J.M(o_207, N.deleteAttribute, ref S[237], "uv");
+double f_236 = (J.N(J.Get(p_197, N.arc, ref S[222])) / 6.283185d);
+_ = (o_204 = (Val)new Three.TorusGeometry(J.Get(p_197, N.radius, ref S[223]), J.Get(p_197, N.tube, ref S[224]), Lib.Max(J.N(J.Get(p_197, N.radialSegments, ref S[225])), (double)(J.I(rs_235) >> (J.I((J.T(Q_4) ? 0d : 1d)) & 31))), Lib.Max(J.N(J.Get(p_197, N.tubularSegments, ref S[226])), Lib.Round((ts_234 * f_236))), J.Get(p_197, N.arc, ref S[227])));
+_ = J.M(o_204, N.deleteAttribute, ref S[228], "uv");
+} else if (J.Eq(t_198, (Val)("CapsuleGeometry"))) { _ = (o_204 = (Val)new Three.CapsuleGeometry(J.Get(p_197, N.radius, ref S[229]), J.Len(p_197), 6d, Lib.Max(14d, J.N(J.Get(p_197, N.radialSegments, ref S[230])))));
+_ = J.M(o_204, N.deleteAttribute, ref S[231], "uv");
 }
 
 
@@ -415,103 +399,103 @@ _ = J.M(o_207, N.deleteAttribute, ref S[237], "uv");
 
 
 
-if ((J.T(o_207) && !J.Eq(B_209, I_9))) { _ = J.M(o_207, N.applyMatrix4, ref S[238], B_209);
+if ((J.T(o_204) && !J.Eq(B_206, I_9))) { _ = J.M(o_204, N.applyMatrix4, ref S[232], B_206);
 }
-if (J.T(o_207)) { _ = grain_21(o_207, sc_196, axis_208, laid_199);
+if (J.T(o_204)) { _ = grain_21(o_204, sc_193, axis_205, laid_196);
 }
-_ = J.M(cache_5, N.set, ref S[239], key_206, o_207);
-return o_207;
+_ = J.M(cache_5, N.set, ref S[233], key_203, o_204);
+return o_204;
 }
-public static double laidKind_24(Val o_240, Val g_241, Val m_242, Val sc_243) { if (J.Eq(J.Get(J.Get(o_240, N.userData, ref S[240]), N.look, ref S[241]), (Val)("brick"))) { return 1d;
+public static double laidKind_24(Val o_237, Val g_238, Val m_239, Val sc_240) { if (J.Eq(J.Get(J.Get(o_237, N.userData, ref S[234]), N.look, ref S[235]), (Val)("brick"))) { return 1d;
 }
-if (J.Eq(J.Get(J.Get(o_240, N.userData, ref S[242]), N.look, ref S[243]), (Val)("straw"))) { return 3d;
+if (J.Eq(J.Get(J.Get(o_237, N.userData, ref S[236]), N.look, ref S[237]), (Val)("straw"))) { return 3d;
 }
-Val p_244 = J.Get(g_241, N.parameters, ref S[244]);
-if ((((!J.Eq(J.Get(g_241, N.type, ref S[245]), (Val)("CylinderGeometry")) || J.T(J.Get(J.Get(o_240, N.userData, ref S[246]), N.look, ref S[247]))) || !J.T(J.Get(m_242, N.isMeshLambertMaterial, ref S[248]))) || J.T(J.Get(o_240, N.isInstancedMesh, ref S[249])))) { return 0d;
+Val p_241 = J.Get(g_238, N.parameters, ref S[238]);
+if ((((!J.Eq(J.Get(g_238, N.type, ref S[239]), (Val)("CylinderGeometry")) || J.T(J.Get(J.Get(o_237, N.userData, ref S[240]), N.look, ref S[241]))) || !J.T(J.Get(m_239, N.isMeshLambertMaterial, ref S[242]))) || J.T(J.Get(o_237, N.isInstancedMesh, ref S[243])))) { return 0d;
 }
-_ = J.M(J.Get(m_242, N.color, ref S[250]), N.getHSL, ref S[251], hsl_25);
-if ((J.N(J.Get(hsl_25, N.s, ref S[253])) > 0.5d)) { return 0d;
+_ = J.M(J.Get(m_239, N.color, ref S[244]), N.getHSL, ref S[245], hsl_25);
+if ((J.N(J.Get(hsl_25, N.s, ref S[247])) > 0.5d)) { return 0d;
 }
-double R_245 = (J.N(J.Get(p_244, N.radiusBottom, ref S[254])) * J.Xn(sc_243, ref S[255]));
-double T_246 = (J.N(J.Get(p_244, N.radiusTop, ref S[256])) * J.Xn(sc_243, ref S[257]));
-double H_247 = (J.Gn(p_244, N.height, ref S[258]) * J.Yn(sc_243, ref S[259]));
-return ((((((T_246 > 3.4d) && (H_247 > 0.9d)) && (H_247 < 1.7d)) && (R_245 > (T_246 * 0.8d))) && (R_245 < (T_246 * 0.95d))) ? 2d : ((((((R_245 > 0.6d) && (R_245 < 1.35d)) && (T_246 > (R_245 * 0.7d))) && (H_247 > 7d)) && !(J.Gn(J.Get(m_242, N.color, ref S[264]), N.r, ref S[265]) > (J.N(J.Get(J.Get(m_242, N.color, ref S[266]), N.b, ref S[267])) * 3d))) ? 1d : 0d));
+double R_242 = (J.N(J.Get(p_241, N.radiusBottom, ref S[248])) * J.Xn(sc_240, ref S[249]));
+double T_243 = (J.N(J.Get(p_241, N.radiusTop, ref S[250])) * J.Xn(sc_240, ref S[251]));
+double H_244 = (J.Gn(p_241, N.height, ref S[252]) * J.Yn(sc_240, ref S[253]));
+return ((((((T_243 > 3.4d) && (H_244 > 0.9d)) && (H_244 < 1.7d)) && (R_242 > (T_243 * 0.8d))) && (R_242 < (T_243 * 0.95d))) ? 2d : ((((((R_242 > 0.6d) && (R_242 < 1.35d)) && (T_243 > (R_242 * 0.7d))) && (H_244 > 7d)) && !(J.Gn(J.Get(m_239, N.color, ref S[258]), N.r, ref S[259]) > (J.N(J.Get(J.Get(m_239, N.color, ref S[260]), N.b, ref S[261])) * 3d))) ? 1d : 0d));
 }
-public static Val soften_27(Val roots_248, double quality_249, Val levels_250) { Val mats_251 = default(Val);
-Val left_252 = default(Val);
-if (!J.Eq((Val)(quality_249), default(Val))) { _ = (Q_4 = quality_249);
+public static Val soften_27(Val roots_245, double quality_246, Val levels_247) { Val mats_248 = default(Val);
+Val left_249 = default(Val);
+if (!J.Eq((Val)(quality_246), default(Val))) { _ = (Q_4 = quality_246);
 }
-if (J.T(levels_250)) { _ = (levelAt_26 = levels_250);
+if (J.T(levels_247)) { _ = (levelAt_26 = levels_247);
 }
-mats_251 = Lib.New_Set();
-left_252 = J.A();
-{ Arr t35 = J.It(J.M(J.A(), N.concat, ref S[268], roots_248)); for (int it35 = 0; it35 < t35.n; it35++) { Val root_254 = t35.a[it35];
-{ _ = J.M(root_254, N.updateWorldMatrix, ref S[269], false, true);
-_ = J.M(root_254, N.traverse, ref S[270], J.F1((_26, o_255) => { Val g_258 = default(Val);
-if (((((!J.T(J.Get(o_255, N.isMesh, ref S[271])) || J.T(J.Get(o_255, N.isSkinnedMesh, ref S[272]))) || J.T(J.Get(J.Get(o_255, N.userData, ref S[273]), N.crisp, ref S[274]))) || !J.T(J.Get(o_255, N.geometry, ref S[275]))) || J.T(J.M(done_6, N.has, ref S[276], J.Get(o_255, N.geometry, ref S[277]))))) { return default(Val);
+mats_248 = Lib.New_Set();
+left_249 = J.A();
+{ Arr t33 = J.It(J.M(J.A(), N.concat, ref S[262], roots_245)); for (int it33 = 0; it33 < t33.n; it33++) { Val root_251 = t33.a[it33];
+{ _ = J.M(root_251, N.updateWorldMatrix, ref S[263], false, true);
+_ = J.M(root_251, N.traverse, ref S[264], J.F1((_26, o_252) => { Val g_255 = default(Val);
+if (((((!J.T(J.Get(o_252, N.isMesh, ref S[265])) || J.T(J.Get(o_252, N.isSkinnedMesh, ref S[266]))) || J.T(J.Get(J.Get(o_252, N.userData, ref S[267]), N.crisp, ref S[268]))) || !J.T(J.Get(o_252, N.geometry, ref S[269]))) || J.T(J.M(done_6, N.has, ref S[270], J.Get(o_252, N.geometry, ref S[271]))))) { return default(Val);
 }
-Val m_256 = J.Get(o_255, N.material, ref S[278]);
-if ((((J.T(Lib.Array_isArray(m_256)) || !J.T(m_256)) || J.T(J.Get(m_256, N.isShaderMaterial, ref S[279]))) || J.T(J.Get(m_256, N.map, ref S[280])))) { return default(Val);
+Val m_253 = J.Get(o_252, N.material, ref S[272]);
+if ((((J.T(Lib.Array_isArray(m_253)) || !J.T(m_253)) || J.T(J.Get(m_253, N.isShaderMaterial, ref S[273]))) || J.T(J.Get(m_253, N.map, ref S[274])))) { return default(Val);
 }
-Val n_257 = Val.Null;
-g_258 = J.Get(o_255, N.geometry, ref S[281]);
-if (J.Eq(J.Get(g_258, N.type, ref S[282]), (Val)("CylinderGeometry"))) { Val s3_260 = J.M(o_255, N.getWorldScale, ref S[283], (Val)new Three.Vector3());
-Val kind_261 = M_crag.columnKind_20(o_255, s3_260);
-if ((J.T(J.Get(Lib.g_window, N.__crag, ref S[284])) && J.T(kind_261))) { _ = J.M(J.Get(Lib.g_window, N.__crag, ref S[285]), N.push, ref S[286], J.A(o_255, kind_261));
+Val n_254 = Val.Null;
+g_255 = J.Get(o_252, N.geometry, ref S[275]);
+if (J.Eq(J.Get(g_255, N.type, ref S[276]), (Val)("CylinderGeometry"))) { Val s3_257 = J.M(o_252, N.getWorldScale, ref S[277], (Val)new Three.Vector3());
+Val kind_258 = M_crag.columnKind_20(o_252, s3_257);
+if ((J.T(J.Get(Lib.g_window, N.__crag, ref S[278])) && J.T(kind_258))) { _ = J.M(J.Get(Lib.g_window, N.__crag, ref S[279]), N.push, ref S[280], J.A(o_252, kind_258));
 }
-if ((J.T(kind_261) && M_crag.carve_21(o_255, s3_260, kind_261, Q_4, (J.NN(out Val t36, levelAt_26) ? J.C(t36, o_255) : default(Val))))) { _ = J.M(done_6, N.set, ref S[287], J.Get(o_255, N.geometry, ref S[288]), 1d);
+if ((J.T(kind_258) && M_crag.carve_21(o_252, s3_257, kind_258, Q_4, (J.NN(out Val t34, levelAt_26) ? J.C(t34, o_252) : default(Val))))) { _ = J.M(done_6, N.set, ref S[281], J.Get(o_252, N.geometry, ref S[282]), 1d);
 return default(Val);
 }
 }
-if ((J.T(J.Get(m_256, N.flatShading, ref S[289])) && !J.T(J.M(flat_7, N.has, ref S[290], m_256)))) { _ = J.M(flat_7, N.set, ref S[291], m_256, 1d);
+if ((J.T(J.Get(m_253, N.flatShading, ref S[283])) && !J.T(J.M(flat_7, N.has, ref S[284], m_253)))) { _ = J.M(flat_7, N.set, ref S[285], m_253, 1d);
 }
-Val isFlat_259 = J.M(flat_7, N.has, ref S[292], m_256);
-if (J.T(isFlat_259)) { _ = J.M(mats_251, N.add, ref S[293], m_256);
+Val isFlat_256 = J.M(flat_7, N.has, ref S[286], m_253);
+if (J.T(isFlat_256)) { _ = J.M(mats_248, N.add, ref S[287], m_253);
 }
-if (((((J.T(J.GetK(TYPES_10, J.Get(g_258, N.type, ref S[294]))) && J.T(J.Get(g_258, N.parameters, ref S[295]))) && !J.T(J.Get(J.Get(g_258, N.attributes, ref S[296]), N.color, ref S[297]))) && !J.T(J.Get(m_256, N.vertexColors, ref S[298]))) && !(J.T(J.Get(m_256, N.isMeshBasicMaterial, ref S[299])) && J.Eq(J.Get(g_258, N.type, ref S[300]), (Val)("BoxGeometry"))))) { Val sc_262 = (Val)new Three.Vector3();
-_ = J.M(o_255, N.getWorldScale, ref S[301], sc_262);
-if ((J.T(J.Get(o_255, N.isInstancedMesh, ref S[302])) && J.T(J.Get(o_255, N.count, ref S[303])))) { Val im_263 = (Val)new Three.Matrix4();
-_ = J.M(o_255, N.getMatrixAt, ref S[304], (double)(J.I(J.N(J.Get(o_255, N.count, ref S[305]))) >> (J.I(1d) & 31)), im_263);
-Val s2_264 = J.M((Val)new Three.Vector3(), N.setFromMatrixScale, ref S[306], im_263);
-if ((J.Xn(s2_264, ref S[308]) > 0.01d)) { _ = J.M(sc_262, N.multiply, ref S[309], s2_264);
+if (((((J.T(J.GetK(TYPES_10, J.Get(g_255, N.type, ref S[288]))) && J.T(J.Get(g_255, N.parameters, ref S[289]))) && !J.T(J.Get(J.Get(g_255, N.attributes, ref S[290]), N.color, ref S[291]))) && !J.T(J.Get(m_253, N.vertexColors, ref S[292]))) && !(J.T(J.Get(m_253, N.isMeshBasicMaterial, ref S[293])) && J.Eq(J.Get(g_255, N.type, ref S[294]), (Val)("BoxGeometry"))))) { Val sc_259 = (Val)new Three.Vector3();
+_ = J.M(o_252, N.getWorldScale, ref S[295], sc_259);
+if ((J.T(J.Get(o_252, N.isInstancedMesh, ref S[296])) && J.T(J.Get(o_252, N.count, ref S[297])))) { Val im_260 = (Val)new Three.Matrix4();
+_ = J.M(o_252, N.getMatrixAt, ref S[298], (double)(J.I(J.N(J.Get(o_252, N.count, ref S[299]))) >> (J.I(1d) & 31)), im_260);
+Val s2_261 = J.M((Val)new Three.Vector3(), N.setFromMatrixScale, ref S[300], im_260);
+if ((J.Xn(s2_261, ref S[302]) > 0.01d)) { _ = J.M(sc_259, N.multiply, ref S[303], s2_261);
 }
 }
-_ = J.Set(sc_262, N.x, ref S[311], Lib.Max(0.02d, Math.Abs(J.Xn(sc_262, ref S[310]))));
-_ = J.Set(sc_262, N.y, ref S[313], Lib.Max(0.02d, Math.Abs(J.Yn(sc_262, ref S[312]))));
-_ = J.Set(sc_262, N.z, ref S[315], Lib.Max(0.02d, Math.Abs(J.Zn(sc_262, ref S[314]))));
-if (J.NN(out Val t37, J.Get(m_256, N.color, ref S[316]))) { _ = J.M(t37, N.getHSL, ref S[317], hsl_25); }
-_ = (n_257 = remake_23(g_258, sc_262, isFlat_259, (J.N(J.Get(hsl_25, N.l, ref S[319])) > 0.8d), laidKind_24(o_255, g_258, m_256, sc_262)));
+_ = J.Set(sc_259, N.x, ref S[305], Lib.Max(0.02d, Math.Abs(J.Xn(sc_259, ref S[304]))));
+_ = J.Set(sc_259, N.y, ref S[307], Lib.Max(0.02d, Math.Abs(J.Yn(sc_259, ref S[306]))));
+_ = J.Set(sc_259, N.z, ref S[309], Lib.Max(0.02d, Math.Abs(J.Zn(sc_259, ref S[308]))));
+if (J.NN(out Val t35, J.Get(m_253, N.color, ref S[310]))) { _ = J.M(t35, N.getHSL, ref S[311], hsl_25); }
+_ = (n_254 = remake_23(g_255, sc_259, isFlat_256, (J.N(J.Get(hsl_25, N.l, ref S[313])) > 0.8d), laidKind_24(o_252, g_255, m_253, sc_259)));
 }
-if (J.T(n_257)) { _ = J.M(done_6, N.set, ref S[320], n_257, 1d);
-if ((J.T(J.Get(o_255, N.isInstancedMesh, ref S[321])) && J.T(J.M(Lib.Object_keys(J.Get(g_258, N.attributes, ref S[322])), N.some, ref S[323], J.F1((_27, k_265) => J.Get(J.GetK(J.Get(g_258, N.attributes, ref S[324]), k_265), N.isInstancedBufferAttribute, ref S[325])))))) { _ = J.M(left_252, N.push, ref S[326], o_255);
+if (J.T(n_254)) { _ = J.M(done_6, N.set, ref S[314], n_254, 1d);
+if ((J.T(J.Get(o_252, N.isInstancedMesh, ref S[315])) && J.T(J.M(Lib.Object_keys(J.Get(g_255, N.attributes, ref S[316])), N.some, ref S[317], J.F1((_27, k_262) => J.Get(J.GetK(J.Get(g_255, N.attributes, ref S[318]), k_262), N.isInstancedBufferAttribute, ref S[319])))))) { _ = J.M(left_249, N.push, ref S[320], o_252);
 return default(Val);
 }
-_ = J.Set(o_255, N.geometry, ref S[327], n_257);
-} else if (J.T(isFlat_259)) { _ = J.M(left_252, N.push, ref S[328], o_255);
+_ = J.Set(o_252, N.geometry, ref S[321], n_254);
+} else if (J.T(isFlat_256)) { _ = J.M(left_249, N.push, ref S[322], o_252);
 }
 
 return default(Val);
 }));
 } } }
-Val fl_253 = Lib.New_Map();
-{ Arr t38 = J.It(left_252); for (int it38 = 0; it38 < t38.n; it38++) { Val o_266 = t38.a[it38];
-{ Val g_267 = J.Get(o_266, N.geometry, ref S[329]);
-if (J.T(J.M(done_6, N.has, ref S[330], g_267))) { continue;
+Val fl_250 = Lib.New_Map();
+{ Arr t36 = J.It(left_249); for (int it36 = 0; it36 < t36.n; it36++) { Val o_263 = t36.a[it36];
+{ Val g_264 = J.Get(o_263, N.geometry, ref S[323]);
+if (J.T(J.M(done_6, N.has, ref S[324], g_264))) { continue;
 }
-Val f_268 = J.M(fl_253, N.get, ref S[331], g_267);
-if (!J.T(f_268)) { _ = (f_268 = (J.T(J.Get(g_267, N.index, ref S[332])) ? J.M(g_267, N.toNonIndexed, ref S[333]) : g_267));
-if (!J.Eq(f_268, g_267)) { _ = J.M(f_268, N.computeVertexNormals, ref S[334]);
-_ = J.Set(f_268, N.userData, ref S[336], J.Get(g_267, N.userData, ref S[335]));
-} else { _ = J.M(f_268, N.computeVertexNormals, ref S[337]);
+Val f_265 = J.M(fl_250, N.get, ref S[325], g_264);
+if (!J.T(f_265)) { _ = (f_265 = (J.T(J.Get(g_264, N.index, ref S[326])) ? J.M(g_264, N.toNonIndexed, ref S[327]) : g_264));
+if (!J.Eq(f_265, g_264)) { _ = J.M(f_265, N.computeVertexNormals, ref S[328]);
+_ = J.Set(f_265, N.userData, ref S[330], J.Get(g_264, N.userData, ref S[329]));
+} else { _ = J.M(f_265, N.computeVertexNormals, ref S[331]);
 }
-_ = J.M(done_6, N.set, ref S[338], f_268, 1d);
-_ = J.M(fl_253, N.set, ref S[339], g_267, f_268);
+_ = J.M(done_6, N.set, ref S[332], f_265, 1d);
+_ = J.M(fl_250, N.set, ref S[333], g_264, f_265);
 }
-_ = J.Set(o_266, N.geometry, ref S[340], f_268);
+_ = J.Set(o_263, N.geometry, ref S[334], f_265);
 } } }
-{ Arr t40 = J.It(mats_251); for (int it40 = 0; it40 < t40.n; it40++) { Val m_269 = t40.a[it40];
-{ if (J.T(J.Get(m_269, N.flatShading, ref S[341]))) { _ = J.Set(m_269, N.flatShading, ref S[342], false);
-_ = J.Set(m_269, N.needsUpdate, ref S[343], true);
+{ Arr t38 = J.It(mats_248); for (int it38 = 0; it38 < t38.n; it38++) { Val m_266 = t38.a[it38];
+{ if (J.T(J.Get(m_266, N.flatShading, ref S[335]))) { _ = J.Set(m_266, N.flatShading, ref S[336], false);
+_ = J.Set(m_266, N.needsUpdate, ref S[337], true);
 }
 } } }
 return default(Val);

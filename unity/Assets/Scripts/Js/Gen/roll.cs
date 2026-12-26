@@ -826,13 +826,7 @@ _ = M_fx.spawn_19(J.M(v3_29, N.set, ref S[1149], (J.Xn(p_302, ref S[1150]) + (Li
 }
 return default(Val);
 }
-public static Val mulberry_33(double seed_303) { double a_304 = default(double);
-a_304 = (double)((uint)J.I(seed_303) >> (J.I(0d) & 31));
-return J.F0((_42) => { _ = (a_304 = (double)(J.I((a_304 + 1831565813d)) | J.I(0d)));
-double t_305 = Lib.Imul((double)(J.I(a_304) ^ J.I((double)((uint)J.I(a_304) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_304)));
-_ = (t_305 = (double)(J.I((t_305 + Lib.Imul((double)(J.I(t_305) ^ J.I((double)((uint)J.I(t_305) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_305))))) ^ J.I(t_305)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_305) ^ J.I((double)((uint)J.I(t_305) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_33(double seed_303) { return Lib.Quick_dice(seed_303);
 }
 }
 }

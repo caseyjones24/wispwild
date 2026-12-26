@@ -972,54 +972,48 @@ _ = J.M(geo_346, N.setAttribute, ref S[1334], "position", (Val)new Three.BufferA
 _ = J.M(geo_346, N.setAttribute, ref S[1336], "normal", (Val)new Three.BufferAttribute(J.M(nor_344, N.slice, ref S[1337], 0d, (J.N(o_345) * 3d)), 3d));
 return geo_346;
 }
-public static Val mulberry_43(double seed_350) { double a_351 = default(double);
-a_351 = (double)((uint)J.I(seed_350) >> (J.I(0d) & 31));
-return J.F0((_59) => { _ = (a_351 = (double)(J.I((a_351 + 1831565813d)) | J.I(0d)));
-double t_352 = Lib.Imul((double)(J.I(a_351) ^ J.I((double)((uint)J.I(a_351) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_351)));
-_ = (t_352 = (double)(J.I((t_352 + Lib.Imul((double)(J.I(t_352) ^ J.I((double)((uint)J.I(t_352) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_352))))) ^ J.I(t_352)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_352) ^ J.I((double)((uint)J.I(t_352) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_43(double seed_350) { return Lib.Quick_dice(seed_350);
 }
-public static Val strawGeo_44() { Val pos_353 = J.A();
-Val nor_354 = J.A();
-Val col_355 = J.A();
-Val idx_356 = J.A();
-{ double k_358 = 0d;
-for (; (k_358 < 19d); k_358++) { { double a_359 = (k_358 * 2.4d);
-double r_360 = (0.16d + ((0.24d * Math.Sqrt(k_358)) * 0.95d));
-double h_361 = (0.95d + (((k_358 * 7d) % 5d) * 0.17d));
-double ln_362 = (0.16d + ((k_358 % 3d) * 0.13d));
-double f_363 = ((a_359 + 1.2d) + (k_358 * 1.7d));
-double w_364 = 0.062d;
-double bx_365 = (Lib.Cos(a_359) * r_360);
-double bz_366 = (Lib.Sin(a_359) * r_360);
-double dx_367 = Lib.Cos(((a_359 * 1.3d) + 0.6d));
-double dz_368 = Lib.Sin(((a_359 * 1.3d) + 0.6d));
-double sx_369 = (Lib.Cos(f_363) * w_364);
-double sz_370 = (Lib.Sin(f_363) * w_364);
-double b_371 = (J.Len(pos_353) / 3d);
-{ Arr t109 = J.It((Val)J.A0().Add(J.A(0d, 1d, 0.5d)).Add(J.A(0.55d, 0.85d, 0.85d)).Add(J.A((J.T((k_358 % 2d)) ? 0.8d : 1d), (J.T((k_358 % 2d)) ? 1.5d : 0d), 1.05d)).AddAll((J.T((k_358 % 2d)) ? J.A(J.A(1.08d, 0d, 1.2d)) : J.A()))); for (int it109 = 0; it109 < t109.n; it109++) { Val t_372 = J.At(t109.a[it109], 0d);
-Val ww_373 = J.At(t109.a[it109], 1d);
-Val q_374 = J.At(t109.a[it109], 2d);
-{ double l_375 = (((ln_362 * J.N(t_372)) * J.N(t_372)) * 1.7d);
-{ Arr t110 = J.It((J.T(ww_373) ? J.A((-1d), 1d) : J.A(0d))); for (int it110 = 0; it110 < t110.n; it110++) { Val s_376 = t110.a[it110];
-{ _ = J.M(pos_353, N.push, ref S[1338], ((bx_365 + (dx_367 * l_375)) + ((sx_369 * J.N(ww_373)) * J.N(s_376))), (h_361 * J.N(t_372)), ((bz_366 + (dz_368 * l_375)) + ((sz_370 * J.N(ww_373)) * J.N(s_376))));
-_ = J.M(nor_354, N.push, ref S[1339], (dx_367 * 0.3d), 0.92d, (dz_368 * 0.3d));
-_ = J.M(col_355, N.push, ref S[1340], q_374, (J.N(q_374) * 0.97d), (J.N(q_374) * 0.86d));
+public static Val strawGeo_44() { Val pos_351 = J.A();
+Val nor_352 = J.A();
+Val col_353 = J.A();
+Val idx_354 = J.A();
+{ double k_356 = 0d;
+for (; (k_356 < 19d); k_356++) { { double a_357 = (k_356 * 2.4d);
+double r_358 = (0.16d + ((0.24d * Math.Sqrt(k_356)) * 0.95d));
+double h_359 = (0.95d + (((k_356 * 7d) % 5d) * 0.17d));
+double ln_360 = (0.16d + ((k_356 % 3d) * 0.13d));
+double f_361 = ((a_357 + 1.2d) + (k_356 * 1.7d));
+double w_362 = 0.062d;
+double bx_363 = (Lib.Cos(a_357) * r_358);
+double bz_364 = (Lib.Sin(a_357) * r_358);
+double dx_365 = Lib.Cos(((a_357 * 1.3d) + 0.6d));
+double dz_366 = Lib.Sin(((a_357 * 1.3d) + 0.6d));
+double sx_367 = (Lib.Cos(f_361) * w_362);
+double sz_368 = (Lib.Sin(f_361) * w_362);
+double b_369 = (J.Len(pos_351) / 3d);
+{ Arr t109 = J.It((Val)J.A0().Add(J.A(0d, 1d, 0.5d)).Add(J.A(0.55d, 0.85d, 0.85d)).Add(J.A((J.T((k_356 % 2d)) ? 0.8d : 1d), (J.T((k_356 % 2d)) ? 1.5d : 0d), 1.05d)).AddAll((J.T((k_356 % 2d)) ? J.A(J.A(1.08d, 0d, 1.2d)) : J.A()))); for (int it109 = 0; it109 < t109.n; it109++) { Val t_370 = J.At(t109.a[it109], 0d);
+Val ww_371 = J.At(t109.a[it109], 1d);
+Val q_372 = J.At(t109.a[it109], 2d);
+{ double l_373 = (((ln_360 * J.N(t_370)) * J.N(t_370)) * 1.7d);
+{ Arr t110 = J.It((J.T(ww_371) ? J.A((-1d), 1d) : J.A(0d))); for (int it110 = 0; it110 < t110.n; it110++) { Val s_374 = t110.a[it110];
+{ _ = J.M(pos_351, N.push, ref S[1338], ((bx_363 + (dx_365 * l_373)) + ((sx_367 * J.N(ww_371)) * J.N(s_374))), (h_359 * J.N(t_370)), ((bz_364 + (dz_366 * l_373)) + ((sz_368 * J.N(ww_371)) * J.N(s_374))));
+_ = J.M(nor_352, N.push, ref S[1339], (dx_365 * 0.3d), 0.92d, (dz_366 * 0.3d));
+_ = J.M(col_353, N.push, ref S[1340], q_372, (J.N(q_372) * 0.97d), (J.N(q_372) * 0.86d));
 } } }
 } } }
-_ = J.M(idx_356, N.push, ref S[1341], b_371, (b_371 + 1d), (b_371 + 2d), (b_371 + 1d), (b_371 + 3d), (b_371 + 2d));
-if (J.T((k_358 % 2d))) { _ = J.MN(idx_356, N.push, ref S[1342], J.L((b_371 + 2d), (b_371 + 3d), (b_371 + 4d), (b_371 + 3d), (b_371 + 5d), (b_371 + 4d), (b_371 + 4d), (b_371 + 5d), (b_371 + 6d)));
-} else { _ = J.M(idx_356, N.push, ref S[1343], (b_371 + 2d), (b_371 + 3d), (b_371 + 4d));
+_ = J.M(idx_354, N.push, ref S[1341], b_369, (b_369 + 1d), (b_369 + 2d), (b_369 + 1d), (b_369 + 3d), (b_369 + 2d));
+if (J.T((k_356 % 2d))) { _ = J.MN(idx_354, N.push, ref S[1342], J.L((b_369 + 2d), (b_369 + 3d), (b_369 + 4d), (b_369 + 3d), (b_369 + 5d), (b_369 + 4d), (b_369 + 4d), (b_369 + 5d), (b_369 + 6d)));
+} else { _ = J.M(idx_354, N.push, ref S[1343], (b_369 + 2d), (b_369 + 3d), (b_369 + 4d));
 }
 } } }
-Val g_357 = (Val)new Three.BufferGeometry();
-{ Arr t111 = J.It(J.A(J.A("position", pos_353), J.A("normal", nor_354), J.A("color", col_355))); for (int it111 = 0; it111 < t111.n; it111++) { Val n_377 = J.At(t111.a[it111], 0d);
-Val d_378 = J.At(t111.a[it111], 1d);
-{ _ = J.M(g_357, N.setAttribute, ref S[1344], n_377, (Val)new Three.Float32BufferAttribute(d_378, 3d));
+Val g_355 = (Val)new Three.BufferGeometry();
+{ Arr t111 = J.It(J.A(J.A("position", pos_351), J.A("normal", nor_352), J.A("color", col_353))); for (int it111 = 0; it111 < t111.n; it111++) { Val n_375 = J.At(t111.a[it111], 0d);
+Val d_376 = J.At(t111.a[it111], 1d);
+{ _ = J.M(g_355, N.setAttribute, ref S[1344], n_375, (Val)new Three.Float32BufferAttribute(d_376, 3d));
 } } }
-_ = J.M(g_357, N.setIndex, ref S[1345], (Val)J.A0().AddAll(idx_356).AddAll(J.M(J.M(idx_356, N.slice, ref S[1346]), N.reverse, ref S[1347])));
-return g_357;
+_ = J.M(g_355, N.setIndex, ref S[1345], (Val)J.A0().AddAll(idx_354).AddAll(J.M(J.M(idx_354, N.slice, ref S[1346]), N.reverse, ref S[1347])));
+return g_355;
 }
 }
 }

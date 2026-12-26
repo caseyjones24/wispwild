@@ -95,6 +95,7 @@ namespace Wisp.Js {
   public delegate Val D5(Val self, Val a, Val b, Val c, Val d, Val e); public delegate Val D6(Val self, Val a, Val b, Val c, Val d, Val e, Val f); public delegate Val DN(Val self, Val[] v);
 
   public sealed class Fn : Native {
+    public object own; // what a hand-written function keeps, for other hand-written code (Quick.cs)
     readonly int k; readonly D0 f0; readonly D1 f1; readonly D2 f2; readonly D3 f3; readonly D4 f4; readonly D5 f5; readonly D6 f6; readonly DN fn;
     public Fn(D0 f) { k = 0; f0 = f; } public Fn(D1 f) { k = 1; f1 = f; } public Fn(D2 f) { k = 2; f2 = f; } public Fn(D3 f) { k = 3; f3 = f; } public Fn(D4 f) { k = 4; f4 = f; } public Fn(D5 f) { k = 5; f5 = f; } public Fn(D6 f) { k = 6; f6 = f; } public Fn(DN f) { k = 7; fn = f; }
     public Val Call(Val s) { switch (k) { case 0: return f0(s); case 1: return f1(s, default); case 2: return f2(s, default, default); case 7: return fn(s, new Val[0]); } return Call(s, 0, default, default, default, default, default, default); }

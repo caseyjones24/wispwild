@@ -1138,13 +1138,7 @@ if (((!J.T(J.Get(S_421, N.pim, ref S[1752])) && J.T(J.Get(self, N.planks, ref S[
 }
 return default(Val);
 }
-public static Val mulberry_43(double seed_442) { double a_443 = default(double);
-a_443 = (double)((uint)J.I(seed_442) >> (J.I(0d) & 31));
-return J.F0((_64) => { _ = (a_443 = (double)(J.I((a_443 + 1831565813d)) | J.I(0d)));
-double t_444 = Lib.Imul((double)(J.I(a_443) ^ J.I((double)((uint)J.I(a_443) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_443)));
-_ = (t_444 = (double)(J.I((t_444 + Lib.Imul((double)(J.I(t_444) ^ J.I((double)((uint)J.I(t_444) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_444))))) ^ J.I(t_444)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_444) ^ J.I((double)((uint)J.I(t_444) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_43(double seed_442) { return Lib.Quick_dice(seed_442);
 }
 }
 }

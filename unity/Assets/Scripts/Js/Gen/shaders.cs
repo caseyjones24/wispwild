@@ -6,7 +6,7 @@ using Unity.IL2CPP.CompilerServices;
 namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_shaders {
-static readonly Site[] S = new Site[239];
+static readonly Site[] S = new Site[208];
 static readonly Lit L0 = new Lit(N.uLit, N.uGlobal, N.uTime, N.uPlayer, N.uLight);
 static readonly Lit L1 = new Lit(N.value);
 static readonly Lit L2 = new Lit(N.length);
@@ -193,93 +193,64 @@ _ = J.Set(J.Get(m_81, N.position, ref S[123]), N.y, ref S[124], (-55d));
 _ = J.Set(m_81, N.renderOrder, ref S[125], (-5d));
 return m_81;
 }
-public static Val patch_33(Val blades_82) { double n_83 = J.Len(blades_82);
-Val inst_84 = Lib.New_Float32Array((n_83 * 8d));
-Val lo_85 = J.A(1000000000d, 1000000000d, 1000000000d);
-Val hi_86 = J.A((-1000000000d), (-1000000000d), (-1000000000d));
-{ double i_89 = 0d;
-for (; (i_89 < n_83); i_89++) { { Val b_90 = J.At(blades_82, i_89);
-double o_91 = (i_89 * 8d);
-_ = J.SetK(inst_84, o_91, J.X(b_90, ref S[126]));
-_ = J.SetK(inst_84, (o_91 + 1d), J.Y(b_90, ref S[127]));
-_ = J.SetK(inst_84, (o_91 + 2d), J.Z(b_90, ref S[128]));
-_ = J.SetK(inst_84, (o_91 + 3d), J.Get(b_90, N.ang, ref S[129]));
-_ = J.SetK(inst_84, (o_91 + 4d), J.Get(b_90, N.h, ref S[130]));
-_ = J.SetK(inst_84, (o_91 + 5d), J.Get(b_90, N.r, ref S[131]));
-_ = J.SetK(inst_84, (o_91 + 6d), J.Get(b_90, N.g, ref S[132]));
-_ = J.SetK(inst_84, (o_91 + 7d), J.Get(b_90, N.b, ref S[133]));
-if ((J.Xn(b_90, ref S[135]) < J.N(J.At(lo_85, 0d)))) { _ = J.SetK(lo_85, 0d, J.X(b_90, ref S[136]));
-}
-if ((J.Yn(b_90, ref S[138]) < J.N(J.At(lo_85, 1d)))) { _ = J.SetK(lo_85, 1d, J.Y(b_90, ref S[139]));
-}
-if ((J.Zn(b_90, ref S[141]) < J.N(J.At(lo_85, 2d)))) { _ = J.SetK(lo_85, 2d, J.Z(b_90, ref S[142]));
-}
-if ((J.Xn(b_90, ref S[144]) > J.N(J.At(hi_86, 0d)))) { _ = J.SetK(hi_86, 0d, J.X(b_90, ref S[145]));
-}
-if (J.Gt(J.Add(J.Y(b_90, ref S[148]), J.Get(b_90, N.h, ref S[149])), J.At(hi_86, 1d))) { _ = J.SetK(hi_86, 1d, J.Add(J.Y(b_90, ref S[150]), J.Get(b_90, N.h, ref S[151])));
-}
-if ((J.Zn(b_90, ref S[153]) > J.N(J.At(hi_86, 2d)))) { _ = J.SetK(hi_86, 2d, J.Z(b_90, ref S[154]));
-}
-} } }
+public static Val patch_33(Val blades_82) { Val t13 = blades_82;
+Val n_83 = J.Get(t13, N.n, ref S[126]);
+Val inst_84 = J.Get(t13, N.inst, ref S[127]);
+Val lo_85 = J.Get(t13, N.lo, ref S[128]);
+Val hi_86 = J.Get(t13, N.hi, ref S[129]);
 Val geo_87 = (Val)new Three.InstancedBufferGeometry();
-_ = J.M(geo_87, N.setAttribute, ref S[155], "position", (J.NN(bladeP_31) ? bladeP_31 : (bladeP_31 = (Val)new Three.BufferAttribute(Lib.New_Float32Array(J.A((-1d), 0d, 0d, 1d, 0d, 0d, (-0.7d), 0.5d, 0d, 0.7d, 0.5d, 0d, 0d, 1d, 0d)), 3d))));
-_ = J.M(geo_87, N.setIndex, ref S[156], (J.NN(bladeI_32) ? bladeI_32 : (bladeI_32 = (Val)new Three.BufferAttribute(Lib.New_Uint16Array(J.A(0d, 1d, 2d, 1d, 3d, 2d, 2d, 3d, 4d)), 1d))));
+_ = J.M(geo_87, N.setAttribute, ref S[130], "position", (J.NN(bladeP_31) ? bladeP_31 : (bladeP_31 = (Val)new Three.BufferAttribute(Lib.New_Float32Array(J.A((-1d), 0d, 0d, 1d, 0d, 0d, (-0.7d), 0.5d, 0d, 0.7d, 0.5d, 0d, 0d, 1d, 0d)), 3d))));
+_ = J.M(geo_87, N.setIndex, ref S[131], (J.NN(bladeI_32) ? bladeI_32 : (bladeI_32 = (Val)new Three.BufferAttribute(Lib.New_Uint16Array(J.A(0d, 1d, 2d, 1d, 3d, 2d, 2d, 3d, 4d)), 1d))));
 Val buf_88 = (Val)new Three.InstancedInterleavedBuffer(inst_84, 8d);
-_ = J.M(geo_87, N.setAttribute, ref S[157], "aRoot", (Val)new Three.InterleavedBufferAttribute(buf_88, 3d, 0d));
-_ = J.M(geo_87, N.setAttribute, ref S[158], "aAH", (Val)new Three.InterleavedBufferAttribute(buf_88, 2d, 3d));
-_ = J.M(geo_87, N.setAttribute, ref S[159], "aCol", (Val)new Three.InterleavedBufferAttribute(buf_88, 3d, 5d));
-_ = J.Set(geo_87, N.instanceCount, ref S[160], n_83);
-_ = J.Set(geo_87, N.boundingBox, ref S[161], (Val)new Three.Box3((Val)new Three.Vector3(J.A0().AddAll(lo_85)), (Val)new Three.Vector3(J.A0().AddAll(hi_86))));
-_ = J.Set(geo_87, N.boundingSphere, ref S[164], J.M(J.Get(geo_87, N.boundingBox, ref S[162]), N.getBoundingSphere, ref S[163], (Val)new Three.Sphere()));
-_ = J.Set(J.Tmp(out Val t13, J.Get(geo_87, N.boundingSphere, ref S[165])), N.radius, ref S[167], J.Add(J.Get(t13, N.radius, ref S[166]), (Val)(0.6d)));
-_ = J.M(buf_88, N.onUpload, ref S[168], J.F0((self25) => { _ = J.Set(self25, N.array, ref S[169], Val.Null);
+_ = J.M(geo_87, N.setAttribute, ref S[132], "aRoot", (Val)new Three.InterleavedBufferAttribute(buf_88, 3d, 0d));
+_ = J.M(geo_87, N.setAttribute, ref S[133], "aAH", (Val)new Three.InterleavedBufferAttribute(buf_88, 2d, 3d));
+_ = J.M(geo_87, N.setAttribute, ref S[134], "aCol", (Val)new Three.InterleavedBufferAttribute(buf_88, 3d, 5d));
+_ = J.Set(geo_87, N.instanceCount, ref S[135], n_83);
+_ = J.Set(geo_87, N.boundingBox, ref S[136], (Val)new Three.Box3((Val)new Three.Vector3(J.A0().AddAll(lo_85)), (Val)new Three.Vector3(J.A0().AddAll(hi_86))));
+_ = J.Set(geo_87, N.boundingSphere, ref S[139], J.M(J.Get(geo_87, N.boundingBox, ref S[137]), N.getBoundingSphere, ref S[138], (Val)new Three.Sphere()));
+_ = J.Set(J.Tmp(out Val t14, J.Get(geo_87, N.boundingSphere, ref S[140])), N.radius, ref S[142], J.Add(J.Get(t14, N.radius, ref S[141]), (Val)(0.6d)));
+_ = J.M(buf_88, N.onUpload, ref S[143], J.F0((self25) => { _ = J.Set(self25, N.array, ref S[144], Val.Null);
 return default(Val);
 }));
 return geo_87;
 }
-public static Val thinGrass_34(Val g_92, Val pos_93) { Val t14 = J.Get(J.Get(g_92, N.userData, ref S[170]), N.thin, ref S[171]);
-Val near_94 = J.At(t14, 0d);
-Val far_95 = J.At(t14, 1d);
-Val least_96 = J.At(t14, 2d);
-{ Arr t15 = J.It(J.Get(g_92, N.children, ref S[172])); for (int it15 = 0; it15 < t15.n; it15++) { Val m_97 = t15.a[it15];
-{ double d_98 = Lib.Hypot((J.Xn(pos_93, ref S[173]) - J.Xn(J.Get(m_97, N.userData, ref S[174]), ref S[175])), (J.Zn(pos_93, ref S[176]) - J.Zn(J.Get(m_97, N.userData, ref S[177]), ref S[178])));
-double k_99 = Lib.Min(1d, Lib.Max(0d, ((d_98 - J.N(near_94)) / (J.N(far_95) - J.N(near_94)))));
-_ = J.Set(J.Get(m_97, N.geometry, ref S[182]), N.instanceCount, ref S[183], Math.Ceiling((J.N(J.Get(J.Get(m_97, N.userData, ref S[180]), N.n, ref S[181])) * (1d - ((1d - J.N(least_96)) * k_99)))));
+public static Val thinGrass_34(Val g_89, Val pos_90) { Val t15 = J.Get(J.Get(g_89, N.userData, ref S[145]), N.thin, ref S[146]);
+Val near_91 = J.At(t15, 0d);
+Val far_92 = J.At(t15, 1d);
+Val least_93 = J.At(t15, 2d);
+{ Arr t16 = J.It(J.Get(g_89, N.children, ref S[147])); for (int it16 = 0; it16 < t16.n; it16++) { Val m_94 = t16.a[it16];
+{ double d_95 = Lib.Hypot((J.Xn(pos_90, ref S[148]) - J.Xn(J.Get(m_94, N.userData, ref S[149]), ref S[150])), (J.Zn(pos_90, ref S[151]) - J.Zn(J.Get(m_94, N.userData, ref S[152]), ref S[153])));
+double k_96 = Lib.Min(1d, Lib.Max(0d, ((d_95 - J.N(near_91)) / (J.N(far_92) - J.N(near_91)))));
+_ = J.Set(J.Get(m_94, N.geometry, ref S[157]), N.instanceCount, ref S[158], Math.Ceiling((J.N(J.Get(J.Get(m_94, N.userData, ref S[155]), N.n, ref S[156])) * (1d - ((1d - J.N(least_93)) * k_96)))));
 } } }
 return default(Val);
 }
-public static Val makeGrass_35(Val blades_100, Val p27_1) { Val quality_101 = J.Def(p27_1) ? p27_1 : (Val)(1d);
-Val mat_102 = (Val)new Three.ShaderMaterial(J.O(L14, Three.DoubleSide, true, true, Three.UniformsUtils.merge(J.A(J.Get(Three.UniformsLib, N.fog, ref S[184]), J.Get(Three.UniformsLib, N.lights, ref S[185]), J.O(L15, J.O(L1, 0.066d), J.O(L1, 0.3d), J.O(L1, 1d)))), "\n      attribute vec3 aRoot; attribute vec2 aAH; attribute vec3 aCol;\n      uniform float uTime, uW; uniform vec3 uPlayer;\n      varying vec3 vWPos; varying vec3 vCol; varying float vT;\n      #include <common>\n      #include <shadowmap_pars_vertex>\n      #include <fog_pars_vertex>\n      void main(){\n        float t = position.y, ang = aAH.x, h = aAH.y;\n        vec3 p = aRoot;\n        vec2 dir = vec2(cos(ang), sin(ang));\n        p.xz += dir * position.x * uW * (1.0 + 0.9 * smoothstep(22.0, 80.0, distance(p.xz, uPlayer.xz))) * (1.0 - t * 0.15);\n        p.xz += vec2(-dir.y, dir.x) * t * t * h * 0.38; // blades lean, each its own way\n        p.y += t * h;\n        float sway = sin(uTime * 1.8 + p.x * 0.35 + p.z * 0.28 + ang * 3.0) * 0.16 + sin(uTime * 0.7 + p.x * 0.07 - p.z * 0.05) * 0.22;\n        p.xz += vec2(0.85, 0.35) * sway * t * t * h;\n        vec2 d = p.xz - uPlayer.xz; float pd = length(d);\n        float push = (1.0 - smoothstep(0.2, 1.7, pd)) * t * step(abs(aRoot.y - uPlayer.y), 1.5);\n        p.xz += (d / max(pd, 0.001)) * push * 0.6; p.y -= push * 0.35 * h;\n        vWPos = p; vCol = aCol * (0.88 + 0.24 * fract(ang * 7.31)); vT = t;\n        vec4 mvPosition = viewMatrix * vec4(p, 1.0);\n        gl_Position = projectionMatrix * mvPosition;\n        vec3 transformedNormal = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz; vec4 worldPosition = vec4(p, 1.0);\n        #include <shadowmap_vertex>\n        #include <fog_vertex>\n      }", string.Concat(new string[] { "\n      #include <common>\n      #include <packing>\n      #include <lights_pars_begin>\n      #include <shadowmap_pars_fragment>\n      #include <shadowmask_pars_fragment>\n      varying vec3 vCol; varying float vT; uniform float uLight, uGold, uTone;\n      ", LIT_PARS_4, "\n      ", SEASON_PARS_6, "\n      #include <fog_pars_fragment>\n      void main(){\n        vec3 c = seasonTint((vCol * mix(0.5, 1.24, vT) + vec3(0.07, 0.06, 0.0) * vT * vT) * uLight);\n        c = mix(c, mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.86) * vec3(1.04, 0.95, 0.9), uTone); // a drier, less electric green\n        c = mix(c, c * vec3(1.35, 0.95, 0.5), uGold * vT * smoothstep(0.35, 0.8, sin(vWPos.x * 0.21) * sin(vWPos.z * 0.17 + 1.3) * 0.5 + 0.5)); // drifts of dry gold tips\n        c *= mix(vec3(0.42, 0.47, 0.6), vec3(1.0), getShadowMask());\n        #if NUM_DIR_LIGHTS > 0\n          vec3 sd = inverseTransformDirection(directionalLights[0].direction, viewMatrix), vd = normalize(vWPos - cameraPosition); c += c * vec3(1.0, 0.85, 0.3) * pow(max(0.0, dot(sd, vd)), 3.0) * vT * 0.7 * getShadowMask(); // sun through the blades\n        #endif\n        gl_FragColor = vec4(applyAsleep(c), 1.0);\n        #include <tonemapping_fragment>\n        #include <colorspace_fragment>\n        #include <fog_fragment>\n      }" })));
-_ = J.Set(J.Get(mat_102, N.uniforms, ref S[188]), N.uTime, ref S[189], J.Get(U_3, N.uTime, ref S[187]));
-_ = J.Set(J.Get(mat_102, N.uniforms, ref S[192]), N.uPlayer, ref S[193], J.Get(U_3, N.uPlayer, ref S[191]));
-_ = J.Set(J.Get(mat_102, N.uniforms, ref S[196]), N.uLit, ref S[197], J.Get(U_3, N.uLit, ref S[195]));
-_ = J.Set(J.Get(mat_102, N.uniforms, ref S[200]), N.uGlobal, ref S[201], J.Get(U_3, N.uGlobal, ref S[199]));
-_ = J.Set(J.Get(mat_102, N.uniforms, ref S[204]), N.uLight, ref S[205], J.Get(U_3, N.uLight, ref S[203]));
-_ = Lib.Object_assign(J.Get(mat_102, N.uniforms, ref S[206]), J.O(L8, J.Get(SEASON_5, N.from, ref S[207]), J.Get(SEASON_5, N.to, ref S[208]), J.Get(SEASON_5, N.wave, ref S[209]), J.O(L1, 0d)));
-Val g_103 = (Val)new Three.Group();
-Val cells_104 = Lib.New_Map();
-_ = J.Set(g_103, N.material, ref S[210], mat_102);
-{ Arr t22 = J.It(blades_100); for (int it22 = 0; it22 < t22.n; it22++) { Val b_105 = t22.a[it22];
-{ string k_106 = ((J.S(Math.Floor((J.Xn(b_105, ref S[211]) / PATCH_30))) + "|") + J.S(Math.Floor((J.Zn(b_105, ref S[212]) / PATCH_30))));
-if (J.T(J.M(cells_104, N.has, ref S[213], k_106))) { _ = J.M(J.M(cells_104, N.get, ref S[214], k_106), N.push, ref S[215], b_105);
-} else { _ = J.M(cells_104, N.set, ref S[216], k_106, J.A(b_105));
-}
+public static Val makeGrass_35(Val blades_97, Val p27_1) { Val quality_98 = J.Def(p27_1) ? p27_1 : (Val)(1d);
+Val mat_99 = (Val)new Three.ShaderMaterial(J.O(L14, Three.DoubleSide, true, true, Three.UniformsUtils.merge(J.A(J.Get(Three.UniformsLib, N.fog, ref S[159]), J.Get(Three.UniformsLib, N.lights, ref S[160]), J.O(L15, J.O(L1, 0.066d), J.O(L1, 0.3d), J.O(L1, 1d)))), "\n      attribute vec3 aRoot; attribute vec2 aAH; attribute vec3 aCol;\n      uniform float uTime, uW; uniform vec3 uPlayer;\n      varying vec3 vWPos; varying vec3 vCol; varying float vT;\n      #include <common>\n      #include <shadowmap_pars_vertex>\n      #include <fog_pars_vertex>\n      void main(){\n        float t = position.y, ang = aAH.x, h = aAH.y;\n        vec3 p = aRoot;\n        vec2 dir = vec2(cos(ang), sin(ang));\n        p.xz += dir * position.x * uW * (1.0 + 0.9 * smoothstep(22.0, 80.0, distance(p.xz, uPlayer.xz))) * (1.0 - t * 0.15);\n        p.xz += vec2(-dir.y, dir.x) * t * t * h * 0.38; // blades lean, each its own way\n        p.y += t * h;\n        float sway = sin(uTime * 1.8 + p.x * 0.35 + p.z * 0.28 + ang * 3.0) * 0.16 + sin(uTime * 0.7 + p.x * 0.07 - p.z * 0.05) * 0.22;\n        p.xz += vec2(0.85, 0.35) * sway * t * t * h;\n        vec2 d = p.xz - uPlayer.xz; float pd = length(d);\n        float push = (1.0 - smoothstep(0.2, 1.7, pd)) * t * step(abs(aRoot.y - uPlayer.y), 1.5);\n        p.xz += (d / max(pd, 0.001)) * push * 0.6; p.y -= push * 0.35 * h;\n        vWPos = p; vCol = aCol * (0.88 + 0.24 * fract(ang * 7.31)); vT = t;\n        vec4 mvPosition = viewMatrix * vec4(p, 1.0);\n        gl_Position = projectionMatrix * mvPosition;\n        vec3 transformedNormal = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz; vec4 worldPosition = vec4(p, 1.0);\n        #include <shadowmap_vertex>\n        #include <fog_vertex>\n      }", string.Concat(new string[] { "\n      #include <common>\n      #include <packing>\n      #include <lights_pars_begin>\n      #include <shadowmap_pars_fragment>\n      #include <shadowmask_pars_fragment>\n      varying vec3 vCol; varying float vT; uniform float uLight, uGold, uTone;\n      ", LIT_PARS_4, "\n      ", SEASON_PARS_6, "\n      #include <fog_pars_fragment>\n      void main(){\n        vec3 c = seasonTint((vCol * mix(0.5, 1.24, vT) + vec3(0.07, 0.06, 0.0) * vT * vT) * uLight);\n        c = mix(c, mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 0.86) * vec3(1.04, 0.95, 0.9), uTone); // a drier, less electric green\n        c = mix(c, c * vec3(1.35, 0.95, 0.5), uGold * vT * smoothstep(0.35, 0.8, sin(vWPos.x * 0.21) * sin(vWPos.z * 0.17 + 1.3) * 0.5 + 0.5)); // drifts of dry gold tips\n        c *= mix(vec3(0.42, 0.47, 0.6), vec3(1.0), getShadowMask());\n        #if NUM_DIR_LIGHTS > 0\n          vec3 sd = inverseTransformDirection(directionalLights[0].direction, viewMatrix), vd = normalize(vWPos - cameraPosition); c += c * vec3(1.0, 0.85, 0.3) * pow(max(0.0, dot(sd, vd)), 3.0) * vT * 0.7 * getShadowMask(); // sun through the blades\n        #endif\n        gl_FragColor = vec4(applyAsleep(c), 1.0);\n        #include <tonemapping_fragment>\n        #include <colorspace_fragment>\n        #include <fog_fragment>\n      }" })));
+_ = J.Set(J.Get(mat_99, N.uniforms, ref S[163]), N.uTime, ref S[164], J.Get(U_3, N.uTime, ref S[162]));
+_ = J.Set(J.Get(mat_99, N.uniforms, ref S[167]), N.uPlayer, ref S[168], J.Get(U_3, N.uPlayer, ref S[166]));
+_ = J.Set(J.Get(mat_99, N.uniforms, ref S[171]), N.uLit, ref S[172], J.Get(U_3, N.uLit, ref S[170]));
+_ = J.Set(J.Get(mat_99, N.uniforms, ref S[175]), N.uGlobal, ref S[176], J.Get(U_3, N.uGlobal, ref S[174]));
+_ = J.Set(J.Get(mat_99, N.uniforms, ref S[179]), N.uLight, ref S[180], J.Get(U_3, N.uLight, ref S[178]));
+_ = Lib.Object_assign(J.Get(mat_99, N.uniforms, ref S[181]), J.O(L8, J.Get(SEASON_5, N.from, ref S[182]), J.Get(SEASON_5, N.to, ref S[183]), J.Get(SEASON_5, N.wave, ref S[184]), J.O(L1, 0d)));
+Val g_100 = (Val)new Three.Group();
+Val cells_101 = Lib.New_Map();
+_ = J.Set(g_100, N.material, ref S[185], mat_99);
+{ Arr t23 = J.It(blades_97); for (int it23 = 0; it23 < t23.n; it23++) { Val list_102 = t23.a[it23];
+{ Val geo_103 = patch_33(list_102);
+Val m_104 = (Val)new Three.Mesh(geo_103, mat_99);
+Val c_105 = J.Get(J.Get(geo_103, N.boundingSphere, ref S[186]), N.center, ref S[187]);
+_ = J.Set(m_104, N.receiveShadow, ref S[188], true);
+_ = J.Set(m_104, N.userData, ref S[192], J.O(L16, J.Get(list_102, N.n, ref S[189]), J.X(c_105, ref S[190]), J.Z(c_105, ref S[191])));
+_ = J.M(g_100, N.add, ref S[193], m_104);
 } } }
-{ Arr t23 = J.It(J.M(cells_104, N.values, ref S[217])); for (int it23 = 0; it23 < t23.n; it23++) { Val list_107 = t23.a[it23];
-{ Val geo_108 = patch_33(list_107);
-Val m_109 = (Val)new Three.Mesh(geo_108, mat_102);
-Val c_110 = J.Get(J.Get(geo_108, N.boundingSphere, ref S[218]), N.center, ref S[219]);
-_ = J.Set(m_109, N.receiveShadow, ref S[220], true);
-_ = J.Set(m_109, N.userData, ref S[223], J.O(L16, J.Len(list_107), J.X(c_110, ref S[221]), J.Z(c_110, ref S[222])));
-_ = J.M(g_103, N.add, ref S[224], m_109);
-} } }
-return g_103;
+return g_100;
 }
-public static Val makeWater_36(double radius_111) { Val mat_112 = (Val)new Three.ShaderMaterial(J.O(L17, true, true, Three.UniformsUtils.merge(J.A(J.Get(Three.UniformsLib, N.fog, ref S[225]), J.O(L18, J.O(L1, radius_111)))), "varying vec3 vWPos; varying vec2 vL;\n      #include <fog_pars_vertex>\n      void main(){ vL = position.xz; vec4 w = modelMatrix * vec4(position,1.0); vWPos = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n      #include <fog_vertex>\n      }", string.Concat("\n      uniform float uTime, uR; varying vec2 vL;\n      ", LIT_PARS_4, "\n      #include <fog_pars_fragment>\n      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }\n      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);\n        return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }\n      void main(){\n        vec2 p = vWPos.xz;\n        float n = noise(p * 0.9 + uTime * 0.35) + noise(p * 2.1 - uTime * 0.5) * 0.5;\n        float lines = smoothstep(0.86, 0.93, fract(n * 2.2 + uTime * 0.08));\n        float edge = smoothstep(uR * 0.72, uR * 0.98, length(vL));\n        vec3 c = mix(vec3(0.07, 0.42, 0.55), vec3(0.25, 0.78, 0.80), edge * 0.8 + n * 0.12);\n        c += vec3(0.9, 1.0, 1.0) * (lines * 0.35 + smoothstep(0.9, 1.0, edge + n * 0.12) * 0.5);\n        gl_FragColor = vec4(applyAsleep(c), 0.88);\n        #include <tonemapping_fragment>\n        #include <colorspace_fragment>\n        #include <fog_fragment>\n      }")));
-_ = J.Set(J.Get(mat_112, N.uniforms, ref S[228]), N.uTime, ref S[229], J.Get(U_3, N.uTime, ref S[227]));
-_ = J.Set(J.Get(mat_112, N.uniforms, ref S[232]), N.uLit, ref S[233], J.Get(U_3, N.uLit, ref S[231]));
-_ = J.Set(J.Get(mat_112, N.uniforms, ref S[236]), N.uGlobal, ref S[237], J.Get(U_3, N.uGlobal, ref S[235]));
-return (Val)new Three.Mesh(J.M((Val)new Three.CircleGeometry(radius_111, 40d), N.rotateX, ref S[238], ((-Math.PI) / 2d)), mat_112);
+public static Val makeWater_36(double radius_106) { Val mat_107 = (Val)new Three.ShaderMaterial(J.O(L17, true, true, Three.UniformsUtils.merge(J.A(J.Get(Three.UniformsLib, N.fog, ref S[194]), J.O(L18, J.O(L1, radius_106)))), "varying vec3 vWPos; varying vec2 vL;\n      #include <fog_pars_vertex>\n      void main(){ vL = position.xz; vec4 w = modelMatrix * vec4(position,1.0); vWPos = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n      #include <fog_vertex>\n      }", string.Concat("\n      uniform float uTime, uR; varying vec2 vL;\n      ", LIT_PARS_4, "\n      #include <fog_pars_fragment>\n      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }\n      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);\n        return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }\n      void main(){\n        vec2 p = vWPos.xz;\n        float n = noise(p * 0.9 + uTime * 0.35) + noise(p * 2.1 - uTime * 0.5) * 0.5;\n        float lines = smoothstep(0.86, 0.93, fract(n * 2.2 + uTime * 0.08));\n        float edge = smoothstep(uR * 0.72, uR * 0.98, length(vL));\n        vec3 c = mix(vec3(0.07, 0.42, 0.55), vec3(0.25, 0.78, 0.80), edge * 0.8 + n * 0.12);\n        c += vec3(0.9, 1.0, 1.0) * (lines * 0.35 + smoothstep(0.9, 1.0, edge + n * 0.12) * 0.5);\n        gl_FragColor = vec4(applyAsleep(c), 0.88);\n        #include <tonemapping_fragment>\n        #include <colorspace_fragment>\n        #include <fog_fragment>\n      }")));
+_ = J.Set(J.Get(mat_107, N.uniforms, ref S[197]), N.uTime, ref S[198], J.Get(U_3, N.uTime, ref S[196]));
+_ = J.Set(J.Get(mat_107, N.uniforms, ref S[201]), N.uLit, ref S[202], J.Get(U_3, N.uLit, ref S[200]));
+_ = J.Set(J.Get(mat_107, N.uniforms, ref S[205]), N.uGlobal, ref S[206], J.Get(U_3, N.uGlobal, ref S[204]));
+return (Val)new Three.Mesh(J.M((Val)new Three.CircleGeometry(radius_106, 40d), N.rotateX, ref S[207], ((-Math.PI) / 2d)), mat_107);
 }
 }
 }

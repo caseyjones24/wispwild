@@ -1230,13 +1230,7 @@ _ = J.M(g_479, N.setAttribute, ref S[1646], "position", (Val)new Three.Float32Bu
 _ = J.M(g_479, N.setAttribute, ref S[1647], "normal", (Val)new Three.Float32BufferAttribute(nor_476, 3d));
 return g_479;
 }
-public static Val mulberry_48(double seed_485) { double a_486 = default(double);
-a_486 = (double)((uint)J.I(seed_485) >> (J.I(0d) & 31));
-return J.F0((_83) => { _ = (a_486 = (double)(J.I((a_486 + 1831565813d)) | J.I(0d)));
-double t_487 = Lib.Imul((double)(J.I(a_486) ^ J.I((double)((uint)J.I(a_486) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_486)));
-_ = (t_487 = (double)(J.I((t_487 + Lib.Imul((double)(J.I(t_487) ^ J.I((double)((uint)J.I(t_487) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_487))))) ^ J.I(t_487)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_487) ^ J.I((double)((uint)J.I(t_487) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_48(double seed_485) { return Lib.Quick_dice(seed_485);
 }
 }
 }

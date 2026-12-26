@@ -479,13 +479,7 @@ _ = J.M(J.Get(G_149, N.ui, ref S[749]), N.hint, ref S[750], "You are riding a cl
 }
 return default(Val);
 }
-public static Val mulberry_33(double seed_179) { double a_180 = default(double);
-a_180 = (double)((uint)J.I(seed_179) >> (J.I(0d) & 31));
-return J.F0((_32) => { _ = (a_180 = (double)(J.I((a_180 + 1831565813d)) | J.I(0d)));
-double t_181 = Lib.Imul((double)(J.I(a_180) ^ J.I((double)((uint)J.I(a_180) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_180)));
-_ = (t_181 = (double)(J.I((t_181 + Lib.Imul((double)(J.I(t_181) ^ J.I((double)((uint)J.I(t_181) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_181))))) ^ J.I(t_181)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_181) ^ J.I((double)((uint)J.I(t_181) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_33(double seed_179) { return Lib.Quick_dice(seed_179);
 }
 }
 }

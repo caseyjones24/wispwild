@@ -415,13 +415,7 @@ return default(Val);
 }
 public static Val G_KIND_27(Val G_164) { return (J.NN(out Val t50, J.Get(G_164, N.spells, ref S[618])) ? J.Get(t50, N.kind, ref S[619]) : default(Val));
 }
-public static Val mulberry_28(double seed_165) { double a_166 = default(double);
-a_166 = (double)((uint)J.I(seed_165) >> (J.I(0d) & 31));
-return J.F0((_27) => { _ = (a_166 = (double)(J.I((a_166 + 1831565813d)) | J.I(0d)));
-double t_167 = Lib.Imul((double)(J.I(a_166) ^ J.I((double)((uint)J.I(a_166) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_166)));
-_ = (t_167 = (double)(J.I((t_167 + Lib.Imul((double)(J.I(t_167) ^ J.I((double)((uint)J.I(t_167) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_167))))) ^ J.I(t_167)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_167) ^ J.I((double)((uint)J.I(t_167) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_28(double seed_165) { return Lib.Quick_dice(seed_165);
 }
 }
 }

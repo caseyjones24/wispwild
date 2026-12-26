@@ -871,13 +871,7 @@ _ = M_fx.spawn_19(J.M(v3_24, N.set, ref S[1323], (J.Xn(p_364, ref S[1324]) + (Li
 return default(Val);
 }
 public static Val rotXZ_27(double x_30, double z_31, double a_32) => J.A(((x_30 * Lib.Cos(a_32)) + (z_31 * Lib.Sin(a_32))), (((-x_30) * Lib.Sin(a_32)) + (z_31 * Lib.Cos(a_32))));
-public static Val mulberry_29(double seed_365) { double a_366 = default(double);
-a_366 = (double)((uint)J.I(seed_365) >> (J.I(0d) & 31));
-return J.F0((_56) => { _ = (a_366 = (double)(J.I((a_366 + 1831565813d)) | J.I(0d)));
-double t_367 = Lib.Imul((double)(J.I(a_366) ^ J.I((double)((uint)J.I(a_366) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_366)));
-_ = (t_367 = (double)(J.I((t_367 + Lib.Imul((double)(J.I(t_367) ^ J.I((double)((uint)J.I(t_367) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_367))))) ^ J.I(t_367)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_367) ^ J.I((double)((uint)J.I(t_367) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_29(double seed_365) { return Lib.Quick_dice(seed_365);
 }
 }
 }

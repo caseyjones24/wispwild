@@ -667,13 +667,7 @@ return default(Val);
 public static Val snap2_35(Val p_267) { _ = J.Set(p_267, N.y, ref S[864], M_world.groundAt_132(J.Xn(p_267, ref S[861]), J.Zn(p_267, ref S[862]), (J.Yn(p_267, ref S[863]) + 6d)));
 return p_267;
 }
-public static Val mulberry_36(double seed_268) { double a_269 = default(double);
-a_269 = (double)((uint)J.I(seed_268) >> (J.I(0d) & 31));
-return J.F0((_43) => { _ = (a_269 = (double)(J.I((a_269 + 1831565813d)) | J.I(0d)));
-double t_270 = Lib.Imul((double)(J.I(a_269) ^ J.I((double)((uint)J.I(a_269) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_269)));
-_ = (t_270 = (double)(J.I((t_270 + Lib.Imul((double)(J.I(t_270) ^ J.I((double)((uint)J.I(t_270) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_270))))) ^ J.I(t_270)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_270) ^ J.I((double)((uint)J.I(t_270) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_36(double seed_268) { return Lib.Quick_dice(seed_268);
 }
 }
 }

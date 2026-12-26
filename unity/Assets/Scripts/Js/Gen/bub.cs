@@ -388,13 +388,7 @@ _ = M_fx.spawn_19(J.M(v3_24, N.set, ref S[516], (J.Xn(p_157, ref S[517]) + (Lib.
 return default(Val);
 }
 public static double BUB_Y_26(Val b_158) => J.Gn(J.M(M_world.ISLANDS_116, N.find, ref S[520], J.F1((_27, i_159) => (Val)(J.Eq(J.Get(i_159, N.id, ref S[521]), (Val)("bub"))))), N.cy, ref S[522]);
-public static Val mulberry_27(double seed_160) { double a_161 = default(double);
-a_161 = (double)((uint)J.I(seed_160) >> (J.I(0d) & 31));
-return J.F0((_29) => { _ = (a_161 = (double)(J.I((a_161 + 1831565813d)) | J.I(0d)));
-double t_162 = Lib.Imul((double)(J.I(a_161) ^ J.I((double)((uint)J.I(a_161) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_161)));
-_ = (t_162 = (double)(J.I((t_162 + Lib.Imul((double)(J.I(t_162) ^ J.I((double)((uint)J.I(t_162) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_162))))) ^ J.I(t_162)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_162) ^ J.I((double)((uint)J.I(t_162) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_27(double seed_160) { return Lib.Quick_dice(seed_160);
 }
 }
 }

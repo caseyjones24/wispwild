@@ -1165,13 +1165,7 @@ if ((!J.T(J.At(J.Get(S_423, N.lamps, ref S[2058]), 2d)) && J.T(near_426(J.Get(se
 }
 return default(Val);
 }
-public static Val mulberry_42(double seed_453) { double a_454 = default(double);
-a_454 = (double)((uint)J.I(seed_453) >> (J.I(0d) & 31));
-return J.F0((_65) => { _ = (a_454 = (double)(J.I((a_454 + 1831565813d)) | J.I(0d)));
-double t_455 = Lib.Imul((double)(J.I(a_454) ^ J.I((double)((uint)J.I(a_454) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_454)));
-_ = (t_455 = (double)(J.I((t_455 + Lib.Imul((double)(J.I(t_455) ^ J.I((double)((uint)J.I(t_455) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_455))))) ^ J.I(t_455)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_455) ^ J.I((double)((uint)J.I(t_455) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_42(double seed_453) { return Lib.Quick_dice(seed_453);
 }
 }
 }

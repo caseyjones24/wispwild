@@ -868,13 +868,7 @@ if ((J.Eq(J.Get(S_289, N.season, ref S[1309]), (Val)("autumn")) && (Lib.Random()
 return default(Val);
 }
 public static bool wet_32(Val s_36) => (J.Eq(s_36, (Val)("spring")) || J.Eq(s_36, (Val)("autumn")));
-public static Val mulberry_35(double seed_320) { double a_321 = default(double);
-a_321 = (double)((uint)J.I(seed_320) >> (J.I(0d) & 31));
-return J.F0((_54) => { _ = (a_321 = (double)(J.I((a_321 + 1831565813d)) | J.I(0d)));
-double t_322 = Lib.Imul((double)(J.I(a_321) ^ J.I((double)((uint)J.I(a_321) >> (J.I(15d) & 31)))), (double)(J.I(1d) | J.I(a_321)));
-_ = (t_322 = (double)(J.I((t_322 + Lib.Imul((double)(J.I(t_322) ^ J.I((double)((uint)J.I(t_322) >> (J.I(7d) & 31)))), (double)(J.I(61d) | J.I(t_322))))) ^ J.I(t_322)));
-return (Val)(((double)((uint)J.I((double)(J.I(t_322) ^ J.I((double)((uint)J.I(t_322) >> (J.I(14d) & 31))))) >> (J.I(0d) & 31)) / 4294967296d));
-});
+public static Val mulberry_35(double seed_320) { return Lib.Quick_dice(seed_320);
 }
 }
 }
