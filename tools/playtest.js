@@ -81,7 +81,7 @@ const { chromium } = require('playwright');
   r = await ev(() => { const H = __G.hot, pl = __G.player; T.tp(H.T.x + 2, H.top + 1, H.T.z); __sim(20); const took = H.stage === 1; __cam.yaw = Math.PI; __sim(1, { axes: { moveY: -1 }, held: ['jump'], press: ['jump'] }); for (let i = 0; i < 150; i++) __sim(1, { axes: { moveY: -1 }, held: ['jump'] }); return { took, stage: H.stage, air: !pl.grounded, wave: __G.heart.wave }; });
   check('take the last flame, jump, and the isle wakes under you', r.took && r.stage === 2 && r.air && r.wave > 20, JSON.stringify(r));
   await shot('s4-wave');
-  r = await ev(() => { for (let i = 0; i < 1500 && __G.hot.stage < 3; i++) __sim(1, { axes: { moveY: i < 120 ? -1 : 0 }, held: ['jump'] }); __sim(60); return { stage: __G.hot.stage, burning: __G.hot.stacks.every((q) => q.on), heart: __G.state.heart, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && g.isle === 'main').length, saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart }; });
+  r = await ev(() => { for (let i = 0; i < 1500 && __G.hot.stage < 3; i++) __sim(1, { axes: { moveY: i < 120 ? -1 : 0 }, held: ['jump'] }); __sim(60); return { stage: __G.hot.stage, burning: __G.hot.stacks.filter((q) => q.lv === 'main').every((q) => q.on), heart: __G.state.heart, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && g.isle === 'main').length, saved: JSON.parse(localStorage.getItem('wispwild-save-v1')).heart }; });
   check('isle awake, every haystack burning, gloomlings gone, saved', r.stage === 3 && r.burning && r.heart && !r.cut && r.alive === 0 && r.saved, JSON.stringify(r));
   await ev(() => __sim(120)); await shot('s5-awake');
   // lighthouse
