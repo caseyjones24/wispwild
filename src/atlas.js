@@ -15,7 +15,7 @@ const TINT = { home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176]
 const ROAD_TINT = [150, 200, 226];
 const LABEL = { home: 'Lantern Rest', keep: 'Hall of Worlds' };
 // what you do with the three lamps of each isle, in a few words
-const TASK = { main: 'Take the flame from the tower', mist: 'Wake the last water', gale: 'Ring the chimes', dusk: 'Light the pyres', cinder: 'Seal the ash vents', cspout: 'Light the forges',
+const TASK = { main: 'Take the flame from the tower', mist: 'Wake the last water', gale: 'Ring the great bell', dusk: 'Light the pyres', cinder: 'Seal the ash vents', cspout: 'Light the forges',
   craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines', bloom: 'Open the sunflowers', moon: 'Light the moon beacons', dune: 'Wake the sundials', storm: 'Strike the lightning rods', prism: 'Light the prism lamps', echo: 'Light the echo lamps', cap: 'Light the glowcaps', bub: 'Light the pearl lamps', tee: 'Light the brass lamps', roll: 'Ring the gongs', ring: 'Light the beacons', year: 'Light the beacons', tind: 'Light the beacons', weir: 'Light the beacons', wool: 'Fill the folds', trun: 'Light the beacons', lode: 'Light the beacons', slip: 'Light the kilns', span: 'Light the beacons', mum: 'Light the stage lanterns', gliss: 'Light the frost lanterns', sway: 'Light the lanterns' };
 const WISP_ON = { home: ['ember'], main: ['gale'], mist: ['tide'], gale: ['terra'] };
 const WISP_COL = { ember: '#ff9a4a', gale: '#8fe9ff', terra: '#b6e36a', tide: '#6aa8ff' };

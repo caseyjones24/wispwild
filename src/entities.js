@@ -157,35 +157,6 @@ export class Brazier {
   get radius() { return this.lit ? 17 * (1 - Math.pow(1 - this.grow, 3)) : 0; }
 }
 
-// ---------- chimes (Galecrest's lamps: ring them with wind) ----------
-export class Chime {
-  constructor(id, pos, scene) {
-    this.id = id; this.pos = pos.clone(); this.lit = false; this.t = 0; this.grow = 0;
-    const g = new THREE.Group(); g.position.copy(pos); const wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a5f3c }));
-    for (const sx of [-1.1, 1.1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 4.4, 6), wood); post.position.set(sx, 2.2, 0); post.castShadow = true; g.add(post); }
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(3, 0.28, 0.34), wood); beam.position.y = 4.3; beam.castShadow = true; g.add(beam);
-    this.bellMat = shiny({ color: 0x8f7a4a, emissive: 0x000000, roughness: 0.4, metalness: 0.3, flatShading: true }); patchLit(this.bellMat);
-    this.bell = new THREE.Group(); this.bell.position.y = 4.1; const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.85, 1.3, 9), this.bellMat); body.position.y = -1.1; body.castShadow = true; this.bell.add(body);
-    const clap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 5), this.bellMat); clap.position.y = -1.85; this.bell.add(clap); g.add(this.bell);
-    this.halo = glowSprite(0xbff4ff, 0.01, 0.4); this.halo.position.y = 3; g.add(this.halo);
-    this.beacon = beacon(0xbfc8e6); this.beacon.position.y = 4.6; g.add(this.beacon);
-    scene.add(g); this.obj = g; this.top = pos.clone().setY(pos.y + 2.9);
-  }
-  // A gust of wind rings a chime.
-  ring(G, quiet = false) {
-    if (this.lit) return false; this.lit = true; this.bellMat.color.set(0xffd98a); this.bellMat.emissive.set(0x6a4a10); this.beacon.material.color.set(0xbff4ff); this.beacon.material.opacity = 0.22;
-    if (!quiet) { sfx('chime'); burst(this.top, { n: 50, color: 0xdffaff, speed: 8, life: 1.2, size: 0.45, up: 2 }); G.onLamp(this); } else this.grow = 1;
-    return true;
-  }
-  kindle(G, q) { return this.ring(G, q); }
-  update(dt, G) {
-    this.t += dt; this.bell.rotation.z = this.lit ? Math.sin(this.t * 3.2) * 0.32 : Math.sin(this.t * 0.8) * 0.04;
-    if (!this.lit) return; this.grow = Math.min(1, this.grow + dt * 0.45); this.halo.scale.setScalar(9 + Math.sin(this.t * 3) * 0.8);
-    if (Math.random() < dt * 5) spawn(v3.set(this.top.x + (Math.random() - 0.5), this.top.y, this.top.z + (Math.random() - 0.5)), { x: (Math.random() - 0.5) * 2, y: 1.5, z: (Math.random() - 0.5) * 2 }, { color: 0xdffaff, life: 1.4, size: 0.3, drag: 0.4 });
-  }
-  get radius() { return this.lit ? 17 * (1 - Math.pow(1 - this.grow, 3)) : 0; }
-}
-
 // An updraft: a column of rising air that carries you up while you are inside it.
 export class Vent {
   constructor(pos, height, scene, always = true, hot = false) {
@@ -710,8 +681,8 @@ export function populate(G, assets, rand) {
     for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a), t = -sa, u = ca;
       col(P('arena', ca * 10.8, sa * 10.8), 1.15, 3.8, k * 1.3);
       col(PW('arena', ca * 10.8 * islandScale('arena') + t * 2.4 + ca * 1.2, sa * 10.8 * islandScale('arena') + u * 2.4 + sa * 1.2), 1.0, 1.6, k * 0.7 + 0.4); } }
-  // Galecrest: three chimes on floating crests, reached by updraft vents; one vent is driven by a windmill
-  G.chimes = CRESTS.map((c, i) => new Chime(i, P(c.id, 0, 0), s));
+  // Galecrest: updraft vents go up to the floating crests; one is driven by a windmill. The bells are in peal.js
+  G.chimes = [];
   G.vents = [new Vent(P('gale', -7, -9), 14, s), new Vent(P('gc1', 2.5, 0.5), 17, s), new Vent(P('gale', 15, 15), 33, s, false)];
   { const mp = P('gale', 24, 8), obj = placeProp(s, assets.building_windmill_blue, 'gale', 24, 8, 6, -0.9, 2.4), blades = []; obj.traverse((o) => { if (/fan/i.test(o.name)) blades.push(o); }); G.mills = [{ x: mp.x, z: mp.z, y: mp.y, obj, blades, spin: 0, vent: G.vents[2] }]; }
   G.heart4 = new Heart(P('gale', 0, 0), s, 0.8);

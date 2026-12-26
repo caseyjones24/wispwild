@@ -90,6 +90,7 @@ import { Home } from './home.js';
 import { Story, CHAPTERS } from './story.js';
 import { HotAir } from './hotair.js';
 import { Surf } from './surf.js';
+import { Peal } from './peal.js';
 import { showLevel, levelFor, lookOf, placeNew } from './levels.js';
 
 const params = new URLSearchParams(location.search);
@@ -214,13 +215,16 @@ G.onEmberfallAwake = () => { // the flame has landed (hotair.js)
 G.onMistmereAwake = () => { // the last water has reached the lake (surf.js)
   ui.banner('the isle of', 'Mistmere', 'is awake'); ui.objective('Mistmere is awake. Tell Sable what you saw.', 14); growHome(true); showLevel(G, G.level); save();
 };
+G.onGalecrestAwake = () => { // the great bell has rung (peal.js)
+  ui.banner('the isle of', 'Galecrest', 'is awake'); ui.objective('Galecrest is awake. They will have heard it at home.', 14); growHome(true); showLevel(G, G.level); save();
+};
 G.waking = () => Object.values(G.showpiece || {}).some((m) => m.busy); // missions, their chiefs and new outfits wait until an isle has finished waking
 window.__G = G; window.__R = renderer; G.P = P; G.regionAt = regionAt; G.groundAt = groundAt; G.ui = ui; G.save = () => save();
 // The isles in story order. Each has three lamps of its own kind and a heartstone; waking the heartstone sets `flag`.
 const ISLE = {
   main: { name: 'Emberfall', flag: 'heart', lampKey: 'braziers', wave: 96, one: 'brazier lit', sub: 'Colour returns where the fire reaches', goal: 'Take the last flame from the top of the tower', all: ['all three burn', 'The heart stirs', 'Go to the heartstone at the centre of the isle'], wake: 'Wake the heartstone at the centre of the isle' },
   mist: { name: 'Mistmere', flag: 'heart2', lampKey: 'springs', wave: 66, one: 'a spring wakes', sub: 'Water remembers the way', goal: 'Wake the last water, high in the cistern', all: ['all three run', 'The lake returns', 'Wade out to the heartstone in the middle'], wake: 'Wake the heartstone on the islet in the lake' },
-  gale: { name: 'Galecrest', flag: 'heart4', lampKey: 'chimes', wave: 64, one: 'a chime rings', sub: 'The wind carries it across the isle', goal: 'Ring the three chimes of Galecrest', all: ['all three ring', 'The heart stirs', 'Go to the heartstone at the centre of the isle'], wake: 'Wake the heartstone at the centre of Galecrest' },
+  gale: { name: 'Galecrest', flag: 'heart4', lampKey: 'chimes', wave: 64, one: 'a chime rings', sub: 'The wind carries it across the isle', goal: 'Ring the great bell in the sky over Galecrest', all: ['all three ring', 'The heart stirs', 'Go to the heartstone at the centre of the isle'], wake: 'Wake the heartstone at the centre of Galecrest' },
   dusk: { name: 'Duskmoor', flag: 'heart5', lampKey: 'pyres', wave: 68, one: 'a pyre burns', sub: 'The dark draws back', goal: 'Light the three pyres of Duskmoor', all: ['all three burn', 'The heart stirs', 'Go to the heartstone in the middle of the moor'], wake: 'Wake the heartstone in the middle of Duskmoor' },
   hush: { name: 'Hushpeak', flag: 'heart3', wave: 60 },
   cinder: { name: 'Cinderglass', flag: 'heart6', wave: 75 },
@@ -267,7 +271,7 @@ function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if
 G.snapCamera = () => updateCamera(0, true);
 const cam = window.__cam = { yaw: 0, pitch: 0.29, dist: 8.0, target: new THREE.Vector3(), idle: 0, distNow: 8.0 };
 const camPos = new THREE.Vector3(), CAM_MIN = 5;
-G.cam = cam;
+G.cam = cam; G.input = input;
 function updateCamera(dt, snap = false) {
   const pl = G.player, [mdx, mdy] = consumeMouse();
   if (!G.cut && G.mode === 'play') {
@@ -350,8 +354,8 @@ function keeperLines() {
     4: ['When it is quiet you can hear them hum, those shards of yours. I put my hand on your pack while you were asleep. Sorry.', 'I could see how a person might want to keep that.'],
   }[Math.min(4, G.story.S.told)]];
   if (s.heart5) return [['Four isles awake. Even the moor. I can hardly believe it.', 'The lantern has found the last isle. Hushpeak. Whatever swallowed the light is sitting at the top of it.', 'The ferry stone knows the way now. Take every wisp you have. And visit Pip first.']];
-  if (s.heart4) return [['Listen. You can hear the chimes of Galecrest from here now.', 'The lantern has found Duskmoor, to the south. The dark is thickest there. Even your wisps will struggle to push it back.', 'There are old lanterns along its paths. They do not burn for long. Move from light to light, and do not linger in the dark.']];
-  if (s.heart2) return [['Two isles awake, and the lake is full again. You can hear it from here.', 'The lantern has found another, far to the west. Galecrest. Its chimes used to ring all day.', 'They answer to wind, not fire. And the air there rises in great columns: step in, and hold on to your glide.']];
+  if (s.heart4) return [['Listen. You can hear the bells of Galecrest from here now.', 'The lantern has found Duskmoor, to the south. The dark is thickest there. Even your wisps will struggle to push it back.', 'There are old lanterns along its paths. They do not burn for long. Move from light to light, and do not linger in the dark.']];
+  if (s.heart2) return [['Two isles awake, and the lake is full again. You can hear it from here.', 'The lantern has found another, far to the west. Galecrest. Its bells used to ring all day.', 'They answer to wind, not fire. Nobody ever climbed up to ring them. They jumped.']];
   if (s.heart && s.lighthouse) return [['The lantern has found something. Look east: its beam has stopped on another isle.', 'Mistmere. It was all water once. They had flumes that ran uphill. Orrin used to ride them on a tea tray.', 'The old ferry stone at the east jetty is awake again. It will carry you there. Mind the thorns.']];
   if (s.heart) return [[s.lighthouse ? 'Look at it. Colour, all the way to the edge. I had forgotten the grass was green.' : 'You woke Emberfall! Bring me twenty-five motes and I will wake the lantern too.', 'There are more isles out there in the dark. When the lantern is strong enough, it will show us the way to the next one.']];
   if (!s.wisps.includes('gale')) return [['It chose you! An ember wisp. Ask it for fire and it will give it.', 'Emberfall is over the bridge. One flame still burns there, on top of the tall tower. The stairs fell down years ago.', 'Bram used to burn his old hay in the autumn. My washing went over the lighthouse. Twice.']];
@@ -531,7 +535,7 @@ function updateFerry(dt) {
     G.ferry = null; fs.at = f.dest; fs.top = FERRY_POS()[f.dest].y; fs.bottom = fs.top - 1.2; fs.mesh.position.y = fs.top; G.state.checkpoint = f.dest; sfx('land');
     const L = lookOf(f.dest); ui.banner(f.dest === 'home' ? 'home' : 'you arrive at', L.name, L.sub);
     if (f.dest === 'hush' && !G.state.seen.hush) { G.state.seen.hush = 1; ui.banner('the last isle', 'Hushpeak', 'Something at the top swallowed the light'); ui.objective('Climb the floating tiers to the top', 14); ui.hint('Water the seed pods: each one throws you up to the next tier.', 12); }
-    if (f.dest === 'gale' && !G.state.seen.gale) { G.state.seen.gale = 1; ui.banner('a windswept isle', 'Galecrest', 'Its chimes hang silent on the high crests'); ui.objective('Ring the three chimes of Galecrest &nbsp; 0 / 3', 12); ui.hint('Step into a column of rising air and it carries you up. Hold <span class="btn a">A</span> to glide off the top. A gust of wind rings a chime.', 14); }
+    if (f.dest === 'gale' && !G.state.seen.gale) { G.state.seen.gale = 1; ui.banner('a windswept isle', 'Galecrest', 'Its bells hang silent in the sky'); ui.objective(ISLE.gale.goal, 12); }
     if (f.dest === 'dusk' && !G.state.seen.dusk) { G.state.seen.dusk = 1; ui.banner('the deep dark', 'Duskmoor', 'Stay in the light'); ui.objective('Light the three pyres of Duskmoor &nbsp; 0 / 3', 12); ui.hint('The dark here wears you down. Light the lanterns with fire and move from one to the next.', 14); }
     if (f.dest === 'mist' && !G.state.seen.mist) { G.state.seen.mist = 1; ui.banner('a silent isle', 'Mistmere', 'Its lake is dry and its springs are still'); ui.objective('Something blue is glowing up the path', 12); }
     save();
@@ -939,7 +943,7 @@ async function boot() {
   s.up = s.up || {}; if (params.get('up')) for (const u of UPGRADES) s.up[u.id] = 1;
   G.home.restore(); applyUpgrades(); growHome(false); G.missions = new Missions(G); G.missions.restore(); G.folk = new Folk(G); G.folk.restore(); G.extras.push(G.folk); G.feats = new Feats(G); G.extras.push(G.feats); G.story = new Story(G, ISLE, G.missions.gate); G.extras.push(G.story); if (params.get('told')) G.story.S.told = +params.get('told'); goHome(); G.spire = new Spire(G); G.spire.restore(); G.extras.push(G.spire); G.well = new Well(G); G.well.restore(); G.extras.push(G.well); G.tower = new Tower(G); G.tower.restore(); G.extras.push(G.tower); G.forge = new Forge(G); G.forge.restore(); G.extras.push(G.forge); G.vault = new Vault(G); G.vault.restore(); G.extras.push(G.vault); G.grotto = new Grotto(G); G.grotto.restore(); G.extras.push(G.grotto); G.thornkeep = new Thornkeep(G); G.thornkeep.restore(); G.extras.push(G.thornkeep); G.pyramid = new Pyramid(G); G.pyramid.restore(); G.extras.push(G.pyramid); G.stormtower = new StormTower(G); G.stormtower.restore(); G.extras.push(G.stormtower); G.kaleido = new Kaleido(G); G.kaleido.restore(); G.extras.push(G.kaleido); G.sporeway = new Sporeway(G); G.sporeway.restore(); G.extras.push(G.sporeway); G.bell = new Bell(G); G.bell.restore(); G.extras.push(G.bell); G.scalehouse = new Scalehouse(G); G.scalehouse.restore(); G.extras.push(G.scalehouse); G.mill = new Mill(G); G.mill.restore(); G.extras.push(G.mill); G.gyre = new Gyre(G); G.gyre.restore(); G.extras.push(G.gyre); G.alm = new Almanac(G); G.alm.restore(); G.extras.push(G.alm); G.gran = new Granary(G); G.gran.restore(); G.extras.push(G.gran); G.wstair = new Waterstair(G); G.wstair.restore(); G.extras.push(G.wstair); G.barn = new Barn(G); G.barn.restore(); G.extras.push(G.barn); G.round = new Roundhouse(G); G.round.restore(); G.extras.push(G.round); G.lstar = new Lodestar(G); G.lstar.restore(); G.extras.push(G.lstar); G.skiln = new Kiln(G); G.skiln.restore(); G.extras.push(G.skiln); G.oak = new Oak(G); G.oak.restore(); G.extras.push(G.oak); G.spin = new Spin(G); G.spin.restore(); G.extras.push(G.spin); G.play = new Playhouse(G); G.play.restore(); G.extras.push(G.play); G.rlight = new Rimelight(G); G.rlight.restore(); G.extras.push(G.rlight); G.isleName = (id) => ISLE[id]?.name || id; G.celebrate = celebrate; G.onSunRekindled = sunEnding; if (params.get('shards')) for (let k = 0; k < +params.get('shards'); k++) s.shards['test-' + k] = 1;
   G.bond = new Bond(G); G.bond.restore(); G.atlas = new Atlas(G, ISLE); G.ray = new SkyRay(G); G.charms = new Charms(G); applyUpgrades(); if (params.get('ray')) G.state.ray = 1; G.roadOpen = roadOpen; if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
-  G.hot = new HotAir(G); G.extras.push(G.hot); G.surf = new Surf(G); G.extras.push(G.surf); G.showpiece = { main: G.hot, mist: G.surf }; // isles with one goal instead of three lamps: `taken`, `busy`, `T` (where)
+  G.hot = new HotAir(G); G.extras.push(G.hot); G.surf = new Surf(G); G.extras.push(G.surf); G.peal = new Peal(G); G.extras.push(G.peal); G.showpiece = { main: G.hot, mist: G.surf, gale: G.peal }; // isles with one goal instead of three lamps: `taken`, `busy`, `T` (where)
   if (s.lighthouse) applyLighthouse(true);
   if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }
   ui.motes(s.motes);

@@ -4,7 +4,7 @@ const check = (n, ok, r) => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAI
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errs = [];
   p.on('pageerror', (e) => errs.push('pageerror ' + e.message + (e.stack || '').split('\n')[1])); p.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text().slice(0, 400)); });
-  const open = async (q = 'fresh=1&give=2&awake=1&cp=mist') => { await p.goto(`http://localhost:${process.env.PORT || 8123}/index.html?sim=1&nodyn=1&autostart=1&q=${shots ? 2 : 0}&${q}`); await p.waitForFunction(() => window.__G && window.__G.level && window.__G.mode === 'play', null, { timeout: 90000 });
+  const open = async (q = 'fresh=1&give=2&awake=1&cp=mist') => { await p.goto(`http://localhost:${process.env.PORT || 8123}/index.html?sim=1&nodyn=1&autostart=1&q=${shots ? 2 : 0}&${q}`); await p.waitForFunction(() => window.__G && window.__G.level && window.__G.mode === 'play', null, { timeout: 45000 }).catch((e) => { console.log('did not start: ' + (errs.join(' | ') || e.message)); process.exit(1); });
     await p.evaluate(() => { const G = __G, W = G.surf, pl = G.player; window.T = { G, W, pl, V: pl.pos.constructor,
       tp(q, up = 0.5) { pl.teleport(new T.V(q.x, q.y + up, q.z)); __sim(8); }, cast(k) { G.spells.cd[k] = 0; G.spells.cast(k); },
       // surf the way up: water when it runs low, fire at thorns, a jump at each break

@@ -52,6 +52,7 @@ export class Spells {
       if (t) bond(1);
       pl.oneShot('Spellcast_Shoot', 0.3, 2.2); sfx('ember'); rumble(0.2, 0.4, 60);
     } else if (kind === 'gale') {
+      if (!this.echoing && G.peal?.fling()) { pl.oneShot('Spellcast_Shoot', 0.2, 2); bond(0.4); return true; } // Galecrest: the wind throws you at a bell
       const reach = evo ? 15 : 11, t = this.aim(reach, false); this.faceTo(t); const f = pl.facing().clone(); bond(t ? 1 : 0.4);
       pl.oneShot('Spellcast_Shoot', 0.35, 1.8); sfx('gust'); rumble(0.4, 0.2, 120); if (G.ray?.riding) G.ray.boost = evo ? 18 : 13; // a gust behind Loft is a burst of speed
       for (let i = 0; i < 46; i++) { const sp = 0.5; spawn(v3.set(pl.pos.x + f.x, pl.pos.y + 0.6 + Math.random() * 1.6, pl.pos.z + f.z), { x: (f.x + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14), y: (Math.random() - 0.3) * 4, z: (f.z + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14) }, { color: i % 3 ? 0x8fe0ff : 0xe8fbff, life: 0.55, size: 0.45, drag: 2.5 }); }
@@ -61,7 +62,6 @@ export class Spells {
       const wm = world.windmill; if (wm && Math.hypot(wm.position.x - pl.pos.x, wm.position.z - pl.pos.z) < 20) G.spinWindmill();
       for (const m of G.mills) if (Math.hypot(m.x - pl.pos.x, m.z - pl.pos.z) < 18) { m.spin = 16; m.vent.timer = 14; sfx('windmill'); G.hintOnce('mill', 'The windmill drives the vent beside it, but only while it spins. Hurry.', 7); } // wind turns mills, mills drive vents
       G.quests.gust(pl, f); G.wonders.gust(pl, f); G.cisles.gust(pl, f); for (const m of G.extras) m.gust?.(pl, f); G.home.gust(pl, f); G.missions?.gust(pl, f); // spins pinwheels, blows torches out
-      for (const c of G.chimes) { const dx = c.pos.x - pl.pos.x, dz = c.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (!c.lit && d < 14 && Math.abs(c.pos.y - pl.pos.y) < 9 && (d < 3 || (dx * f.x + dz * f.z) / d > 0.3)) c.ring(G); } // and rings chimes
       if (!pl.grounded && (+pl.gustJumped || 0) < (evo ? 2 : 1)) { pl.gustJumped = (+pl.gustJumped || 0) + 1; /* Tempest hops twice */ pl.vel.y = Math.max(pl.vel.y, G.hopV || 10.5); pl.launched = true; burst(pl.pos, { n: 14, color: 0xcff6ff, speed: 5, life: 0.4, size: 0.4, flat: true }); } // gust-hop
     } else if (kind === 'terra') {
       const t = this.aim(G.level === 'tee' ? 13 : 8, false); let x = pl.pos.x, z = pl.pos.z, under = true; // Teeterfall's pans are further apart than Terra's usual reach
