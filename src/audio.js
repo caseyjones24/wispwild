@@ -89,6 +89,9 @@ const CHORDS_AWAKE = [[0, 4, 7, 12], [-3, 0, 4, 9], [-7, -3, 0, 5], [-5, -1, 2, 
 const STYLES = {
   home: { tr: 0, beat: 0.48, dens: 1, voice: 'sine' },
   main: { tr: 2, beat: 0.42, dens: 1.15, voice: 'triangle' },  // brisker, warmer
+  down: { tr: 5, beat: 0.33, dens: 1.15, voice: 'triangle' },
+  holl: { tr: -3, beat: 0.52, dens: 0.7, voice: 'sine' },
+  fair: { tr: 4, beat: 0.27, dens: 1.35, voice: 'square' }, // a fairground organ
   reed: { tr: 2, beat: 0.44, dens: 0.95, voice: 'triangle' }, // a slow shanty
   wick: { tr: 7, beat: 0.37, dens: 1.1, voice: 'triangle' }, // a harvest reel
   mist: { tr: -2, beat: 0.56, dens: 0.7, voice: 'sine' },      // slow drops of sound
