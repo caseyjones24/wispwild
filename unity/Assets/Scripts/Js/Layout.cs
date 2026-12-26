@@ -112,6 +112,9 @@ namespace Wisp.Js {
 
     // ---------- what changed ----------
     // The layout of a box is old, and so is that of everything it stands in, up to something that is placed by itself.
+    static Len Now(Box b) => !b.pre && b.el?.fx != null && b.el.fx.wideOn ? b.el.fx.wide : b.s.L[Wide]; // the width it is given, or has got to on the way there
+    // A bar that grows: nothing else hangs on an empty box in a row of blocks, so it is made longer where it stands.
+    static void Stretch(Box b) { if (b == null || b.gone) return; var u = b.up; var l = Now(b); if (b.stale || u == null || u.stale || b.loose || b.k != K.Block || u.k != K.Block || l.u != 2 || b.kids != null && b.kids.Count > 0 || u.w <= 0) { Relay(b); pending = true; return; } b.w = Given(l, u.w - u.X, b.s.border, b.X); Repaint(b); }
     static void Relay(Box b) { for (var p = b; p != null; p = p.up) { p.stale = true; p.wMin = p.wMax = No; p.flow = null; if (p.up == null || p.loose) { if (!p.queued) { p.queued = true; work.Add(p); } return; } } }
     static void Repaint(Box b) { for (var p = b; p != null; p = p.up) if (p.layer != null) { p.layer.old = true; dirty = true; return; } }
     static void Moved(El e) { dirty = true; } static bool dirty = true;
@@ -122,14 +125,14 @@ namespace Wisp.Js {
     static void Restyle(El e, Style up, bool all) { // all: everything below has to look again
       byte t = e.touched; bool look = all || t != 0 || e.st == null, deep = all, fill = (t & 4) != 0; e.touched = 0; bool inside = e.inside; e.inside = false;
       if (look && (all || (t & 3) != 0 || e.st == null)) { var old = e.st; Style s = null; if (!all && t == 1 && old != null && old.before == null) s = e.style.Quick(old, up); bool quick = s != null; if (s == null) { s = Work(e, up, false); if (s.show != D.None) s.before = Work(e, s, true); } int d = Differ(old, s);
-        if (d != 0) { e.st = s; if (s.show == D.None) { if (old != null && old.show != D.None) { e.fx = null; Forget(e); if (e.parent?.box != null) Redo(e.parent); } Forget(e); return; }
+        if (d != 0) { e.st = s; if (s.show == D.None) { if (old != null && old.show != D.None) { Drop(e); Forget(e); if (e.parent?.box != null) Redo(e.parent); } Forget(e); return; }
           Glide(e, old, s); if (old == null || old.show == D.None) { deep = true; if (e.box == null || e.box.gone) { if (e.parent != null) Redo(e.parent); } } else if ((d & 8) != 0) Redo(e.parent ?? e); else if (e.box != null) { Recast(e.box, s); if ((d & 4) != 0) Relay(e.box); if ((d & 2) != 0) Repaint(e.box); if (e.box.layer == null && Lifts(e.box)) treeOld = true; dirty = true; } }
         else if (old != null && s != old) { e.st = s; if (e.box != null) Recast(e.box, s); if (s.show == D.None) return; if (s.going != old.going || s.playing != old.playing) Glide(e, old, s); } else if (s.show == D.None) return;
         if (!deep) deep = (t & 2) != 0 || !quick && (old == null || Handed(old, s)); }
       else if (e.st.show == D.None) return; if (fill && e.st != null) Redo(e); if (!deep && !inside && !fill || e.tag == "svg") return; foreach (var k in e.kids) if (k.tag != El.Text && (deep || k.touched != 0 || k.inside || k.st == null)) Restyle(k, e.st, deep); }
     static bool Handed(Style a, Style b) => a.color != b.color || a.colorOf != b.colorOf || a.shade != b.shade || a.shX != b.shX || a.shY != b.shY || a.shBlur != b.shBlur || a.family != b.family || a.weight != b.weight || a.italic != b.italic || a.upper != b.upper || a.tabular != b.tabular || a.size != b.size || a.line != b.line || a.linePx != b.linePx || a.letter != b.letter || a.align != b.align || a.white != b.white || a.vars != b.vars && !(a.vars == null || b.vars == null || a.vars.Count != b.vars.Count);
-    static void Recast(Box b, Style s) { var was = b.s; b.s = s; if (b.kids == null) return; foreach (var c in b.kids) { if (c.pre) { if (s.before != null) c.s = s.before; } else if (c.k == K.Text && c.s == was) { if (c.s.face != s.face || c.s.size != s.size || c.s.letter != s.letter || c.s.upper != s.upper || c.s.tabular != s.tabular) c.run = null; c.s = s; } else if (c.el == null) { var a = new Style(s) { show = D.Block }; Recast(c, a); foreach (var q in c.kids) if (q.k == K.Text && q.s == was) { q.run = null; q.s = s; } } } }
-    static void Forget(El e) { foreach (var k in e.kids) { if (k.st != null || k.box != null) { if (k.fx != null) k.fx = null; k.st = null; k.box = null; k.touched = 0; k.inside = false; Forget(k); } } } // nobody sees what is inside a hidden element
+    static void Recast(Box b, Style s) { var was = b.s; b.s = s; if (b.kids == null) return; foreach (var c in b.kids) { if (c.pre) { if (s.before != null) c.s = s.before; } else if (c.k == K.Text && c.s == was) { if (c.s.face != s.face || c.s.size != s.size || c.s.letter != s.letter || c.s.upper != s.upper || c.s.tabular != s.tabular) c.run = null; c.s = s; } else if (c.el == null) { var a = new Style(s) { show = D.Block }; Recast(c, a); bool other = was == null || was.face != s.face || was.size != s.size || was.letter != s.letter || was.upper != s.upper || was.tabular != s.tabular; foreach (var q in c.kids) if (q.k == K.Text && q.s == was) { if (other) q.run = null; q.s = s; } c.flow = null; c.stale = true; c.wMin = c.wMax = No; } } }
+    static void Forget(El e) { foreach (var k in e.kids) { if (k.st != null || k.box != null) { Drop(k); k.st = null; k.box = null; k.touched = 0; k.inside = false; Forget(k); } } } // nobody sees what is inside a hidden element
     static void Redo(El e) { while (e != null && (e.box == null || e.box.gone || e.box.k == K.Span || e.box.k == K.Text)) { if (e.st == null || e.st.show == D.None) return; e = e.parent; } if (e == null) return; if (e.box.k == K.Pic) Repaint(e.box); else if (!redo.Contains(e.box)) redo.Add(e.box); }
 
     // Brings styles, boxes and places up to date with what the game wrote. Nothing is painted yet.
@@ -209,7 +212,7 @@ namespace Wisp.Js {
     // Lays a box out. cw, ch: the room it stands in (No: not known yet); fw, fh: a size it is made to have, borders and all.
     static void Lay(Box b, float cw, float ch, float fw = No, float fh = No) {
       if (!b.stale && Eq(b.icw, cw) && Eq(b.ich, ch) && Eq(b.ifw, fw) && Eq(b.ifh, fh)) return; b.icw = cw; b.ich = ch; b.ifw = fw; b.ifh = fh; b.stale = false; if (b.outs != null) after.Add(b); Repaint(b);
-      Rims(b, cw); var s = b.s; float ex = b.X, ey = b.Y, w = fw; if (!Is(w)) { w = Given(s.L[Wide], cw, s.border, ex); if (!Is(w)) w = b.k == K.Pic ? Native(b, false) + ex : cw - b.m.X; w = Bound(b, w, cw, false); }
+      Rims(b, cw); var s = b.s; float ex = b.X, ey = b.Y, w = fw; if (!Is(w)) { w = Given(Now(b), cw, s.border, ex); if (!Is(w)) w = b.k == K.Pic ? Native(b, false) + ex : cw - b.m.X; w = Bound(b, w, cw, false); }
       float h = fh; if (!Is(h)) { h = Given(s.L[High], ch, s.border, ey); if (Is(h)) h = Bound(b, h, ch, true); else if (b.k == K.Pic) h = Native(b, true) + ey; } float iw = Math.Max(0, w - ex), ih = Is(h) ? Math.Max(0, h - ey) : No, c = 0; b.w = w; b.outT = b.m.t; b.outB = b.m.b; b.hollow = false; b.wide = iw; if (!Eq(b.room, ih)) { b.room = ih; b.flow = null; } if (b.frags != null) b.frags.Clear();
       switch (b.k) { case K.Lines: c = LayLines(b, iw); b.hollow = c == 0 && !Is(h) && ey == 0 && !b.alone; break; case K.Block: case K.Rows: c = Stack(b, iw, ih); break; case K.Flex: c = Bend(b, iw, ih); break; case K.Grid: c = Squares(b, iw); break; case K.Table: c = Sheet(b, iw); break; case K.Row: c = ih; break; }
       if (b.hollow) { b.outT = Math.Max(b.outT, b.outB); b.outB = 0; } if (!Is(h)) h = Bound(b, c + ey, ch, true); b.h = h; b.inner = c;
@@ -245,7 +248,7 @@ namespace Wisp.Js {
         else { if (side == 0 && !c.s.L[High].Set && c.k != K.Pic) Lay(c, iw, ih, fs[i], Bound(c, cross - c.m.Y, ih, true)); if (more > 0 && c.s.L[ML].u == 4) pos += more; float spare = cross - c.h - c.m.Y; c.y = y0 + c.m.t + (side == 1 ? spare / 2 : side == 2 ? spare : side == 3 ? above - c.m.t - (Is(c.first) ? c.first : c.h) : 0); c.x = x0 + pos + c.m.l; pos += c.w + c.m.X + gap; if (more > 0 && c.s.L[MR].u == 4) pos += more; }
         if (!Is(b.first) && Is(c.first)) b.first = c.y + c.first; if (Is(c.last)) b.last = c.y + c.last; }
       foreach (var c in b.kids) if (c.loose) { c.sx = x0; c.sy = y0; if (b.s.items == 1) c.sy += 0; } used = start; if (!col) b.wide = total; return col ? total : cross; } static int used;
-    static int Side(Box b, Box c) => b.s.items; static float Fit(Box c, float iw) { float v = Given(c.s.L[Wide], iw, c.s.border, c.X); if (!Is(v)) v = Math.Min(Math.Max(Want(c, false), iw - c.m.X), Want(c, true)); return Bound(c, v, iw, false); }
+    static int Side(Box b, Box c) => b.s.items; static float Fit(Box c, float iw) { float v = Given(Now(c), iw, c.s.border, c.X); if (!Is(v)) v = Math.Min(Math.Max(Want(c, false), iw - c.m.X), Want(c, true)); return Bound(c, v, iw, false); }
 
     // A grid: columns given or sharing, rows as high as they need to be.
     static readonly Len[] single = { new Len(1, 3) }; static Len[] Columns(Box b) => b.s.cols ?? single;
@@ -306,7 +309,10 @@ namespace Wisp.Js {
       public static void Curve(float x0, float y0, float cx, float cy, float x1, float y1) { float dx = x0 - 2 * cx + x1, dy = y0 - 2 * cy + y1; int n = 1 + (int)Math.Sqrt(Math.Sqrt(dx * dx + dy * dy) * 2.5f); float px = x0, py = y0; for (int i = 1; i <= n; i++) { float t = i / (float)n, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1; Line(px, py, x, y); px = x; py = y; } }
       public static void End(float much = 1) { for (int y = 0; y < h; y++) { float s = 0; for (int x = 0, r = y * (w + 2); x < w; x++) { s += acc[r + x]; float v = Math.Abs(s); a[y * w + x] = (v > 1 ? 1 : v) * much; } } }
       static float[] tmp = new float[4096]; static readonly float[] k = new float[64];
-      public static void Soften(float sigma) { if (sigma < 0.05f) return; int n = w * h; if (tmp.Length < n) tmp = new float[n]; int r = Math.Min(60, (int)Math.Ceiling(sigma * 2.6f)); float sum = 0; for (int i = 0; i <= r; i++) { k[i] = (float)Math.Exp(-i * i / (2 * sigma * sigma)); sum += i == 0 ? k[i] : 2 * k[i]; } for (int i = 0; i <= r; i++) k[i] /= sum; Pass(a, tmp, 1, w, w, h, r); Pass(tmp, a, w, h, 1, w, r); }
+      public static void Soften(float sigma) { if (sigma < 0.05f) return; int n = w * h; if (tmp.Length < n) tmp = new float[n]; if (sigma >= 2) { Boxes(sigma); return; } int r = Math.Min(60, (int)Math.Ceiling(sigma * 2.6f)); float sum = 0; for (int i = 0; i <= r; i++) { k[i] = (float)Math.Exp(-i * i / (2 * sigma * sigma)); sum += i == 0 ? k[i] : 2 * k[i]; } for (int i = 0; i <= r; i++) k[i] /= sum; Pass(a, tmp, 1, w, w, h, r); Pass(tmp, a, w, h, 1, w, r); }
+      // A wide blur is three plain averages one after the other, as browsers do it: the width of the blur costs nothing then.
+      static void Boxes(float sigma) { int d = (int)(sigma * 1.8799712f + 0.5f), l = d / 2, r = (d & 1) == 1 ? l : l - 1, m = d / 2; Average(a, tmp, 1, w, w, h, l, r); Average(tmp, a, 1, w, w, h, r, l); Average(a, tmp, 1, w, w, h, m, m); Average(tmp, a, w, h, 1, w, l, r); Average(a, tmp, w, h, 1, w, r, l); Average(tmp, a, w, h, 1, w, m, m); }
+      static void Average(float[] from, float[] to, int step, int len, int next, int many, int l, int r) { float k = 1f / (l + r + 1); for (int j = 0; j < many; j++) { int at = j * next; float sum = 0; for (int i = 0; i < r && i < len; i++) sum += from[at + i * step]; for (int i = 0; i < len; i++) { if (i + r < len) sum += from[at + (i + r) * step]; to[at + i * step] = sum > 0 ? sum * k : 0; if (i >= l) sum -= from[at + (i - l) * step]; } } }
       static void Pass(float[] from, float[] to, int step, int len, int next, int many, int r) { for (int j = 0; j < many; j++) { int at = j * next; for (int i = 0; i < len; i++) { float v = from[at + i * step] * k[0]; for (int q = 1; q <= r; q++) { if (i >= q) v += from[at + (i - q) * step] * k[q]; if (i + q < len) v += from[at + (i + q) * step] * k[q]; } to[at + i * step] = v; } } } }
 
     // All the marks in use, side by side in one picture (only see-through, one byte a pixel).
@@ -369,7 +375,7 @@ namespace Wisp.Js {
 
     // ---------- the list for the screen ----------
     // Four of these make a quad. x, y: real pixels from the top left. u, v, hw, hh: for a mark or a canvas the place in the picture, for a box the way from its middle and half its size.
-    public struct Corner { public float x, y; public uint fill, line; public float u, v, hw, hh, r0, r1, r2, r3, edge, kind, row, turn; }
+    public struct Corner { public float x, y, edge; public uint fill, line; public float u, v, hw, hh, r0, r1, r2, r3, kind, row, turn; }
     public struct Cut { public int from, to; public Ctx2D pic; } // quads that can be drawn in one go; pic: the canvas they show
     public static Corner[] Corners = new Corner[1024]; public static int Quads, Version, Built; public static readonly List<Cut> Cuts = new List<Cut>(); static readonly List<(Ctx2D pic, int version)> seen = new List<(Ctx2D, int)>();
 
@@ -391,7 +397,7 @@ namespace Wisp.Js {
 
     // Brings everything up to date. Yes: there is something new to draw.
     public static bool Show() {
-      if (!ready) return false; now = Clock(); if (live.Count > 0) Step(); Settle(); if (!dirty) for (int i = 0; i < seen.Count; i++) if (seen[i].pic.Version != seen[i].version) { dirty = true; break; } if (!dirty || root == null) return false; dirty = false;
+      if (!ready) return false; now = Clock(); if (live.Count > 0) Step(); Settle(); if (fresh) { Step(); Settle(); fresh = false; } if (!dirty) for (int i = 0; i < seen.Count; i++) if (seen[i].pic.Version != seen[i].version) { dirty = true; break; } if (!dirty || root == null) return false; dirty = false;
       for (int turn = 0; turn < 3; turn++) { Quads = 0; Cuts.Clear(); Compose(root.layer, M.One, 1, new Rim { r = W, b = H }); if (!Atlas.Full) break; Atlas.Clear(turn > 0); Stale(root.layer); }
       seen.Clear(); foreach (var c in Cuts) if (c.pic != null) seen.Add((c.pic, c.pic.Version)); Version++; return true; }
     static void Stale(Layer l) { l.old = true; foreach (var k in l.kids) Stale(k); }

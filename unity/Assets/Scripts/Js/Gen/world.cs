@@ -642,7 +642,7 @@ return ((best_551 < margin_550) ? LEVEL_OF_120(id_552) : Val.Null);
 public static Val regionAt_124(double x_555, double z_556, Val p131_2) { Val yRef_557 = J.Def(p131_2) ? p131_2 : (Val)(1000000000d);
 double best_558 = (-double.PositiveInfinity);
 Val id_559 = Val.Null;
-{ Arr t24 = J.It(ISLANDS_116); for (int it24 = 0; it24 < t24.n; it24++) { Val isl_560 = t24.a[it24];
+{ Arr t24 = J.It(nearIsles_131(x_555, z_556)); for (int it24 = 0; it24 < t24.n; it24++) { Val isl_560 = t24.a[it24];
 { Val S_561 = (J.T(out Val t25, J.Get(isl_560, N.S, ref S[689])) ? t25 : (Val)(1d));
 double lx_562 = ((x_555 - J.Gn(isl_560, N.cx, ref S[690])) / J.N(S_561));
 double lz_563 = ((z_556 - J.Gn(isl_560, N.cz, ref S[691])) / J.N(S_561));
@@ -658,7 +658,7 @@ return (J.T(out Val t26, id_559) ? J.GetK(REGION_119, id_559) : t26);
 }
 public static Val surfaceAt_125(double x_566, double z_567) { double best_568 = (-double.PositiveInfinity);
 Val id_569 = Val.Null;
-{ Arr t27 = J.It(ISLANDS_116); for (int it27 = 0; it27 < t27.n; it27++) { Val isl_570 = t27.a[it27];
+{ Arr t27 = J.It(nearIsles_131(x_566, z_567)); for (int it27 = 0; it27 < t27.n; it27++) { Val isl_570 = t27.a[it27];
 { Val S_571 = (J.T(out Val t28, J.Get(isl_570, N.S, ref S[702])) ? t28 : (Val)(1d));
 double lx_572 = ((x_566 - J.Gn(isl_570, N.cx, ref S[703])) / J.N(S_571));
 double lz_573 = ((z_567 - J.Gn(isl_570, N.cz, ref S[704])) / J.N(S_571));

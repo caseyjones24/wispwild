@@ -93,6 +93,7 @@ namespace Wisp.Js {
     // ---------- working it out ----------
     static float Fine(float v) => (float)Math.Truncate(v * 64) / 64; // a browser counts in 64ths of a pixel
     static float Pixels(Term t, Style s) { switch (t.s) { case "vh": return t.n * H / 100; case "vw": return t.n * W / 100; case "px": return t.n * Px; case "em": return t.n * s.size; case "rem": return t.n * 16 * Px; case "ch": return t.n * s.face.Wide('0') * s.size; } return t.n; }
+    static Len Way(Term t, Style s) => t.k == 'n' && t.s != "%" ? new Len(Pixels(t, s), 1) : Length(t, s); // the same, not cut to what boxes are measured in: for moving and scaling
     static Len Length(Term t, Style s) { if (t.k == 'n') return t.s == "%" ? new Len(t.n, 2) : t.s == "fr" ? new Len(t.n, 3) : new Len(Fine(Pixels(t, s)), 1); if (t.k == 'f' && (t.s == "min" || t.s == "max")) { float r = 0; bool any = false; foreach (var k in t.kids) { float v = Length(k[0], s).v; r = !any ? v : t.s == "min" ? Math.Min(r, v) : Math.Max(r, v); any = true; } return new Len(r, 1); } return default; }
     static readonly Term[] four = new Term[4];
     static void Sides(Term[] t, Style s, int at) { int n = 0; foreach (var x in t) if (n < 4) four[n++] = x; if (n == 0) return; Len T(int i) => four[i].k == 'w' ? new Len(0, 4) : Length(four[i], s); s.L[at + 1] = T(0); s.L[at + 2] = T(n > 1 ? 1 : 0); s.L[at + 3] = T(n > 2 ? 2 : 0); s.L[at] = T(n > 3 ? 3 : n > 1 ? 1 : 0); } // u 4: auto, which only margins heed
@@ -105,7 +106,7 @@ namespace Wisp.Js {
     static Grad Gradient(Term f) { var g = new Grad { k = (byte)(f.s[0] == 'l' ? 0 : f.s[0] == 'r' ? 1 : 2), angle = 180 }; var cs = new List<uint>(); var at = new List<float>(); var key = new StringBuilder(); foreach (var part in f.kids) { if (part.Length == 0) continue; if (part[0].k == 'n' && part[0].s == "deg") { g.angle = part[0].n; continue; } if (part[0].k != 'c') continue; cs.Add(part[0].c); at.Add(part.Length > 1 && part[1].k == 'n' ? part[1].n / 100 : -1); }
       int n = cs.Count; if (n == 0) return null; if (at[0] < 0) at[0] = 0; if (at[n - 1] < 0) at[n - 1] = 1; for (int i = 1; i < n; i++) if (at[i] < 0) { int e = i; while (at[e] < 0) e++; float a = at[i - 1]; int c = e - i + 1; for (int j = i; j < e; j++) at[j] = a + (at[e] - a) * (j - i + 1) / c; } g.c = cs.ToArray(); g.at = at.ToArray(); for (int i = 0; i < n; i++) key.Append(g.c[i]).Append(',').Append((int)(g.at[i] * 10000)).Append(';'); g.key = key.ToString(); return g; }
     static readonly Op[] still = new Op[0];
-    static Op[] Ops(Term[] t, Style s) { int n = 0; foreach (var x in t) if (x.k == 'f') n++; if (n == 0) return null; var r = new Op[n]; n = 0; foreach (var f in t) { if (f.k != 'f') continue; Len A(int i, Len none) => i < f.kids.Count && f.kids[i].Length > 0 ? Length(f.kids[i][0], s) : none; var o = new Op(); var zero = new Len(0, 1);
+    static Op[] Ops(Term[] t, Style s) { int n = 0; foreach (var x in t) if (x.k == 'f') n++; if (n == 0) return null; var r = new Op[n]; n = 0; foreach (var f in t) { if (f.k != 'f') continue; Len A(int i, Len none) => i < f.kids.Count && f.kids[i].Length > 0 ? Way(f.kids[i][0], s) : none; var o = new Op(); var zero = new Len(0, 1);
         switch (f.s) { case "translate": o.x = A(0, zero); o.y = A(1, zero); break; case "translateX": o.x = A(0, zero); o.y = zero; break; case "translateY": o.y = A(0, zero); o.x = zero; break; case "scale": o.k = 1; o.x = A(0, new Len(1, 1)); o.y = A(1, o.x); break; case "scaleX": o.k = 1; o.x = A(0, new Len(1, 1)); o.y = new Len(1, 1); break; case "scaleY": o.k = 1; o.y = A(0, new Len(1, 1)); o.x = new Len(1, 1); break; case "rotate": { o.k = 2; var a = f.kids.Count > 0 && f.kids[0].Length > 0 ? f.kids[0][0] : null; if (a != null) o.a = a.s == "turn" ? a.n * 6.2831853f : a.s == "rad" ? a.n : a.n * 0.0174532925f; break; } } r[n++] = o; } return r; }
 
     static void Apply(Style s, Style up, P p, Term[] t, string name = null) {
@@ -170,7 +171,7 @@ namespace Wisp.Js {
       return r | Differ(a.before, b.before); }
 
     // ---------- things on the move ----------
-    internal struct Move { public bool on; public float from, to, dur; public uint cf, ct; public double start; public byte ease, unit; }
+    internal struct Move { public bool on; public float from, to, dur, back, much; public uint cf, ct; public double start; public byte ease, unit; }
     public sealed class Fx { // what a transition or an animation makes of an element right now
       public bool alphaOn, opsOn, colorOn, backOn, wideOn; public float alpha; public Op[] ops; public uint color, back; public Len wide; internal Move mAlpha, mBack, mWide; internal Playing playing; internal double start; internal (float at, bool a, float alpha, bool o, Op[] ops, bool c, uint color)[] keys; internal bool over, listed; }
     static readonly List<El> live = new List<El>(); static double now; public static Func<double> Clock = () => Lib.Now() / 1000;
@@ -178,8 +179,12 @@ namespace Wisp.Js {
       float lo = 0, hi = 1, u = t; for (int i = 0; i < 20; i++) { float x = 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u; if (Math.Abs(x - t) < 0.0002f) break; if (x < t) lo = u; else hi = u; u = (lo + hi) / 2; } return 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u; }
     static uint Mix(uint a, uint b, float t) { float A = (a >> 24) / 255f, B = (b >> 24) / 255f, o = A + (B - A) * t; if (o <= 0) return 0; float C(int s) => ((a >> s & 255) * A + ((b >> s & 255) * B - (a >> s & 255) * A) * t) / o; return Rgba(C(0), C(8), C(16), o); }
 
-    static void Alive(El e) { if (!e.fx.listed) { e.fx.listed = true; live.Add(e); } }
-    static void Begin(ref Move m, float from, float to, in Going g, El e) { m = new Move { on = true, from = from, to = to, start = now + g.wait, dur = g.dur, ease = g.ease }; Alive(e); }
+    static void Drop(El e) { if (e.fx == null) return; if (e.fx.listed) live.Remove(e); e.fx = null; }
+    static bool Shows(El e) { for (; e != null; e = e.parent) if (e.st != null && (e.fx != null && e.fx.alphaOn ? e.fx.alpha : e.st.alpha) < 0.002f) return false; return true; } // the title goes on flickering after it has faded away: that is no reason to draw
+    static void Alive(El e) { fresh = true; if (!e.fx.listed) { e.fx.listed = true; live.Add(e); } }
+    static bool fresh; // something has just begun to move and has not been looked at yet
+    // Turned round on its way, a transition takes only as long as it had come: that is the rule browsers follow.
+    static void Begin(ref Move m, float from, float to, in Going g, El e) { float much = 1, back = from; if (m.on && m.back == to && m.dur > 0) { much = Math.Max(0, Math.Min(1, Math.Abs(Bend(m.ease, (float)((now - m.start) / m.dur)) * m.much + 1 - m.much))); back = m.to; } m = new Move { on = true, from = from, to = to, start = now + g.wait, dur = g.dur * much, ease = g.ease, back = back, much = much }; Alive(e); }
     // The style of an element has changed from a to b: start whatever should glide, and the animation it names.
     static void Glide(El e, Style a, Style b) {
       var f = e.fx; if (a != null) {
@@ -194,12 +199,12 @@ namespace Wisp.Js {
     static Op[] mixed = new Op[4];
     // Moves everything on by the clock. Only elements that are moving are looked at.
     static void Step() {
-      for (int i = live.Count - 1; i >= 0; i--) { var e = live[i]; var f = e.fx; var s = e.st; if (s == null) { f.listed = false; live.RemoveAt(i); e.fx = null; continue; } bool going = false;
-        if (Under(ref f.mAlpha, out float t)) { f.alpha = f.mAlpha.from + (f.mAlpha.to - f.mAlpha.from) * t; f.alphaOn = f.mAlpha.on; going |= f.mAlpha.on; Moved(e); }
+      for (int i = live.Count - 1; i >= 0; i--) { var e = live[i]; var f = e.fx; var s = e.st; if (f == null || s == null) { live.RemoveAt(i); e.fx = null; continue; } bool going = false;
+        if (Under(ref f.mAlpha, out float t)) { f.alpha = f.mAlpha.from + (f.mAlpha.to - f.mAlpha.from) * t; f.alphaOn = f.mAlpha.on; going |= f.mAlpha.on; if (Shows(e.parent)) Moved(e); }
         if (Under(ref f.mBack, out t)) { f.back = Mix(f.mBack.cf, f.mBack.ct, t); f.backOn = f.mBack.on; going |= f.mBack.on; Repaint(e.box); }
-        if (Under(ref f.mWide, out t)) { f.wide = new Len(f.mWide.from + (f.mWide.to - f.mWide.from) * t, f.mWide.unit); f.wideOn = f.mWide.on; going |= f.mWide.on; Relay(e.box); }
+        if (Under(ref f.mWide, out t)) { f.wide = new Len(f.mWide.from + (f.mWide.to - f.mWide.from) * t, f.mWide.unit); f.wideOn = f.mWide.on; going |= f.mWide.on; Stretch(e.box); }
         var p = f.playing; if (p != null && !f.over) { double u = p.dur > 0 ? (now - f.start) / p.dur : 1; bool end = p.times >= 0 && u >= p.times, wait = u < 0; if (end) f.over = true; if (wait && !p.early || end && !p.keep) { f.opsOn = f.colorOn = false; if (!f.mAlpha.on) f.alphaOn = false; } else { int turn = 0; float q = 0; if (!wait) { turn = end ? p.times - 1 : (int)Math.Floor(u); q = end ? 1 : (float)(u - turn); } if (p.back && (turn & 1) == 1) q = 1 - q; Pose(f, s, p, q); }
-          Moved(e); if (f.keys != null) foreach (var k in f.keys) if (k.c) { Repaint(e.box); break; } going |= !f.over; }
+          if (Shows(e.parent)) Moved(e); if (f.keys != null) foreach (var k in f.keys) if (k.c) { Repaint(e.box); break; } going |= !f.over; }
         if (!going) { f.listed = false; live.RemoveAt(i); } } }
     static void Pose(Fx f, Style s, Playing p, float q) { // the frame at q (0..1) of an animation
       int n = f.keys.Length; for (int what = 0; what < 3; what++) { int a = -1, b = -1; for (int i = 0; i < n; i++) { var k = f.keys[i]; if (!(what == 0 ? k.a : what == 1 ? k.o : k.c)) continue; if (k.at <= q) a = i; else if (b < 0) b = i; } if (a < 0 && b < 0) continue; float fa = a < 0 ? 0 : f.keys[a].at, fb = b < 0 ? 1 : f.keys[b].at, t = fb > fa ? Bend(p.ease, (q - fa) / (fb - fa)) : 0;
