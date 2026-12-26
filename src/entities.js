@@ -422,6 +422,7 @@ export class Gloomling {
       const lightPush = this.fearless ? null : G.lightPushAt(p.x, p.z);
       if (this.stun > 0) sp = 0;
       else if (lightPush) { mx = lightPush.x; mz = lightPush.z; sp = 5; }                                  // light drives them out
+      else if (d < 13 && G.glim?.fears(this)) { mx = -dx / (d || 1); mz = -dz / (d || 1); sp = 4.9; } // Duskmoor: your light is bigger than it is
       else if (!G.peace && d < 16 && Math.abs(tq.y - p.y) < 6 && (this.fearless || !G.inLight(tq.x, tq.z, 1.5)) && !(G.masked && !dk)) { mx = dx / d; mz = dz / d; sp = this.speed; }
       else { this.wander += (Math.random() - 0.5) * dt * 3; const hx = this.home.x - p.x, hz = this.home.z - p.z, hd = Math.hypot(hx, hz); if (hd > 6) { mx = hx / hd; mz = hz / hd; } else { mx = Math.cos(this.wander); mz = Math.sin(this.wander); } sp = 1.3; }
       if (this.soak > 0) { sp *= 0.4; if (Math.random() < dt * 8) spawn(v3.set(p.x, p.y + 1.2, p.z), { x: 0, y: -1, z: 0 }, { color: 0x8fd0ff, life: 0.5, size: 0.25, gravity: 8 }); } // soaked gloomlings are slow
@@ -508,7 +509,7 @@ export class Gloomwing extends Gloomling {
     const sp = this.soak > 0 ? 0.45 : 1, lit = G.inLight(p.x, p.z, 0);
     if (this.mode === 'rise') { p.y += 5 * dt; if (p.y >= floor + this.hover) this.mode = 'drift'; }
     else if (this.mode === 'drift') {
-      const seen = !G.peace && d < 20 && !lit && !G.inLight(pl.pos.x, pl.pos.z, 1.5) && Math.abs(pl.pos.y - floor) < 9;
+      const seen = !G.peace && d < 20 && !G.glim?.fears(this) && !lit && !G.inLight(pl.pos.x, pl.pos.z, 1.5) && Math.abs(pl.pos.y - floor) < 9;
       let tx, tz; if (seen) { tx = pl.pos.x - dx / (d || 1) * 7; tz = pl.pos.z - dz / (d || 1) * 7; } else { this.ang += dt * 0.5; tx = this.home.x + Math.cos(this.ang) * 5; tz = this.home.z + Math.sin(this.ang) * 5; }
       const ex = tx - p.x, ez = tz - p.z, ed = Math.hypot(ex, ez) || 1, v = Math.min(ed * 2, 6) * sp; p.x += ex / ed * v * dt; p.z += ez / ed * v * dt;
       p.y += (floor + this.hover + Math.sin(this.t * 2) * 0.4 - p.y) * Math.min(1, dt * 3); this.obj.rotation.y = Math.atan2(seen ? dx : ex, seen ? dz : ez);
@@ -529,62 +530,6 @@ export class Gloomwing extends Gloomling {
   damage(n, from, G, knock, heavy) { const r = super.damage(n, from, G, knock, heavy); if (!this.dead) this.stun = Math.max(this.stun, 1.2); return r; }
 }
 
-// The Hush: the thing that swallowed the light. It cannot be hurt while it hides in its own dark.
-// Light all four lamps around the arena and it falls, open to attack, until it rises and snuffs them again.
-const orbGeo = new THREE.SphereGeometry(0.5, 8, 6), ringGeo = new THREE.TorusGeometry(1, 0.035, 5, 48);
-export class Hush extends Gloomling {
-  constructor(pos, scene) { super(pos, scene, 'hush'); this.scene = scene; this.base = pos.clone(); this.maxHp = this.hp = 12; this.state = 'sleep'; this.timer = 0; this.cycle = 0; this.took = 0; this.orbT = 2; this.ringT = 5; this.orbs = []; this.rings = []; this.pos.y = pos.y + 6.5; this.boss = true; this.obj.position.copy(this.pos); }
-  build(g) {
-    this.body = new THREE.Mesh(sootGeo(2.6, [[1.4, 0.1, 2.3, 0.5], [3.5, 0.55, 1.7, 0.45], [5.8, 0.55, 1.7, 0.45], [2.6, 0.95, 1.2, 0.4], [0.5, 0.95, 1.2, 0.4], [4.7, 0.9, 1.4, 0.4]], 0.9), gloomMat({ color: 0x1c142c, emissive: 0x150c28 })); this.body.castShadow = true; g.add(this.body);
-    this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 1), new THREE.MeshBasicMaterial({ color: 0xffd27a })); this.core.visible = false; g.add(this.core);
-    const em = new THREE.MeshBasicMaterial({ color: 0xf2ecff }); this.eyes = []; for (const s of [-1, 1]) { const e = new THREE.Mesh(sulkEye(0.44, s, 0.2, 0.5), em); e.position.set(s * 0.95, 0.55, 2.3); g.add(e); this.eyes.push(e); }
-    this.shroud = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW.tex, color: 0x000000, transparent: true, opacity: 0.8, depthWrite: false })); this.shroud.scale.setScalar(15); g.add(this.shroud);
-    this.shards = []; const sm = new THREE.MeshLambertMaterial({ color: 0x241a38, emissive: 0x1a0f30, flatShading: true }); for (let i = 0; i < 8; i++) { const sh = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), sm); sh.scale.y = 2; g.add(sh); this.shards.push(sh); }
-  }
-  freeze() {} die() {} // it shrugs off everything but damage while exposed
-  damage(n, from, G) {
-    if (this.dead) return false;
-    if (this.state !== 'exposed') { this.hitT = 0.1; sfx('clang'); burst(v3.copy(this.pos), { n: 8, color: 0x9a86d0, speed: 5, life: 0.3, size: 0.35 }); G.hintOnce('hush', 'The Hush hides in its own dark. Light all four lamps around it: fire for the braziers, water for the springs.', 10); return false; }
-    const d = Math.min(n, 2); this.hp -= d; this.took += d; this.hitT = 0.2; sfx('hit'); burst(v3.copy(this.pos), { n: 18, color: 0xffd27a, speed: 7, life: 0.6, size: 0.5 }); G.shake(0.25);
-    if (this.hp <= 0) { this.dead = true; G.onHushDefeated(this); } else if (this.took >= 4) this.timer = Math.min(this.timer, 0.4); // it will not sit still for more than four
-    return true;
-  }
-  reset(G) { if (this.dead) return; this.state = 'sleep'; this.hp = this.maxHp; this.cycle = 0; this.clear(); for (const l of G.arenaLamps) l.snuff(); }
-  clear() { for (const o of this.orbs) this.scene.remove(o.mesh); for (const r of this.rings) this.scene.remove(r.mesh); this.orbs = []; this.rings = []; }
-  ringOut() { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x8a5cf0 })); m.rotation.x = Math.PI / 2; m.position.set(this.base.x, this.base.y + 0.35, this.base.z); this.scene.add(m); this.rings.push({ mesh: m, r: 1.5, hit: false }); sfx('terra'); }
-  update(dt, G) {
-    if (this.dead) return; this.t += dt; this.hitT -= dt; const pl = G.player, p = this.pos, b = this.base;
-    p.x = b.x; p.z = b.z; this.vel.set(0, 0, 0); this.air = false; this.soak = 0;
-    const dx = pl.pos.x - b.x, dz = pl.pos.z - b.z, pd = Math.hypot(dx, dz), onArena = pd < ARENA_R + 2 && Math.abs(pl.pos.y - b.y) < 9;
-    if (this.state === 'sleep') { p.y += (b.y + 6.5 - p.y) * Math.min(1, dt * 2); if (onArena && !G.peace) { this.state = 'shroud'; this.orbT = 2.5; this.ringT = 6; G.onHushWakes(); } }
-    else if (this.state === 'shroud') {
-      p.y += (b.y + 6.5 + Math.sin(this.t * 1.3) * 0.5 - p.y) * Math.min(1, dt * 2);
-      if ((this.orbT -= dt) <= 0 && onArena) { this.orbT = Math.max(1.3, 2.8 - this.cycle * 0.5); const m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: 0x2a1650 })); m.add(glowSprite(0x8a5cf0, 3, 0.7)); this.scene.add(m);
-        const from = p.clone(), to = new THREE.Vector3(pl.pos.x + pl.vel.x * 0.5, pl.pos.y + 1, pl.pos.z + pl.vel.z * 0.5); this.orbs.push({ mesh: m, pos: from, vel: to.sub(from).normalize().multiplyScalar(11 + this.cycle * 2), life: 4 }); sfx('tide'); }
-      if ((this.ringT -= dt) <= 0) { this.ringT = Math.max(4, 7 - this.cycle); this.ringOut(); }
-      if (G.arenaLamps.every((l) => l.lit)) { this.state = 'exposed'; this.timer = 7.5; this.took = 0; sfx('brazier'); G.shake(0.5); ui_banner(G, 'its dark is broken', 'Now!', 'Hit the Hush with everything'); }
-    } else if (this.state === 'exposed') {
-      p.y += (b.y + 2.2 - p.y) * Math.min(1, dt * 4); this.timer -= dt;
-      if (this.timer <= 0) { this.state = 'shroud'; this.cycle++; this.orbT = 1.5; this.ringT = 3; for (const l of G.arenaLamps) l.snuff(); this.ringOut(); G.onHushRises(this); }
-    }
-    const exposed = this.state === 'exposed'; this.core.visible = exposed; this.body.visible = !exposed || this.hitT > 0; this.shroud.material.opacity += ((exposed ? 0 : 0.8) - this.shroud.material.opacity) * Math.min(1, dt * 4);
-    this.core.rotation.y += dt * 2; this.core.scale.setScalar(0.7 + 0.5 * this.hp / this.maxHp + Math.sin(this.t * 9) * 0.05); this.eyes.forEach((e) => { e.visible = !exposed; });
-    this.shards.forEach((s, i) => { const a = this.t * (exposed ? 0.3 : 1.1) + i * 0.785, r = exposed ? 5.5 : 3.6; s.position.set(Math.cos(a) * r, Math.sin(a * 1.6 + i) * 1.2 - (exposed ? 1.5 : 0), Math.sin(a) * r); s.rotation.set(a, a * 1.3, 0); });
-    this.obj.position.copy(p); this.obj.rotation.y = Math.atan2(dx, dz); this.body.material.emissive.setHex(this.hitT > 0 ? 0x8a6ad0 : 0x150c28);
-    // its attacks
-    for (let i = this.orbs.length - 1; i >= 0; i--) {
-      const o = this.orbs[i]; o.life -= dt; o.pos.addScaledVector(o.vel, dt); o.mesh.position.copy(o.pos); if (Math.random() < dt * 30) spawn(o.pos, { x: 0, y: 0.5, z: 0 }, { color: 0x8a5cf0, life: 0.4, size: 0.4 });
-      const hitP = !G.peace && o.pos.distanceTo(v3.set(pl.pos.x, pl.pos.y + 1, pl.pos.z)) < 1.35; if (hitP) pl.hurt(o.pos, G);
-      const blocked = G.platforms.some((c) => c.solid && c.base !== undefined && o.pos.y < c.top + 0.3 && o.pos.y > c.base - 0.5 && (o.pos.x - c.x) ** 2 + (o.pos.z - c.z) ** 2 < (c.r + 0.3) ** 2);
-      if (hitP || blocked || o.life <= 0 || o.pos.y < groundAt(o.pos.x, o.pos.z, o.pos.y + 2) + 0.2) { burst(o.pos, { n: 14, color: 0x8a5cf0, speed: 5, life: 0.5, size: 0.45 }); this.scene.remove(o.mesh); this.orbs.splice(i, 1); }
-    }
-    for (let i = this.rings.length - 1; i >= 0; i--) { // a wave along the ground: jump it
-      const r = this.rings[i]; r.r += (8 + this.cycle) * dt; r.mesh.scale.set(r.r, r.r, 6);
-      if (!G.peace && !r.hit && Math.abs(pd - r.r) < 0.8 && pl.pos.y < b.y + 1.1 && Math.abs(pl.pos.y - b.y) < 3) { r.hit = true; pl.hurt(b, G); }
-      if (r.r > ARENA_R + 1) { this.scene.remove(r.mesh); this.rings.splice(i, 1); }
-    }
-  }
-}
 const ui_banner = (G, a, b, c) => G.banner(a, b, c);
 
 // ---------- the heartstone ----------
@@ -667,8 +612,7 @@ export function populate(G, assets, rand) {
   const T = HUSH_TIERS, toward = (a, b, d) => { const dx = b.lx - a.lx, dz = b.lz - a.lz, l = Math.hypot(dx, dz); return [dx / l * d, dz / l * d]; };
   { const [ox, oz] = toward(T[0], { lx: -9 * islandScale('hush'), lz: 1 * islandScale('hush') }, 8.3); G.seeds.push(new SeedPod(PW('hush', T[0].lx + ox, T[0].lz + oz), 0.5, s, 24)); }
   for (let k = 0; k < 4; k++) { const [ox, oz] = toward(T[k], k < 3 ? T[k + 1] : { lx: 0, lz: 0 }, k < 3 ? 5.4 : 5.0); G.seeds.push(new SeedPod(P(T[k].id, ox, oz), 0.5, s, 24)); }
-  G.arenaLamps = [new Brazier(10, P('arena', 0, -10.5), s), new Spring(11, P('arena', 10.5, 0), s), new Brazier(12, P('arena', 0, 10.5), s), new Spring(13, P('arena', -10.5, 0), s)]; G.arenaLamps.forEach((l) => { l.arena = true; });
-  // arena cover: between each pair of lamps a broken column (blocks the Hush's orbs) and a stump to climb it (out of the ground wave)
+  // arena cover: at the four corners a broken column (blocks the Hush's orbs) and a stump to climb it (out of the ground wave)
   { const stoneM = patchLit(new THREE.MeshLambertMaterial({ color: 0x6e6880, flatShading: true })), capM = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a7f9a, flatShading: true }));
     G.arenaCover = [];
     const col = (q, r, h, rot) => { const gy = q.y, geo = new THREE.CylinderGeometry(r * 0.85, r * 1.1, h + 1, 8, 4); geo.translate(0, (h + 1) / 2 - 1, 0);
@@ -707,18 +651,17 @@ export function populate(G, assets, rand) {
       });
     }
   }
-  // Duskmoor: three pyres deep in the dark, and a trail of lanterns that burn down
-  G.pyres = [new Brazier(0, P('dusk', -26, -6), s), new Brazier(1, P('dusk', 26, 2), s), new Brazier(2, P('dusk', 0, 33), s)];
+  // Duskmoor: lanterns that burn down, with shy lights hiding in them
+  G.pyres = []; // Duskmoor's goal is the dome of dark over the heartstone (glim.js)
   for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(PA('dusk', 26, 2, Math.cos(a) * 4.4, Math.sin(a) * 4.4), s, rand, 2)); }
   G.lanterns = [[0, -31], [0, -19], [-10, -12], [-18, -9], [9, -10], [17, -4], [0, -6], [-4, 14], [2, 24], [-30, 14], [30, -16], [-14, 30], [18, 24]].map(([x, z], i) => new Lantern(i, P('dusk', x, z), s));
   G.lanterns[0].eternal = true; // the jetty lantern never goes out, so arriving (or coming back after fainting) is safe
   G.heart5 = new Heart(P('dusk', 0, 4), s, 0.8);
   G.braziers.forEach((l) => { l.isle = 'main'; }); G.springs.forEach((l) => { l.isle = 'mist'; }); G.chimes.forEach((l) => { l.isle = 'gale'; }); G.pyres.forEach((l) => { l.isle = 'dusk'; });
   // everything fire can light, everything water can wake, and every lamp there is
-  G.fires = G.braziers.concat(G.pyres, G.lanterns, G.arenaLamps.filter((l) => l.light)); G.wells = G.springs.concat(G.arenaLamps.filter((l) => l.wake));
-  G.allLamps = G.braziers.concat(G.springs, G.chimes, G.pyres, G.lanterns, G.arenaLamps);
+  G.fires = G.braziers.concat(G.pyres, G.lanterns); G.wells = G.springs.slice();
+  G.allLamps = G.braziers.concat(G.springs, G.chimes, G.pyres, G.lanterns);
   G.heart3 = new Heart(P('arena', 0, 0), s, 0.7);
-  G.hush = new Hush(P('arena', 0, 0), s);
   G.keeper = new Keeper('sable', P('home', -1.5, -0.5), s);
   G.gloomlings = [[-6, 22], [10, 12], [-12, 6], [14, -8], [-16, -22], [6, -24], [-6, -36], [-1, -44], [-9, -42], [30, -18], [-36, 10], [28, 30]].map(([x, z]) => new Gloomling(P('main', x, z), s))
     .concat([[-12, 25], [-30, -14], [-6, -33], [31, 10], [0, -11], [9, 9], [-28, 22]].map(([x, z]) => new Gloomling(P('mist', x, z), s, 'mist')))
@@ -732,7 +675,6 @@ export function populate(G, assets, rand) {
     .concat([P('gc1', -3, 2), P('gc2', 0, 3), P('gale', 2, -24), P('gale', 20, 22)].map((q) => new Gloomwing(q, s, 'gale')))
     .concat([[-8, -26], [10, -24], [-20, 2], [22, 12], [-10, 20], [12, 30], [-30, -16], [32, 14], [0, 16]].map(([x, z]) => new Gloomling(P('dusk', x, z), s, 'dusk')))
     .concat([[-22, -12], [6, 28]].map(([x, z]) => new Gloomshell(P('dusk', x, z), s, 'dusk')), [[-16, 18], [20, -20]].map(([x, z]) => new Gloomwing(P('dusk', x, z), s, 'dusk')));
-  G.gloomlings.push(G.hush);
 
   // motes: trails that lead the eye toward the next interesting thing
   const m = G.motes, line = (a, b, n) => { for (let i = 0; i < n; i++) m.add(a.clone().lerp(b, n === 1 ? 0 : i / (n - 1))); };

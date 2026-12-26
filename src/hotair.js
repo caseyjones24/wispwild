@@ -47,7 +47,7 @@ export class HotAir {
     { const r = G.missions?.sky.main?.rings[7]; if (r) { r.p.set(c.x - 4, r.p.y + 3, c.z - 62); r.o.position.copy(r.p); r.o.lookAt(c.x + 19, r.p.y, c.z - 48); } } // Loft's course goes round the tower
     if (G.state.heart) this.settle();
   }
-  settle() { this.stage = 3; this.w = 1; this.beam.visible = false; for (const q of this.stacks) { q.ever = true; q.on = true; q.t = q.burn; } } // the isle is awake: everything burns for good
+  settle() { this.stage = 3; this.w = 1; this.beam.visible = false; for (const q of this.stacks) if (q.lv === 'main') { q.ever = true; q.on = true; q.t = q.burn; } } // the isle is awake: everything burns for good
   get busy() { return this.stage === 2 || this.t - (this.landT ?? -99) < 6; } // the flight and its ending belong to the flame: missions and their chief wait
   get taken() { return this.stage > 0 || !!this.G.state.heart; }
   add(m) { m.castShadow = m.receiveShadow = true; this.G.scene.add(m); return m; }
@@ -58,7 +58,7 @@ export class HotAir {
     const band = new THREE.Mesh(new THREE.TorusGeometry(r * 0.96, 0.07, 5, 20), this.wood); band.rotation.x = Math.PI / 2; band.position.y = h * 0.32; g.add(band);
     const flame = glowSprite(0xffa040, 0.01, 1); flame.position.y = h; g.add(flame); const halo = glowSprite(0xff7a20, 0.01, 0.6); halo.position.y = h * 0.8; g.add(halo); const col = lightBeam(0xff9a40, rise, S.lift * 0.95); col.visible = false; g.add(col); this.G.scene.add(g);
     const pf = { x: pos.x, z: pos.z, r: r * 0.95, top: pos.y + h * 0.85, bottom: pos.y - 0.5, solid: true }; if (ground) pf.base = pos.y; this.G.platforms.push(pf);
-    const q = { pos: pos.clone(), top: pos.clone().setY(pos.y + h * 0.6), r, h, lift: S.lift, v: S.v, burn: S.burn, rise, ground, flame, halo, col, t: 0, on: false, stamp: 0 }; this.stacks.push(q); return q;
+    const q = { pos: pos.clone(), top: pos.clone().setY(pos.y + h * 0.6), r, h, lift: S.lift, v: S.v, burn: S.burn, rise, ground, flame, halo, col, t: 0, on: false, stamp: 0, lv: 'main' }; this.stacks.push(q); return q;
   }
   ignite(q, how) {
     const was = q.on; q.on = true; q.t = q.burn; q.stamp = 0; if (was) return; this.lit++; sfx('burn'); sfx('gust', 0.5); rumble(0.4, 0.5, 160); if (how === 'foe') this.G.shake(0.3);
@@ -67,13 +67,13 @@ export class HotAir {
   out(q, stamped) { q.on = false; q.stamp = 0; if (q.foe) { q.foe.errand = null; q.foe = null; } sfx('thud', stamped ? 1 : 0.3); burst(q.top, { n: stamped ? 30 : 12, color: 0x8a8a9a, speed: 3, life: 0.9, size: 0.6, up: 2 }); }
 
   // ---- hooks the spells call ----
-  fireAt(pos, r) { if (this.G.level !== 'main') return false; let hit = false; for (const q of this.stacks) if (!q.on && Math.hypot(q.pos.x - pos.x, q.pos.z - pos.z) < q.r + r + 0.5 && pos.y > q.pos.y - 0.6 - r && pos.y < q.pos.y + q.h + r + 0.5) { this.ignite(q); hit = true; } return hit; }
+  fireAt(pos, r) { const lv = this.G.level; let hit = false; for (const q of this.stacks) if (q.lv === lv && !(lv === 'hush' && this.G.hush.night) && !q.on && Math.hypot(q.pos.x - pos.x, q.pos.z - pos.z) < q.r + r + 0.5 && pos.y > q.pos.y - 0.6 - r && pos.y < q.pos.y + q.h + r + 0.5) { this.ignite(q); hit = true; } return hit; }
   waterAt() { return false; } solidHit() { return false; } interact() { return null; } gust() {}
-  targets(consider, wantFire) { if (wantFire && this.G.level === 'main') for (const q of this.stacks) if (!q.on) consider(q.top, 0.12); }
+  targets(consider, wantFire) { if (wantFire) for (const q of this.stacks) if (q.lv === this.G.level && !q.on) consider(q.top, 0.12); }
 
   update(dt) {
-    const G = this.G; if (G.level !== 'main') return; const pl = G.player, p = pl.pos; this.t += dt; this.flame.update(dt, G); if (this.stage === 0 && G.state.heart && !G.cut) this.settle(); // an older save, woken at the heartstone
-    for (const q of this.stacks) {
+    const G = this.G; if (G.level !== 'main' && G.level !== 'hush') return; const pl = G.player, p = pl.pos; this.t += dt; if (G.level === 'main') this.flame.update(dt, G); if (this.stage === 0 && G.state.heart && !G.cut) this.settle(); // an older save, woken at the heartstone
+    for (const q of this.stacks) { if (q.lv !== G.level) continue; // the arena on Hushpeak has three of its own (hush.js)
       if (q.thorns && !q.on && G.brambles.some((b) => b.state === 1 && !b.group && Math.hypot(b.pos.x - q.pos.x, b.pos.z - q.pos.z) < 6)) this.ignite(q);
       if (!q.on) { if (q.col.visible) { q.col.visible = false; q.flame.scale.setScalar(0.01); q.halo.scale.setScalar(0.01); } continue; }
       if (!q.ever && (q.t -= dt) <= 0) { this.out(q); continue; }
@@ -84,7 +84,7 @@ export class HotAir {
       for (let i = Math.random() < dt * (q.ever ? 45 : 90) * (0.25 + 0.75 * k) ? 2 : 0; i > 0; i--) { const a = Math.random() * 6.283, r = Math.random() * q.lift * 0.8; spawn(v.set(q.pos.x + Math.cos(a) * r, q.pos.y + q.h * 0.5 + Math.random() * (q.rise - 3), q.pos.z + Math.sin(a) * r), { x: -Math.sin(a) * 1.4, y: q.v * 0.6, z: Math.cos(a) * 1.4 }, { color: Math.random() < 0.5 ? 0xff9a3a : 0xffd890, life: 0.8, size: 0.42, drag: 0.3 }); }
       if (far < q.lift && p.y > q.pos.y - 0.6 && p.y < q.pos.y + q.rise && !pl.pound && !(q.ever && (pl.grounded || !input.held.jump))) /* once the isle is awake it carries you only while you hold A: walking past is just walking */ { pl.lift = Math.max(pl.lift, q.v); pl.airDodged = false; pl.airDodges = 0; pl.gustJumped = false; pl.longJ = false; if (pl.grounded) { pl.vel.y = 9; pl.grounded = false; pl.standingOn = null; pl.airT = 0.13; sfx('glide'); } pl.launched = true; }
     }
-    this.foesUpdate(dt); this.finish(dt);
+    if (G.level === 'main') { this.foesUpdate(dt); this.finish(dt); }
   }
   foesUpdate(dt) {
     const G = this.G;

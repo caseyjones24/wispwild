@@ -111,7 +111,7 @@ export class Player {
 
     // --- horizontal movement ---
     if (this.flingV > 0) this.flingV = this.grounded ? 0 : Math.max(0, this.flingV - dt * 0.6); // a liana's let-go keeps its speed for a while
-    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) * (1 + (G.blades ? Math.min(1, Math.max(0, (this.sprintT || 0) - 1) / 1.5) * 0.25 : 0)) : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
+    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (G.glimRun || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) * (1 + (G.blades ? Math.min(1, Math.max(0, (this.sprintT || 0) - 1) / 1.5) * 0.25 : 0)) : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
     const maxSp = this.flingV > 0 && !this.grounded ? Math.max(maxSp0, this.flingV) : maxSp0;
     if (this.cannonT > 0 && !this.grounded) this.cannonT -= dt; // a catapult throw flies true: no steering until you land
     if (this.dodgeT <= 0 && !this.pound && !(this.cannonT > 0 && !this.grounded)) {
@@ -138,7 +138,7 @@ export class Player {
     }
     else if (this.jumpBuf > 0 && this.coyote > 0) {
       const ch = this.chainN = G.slippers && this.hopWin > 0 ? Math.min(2, (this.chainN || 0) + 1) : 0; this.jumped = true; // the Dancer's Slippers: a jump just as you land from one goes higher, twice
-      v.y = JUMP_V * (G.charms?.on('crown') ? 1.12 : 1) * (1 + ch * 0.18); this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null; /* the Crown Charm: a higher jump */
+      v.y = JUMP_V * (G.glimJump || 1) * (G.charms?.on('crown') ? 1.12 : 1) * (1 + ch * 0.18); this.jumpBuf = 0; this.coyote = 0; this.grounded = false; this.standingOn = null; /* the Crown Charm: a higher jump */
       if (ch) { burst(v3.set(p.x, p.y + 0.2, p.z), { n: 10 + ch * 8, color: 0xffd070, speed: 3 + ch, life: 0.45, size: 0.34, flat: true }); sfx('chime'); }
       this.play('Jump_Start', 0.05, true, 1.6); this.lockT = 0.16; sfx('jump'); burst(p, { n: 8, color: 0xfff3d0, speed: 2.5, life: 0.35, size: 0.3, flat: true });
     }
@@ -220,6 +220,7 @@ export class Player {
   hurt(from, G) {
     if (this.iframes > 0 || this.frozen) return false;
     if (G.charms?.on('halo') && G.time - (G.haloT ?? -99) > 30) { G.haloT = G.time; this.iframes = 1.1; sfx('chime'); burst(v3.set(this.pos.x, this.pos.y + 1, this.pos.z), { n: 30, color: 0xb8a8ff, speed: 6, life: 0.5, size: 0.4, flat: true }); G.ui.hint('The Halo Charm turned the blow aside.', 2.5); return false; } // Halo Charm
+    if (G.glim?.shield()) { this.iframes = 1.4; const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1; this.vel.set(dx / d * 9, 6, dz / d * 9); this.grounded = false; this.dodgeT = 0.14; return false; } // Duskmoor: some of your lights are knocked out of you instead
     this.hp -= 1; this.iframes = 1.1; this.hurtT = 1.1; sfx('hurt'); rumble(0.9, 0.6, 200); G.shake(0.5);
     const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1;
     if (!G.charms?.on('horn')) { this.vel.x = dx / d * 11; this.vel.z = dz / d * 11; this.vel.y = 7; this.grounded = false; this.dodgeT = 0.18; } // the Horn Charm: blows never knock you back
