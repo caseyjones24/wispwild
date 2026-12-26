@@ -1,6 +1,6 @@
 # The home islands: the plan
 
-**Status: waiting for Lance's yes. Nothing here is built.**
+**Status: an idea, not agreed. Running the fire across Emberfall was turned down as not fun enough. A hot-air playground is being tried in its place: light fires, ride the hot air up a tower, jump off with the flame.**
 
 ## The one idea
 

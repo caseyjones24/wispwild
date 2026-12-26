@@ -409,6 +409,7 @@ export class Gloomling {
     for (const c of G.platforms) if (c.base !== undefined && p.y + 0.4 < c.top && p.y + 1 > c.base && (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 0.55) ** 2) return true; return false;
   }
   fight(dt, G) { // returns true while it is busy with you; otherwise it wanders as it always did
+    if (this.errand && this.stun <= 0 && this.mode !== 'lunge' && this.mode !== 'down' && this.mode !== 'tell') { const q = this.errand, ex = q.pos.x - this.pos.x, ez = q.pos.z - this.pos.z, e = Math.hypot(ex, ez) || 1; this.atkCd = Math.max(this.atkCd, 0.5); this.obj.rotation.y = Math.atan2(ex, ez); if (e > q.r + 1.1) this.step(ex / e, ez / e, dt, G, 6.5); return true; } // the hot-air playground: off to stamp out a fire (airplay.js)
     const p = this.pos, pl = G.player, dk = G.decoy && G.decoy.t > 0 && Math.hypot(G.decoy.pos.x - p.x, G.decoy.pos.z - p.z) < 16 ? G.decoy.pos : null, tq = dk || pl.pos;
     const dx = tq.x - p.x, dz = tq.z - p.z, d = Math.hypot(dx, dz) || 0.001, slow = this.soak > 0 ? 0.45 : 1; this.atkCd -= dt; this.mt -= dt;
     if (this.mode === 'down') { this.open -= dt; if (this.stun <= 0) this.step(this.lunge.x, this.lunge.z, dt, G, 1); this.lunge.multiplyScalar(Math.max(0, 1 - 5 * dt)); if (this.open <= 0) { this.open = 0; this.mode = 'stalk'; this.atkCd = 0.8; this.hopT = 0.35; } return true; }
