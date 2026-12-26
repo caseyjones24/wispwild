@@ -173,7 +173,7 @@ The owner has a Windows developer account and an **Xbox One S** in Developer Mod
 
 Handed over to a session on a PC with Unity and the Xbox: start with `unity/HANDOFF.md`.
 
-**The whole game is now being moved over by a tool that translates `src/` to C# (`unity/PLAN.md`): it plays the same as the browser version in tests without Unity, and has not yet been built or run in Unity. What follows is about the small first version.**
+**The whole game is now being moved over by a tool that translates `src/` to C# (`unity/PLAN.md`): it plays the same as the browser version in tests without Unity, and runs on Windows with no faults; it is packaged for the Xbox but not known to have run there (`unity/HANDOFF.md`). What follows is about the small first version.**
 
 The owner asked for the game in Unity, to run natively on the Xbox One S. First slice: the home islet and Emberfall only, to compare with the browser version on the console. **State (branch `claude/wispwild-unity-xbox`): runs on Windows and passes its self-test there, saving included; built and packaged for the Xbox but never installed or run on one, and never played with a controller. `unity/HANDOFF.md` has the details.**
 

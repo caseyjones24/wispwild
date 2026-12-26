@@ -6,7 +6,7 @@ The first Unity version holds the home islet and Emberfall, written by hand. The
 
 The game logic is **translated by a tool**, not rewritten by hand. `src/` stays the one place the game is written; run the tool again after a change there and Unity has it too. What touches the machine (drawing, sound, the controller, menus) stays hand-written C#.
 
-Status: **proven without Unity, not yet built or run in it.**
+Status: **built and toured on Windows with no faults, packaged for the Xbox, not yet run there** (`HANDOFF.md` has the figures).
 
 - Emberfall and 37 other places, 380 steps each: the same as the browser version, position by position.
 - 38 random play sessions of about 1600 steps, one per world, comparing the player, the foes, the save and every word on the screen: the same. The page, laid out again from nothing after every look, comes out in the same places.

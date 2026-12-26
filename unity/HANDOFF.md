@@ -21,10 +21,13 @@ The owner is not a game designer. They want Claude to make the calls, explain th
 The owner then asked for the entire game in Unity. Its rules are translated from `src/` by a tool (`PLAN.md`); everything above is the small first version and still builds by itself.
 
 - **Written, and checked without Unity:** the translated game plays the same as the browser version (figures in `PLAN.md`), with its menus, map, sound, surfaces and 3D library in C#. It compiles against an old copy of Unity's own libraries.
-- **Never built or run in Unity, on Windows or on an Xbox.** Nobody has seen a picture of it.
+- **Windows, run on the owner's PC:** at commit 865673e the full tour of every world, with a spell, the pause menu, the map and the title, passed with no faults; its pictures were compared with the browser's and matched but for Dunereach's sand, put right since. At 8bf4c9b a short tour (home, Dunereach, Bubblemere, Pumice Drift, Emberfall, title) passed with no faults. 19 to 36 ms a picture at 720 lines, Medium, on that PC's Intel UHD. Slow there: about 60 to 75 s to start, and up to 16 s to enter Emberfall or Windward Spire.
+- **Every drawn thing of all 38 worlds** (place, shape, colour, surface) was compared with the browser as numbers: the same, apart from what the game leaves to chance.
+- **Xbox: packaged at 8bf4c9b (version 1.359.1029.0), in `Wispwild\Install on Xbox` on the PC as `1 Wispwild FULL GAME.msix`. Not known to have been installed or run.** It has the same identity as the small version and replaces it. The first compile took 15 minutes; a compile started with `Start-Process` goes on after the ten minutes a command may take, so wait for its id in a second command.
+- **Known, and the same in the browser:** the title screen of a save made inside Windward Spire looks down on a floor, because the tower has floors overhead.
 - **Build:** `Build.WindowsGame` (`-buildTarget Win64`), output `unity/Build/WholeGame/Windows/Wispwild.exe`; `Build.XboxGame` (`-buildTarget WindowsStoreApps`), output `unity/Build/WholeGame/Xbox/Wispwild.sln`. Both need the repository's `assets/` folder beside `unity/`.
 - **Self-test:** `Wispwild.exe -tour <folder>` visits every world, casts, pauses and opens the map, saves pictures and writes the times to `tour.txt`. The list of steps is `Assets/Resources/tour.json`.
-- **Look at first:** does it start at all; is the page (menus, hearts, hints) the right way up; do the 3D shapes reach the graphics chip (`Stage`, `Paint.cs`); how long a step takes on the Xbox. Speed there is the biggest unknown.
+- **Look at first on the Xbox:** does it start at all; how long a step takes and how long loading takes (`report.txt`, or LB + RB + View). Speed there is the biggest unknown.
 - After a change in `src/`: `node unity/tools/translate/translate.cjs unity/Assets/Scripts/Js/Gen`. After a change in `index.html` or `style.css`: `node unity/tools/page.cjs`.
 
 Read next: "The Unity version (`unity/`)" in `CLAUDE.md` (file map, coordinates, colours, differences from the browser version), then `DESIGN-NEVER.md`. The browser code in `src/` is the reference for how everything should look and feel.
