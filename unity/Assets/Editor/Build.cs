@@ -29,6 +29,9 @@ public static class Build
     {
         Prepare();
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.WindowsStoreApps, ScriptingImplementation.IL2CPP);
+        // Leave out engine code the game never calls and share the rest: with everything in it, compiling takes over 15 minutes on the owner's PC.
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WindowsStoreApps, ManagedStrippingLevel.Medium);
+        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WindowsStoreApps, Il2CppCodeGeneration.OptimizeSize);
         PlayerSettings.WSA.packageName = "Wispwild.Unity"; PlayerSettings.WSA.applicationDescription = "A world finding its light";
         PlayerSettings.WSA.SetCapability(PlayerSettings.WSACapability.InternetClient, true);
         PlayerSettings.WSA.SetTargetDeviceFamily(PlayerSettings.WSATargetFamily.Xbox, true); PlayerSettings.WSA.SetTargetDeviceFamily(PlayerSettings.WSATargetFamily.Desktop, true);
