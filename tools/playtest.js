@@ -234,13 +234,12 @@ const { chromium } = require('playwright');
   r = await ev(() => { const G = __G, H = G.home, out = {}; G.peace = true;
     const cast = (kind, t) => { T.face(t.x, t.z); G.spells.cd[kind] = 0; G.spells.cast(kind); __sim(50); };
     const talk = () => { __sim(1, { press: ['interact'] }); for (let i = 0; i < 40 && G.ui.dialogueActive(); i++) { __sim(1, { press: ['confirm'] }); __sim(8); } };
-    const w = H.v.wren; T.tp(w.k.pos.x + 6, w.k.pos.y + 2, w.k.pos.z); for (let i = 0; i < 5 && !w.freed; i++) cast('ember', w.trap.ice.position); T.runTo(w.k.pos.x + 1.5, w.k.pos.z, 400); __sim(10); talk(); out.wren = !!G.state.villagers.wren;
-    const b = H.v.bram; T.tp(b.k.pos.x + 7, b.k.pos.y + 2, b.k.pos.z); cast('ember', b.trap[0].pos.clone().setY(b.trap[0].pos.y + 1.4)); __sim(200); T.runTo(b.k.pos.x + 1.5, b.k.pos.z, 400); __sim(10); talk(); out.bram = !!G.state.villagers.bram;
+    for (const lv of ['main', 'mist', 'gale', 'dusk']) { const a = G.kin.a[lv]; if (!a) { out[lv] = 'nobody there'; continue; } T.tp(a.pos.x + 1.8, a.pos.y + 1, a.pos.z + 1); __sim(12); out.free = (out.free ?? true) && a.free; talk(); __sim(4); out[a.id] = !!G.state.villagers[a.id] && H.v[a.id].atHome && !G.kin.a[lv]; }
     const c = H.critters.puff; T.tp(c.pos.x - 5, c.pos.y + 2, c.pos.z); cast('tide', c.pos); T.runTo(c.pos.x + 1.2, c.pos.z, 300); __sim(5); talk(); out.puff = !!G.state.critters.puff && c.state === 'home';
     const p = H.plots[0]; T.tp(p.pos.x + 1.5, p.pos.y + 1, p.pos.z); __sim(10); talk(); out.planted = p.g === 0; T.tp(p.pos.x + 7, p.pos.y + 1, p.pos.z); cast('tide', p.pos); out.wet = p.wet > 60; __sim(60 * 46); T.tp(p.pos.x + 1.5, p.pos.y + 1, p.pos.z); __sim(10); const m0 = G.state.motes; talk(); out.harvest = G.state.motes - m0;
     G.state.motes += 40; const ws = H.v.wren.home; T.tp(ws.pos.x + 1.8, ws.pos.y + 1, ws.pos.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(2); __sim(1, { press: ['confirm'] }); __sim(2); G.ui.closePause(); out.compass = !!G.state.up.compass && H.trialBeams.length === G.quests.all.length;
     return out; });
-  check('rescue Wren and Bram, befriend a critter, grow and harvest, buy from Wren', r.wren && r.bram && r.puff && r.planted && r.wet && r.harvest === 8 && r.compass, JSON.stringify(r));
+  check('Bram, Wren, Nell and Moss wait by their heartstones and move home; befriend a critter, grow and harvest, buy from Wren', r.free && r.wren && r.bram && r.nell && r.moss && r.puff && r.planted && r.wet && r.harvest === 8 && r.compass, JSON.stringify(r));
   // the four trials in the wider islands
   r = await ev(() => { const G = __G, Q = G.quests, out = {}, pl = G.player, V = pl.pos.constructor; G.peace = true;
   const castAt = (kind, t) => { t = t.top || t; T.face(t.x, t.z); G.spells.cd[kind] = 0; G.spells.cast(kind); __sim(50); };

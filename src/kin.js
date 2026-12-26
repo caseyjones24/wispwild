@@ -1,0 +1,151 @@
+// The people of the home isles, and what each of them is holding on to where their isle wakes. Bram sits by the last flame on Emberfall's tower,
+// Wren has shut in the last of Mistmere's water, Nell has tied up Galecrest's great bell, Moss sits with eleven lights in a jar on Duskmoor.
+// They let go while you play: they talk in passing (`ui.call`), never in a box that stops you, and nobody says out loud what it means (STORY.md).
+// Afterwards they stand by the heartstone until you have talked to them, and move to Lantern Rest (home.js). On Hushpeak they send their light.
+import * as THREE from 'three';
+import { P, groundAt, colliders, LAKE } from './world.js';
+import { patchLit } from './shaders.js';
+import { glowSprite, burst, spawn } from './fx.js';
+import { sfx, bell as note } from './audio.js';
+import { Keeper } from './entities.js';
+import { animations } from './cast.js';
+
+const v = new THREE.Vector3(), turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+const AFTER = { main: 'heart', mist: 'heart2', gale: 'heart4', dusk: 'heart5' }, WHO = { main: 'bram', mist: 'wren', gale: 'nell', dusk: 'moss' };
+const SPOT = { main: [5, 6], mist: [-30, 18], gale: [6, 5], dusk: [5, 6] }; // where they end up: world offsets from the heartstone
+const JAR = 5; // lights you need with you before Moss's come out of the jar
+// what they shout from home when the Hush has put out every light: [seconds into the night, who, line]
+const SENT = [[3.4, 'bram', 'Mind the stalk end, it is hot.'], [7, 'wren', 'That one is a loan!'], [10.6, 'nell', 'Louder!'], [14.2, 'moss', 'Seventy. I counted them out, I want them counted in.'], [17.8, 'sable', 'Soup is on. Do not be long.']];
+
+class Actor extends Keeper { // a Keeper who can get up and go
+  constructor(id, pos, scene, lv) { super('v-' + id, pos, scene); colliders.pop(); this.id = id; this.lv = lv; this.model.userData.level = lv; this.acts = {}; this.now = this.idle; this.yaw = this.model.rotation.y; this.watch = true; this.move = null; }
+  play(name, once, speed = 1) {
+    const c = animations().find((a) => a.name === name); if (!c) return; const a = this.acts[name] ||= this.mixer.clipAction(c); if (a === this.now && !once) { a.timeScale = speed; return; }
+    a.reset().setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity); a.clampWhenFinished = true; a.timeScale = speed; a.play(); if (this.now && this.now !== a) a.crossFadeFrom(this.now, 0.18, false); this.now = a; this.onceT = once ? c.duration / speed : 0;
+  }
+  // through the air: from here to `to`, up `hop` first, in `T` seconds
+  fly(to, T, hop, done) { this.move = { a: this.pos.clone(), to: to.clone(), T, hop, t: 0, done }; this.watch = false; this.play('Jump_Idle'); }
+  stand(pos) { if (pos) this.pos.copy(pos); this.move = null; this.watch = true; this.play('Idle'); if (!this.col) colliders.push(this.col = { x: this.pos.x, z: this.pos.z, r: 0.6, top: this.pos.y + 2, bottom: this.pos.y - 1 }); }
+  update(dt, G) {
+    const p = G.player.pos, m = this.move;
+    if (m) { m.t = Math.min(1, m.t + dt / m.T); const k = m.t, e = k * (2 - k * 0.6) / 1.4; this.pos.lerpVectors(m.a, m.to, e); this.pos.y = m.a.y + (m.to.y - m.a.y) * k ** 1.15 + Math.sin(k * Math.PI) * m.hop; this.yaw = Math.atan2(m.to.x - m.a.x, m.to.z - m.a.z) + Math.sin(k * 14) * 0.25; if (k === 1) { this.move = null; m.done?.(); } }
+    else if (this.watch && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 14) this.yaw = turn(this.yaw, Math.atan2(p.x - this.pos.x, p.z - this.pos.z), Math.min(1, dt * 4));
+    if (this.onceT > 0 && (this.onceT -= dt) <= 0) this.play(this.rest || 'Idle');
+    this.model.position.copy(this.pos); this.model.rotation.set(0, this.yaw, m ? Math.sin(m.t * 14) * 0.12 : 0); this.mixer.update(dt); this.person.joy += (0.6 - this.person.joy) * Math.min(1, dt * 2); this.person.update(dt, m || this.ran ? 7 : 0, m ? -3 : 0);
+  }
+}
+
+export class Kin {
+  constructor(G) {
+    this.G = G; this.t = 0; this.said = {}; this.a = {}; this.crumbs = []; const S = G.state;
+    this.wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5636 })); this.rope = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8a868 })); this.brass = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8963c }));
+    const make = (lv, pos) => { const id = WHO[lv]; if (S.villagers?.[id]) return null; const a = this.a[lv] = new Actor(id, pos, G.scene, lv); if (S[AFTER[lv]]) this.settle(a); return a; };
+    this.props = { main: this.seat(), mist: this.wheel(), gale: this.tie(), dusk: G.home.jar };
+    { const T = G.hot.T, a = make('main', new THREE.Vector3(T.x + 2.5, G.hot.top, T.z + 0.5)); if (a && !a.free) { a.rest = 'Sit_Floor_Idle'; a.play('Sit_Floor_Idle'); a.watch = false; a.yaw = Math.atan2(-2.5, 0.6); } }
+    { const c = G.surf.cis, w = this.props.mist.at, l = Math.hypot(w.x - c.x, w.z - c.z), a = make('mist', new THREE.Vector3(c.x + (w.x - c.x) / l * 5.3, c.y, c.z + (w.z - c.z) / l * 5.3)); if (a) { a.tray = this.tray(); a.tray.visible = false; } }
+    { const q = this.props.gale.at, a = make('gale', new THREE.Vector3(q.x - 1.6, q.y, q.z - 1)); if (a) { a.kite = this.kite(); a.kite.visible = false; } }
+    { const j = G.home.jar, a = make('dusk', j.pos.clone()); if (a) { this.lamp(a, !a.free); if (a.free) j.dead = true; else { a.rest = 'Sit_Floor_Idle'; a.play('Sit_Floor_Idle'); a.watch = false; } } else j.dead = true; }
+    this.hand();
+  }
+  // ---- props ----
+  put(m, lv) { m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); m.userData.level = lv; this.G.scene.add(m); return m; }
+  seat() { // what somebody has up there after years of it: a blanket, a kettle, a pile of straw hats' worth of kindling
+    const H = this.G.hot, g = new THREE.Group(), rug = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, 0.09, 20), patchLit(new THREE.MeshLambertMaterial({ color: 0x9a4a3a }))); rug.position.y = 0.04; g.add(rug); g.position.set(H.T.x + 2.5, H.top, H.T.z + 0.5); g.rotation.y = 2.4;
+    const pot = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), this.brass); pot.scale.y = 0.85; pot.position.set(-1.5, 0.26, 0.5); g.add(pot); const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.36, 7), this.brass); sp.rotation.z = -0.9; sp.position.set(-1.2, 0.34, 0.5); g.add(sp); const h = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 6, 14, Math.PI), this.wood); h.position.set(-1.5, 0.48, 0.5); g.add(h);
+    for (let i = 0; i < 7; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1, 6), this.wood); s.rotation.set(Math.PI / 2, 0, 0.3 + (i % 3) * 0.12); s.position.set(-0.6 + (i % 4) * 0.15, 0.08 + Math.floor(i / 4) * 0.13, -1.7); g.add(s); }
+    return this.put(g, 'main');
+  }
+  wheel() { // the gate at the head of the great flume, and the wheel that shuts it
+    const W = this.G.surf, q = W.pt(W.down, 2.2, new THREE.Vector3()), d = W.dir(W.down, 2.2, new THREE.Vector3()), h = Math.hypot(d.x, d.z), g = new THREE.Group(); g.position.copy(q); g.rotation.y = Math.atan2(d.x / h, d.z / h);
+    const gate = new THREE.Group(); for (let i = -2; i <= 2; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.7, 0.16), this.wood); m.position.set(i * 0.66, 0.75, 0); gate.add(m); } for (const y of [0.35, 1.2]) { const m = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.16, 0.24), this.brass); m.position.y = y; gate.add(m); } g.add(gate);
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.2, 0.4), this.wood); m.position.set(s * 1.95, 1.2, 0); g.add(m); } const bar = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.3, 0.44), this.wood); bar.position.y = 3.3; g.add(bar);
+    const w = new THREE.Group(); w.add(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.09, 8, 22), this.brass)); for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.2, 6), this.brass); s.rotation.z = i * Math.PI / 3; w.add(s); } w.position.set(1.95, 1.5, -0.4); g.add(w); this.put(g, 'mist');
+    if (this.G.state.heart2) gate.position.y = 2.6; const at = new THREE.Vector3(1.95, 0, -0.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y).add(q); return { gate, w, at, k: 0 };
+  }
+  tie() { // a rope from the great bell down to a post on the highest crest
+    const B = this.G.peal.at, q = P('gc3', -3.4, -3.2), g = new THREE.Group(), post = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2.2, 8), this.wood); post.position.copy(q).y += 1; post.rotation.z = 0.12; g.add(post); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 6, 14), this.rope); m.rotation.x = Math.PI / 2; m.position.set(q.x, q.y + 1.3 + i * 0.13, q.z); g.add(m); } this.put(g, 'gale');
+    const a = new THREE.Vector3(q.x, q.y + 1.6, q.z), b = new THREE.Vector3(B.x, B.y - 1.5, B.z), pts = []; for (let i = 0; i <= 20; i++) { const k = i / 20, o = a.clone().lerp(b, k); o.y -= Math.sin(k * Math.PI) * 3.5; pts.push(o); }
+    const r = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 50, 0.13, 6), this.rope); r.userData.crisp = true; const o = new THREE.Group(); o.position.copy(b); r.position.copy(b).negate(); o.add(r); this.put(o, 'gale'); o.visible = !this.G.state.heart4; return { rope: o, at: q, cut: !!this.G.state.heart4 };
+  }
+  tray() { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.8, 0.09, 26), new THREE.MeshLambertMaterial({ color: 0xd8dce4, emissive: 0x2a2e36 })); g.add(m); const r = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.06, 6, 28), this.brass); r.rotation.x = Math.PI / 2; r.position.y = 0.05; g.add(r); return this.put(g, 'mist'); }
+  kite() { const g = new THREE.Group(), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 1.9, -1.7, -0.25, 0, 0, 0.35, 0, 0, 0, 1.9, 0, 0.35, 0, 1.7, -0.25, 0, -1.7, -0.25, 0, 0, 0, -1.5, 0, 0.35, 0, 0, 0.35, 0, 0, 0, -1.5, 1.7, -0.25, 0], 3)); geo.computeVertexNormals(); const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xd8583a, side: THREE.DoubleSide, emissive: 0x3a1208 })); m.position.y = 3.6; m.userData.crisp = true; g.add(m); for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.1, 4), this.rope); l.position.set(s * 0.3, 2.6, 0); l.rotation.z = -s * 0.12; g.add(l); } return this.put(g, 'gale'); }
+  lamp(a, full) { // Moss's jar, held in one hand
+    const g = new THREE.Group(), glass = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.34, 12), new THREE.MeshBasicMaterial({ color: full ? 0xffd890 : 0x4a4a5a, transparent: true, opacity: 0.75 })), cap = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.07, 12), this.brass), glow = glowSprite(0xffb860, full ? 2.6 : 0.01, 0.7); cap.position.y = 0.2; g.add(glass, cap, glow); g.position.y = -0.25; a.person.b.handslotr.add(g); a.jar = { glass, glow };
+  }
+  hand() { // pressed into the mud of the empty lake: a hand as long as a house. Nobody mentions it.
+    const c = P('mist', 0, 0), ox = c.x - 5, oz = c.z + 13.5, rot = 2.7, L = []; const cap = (x, y, ax, ay, bx, by, r) => { const dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * k, y - ay - dy * k) - r * (1 - k * 0.22); };
+    const sd = (x, y) => Math.min(cap(x, y, -0.7, -1.2, 0.7, -1, 2.1), cap(x, y, -0.8, 0, 0.9, 0.2, 1.9), cap(x, y, -2, 1.4, -2.9, 5.2, 0.62), cap(x, y, -0.7, 1.8, -0.95, 6.5, 0.68), cap(x, y, 0.75, 1.8, 1.05, 6.3, 0.66), cap(x, y, 2, 1, 2.9, 4.7, 0.56), cap(x, y, -1.8, -1.6, -4.7, 0.9, 0.72));
+    const N = 72, st = 0.21, pos = [], col = [], idx = [], id = new Map(), at = (i, j) => { const key = i * 1000 + j; if (id.has(key)) return id.get(key); const x = (i - N / 2) * st, y = (j - N / 2) * st, d = sd(x, y - 0.6), wx = ox + x * Math.cos(rot) - y * Math.sin(rot), wz = oz + x * Math.sin(rot) + y * Math.cos(rot); pos.push(wx, groundAt(wx, wz, c.y + 6) + 0.07 + Math.max(0, 0.16 - Math.abs(d - 0.2) * 0.5), wz); const dark = d < 0; col.push(dark ? 0.05 : 0.2, dark ? 0.05 : 0.19, dark ? 0.07 : 0.22, dark ? Math.min(0.8, -d * 2.2) : Math.max(0, 0.45 - d * 1.2)); id.set(key, L.length); L.push(1); return L.length - 1; };
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (sd((i - N / 2) * st, (j - N / 2) * st - 0.6) < 0.55) { const a = at(i, j), b = at(i + 1, j), d = at(i, j + 1), e = at(i + 1, j + 1); idx.push(a, d, b, b, d, e); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx); g.computeVertexNormals(); const m = this.print = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.userData.crisp = true; m.userData.level = 'mist'; m.receiveShadow = false; this.G.scene.add(m);
+  }
+  // ---- talking ----
+  call(id, text, secs) { const d = id === 'sable' ? 'Sable' : id[0].toUpperCase() + id.slice(1); this.G.ui.call(d, text, secs); sfx('talk'); this.quietT = 0; }
+  once(id, key, text) { if (this.said[key]) return false; this.said[key] = 1; this.call(id, text); return true; }
+  spot(lv) { const h = { main: 'heart', mist: 'heart2', gale: 'heart4', dusk: 'heart5' }[lv], o = this.G[h].pos, x = o.x + SPOT[lv][0], z = o.z + SPOT[lv][1]; return new THREE.Vector3(x, groundAt(x, z, o.y + 6), z); }
+  settle(a) { a.free = true; a.rest = null; a.stand(this.spot(a.lv)); if (a.tray) a.tray.visible = false; if (a.kite) a.kite.visible = false; if (a.jar) { a.jar.glow.visible = false; a.jar.glass.material.color.set(0x4a4a5a); } }
+  land(a) { this.settle(a); a.play('Cheer', true); burst(v.copy(a.pos).setY(a.pos.y + 0.3), { n: 16, color: 0xe8dcc0, speed: 4, life: 0.5, size: 0.4, flat: true }); }
+  leave(a) { a.model.visible = false; const i = colliders.indexOf(a.col); if (i >= 0) colliders.splice(i, 1); delete this.a[a.lv]; } // gone home (home.js puts them there)
+
+  // ---- hooks ----
+  fireAt() { return false; } waterAt() { return false; } gust() {} targets() {} solidHit() { return false; }
+  interact(pl) {
+    const G = this.G, a = this.a[G.level]; if (!a?.free || a.move || a.pos.distanceTo(pl) > 3.6) return null; const d = G.home.v[a.id].d;
+    return { html: `<span class="btn x">X</span> Talk to ${d.name.split(',')[0]}`, act: () => G.ui.say(d.name, d.found, () => { if (this.a[a.lv] !== a) return; this.leave(a); G.home.moveHome(a.id, false, a.pos); }) };
+  }
+  update(dt) {
+    const G = this.G, lv = G.level; this.t += dt; if (lv === 'hush') { this.night(); return; } if (!AFTER[lv]) return;
+    const a = this.a[lv]; this[lv](dt, a, G.player.pos); if (!a || this.a[lv] !== a) return;
+    if (!a.free && !a.move && !a.ride && G.state[AFTER[lv]] && G.showpiece[lv].stage === 3) this.settle(a); // woken some other way: they have come to look
+    a.update(dt, G);
+  }
+  main(dt, a, p) {
+    const H = this.G.hot; if (!a || a.free) return; if (H.stage === 0) { if (p.y > H.top - 13 && p.y < H.top - 4 && Math.hypot(p.x - H.T.x, p.z - H.T.z) < 14) this.once('bram', 'b0', 'Is somebody down there? Do not make a draught.'); return; }
+    if (!a.up) { a.up = 1; a.rest = null; a.watch = true; a.play('Use_Item', true, 1.3); this.once('bram', 'b1', 'Oh, take it. My arms have gone to sleep.'); }
+    if (H.stage === 2 && a.up === 1) { a.up = 2; a.wait = 1.1; } if (a.up === 2 && (a.wait -= dt) <= 0) { a.up = 3; this.once('bram', 'b2', 'Wait! How do I get down?'); a.fly(this.spot('main'), 9.5, 3, () => this.land(a)); }
+  }
+  mist(dt, a, p) {
+    const W = this.G.surf, w = this.props.mist; if (W.stage > 0 && w.k < 1) { w.k = Math.min(1, w.k + dt * 1.6); w.gate.position.y = 2.6 * w.k; w.w.rotation.z += dt * 14; } if (this.print) this.print.visible = LAKE.level < -3;
+    if (!a || a.free) return; const c = W.cis;
+    if (W.stage === 0) { if (p.distanceTo(c) < 9) this.once('wren', 'w0', 'That is the last of it. I count it every morning.'); return; }
+    if (!a.up) { a.up = 1; a.wait = 0.55; a.watch = false; a.play('Interact', true, 1.6); this.call('wren', 'Fine! Fine. Let it run!', 3); }
+    if (a.up === 1 && (a.wait -= dt) <= 0) { a.up = 2; a.ride = 6; a.v = 16; a.tray.visible = true; a.play('Sit_Floor_Idle'); a.rest = 'Sit_Floor_Idle'; }
+    if (!a.ride) { if (a.move) a.tray.position.copy(a.pos); return; }
+    const me = W.cur?.ch === W.down ? W.cur : null; if (!me && !(a.up === 2)) return; const want = me ? Math.max(me.v, 14) + (me.s + 15 - a.ride) * 1.5 : 26; a.v += (Math.max(12, Math.min(52, want)) - a.v) * Math.min(1, dt * 4); a.ride += a.v * dt;
+    if (a.ride > W.down.len * 0.3) this.once('wren', 'w1', 'This is my good tray!');
+    if (a.ride >= W.down.len - 1) { const q = W.pt(W.down, W.down.len - 1); a.ride = 0; a.pos.copy(q); a.play('Jump_Idle'); a.fly(this.spot('mist'), 2.6, 11, () => this.land(a)); a.tray.position.copy(a.pos); return; }
+    const q = W.pt(W.down, a.ride), d = W.dir(W.down, a.ride); a.pos.copy(q).y += 0.42; a.yaw = Math.atan2(d.x, d.z) + Math.sin(this.t * 2.2) * 0.5; a.tray.position.copy(a.pos).y -= 0.04; a.tray.rotation.x = -d.y * 0.6;
+    for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) spawn(v.copy(a.pos), { x: -d.x * 6 + (Math.random() - 0.5) * 4, y: 3 + Math.random() * 3, z: -d.z * 6 + (Math.random() - 0.5) * 4 }, { color: 0xe8f8ff, life: 0.5, size: 0.45, gravity: 12 });
+  }
+  gale(dt, a, p) {
+    const B = this.G.peal, r = this.props.gale, n = B.chain.length;
+    if (!r.cut && (n >= 8 || B.stage > 0)) { r.cut = true; r.fall = 0; sfx('slip'); note(-17, 0.8); if (a && !a.free) { a.play('1H_Melee_Attack_Chop', true, 1.4); this.call('nell', 'Oh, have it, then! Ring it!', 3.5); } }
+    if (r.cut && r.rope.visible) { r.fall = (r.fall ?? 9) + dt; r.rope.rotation.x = Math.sin(r.fall * 3) * 0.3 * Math.min(1, r.fall); r.rope.position.y -= r.fall * 22 * dt; if (r.fall > 2.4) r.rope.visible = false; }
+    if (!a || a.free) return; if (a.kite.visible) { a.kite.position.copy(a.pos); a.kite.rotation.y = a.yaw; }
+    if (B.stage === 0) {
+      if (p.distanceTo(a.pos) < 7) this.once('nell', 'n0', 'Hush, you! I tied that bell up so it would not hear us.');
+      if (n === 4) this.once('nell', 'n1', 'Shh! Shh!'); if (n === 6) this.once('nell', 'n2', 'I know this one.');
+      if (this.lastN >= 5 && n === 0) this.once('nell', 'n3', 'And that is all? I mean, good. Good.'); this.lastN = n; return;
+    }
+    if (!a.up) { a.up = 1; a.wait = 2; } if (a.up === 1 && (a.wait -= dt) <= 0) { a.up = 2; a.kite.visible = true; a.fly(this.spot('gale'), 8, 4, () => this.land(a)); this.once('nell', 'n4', 'Again! Do it again!'); }
+  }
+  dusk(dt, a, p) {
+    const G = this.G, L = G.glim, j = this.props.dusk; if (!a || a.free) return; const pl = G.player, d = p.distanceTo(a.pos);
+    if (!a.with) {
+      if (L.stage !== 0) return; if (d < 11) { a.yaw = turn(a.yaw, Math.atan2(p.x - a.pos.x, p.z - a.pos.z), Math.min(1, dt * 3)); if (L.n < JAR) this.once('moss', 'm0', 'That is close enough. I have eleven, and I am not sharing.'); }
+      if (d < 6 && L.n >= JAR) { a.with = true; a.wait = 1.5; j.dead = true; a.rest = null; a.play('Sit_Floor_StandUp', true, 1.4); a.jar.glow.visible = false; a.jar.glass.material.color.set(0x4a4a5a); sfx('wisp'); burst(v.copy(a.pos).setY(a.pos.y + 1), { n: 40, color: 0xffd890, speed: 5, life: 0.9, size: 0.45, up: 3 }); this.call('moss', 'Wait. Come back. Where are you all...', 3); this.crumbs = []; } return;
+    }
+    // he comes along, in your light: he walks where you walked
+    if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0) this.call('moss', 'Well, somebody had better write this down.', 3.5); return; }
+    if (L.comet) this.once('moss', 'm1', 'A hundred! I am going to need more paper.'); if (L.stage === 2 && this.once('moss', 'm2', 'How do you spell "whoosh"?')) { a.watch = true; }
+    if (L.stage >= 2) { a.ran = false; a.play('Idle'); if (L.stage === 3) this.land(a); return; }
+    const C = this.crumbs, last = C[C.length - 1]; if (pl.grounded && groundAt(p.x, p.z, p.y + 1) > p.y - 0.6 && (!last || last.distanceTo(p) > 1)) C.push(p.clone());
+    if (d > 32 && C.length > 3) { C.splice(0, C.length - 3); a.pos.copy(C[0]); } // far behind, out of the light: he has found a short cut
+    let go = d > 3.2 && C.length > 2 ? Math.min(20, 3 + d * 1.1) : 0; a.ran = go > 5; a.watch = !go; a.play(go > 5 ? 'Running_A' : go ? 'Walking_A' : 'Idle', false, go > 5 ? Math.min(1.7, go / 8) : 1);
+    let left = go * dt; while (left > 0 && C.length > 2) { v.copy(C[0]).sub(a.pos); const h = v.length(); if (h > 0.05) a.yaw = turn(a.yaw, Math.atan2(v.x, v.z), Math.min(1, dt * 12)); if (h <= left) { a.pos.copy(C.shift()); left -= h; } else { a.pos.addScaledVector(v, left / h); left = 0; } }
+    const gy = groundAt(a.pos.x, a.pos.z, a.pos.y + 1.5); if (gy > a.pos.y - 1.5) a.pos.y = gy;
+  }
+  night() { // Hushpeak, every light out: the people you have met send theirs, and have something to say about it
+    const G = this.G, H = G.hush; if (!H?.night) { this.nt = 0; return; } const i = this.nt || 0, s = SENT[i]; if (!s || H.nightT < s[0]) return; this.nt = i + 1; if (s[1] === 'sable' || G.state.villagers?.[s[1]]) this.call(s[1], s[2], 3.2);
+  }
+}

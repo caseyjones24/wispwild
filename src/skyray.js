@@ -64,6 +64,7 @@ export class SkyRay {
   get met() { return !!this.G.state.ray; }
   waiting() { const s = this.G.state; return !s.ray && !!s.heart4; } // resting at Galecrest, ready to meet
   update(dt) {
+    if (!this.riding) this.stam = Math.min(1, this.stam + dt / 15); // it gets its breath back while you are on foot
     const G = this.G, o = this.obj; this.t += dt; this.tired = Math.max(0, this.tired - dt);
     const w = o.userData.wings, tl = o.userData.tail;
     if (this.waiting() && !this.riding) { // resting by the heartstone, wings slowly breathing

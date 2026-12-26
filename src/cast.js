@@ -137,6 +137,7 @@ const LOOKS = {
   // Lantern Rest
   'v-bram': () => P('big', 'm', ['walrus', 'hair_short_u', 'hat_straw', 'hatband'], { a: 0x7aa04a, d: 0x8a6a42, d2: 0x6a4e30, h: 0xe2c078, h2: 0x4a7a3a, skin: SK[2], hair: 0x9a5a2a, p: 0x5a4a34 }, { iris: 0x4a6a2a, lid: [0.46, 0.42, 0], scale: 0.86, body: ['apron', 'pocket'] }),
   'v-wren': () => P('slim', 'f', ['hair_pony', 'bag', 'bagflap', 'scarf', 'scarftail'], { a: 0x3f86c8, d: 0xe8a03a, c: 0x24548a, t: 0xf0d8a0, l2: 0xa86a38, skin: SK[3], hair: 0x3a2018, p: 0x3a4a6a }, { iris: 0x5a3a18, lash: 1, scale: 0.80, body: ['vest', 'strap'] }),
+  'v-nell': () => P('gown', 'f', ['hair_bun', 'kerchief', 'mantle', 'mantleband', 'scarf'], { a: 0xb8483a, c: 0xf0e4c8, d: 0xe8b84a, d2: 0xf0e4c8, h: 0x3f6a8a, t: 0x3f6a8a, skin: SK[3], hair: 0xe4e0da }, { iris: 0x4a3420, lash: 1, lid: [0.42, 0.40, -0.10], scale: 0.74, body: ['apron', 'pocket'] }),
   'v-moss': () => P('gown', 'o', ['hair_ring', 'beard', 'moustache', 'specs', 'mantle', 'mantleband', 'book'].filter((n) => n !== 'book'), { a: 0x7a62b0, c: 0x54408a, t: 0xc8b8e8, skin: SK[0], hair: 0xd0ccc8 }, { gold: true, iris: 0x4a5a7a, lid: [0.44, 0.40, -0.08], scale: 0.84, body: ['hem', 'placket'] }),
   // one by the landing of each world
   ferro: () => P('mid', 'f', ['hair_bun', 'goggles', 'lens', 'strapg'], { a: 0xc85a34, d: 0x6a4030, d2: 0x54301f, lens: 0xf0b060, skin: SK[3], hair: 0x2a1c1c, g: 0x5a3a28 }, { gold: true, iris: 0x7a4818, lash: 1, scale: 0.84, body: ['apron', 'pocket'] }),

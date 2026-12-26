@@ -2,26 +2,25 @@
 // and critters to befriend. Every rescue and every critter uses a rule the player already knows.
 import { FRIENDS } from './beasts.js';
 import * as THREE from 'three';
-import { P, PA, colliders, placeProp } from './world.js';
-import { patchLit, shiny } from './shaders.js';
+import { P, colliders, placeProp } from './world.js';
+import { patchLit } from './shaders.js';
 import { burst, spawn, glowSprite } from './fx.js';
-import { sfx } from './audio.js';
-import { Keeper, Bramble, Lantern, beacon } from './entities.js';
+import { sfx, bell } from './audio.js';
+import { placeNew } from './levels.js';
+import { Keeper, Lantern, beacon } from './entities.js';
 
 const v3 = new THREE.Vector3();
-const dropCollider = (c) => { const i = colliders.indexOf(c); if (i >= 0) colliders.splice(i, 1); };
 
 // ---------- villagers ----------
-const VILLAGERS = {
-  bram: { name: 'Bram, the gardener', isle: 'main', at: ['main', -24, 36], home: ['home', -11, 1.5], trap: 'thorns',
-    found: ['Is someone there? The thorns grew up around me while I slept. I could not find a way out.', 'Fire! Of course. Thank you, thank you.', 'I am going to Lantern Rest. Come and see me there: I will dig a garden, and you can help it grow.'],
-    hint: 'Someone is shut inside a ring of thorns.' },
-  wren: { name: 'Wren, the trader', isle: 'mist', at: ['mist', 22, -8], home: ['home', 12.5, -1.5], trap: 'ice',
-    found: ['Brr. Brrrr. How long was I in there? The whole shore froze over in one night.', 'I trade things. Useful things. Shiny things. Meet me at Lantern Rest and bring motes.'],
-    hint: 'Someone is frozen inside that block of ice.' },
-  moss: { name: 'Moss, the record keeper', isle: 'dusk', at: ['dusk', -20, -30], home: ['home', -4.5, 7.5], trap: 'cold',
-    found: ['Light! Real light. I lost my lantern on the moor and could not find my way back in the dark.', 'I keep records. Of everything. I will put up a board at Lantern Rest for every trial on the isles, and your best times.'],
-    hint: 'Someone is huddled by a cold campfire. It needs fire.' },
+const VILLAGERS = { // the home isles' people. Where they are until their isle wakes, and what they let go of, is in kin.js
+  bram: { name: 'Bram, the gardener', home: ['home', -11, 1.5],
+    found: ['I knew every flicker of that flame. We used to talk, in the winters.', 'I had a garden once. I am going to dig one at Lantern Rest, just to have somewhere to put my hands.', 'Come and grow something in it.'] },
+  wren: { name: 'Wren, the trader', home: ['home', 12.5, -1.5],
+    found: ['Again? No? Well. I am going again.', 'I trade things. Useful things, shiny things. Meet me at Lantern Rest, and bring motes.', 'If you find a tray in that lake, it is mine.'] },
+  nell: { name: 'Nell, the bell-ringer', home: ['home', 4, -12.5],
+    found: ['I thought if we were quiet it would go round us. It did not go round us. So then it was dark, and quiet.', 'What a racket that was. I could hear it in my teeth.', 'Is there room at Lantern Rest? I will bring something to hang up.'] },
+  moss: { name: 'Moss, the record keeper', home: ['home', -4.5, 7.5],
+    found: ['I keep records. Of everything. The night it went dark I wrote down which way the light went.', 'Not out. Up. Over there, towards Hushpeak, like birds.', 'I will put up a board at Lantern Rest for every trial on the isles. You run, I write.'] },
 };
 // ---------- critters ----------
 const CRITTERS = {
@@ -96,13 +95,8 @@ export class Home {
   constructor(G) {
     this.G = G; const s = G.scene, st = G.state; this.v = {}; this.critters = {}; this.plots = []; this.giftT = 0;
     // the villagers where they are lost
-    for (const id in VILLAGERS) {
-      const d = VILLAGERS[id], pos = P(...d.at), k = new Keeper('v-' + id, pos, s), col = colliders[colliders.length - 1], v = { id, d, k, col, freed: false, trap: null };
-      if (d.trap === 'thorns') { v.trap = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = new Bramble(PA(d.at[0], d.at[1], d.at[2], Math.cos(a) * 3.2, Math.sin(a) * 3.2), s, Math.random, 3); G.brambles.push(b); v.trap.push(b); } }
-      if (d.trap === 'ice') { const ice = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 0), shiny({ color: 0xd4f1ff, emissive: 0x3f78b0, emissiveIntensity: 0.5, roughness: 0.1, transparent: true, opacity: 0.6, flatShading: true })); ice.position.copy(pos).y += 1.1; ice.scale.y = 1.4; s.add(ice); v.trap = { ice, col: { x: pos.x, z: pos.z, r: 1.6, top: pos.y + 3 }, melt: 0 }; colliders.push(v.trap.col); }
-      if (d.trap === 'cold') { const l = new Lantern(90, PA(d.at[0], d.at[1], d.at[2], 2.5, 1.5), s); l.isle = 'dusk'; G.fires.push(l); G.allLamps.push(l); G.lanterns.push(l); v.trap = l; }
-      this.v[id] = v;
-    }
+    for (const id in VILLAGERS) this.v[id] = { id, d: VILLAGERS[id], atHome: false };
+    { const pos = P('dusk', -20, -30), l = new Lantern(90, P('dusk', -20, -30).add(new THREE.Vector3(2.2, 0, 1.4)), s); l.isle = 'dusk'; l.eternal = true; G.fires.push(l); G.allLamps.push(l); G.lanterns.push(l); this.jar = { pos, dead: false, n: 11 }; this.camp = l; } // Moss's camp on the moor: his lamp post, and the lights in his jar (glim.js, kin.js)
     for (const id in CRITTERS) this.critters[id] = new Critter(id, CRITTERS[id], s);
     this.board = null; this.stall = null;
   }
@@ -114,21 +108,22 @@ export class Home {
   }
   apply() { const G = this.G, st = G.state, c = st.critters || {}; G.runMul = st.up.boots ? 1.12 : 1; G.hopV = c.hop ? 13.5 : 10.5; G.darkRate = c.moth ? 0.55 : 1; G.magnet = (G.magnet ?? 4.6) + (c.skit ? 3 : 0); this.beams(); }
   // villagers
-  freeTrap(v, quiet) {
-    if (v.freed) return; v.freed = true;
-    if (v.d.trap === 'thorns') for (const b of v.trap) if (b.state !== 2) { b.state = 2; b.obj.visible = false; dropCollider(b.col); }
-    if (v.d.trap === 'ice') { v.trap.ice.visible = false; dropCollider(v.trap.col); }
-    if (v.d.trap === 'cold') { v.trap.eternal = true; if (!v.trap.lit) v.trap.light(this.G, true); }
-    if (!quiet) { sfx('wisp'); v.k.model.rotation.y += 0.01; this.G.hintOnce('freed-' + v.id, 'They look like they want to talk.', 5); }
-  }
-  moveHome(id, quiet) {
-    const v = this.v[id], G = this.G; this.freeTrap(v, true); v.k.model.visible = false; dropCollider(v.col);
+  moveHome(id, quiet, from) {
+    const v = this.v[id], G = this.G; if (v.atHome) return;
     v.home = new Keeper('v-' + id, P(...v.d.home, 0), G.scene); v.atHome = true;
     if (id === 'bram') { const base = [[-15.5, 0.5], [-15, 3.8], [-12.6, -2.8]]; base.forEach(([x, z], i) => { const p = new Plot(i, P('home', x, z), G.scene); const sv = G.state.garden[i]; if (sv) { p.g = sv.g; p.wet = sv.wet || 0; } this.plots.push(p); }); }
     if (id === 'wren') { placeProp(G.scene, G.assets.crate_A_big, 'home', 13.8, -3.6, 4.6, 0.3, 0.9); placeProp(G.scene, G.assets.barrel, 'home', 11, -4, 4.6, 0, 0.7); placeProp(G.scene, G.assets.sack, 'home', 14.2, -0.5, 4.6, 1); }
     if (id === 'moss') { const post = new THREE.Group(), wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x8a5f3c })); for (const sx of [-0.9, 0.9]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.4, 6), wood); m.position.set(sx, 1.2, 0); post.add(m); } const bd = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 0.12), patchLit(new THREE.MeshLambertMaterial({ color: 0xc9a77a }))); bd.position.y = 1.8; bd.castShadow = true; post.add(bd); post.position.copy(P('home', -6.5, 9)); post.rotation.y = 0.5; G.scene.add(post); }
-    if (!quiet) { G.state.villagers[id] = 1; G.ui.banner('moving to Lantern Rest', v.d.name.split(',')[0], v.d.name.split(', ')[1]); burst(v.k.pos.clone().setY(v.k.pos.y + 1), { n: 50, color: 0xffd98a, speed: 6, life: 1, size: 0.5 }); G.save(); }
+    if (id === 'nell') this.hangChimes();
+    if (!quiet) { G.state.villagers[id] = 1; G.ui.banner('moving to Lantern Rest', v.d.name.split(',')[0], v.d.name.split(', ')[1]); burst(from.clone().setY(from.y + 1), { n: 50, color: 0xffd98a, speed: 6, life: 1, size: 0.5 }); G.save(); }
   }
+  hangChimes() { // Nell's frame of bells: a gust rings them, up the scale and then down
+    const G = this.G, g = new THREE.Group(), wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5636 })), brass = patchLit(new THREE.MeshLambertMaterial({ color: 0xd0a040, side: THREE.DoubleSide })); g.position.copy(P('home', 7.6, -12.4)); g.rotation.y = -0.5;
+    for (const x of [-2.1, 2.1]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 3.2, 8), wood); m.position.set(x, 1.6, 0); m.castShadow = true; g.add(m); colliders.push({ x: g.position.x + Math.cos(-0.5) * x, z: g.position.z + Math.sin(0.5) * x, r: 0.3, top: g.position.y + 3 }); } const bar = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.2, 0.24), wood); bar.position.y = 3.1; bar.castShadow = true; g.add(bar);
+    this.chimes = [0, 1, 2, 3, 4].map((i) => { const o = new THREE.Group(), k = 0.62 - i * 0.075, m = new THREE.Mesh(new THREE.LatheGeometry([[0.05, 0.62], [0.24, 0.6], [0.34, 0.45], [0.4, 0.1], [0.5, -0.25], [0.72, -0.55], [0.76, -0.68], [0.66, -0.66], [0.5, -0.35]].map(([x, y]) => new THREE.Vector2(x * k, y * k)), 18), brass); o.position.set(-1.5 + i * 0.75, 3, 0); m.position.y = -0.95; m.castShadow = true; o.add(m); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.7, 5), wood); r.position.y = -0.35; o.add(r); g.add(o); return { o, i, k: 0, wait: 0 }; });
+    this.rack = g; G.scene.add(g); placeNew(g);
+  }
+  ring(pl) { const g = this.rack; if (!g || Math.hypot(g.position.x - pl.pos.x, g.position.z - pl.pos.z) > 9) return; this.up = !this.up; for (const c of this.chimes) c.wait = 0.05 + (this.up ? c.i : 4 - c.i) * 0.13; }
   // critters
   befriend(c) {
     const G = this.G; G.state.critters[c.id] = 1; sfx('spark'); sfx('wisp'); burst(c.pos.clone().setY(c.pos.y + 0.6), { n: 50, color: c.def.col, speed: 6, life: 1, size: 0.45 });
@@ -137,8 +132,7 @@ export class Home {
   critterHome(c) { const k = Object.keys(CRITTERS).indexOf(c.id), a = k / 5 * 6.283 + 0.4; c.state = 'home'; c.spot = P('home', Math.cos(a) * 8, 3 + Math.sin(a) * 6); c.pos.copy(c.spot); c.obj.visible = true; }
   // spells
   fireAt(pos, r) {
-    let hit = false; const w = this.v.wren;
-    if (!w.freed && w.trap.ice.position.distanceTo(pos) < r + 2.2) { w.trap.melt += 1; hit = true; sfx('ice'); burst(pos, { n: 20, color: 0xdff6ff, speed: 4, life: 0.6, size: 0.4 }); w.trap.ice.scale.setScalar(Math.max(0.3, 1 - w.trap.melt * 0.22)); w.trap.ice.scale.y *= 1.4; this.G.hintOnce('ice-melt', 'The ice is melting. Keep at it.', 5); if (w.trap.melt >= 3) this.freeTrap(w, false); }
+    let hit = false;
     for (const c of Object.values(this.critters)) if (c.state === 'wild' && Math.hypot(c.pos.x - pos.x, c.pos.z - pos.z) < r + 1.6 && Math.abs(c.pos.y - pos.y) < 3) { c.touch('fire', this.G); hit = true; }
     for (const p of this.plots) if (p.g >= 0 && p.g < 1 && Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z) < r + 1.4 && Math.abs(p.pos.y - pos.y) < 3) { p.g = -1; hit = true; sfx('burn'); burst(p.pos.clone().setY(p.pos.y + 0.5), { n: 20, color: 0xff7a2a, speed: 3, life: 0.6, size: 0.4 }); this.G.hintOnce('plot-burn', 'Oops. Fire and seedlings do not mix.', 5); }
     return hit;
@@ -151,7 +145,7 @@ export class Home {
   }
   // auto-aim: a shivering pup wants fire, a dried puff wants water
   targets(consider, wantFire, wantWater) { for (const c of Object.values(this.critters)) if (c.state === 'wild' && !c.ready && ((wantFire && c.def.need === 'fire') || (wantWater && c.def.need === 'water'))) consider(c.pos.clone().setY(c.pos.y + 0.5), 0);  if (wantWater) for (const p of this.plots) if (p.g >= 0 && p.g < 1 && p.wet < 5) consider(p.pos.clone().setY(p.pos.y + 0.3), 0.3); }
-  gust(pl, f) { for (const c of Object.values(this.critters)) { if (c.state !== 'wild') continue; const dx = c.pos.x - pl.pos.x, dz = c.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && Math.abs(c.pos.y - pl.pos.y) < 5 && (d < 2.5 || (dx * f.x + dz * f.z) / d > 0.35)) c.touch('wind', this.G); } }
+  gust(pl, f) { this.ring(pl); for (const c of Object.values(this.critters)) { if (c.state !== 'wild') continue; const dx = c.pos.x - pl.pos.x, dz = c.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && Math.abs(c.pos.y - pl.pos.y) < 5 && (d < 2.5 || (dx * f.x + dz * f.z) / d > 0.35)) c.touch('wind', this.G); } }
   // what X does nearby
   interact(pl) {
     const G = this.G, st = G.state, near = (q, r = 3.4) => Math.hypot(q.x - pl.x, q.z - pl.z) < r && Math.abs(q.y - pl.y) < 3;
@@ -160,8 +154,7 @@ export class Home {
       if (p.g >= 1) return { html: `<span class="btn x">X</span> Harvest`, act: () => { p.g = -1; G.addMotes(8); burst(p.pos.clone().setY(p.pos.y + 1), { n: 30, color: 0xffd27a, speed: 5, life: 0.8, size: 0.4 }); this.saveGarden(); } };
     }
     for (const id in this.v) { const v = this.v[id];
-      if (!v.atHome && v.k.model.visible && near(v.k.pos, v.freed ? 3.6 : 5)) return v.freed ? { html: `<span class="btn x">X</span> Talk to ${v.d.name.split(',')[0]}`, act: () => G.ui.say(v.d.name, v.d.found, () => this.moveHome(id, false)) } : (G.hintOnce('trap-' + id, v.d.hint, 6), null);
-      if (v.atHome && near(v.home.pos, 2.8)) { if (id === 'wren') return { html: `<span class="btn x">X</span> Trade with Wren`, act: () => this.openShop() }; if (id === 'moss') return { html: `<span class="btn x">X</span> Read Moss's trial board`, act: () => this.openBoard() }; if (id === 'bram') return { html: `<span class="btn x">X</span> Talk to Bram`, act: () => G.ui.say(v.d.name, ['Plant a seed, then water it with your Tide wisp. Plants only grow while the soil is wet.', 'When the fruit glows, it is ripe. Each harvest is worth a handful of motes. And keep fire away from my seedlings!']) }; }
+      if (v.atHome && near(v.home.pos, 2.8)) { if (id === 'wren') return { html: `<span class="btn x">X</span> Trade with Wren`, act: () => this.openShop() }; if (id === 'moss') return { html: `<span class="btn x">X</span> Read Moss's trial board`, act: () => this.openBoard() }; if (id === 'nell') return { html: `<span class="btn x">X</span> Talk to Nell`, act: () => G.ui.say(v.d.name, ['Gust at them. Go on. As loud as you like.', 'Sable says it is a lot, before breakfast. I said, before breakfast is the best time.']) }; if (id === 'bram') return { html: `<span class="btn x">X</span> Talk to Bram`, act: () => G.ui.say(v.d.name, ['Plant a seed, then water it with your Tide wisp. Plants only grow while the soil is wet.', 'When the fruit glows, it is ripe. Each harvest is worth a handful of motes. And keep fire away from my seedlings!']) }; }
     }
     for (const c of Object.values(this.critters)) if (c.state === 'wild' && near(c.pos, 3)) return c.ready ? { html: `<span class="btn x">X</span> Make friends with the ${c.def.name}`, act: () => this.befriend(c) } : (G.ui.prompt(null), G.hintOnce('cwild-' + c.id, `${c.def.wild} ${c.def.tip}`, 7), null);
     return null;
@@ -188,10 +181,9 @@ export class Home {
   }
   update(dt) {
     const G = this.G, st = G.state, pl = G.player.pos;
-    for (const v of Object.values(this.v)) { if (v.k.model.visible) v.k.update(dt, G); if (v.home) v.home.update(dt, G);
-      if (!v.freed && v.d.trap === 'thorns' && v.trap.every((b) => b.state === 2)) this.freeTrap(v, false);
-      if (!v.freed && v.d.trap === 'cold' && v.trap.lit) this.freeTrap(v, false);
-      if (v.d.trap === 'ice' && !v.freed) v.trap.ice.rotation.y += dt * 0.1; }
+    if (!this.camp.lit) this.camp.light(G, true);
+    for (const v of Object.values(this.v)) if (v.home) v.home.update(dt, G);
+    if (this.chimes) for (const c of this.chimes) { c.k = Math.max(0, c.k - dt * 0.6); c.o.rotation.x = Math.sin(G.time * 9 + c.i) * 0.55 * c.k + Math.sin(G.time * 1.1 + c.i) * 0.03; if (c.wait > 0 && (c.wait -= dt) <= 0) { c.k = 1; bell([0, 4, 7, 12, 16][c.i] + (this.up ? 0 : -5), 0.8); burst(c.o.getWorldPosition(new THREE.Vector3()).setY(c.o.parent.position.y + 1.9), { n: 8, color: 0xffe6a8, speed: 2.5, life: 0.6, size: 0.3 }); } }
     for (const c of Object.values(this.critters)) c.update(dt, G);
     for (const p of this.plots) p.update(dt, G);
     if (this.plots.length && (this.saveT = (this.saveT || 0) + dt) > 10) { this.saveT = 0; this.saveGarden(); }
@@ -201,5 +193,5 @@ export class Home {
     this.giftT -= dt; if (st.critters.pup && G.region === 'home' && this.wasAway && this.giftT <= 0) { this.giftT = 90; const c = this.critters.pup; for (let i = 0; i < 4; i++) G.motes.add(v3.set(c.pos.x + (Math.random() - 0.5) * 2, c.pos.y + 1, c.pos.z + (Math.random() - 0.5) * 2), false); G.ui.hint('Emberpup dug something up for you.', 4); }
     this.wasAway = G.region !== 'home';
   }
-  journal() { const st = this.G.state; return `Villagers ${Object.keys(st.villagers || {}).length}/3 &nbsp;&middot;&nbsp; Friends ${Object.keys(st.critters || {}).length}/5`; }
+  journal() { const st = this.G.state; return `Villagers ${Object.keys(st.villagers || {}).length}/4 &nbsp;&middot;&nbsp; Friends ${Object.keys(st.critters || {}).length}/5`; }
 }

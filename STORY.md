@@ -33,12 +33,21 @@ Everything in the game is an example of it. He gives his last spark away and it 
 - Every world has one page by its heartstone once the heart is awake. Pages stand alone, because they can be found in any order within a chapter. Chapter 2: Orrin's log on the way there. Chapter 3: scorched notes from inside the sun. Chapter 4: the keeper's own daybook. Chapter 5: Orrin's letters to whoever comes next.
 - A heart can be woken two ways: do its three tasks, or call out the guardian and beat it.
 
+## The home isles
+
+On each one somebody is holding on to something because they are afraid, and lets it go while you play. That is what wakes the isle, and nobody ever says so (`src/kin.js`).
+
+- **Bram** has sat by Emberfall's last flame for years. **Wren** shut in the last of Mistmere's water. **Nell** tied up Galecrest's great bell so the dark would not hear. **Moss** has eleven lights in a jar and is not sharing.
+- The dark did not put the light out, it carried it off: Moss wrote down which way. There is a hand pressed into the bed of Mistmere's lake, as long as a house. Nobody mentions it.
+- When the Hush has put out every light, the people you have met send theirs.
+
 ## Voices
 
 - **Sable**: dry, kind, short sentences. Changes the subject to soup when things get heavy.
 - **Orrin**: funny in writing, funnier when frightened. Always "they".
 - **The Gloam**: polite. Never shouts, never threatens. Says "I", and means it.
 - **The hero** never speaks. Others notice how he is.
+- **Bram**: gentle, tired arms. **Wren**: brisk, everything is a trade. **Nell**: old, small, loud. **Moss**: counts things.
 - Running joke: Sable told Orrin to take a hat.
 
 ## Never

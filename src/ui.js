@@ -20,7 +20,7 @@ export const COMBO_INFO = {
   'gale+tide': { name: 'Frostpath', css: 'conic-gradient(#8fe9ff, #6aa8ff, #ffffff, #8fe9ff)' },
   'terra+tide': { name: 'Bloom', css: 'conic-gradient(#b6e36a, #6aa8ff, #b6e36a)' },
 };
-let lastHearts = '', lastSlots = '', objTimer = 0, hintTimer = 0, bannerTimer = 0;
+let lastHearts = '', lastSlots = '', objTimer = 0, hintTimer = 0, bannerTimer = 0, callTimer = 0;
 const dlg = { lines: [], i: 0, shown: 0, name: '', onDone: null, active: false, t: 0 };
 
 export const ui = {
@@ -45,6 +45,7 @@ export const ui = {
   dark(v) { $('dark').style.opacity = Math.max(0, Math.min(1, v)) * 0.85; },
   boss(frac, name = 'The Hush') { const e = $('boss'); e.classList.toggle('hidden', frac === null); if (frac !== null) { $('boss-fill').style.width = Math.max(0, frac * 100) + '%'; if (this.bossName !== name) { this.bossName = name; $('boss-name').textContent = name; } } },
   objective(text, secs = 7) { const e = $('objective'); e.innerHTML = text; e.classList.add('show'); objTimer = secs; },
+  call(name, text, secs = 4) { const e = $('call'), b = document.createElement('b'); b.textContent = name; e.replaceChildren(b, text); e.classList.add('show'); callTimer = secs; }, // somebody shouts in passing; play goes on
   hint(html, secs = 8) { const e = $('hint'); e.innerHTML = html; e.classList.remove('hidden'); hintTimer = secs; },
   prompt(html) { const e = $('prompt'); if (!html) { e.classList.add('hidden'); return; } if (e.innerHTML !== html) e.innerHTML = html; e.classList.remove('hidden'); },
   banner(small, big, sub = '') { $('banner-small').innerHTML = small; $('banner-big').textContent = big; $('banner-sub').innerHTML = sub; const b = $('banner'); b.classList.add('hidden'); void b.offsetWidth; b.classList.remove('hidden'); bannerTimer = 4.6; },
@@ -55,6 +56,7 @@ export const ui = {
   say(name, lines, onDone) { dlg.name = name; dlg.lines = lines; dlg.i = 0; dlg.shown = 0; dlg.onDone = onDone; dlg.active = true; dlg.t = 0; $('dialogue').classList.remove('hidden'); $('dlg-name').textContent = name; $('dlg-text').textContent = ''; },
   update(dt, input) {
     if (objTimer > 0 && (objTimer -= dt) <= 0) $('objective').classList.remove('show');
+    if (callTimer > 0 && (callTimer -= dt) <= 0) $('call').classList.remove('show');
     if (hintTimer > 0 && (hintTimer -= dt) <= 0) $('hint').classList.add('hidden');
     if (bannerTimer > 0 && (bannerTimer -= dt) <= 0) $('banner').classList.add('hidden');
     if (dlg.active) {
