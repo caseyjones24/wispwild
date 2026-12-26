@@ -24,7 +24,7 @@ namespace Wisp {
       int s = 17; for (int i = 0; i < ids.Length; i++) if (a.Get(ids[i]).o is Three.Attr t) s = unchecked(s * 31 + t.Version + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(t)); if (g.index != null) s = unchecked(s * 31 + g.index.Version + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(g.index)); return s & 0x7fffffff; }
 
     // How each kind of number travels: places whole, facings and colours in half the room.
-    struct Part { public Three.Attr a; public VertexAttribute to; public VertexAttributeFormat f; public int dim, words, way; }
+    struct Part { public Three.Attr a; public VertexAttribute to; public VertexAttributeFormat f; public int dim, words, way, strip; }
     static uint[] room = new uint[1 << 16]; static int[] iroom = new int[1 << 15];
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Explicit)] struct Bits { [System.Runtime.InteropServices.FieldOffset(0)] public float f; [System.Runtime.InteropServices.FieldOffset(0)] public uint u; }
     static uint F(float x) { Bits b = default; b.f = x; return b.u; }
@@ -33,30 +33,36 @@ namespace Wisp {
 
     void Build() {
       var pos = g.Attribute(N.position); if (pos == null || pos.Data == null) { if (mesh == null) mesh = new Mesh(); return; }
-      var list = new List<Part>(); parts.Clear(); int n = pos.count, one = 0; Coloured = Soft = false;
+      var list = new List<Part>(); parts.Clear(); int n = pos.count; Coloured = Soft = false; bool boned = copies == 1 && kind == Solid && g.Attribute(N.skinIndex) != null && g.Attribute(N.skinWeight) != null;
       foreach (var key in g.attributes.Keys()) { var a = g.Attribute(Names.Id(key)); if (a == null || a.Data == null || PerCopy(a)) continue; parts.Add(a); var p = new Part { a = a, dim = a.itemSize, words = a.itemSize, way = 0, f = VertexAttributeFormat.Float32 };
         switch (key) { case "position": p.to = VertexAttribute.Position; p.way = 1; break; case "normal": p.to = VertexAttribute.Normal; p.way = 2; p.f = VertexAttributeFormat.SNorm16; p.dim = 4; p.words = 2; break; case "color": p.to = VertexAttribute.Color; p.way = 3; p.f = VertexAttributeFormat.Float16; p.dim = 4; p.words = 2; Coloured = true; break;
           case "skinIndex": p.to = VertexAttribute.BlendIndices; p.way = 4; p.f = VertexAttributeFormat.UInt8; p.dim = 4; p.words = 1; break; case "skinWeight": p.to = VertexAttribute.BlendWeight; p.way = 5; p.f = VertexAttributeFormat.UNorm16; p.dim = 4; p.words = 2; break;
           default: int c = Looks.Channel(key); if (c < 0) continue; if (key == "aSoft") Soft = true; p.to = (VertexAttribute)((int)VertexAttribute.TexCoord0 + c); break; }
+        // Unity bends a body only if its shape, its colours and its bones lie in three strips of their own, in whole numbers.
+        if (boned) switch (p.way) { case 1: break; case 2: p.f = VertexAttributeFormat.Float32; p.dim = p.words = 3; p.way = 6; break; case 4: p.f = VertexAttributeFormat.UInt32; p.words = 4; p.way = 7; p.strip = 2; break; case 5: p.f = VertexAttributeFormat.Float32; p.words = 4; p.way = 8; p.strip = 2; break; default: p.strip = 1; break; }
         list.Add(p); }
-      list.Sort((x, y) => x.to.CompareTo(y.to)); bool dots = kind == Dots; int each = dots ? 4 : 1, stride = 0; foreach (var p in list) stride += p.words; bool number = copies > 1 || dots; if (number) stride++; int total = n * each * copies, need = total * stride; if (room.Length < need) room = new uint[Mathf.NextPowerOfTwo(need)]; var w = room;
-      var lo = new Vector3(1e30f, 1e30f, 1e30f); var hi = -lo;
-      foreach (var p in list) { var src = p.a.Data; int step = p.a is Three.InterleavedBufferAttribute v ? v.data.stride : p.a.itemSize, off = p.a is Three.InterleavedBufferAttribute v2 ? v2.offset : 0, size = p.a.itemSize; var fl = (src as F32)?.a; bool norm = p.a.normalized;
+      list.Sort((x, y) => x.strip != y.strip ? x.strip.CompareTo(y.strip) : x.to.CompareTo(y.to)); bool dots = kind == Dots; int each = dots ? 4 : 1, stride = 0, s0 = 0, s1 = 0, s2 = 0; foreach (var p in list) { stride += p.words; if (p.strip == 0) s0 += p.words; else if (p.strip == 1) s1 += p.words; else s2 += p.words; }
+      bool number = copies > 1 || dots; if (number) stride++; int total = n * each * copies, need = total * stride; if (room.Length < need) room = new uint[Mathf.NextPowerOfTwo(need)]; var w = room;
+      var lo = new Vector3(1e30f, 1e30f, 1e30f); var hi = -lo; int o0 = 0, o1 = n * s0, o2 = n * (s0 + s1);
+      foreach (var p in list) { int first = p.strip == 0 ? o0 : p.strip == 1 ? o1 : o2, on = boned ? p.strip == 0 ? s0 : p.strip == 1 ? s1 : s2 : stride; var src = p.a.Data; int step = p.a is Three.InterleavedBufferAttribute v ? v.data.stride : p.a.itemSize, off = p.a is Three.InterleavedBufferAttribute v2 ? v2.offset : 0, size = p.a.itemSize; var fl = (src as F32)?.a; bool norm = p.a.normalized;
         float At(int i) => fl != null ? fl[i] : norm ? (float)(src[i] / (src is U8 ? 255.0 : src is U16 ? 65535.0 : src is I8 ? 127.0 : 32767.0)) : (float)src[i];
-        for (int i = 0; i < n; i++) { int s = i * step + off, d = i * each * stride + one;
+        for (int i = 0; i < n; i++) { int s = i * step + off, d = first + i * each * on;
           switch (p.way) {
             case 1: { float x = At(s), y = At(s + 1), z = -(size > 2 ? At(s + 2) : 0); w[d] = F(x); w[d + 1] = F(y); w[d + 2] = F(z); if (x < lo.x) lo.x = x; if (y < lo.y) lo.y = y; if (z < lo.z) lo.z = z; if (x > hi.x) hi.x = x; if (y > hi.y) hi.y = y; if (z > hi.z) hi.z = z; break; }
             case 2: w[d] = Short(At(s)) | Short(At(s + 1)) << 16; w[d + 1] = Short(-At(s + 2)); break;
             case 3: w[d] = Half(At(s)) | Half(At(s + 1)) << 16; w[d + 1] = Half(At(s + 2)) | Half(size > 3 ? At(s + 3) : 1) << 16; break;
             case 4: w[d] = (uint)src[s] | (uint)src[s + 1] << 8 | (uint)src[s + 2] << 16 | (uint)src[s + 3] << 24; break;
             case 5: { float a = At(s), b = At(s + 1), c = At(s + 2), e = At(s + 3), t = a + b + c + e; t = t > 0 ? 65535 / t : 0; uint B = (uint)(b * t), C = (uint)(c * t), E = (uint)(e * t), A = 65535 - B - C - E; w[d] = A | B << 16; w[d + 1] = C | E << 16; break; }
+            case 6: w[d] = F(At(s)); w[d + 1] = F(At(s + 1)); w[d + 2] = F(-At(s + 2)); break;
+            case 7: for (int k = 0; k < 4; k++) w[d + k] = (uint)src[s + k]; break;
+            case 8: { float a = At(s), b = At(s + 1), c = At(s + 2), e = At(s + 3), t = a + b + c + e; if (t <= 0) { a = t = 1; b = c = e = 0; } w[d] = F(a / t); w[d + 1] = F(b / t); w[d + 2] = F(c / t); w[d + 3] = F(e / t); break; }
             default: for (int k = 0; k < p.words; k++) w[d + k] = F(At(s + k)); break; } }
-        one += p.words; }
+        if (p.strip == 0) o0 += p.words; else if (p.strip == 1) o1 += p.words; else o2 += p.words; }
       int block = n * each * stride; if (dots) for (int i = 0; i < n; i++) { int s = i * 4 * stride; w[s + stride - 1] = F(0); for (int k = 1; k < 4; k++) { Array.Copy(w, s, w, s + k * stride, stride); w[s + k * stride + stride - 1] = F(k); } }
       if (copies > 1) for (int c = copies - 1; c >= 0; c--) { if (c > 0) Array.Copy(w, 0, w, c * block, block); for (int i = 0; i < n; i++) w[c * block + i * stride + stride - 1] = F(c); }
-      var lay = new List<VertexAttributeDescriptor>(); foreach (var p in list) lay.Add(new VertexAttributeDescriptor(p.to, p.f, p.dim)); if (number) { int at = lay.FindIndex((x) => x.attribute == VertexAttribute.BlendWeight || x.attribute == VertexAttribute.BlendIndices); lay.Insert(at < 0 ? lay.Count : at, new VertexAttributeDescriptor(VertexAttribute.TexCoord7, VertexAttributeFormat.Float32, 1)); }
+      var lay = new List<VertexAttributeDescriptor>(); foreach (var p in list) lay.Add(new VertexAttributeDescriptor(p.to, p.f, p.dim, p.strip == 2 && s1 == 0 ? 1 : p.strip)); if (number) { int at = lay.FindIndex((x) => x.attribute == VertexAttribute.BlendWeight || x.attribute == VertexAttribute.BlendIndices); lay.Insert(at < 0 ? lay.Count : at, new VertexAttributeDescriptor(VertexAttribute.TexCoord7, VertexAttributeFormat.Float32, 1)); }
       const MeshUpdateFlags Q = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontNotifyMeshUsers; bool same = mesh != null && mesh.vertexCount == total && kind != Path && kind != Loop; if (mesh == null) mesh = new Mesh { name = g.type }; else if (times == 1) mesh.MarkDynamic();
-      if (!same) { mesh.Clear(); mesh.SetVertexBufferParams(total, lay.ToArray()); } mesh.SetVertexBufferData(w, 0, 0, need, 0, Q);
+      if (!same) { mesh.Clear(); mesh.SetVertexBufferParams(total, lay.ToArray()); } if (!boned) mesh.SetVertexBufferData(w, 0, 0, need, 0, Q); else { mesh.SetVertexBufferData(w, 0, 0, n * s0, 0, Q); if (s1 > 0) mesh.SetVertexBufferData(w, n * s0, 0, n * s1, 1, Q); mesh.SetVertexBufferData(w, n * (s0 + s1), 0, n * s2, s1 > 0 ? 2 : 1, Q); }
       if (!same) Indices(n, total, Q);
       if (hi.x >= lo.x) { var b = new Bounds((lo + hi) / 2, hi - lo + Vector3.one * 0.02f); for (int i = 0; i < mesh.subMeshCount; i++) { var s = mesh.GetSubMesh(i); s.bounds = b; mesh.SetSubMesh(i, s, Q); } mesh.bounds = b; }
       foreach (var a in parts) Tell(a); if (g.index != null) Tell(g.index); }
