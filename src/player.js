@@ -59,10 +59,10 @@ export class Player {
   }
 
   // hanging on a liana (Swaybough): the liana moves us; we lean along the rope, arms up
-  hangPose(dt, G, pitch = 0, roll = 0) {
+  hangPose(dt, G, pitch = 0, roll = 0, anim = 'Jump_Idle') {
     this.iframes -= dt; this.lockT -= dt; this.hurtT -= dt; this.dodgeCd -= dt; this.gliding = false; this.sail.visible = false; this.grounded = false; this.standingOn = null;
     this.root.rotation.y = this.yaw; this.model.rotation.set(pitch, 0, roll); this.model.position.y = 0; this.model.scale.setScalar(HERO_SCALE);
-    if (this.lockT <= 0) this.play('Jump_Idle', 0.15);
+    if (this.lockT <= 0) this.play(anim, 0.15);
     this.model.visible = !(this.iframes > 0 && this.hurtT > 0 && Math.floor(G.time * 20) % 2 === 0);
     this.mixer.update(dt); this.look?.update(dt, G);
   }

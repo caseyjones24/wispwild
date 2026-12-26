@@ -207,6 +207,17 @@ function tindH(x, z) {
   return y;
 }
 
+// Highwick, Emberfall's far country: a harvest village on its own land to the north, reached by balloon (wick.js).
+// World offsets from its middle, x east, z south. The mill hill is in the north-west, the bakery's bluff in the north-east.
+export const WICK = { x: 4, y: 12, z: -385, R: 104, mill: { x: -52, z: -46 }, bluff: { x: 58, z: -40, r: 17, h: 17 }, square: { x: 0, z: -4 }, land: { x: 0, z: 78 }, sty: { x: 46, z: 22 }, home: 'main',
+  fields: [[-52, 26, 26, 17, 0.3], [30, 56, 21, 12, -0.4], [-20, 62, 13, 9, 0.2]], track: [[8, 40], [44, 38], [78, 16], [84, -18], [44, -70], [8, -82], [-28, -76], [-78, -34], [-86, 6], [-76, 44], [-34, 50]] };
+export function wickField(x, z) { let k = 0; for (const [cx, cz, a, b, r] of WICK.fields) { const dx = x - cx, dz = z - cz, u = (dx * Math.cos(r) + dz * Math.sin(r)) / a, w = (dz * Math.cos(r) - dx * Math.sin(r)) / b; k = Math.max(k, 1 - sstep(0.86, 1.02, Math.max(Math.abs(u), Math.abs(w)))); } return k; }
+function wickH(x, z) {
+  const d = Math.hypot(x - WICK.square.x, z - WICK.square.z), b = WICK.bluff, m = WICK.mill, flat = sstep(26, 46, d) * sstep(b.r + 1, b.r + 16, Math.hypot(x - b.x, z - b.z));
+  return (fbm(x * 0.035 + 21, z * 0.035 + 9) - 0.5) * 9 * flat + 15 * g(x - m.x, z - m.z, 17) + b.h * (1 - sstep(b.r, b.r + 5, Math.hypot(x - b.x, z - b.z) + (fbm(x * 0.12, z * 0.12) - 0.5) * 5))
+    + 7 * g(x + 66, z - 58, 14) + 5 * g(x - 66, z - 52, 12) - 4 * g(x - 20, z + 58, 9);
+}
+
 export const ISLANDS = [
   { id: 'home', cx: 0, cy: 0, cz: 0, R: 19, depth: 16, seed: 1, wob: 0.07, grass: 1,
     h: (x, z) => (fbm(x * 0.09 + 3, z * 0.09) - 0.5) * 0.9 + 1.5 * g(x + 6, z + 3, 5),
@@ -385,12 +396,14 @@ export const ISLANDS = [
   { id: 'chollow', S: SC, cx: CHOLLOW.x, cy: CHOLLOW.y, cz: CHOLLOW.z, R: 38, depth: 30, seed: 64, wob: 0.1, grass: 0, pal: 'cinder',
     h: (x, z) => { const d = Math.hypot(x, z); return (fbm(x * 0.07 + 41, z * 0.07 + 9) - 0.5) * 2.4 + 5 * sstep(20, 32, d) * (0.6 + 0.4 * Math.sin(Math.atan2(z, x) * 3)) + 1.4 * sstep(7, 3, d); },
     paths: [[[0, 38], [2, 26], [0, 12], [0, 4]], [[0, 12], [-16, 6], [-22, -8]], [[0, 12], [16, 4], [22, -10]], [[0, 4], [0, -22]]] },
+  { id: 'wick', cx: WICK.x, cy: WICK.y, cz: WICK.z, R: WICK.R, depth: 44, seed: 91, wob: 0.07, grass: 1, sparse: 0.45, h: wickH,
+    paths: [[[0, 84], [2, 60], [-2, 34], [0, 14], [0, -4]], [[0, -4], [-18, -16], [-34, -30], [-50, -42]], [[0, -4], [20, -14], [34, -22], [40, -30]], [[0, -4], [16, 9], [30, 18], [42, 22]], [...WICK.track, WICK.track[0]]] },
   { id: 'ledge', cx: MIST.x + 14.6 * SC + 12.4, cy: MIST.y + 12.6, cz: MIST.z - 24.6 * SC - 0.4, R: 6.5, depth: 7, seed: 8, wob: 0.1, grass: 1, h: (x, z) => 0.5 * g(x, z, 3), paths: [] },
 ];
 // ----- wind roads: chains of small islets, each with an updraft vent, linking two isles beside the ferry's way -----
 // Every vent lifts you high enough to glide to the next islet; the end islets sit low enough to glide to from the isle's edge.
 export const ROADS = [];
-for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['home', 'dusk', 1], ['mist', 'hush', 1], ['cinder', 'cspout', 1], ['cinder', 'craft', -1], ['cinder', 'chollow', 1]]) {
+for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['home', 'dusk', 1], ['mist', 'hush', 1], ['cinder', 'cspout', 1], ['cinder', 'craft', -1], ['cinder', 'chollow', 1], ['main', 'wick', 1]]) {
   const A = ISLANDS.find((i) => i.id === from), D = ISLANDS.find((i) => i.id === to), dx = D.cx - A.cx, dz = D.cz - A.cz, L0 = Math.hypot(dx, dz), ux = dx / L0, uz = dz / L0, vx = -uz * side, vz = ux * side;
   const a = A.R * (A.S || 1) + 2, L = L0 - D.R * (D.S || 1) - 2 - a, n = Math.max(2, Math.ceil((L - 44) / 38) + 1), road = { from, to, islets: [] };
   for (let k = 0; k < n; k++) {
@@ -402,12 +415,12 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { gliss: 'gliss', glissW: 'gliss', glight: 'gliss', mum: 'mum', mumW: 'mum', mplay: 'mum', sspin: 'span', span: 'span', spanN: 'span', spanP: 'span', spanW: 'span', shoak: 'sway', sway: 'sway', swayN: 'sway', swayW: 'sway', swayP: 'sway', skiln: 'slip', slip: 'slip', slipN: 'slip', slipS: 'slip', slipW: 'slip', lode: 'lode', lodeN: 'lode', lstar: 'lode', tround: 'trun', trun: 'trun', trunN: 'trun', trunW: 'trun', wool: 'wool', woolW: 'wool', wbarn: 'wool', weir: 'weir', weirN: 'weir', weirW: 'weir', wstair: 'weir', tind: 'tind', tindN: 'tind', tindW: 'tind', tgran: 'tind', year: 'year', yearW: 'year', yalm: 'year', ring: 'ring', ringW: 'ring', rgyre: 'ring', roll: 'roll', rollW: 'roll', rmill: 'roll', tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { wick: 'wick', gliss: 'gliss', glissW: 'gliss', glight: 'gliss', mum: 'mum', mumW: 'mum', mplay: 'mum', sspin: 'span', span: 'span', spanN: 'span', spanP: 'span', spanW: 'span', shoak: 'sway', sway: 'sway', swayN: 'sway', swayW: 'sway', swayP: 'sway', skiln: 'slip', slip: 'slip', slipN: 'slip', slipS: 'slip', slipW: 'slip', lode: 'lode', lodeN: 'lode', lstar: 'lode', tround: 'trun', trun: 'trun', trunN: 'trun', trunW: 'trun', wool: 'wool', woolW: 'wool', wbarn: 'wool', weir: 'weir', weirN: 'weir', weirW: 'weir', wstair: 'weir', tind: 'tind', tindN: 'tind', tindW: 'tind', tgran: 'tind', year: 'year', yearW: 'year', yalm: 'year', ring: 'ring', ringW: 'ring', rgyre: 'ring', roll: 'roll', rollW: 'roll', rmill: 'roll', tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
 export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
-export const LEVELS = ['home', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
+export const LEVELS = ['home', 'wick', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
 export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
   const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
   return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);
@@ -512,7 +525,7 @@ export function rampAt(x, z, yRef) {
 
 // ---------- colours ----------
 const C = (h) => new THREE.Color(h);
-const PAL = { autumnGrass: new THREE.Color(0xc09a35), glissSnow: C(0xdfe6ee), glissShade: C(0xaebccc), glissIce: C(0x78acd0), glissRock: C(0x6a7484), glissDark: C(0x3e4656), mumGrass: C(0x7ea060), mumClover: C(0xa0b46a), mumFlag: C(0x9a8c78), mumDark: C(0x48402e), spanTurf: C(0x8a9a6a), spanHeather: C(0x8a6a7a), spanStone: C(0x8a8478), spanDark: C(0x46423c), swayMoss: C(0x5a8444), swayLoam: C(0x4e4030), swayLeaf: C(0x8a6e3e), swayDark: C(0x2e3626), slipClay: C(0xb09a7e), slipOchre: C(0xc4945a), slipGrey: C(0x8a8a86), slipDark: C(0x4a3e36), slipGrass: C(0x9aa66a), lodeHeath: C(0x7e8c74), lodeSlate: C(0x6c7282), lodeRust: C(0x8a5e4c), lodeDark: C(0x3a3e4a), trunGrass: C(0xa8b064), trunGravel: C(0xb0a08a), trunRust: C(0x9a6a48), trunDark: C(0x4a4440), woolGrass: C(0x86bc62), woolHeath: C(0xa48ab0), woolStone: C(0xa8a296), woolDark: C(0x5a5a50), weirGrass: C(0x6aa858), weirMoss: C(0x4a8a5a), weirStone: C(0x8a9088), weirDark: C(0x4a5450), tindGrass: C(0xa8904a), tindRust: C(0x8a6a3a), tindRock: C(0x7a6a5a), tindDark: C(0x3e322a), yearGrass: C(0x6a9a58), yearMoss: C(0xa8a868), yearStone: C(0x9a9080), yearDark: C(0x5a5048), ringGrass: C(0x6a8a6e), ringMoss: C(0x9aa86a), ringStone: C(0x8a8aa0), ringDark: C(0x484a5a), rollGrass: C(0x7a8a58), rollHeath: C(0x8a6a86), rollRock: C(0x8e887a), rollDark: C(0x4e4c44), teeGrass: C(0x8aa048), teeGold: C(0xd8b860), teeClay: C(0xb8784e), teeDark: C(0x5a6a34), bubSand: C(0xd8ccb0), bubCoral: C(0xe08a8a), bubTeal: C(0x4a9aa0), capMoss: C(0x4a6a4e), capDark: C(0x2e3e36), capLilac: C(0x8a6a9a), sage: C(0x7a9a86), sageD: C(0x4e6a5a), mistStone: C(0xb8c4c0), amethyst: C(0x7a6a9a), amethystD: C(0x4e4270), prismTeal: C(0x5aa8a8), slate: C(0x6a7484), slateDark: C(0x4a5262), stormMoss: C(0x4a7a5a), sand: C(0xd8b47a), sandDark: C(0xb08a58), moonDust: C(0x7e8292), moonDark: C(0x4a4e62), moonPale: C(0xa8acbc), jungle: C(0x3f9a3a), jungleB: C(0x2c7a40), earth: C(0x9a6a3a), sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
+const PAL = { wheat: new THREE.Color(0xe8b23c), autumnGrass: new THREE.Color(0xc09a35), glissSnow: C(0xdfe6ee), glissShade: C(0xaebccc), glissIce: C(0x78acd0), glissRock: C(0x6a7484), glissDark: C(0x3e4656), mumGrass: C(0x7ea060), mumClover: C(0xa0b46a), mumFlag: C(0x9a8c78), mumDark: C(0x48402e), spanTurf: C(0x8a9a6a), spanHeather: C(0x8a6a7a), spanStone: C(0x8a8478), spanDark: C(0x46423c), swayMoss: C(0x5a8444), swayLoam: C(0x4e4030), swayLeaf: C(0x8a6e3e), swayDark: C(0x2e3626), slipClay: C(0xb09a7e), slipOchre: C(0xc4945a), slipGrey: C(0x8a8a86), slipDark: C(0x4a3e36), slipGrass: C(0x9aa66a), lodeHeath: C(0x7e8c74), lodeSlate: C(0x6c7282), lodeRust: C(0x8a5e4c), lodeDark: C(0x3a3e4a), trunGrass: C(0xa8b064), trunGravel: C(0xb0a08a), trunRust: C(0x9a6a48), trunDark: C(0x4a4440), woolGrass: C(0x86bc62), woolHeath: C(0xa48ab0), woolStone: C(0xa8a296), woolDark: C(0x5a5a50), weirGrass: C(0x6aa858), weirMoss: C(0x4a8a5a), weirStone: C(0x8a9088), weirDark: C(0x4a5450), tindGrass: C(0xa8904a), tindRust: C(0x8a6a3a), tindRock: C(0x7a6a5a), tindDark: C(0x3e322a), yearGrass: C(0x6a9a58), yearMoss: C(0xa8a868), yearStone: C(0x9a9080), yearDark: C(0x5a5048), ringGrass: C(0x6a8a6e), ringMoss: C(0x9aa86a), ringStone: C(0x8a8aa0), ringDark: C(0x484a5a), rollGrass: C(0x7a8a58), rollHeath: C(0x8a6a86), rollRock: C(0x8e887a), rollDark: C(0x4e4c44), teeGrass: C(0x8aa048), teeGold: C(0xd8b860), teeClay: C(0xb8784e), teeDark: C(0x5a6a34), bubSand: C(0xd8ccb0), bubCoral: C(0xe08a8a), bubTeal: C(0x4a9aa0), capMoss: C(0x4a6a4e), capDark: C(0x2e3e36), capLilac: C(0x8a6a9a), sage: C(0x7a9a86), sageD: C(0x4e6a5a), mistStone: C(0xb8c4c0), amethyst: C(0x7a6a9a), amethystD: C(0x4e4270), prismTeal: C(0x5aa8a8), slate: C(0x6a7484), slateDark: C(0x4a5262), stormMoss: C(0x4a7a5a), sand: C(0xd8b47a), sandDark: C(0xb08a58), moonDust: C(0x7e8292), moonDark: C(0x4a4e62), moonPale: C(0xa8acbc), jungle: C(0x3f9a3a), jungleB: C(0x2c7a40), earth: C(0x9a6a3a), sunStone: C(0xb8844a), sunVein: C(0x9a5a2a), sunPath: C(0xdcb880), grassA: C(0x5fae3c), grassB: C(0x8fce4a), grassC: C(0x3f9550), path: C(0xd9b97c), sand: C(0xe6d6a0), rock: C(0x8d7f78), rockDark: C(0x5b5160), rockWarm: C(0xb08a6a), flower: C(0xf2c94c), mud: C(0xa8977a), reed: C(0x4f9a6a), basalt: C(0x4a4250), basaltDark: C(0x2e2834), glass: C(0x6a5a90), ash: C(0x9a8a80), snow: C(0xeef3fa), snowShade: C(0xc4d2e6), iceRock: C(0x66738c), frostPath: C(0xaebfd6), lakeIce: C(0x8fb2d0), wetSand: C(0xa89870), seabed: C(0x4f7a78), shoreRock: C(0x7a7a82), weed: C(0x3f7a52), moss: C(0x6f8f3a), mossDark: C(0x4c6a2c), bark: C(0x6a4a30), brass: C(0xc89a48) };
 export function distToPaths(isl, lx, lz) {
   let best = 1e9;
   for (const p of isl.paths) for (let i = 0; i < p.length - 1; i++) {
@@ -539,6 +552,9 @@ export function surface(isl, lx, lz) {
     const d = Math.hypot(lx - POND.lx, lz - POND.lz), s = 1 - sstep(POND.r - 1.5, POND.r + 2.2, d);
     tmpC.lerp(PAL.sand, s); grow *= 1 - sstep(0.1, 0.5, s);
     const dais = 1 - sstep(6.5, 8, Math.hypot(lx, lz)); tmpC.lerp(PAL.rock, dais * 0.85); grow *= 1 - dais;
+  }
+  if (isl.id === 'wick') { // stubble gold, and the wheat standing in the fields
+    if (!rocky && pth < 0.5) tmpC.lerp(PAL.autumnGrass, 0.38 + 0.4 * sstep(0.4, 0.68, n)); const w = wickField(lx, lz) * (1 - rocky) * (1 - pth); tmpC.lerp(PAL.wheat, w * 0.95);
   }
   if (isl.id === 'mist') {
     tmpC.lerp(PAL.reed, 0.3);
@@ -638,6 +654,7 @@ export function surface(isl, lx, lz) {
 // The trees of each story isle: crown colours for the broad ones, and every how many trees one is an evergreen.
 const FOREST = { home: { broad: SUMMER, pine: EVERGREEN, every: 5 }, main: { broad: AUTUMN, pine: EVERGREEN, every: 5 },
   mist: { broad: [0x4f9a72, 0x5aa884, 0x6fb08a, 0x8cc09a], pine: [0x2f6a5a, 0x3a7a66], every: 3 }, // rain-dark greens
+  wick: { broad: [0xd8862a, 0xc85a28, 0xe0a83a, 0xa8482a], pine: EVERGREEN, every: 6 },
   gale: { broad: [0xa8b84a, 0x8fb050, 0xd0b850], pine: [0x3f7a50, 0x4a8558, 0x5a8a50], every: 2 }, // wind-combed pines, yellow birch
   dusk: { broad: [0xc070a8, 0xd888b0, 0x9a68b8, 0xe0a0a8], pine: [0x4a5a86, 0x5a5a8a], every: 5 }, // violet and rose
   hush: { broad: [0xf0c0d0, 0xe8d0e0, 0xd8b0d8], pine: [0x5a6a80, 0x6a7890], every: 3 } }; // pale blossom
@@ -783,7 +800,7 @@ export function buildWorld(scene, assets, quality) {
 
   // far-off islands, to promise more world (not reachable yet)
   const far = [
-    { id: 'far1', cx: -60, cy: 26, cz: -470, R: 110, depth: 70, seed: 11, wob: 0.1, grass: 1, paths: [], h: (x, z) => 34 * g(x + 20, z, 30) + 22 * g(x - 40, z + 20, 22) + (fbm(x * 0.03, z * 0.03) - 0.5) * 8 },
+    { id: 'far1', cx: -190, cy: 20, cz: -780, R: 110, depth: 70, seed: 11, wob: 0.1, grass: 1, paths: [], h: (x, z) => 34 * g(x + 20, z, 30) + 22 * g(x - 40, z + 20, 22) + (fbm(x * 0.03, z * 0.03) - 0.5) * 8 },
     { id: 'far2', cx: 390, cy: -8, cz: -330, R: 60, depth: 44, seed: 12, wob: 0.11, grass: 1, paths: [], h: (x, z) => 26 * g(x, z, 18) + (fbm(x * 0.04, z * 0.04) - 0.5) * 6 },
     { id: 'far3', cx: -300, cy: 40, cz: -140, R: 44, depth: 36, seed: 13, wob: 0.12, grass: 1, paths: [], h: (x, z) => 15 * g(x + 8, z, 12) + (fbm(x * 0.05, z * 0.05) - 0.5) * 5 },
     { id: 'far4', cx: 175, cy: 60, cz: 300, R: 36, depth: 30, seed: 14, wob: 0.12, grass: 1, paths: [], h: (x, z) => 10 * g(x, z, 10) },
@@ -846,6 +863,9 @@ export function buildWorld(scene, assets, quality) {
     }
   }
   scatterRocks('main', 140); scatterRocks('home', 10); scatterRocks('perch', 5); scatterRocks('crown', 3); scatterRocks('mist', 95); scatterRocks('ledge', 3); scatterRocks('hush', 60); scatterRocks('gale', 70); scatterRocks('dusk', 90);
+  { // the far countries roll their own dice, so the older isles keep their layout
+    const keep = R; R = rng(9107); keepClear.push(...[[0, -4, 34], [0, 78, 12], [-52, -46, 15], [58, -40, 21], [46, 22, 13], ...WICK.fields.map((f) => [f[0], f[1], Math.max(f[2], f[3]) * 0.9])].map((q) => ['wick', ...q]));
+    scatterTrees('wick', 120, 0.2, 0.96); scatterRocks('wick', 70); R = keep; }
   // the stone circle in the north
   for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + 0.4, p = P('main', -4 + Math.cos(a) * 6.5, -40 + Math.sin(a) * 6.5, -0.2); RS('main')[i % 5].push(M(p, 14, a, 2.6)); colliders.push({ x: p.x, z: p.z, r: 1.5, top: p.y + 3 }); }
   for (const lv in spots) { const sp = spots[lv], tag = (list) => list.forEach((m) => { m.userData.level = lv; });

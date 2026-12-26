@@ -105,7 +105,7 @@ export class Story {
   // ----- scenes -----
   scene(list, done) {
     const G = this.G, s = G.state, n = G.missions?.count() || 0, q = list.map(([who, ...l]) => [who, l.map((x) => typeof x === 'function' ? x(s, n, this.gate) : x).filter(Boolean)]).filter(([, l]) => l.length);
-    this.playing = true; G.ui.showHud(false); const step = (i) => { if (i >= q.length) { this.playing = false; this.shot = null; G.camView = null; this.only = null; this.wisps(true); G.ui.showHud(true); G.snapCamera?.(); done && done(); return; } const [who, l] = q[i]; this.look(who); G.ui.say(WHO[{ sun: 'sable', ember: 'sable' }[who] || who], l, () => step(i + 1)); };
+    this.playing = true; G.ui.showHud(false); const step = (i) => { if (i >= q.length) { this.playing = false; this.shot = null; G.camView = null; this.only = null; this.wisps(true); G.ui.showHud(true); G.snapCamera?.(); done && done(); return; } const [who, l] = q[i]; this.look(who); G.ui.say(WHO[{ sun: 'sable', ember: 'sable' }[who] || who] || G.lands?.named(who), l, () => step(i + 1)); };
     step(0);
   }
   wisps(on) { for (const k in this.G.wisps) if (this.G.state.wisps.includes(k)) this.G.wisps[k].obj.visible = on || k === this.only; } // they would hang in front of the lens
@@ -114,7 +114,7 @@ export class Story {
     if (who === 'dark' || who === 'sun') { if (who === 'dark') { sfx('thunder'); G.shake(0.5); rumble(0.6, 0.3, 500); } const d = G.backdrop?.dir; if (d) this.shot = () => { const pos = new THREE.Vector3(pl.x, pl.y + 9, pl.z), at = pos.clone().addScaledVector(d, 50); at.y -= 4; return { pos, at, fov: who === 'dark' ? 30 : 42 }; }; return; }
     if (who === 'ember') { const w = G.wisps.ember; w.pulse = 0.5; sfx('wisp'); burst(w.obj.position, { n: 40, color: w.color, speed: 4, life: 1.4, size: 0.4 }); const c = G.keeper.pos, m = pl.clone().lerp(c, 0.5), d = new THREE.Vector3(c.x - pl.x, 0, c.z - pl.z).normalize(), far = (q) => Math.min(9, ...colliders.filter((o) => o.top > c.y + 1).map((o) => Math.hypot(o.x - q.x, o.z - q.z) - o.r)), at = (k) => m.clone().add(new THREE.Vector3(-d.z * k, 0, d.x * k)), pos = far(at(4.4)) > far(at(-4.4)) ? at(4.4) : at(-4.4); pos.y = Math.max(pl.y + 1.3, groundAt(pos.x, pos.z, pl.y + 3) + 0.9);
       this.shot = () => { w.obj.position.copy(pl).lerp(c, 0.42).setY(pl.y + 1.75 + Math.sin(this.t * 1.5) * 0.08); return { pos, at: m.clone().setY(pl.y + 0.95), fov: 44 }; };  return; }
-    const o = { sable: () => G.keeper.pos, orrin: () => G.sun.orrin.pos, keeper: () => G.sun.keeper.pos }[who]?.(); if (!o) return;
+    const o = { sable: () => G.keeper.pos, orrin: () => G.sun.orrin.pos, keeper: () => G.sun.keeper.pos }[who]?.() || G.lands?.at(who); if (!o) return;
     const a = o.clone(), dir = pl.clone().sub(a).setY(0); G.player.yaw = Math.atan2(-dir.x, -dir.z); if (dir.lengthSq() < 0.1) dir.set(0, 0, 1); dir.normalize(); // over his shoulder, on the side with fewer things in the way
     const at = (sd) => a.clone().addScaledVector(dir, 3.6).add(new THREE.Vector3(-dir.z * sd, 0, dir.x * sd)), clear = (p) => Math.min(9, ...colliders.filter((c) => c.top > a.y + 1).map((c) => Math.hypot(c.x - p.x, c.z - p.z) - c.r)), L = at(2.1), R = at(-2.1), pos = clear(L) >= clear(R) ? L : R; pos.y = Math.max(a.y + 1.75, groundAt(pos.x, pos.z, a.y + 3) + 1);
     this.shot = () => ({ pos, at: a.clone().setY(a.y + 1.15) });

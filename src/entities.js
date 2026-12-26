@@ -316,7 +316,7 @@ let ice0 = null; const iceMat = () => ice0 ??= shiny({ color: 0xd4f1ff, emissive
 export class Gloomling {
   constructor(pos, scene, isle = 'main') {
     this.isle = isle; this.soak = 0; this.stun = 0; this.frozen = 0; this.speed = 4.6; this.home = pos.clone(); this.pos = pos.clone(); this.vel = new THREE.Vector3(); this.hp = 2; this.dead = false; this.t = Math.random() * 9; this.air = false; this.hitT = 0; this.wander = Math.random() * 6.28;
-    this.fighter = isle === 'main' && new.target === Gloomling; this.mode = 'roam'; this.mt = 0; this.atkCd = 0; this.open = 0; this.side = Math.random() < 0.5 ? -1 : 1; this.lunge = new THREE.Vector3(); // Emberfall's gloomlings fight properly: see fight()
+    this.fighter = (isle === 'main' || isle === 'wick') && new.target === Gloomling; this.mode = 'roam'; this.mt = 0; this.atkCd = 0; this.open = 0; this.side = Math.random() < 0.5 ? -1 : 1; this.lunge = new THREE.Vector3(); // Emberfall's gloomlings fight properly: see fight()
     const g = new THREE.Group(); this.obj = g; this.build(g);
     this.ice = new THREE.Mesh(iceGeo, iceMat()); this.ice.position.y = 0.8; this.ice.visible = false; g.add(this.ice);
     g.userData.level = LEVEL_OF(isle); // its root sits at the origin until it first moves, so say where it lives
@@ -632,7 +632,7 @@ export function populate(G, assets, rand) {
   G.heart4 = new Heart(P('gale', 0, 0), s, 0.8);
   // Wind roads: a vent on every islet (asleep until the road opens), a pennant, and one wayfarer's cache per road
   G.roadVents = []; G.caches = [];
-  { const wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5434, flatShading: true })), band = patchLit(new THREE.MeshLambertMaterial({ color: 0xc9a34a, flatShading: true })), FLAG = { mist: 0x6aa8ff, gale: 0xbff4ff, dusk: 0xb59cff, hush: 0xff9ec4, cspout: 0xff8a3a, craft: 0xffd090, chollow: 0xff5a3a };
+  { const wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5434, flatShading: true })), band = patchLit(new THREE.MeshLambertMaterial({ color: 0xc9a34a, flatShading: true })), FLAG = { mist: 0x6aa8ff, gale: 0xbff4ff, dusk: 0xb59cff, hush: 0xff9ec4, cspout: 0xff8a3a, craft: 0xffd090, chollow: 0xff5a3a, wick: 0xffb84a };
     for (const r of ROADS) {
       r.islets.forEach((isl, k) => {
         const nx = (r.islets[k + 1] || r.islets[k - 1]), dx = (nx.cx - isl.cx) * (r.islets[k + 1] ? 1 : -1), dz = (nx.cz - isl.cz) * (r.islets[k + 1] ? 1 : -1), l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l;
@@ -714,7 +714,7 @@ export function populate(G, assets, rand) {
   G.lanterns.forEach((l) => m.add(l.pos.clone().setY(l.pos.y + 1.2))); G.pyres.forEach((b) => ring(b.pos.clone().setY(b.pos.y + 1.3), 3.4, 5));
   for (const [x, z] of [[-34, -4], [36, 4], [-20, 28], [24, 30], [8, 38], [-36, 20], [14, -34]]) m.add(P('dusk', x, z, 1.1));
   // wind road motes: up each vent and along the glide to the next islet
-  for (const r of ROADS) for (let k = 0; k < r.islets.length - 1; k++) { const v = G.roadVents.find((x) => x.road === r && Math.hypot(x.pos.x - r.islets[k].cx, x.pos.z - r.islets[k].cz) < 3), nx = r.islets[k + 1]; arc(v.pos.clone().setY(v.pos.y + 13), new THREE.Vector3(nx.cx, groundAt(nx.cx, nx.cz, nx.cy + 5) + 2.2, nx.cz), 5, 3); }
+  G.roadMotes = (r) => { for (let k = 0; k < r.islets.length - 1; k++) { const v = G.roadVents.find((x) => x.road === r && Math.hypot(x.pos.x - r.islets[k].cx, x.pos.z - r.islets[k].cz) < 3), nx = r.islets[k + 1]; arc(v.pos.clone().setY(v.pos.y + 13), new THREE.Vector3(nx.cx, groundAt(nx.cx, nx.cz, nx.cy + 5) + 2.2, nx.cz), 5, 3); } }; for (const r of ROADS) if (r.to !== 'wick') G.roadMotes(r); // Highwick's come last (main.js): saves store collected ones by number
   // Sparklings: 46 lost baby wisps. Each sits somewhere that takes a spell, a combination or a risk to reach.
   const off = (id, dx, dz, up) => { const q = P(id, 0, 0), k = islandScale(id); return new THREE.Vector3(q.x + dx * k, q.y + up, q.z + dz * k); }; // offsets grow with the isle
   const SP = {

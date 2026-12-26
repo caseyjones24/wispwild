@@ -17,7 +17,7 @@ const JAR = 5; // lights you need with you before Moss's come out of the jar
 // what they shout from home when the Hush has put out every light: [seconds into the night, who, line]
 const SENT = [[3.4, 'bram', 'Mind the stalk end, it is hot.'], [7, 'wren', 'That one is a loan!'], [10.6, 'nell', 'Louder!'], [14.2, 'moss', 'Seventy. I counted them out, I want them counted in.'], [17.8, 'sable', 'Soup is on. Do not be long.']];
 
-class Actor extends Keeper { // a Keeper who can get up and go
+export class Actor extends Keeper { // a Keeper who can get up and go
   constructor(id, pos, scene, lv) { super('v-' + id, pos, scene); colliders.pop(); this.id = id; this.lv = lv; this.model.userData.level = lv; this.acts = {}; this.now = this.idle; this.yaw = this.model.rotation.y; this.watch = true; this.move = null; }
   play(name, once, speed = 1) {
     const c = animations().find((a) => a.name === name); if (!c) return; const a = this.acts[name] ||= this.mixer.clipAction(c); if (a === this.now && !once) { a.timeScale = speed; return; }

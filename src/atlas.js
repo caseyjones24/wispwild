@@ -10,10 +10,10 @@ const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow'
 const WORLD_IDS = ['wisp', 'cinder', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'sun'];
 export const worldOfLevel = worldKey;
 // land colour of each level when awake (asleep land is grey)
-const TINT = { home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
+const TINT = { wick: [226, 176, 84], home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
   cinder: [222, 104, 60], cspout: [230, 132, 64], craft: [214, 150, 96], chollow: [200, 92, 70], rime: [222, 238, 255], clock: [204, 162, 96], tide: [232, 212, 154] };
 const ROAD_TINT = [150, 200, 226];
-const LABEL = { home: 'Lantern Rest', keep: 'Hall of Worlds' };
+const LABEL = { wick: 'Highwick', home: 'Lantern Rest', keep: 'Hall of Worlds' };
 // what you do with the three lamps of each isle, in a few words
 const TASK = { main: 'Take the flame from the tower', mist: 'Wake the last water', gale: 'Ring the great bell', dusk: 'Break the dark dome', cinder: 'Seal the ash vents', cspout: 'Light the forges',
   craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines', bloom: 'Open the sunflowers', moon: 'Light the moon beacons', dune: 'Wake the sundials', storm: 'Strike the lightning rods', prism: 'Light the prism lamps', echo: 'Light the echo lamps', cap: 'Light the glowcaps', bub: 'Light the pearl lamps', tee: 'Light the brass lamps', roll: 'Ring the gongs', ring: 'Light the beacons', year: 'Light the beacons', tind: 'Light the beacons', weir: 'Light the beacons', wool: 'Fill the folds', trun: 'Light the beacons', lode: 'Light the beacons', slip: 'Light the kilns', span: 'Light the beacons', mum: 'Light the stage lanterns', gliss: 'Light the frost lanterns', sway: 'Light the lanterns' };
@@ -36,10 +36,11 @@ export class Atlas {
     if (!level) return null;
     if (level.startsWith('road-')) {
       const to = level.slice(5), c = G.caches.find((x) => x.to === to);
-      row(`Cross to ${I[to]?.name || to}`, s[I[to]?.flag] || s.checkpoint === to ? 1 : 0);
+      row(`Cross to ${I[to]?.name || LABEL[to] || to}`, to === 'wick' && s.wick?.met || s[I[to]?.flag] || s.checkpoint === to ? 1 : 0);
       if (c) row('Open the wayfarer\'s cache', s.caches[to] ? 1 : 0);
       return { title: 'Wind road', rows };
     }
+    { const q = G.lands?.goals(level); if (q) return q; }
     if (level === 'spire') { const sp = s.spire || {}; row('Light the three torches', sp.f1 ? 3 : G.spire.torches.filter((c) => c.lit).length, 3); row('Climb the saplings', sp.f3 || G.player.pos.y > G.spire.y0 + 26 ? 1 : 0); row('Turn the three pinwheels', sp.f3 ? 3 : G.spire.wheels.filter((c) => c.lit).length, 3); row('Clear the crown and open the chest', sp.done ? 1 : 0); return { title: 'The Windward Spire', rows }; }
     const title = LABEL[level] || I[level]?.name || (level === 'sun' ? 'The Sun' : level);
     for (const k of WISP_ON[level] || []) row(`Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) ? 1 : 0);
@@ -48,6 +49,7 @@ export class Atlas {
     else if (I[level]?.flag) row('Wake the heartstone', s[I[level].flag] ? 1 : 0);
     const gd = G.guardians?.all.find((g) => g.isle === level); if (gd) row(s[I[level].flag] || gd.dead ? `Defeat ${gd.name}` : `Or call out ${gd.name}`, gd.dead ? 1 : 0); if (G.story && s[I[level]?.flag] && PAGES[level]) row('Read the page by the heartstone', G.story.S.pages[level] ? 1 : 0);
     if (level === 'dusk' && !G.glim.taken) row('Lights with you', Math.min(100, G.glim.n), 100);
+    if (level === 'main' && s.heart) row('Fly the old balloon', s.wick?.met ? 1 : 0);
     if (level === 'gale' && s.heart4) row('Meet Loft the skyray', s.ray ? 1 : 0);
     if (level === 'sun') { const su = s.sun || {}; row('Light the three sun lamps', (su.lamps || []).reduce((a, c) => a + c, 0), 3); row('Reach the core', su.done ? 1 : 0); if (su.done) row('Give the light back', su.given || s.sunEnd ? 1 : 0); }
     for (const m of G.missions?.rows(level) || []) row(m.t, m.n, m.of);
@@ -68,6 +70,7 @@ export class Atlas {
   // ----- the next step of the story, wherever it is: a nudge, not a route -----
   next() {
     const G = this.G, s = G.state, I = this.ISLE, lv = G.level, pl = G.player.pos, W = s.wonders || {};
+    if (lv === 'wick') { const q = G.lands?.next(); if (q) return q; }
     const near = (list) => list.filter((q) => !q.done).sort((a, b) => Math.hypot(a.pos.x - pl.x, a.pos.z - pl.z) - Math.hypot(b.pos.x - pl.x, b.pos.z - pl.z))[0]?.pos;
     const isle = (id, how, at) => { // the usual three goals then the heartstone, or how to get there first
       if (lv !== id) return { t: how, at, lv: 'go' };
@@ -158,10 +161,10 @@ export class Atlas {
     return (this.lands[world] = { x0, z0, x1, z1, cell, W, H, ys, lv, ymin, ymax, c, key: '', isl });
   }
   paintLand(L) {
-    const s = this.G.state, key = Object.keys(this.ISLE).map((id) => s[this.ISLE[id].flag] ? 1 : 0).join('') + (s.heart3 ? 'd' : ''); if (L.key === key) return; L.key = key;
+    const s = this.G.state, key = Object.keys(this.ISLE).map((id) => s[this.ISLE[id].flag] ? 1 : 0).join('') + (s.heart3 ? 'd' : '') + (s.wick?.open ? 'w' : ''); if (L.key === key) return; L.key = key;
     const ctx = L.c.getContext('2d'), img = ctx.createImageData(L.W, L.H), d = img.data, span = Math.max(1, L.ymax - L.ymin);
     for (let k = 0; k < L.W * L.H; k++) {
-      const y = L.ys[k]; if (y !== y) continue; const l = L.lv[k] || 'home', road = l.startsWith('road-'), awake = road || s.heart3 && worldOfLevel(l) === 'wisp' || s[this.ISLE[l === 'keep' ? 'home' : l]?.flag] || l === 'home';
+      const y = L.ys[k]; if (y !== y) continue; const l = L.lv[k] || 'home', road = l.startsWith('road-'), awake = road || s.heart3 && worldOfLevel(l) === 'wisp' || s[this.ISLE[l === 'keep' ? 'home' : l]?.flag] || l === 'home' || l === 'wick' && s.wick?.open;
       const t = TINT[l] || (road ? ROAD_TINT : TINT.home), shade = 0.62 + 0.5 * (y - L.ymin) / span;
       const gy = 0.3 * t[0] + 0.55 * t[1] + 0.15 * t[2], m = awake ? 1 : 0.12, c = (v) => Math.min(255, (gy * 0.8 + (v - gy * 0.8) * m) * shade);
       d[k * 4] = c(t[0]); d[k * 4 + 1] = c(t[1]); d[k * 4 + 2] = c(t[2]); d[k * 4 + 3] = 255;
