@@ -116,7 +116,9 @@ namespace Wisp.Js {
     public Fn FindGetter(int id) { for (var c = this; c != null; c = c.parent) if (c.getters.TryGetValue(id, out var f)) return f; return null; } public Fn FindSetter(int id) { for (var c = this; c != null; c = c.parent) if (c.setters.TryGetValue(id, out var f)) return f; return null; }
     public Fn Ctor { get { for (var c = this; c != null; c = c.parent) if (c.ctor != null) return c.ctor; return null; } } public bool Is(Cls other) { for (var c = this; c != null; c = c.parent) if (c == other) return true; return false; }
     public Obj Blank() => new Obj(root, new Val[size]); public Val Done(Obj o) { if (o.shape != null && o.shape.n > size) size = o.shape.n; return o; }
-    public override Val Get(int id) { if (id == N.name) return name; var v = base.Get(id); return v.o == null && parent != null ? parent.Get(id) : v; }
+    public override Val Get(int id) { if (id == N.name) return name; if (id == N.prototype) return proto ??= new Proto(this); var v = base.Get(id); return v.o == null && parent != null ? parent.Get(id) : v; }
+    // Gloomling.prototype.fightPose = ...: a method given to a class later on.
+    Proto proto; sealed class Proto : Native { readonly Cls c; public Proto(Cls c) { this.c = c; } public override Val Get(int id) => c.FindMethod(id, out var f) ? f : base.Get(id); public override void Set(int id, Val v) => c.Method(id, v); }
   }
 
   public static partial class J {

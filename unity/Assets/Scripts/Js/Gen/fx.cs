@@ -166,8 +166,9 @@ return s_65;
 public static Val tickBeacons_28(double dt_69) { _ = J.Set(beaconT_27, N.value, ref S[85], J.Add(J.Get(beaconT_27, N.value, ref S[84]), (Val)(dt_69)));
 return default(Val);
 }
-public static Val lightBeam_29(Val color_70, double h_71, double r_72) { Val geo_73 = (Val)new Three.CylinderGeometry((r_72 * 0.55d), r_72, h_71, 16d, 1d, true);
-_ = J.M(geo_73, N.translate, ref S[86], 0d, (h_71 / 2d), 0d);
+public static Val lightBeam_29(Val color_70, Val p10_1, double r_72) { Val h_71 = J.Def(p10_1) ? p10_1 : (Val)(16d);
+Val geo_73 = (Val)new Three.CylinderGeometry((r_72 * 0.55d), r_72, h_71, 16d, 1d, true);
+_ = J.M(geo_73, N.translate, ref S[86], 0d, (J.N(h_71) / 2d), 0d);
 Val mat_74 = (Val)new Three.ShaderMaterial(J.O(L7, true, false, Three.DoubleSide, Three.AdditiveBlending, false, J.O(L8, J.O(L1, (Val)new Three.Color(color_70)), beaconT_27, J.O(L1, 1d)), "varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 w = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-w.xyz); gl_Position = projectionMatrix * w; }", "uniform vec3 uCol; uniform float uT, uA; varying vec2 vUv; varying vec3 vN; varying vec3 vV;\n      void main(){ float edge = pow(abs(dot(vN, vV)), 1.5); float up = pow(1.0 - vUv.y, 1.4); float wave = 0.75 + 0.25 * sin(uT * 2.0 - vUv.y * 9.0);\n        gl_FragColor = vec4(uCol * edge * up * wave * 0.55 * uA, 1.0); }"));
 Val m_75 = (Val)new Three.Mesh(geo_73, mat_74);
 _ = J.Set(m_75, N.renderOrder, ref S[87], 18d);

@@ -88,8 +88,8 @@ _ = J.M(g_51, N.add, ref S[53], ring_55);
 return J.O(L5, w_49, g_51, ball_53, mat_52, halo_54, ring_55, (0.12d + (0.2d * J.N(J.C(rng_16((Val)((31d + (J.N(i_50) * 17d)))))))), J.M(M_keepsakes.WORLDS_11, N.find, ref S[54], J.F1((_6, x_56) => (Val)(J.Eq(J.Get(x_56, N.id, ref S[55]), J.Get(w_49, N.id, ref S[56]))))));
 })));
 Val groups_42 = (Val)J.O0();
-{ Arr t5 = J.It(M_world.ISLANDS_116); for (int it5 = 0; it5 < t5.n; it5++) { Val isl_57 = t5.a[it5];
-{ Val wid_58 = J.C(M_atlas.worldOfLevel_15, M_world.LEVEL_OF_120(J.Get(isl_57, N.id, ref S[58])));
+{ Arr t5 = J.It(M_world.ISLANDS_121); for (int it5 = 0; it5 < t5.n; it5++) { Val isl_57 = t5.a[it5];
+{ Val wid_58 = J.C(M_atlas.worldOfLevel_15, M_world.LEVEL_OF_125(J.Get(isl_57, N.id, ref S[58])));
 _ = J.M((J.NN(out Val t6, J.GetK(groups_42, wid_58)) ? t6 : (Val)J.SetK(groups_42, wid_58, J.A())), N.push, ref S[59], isl_57);
 } } }
 _ = J.Set(self, N.make, ref S[60], (Val)J.O0());
@@ -324,7 +324,7 @@ if ((J.Eq(T_194, (Val)("CylinderGeometry")) || J.Eq(T_194, (Val)("ConeGeometry")
 Val rb_203 = (J.NN(out Val t50, J.Get(p_193, N.radiusBottom, ref S[325])) ? t50 : J.Get(p_193, N.radius, ref S[326]));
 double R_204 = Lib.Max(J.N(rt_202), J.N(rb_203));
 bool big_205 = (J.N(J.Get(p_193, N.radialSegments, ref S[328])) > 4d);
-_ = (g_195 = (Val)new Three.CylinderGeometry(Lib.Max(J.N(rt_202), (R_204 * 0.03d)), Lib.Max(J.N(rb_203), (R_204 * 0.03d)), J.Get(p_193, N.height, ref S[329]), (big_205 ? Lib.Max(8d, Lib.Round((18d * J.N(FINE_9)))) : 6d), Lib.Min(12d, Lib.Max(3d, Lib.Round((((J.Gn(p_193, N.height, ref S[330]) / R_204) * 2.5d) * J.N(FINE_9)))))));
+_ = (g_195 = (Val)new Three.CylinderGeometry(Lib.Max(J.N(rt_202), (R_204 * 0.03d)), Lib.Max(J.N(rb_203), (R_204 * 0.03d)), J.Get(p_193, N.height, ref S[329]), (big_205 ? Lib.Max(8d, Lib.Round((18d * J.N(FINE_9)))) : 6d), Lib.Min(12d, Lib.Max(3d, Lib.Round((((J.N(J.Get(p_193, N.height, ref S[330])) / R_204) * 2.5d) * J.N(FINE_9)))))));
 _ = (size_197 = (Val)(R_204));
 _ = (amp_196 = (big_205 ? 0.13d : 0d));
 } else if (J.Eq(T_194, (Val)("SphereGeometry"))) { _ = (g_195 = (Val)new Three.SphereGeometry(J.Get(p_193, N.radius, ref S[331]), Lib.Round((18d * J.N(FINE_9))), Lib.Round((11d * J.N(FINE_9))), J.Get(p_193, N.phiStart, ref S[332]), J.Get(p_193, N.phiLength, ref S[333]), J.Get(p_193, N.thetaStart, ref S[334]), J.Get(p_193, N.thetaLength, ref S[335])));
@@ -350,7 +350,7 @@ _ = J.M(g_195, N.scale, ref S[347], 1d, ((J.Yn(J.Get(a_206, N.max, ref S[348]), 
 _ = J.M(geo_191, N.dispose, ref S[356]);
 }
 Val q_198 = J.Get(J.Get(g_195, N.attributes, ref S[357]), N.position, ref S[358]);
-double o_199 = (H3_18(J.N(size_197), (J.T(out double t51, J.Gn(p_193, N.height, ref S[359])) ? t51 : 1d), 1d) * 50d);
+double o_199 = (H3_18(J.N(size_197), J.N((J.T(out Val t51, J.Get(p_193, N.height, ref S[359])) ? t51 : (Val)(1d))), 1d) * 50d);
 if (J.T(amp_196)) { { double i_208 = 0d;
 for (; (i_208 < J.N(J.Get(q_198, N.count, ref S[361]))); i_208++) { { double x_209 = J.N(J.M(q_198, N.getX, ref S[362], i_208));
 double y_210 = J.N(J.M(q_198, N.getY, ref S[363], i_208));
@@ -437,7 +437,7 @@ Val at_268 = J.Rest(v28, 1);
 Val p_269 = J.Get(geo_267, N.parameters, ref S[425]);
 if (((J.Eq(J.Get(geo_267, N.type, ref S[426]), (Val)("CylinderGeometry")) && (J.N(J.Get(p_269, N.radiusTop, ref S[429])) > (J.N(J.Get(p_269, N.radiusBottom, ref S[430])) * 1.8d))) && (J.N(J.Get(p_269, N.radiusTop, ref S[432])) > (sc_247 * 0.5d)))) { _ = J.M(geo_267, N.dispose, ref S[433]);
 _ = (shade_251 = 0.92d);
-_ = J.C(put_249, rock_21((J.N(J.Get(p_269, N.radiusTop, ref S[434])) * 1.12d), (sc_247 * 0.1d), (sc_247 * 1.25d), (J.N(J.C(R_248)) * 90d)), J.At(at_268, 0d), J.Add(J.At(at_268, 1d), (Val)((J.Gn(p_269, N.height, ref S[435]) / 2d))), J.At(at_268, 2d));
+_ = J.C(put_249, rock_21((J.N(J.Get(p_269, N.radiusTop, ref S[434])) * 1.12d), (sc_247 * 0.1d), (sc_247 * 1.25d), (J.N(J.C(R_248)) * 90d)), J.At(at_268, 0d), J.Add(J.At(at_268, 1d), (Val)((J.N(J.Get(p_269, N.height, ref S[435])) / 2d))), J.At(at_268, 2d));
 _ = (shade_251 = 1d);
 return default(Val);
 }

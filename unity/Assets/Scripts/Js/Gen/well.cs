@@ -65,7 +65,7 @@ _ = J.Set(self, N.y1, ref S[17], (top_20 - 14d));
 _ = J.Set(self, N.y2, ref S[18], (top_20 - 32d));
 _ = J.Set(self, N.y3, ref S[19], (top_20 - 46d));
 { Val e_29 = J.M(J.M(J.Get(M_16, N.C, ref S[20]), N.clone, ref S[21]), N.addScaledVector, ref S[22], d_18, 39d);
-_ = J.Set(e_29, N.y, ref S[25], M_world.groundAt_132(J.Xn(e_29, ref S[23]), J.Zn(e_29, ref S[24]), (top_20 + 10d)));
+_ = J.Set(e_29, N.y, ref S[25], M_world.groundAt_137(J.Xn(e_29, ref S[23]), J.Zn(e_29, ref S[24]), (top_20 + 10d)));
 Val beam_30 = M_fx.lightBeam_29((Val)(13162751d), 22d, 1d);
 _ = J.M(J.Get(beam_30, N.position, ref S[26]), N.copy, ref S[27], e_29);
 _ = J.Set(J.Get(beam_30, N.userData, ref S[29]), N.level, ref S[30], "moon");
@@ -133,7 +133,7 @@ _ = J.M(J.Get(self, N.lid, ref S[127]), N.add, ref S[128], band_51);
 _ = J.Set(self, N.glow, ref S[129], M_fx.glowSprite_24((Val)(13162751d), 0.01d, 0.8d));
 _ = J.Set(J.Get(J.Get(self, N.glow, ref S[132]), N.position, ref S[133]), N.y, ref S[134], 1.4d);
 _ = J.M(J.Get(self, N.chest, ref S[135]), N.add, ref S[136], J.Get(self, N.glow, ref S[137]));
-_ = J.M(M_world.colliders_141, N.push, ref S[138], J.O(L5, J.X(L3_27, ref S[139]), J.Z(L3_27, ref S[140]), 1.1d, (J.Yn(L3_27, ref S[141]) + 1.2d)));
+_ = J.M(M_world.colliders_146, N.push, ref S[138], J.O(L5, J.X(L3_27, ref S[139]), J.Z(L3_27, ref S[140]), 1.1d, (J.Yn(L3_27, ref S[141]) + 1.2d)));
 _ = J.Set(J.Get(self, N.chest, ref S[143]), N.visible, ref S[144], false);
 }
 _ = J.Set(self, N.guards, ref S[145], J.A());
@@ -208,7 +208,7 @@ if (((!J.T(J.Get(W_69, N.done, ref S[260])) && J.T(J.M(J.Get(self, N.lamps3, ref
 _ = M_audio.sfx_20((Val)("chime"), 1d);
 _ = J.M(J.Get(G_67, N.ui, ref S[269]), N.hint, ref S[270], "A chest has risen out of the dark.", 5d);
 _ = J.Set(self, N.guards, ref S[284], J.M(J.A(0d, 1d, 2d), N.map, ref S[271], J.F1((_21, i_71) => { double a_72 = (J.N(i_71) * 2.1d);
-Val g_73 = J.New((Val)M_entities.Gloomwing_78, J.M(J.M(J.Get(self, N.L3, ref S[272]), N.clone, ref S[273]), N.add, ref S[274], (Val)new Three.Vector3((Lib.Cos(a_72) * 5d), 3d, (Lib.Sin(a_72) * 5d))), J.Get(G_67, N.scene, ref S[275]), "moon");
+Val g_73 = J.New((Val)M_entities.Gloomwing_81, J.M(J.M(J.Get(self, N.L3, ref S[272]), N.clone, ref S[273]), N.add, ref S[274], (Val)new Three.Vector3((Lib.Cos(a_72) * 5d), 3d, (Lib.Sin(a_72) * 5d))), J.Get(G_67, N.scene, ref S[275]), "moon");
 _ = J.Set(J.Get(J.Get(g_73, N.obj, ref S[278]), N.userData, ref S[279]), N.level, ref S[280], "moon");
 _ = M_levels.placeNew_13(J.Get(g_73, N.obj, ref S[281]));
 _ = J.M(J.Get(G_67, N.gloomlings, ref S[282]), N.push, ref S[283], g_73);

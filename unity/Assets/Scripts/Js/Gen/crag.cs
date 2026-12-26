@@ -212,14 +212,14 @@ return Val.Null;
 public static Val lidOf_19(Val o_151, Val p_152, Val sc_153) { Val e_154 = default(Val);
 Val top_155 = default(Val);
 e_154 = J.Get(J.Get(o_151, N.matrixWorld, ref S[50]), N.elements, ref S[51]);
-top_155 = J.Add(J.At(e_154, 13d), (Val)(((J.Gn(p_152, N.height, ref S[52]) * J.Yn(sc_153, ref S[53])) / 2d)));
+top_155 = J.Add(J.At(e_154, 13d), (Val)(((J.N(J.Get(p_152, N.height, ref S[52])) * J.Yn(sc_153, ref S[53])) / 2d)));
 if ((!J.T(J.Get(o_151, N.parent, ref S[54])) || (J.Len(J.Get(J.Get(o_151, N.parent, ref S[57]), N.children, ref S[58])) > 60d))) { return Val.Null;
 }
 return (J.T(out Val t14, J.M(J.Get(J.Get(o_151, N.parent, ref S[59]), N.children, ref S[60]), N.find, ref S[61], J.F1((_18, c_156) => { Val q_157 = (J.T(out Val t15, J.Get(c_156, N.isMesh, ref S[62])) ? J.Get(J.Get(c_156, N.geometry, ref S[63]), N.parameters, ref S[64]) : t15);
 Val w_158 = J.Get(J.Get(c_156, N.matrixWorld, ref S[65]), N.elements, ref S[66]);
-if (((((((J.Eq(c_156, o_151) || !J.T(q_157)) || !J.Eq(J.Get(J.Get(c_156, N.geometry, ref S[67]), N.type, ref S[68]), (Val)("CylinderGeometry"))) || (J.Gn(q_157, N.height, ref S[70]) > 1d)) || !J.T(J.Get(J.Get(c_156, N.material, ref S[71]), N.isMeshLambertMaterial, ref S[72]))) || (J.N(J.Get(q_157, N.radiusTop, ref S[75])) < (J.N(J.Get(p_152, N.radiusTop, ref S[76])) * 0.9d))) || (J.N(J.Get(q_157, N.radiusTop, ref S[79])) > (J.N(J.Get(p_152, N.radiusTop, ref S[80])) * 1.25d)))) { return (Val)(false);
+if (((((((J.Eq(c_156, o_151) || !J.T(q_157)) || !J.Eq(J.Get(J.Get(c_156, N.geometry, ref S[67]), N.type, ref S[68]), (Val)("CylinderGeometry"))) || (J.N(J.Get(q_157, N.height, ref S[70])) > 1d)) || !J.T(J.Get(J.Get(c_156, N.material, ref S[71]), N.isMeshLambertMaterial, ref S[72]))) || (J.N(J.Get(q_157, N.radiusTop, ref S[75])) < (J.N(J.Get(p_152, N.radiusTop, ref S[76])) * 0.9d))) || (J.N(J.Get(q_157, N.radiusTop, ref S[79])) > (J.N(J.Get(p_152, N.radiusTop, ref S[80])) * 1.25d)))) { return (Val)(false);
 }
-Val y_159 = J.Add(J.At(w_158, 13d), (Val)(((J.Gn(q_157, N.height, ref S[81]) * J.Yn(sc_153, ref S[82])) / 2d)));
+Val y_159 = J.Add(J.At(w_158, 13d), (Val)(((J.N(J.Get(q_157, N.height, ref S[81])) * J.Yn(sc_153, ref S[82])) / 2d)));
 return (Val)(((((Math.Abs((J.N(J.At(w_158, 12d)) - J.N(J.At(e_154, 12d)))) + Math.Abs((J.N(J.At(w_158, 14d)) - J.N(J.At(e_154, 14d))))) < 0.1d) && (J.N(y_159) > (J.N(top_155) - 0.3d))) && J.Lt(y_159, J.Add(top_155, (Val)(0.3d)))));
 }))) ? t14 : Val.Null);
 }
@@ -230,7 +230,7 @@ Val look_165 = J.Get(J.Get(o_160, N.userData, ref S[86]), N.look, ref S[87]);
 if (((((((((J.Eq(look_165, (Val)("plain")) || !J.Eq(J.Get(g_162, N.type, ref S[88]), (Val)("CylinderGeometry"))) || !J.T(p_163)) || J.T(J.Get(p_163, N.openEnded, ref S[89]))) || (J.N(J.Get(p_163, N.thetaLength, ref S[91])) < 6.28d)) || J.T(J.Get(o_160, N.isInstancedMesh, ref S[92]))) || !J.T(J.Get(m_164, N.isMeshLambertMaterial, ref S[93]))) || J.T(J.Get(m_164, N.transparent, ref S[94]))) || ((Lib.Max(Lib.Max(J.Gn(J.Get(m_164, N.emissive, ref S[102]), N.r, ref S[103]), J.N(J.Get(J.Get(m_164, N.emissive, ref S[104]), N.g, ref S[105]))), J.N(J.Get(J.Get(m_164, N.emissive, ref S[106]), N.b, ref S[107]))) * J.Gn(m_164, N.emissiveIntensity, ref S[108])) > 0.2d))) { return Val.Null;
 }
 double R_166 = (Lib.Max(J.N(J.Get(p_163, N.radiusTop, ref S[109])), J.N(J.Get(p_163, N.radiusBottom, ref S[110]))) * Lib.Max(J.Xn(sc_161, ref S[111]), J.Zn(sc_161, ref S[112])));
-double H_167 = (J.Gn(p_163, N.height, ref S[113]) * J.Yn(sc_161, ref S[114]));
+double H_167 = (J.N(J.Get(p_163, N.height, ref S[113])) * J.Yn(sc_161, ref S[114]));
 if (J.T(look_165)) { return look_165;
 }
 if ((J.N(J.Get(p_163, N.radialSegments, ref S[116])) > 16d)) { return Val.Null;

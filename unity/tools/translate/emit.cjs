@@ -113,7 +113,7 @@ class Emitter {
     case 'SequenceExpression': { const last = this.ex(n.expressions.at(-1)); return { c: `J.Last(${n.expressions.map((e) => this.val(e)).join(', ')})`, t: last.t === 'val' ? 'val' : 'val' }; }
     case 'ChainExpression': { const old = this.conds; this.conds = []; const e = this.ex(n.expression), k = this.conds; this.conds = old; return { c: `(${k.join(' && ')} ? ${e.t === 'val' ? e.c : `(Val)(${e.c})`} : default(Val))`, t: 'val' }; }
     case 'MemberExpression': return this.member(n); case 'CallExpression': return this.call(n); case 'NewExpression': return this.make(n);
-    case 'AwaitExpression': return { c: `Lib.Await(${this.val(n.argument)})`, t: 'val' }; case 'MetaProperty': return { c: 'Lib.Meta', t: 'val' };
+    case 'AwaitExpression': return { c: `Lib.Await(${this.val(n.argument)})`, t: 'val' }; case 'MetaProperty': return { c: n.meta.name === 'new' ? `J.GetK(${this.self}, "constructor")` : 'Lib.Meta', t: 'val' }; // new.target: the class that is being made
     case 'ClassExpression': return this.bad(n, 'a class inside an expression');
   } return this.bad(n, 'cannot write ' + n.type); }
 

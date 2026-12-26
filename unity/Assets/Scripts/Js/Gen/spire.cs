@@ -65,7 +65,7 @@ s_25 = J.Get(G_24, N.scene, ref S[1]);
 Val st_26 = J.Get(G_24, N.state, ref S[2]);
 _ = J.Set(st_26, N.spire, ref S[4], (J.T(out Val t1, J.Get(st_26, N.spire, ref S[3])) ? t1 : (Val)J.O0()));
 Val S_27 = J.Get(st_26, N.spire, ref S[5]);
-C_28 = J.Set(self, N.C, ref S[6], M_world.P_134((Val)("spire"), 0d, 0d, 0d));
+C_28 = J.Set(self, N.C, ref S[6], M_world.P_139((Val)("spire"), 0d, 0d, 0d));
 y0_29 = J.N(J.Set(self, N.y0, ref S[8], J.Y(C_28, ref S[7])));
 Val lv_30(Val o_37) { _ = J.Set(J.Get(o_37, N.userData, ref S[10]), N.level, ref S[11], "spire");
 _ = J.M(s_25, N.add, ref S[12], o_37);
@@ -91,19 +91,19 @@ return J.O(L2, k_38, y_39, r_40, g_41, plat_44);
 })));
 { Val col_45 = lv_30((Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.9d, 1.3d, J.Add(J.At(FLOOR_22, 3d), (Val)(6d)), 8d), trim_32));
 _ = J.M(J.Get(col_45, N.position, ref S[33]), N.set, ref S[34], (J.Xn(C_28, ref S[35]) + 6.5d), ((y0_29 + (J.N(J.Add(J.At(FLOOR_22, 3d), (Val)(6d))) / 2d)) - 3d), (J.Zn(C_28, ref S[36]) - 6.5d));
-_ = J.M(M_world.colliders_141, N.push, ref S[37], J.O(L3, J.X(J.Get(col_45, N.position, ref S[38]), ref S[39]), J.Z(J.Get(col_45, N.position, ref S[40]), ref S[41]), 1.2d, J.Add(J.Add((Val)(y0_29), J.At(FLOOR_22, 3d)), (Val)(3d))));
+_ = J.M(M_world.colliders_146, N.push, ref S[37], J.O(L3, J.X(J.Get(col_45, N.position, ref S[38]), ref S[39]), J.Z(J.Get(col_45, N.position, ref S[40]), ref S[41]), 1.2d, J.Add(J.Add((Val)(y0_29), J.At(FLOOR_22, 3d)), (Val)(3d))));
 }
 Val ring_33(double n_46, double r_47, Val y_48, double a0_49) => Lib.Array_from(J.O(L4, n_46), J.F2((_5, __50, i_51) => { double a_52 = (a0_49 + ((J.N(i_51) / n_46) * 6.283d));
 return (Val)new Three.Vector3((J.Xn(C_28, ref S[42]) + (Lib.Cos(a_52) * r_47)), y_48, (J.Zn(C_28, ref S[43]) + (Lib.Sin(a_52) * r_47)));
 }));
-_ = J.Set(self, N.torches, ref S[53], J.M(ring_33(3d, 7d, (Val)(0d), 0.5d), N.map, ref S[44], J.F1((_6, p_53) => { _ = J.Set(p_53, N.y, ref S[47], M_world.groundAt_132(J.Xn(p_53, ref S[45]), J.Zn(p_53, ref S[46]), (y0_29 + 5d)));
+_ = J.Set(self, N.torches, ref S[53], J.M(ring_33(3d, 7d, (Val)(0d), 0.5d), N.map, ref S[44], J.F1((_6, p_53) => { _ = J.Set(p_53, N.y, ref S[47], M_world.groundAt_137(J.Xn(p_53, ref S[45]), J.Zn(p_53, ref S[46]), (y0_29 + 5d)));
 Val c_54 = J.New((Val)M_quests.Charge_19, "fire", p_53, 14d, s_25);
 _ = J.Set(J.Get(J.Get(c_54, N.obj, ref S[50]), N.userData, ref S[51]), N.level, ref S[52], "spire");
 return c_54;
 })));
 _ = J.Set(self, N.g1, ref S[56], J.New((Val)M_quests.ChargeGroup_20, "spire1", J.Get(self, N.torches, ref S[54]), J.F2((_7, G2_55, quiet_56) => J.M(self, N.open, ref S[55], 1d, quiet_56))));
 { Val b_57 = lv_30((Val)new Three.Group());
-_ = J.M(J.Get(b_57, N.position, ref S[57]), N.set, ref S[58], J.X(C_28, ref S[59]), M_world.groundAt_132(J.Xn(C_28, ref S[60]), J.Zn(C_28, ref S[61]), (y0_29 + 5d)), J.Z(C_28, ref S[62]));
+_ = J.M(J.Get(b_57, N.position, ref S[57]), N.set, ref S[58], J.X(C_28, ref S[59]), M_world.groundAt_137(J.Xn(C_28, ref S[60]), J.Zn(C_28, ref S[61]), (y0_29 + 5d)), J.Z(C_28, ref S[62]));
 Val bowl_58 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(1.6d, 0.9d, 1d, 10d), trim_32);
 _ = J.Set(J.Get(bowl_58, N.position, ref S[64]), N.y, ref S[65], 0.5d);
 _ = J.M(b_57, N.add, ref S[66], bowl_58);
@@ -111,7 +111,7 @@ _ = J.Set(self, N.flame, ref S[67], M_fx.glowSprite_24((Val)(16752704d), 0.01d, 
 _ = J.Set(J.Get(J.Get(self, N.flame, ref S[70]), N.position, ref S[71]), N.y, ref S[72], 2d);
 _ = J.M(b_57, N.add, ref S[73], J.Get(self, N.flame, ref S[74]));
 _ = J.Set(self, N.brazier, ref S[75], b_57);
-_ = J.M(M_world.colliders_141, N.push, ref S[76], J.O(L3, J.X(C_28, ref S[77]), J.Z(C_28, ref S[78]), 1.4d, (J.Yn(J.Get(b_57, N.position, ref S[79]), ref S[80]) + 1d)));
+_ = J.M(M_world.colliders_146, N.push, ref S[76], J.O(L3, J.X(C_28, ref S[77]), J.Z(C_28, ref S[78]), 1.4d, (J.Yn(J.Get(b_57, N.position, ref S[79]), ref S[80]) + 1d)));
 }
 y2_34 = J.Add((Val)(y0_29), J.At(FLOOR_22, 1d));
 Val hs_35 = J.A(2.4d, 4.8d, 7.2d, 9.6d, 12d);
@@ -155,7 +155,7 @@ _ = J.M(J.Get(self, N.lid, ref S[142]), N.add, ref S[143], band_77);
 _ = J.Set(self, N.chestGlow, ref S[144], M_fx.glowSprite_24((Val)(16769162d), 0.01d, 0.8d));
 _ = J.Set(J.Get(J.Get(self, N.chestGlow, ref S[147]), N.position, ref S[148]), N.y, ref S[149], 1.4d);
 _ = J.M(J.Get(self, N.chest, ref S[150]), N.add, ref S[151], J.Get(self, N.chestGlow, ref S[152]));
-_ = J.M(M_world.colliders_141, N.push, ref S[153], J.O(L7, J.X(C_28, ref S[154]), J.Z(C_28, ref S[155]), 1.1d, J.Add(yc_36, (Val)(1.2d)), (J.N(yc_36) - 1d)));
+_ = J.M(M_world.colliders_146, N.push, ref S[153], J.O(L7, J.X(C_28, ref S[154]), J.Z(C_28, ref S[155]), 1.1d, J.Add(yc_36, (Val)(1.2d)), (J.N(yc_36) - 1d)));
 }
 _ = J.Set(self, N.guards, ref S[156], J.A());
 _ = J.Set(self, N.t, ref S[157], 0d);
@@ -215,7 +215,7 @@ _ = J.Set(g_93, N.fearless, ref S[226], true);
 _ = J.M(J.Get(G_84, N.gloomlings, ref S[227]), N.push, ref S[228], g_93);
 return g_93;
 }
-_ = J.Set(self, N.guards, ref S[229], J.A(mk_87((Val)M_entities.Gloomshell_75, 0.3d, 6d, 0d), mk_87((Val)M_entities.Gloomshell_75, 2.4d, 6d, 0d), mk_87((Val)M_entities.Gloomling_70, 4.2d, 7d, 0d), mk_87((Val)M_entities.Gloomling_70, 5.3d, 6d, 0d), mk_87((Val)M_entities.Gloomwing_78, 1.4d, 7d, 3d), mk_87((Val)M_entities.Gloomwing_78, 3.6d, 7d, 3d)));
+_ = J.Set(self, N.guards, ref S[229], J.A(mk_87((Val)M_entities.Gloomshell_78, 0.3d, 6d, 0d), mk_87((Val)M_entities.Gloomshell_78, 2.4d, 6d, 0d), mk_87((Val)M_entities.Gloomling_69, 4.2d, 7d, 0d), mk_87((Val)M_entities.Gloomling_69, 5.3d, 6d, 0d), mk_87((Val)M_entities.Gloomwing_81, 1.4d, 7d, 3d), mk_87((Val)M_entities.Gloomwing_81, 3.6d, 7d, 3d)));
 _ = J.M(J.Get(G_84, N.ui, ref S[230]), N.banner, ref S[231], "the crown of the spire", "The last garrison", "Clear them all");
 _ = M_audio.sfx_20((Val)("thunder"), 1d);
 return default(Val);
