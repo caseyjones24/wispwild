@@ -8,7 +8,6 @@ using System.IO;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Scripting;
 using Wisp.Js;
 
 namespace Wisp {
@@ -18,7 +17,9 @@ namespace Wisp {
     static readonly SemaphoreSlim go = new SemaphoreSlim(0), done = new SemaphoreSlim(0); static Thread thread; static volatile bool again, ending; static double ms; static string files, saves; static bool waiting, dirty;
     static Three.Object3D scene; static Arr shown; static Three.Camera camera; static bool rich, contact; static readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch(); static readonly List<object> gone = new List<object>(), gone2 = new List<object>();
 
-    public static void Go() { Application.runInBackground = true; QualitySettings.vSyncCount = 1; Application.targetFrameRate = 60; var o = new GameObject("Wispwild"); DontDestroyOnLoad(o); Picture.Start(); o.AddComponent<Speaker>(); o.AddComponent<Show>(); o.AddComponent<Report>(); if (Trial.On) o.AddComponent<Trial>(); }
+    // Where the time of a start goes, in seconds since the app was opened; the game's own list of steps goes on from there.
+    static float opened; static readonly System.Diagnostics.Stopwatch since = new System.Diagnostics.Stopwatch(); static readonly List<string> marks = new List<string>(); static void Mark(string s) { lock (marks) if (marks.Count < 12) marks.Add(s + " " + (opened + since.Elapsed.TotalSeconds).ToString("0.0")); }
+    public static void Go() { opened = Time.realtimeSinceStartup; since.Restart(); Mark("Unity ready"); Application.runInBackground = true; QualitySettings.vSyncCount = 1; Application.targetFrameRate = 60; var o = new GameObject("Wispwild"); DontDestroyOnLoad(o); Picture.Start(); Mark("shaders"); o.AddComponent<Speaker>(); Mark("sound"); o.AddComponent<Show>(); o.AddComponent<Report>(); if (Trial.On) o.AddComponent<Trial>(); }
 
     void Awake() {
       files = Application.streamingAssetsPath + "/"; saves = Path.Combine(Application.persistentDataPath, Trial.On ? "test-saves.json" : "saves.json"); Load();
@@ -34,12 +35,12 @@ namespace Wisp {
     void OnDestroy() { ending = true; go.Release(); }
 
     // ---------- the game's thread ----------
-    static void Run() { go.Wait(); for (;;) { if (ending) return; try { again = false; All.Init(); while (!again) { Rest(); if (ending) return; watch.Restart(); try { Lib.Pass(ms, true); } catch (Exception e) when (!(e is ThreadAbortException)) { Fault(e); } GameMs = watch.Elapsed.TotalMilliseconds; Turns++; if (building && !J.T(J.GetK(G, "covered"))) building = false; } } catch (Exception e) { Fault(e); if (ending) return; for (;;) { Rest(); if (ending) return; if (again) break; } } Clear(); } }
+    static void Run() { go.Wait(); for (;;) { if (ending) return; try { again = false; Mark("game begins"); All.Init(); while (!again) { Rest(); if (ending) return; watch.Restart(); try { Lib.Pass(ms, true); } catch (Exception e) when (!(e is ThreadAbortException)) { Fault(e); } GameMs = watch.Elapsed.TotalMilliseconds; Turns++; } } catch (Exception e) { Fault(e); if (ending) return; for (;;) { Rest(); if (ending) return; if (again) break; } } Clear(); } }
     // The game's turn is over (or it stops for a breath while it builds): Unity may look at everything until it says go again.
     static void Rest() { done.Release(); go.Wait(); turn.Restart(); breath.Restart(); if (ending) throw new OperationCanceledException(); }
     // While it builds it stops for a breath far more often than anyone can see: ten times a second is enough, each costs up to a sixtieth.
-    static readonly System.Diagnostics.Stopwatch turn = System.Diagnostics.Stopwatch.StartNew(), breath = System.Diagnostics.Stopwatch.StartNew(); static volatile bool building;
-    static void Breath() { building = true; if (breath.ElapsedMilliseconds >= 100) Rest(); }
+    static readonly System.Diagnostics.Stopwatch turn = System.Diagnostics.Stopwatch.StartNew(), breath = System.Diagnostics.Stopwatch.StartNew();
+    static bool breathed; static void Breath() { if (!breathed) { breathed = true; Mark("code ready"); } if (breath.ElapsedMilliseconds >= 100) Rest(); }
     static double Lately() { double t = turn.Elapsed.TotalMilliseconds; if (t < 30) return 0; turn.Restart(); return t; }
     public static void Fault(Exception e) { while (e.InnerException != null) e = e.InnerException; if (e is OperationCanceledException) return; Faults++; string s = e.ToString(); if (s == LastFault) return; LastFault = s; Debug.LogError("game: " + s); try { Page.Tell("error", new Obj().Put(N.message, e.Message).Put(N.filename, "").Put(N.lineno, 0)); } catch (Exception) { } }
     // The page is loaded afresh, as in a browser: after another save was picked, for one.
@@ -48,15 +49,12 @@ namespace Wisp {
     // ---------- Unity's side ----------
     void Update() {
       if (waiting) { bool ok = Playing ? done.Wait(250) : done.Wait(0); if (!ok) return; waiting = false; Take(); }
-      Memory(); if (dirty) Save(); Controls.Read(); Rumble(); double d = Step > 0 ? Step * 1000 : Math.Min(0.25, Time.unscaledDeltaTime) * 1000; ms = d; asked = false; waiting = true; go.Release();
+      if (dirty) Save(); Controls.Read(); Rumble(); double d = Step > 0 ? Step * 1000 : Math.Min(0.25, Time.unscaledDeltaTime) * 1000; ms = d; asked = false; waiting = true; go.Release();
       if (Playing && !Ahead && done.Wait(250)) { waiting = false; Take(); } }
-    // Building a world leaves far more rubbish than it keeps, and every clean-up stops the game to look through all it holds. So there is none while it builds, as long as there is room.
-    static bool calm; static readonly bool always = Array.IndexOf(Environment.GetCommandLineArgs(), "-cleanups") >= 0; static long room;
-    static void Memory() { if (room == 0) room = Math.Min(1800, Report.Limit * 2 / 5) << 20; bool now = !always && (building || !Playing) && GC.GetTotalMemory(false) < room; if (now == calm) return; calm = now; GarbageCollector.GCMode = now ? GarbageCollector.Mode.Disabled : GarbageCollector.Mode.Enabled; if (!now) GC.Collect(); } // one, at the end, instead of dozens
-    public static string Loading => Lib.Saves.kept.TryGetValue("wispwild-report", out var s) ? s : ""; // what the game itself wrote down about its last start
+    public static string Loading { get { lock (marks) return string.Join(", ", marks) + " | " + (Lib.Saves.kept.TryGetValue("wispwild-report", out var s) ? s : ""); } } // what the game itself wrote down about its last start
     public static bool Ahead; // on: the game works out the next moment while Unity draws this one. Faster on many slow cores, a frame later on the screen
     void Take() {
-      Playing = Page.It.Get(N.__G).o is Obj g && J.T(g.Get(N.ready)); lock (gone) { gone2.AddRange(gone); gone.Clear(); } foreach (var x in gone2) { if (x is Three.Material m) Paint.Gone(m); else if (x is Three.Texture t) Pictures.Gone(t); } gone2.Clear();
+      bool was = Playing; Playing = Page.It.Get(N.__G).o is Obj g && J.T(g.Get(N.ready)); if (Playing && !was) Mark("playing"); lock (gone) { gone2.AddRange(gone); gone.Clear(); } foreach (var x in gone2) { if (x is Three.Material m) Paint.Gone(m); else if (x is Three.Texture t) Pictures.Gone(t); } gone2.Clear();
       if (asked && scene != null) { asked = false; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); try { Picture.Draw(scene, shown, camera); } catch (Exception e) { Fault(e); } StageMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; }
       PageView.Take(); After?.Invoke(); }
 
