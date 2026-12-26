@@ -43,6 +43,8 @@ public static readonly Cls Voyage_21 = new Cls("Voyage");
 static Arr kept201;
 static Arr kept202;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_14 = default(Val); SUN_GATE_15 = default(double); WORLDS_16 = default(Val); SUN_W_17 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

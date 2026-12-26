@@ -44,7 +44,7 @@ namespace Wisp {
     static double Lately() { double t = turn.Elapsed.TotalMilliseconds; if (t < 30) return 0; turn.Restart(); return t; }
     public static void Fault(Exception e) { while (e.InnerException != null) e = e.InnerException; if (e is OperationCanceledException) return; Faults++; string s = e.ToString(); if (s == LastFault) return; LastFault = s; Debug.LogError("game: " + s); try { Page.Tell("error", new Obj().Put(N.message, e.Message).Put(N.filename, "").Put(N.lineno, 0)); } catch (Exception) { } }
     // The page is loaded afresh, as in a browser: after another save was picked, for one.
-    static void Clear() { All.Again(); Lib.Forget(); Page.Forget(); Js.AudioContext.Install(); }
+    static void Clear() { All.Again(); Lib.Forget(); Page.Forget(); Js.AudioContext.Install(); scene = null; shown = null; camera = null; asked = false; lock (gone) gone.Clear(); afresh = true; } static bool afresh;
 
     // ---------- Unity's side ----------
     void Update() {
@@ -54,7 +54,7 @@ namespace Wisp {
     public static string Loading { get { lock (marks) return string.Join(", ", marks) + " | " + (Lib.Saves.kept.TryGetValue("wispwild-report", out var s) ? s : ""); } } // what the game itself wrote down about its last start
     public static bool Ahead; // on: the game works out the next moment while Unity draws this one. Faster on many slow cores, a frame later on the screen
     void Take() {
-      bool was = Playing; Playing = Page.It.Get(N.__G).o is Obj g && J.T(g.Get(N.ready)); if (Playing && !was) Mark("playing"); lock (gone) { gone2.AddRange(gone); gone.Clear(); } foreach (var x in gone2) { if (x is Three.Material m) Paint.Gone(m); else if (x is Three.Texture t) Pictures.Gone(t); } gone2.Clear();
+      if (afresh) { afresh = false; Stage.Clear(); PageView.Clear(); } bool was = Playing; Playing = Page.It.Get(N.__G).o is Obj g && J.T(g.Get(N.ready)); if (Playing && !was) Mark("playing"); lock (gone) { gone2.AddRange(gone); gone.Clear(); } foreach (var x in gone2) { if (x is Three.Material m) Paint.Gone(m); else if (x is Three.Texture t) Pictures.Gone(t); } gone2.Clear();
       if (asked && scene != null) { asked = false; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); try { Picture.Draw(scene, shown, camera); } catch (Exception e) { Fault(e); } StageMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; }
       PageView.Take(); After?.Invoke(); }
 

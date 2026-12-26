@@ -19,6 +19,8 @@ static readonly Lit L8 = new Lit(N.n, N.color, N.speed, N.life, N.size);
 public static double DRIP_7;
 public static readonly Cls Scalehouse_8 = new Cls("Scalehouse");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; DRIP_7 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 M_shaders.Init();

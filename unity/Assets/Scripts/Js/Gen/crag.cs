@@ -17,6 +17,8 @@ public static Val cache_15;
 public static Val hsl_16;
 public static Val one_17;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; LIP_10 = default(Val); rockMat_13 = default(Val); cache_15 = default(Val); hsl_16 = default(Val); one_17 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_shaders.Init();
 Main();

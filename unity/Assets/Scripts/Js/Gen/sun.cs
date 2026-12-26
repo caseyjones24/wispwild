@@ -44,6 +44,8 @@ public static readonly Cls Sun_32 = new Cls("Sun");
 public static Val KEEPER_AFTER_33;
 static Arr kept172;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_20 = default(Val); CELL_21 = default(double); BEAM_Y_22 = default(double); SCALE_W_23 = default(double); COURTS_25 = default(Val); beamMat_26 = default(Val); beamGeo_27 = default(Val); KEEPER_AFTER_33 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_story.Init();
 M_world.Init();

@@ -25,6 +25,8 @@ public static double RAFT_R_20;
 public static double RING_R_21;
 public static readonly Cls Grotto_23 = new Cls("Grotto");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; FLOOR_16 = default(Val); CALL_SECS_17 = default(double); SURGE_SECS_18 = default(double); HORN_WINDOW_19 = default(double); RAFT_R_20 = default(double); RING_R_21 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

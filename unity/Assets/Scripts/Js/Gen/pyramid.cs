@@ -28,6 +28,8 @@ public static double NSTEP_12;
 public static double NSHELF_13;
 public static readonly Cls Pyramid_14 = new Cls("Pyramid");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_9 = default(double); F2_10 = default(double); WET_SECS_11 = default(double); NSTEP_12 = default(double); NSHELF_13 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

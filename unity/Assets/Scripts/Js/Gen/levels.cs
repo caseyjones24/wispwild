@@ -16,6 +16,8 @@ public static double HIDDEN_8;
 public static Val current_11;
 public static Val LOOK_15;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; box_5 = default(Val); c_6 = default(Val); sz_7 = default(Val); HIDDEN_8 = default(double); current_11 = default(Val); LOOK_15 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 Main();

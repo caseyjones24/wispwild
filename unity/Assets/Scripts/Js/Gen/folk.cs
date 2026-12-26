@@ -57,6 +57,8 @@ public static readonly Cls Folk_20 = new Cls("Folk");
 static Arr kept70;
 static Arr kept71;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_15 = default(Val); v3f_16 = default(Val); FOLK_17 = default(Val); IRIS_COL_18 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

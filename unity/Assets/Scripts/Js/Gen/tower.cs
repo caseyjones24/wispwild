@@ -28,6 +28,8 @@ public static Val SPIN_19;
 public static Val v3_20;
 public static readonly Cls Tower_21 = new Cls("Tower");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; FLOOR_18 = default(Val); SPIN_19 = default(Val); v3_20 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

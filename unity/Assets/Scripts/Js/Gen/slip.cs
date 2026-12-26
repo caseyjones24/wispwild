@@ -44,6 +44,8 @@ public static readonly Cls Slip_35 = new Cls("Slip");
 static Arr kept152;
 static Arr kept153;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; STEP_20 = default(double); LEAN_V_21 = default(double); WALK_22 = default(double); SLUMP_T_23 = default(double); RISE_T_24 = default(double); COL_R_25 = default(double); MOUND_26 = default(double); SOFT_27 = default(double); BAKED_28 = default(double); v3_29 = default(Val); v4_30 = default(Val); q4_31 = default(Val); ax_32 = default(Val); WAYS_33 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

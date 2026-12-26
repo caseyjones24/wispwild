@@ -70,6 +70,8 @@ static Arr kept38;
 static Val V_3_c; public static Val V_3_v { get { if (!J.NN(V_3_c)) V_3_c = J.F3((_, a0, a1, a2) => V_3(a0, a1, a2)); return V_3_c; } }
 static Val egg_8_c; public static Val egg_8_v { get { if (!J.NN(egg_8_c)) egg_8_c = J.F6((_, a0, a1, a2, a3, a4, a5) => egg_8(J.N(a0), J.N(a1), J.N(a2), a3, a4, a5)); return egg_8_c; } }
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; TAU_5 = default(double); eyeBall_15 = default(Val); glint_16 = default(Val); FRIENDS_18 = default(Val); BEASTS_24 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_shaders.Init();
 Main();

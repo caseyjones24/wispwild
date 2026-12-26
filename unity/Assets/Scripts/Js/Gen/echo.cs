@@ -37,6 +37,8 @@ public static double GEYSER_20;
 public static Val v3_21;
 public static readonly Cls Echo_22 = new Cls("Echo");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; ECHO_T_18 = default(double); TWIN_19 = default(double); GEYSER_20 = default(double); v3_21 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

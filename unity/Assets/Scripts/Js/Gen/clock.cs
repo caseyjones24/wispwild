@@ -36,6 +36,8 @@ public static readonly Cls Clock_25 = new Cls("Clock");
 static Arr kept43;
 static Arr kept44;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_16 = default(Val); TOWER_R_17 = default(double); TOWER_H_18 = default(double); COGS_19 = default(double); LIFT_SPEED_20 = default(double); ARM_W_21 = default(double); SPIN_22 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

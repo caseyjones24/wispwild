@@ -12,6 +12,8 @@ static readonly Lit L1 = new Lit(N.name, N.test);
 public static Val FEATS_1;
 public static readonly Cls Feats_2 = new Cls("Feats");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; FEATS_1 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 Main();
 }

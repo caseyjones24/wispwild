@@ -38,6 +38,8 @@ public static readonly Cls Atlas_23 = new Cls("Atlas");
 static Arr kept1;
 static Arr kept2;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; WORLD_NAME_13 = default(Val); WORLD_IDS_14 = default(Val); worldOfLevel_15 = default(Val); TINT_16 = default(Val); ROAD_TINT_17 = default(Val); LABEL_18 = default(Val); TASK_19 = default(Val); WISP_ON_20 = default(Val); WISP_COL_21 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_story.Init();
 M_world.Init();

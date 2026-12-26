@@ -14,6 +14,8 @@ public static Val state_2;
 public static Val ACTIONS_3;
 public static Val input_9;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; keys_1 = default(Val); state_2 = default(Val); ACTIONS_3 = default(Val); input_9 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 Main();
 }

@@ -88,6 +88,9 @@ namespace Wisp {
       for (int i = roots.Count - 1; i >= 0; i--) { var w = roots[i]; if (w.seen != Now && w.on && w.t.parent == holder) w.Show(false); }
       for (int n = Mathf.Min(40, roots.Count); n > 0 && roots.Count > 0; n--) { if (++sweep >= roots.Count) sweep = 0; var w = roots[sweep]; if (w.seen != Now && w.o.parent == null) w.Drop(); } }
 
+    // The game begins again: everything of the last one goes, its surfaces and pictures too. What was read from files stays, the next one asks for the same.
+    public static void Clear() { for (int i = roots.Count - 1; i >= 0; i--) roots[i].Drop(); roots.Clear(); late.Clear(); foreach (var t in scenes.Values) if (t) Object.Destroy(t.gameObject); scenes.Clear(); shown = null; Sun = null; Sky = null; Scene = null; sweep = 0; Paint.Clear(); Pictures.Clear(); }
+
     // A world that was left behind: its Unity objects go, the game keeps its own. They are made again on the way back.
     public static void Leave() { for (int i = roots.Count - 1; i >= 0; i--) if (!roots[i].on && roots[i].seen < Now - 120) roots[i].Drop(); Resources.UnloadUnusedAssets(); }
   }

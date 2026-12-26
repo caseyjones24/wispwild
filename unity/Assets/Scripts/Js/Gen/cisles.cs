@@ -64,6 +64,8 @@ static Arr kept41;
 static Arr kept42;
 static Val runGeo_32_c; public static Val runGeo_32_v { get { if (!J.NN(runGeo_32_c)) runGeo_32_c = J.F1((_, a0) => runGeo_32(a0)); return runGeo_32_c; } }
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_20 = default(Val); RUNS_22 = default(Val); STEP_23 = default(double); SPOUT_H_24 = default(Val); MESA_H_25 = default(double); MESA_R_26 = default(double); COL_R_27 = default(double); RUN_W_28 = default(double); FROZEN_29 = default(double); CYCLE_30 = default(double); LEAP_31 = default(double); GEO_33 = default(Val); LAKE_R_34 = default(double); BELL_ISLETS_35 = default(Val); MID_ISLET_36 = default(Val); NESTS_37 = default(Val); CREEK_38 = default(Val); SPIRE_39 = default(Val); LAKE_ISLE_42 = default(string); cBody_43 = default(Val); cEyes_44 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

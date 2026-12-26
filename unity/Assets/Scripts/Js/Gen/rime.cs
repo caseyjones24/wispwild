@@ -44,6 +44,8 @@ public static readonly Cls Rime_35 = new Cls("Rime");
 static Arr kept133;
 static Arr kept134;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_21 = default(Val); WARM_SECS_22 = default(double); GUST_DRAIN_23 = default(double); BOWL_SECS_24 = default(double); LEDGE_SECS_25 = default(double); FLOE_SECS_26 = default(double); MAX_ICE_27 = default(double); STONES_28 = default(Val); BOWLS_29 = default(Val); FIRES_30 = default(Val); SPRING_31 = default(Val); GUST_32 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

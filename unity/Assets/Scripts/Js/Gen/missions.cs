@@ -33,6 +33,8 @@ static Arr kept121;
 static Arr kept122;
 static Arr kept123;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; MISSIONS_12 = default(Val); ISLES_13 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_entities.Init();

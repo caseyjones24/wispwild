@@ -31,6 +31,8 @@ public static Val FREED_18;
 public static Val GIVEN_19;
 public static readonly Cls Story_20 = new Cls("Story");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; WHO_12 = default(Val); CHAPTERS_13 = default(Val); PAGES_14 = default(Val); TURNS_15 = default(Val); LATER_16 = default(Val); MORNING_17 = default(Val); FREED_18 = default(Val); GIVEN_19 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

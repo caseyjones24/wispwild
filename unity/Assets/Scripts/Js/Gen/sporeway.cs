@@ -14,6 +14,8 @@ public static double F2_4;
 public static double TOP_5;
 public static readonly Cls Sporeway_6 = new Cls("Sporeway");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_3 = default(double); F2_4 = default(double); TOP_5 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 Main();

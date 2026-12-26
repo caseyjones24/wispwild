@@ -36,6 +36,8 @@ public static Val CLOUDS_31;
 public static readonly Cls Storm_32 = new Cls("Storm");
 static Arr kept171;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_22 = default(Val); THUNDER_SECS_23 = default(double); RISE_24 = default(double); SINK_25 = default(double); LIFT_H_26 = default(double); BOUND_27 = default(double); STRIKE_EVERY_28 = default(double); RODS_29 = default(Val); BOWLS_30 = default(Val); CLOUDS_31 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_flora.Init();

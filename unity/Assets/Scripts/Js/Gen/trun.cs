@@ -65,6 +65,8 @@ static Arr kept198;
 static Arr kept199;
 static Arr kept200;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; GR_19 = default(double); FRIC_20 = default(double); STATIC_21 = default(double); STEAM_T_22 = default(double); STEAM_V_23 = default(double); STEAM_A_24 = default(double); PUSH_25 = default(double); VMAX_26 = default(double); KICK_UP_27 = default(double); KICK_H_28 = default(double); THROW_V_29 = default(double); RAIL_H_30 = default(double); FLOOR_31 = default(double); CART_R_32 = default(double); STEP_33 = default(double); RAIL_34 = default(Val); v3_35 = default(Val); v4_36 = default(Val); q4_37 = default(Val); m4_38 = default(Val); sc3_39 = default(Val); up3_40 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

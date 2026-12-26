@@ -22,6 +22,8 @@ public static Val cA_13;
 public static Val cB_14;
 public static readonly Cls Backdrop_17 = new Cls("Backdrop");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; FINE_9 = default(Val); D_10 = default(double); ELEV_11 = default(double); tmp_12 = default(Val); cA_13 = default(Val); cB_14 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_voyage.Init();

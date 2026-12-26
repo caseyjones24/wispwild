@@ -29,6 +29,8 @@ public static double MAX_GLASS_26;
 public static readonly Cls Dune_27 = new Cls("Dune");
 static Arr kept48;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_22 = default(Val); PATCH_R_23 = default(double); WET_SECS_24 = default(double); SINK_SECS_25 = default(double); MAX_GLASS_26 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_flora.Init();

@@ -25,6 +25,8 @@ public static double F2_11;
 public static double LEAF_DY_12;
 public static readonly Cls Thornkeep_13 = new Cls("Thornkeep");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_10 = default(double); F2_11 = default(double); LEAF_DY_12 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

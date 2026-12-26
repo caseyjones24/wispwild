@@ -26,6 +26,8 @@ public static Val WHITE_16;
 public static readonly Cls Flame_19 = new Cls("Flame");
 public static readonly Cls HeroLook_20 = new Cls("HeroLook");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; HERO_SCALE_9 = default(double); q1_10 = default(Val); q2_11 = default(Val); e1_12 = default(Val); v1_13 = default(Val); v2_14 = default(Val); UNIT_15 = default(Val); WHITE_16 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_shaders.Init();
 M_fx.Init();

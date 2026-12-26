@@ -41,6 +41,8 @@ static Arr kept46;
 static Arr kept47;
 static Val join_30_c; public static Val join_30_v { get { if (!J.NN(join_30_c)) join_30_c = J.FN((_, v_) => join_30(v_)); return join_30_c; } }
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; CELL_21 = default(double); taken_22 = default(Val); W_32 = default(Val); PIECES_36 = default(Val); CORNERS_37 = default(Val); KINDS_38 = default(Val); LEAFY_39 = default(Val); GREEN_40 = default(Val); PET_41 = default(Val); GROWS_42 = default(Val); GROVES_43 = default(Val); geos_44 = default(Val); mats_45 = default(Val); stuff_46 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

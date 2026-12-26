@@ -59,6 +59,8 @@ static Arr kept223;
 static Arr kept224;
 static Arr kept225;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; WANDER_20 = default(double); LURE_V_21 = default(double); FLEE_V_22 = default(double); SHY_V_23 = default(double); SHY_R_24 = default(double); FLEE_R_25 = default(double); WOLF_R_26 = default(double); PUDDLE_T_27 = default(double); TROUGH_T_28 = default(double); REACH_29 = default(double); DRAG_30 = default(double); PUSH_31 = default(double); RISE_32 = default(double); LIFT_H_33 = default(double); SINK_34 = default(double); BOUNCE_35 = default(double); HOT_R_36 = default(double); DEN_T_37 = default(double); LUMB_38 = default(Val); v3_39 = default(Val); v4_40 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

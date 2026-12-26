@@ -45,6 +45,8 @@ public static Val turfGeo_23;
 public static readonly Cls Spells_24 = new Cls("Spells");
 static Arr kept169;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_13 = default(Val); v3b_14 = default(Val); COOLDOWN_15 = default(Val); rockM_17 = default(Val); turfM_18 = default(Val); colGeos_21 = default(Val); turfGeo_23 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

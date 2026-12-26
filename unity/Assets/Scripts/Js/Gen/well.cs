@@ -17,6 +17,8 @@ static readonly Lit L6 = new Lit(N.n, N.color, N.speed, N.life, N.size, N.up);
 static readonly Lit L7 = new Lit(N.html, N.act);
 public static readonly Cls Well_14 = new Cls("Well");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

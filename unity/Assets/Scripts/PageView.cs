@@ -38,6 +38,7 @@ namespace Wisp {
       mat.SetTexture("_Marks", marks); mat.SetTexture("_Ramp", ramps); mat.SetVector("_Page", new Vector4(w, h, Web.Atlas.Size, Web.Ramps.Rows)); list.Clear(); list.SetRenderTarget(shown); list.ClearRenderTarget(false, true, Color.clear);
       for (int i = 0; i < Parts; i++) { var c = Web.Cuts[i]; int to = Mathf.Min(c.to, n); if (to <= c.from) break; mesh.SetSubMesh(i, new SubMeshDescriptor(c.from * 6, (to - c.from) * 6) { firstVertex = 0, vertexCount = n * 4 }, Quiet); one.Clear(); if (c.pic != null) one.SetTexture("_Pic", Painted(c.pic)); list.DrawMesh(mesh, Matrix4x4.identity, mat, i, 0, one); }
       Graphics.ExecuteCommandBuffer(list); mat.SetTexture("_PageTex", shown); if (pics.Count > 24) { foreach (var p in pics) if (Redrawn - p.Value.seen > 2) gone.Add(p.Key); foreach (var g in gone) { Destroy(pics[g].t); pics.Remove(g); } gone.Clear(); } }
+    public static void Clear() { foreach (var p in pics.Values) Destroy(p.t); pics.Clear(); }
     // What the game painted on a canvas of its own (the map and its key).
     static Texture2D Painted(Ctx2D c) { if (!pics.TryGetValue(c, out var p)) pics[c] = p = new Pic(); p.seen = Redrawn; int w = Mathf.Max(1, c.W), h = Mathf.Max(1, c.H); if (p.t == null || p.t.width != w || p.t.height != h) { if (p.t) Destroy(p.t); p.t = Tex(w, h, TextureFormat.RGBA32); p.version = -1; } if (p.version != c.Version && c.Pixels.Length == w * h * 4) { p.version = c.Version; p.t.LoadRawTextureData(c.Pixels); p.t.Apply(false); } return p.t; }
 

@@ -28,6 +28,8 @@ public static double MESA_R_21;
 public static double LEAF_DY_22;
 public static readonly Cls Bloom_24 = new Cls("Bloom");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_19 = default(Val); MESA_H_20 = default(double); MESA_R_21 = default(double); LEAF_DY_22 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

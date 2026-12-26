@@ -22,6 +22,8 @@ public static double STREAM_12;
 public static readonly Cls Mill_13 = new Cls("Mill");
 static Arr kept120;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_9 = default(double); F2_10 = default(double); TOP_11 = default(double); STREAM_12 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 M_shaders.Init();

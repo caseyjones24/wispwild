@@ -18,6 +18,7 @@ namespace Wisp {
     static Paint Of(Three.Material o, int kind) { if (!all.TryGetValue((o, kind), out var p)) { all[(o, kind)] = p = new Paint(o, kind); if (!kinds.TryGetValue(o, out var l)) kinds[o] = l = new List<int>(); l.Add(kind); } return p; }
     // The game threw a surface away.
     public static void Gone(Three.Material o) { if (!kinds.TryGetValue(o, out var l)) return; foreach (int k in l) { if (all.TryGetValue((o, k), out var p)) UnityEngine.Object.Destroy(p.m); all.Remove((o, k)); } kinds.Remove(o); }
+    public static void Clear() { foreach (var p in all.Values) UnityEngine.Object.Destroy(p.m); all.Clear(); kinds.Clear(); everywhere.Clear(); }
 
     Paint(Three.Material o, int kind) { this.o = o; this.kind = kind; Choose(); }
 
@@ -65,6 +66,7 @@ namespace Wisp {
     // How the picture lies on the shape: size first, then the shift.
     public static Vector4 Place(Three.Texture t) => new Vector4((float)t.repeat.x, (float)t.repeat.y, (float)t.offset.x, (float)t.offset.y);
     public static void Gone(Three.Texture t) { if (all.TryGetValue(t, out var p)) { if (p.t != null && !p.shared) UnityEngine.Object.Destroy(p.t); all.Remove(t); } }
+    public static void Clear() { foreach (var p in all.Values) if (p.t != null && !p.shared) UnityEngine.Object.Destroy(p.t); all.Clear(); }
     public static Texture Of(Three.Texture t) { if (!all.TryGetValue(t, out var p)) all[t] = p = new Pic(); var from = t.source.data.o; if (p.t != null && p.version == t.version && ReferenceEquals(p.from, from)) return p.t; p.version = t.version; p.from = from; Make(t, p); return p.t; }
     static void Make(Three.Texture t, Pic p) {
       if (t.source.data.o is El e && e.Do(N.getContext, 1, "2d", default, default, default, null).o is Ctx2D c) { Flat(t, p, c.W, c.H, TextureFormat.RGBA32, c.Pixels, 4); return; }

@@ -18,6 +18,8 @@ public static double MAX_WORN_4;
 public static Val BY_GUARD_5;
 public static readonly Cls Charms_6 = new Cls("Charms");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; CHARMS_3 = default(Val); MAX_WORN_4 = default(double); BY_GUARD_5 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_audio.Init();
 Main();

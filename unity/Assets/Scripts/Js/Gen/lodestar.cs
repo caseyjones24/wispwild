@@ -32,6 +32,8 @@ public static readonly Cls Lodestar_21 = new Cls("Lodestar");
 static Arr kept113;
 static Arr kept114;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_10 = default(double); F2_11 = default(double); TOP_12 = default(double); R1_13 = default(double); R2_14 = default(double); RT_15 = default(double); NEEDLE_R_16 = default(double); ARM_R_17 = default(double); DOCK_R_18 = default(double); RUNG_H_19 = default(double); v3_20 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 M_shaders.Init();

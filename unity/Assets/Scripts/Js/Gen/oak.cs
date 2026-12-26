@@ -30,6 +30,8 @@ public static double DOUSE_T_18;
 public static double HEAT_EVERY_19;
 public static readonly Cls Oak_20 = new Cls("Oak");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_11 = default(double); F2_12 = default(double); TOP_13 = default(double); R1_14 = default(double); R2_15 = default(double); RT_16 = default(double); TR_17 = default(double); DOUSE_T_18 = default(double); HEAT_EVERY_19 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 M_shaders.Init();

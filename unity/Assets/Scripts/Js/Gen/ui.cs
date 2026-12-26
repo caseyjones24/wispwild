@@ -28,6 +28,8 @@ public static double bannerTimer_13;
 public static Val dlg_14;
 public static Val ui_15;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; VIEW_BTN_4 = default(string); DPAD_UP_5 = default(string); DPAD_DOWN_6 = default(string); WISP_INFO_7 = default(Val); COMBO_INFO_8 = default(Val); lastHearts_9 = default(string); lastSlots_10 = default(Val); objTimer_11 = default(Val); hintTimer_12 = default(Val); bannerTimer_13 = default(double); dlg_14 = default(Val); ui_15 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_audio.Init();
 Main();

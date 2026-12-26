@@ -23,6 +23,8 @@ static readonly Lit L12 = new Lit(N.html, N.act);
 public static Val FLOOR_16;
 public static readonly Cls Vault_17 = new Cls("Vault");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; FLOOR_16 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

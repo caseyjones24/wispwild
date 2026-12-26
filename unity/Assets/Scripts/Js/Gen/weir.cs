@@ -59,6 +59,8 @@ static Arr kept215;
 static Arr kept216;
 static Arr kept217;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; EASE_22 = default(double); LOCK_H_23 = default(double); FILL_24 = default(double); DRAIN_25 = default(double); FLUME_V_26 = default(double); STEAM_T_27 = default(double); STEAM_H_28 = default(double); WHEEL_Q_29 = default(double); FLOAT_Q_30 = default(double); PIECE_31 = default(double); v3_32 = default(Val); v4_33 = default(Val); m4_34 = default(Val); q4_35 = default(Val); s3_36 = default(Val); UP_37 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_flora.Init();

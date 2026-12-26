@@ -47,6 +47,8 @@ public static Val bladeP_31;
 public static Val bladeI_32;
 static Val patchLit_16_c; public static Val patchLit_16_v { get { if (!J.NN(patchLit_16_c)) patchLit_16_c = J.F1((_, a0) => patchLit_16(a0)); return patchLit_16_c; } }
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; MAX_LIT_2 = default(double); U_3 = default(Val); LIT_PARS_4 = default(string); SEASON_5 = default(Val); SEASON_PARS_6 = default(string); DETAIL_8 = default(Val); noiseTex_11 = default(Val); NOISE3_13 = default(string); SOFT_14 = default(string); EDGE_15 = default(string); BUMP_18 = default(string); CELL_19 = default(string); GROUND_20 = default(Val); CLIFF_21 = default(Val); HIDE_24 = default(string); SKY_27 = default(Val); PATCH_30 = default(double); bladeP_31 = default(Val); bladeI_32 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 Main();
 }

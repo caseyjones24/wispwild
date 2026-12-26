@@ -23,6 +23,8 @@ public static Val v3_21;
 public static Val FLOOR_22;
 public static readonly Cls Spire_23 = new Cls("Spire");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_21 = default(Val); FLOOR_22 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

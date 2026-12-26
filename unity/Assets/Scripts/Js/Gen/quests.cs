@@ -44,6 +44,8 @@ public static readonly Cls Sapling_28 = new Cls("Sapling");
 public static readonly Cls Boulder_29 = new Cls("Boulder");
 public static readonly Cls Quests_30 = new Cls("Quests");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_14 = default(Val); BLOSSOMS_PER_HEART_16 = default(double); KIND_18 = default(Val); ringGeo_24 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

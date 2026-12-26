@@ -29,6 +29,8 @@ public static double MOON_GRAV_24;
 public static readonly Cls Moon_25 = new Cls("Moon");
 static Arr kept124;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_20 = default(Val); LIGHT_R_21 = default(double); LANTERN_R_22 = default(double); STEP_23 = default(double); MOON_GRAV_24 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

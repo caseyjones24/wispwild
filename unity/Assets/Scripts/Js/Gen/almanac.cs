@@ -27,6 +27,8 @@ public static double FILL_V_13;
 public static Val v3_14;
 public static readonly Cls Almanac_16 = new Cls("Almanac");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_10 = default(double); F2_11 = default(double); TOP_12 = default(double); FILL_V_13 = default(double); v3_14 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 M_shaders.Init();

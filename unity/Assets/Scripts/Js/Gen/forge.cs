@@ -28,6 +28,8 @@ public static double CELL_R_20;
 public static Val v3_21;
 public static readonly Cls Forge_22 = new Cls("Forge");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; FLOOR_16 = default(Val); COOL_SECS_17 = default(double); FREEZE_SECS_18 = default(double); BLAST_SECS_19 = default(double); CELL_R_20 = default(double); v3_21 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

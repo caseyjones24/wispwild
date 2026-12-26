@@ -15,6 +15,8 @@ public static Val EVO_5;
 public static Val BASE_6;
 public static readonly Cls Bond_7 = new Cls("Bond");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; EVO_5 = default(Val); BASE_6 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_audio.Init();
 M_input.Init();

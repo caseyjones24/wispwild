@@ -120,6 +120,8 @@ static Arr kept61;
 static Arr kept62;
 static Arr kept63;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_31 = default(Val); v3b_32 = default(Val); WISP_COL_33 = default(Val); beaconGeo_34 = default(Val); wispGeo_36 = default(Val); WISP_SKIN_39 = default(Val); WISP_SKIN2_40 = default(Val); eyeG_41 = default(Val); lookV_45 = default(Val); MOTE_CAP_47 = default(double); sparkTex_54 = default(Val); gloomGeo_62 = default(Val); eyeGeo_63 = default(Val); sulkL_64 = default(Val); sulkR_65 = default(Val); footGeo_66 = default(Val); iceGeo_67 = default(Val); ice0_68 = default(Val); hornGeo_71 = default(Val); shellLip_72 = default(Val); shellG_73 = default(Val); wingBody_76 = default(Val); wingG_77 = default(Val); orbGeo_79 = default(Val); ringGeo_80 = default(Val); daisGeo_84 = default(Val); gemGeo_85 = default(Val); steleGeo_86 = default(Val); glyphGeo_87 = default(Val); kq1_90 = default(Val); kq2_91 = default(Val); kq3_92 = default(Val); ke_93 = default(Val); kv_94 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_cast.Init();
 M_hero.Init();

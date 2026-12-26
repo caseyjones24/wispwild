@@ -34,6 +34,8 @@ public static Val v3_27;
 public static Val v3t_28;
 public static readonly Cls Player_29 = new Cls("Player");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; SPRINT_13 = default(double); LONG_V_14 = default(double); LONG_UP_15 = default(double); KICK_UP_16 = default(double); KICK_OUT_17 = default(double); POUND_V_18 = default(double); POUND_R_19 = default(double); RUN_20 = default(double); GLIDE_SPEED_21 = default(double); JUMP_V_22 = default(double); G_UP_23 = default(double); G_DOWN_24 = default(double); GLIDE_SINK_25 = default(double); DODGE_V_26 = default(double); v3_27 = default(Val); v3t_28 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_fx.Init();

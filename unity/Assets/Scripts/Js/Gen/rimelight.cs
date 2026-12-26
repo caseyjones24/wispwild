@@ -34,6 +34,8 @@ public static readonly Cls Rimelight_19 = new Cls("Rimelight");
 static Arr kept135;
 static Arr kept136;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; LIFT_V_11 = default(double); STEPS_12 = default(double); STEP_R_13 = default(double); STAIR_R_14 = default(double); SPIRE_R_15 = default(double); TOP_R_16 = default(double); STEP_T_17 = default(double); v3_18 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 M_shaders.Init();

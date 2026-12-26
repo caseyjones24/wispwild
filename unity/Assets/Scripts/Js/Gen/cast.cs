@@ -90,6 +90,8 @@ public static Val eye_42;
 public static Val HERO_STAGES_43;
 static Val bodyOf_28_c; public static Val bodyOf_28_v { get { if (!J.NN(bodyOf_28_c)) bodyOf_28_c = J.FN((_, v_) => bodyOf_28(v_)); return bodyOf_28_c; } }
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; BOOK_4 = default(Val); FULL_5 = default(Val); LITE_6 = default(Val); RIG_7 = default(Val); ENV_8 = default(Val); BIND_9 = default(Val); tmp_10 = default(Val); q1_11 = default(Val); e1_12 = default(Val); book_14 = default(Val); bodyMats_16 = default(Val); EYE_18 = default(string); MATK_20 = default(Val); BASE_21 = default(Val); BOOK_K_29 = default(Val); SK_30 = default(Val); NAVY_32 = default(double); LOOKS_34 = default(Val); EVERYONE_35 = default(Val); HEAD_37 = default(Val); DRESS_38 = default(Val); GOLD_39 = default(Val); KIT_40 = default(Val); man_41 = default(Val); eye_42 = default(Val); HERO_STAGES_43 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_shaders.Init();
 Main();

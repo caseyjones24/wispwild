@@ -34,6 +34,8 @@ public static readonly Cls Plot_24 = new Cls("Plot");
 public static readonly Cls Home_25 = new Cls("Home");
 static Arr kept97;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_17 = default(Val); VILLAGERS_19 = default(Val); CRITTERS_20 = default(Val); SHOP_21 = default(Val); TRIAL_NAMES_22 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_beasts.Init();
 M_world.Init();

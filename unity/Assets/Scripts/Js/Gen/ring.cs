@@ -44,6 +44,8 @@ public static readonly Cls Ring_28 = new Cls("Ring");
 static Arr kept137;
 static Arr kept138;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; BIG_18 = default(Val); EYE_19 = default(Val); SINK_20 = default(double); TURN_T_21 = default(double); RAISE_T_22 = default(double); LANE_T_23 = default(double); v3_24 = default(Val); vA_25 = default(Val); vP_26 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

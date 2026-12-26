@@ -33,6 +33,8 @@ static Arr kept100;
 static Arr kept101;
 static Arr kept102;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_8 = default(Val); CINDER_HEARTS_10 = default(Val); WORLDS_11 = default(Val); KNOWN_12 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

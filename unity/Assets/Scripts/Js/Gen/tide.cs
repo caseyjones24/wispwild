@@ -34,6 +34,8 @@ public static readonly Cls Tide_25 = new Cls("Tide");
 static Arr kept187;
 static Arr kept188;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_17 = default(Val); TIDE_T_18 = default(Val); PERIOD_19 = default(Val); DEEP_20 = default(double); STUMPS_21 = default(Val); RAFTS_22 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

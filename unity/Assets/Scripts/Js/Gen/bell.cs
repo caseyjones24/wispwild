@@ -21,6 +21,8 @@ public static double TOP_9;
 public static double STEPS_10;
 public static readonly Cls Bell_11 = new Cls("Bell");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_7 = default(double); F2_8 = default(double); TOP_9 = default(double); STEPS_10 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 M_world.Init();

@@ -33,6 +33,8 @@ public static double SCORCH_27;
 public static Val VENTS_28;
 public static readonly Cls Cinder_31 = new Cls("Cinder");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_18 = default(Val); m4_19 = default(Val); q4_20 = default(Val); sc3_21 = default(Val); up_22 = default(Val); HOT_23 = default(Val); WARN_24 = default(Val); COOL_25 = default(Val); COOL_SECS_26 = default(double); SCORCH_27 = default(double); VENTS_28 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_cisles.Init();

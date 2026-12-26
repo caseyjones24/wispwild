@@ -36,6 +36,8 @@ public static Val KIND_COL_24;
 public static Val KIND_NAME_25;
 public static readonly Cls Prism_26 = new Cls("Prism");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v3_19 = default(Val); LIFT_20 = default(double); STREAM_21 = default(double); SPOUT_22 = default(double); COLUMN_23 = default(double); KIND_COL_24 = default(Val); KIND_NAME_25 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

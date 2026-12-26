@@ -31,6 +31,8 @@ static Arr kept149;
 static Arr kept150;
 static Arr kept151;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; STAMINA_SECS_11 = default(double); BASE_12 = default(double); MAXSP_13 = default(double); MINSP_14 = default(double); CEIL_15 = default(double); v3_16 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_shaders.Init();
 M_world.Init();

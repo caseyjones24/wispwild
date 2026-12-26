@@ -40,6 +40,8 @@ static Arr kept77;
 static Arr kept78;
 static Arr kept79;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_11 = default(double); F2_12 = default(double); TOP_13 = default(double); CALM_T_14 = default(double); STING_R_15 = default(double); HORNETS_16 = default(double); v3_17 = default(Val); m4_18 = default(Val); q4_19 = default(Val); s3_20 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 M_shaders.Init();

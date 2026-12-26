@@ -24,6 +24,8 @@ public static double F2_12;
 public static Val v3_13;
 public static readonly Cls StormTower_14 = new Cls("StormTower");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_11 = default(double); F2_12 = default(double); v3_13 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_fx.Init();

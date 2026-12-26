@@ -57,6 +57,8 @@ public static readonly Cls Gliss_46 = new Cls("Gliss");
 static Arr kept72;
 static Arr kept73;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; CS_20 = default(double); BW_21 = default(double); BH_22 = default(double); SLIDE_V_23 = default(double); NH_24 = default(double); LH_25 = default(double); FLOE_H_26 = default(double); STUD_H_27 = default(double); STUD_T_28 = default(double); MAX_STUD_29 = default(double); STUD_V_30 = default(double); FREEZE_T_31 = default(double); MELT_T_32 = default(double); SINK_T_33 = default(double); BACK_T_34 = default(double); GUST_R_35 = default(double); SLIP_36 = default(double); CAGE_V_37 = default(double); v3_38 = default(Val); cf_39 = default(Val); m4_40 = default(Val); q0_41 = default(Val); sc_42 = default(Val); ps_43 = default(Val); ROCK_44 = default(string); WATER_45 = default(string); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_flora.Init();

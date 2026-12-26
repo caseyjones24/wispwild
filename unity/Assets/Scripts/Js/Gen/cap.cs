@@ -37,6 +37,8 @@ public static Val v3_25;
 public static readonly Cls Cap_26 = new Cls("Cap");
 public static Val SPOTS_28;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; H_20 = default(Val); CR_21 = default(Val); B_22 = default(Val); FLING_23 = default(double); CAPCOL_24 = default(Val); v3_25 = default(Val); SPOTS_28 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_flora.Init();

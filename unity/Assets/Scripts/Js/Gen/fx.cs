@@ -35,6 +35,8 @@ public static Val tv_21;
 public static Val orbGeo_25;
 public static Val beaconT_27;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; MAX_2 = default(double); pos_3 = default(Val); col_4 = default(Val); dat_5 = default(Val); vel_6 = default(Val); life_7 = default(Val); maxLife_8 = default(Val); grav_9 = default(Val); size0_10 = default(Val); drag_11 = default(Val); cursor_12 = default(double); points_13 = default(Val); GLOW_15 = default(Val); tc_18 = default(Val); tp_20 = default(Val); tv_21 = default(Val); orbGeo_25 = default(Val); beaconT_27 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 Main();
 }

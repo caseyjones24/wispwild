@@ -29,6 +29,8 @@ public static Val style_24;
 public static Val wantStyle_25;
 static Arr kept3;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; ctx_1 = default(Val); master_2 = default(Val); musicGain_3 = default(Val); sfxGain_4 = default(Val); reverb_5 = default(Val); started_6 = default(bool); awake_7 = default(double); nextNote_8 = default(Val); step_9 = default(double); noiseBuf_10 = default(Val); PENT_16 = default(Val); moteChain_18 = default(double); moteT_19 = default(Val); CHORDS_ASLEEP_21 = default(Val); CHORDS_AWAKE_22 = default(Val); STYLES_23 = default(Val); style_24 = default(Val); wantStyle_25 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 Main();
 }

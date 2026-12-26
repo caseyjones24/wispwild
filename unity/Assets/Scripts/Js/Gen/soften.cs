@@ -35,6 +35,8 @@ static Arr kept164;
 static Arr kept165;
 static Val softBox_13_c; public static Val softBox_13_v { get { if (!J.NN(softBox_13_c)) softBox_13_c = J.F4((_, a0, a1, a2, a3) => softBox_13(J.N(a0), J.N(a1), J.N(a2), a3)); return softBox_13_c; } }
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; Q_4 = default(double); cache_5 = default(Val); done_6 = default(Val); flat_7 = default(Val); v_8 = default(Val); I_9 = default(Val); TYPES_10 = default(Val); PHI_15 = default(double); FACES_16 = default(Val); balls_18 = default(Val); hsl_25 = default(Val); levelAt_26 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_crag.Init();
 Main();

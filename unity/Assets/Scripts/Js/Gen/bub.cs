@@ -29,6 +29,8 @@ public static double DRAG_23;
 public static Val v3_24;
 public static readonly Cls Bub_25 = new Cls("Bub");
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; RISE_19 = default(double); LIFE_20 = default(double); BR_21 = default(double); PUSH_22 = default(double); DRAG_23 = default(double); v3_24 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
 M_shaders.Init();

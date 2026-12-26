@@ -30,6 +30,8 @@ public static double CORE_11;
 public static readonly Cls Spin_12 = new Cls("Spin");
 static Arr kept170;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; F1_5 = default(double); F2_6 = default(double); TOP_7 = default(double); R1_8 = default(double); R2_9 = default(double); RT_10 = default(double); CORE_11 = default(double); }
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
 M_shaders.Init();

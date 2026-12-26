@@ -35,6 +35,8 @@ static Arr kept67;
 static Arr kept68;
 static Arr kept69;
 internal static bool begun;
+// As before the first start: nothing of the last one is held on to.
+public static void Again() { begun = false; v_4 = default(Val); n_5 = default(Val); a_6 = default(Val); b_7 = default(Val); UP_8 = default(Val); PATCH_18 = default(double); woods_19 = default(Val); LEAVES_21 = default(Val); AUTUMN_24 = default(Val); EVERGREEN_25 = default(Val); SUMMER_26 = default(Val); clumps_30 = default(Val); frond_32 = default(Val); capGeo_35 = default(Val); gillGeo_36 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_shaders.Init();
 Main();
