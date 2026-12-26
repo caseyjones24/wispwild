@@ -6,3 +6,5 @@ Build/
 UserSettings/
 *.csproj
 *.sln
+__pycache__/
+Assets/StreamingAssets/

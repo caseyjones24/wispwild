@@ -1,5 +1,5 @@
 {
-  "modules": ["audio", "post"],
+  "modules": ["post"],
   "numbers": ["x", "y", "z", "yaw", "cy", "life", "y0", "maxHp", "hp", "modeT", "ang", "burnT", "len", "rise", "openT", "sag", "lockT", "offT", "speed", "Lc", "r"],
   "maths": {
     "world.fbm": "x z",
