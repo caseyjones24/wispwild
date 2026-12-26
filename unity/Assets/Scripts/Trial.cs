@@ -27,10 +27,13 @@ namespace Wisp {
     static Val Look(string path) { Val v = Page.It.Get(N.__G); foreach (var k in path.Split('.')) { if (k == "window") { v = Page.It; continue; } v = J.GetK(v, k); if (v.o == null) break; } return v; }
     static float Num(Obj s, string k, float none) { var v = J.GetK(s, k); return v.IsNum ? (float)v.n : none; } static string Str(Obj s, string k) { var v = J.GetK(s, k); return v.o as string; }
 
+    static Arr Steps() => (Arr)Lib.JSON_parse(plan != null ? File.ReadAllText(plan) : Resources.Load<TextAsset>("tour").text).o;
+    // The settings of the first step: the game starts with them at once, or it would be started twice and the first time measured would be that of two.
+    public static string First { get { try { return Str((Obj)Steps().a[0].o, "search") is string q ? "?" + q : ""; } catch (Exception) { return ""; } } }
     IEnumerator Run() {
-      Arr steps; try { steps = (Arr)Lib.JSON_parse(plan != null ? File.ReadAllText(plan) : Resources.Load<TextAsset>("tour").text).o; } catch (Exception e) { Log("FAIL the steps cannot be read: " + e.Message); Application.Quit(1); yield break; }
+      Arr steps; try { steps = Steps(); } catch (Exception e) { Log("FAIL the steps cannot be read: " + e.Message); Application.Quit(1); yield break; }
       for (int i = 0; i < steps.n; i++) { var s = (Obj)steps.a[i].o; string say = null;
-        if (Str(s, "search") is string q) { float a = Time.realtimeSinceStartup; int f = Show.Faults; Show.Again("?" + q); yield return null; while (!Show.Playing || !Show.Idle) { if (Time.realtimeSinceStartup - a > 240) { Log("FAIL never became ready: " + Show.LastFault); Application.Quit(1); yield break; } yield return null; } Log($"ready after {Time.realtimeSinceStartup - a:0.0} s with {q} | {Kept}\n     {Show.Loading}"); Zero(); continue; }
+        if (Str(s, "search") is string q) { float a = Time.realtimeSinceStartup; bool first = i == 0 && Show.Search == "?" + q; if (first) a = 0; else Show.Again("?" + q); yield return null; while (!Show.Playing || !Show.Idle) { if (Time.realtimeSinceStartup - a > 240) { Log("FAIL never became ready: " + Show.LastFault); Application.Quit(1); yield break; } yield return null; } Log($"ready after {Time.realtimeSinceStartup - a:0.0} s with {q} | {Kept}\n     {Show.Loading}"); Zero(); continue; }
         while (!Show.Idle) yield return null;
         try { say = Do(s); } catch (Exception e) { say = "FAIL step " + i + ": " + e.Message; } if (say != null) { if (say.StartsWith("FAIL")) fails++; Log(say); }
         if (J.GetK(s, "at").o != null) { float a = Time.realtimeSinceStartup; n0 = 0; while (n0 < 4 || !Show.Idle) { if (Time.realtimeSinceStartup - a > 120) { Log("FAIL step " + i + " never came to rest"); fails++; break; } yield return null; } Log($"there after {Time.realtimeSinceStartup - a:0.0} s | {Kept}"); Zero(); } // building a world is not counted as playing in it
