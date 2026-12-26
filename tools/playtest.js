@@ -95,13 +95,13 @@ const { chromium } = require('playwright');
   // G.peace is a test-only switch: gloomlings ignore the player, so non-combat checks are not disturbed
   r = await ev(() => { const w = __G.wisps.tide.obj.position; T.tp(w.x + 1, w.y, w.z + 1); __sim(10); __sim(1, { press: ['interact'] }); __sim(30); return __G.state.wisps; });
   check('befriend tide', r.includes('tide'), JSON.stringify(r));
-  r = await ev(() => { __G.state.slot1 = 'tide'; __G.state.slot2 = 'ember'; const sp = __G.springs[0]; T.tp(sp.pos.x - 9, sp.pos.y + 1, sp.pos.z); T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(120); return { lit: sp.lit, n: __G.state.springs }; });
-  check('tide wakes spring 1', r.lit, JSON.stringify(r));
+  r = await ev(() => { const W = __G.surf, pl = __G.player; __G.state.slot1 = 'tide'; __G.state.slot2 = 'ember'; const q = W.pt(W.up, 10); T.tp(q.x, __G.groundAt(q.x, q.z, 20) + 0.5, q.z + 8); T.face(q.x, q.z); __sim(1, { press: ['spell1'] }); __sim(50); const wet = !!W.up.wet; const a = W.pt(W.up, W.up.wet ? W.up.wet.a + 5 : 5); pl.teleport(new pl.pos.constructor(a.x, a.y + 0.3, a.z)); __sim(30); return { wet, riding: W.riding, v: W.cur?.v }; });
+  check('tide thrown into the flume runs uphill and carries you', r.wet && r.riding, JSON.stringify(r));
   r = await ev(() => { const sd = __G.seeds; T.tp(sd[0].pos.x - 7, sd[0].pos.y + 1, sd[0].pos.z + 1); for (let i = 0; i < 3; i++) { T.tp(sd[i].pos.x - 6, sd[i].pos.y + 1, sd[i].pos.z + 1); T.face(sd[i].pos.x, sd[i].pos.z); __sim(1, { press: ['spell1'] }); __sim(90); } T.tp(sd[0].pos.x - 7, sd[0].pos.y + 1, sd[0].pos.z + 1); return sd.slice(0, 3).map((x) => x.grown); });
   check('water grows the three seed pads', r.every(Boolean), JSON.stringify(r));
   await ev(() => { __cam.yaw = -1.9; __cam.pitch = 0.15; __sim(30); }); await shot('m2-pads');
   r = await ev(() => {
-    const sd = __G.seeds, pl = __G.player, led = __G.springs[1].pos, targets = [sd[0].pos, sd[1].pos, sd[2].pos, { x: led.x - 3.5, z: led.z + 0.3 }]; let stage = 0, maxY = -99;
+    const sd = __G.seeds, pl = __G.player, led = __G.surf.lands[1].p, targets = [sd[0].pos, sd[1].pos, sd[2].pos, { x: led.x - 3.5, z: led.z + 0.3 }]; let stage = 0, maxY = -99;
     for (let i = 0; i < 1500; i++) {
       for (let k = 0; k < 3; k++) if (sd[k].plat.bounceT > 0.33 && stage === k) stage = k + 1;
       const t = targets[stage], dx = t.x - pl.pos.x, dz = t.z - pl.pos.z, d = Math.hypot(dx, dz), want = Math.min(1, d / 2.2);
@@ -111,13 +111,8 @@ const { chromium } = require('playwright');
     return { stage, pos: T.pos(), ledgeY: led.y, maxY };
   });
   check('bounce pads carry player up to the ledge', r.stage === 3 && r.pos[1] > r.ledgeY - 1, JSON.stringify(r));
-  r = await ev(() => { const sp = __G.springs[1]; T.tp(sp.pos.x - 4, sp.pos.y + 1, sp.pos.z); T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(100); return sp.lit; });
-  check('tide wakes spring 2 on the ledge', r === true, String(r));
-  r = await ev(() => { const sp = __G.springs[2]; T.parked = __G.gloomlings.filter((g) => !g.dead && !g.chief && g.pos.distanceTo(sp.pos) < 18); T.parked.forEach((g) => { g.dead = true; }); T.tp(sp.pos.x + 11, sp.pos.y + 1.5, sp.pos.z); T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(120); const choked = !sp.lit; T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell2'] }); __sim(420); const burnt = __G.brambles.filter((b) => b.group === 1 && b.state === 2).length; T.face(sp.pos.x, sp.pos.z); __sim(1, { press: ['spell1'] }); __sim(120); T.unsolo(); return { choked, burnt, lit: sp.lit, ready: __G.heart2.ready }; });
-  check('choked spring needs fire first, then water', r.choked && r.burnt === 10 && r.lit && r.ready, JSON.stringify(r));
-  r = await ev(() => { __sim(600); const m = __G; const h = m.heart2.pos; T.tp(h.x - 12, h.y + 2, h.z); __sim(60); return { wade: T.pos(), wading: m.player.wading, lakeVisible: true }; });
-  check('lake has filled and the player wades in it', r.wading && r.wade[1] > 2 && r.wade[1] < 4, JSON.stringify(r));
-  await ev(() => { __cam.yaw = -1.57; __cam.pitch = 0.3; __sim(20); }); await shot('m3-lake');
+  r = await ev(() => { const W = __G.surf; __sim(30); const l = W.lands[1]; T.tp(l.base.x, l.base.y + 0.3, l.base.z); let m = -99; for (let i = 0; i < 200; i++) { __sim(1); m = Math.max(m, __G.player.pos.y); } return { on: l.on, up: m - l.p.y }; });
+  check('the ledge landing keeps a geyser that brings you back up', r.on && r.up > 1, JSON.stringify(r));
   // the two tougher gloomlings, and freezing
   r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomshell' && !x.dead); T.solo(g); __G.peace = false; __G.player.iframes = 999; __G.state.slot1 = 'ember'; __G.state.slot2 = 'terra'; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const hpA = g.hp; T.tp(g.pos.x + 4.5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const fl = g.flipped > 0; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); T.unsolo(); return { hpA, fl, hpB: g.hp }; });
   check('armoured gloomshell shrugs off fire until a pillar flips it', r.hpA === 3 && r.fl && r.hpB < 3, JSON.stringify(r));
@@ -125,8 +120,11 @@ const { chromium } = require('playwright');
   check('gust knocks a gloomwing out of the sky, fire finishes it', r.up > 2 && r.down && r.dead, JSON.stringify(r));
   r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomling' && x.isle === 'mist' && !x.dead); T.solo(g); __G.player.iframes = 999; __G.state.slot1 = 'tide'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(60); const soaked = g.soak > 0; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(40); const frozen = g.frozen > 0; __G.state.slot1 = 'ember'; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const dead = g.dead; T.unsolo(); __G.peace = true; __G.player.iframes = 0; return { soaked, frozen, dead }; });
   check('water then wind freezes a gloomling; one hit shatters it', r.soaked && r.frozen && r.dead, JSON.stringify(r));
-  r = await ev(() => { const h = __G.heart2.pos; T.tp(h.x + 2.2, h.y + 1, h.z + 1); __sim(20); const pr = document.getElementById('prompt').textContent; __sim(1, { press: ['interact'] }); __sim(620); return { pr, h2: __G.state.heart2, cut: !!__G.cut, alive: __G.gloomlings.filter((g) => !g.dead && !g.chief && g.isle === 'mist').length }; });
-  check('Mistmere wakes', r.h2 && !r.cut && r.alive === 0, JSON.stringify(r));
+  r = await ev(() => { const G = __G, W = G.surf, pl = G.player; T.tp(W.cis.x + 4.8, W.cis.y + 0.5, W.cis.z); G.state.slot1 = 'tide'; T.face(W.cis.x, W.cis.z); __sim(1, { press: ['spell1'] }); __sim(60); const woke = W.stage; let n = 0, v = 0; while (W.stage < 2 && n++ < 1500) { v = Math.max(v, W.cur?.v || 0); __sim(1); } const h2 = G.state.heart2, air = !pl.grounded; for (let i = 0; i < 1500 && W.stage < 3; i++) __sim(1); __sim(60); return { woke, v, h2, air, stage: W.stage, springs: G.state.springs, cut: !!G.cut, alive: G.gloomlings.filter((g) => !g.dead && !g.chief && g.isle === 'mist').length }; });
+  check('the last water wakes, carries you down, and Mistmere wakes as you fly', r.woke === 1 && r.v > 20 && r.h2 && r.air && r.stage === 3 && !r.cut && r.alive === 0, JSON.stringify(r));
+  r = await ev(() => { __sim(600); const m = __G; const h = m.heart2.pos; T.tp(h.x - 12, h.y + 2, h.z); __sim(60); return { wade: T.pos(), wading: m.player.wading, lakeVisible: true }; });
+  check('lake has filled and the player wades in it', r.wading && r.wade[1] > 2 && r.wade[1] < 4, JSON.stringify(r));
+  await ev(() => { __cam.yaw = -1.57; __cam.pitch = 0.3; __sim(20); }); await shot('m3-lake');
   await ev(() => { const h = __G.heart2.pos; T.tp(h.x - 24, h.y + 4, h.z + 6); __cam.yaw = -1.3; __cam.pitch = 0.22; __sim(120); }); await shot('m4-awake');
   await ev(() => { __G.peace = false; });
   // the three Tide combinations

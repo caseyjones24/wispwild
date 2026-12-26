@@ -689,9 +689,7 @@ export function populate(G, assets, rand) {
   G.heart = new Heart(P('main', 0, 0), s);
   // Mistmere
   const Q = (lx, lz, up = 1.1) => P('mist', lx, lz, up);
-  G.springs = [new Spring(0, P('mist', 4, 28), s), new Spring(1, P('ledge', 0, 0), s), new Spring(2, P('mist', -20, 26), s)];
-  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; G.brambles.push(new Bramble(PA('mist', -20, 26, Math.cos(a) * 4.3, Math.sin(a) * 4.3), s, rand, 1)); }
-  G.brambles.push(new Bramble(PA('mist', -20, 26, -0.6, -0.8, 0.3), s, rand, 1)); // one sits right on the spring
+  G.springs = []; // Mistmere's goal is the last water in the cistern (surf.js)
   G.seeds = [new SeedPod(PA('mist', 14.6, -24.6, -3.1, 0.6), 0.6, s), new SeedPod(PA('mist', 14.6, -24.6, 0, 0), 3.6, s), new SeedPod(PA('mist', 14.6, -24.6, 3, -0.6), 6.4, s), new SeedPod(P('mist', -9, 9), 5.5, s)]; // the three pads keep their spacing up to the ledge
   G.heart2 = new Heart(P('mist', 0, 0), s, 0.6);
   // Hushpeak: bounce pads lead up the tiers; the arena on top holds four lamps, the last heartstone and the Hush

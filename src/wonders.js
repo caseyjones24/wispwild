@@ -255,7 +255,7 @@ export class Wonders {
   interact(pl) {
     const G = this.G;
     if (near(pl, this.tip, 3) && Math.abs(pl.y - this.tip.y) < 1.5) {
-      if (!this.lakeFull()) return { html: '<span class="btn x">X</span> Look at the lake', act: () => G.ui.hint('The lake is dry. Wake its springs and the fish will come back.', 5) };
+      if (!this.lakeFull()) return { html: '<span class="btn x">X</span> Look at the lake', act: () => G.ui.hint('Dry mud, and a very old boot.', 5) };
       const kinds = Object.keys(G.state.wonders.fish).length;
       return { html: `<span class="btn x">X</span> Read the fisher's board &nbsp;(${kinds} / ${FISH.length} kinds)`, act: () => G.ui.hint('Chalked on the board: <i>They jump when the water is stirred. Blow one out of the air and it is yours.</i>', 7) };
     }
