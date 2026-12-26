@@ -25,7 +25,9 @@ One step of the game logic (`__sim`, 240 steps, a loaded 4-core machine):
 
 The translated game, in the same container on Low, Emberfall: **2.4 ms a step and 47 KB of throwaway memory** (4.7 ms and 718 KB before the work on speed). Opening the map: 0.12 s. The Xbox One S is several times slower than this machine and has 33 ms for a whole frame at 30 a second. Nothing has been measured on one.
 
-Lines of `src/` that are slow when translated are swapped for quicker ones that do the same (`tools/translate/faster.json`); the tool stops if such a line has changed.
+Lines of `src/` that are slow when translated are swapped for quicker ones that do the same (`tools/translate/faster.json`); the tool stops if such a line has changed. An entry with `like` and `times` swaps the same line wherever it stands (the seeded dice, 29 times).
+
+Loading: growing the grass, the noise under the hills, the dice, joining creatures together, asking how a prop was moved and copying clothes are written by hand in `Js/Quick.cs`, with exactly the same results (all 38 worlds compared as numbers, byte for byte). A start in the container went from 11 to 13 s to about 6.5 s. Holding the memory clean-ups back while a world is built was tried on the PC and was no faster.
 
 ## The parts
 
