@@ -34,7 +34,7 @@ Translated code should land between the two columns. The Xbox One S is several t
 
 - Reads the modules with acorn and writes `Assets/Scripts/Gen/<module>.cs`. Generated files are committed, because the PC only fetches `unity/`. Never edit them by hand.
 - A value is a small struct (`Val`): a number, or a reference to a string, object, list or function. Where the type is plain from the code (arithmetic, `Math`, comparisons, `new THREE.Vector3`) it writes real C# numbers and types instead.
-- A JavaScript class becomes a C# class with real fields for everything assigned to `this`, and virtual methods. Property names are numbered; access from outside goes through a switch on the number.
+- Every JavaScript object, class instances included, is one kind of C# object with numbered fields and a remembered place for each field at each spot in the code (`Obj`, `Shape`, `Site` in `Js/Core.cs`). Whole functions whose numbers are known to be numbers get real C# numbers. The busiest parts are written by hand.
 - A hand-written function replaces a translated one when it is listed in `native.json`. A missing one is written as a stub that reports itself once, so everything compiles from the first day.
 - Unity uses C# 9, and the Xbox build has no run-time code generation: no `dynamic`, no `Reflection.Emit`.
 

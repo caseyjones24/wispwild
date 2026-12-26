@@ -1,0 +1,6 @@
+{
+  "name": "wispwild-translate",
+  "private": true,
+  "description": "Writes the browser game's logic as C# for the Unity version",
+  "dependencies": { "acorn": "^8.15.0" }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Wisp.Js",
+  "autoReferenced": true,
+  "noEngineReferences": true,
+  "defineConstraints": ["WISP_GAME"]
+}
