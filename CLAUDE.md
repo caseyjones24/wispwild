@@ -173,7 +173,7 @@ The owner has a Windows developer account and an **Xbox One S** in Developer Mod
 
 Handed over to a session on a PC with Unity and the Xbox: start with `unity/HANDOFF.md`.
 
-The owner asked for the game in Unity, to run natively on the Xbox One S. First slice: the home islet and Emberfall only, to compare with the browser version on the console. **State (branch `claude/wispwild-unity-xbox`): commit 96020b1 was built for Windows on the owner's PC and passed its self-test (15 of 15, no errors; 34 to 36 ms a frame at 720 lines on that PC's small Intel graphics). The fixes made from its pictures have not been built in Unity yet, and nothing has been installed on the Xbox or played with a controller.**
+The owner asked for the game in Unity, to run natively on the Xbox One S. First slice: the home islet and Emberfall only, to compare with the browser version on the console. **State (branch `claude/wispwild-unity-xbox`): runs on Windows and passes its self-test there, saving included; built and packaged for the Xbox but never installed or run on one, and never played with a controller. `unity/HANDOFF.md` has the details.**
 
 - Unity 6000.3.31f1, built-in render pipeline, no scene content: `Boot.cs` starts `Game.Go()`, everything is made from code and `Assets/Resources/world.bytes`.
 - `tools/export.cjs` writes `world.bytes` from the running browser game (shapes, trees, grass, people, clips, places). Run it again after changing Emberfall in the browser version.
@@ -182,7 +182,7 @@ The owner asked for the game in Unity, to run natively on the Xbox One S. First 
 - Differences from the browser version: Tide sits on a rock in Emberfall's pond, two seed pods grow toward the Crown, there is one save, and there is no mist veil on the bridge because both islets are always drawn.
 - Shaders keep to Direct3D feature level 10 (`#pragma target 4.0`, no compute). `tools/shadercheck.py` checks them roughly without Unity.
 - Building, on the owner's PC: `tools/build.ps1 -Sha <commit> -What Windows` or `Xbox`; it works in `%USERPROFILE%\Wispwild` and writes `state.txt`, `build.log`, `msbuild.log`.
-- Checking a build: `Wispwild.exe -tour <folder>` plays through the slice by itself, saves pictures and writes PASS or FAIL lines to `tour.txt`. It never touches the save.
+- Checking a build: `Wispwild.exe -tour <folder>` plays through the slice by itself, saves pictures and writes PASS or FAIL lines to `tour.txt`. It keeps a save of its own; add `-continue` to the same folder afterwards to check quitting and coming back.
 - Look at first: which way shadows fall and their bias, whether the picture is upside down, tree instancing, bloom strength.
 
 ## Not verified, and known rough edges
