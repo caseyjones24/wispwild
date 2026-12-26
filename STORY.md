@@ -41,6 +41,16 @@ On each one somebody is holding on to something because they are afraid, and let
 - The dark did not put the light out, it carried it off: Moss wrote down which way. There is a hand pressed into the bed of Mistmere's lake, as long as a house. Nobody mentions it.
 - When the Hush has put out every light, the people you have met send theirs.
 
+## Juniper
+
+A second, smaller story runs through the far countries, the lands joined to the home isles. Juniper was a girl from Highwick who took the village's last ember out into the dark, because somebody else might need it more. You are always a little way behind her.
+
+- **Highwick** (north of Emberfall): her mother Agnes and a village that shut its doors when she went. After the long night there is a letter: she has gone to where the boats are.
+- **The Lantern Sea** (east of Mistmere): she gave the ember to the Far Lamp. It burned nine nights and brought fifteen boats in. She went on west with no light at all. The letter from the lamp room says there is high ground where you can hear anybody, and she means to ask if anyone else is awake.
+- Still to build: the high ground west of Galecrest, where people heard her voice go by; and the lost village south of Duskmoor, where she is found with nothing left, and everybody she gave light to brings some back.
+
+Nobody says that this is the same thing Orrin did, or that you are doing it too.
+
 ## Voices
 
 - **Sable**: dry, kind, short sentences. Changes the subject to soup when things get heavy.

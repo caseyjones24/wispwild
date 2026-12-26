@@ -145,6 +145,10 @@ const LOOKS = {
   'v-fitch': () => P('slim', 'm', ['hair_curly', 'scarf', 'scarftail'], { a: 0xd8862a, d: 0x3f72a8, c: 0x7a5434, skin: SK[2], hair: 0xb8602a, p: 0x5a6a4a }, { iris: 0x4a7a3a, scale: 0.58, body: ['strap'] }),
   'v-gus': () => P('big', 'l', ['hat_straw', 'hatband', 'goatee', 'hair_short_u'], { a: 0x8a9ab0, d: 0x7a5a3a, d2: 0x5a4430, h: 0xe0c070, h2: 0xc8563a, skin: SK[3], hair: 0x5a4a3a, p: 0x4a5a6a }, { iris: 0x5a4a2a, lid: [0.40, 0.36, -0.12], scale: 0.88, body: ['strap'] }),
   'v-dot': () => P('gown', 'f', ['hair_ring', 'specs', 'mantle', 'scarf'], { a: 0x9a5a7a, c: 0xe8c8b0, d: 0x6a8a8a, d2: 0xf0e0c8, skin: SK[0], hair: 0xf0ece8 }, { iris: 0x5a7a6a, lash: 1, lid: [0.42, 0.38, -0.12], scale: 0.74, body: ['apron'] }),
+  // the Lantern Sea
+  'v-hesper': () => P('mid', 'f', ['hair_bun', 'scarf', 'cloak'], { a: 0x3f5a7a, c: 0x2f4460, d: 0xf0c050, d2: 0xc8a040, skin: SK[4], hair: 0x9a9298 }, { iris: 0x4a6a6a, lash: 1, lid: [0.46, 0.42, 0.04], scale: 0.9, body: ['pocket'] }),
+  'v-cobb': () => P('big', 'l', ['beard', 'moustache', 'kerchief', 'hair_short_u'], { a: 0xd8c8a0, h: 0x2f7a80, d: 0x7a5434, d2: 0x5a4030, skin: SK[2], hair: 0xc8642a, p: 0x4a4a5a }, { iris: 0x4a7a5a, lid: [0.42, 0.38, -0.08], scale: 0.92, body: ['apron', 'pocket'] }),
+  'v-linnet': () => P('slim', 'f', ['hair_curly', 'kerchief', 'scarf'], { a: 0xe0b03a, h: 0xc85a3a, d: 0x5a8aa8, c: 0xf0e8d8, skin: SK[4], hair: 0x2a1c18, p: 0x4a6a7a }, { iris: 0x5a3a20, lash: 1, scale: 0.6, body: ['strap'] }),
   // one by the landing of each world
   ferro: () => P('mid', 'f', ['hair_bun', 'goggles', 'lens', 'strapg'], { a: 0xc85a34, d: 0x6a4030, d2: 0x54301f, lens: 0xf0b060, skin: SK[3], hair: 0x2a1c1c, g: 0x5a3a28 }, { gold: true, iris: 0x7a4818, lash: 1, scale: 0.84, body: ['apron', 'pocket'] }),
   brannoch: () => P('big', 'o', ['beard', 'moustache', 'hat_fur', 'furband', 'scarf', 'cloak'], { a: 0x5a7a98, c: 0x6a5240, d: 0xa84a3a, h: 0x7a5a44, h2: 0xd8c8b0, skin: SK[0], hair: 0x8a4a28, g: 0x7a5a40 }, { iris: 0x3a6a8a, lid: [0.46, 0.44, 0.04], scale: 0.92 }),

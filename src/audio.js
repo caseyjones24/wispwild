@@ -89,6 +89,7 @@ const CHORDS_AWAKE = [[0, 4, 7, 12], [-3, 0, 4, 9], [-7, -3, 0, 5], [-5, -1, 2, 
 const STYLES = {
   home: { tr: 0, beat: 0.48, dens: 1, voice: 'sine' },
   main: { tr: 2, beat: 0.42, dens: 1.15, voice: 'triangle' },  // brisker, warmer
+  reed: { tr: 2, beat: 0.44, dens: 0.95, voice: 'triangle' }, // a slow shanty
   wick: { tr: 7, beat: 0.37, dens: 1.1, voice: 'triangle' }, // a harvest reel
   mist: { tr: -2, beat: 0.56, dens: 0.7, voice: 'sine' },      // slow drops of sound
   gale: { tr: 5, beat: 0.36, dens: 1.25, voice: 'triangle' },  // quick and high

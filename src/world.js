@@ -218,6 +218,16 @@ function wickH(x, z) {
     + 7 * g(x + 66, z - 58, 14) + 5 * g(x - 66, z - 52, 12) - 4 * g(x - 20, z + 58, 9);
 }
 
+// The Lantern Sea, Mistmere's far country (lowsea.js): a bowl of salt water with a reef round its rim, a harbour in the west where the
+// wind road comes in, the lighthouse rock, the needle, and shoals to sail between. The water stands at the island's own y; its bed lies 6 below.
+export const REED = { x: 500, y: 0, z: 20, R: 152, harbour: { x: -114, z: 0, r: 27, h: 2.6 }, lamp: { x: 74, z: -74, r: 13, h: 8 }, needle: { x: 56, z: 64, r: 5.2, h: 25 },
+  shoals: [[-22, -60, 10, 2.4], [8, 40, 11, 2.8], [106, 4, 11, 4.5], [-46, 90, 10, 2.2], [-72, -92, 9, 3], [18, -116, 9, 2.6], [112, 74, 8, 2.2], [56, 64, 9, 1.4], [16, 116, 8, 2]] };
+export function reedH(x, z) {
+  const d = Math.hypot(x, z), n = fbm(x * 0.09 + 3, z * 0.09 + 8) - 0.5; let y = -6 + n * 2.4 + (8 + n * 5) * sstep(133, 143, d);
+  for (const [cx, cz, r, h] of [[REED.harbour.x, REED.harbour.z, REED.harbour.r, REED.harbour.h], [REED.lamp.x, REED.lamp.z, REED.lamp.r, REED.lamp.h], ...REED.shoals]) { const e = Math.hypot(x - cx, z - cz) + n * 5; if (e > r * 1.4) continue; const k = 1 - sstep(r * 0.62, r * 1.3, e); y = Math.max(y, y + (h + n * (r > 20 ? 0.6 : 1.6) - y) * k); }
+  return y;
+}
+
 export const ISLANDS = [
   { id: 'home', cx: 0, cy: 0, cz: 0, R: 19, depth: 16, seed: 1, wob: 0.07, grass: 1,
     h: (x, z) => (fbm(x * 0.09 + 3, z * 0.09) - 0.5) * 0.9 + 1.5 * g(x + 6, z + 3, 5),
@@ -396,6 +406,7 @@ export const ISLANDS = [
   { id: 'chollow', S: SC, cx: CHOLLOW.x, cy: CHOLLOW.y, cz: CHOLLOW.z, R: 38, depth: 30, seed: 64, wob: 0.1, grass: 0, pal: 'cinder',
     h: (x, z) => { const d = Math.hypot(x, z); return (fbm(x * 0.07 + 41, z * 0.07 + 9) - 0.5) * 2.4 + 5 * sstep(20, 32, d) * (0.6 + 0.4 * Math.sin(Math.atan2(z, x) * 3)) + 1.4 * sstep(7, 3, d); },
     paths: [[[0, 38], [2, 26], [0, 12], [0, 4]], [[0, 12], [-16, 6], [-22, -8]], [[0, 12], [16, 4], [22, -10]], [[0, 4], [0, -22]]] },
+  { id: 'reed', cx: REED.x, cy: REED.y, cz: REED.z, R: REED.R, depth: 40, seed: 57, wob: 0.02, grass: 1, sparse: 0.32, fine: 0.62, h: reedH, paths: [[[-136, 0], [-122, 1], [-108, 0], [-94, 0]], [[-114, 0], [-116, -14]], [[-114, 0], [-112, 14]]] },
   { id: 'wick', cx: WICK.x, cy: WICK.y, cz: WICK.z, R: WICK.R, depth: 44, seed: 91, wob: 0.07, grass: 1, sparse: 0.45, h: wickH,
     paths: [[[0, 84], [2, 60], [-2, 34], [0, 14], [0, -4]], [[0, -4], [-18, -16], [-34, -30], [-50, -42]], [[0, -4], [20, -14], [34, -22], [40, -30]], [[0, -4], [16, 9], [30, 18], [42, 22]], [...WICK.track, WICK.track[0]]] },
   { id: 'ledge', cx: MIST.x + 14.6 * SC + 12.4, cy: MIST.y + 12.6, cz: MIST.z - 24.6 * SC - 0.4, R: 6.5, depth: 7, seed: 8, wob: 0.1, grass: 1, h: (x, z) => 0.5 * g(x, z, 3), paths: [] },
@@ -403,7 +414,7 @@ export const ISLANDS = [
 // ----- wind roads: chains of small islets, each with an updraft vent, linking two isles beside the ferry's way -----
 // Every vent lifts you high enough to glide to the next islet; the end islets sit low enough to glide to from the isle's edge.
 export const ROADS = [];
-for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['home', 'dusk', 1], ['mist', 'hush', 1], ['cinder', 'cspout', 1], ['cinder', 'craft', -1], ['cinder', 'chollow', 1], ['main', 'wick', 1]]) {
+for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['home', 'dusk', 1], ['mist', 'hush', 1], ['cinder', 'cspout', 1], ['cinder', 'craft', -1], ['cinder', 'chollow', 1], ['main', 'wick', 1], ['mist', 'reed', 1]]) {
   const A = ISLANDS.find((i) => i.id === from), D = ISLANDS.find((i) => i.id === to), dx = D.cx - A.cx, dz = D.cz - A.cz, L0 = Math.hypot(dx, dz), ux = dx / L0, uz = dz / L0, vx = -uz * side, vz = ux * side;
   const a = A.R * (A.S || 1) + 2, L = L0 - D.R * (D.S || 1) - 2 - a, n = Math.max(2, Math.ceil((L - 44) / 38) + 1), road = { from, to, islets: [] };
   for (let k = 0; k < n; k++) {
@@ -415,12 +426,12 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { wick: 'wick', gliss: 'gliss', glissW: 'gliss', glight: 'gliss', mum: 'mum', mumW: 'mum', mplay: 'mum', sspin: 'span', span: 'span', spanN: 'span', spanP: 'span', spanW: 'span', shoak: 'sway', sway: 'sway', swayN: 'sway', swayW: 'sway', swayP: 'sway', skiln: 'slip', slip: 'slip', slipN: 'slip', slipS: 'slip', slipW: 'slip', lode: 'lode', lodeN: 'lode', lstar: 'lode', tround: 'trun', trun: 'trun', trunN: 'trun', trunW: 'trun', wool: 'wool', woolW: 'wool', wbarn: 'wool', weir: 'weir', weirN: 'weir', weirW: 'weir', wstair: 'weir', tind: 'tind', tindN: 'tind', tindW: 'tind', tgran: 'tind', year: 'year', yearW: 'year', yalm: 'year', ring: 'ring', ringW: 'ring', rgyre: 'ring', roll: 'roll', rollW: 'roll', rmill: 'roll', tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { reed: 'reed', wick: 'wick', gliss: 'gliss', glissW: 'gliss', glight: 'gliss', mum: 'mum', mumW: 'mum', mplay: 'mum', sspin: 'span', span: 'span', spanN: 'span', spanP: 'span', spanW: 'span', shoak: 'sway', sway: 'sway', swayN: 'sway', swayW: 'sway', swayP: 'sway', skiln: 'slip', slip: 'slip', slipN: 'slip', slipS: 'slip', slipW: 'slip', lode: 'lode', lodeN: 'lode', lstar: 'lode', tround: 'trun', trun: 'trun', trunN: 'trun', trunW: 'trun', wool: 'wool', woolW: 'wool', wbarn: 'wool', weir: 'weir', weirN: 'weir', weirW: 'weir', wstair: 'weir', tind: 'tind', tindN: 'tind', tindW: 'tind', tgran: 'tind', year: 'year', yearW: 'year', yalm: 'year', ring: 'ring', ringW: 'ring', rgyre: 'ring', roll: 'roll', rollW: 'roll', rmill: 'roll', tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
 export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
-export const LEVELS = ['home', 'wick', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
+export const LEVELS = ['home', 'wick', 'reed', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
 export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
   const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
   return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);
@@ -556,6 +567,7 @@ export function surface(isl, lx, lz) {
   if (isl.id === 'wick') { // stubble gold, and the wheat standing in the fields
     if (!rocky && pth < 0.5) tmpC.lerp(PAL.autumnGrass, 0.38 + 0.4 * sstep(0.4, 0.68, n)); const w = wickField(lx, lz) * (1 - rocky) * (1 - pth); tmpC.lerp(PAL.wheat, w * 0.95);
   }
+  if (isl.id === 'reed') { const wet = 1 - sstep(0.5, 1.7, localH(isl, lx, lz) + (n2 - 0.5)); tmpC.lerp(PAL.sand, wet * (1 - rocky * 0.6)); grow *= 1 - sstep(0.05, 0.4, wet); tmpC.lerp(PAL.reed, 0.2 * (1 - wet)); }
   if (isl.id === 'mist') {
     tmpC.lerp(PAL.reed, 0.3);
     const h = isl.h(lx, lz), bed = 1 - sstep(-1.7, -0.3, h); tmpC.lerp(PAL.mud, bed); grow *= 1 - sstep(0.05, 0.4, bed); // the dry lake bed
@@ -654,6 +666,7 @@ export function surface(isl, lx, lz) {
 // The trees of each story isle: crown colours for the broad ones, and every how many trees one is an evergreen.
 const FOREST = { home: { broad: SUMMER, pine: EVERGREEN, every: 5 }, main: { broad: AUTUMN, pine: EVERGREEN, every: 5 },
   mist: { broad: [0x4f9a72, 0x5aa884, 0x6fb08a, 0x8cc09a], pine: [0x2f6a5a, 0x3a7a66], every: 3 }, // rain-dark greens
+  reed: { broad: [0x6f9a5a, 0x8aa860, 0x5a8a66], pine: EVERGREEN, every: 3 },
   wick: { broad: [0xd8862a, 0xc85a28, 0xe0a83a, 0xa8482a], pine: EVERGREEN, every: 6 },
   gale: { broad: [0xa8b84a, 0x8fb050, 0xd0b850], pine: [0x3f7a50, 0x4a8558, 0x5a8a50], every: 2 }, // wind-combed pines, yellow birch
   dusk: { broad: [0xc070a8, 0xd888b0, 0x9a68b8, 0xe0a0a8], pine: [0x4a5a86, 0x5a5a8a], every: 5 }, // violet and rose
@@ -663,7 +676,7 @@ const FOREST = { home: { broad: SUMMER, pine: EVERGREEN, every: 5 }, main: { bro
 const GROUND_OF = { dune: 'sand', bub: 'sand', rime: 'snow', gliss: 'snow', cinder: 'rock', prism: 'rock', sun: 'rock', tide: 'rock', moon: 'dust' };
 const FULL = new Set(['home', 'keep', 'main', 'perch', 'step1', 'step2', 'crown']); // Emberfall and home: the densest grass
 function buildIsland(isl, grp = new THREE.Group()) {
-  const S = isl.S || 1, fine = isl.far ? 0.45 : 1, NR = Math.max(6, Math.round(isl.R * S * 0.95 * fine)), NS = Math.max(20, Math.round(isl.R * S * 2.6 * fine)), grow = [];
+  const S = isl.S || 1, fine = isl.far ? 0.45 : isl.fine || 1, NR = Math.max(6, Math.round(isl.R * S * 0.95 * fine)), NS = Math.max(20, Math.round(isl.R * S * 2.6 * fine)), grow = [];
   const pos = [], col = [], idx = [];
   pos.push(0, localH(isl, 0, 0), 0); const s0 = surface(isl, 0, 0); grow.push(s0.grow); col.push(s0.color.r, s0.color.g, s0.color.b);
   for (let i = 1; i <= NR; i++) for (let j = 0; j < NS; j++) {
@@ -866,6 +879,7 @@ export function buildWorld(scene, assets, quality) {
   { // the far countries roll their own dice, so the older isles keep their layout
     const keep = R; R = rng(9107); keepClear.push(...[[0, -4, 34], [0, 78, 12], [-52, -46, 15], [58, -40, 21], [46, 22, 13], ...WICK.fields.map((f) => [f[0], f[1], Math.max(f[2], f[3]) * 0.9])].map((q) => ['wick', ...q]));
     scatterTrees('wick', 120, 0.2, 0.96); scatterRocks('wick', 70); R = keep; }
+
   // the stone circle in the north
   for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + 0.4, p = P('main', -4 + Math.cos(a) * 6.5, -40 + Math.sin(a) * 6.5, -0.2); RS('main')[i % 5].push(M(p, 14, a, 2.6)); colliders.push({ x: p.x, z: p.z, r: 1.5, top: p.y + 3 }); }
   for (const lv in spots) { const sp = spots[lv], tag = (list) => list.forEach((m) => { m.userData.level = lv; });

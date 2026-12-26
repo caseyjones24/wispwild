@@ -19,6 +19,8 @@ A complete game with a beginning, twenty-six worlds past the home isles, and an 
 - **Mistmere**: the second island, reached by a flying ferry stone once Emberfall is awake and the lighthouse is lit. Its lake is dry. Throw water into the old wooden flumes and surf the wave uphill, jumping the gaps and burning the thorns, to let out the last water at the top. Then hold on.
 - **Galecrest**: a windy island hung with bells. A gust throws you from bell to bell, each a note higher than the last. Play a long enough tune without landing and the great bell answers.
 - **Duskmoor**: an island in thick dark. Lost lights gather round you as you run; the more you have, the bigger your light, until the dark is afraid of you. Break the dome over the heartstone and let them all go.
+- **Highwick** (north of Emberfall): a harvest village behind shut doors. Fly there in a hot-air balloon, light the hearths from the rooftops, ride a very fast pig, and see the village through one long night.
+- **The Lantern Sea** (east of Mistmere): a whole sea with real waves and a small boat of your own. Bring four lost boats home, ride a whale, race the harbour, and take on the eel round the lighthouse.
 - **Hushpeak**: the last island. Climb by seed pads or by bells to the arena at the top and face the Hush, the thing that swallowed the light, with everything the other islands taught you. Beat it and dawn breaks over every island.
 - **Four wisps**: Ember (fire), Gale (wind and gliding), Terra (stone), Tide (water).
 - **Six combined spells**, one for every pair of wisps:

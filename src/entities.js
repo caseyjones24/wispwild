@@ -714,7 +714,7 @@ export function populate(G, assets, rand) {
   G.lanterns.forEach((l) => m.add(l.pos.clone().setY(l.pos.y + 1.2))); G.pyres.forEach((b) => ring(b.pos.clone().setY(b.pos.y + 1.3), 3.4, 5));
   for (const [x, z] of [[-34, -4], [36, 4], [-20, 28], [24, 30], [8, 38], [-36, 20], [14, -34]]) m.add(P('dusk', x, z, 1.1));
   // wind road motes: up each vent and along the glide to the next islet
-  G.roadMotes = (r) => { for (let k = 0; k < r.islets.length - 1; k++) { const v = G.roadVents.find((x) => x.road === r && Math.hypot(x.pos.x - r.islets[k].cx, x.pos.z - r.islets[k].cz) < 3), nx = r.islets[k + 1]; arc(v.pos.clone().setY(v.pos.y + 13), new THREE.Vector3(nx.cx, groundAt(nx.cx, nx.cz, nx.cy + 5) + 2.2, nx.cz), 5, 3); } }; for (const r of ROADS) if (r.to !== 'wick') G.roadMotes(r); // Highwick's come last (main.js): saves store collected ones by number
+  G.roadMotes = (r) => { for (let k = 0; k < r.islets.length - 1; k++) { const v = G.roadVents.find((x) => x.road === r && Math.hypot(x.pos.x - r.islets[k].cx, x.pos.z - r.islets[k].cz) < 3), nx = r.islets[k + 1]; arc(v.pos.clone().setY(v.pos.y + 13), new THREE.Vector3(nx.cx, groundAt(nx.cx, nx.cz, nx.cy + 5) + 2.2, nx.cz), 5, 3); } }; for (const r of ROADS) if (r.to !== 'wick' && r.to !== 'reed') G.roadMotes(r); // the far countries' come last (main.js): saves store collected ones by number
   // Sparklings: 46 lost baby wisps. Each sits somewhere that takes a spell, a combination or a risk to reach.
   const off = (id, dx, dz, up) => { const q = P(id, 0, 0), k = islandScale(id); return new THREE.Vector3(q.x + dx * k, q.y + up, q.z + dz * k); }; // offsets grow with the isle
   const SP = {

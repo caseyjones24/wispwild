@@ -23,7 +23,7 @@ export class Spells {
 
   // Pick what the player most likely means: something in front, close to where they face.
   aim(range, wantFire, wantWater = false) {
-    const G = this.G, pl = G.player, f = pl.facing(), fx = f.x, fz = f.z; let best = null, bestScore = 0.55; range *= G.reachMul || 1; // the Engineer's Goggles
+    const G = this.G, pl = G.player, f = pl.facing(), fx = f.x, fz = f.z; let best = null, bestScore = 0.55; range *= (G.reachMul || 1) * (G.boat?.on ? 1.7 : 1); // further over open water; the Engineer's Goggles
     // Steep angles are penalised, so something high overhead never wins over a foe in front at your own level.
     const consider = (pos, bonus = 0) => { const dx = pos.x - pl.pos.x, dz = pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > range || d < 0.01) return; const dot = (dx * fx + dz * fz) / d, dy = pos.y - (pl.pos.y + 1), steep = Math.max(0, Math.atan2(Math.abs(dy), d) - 0.45);
       if (steep > 0.75) return; const sc = dot + bonus - d / range * 0.25 + (d < 7 && Math.abs(dy) < 3 ? 0.35 : 0) - steep * 1.4; if (sc > bestScore) { bestScore = sc; best = pos; } };
@@ -36,7 +36,7 @@ export class Spells {
   faceTo(t) { const pl = this.G.player; if (t) pl.yaw = Math.atan2(t.x - pl.pos.x, t.z - pl.pos.z); }
 
   cast(kind) {
-    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1) * (G.charms?.on('prismc') && this.kind && this.kind !== kind ? 0.7 : 1); G.wisps[kind].pulse = 1; this.kind = kind; if (G.balloon?.cast(kind)) { G.bond?.gain(kind, 0.2); return true; } G.echo?.cast(kind); G.surf?.cast(kind);
+    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1) * (G.charms?.on('prismc') && this.kind && this.kind !== kind ? 0.7 : 1); G.wisps[kind].pulse = 1; this.kind = kind; if (G.balloon?.cast(kind) || G.boat?.cast(kind)) { G.bond?.gain(kind, 0.2); return true; } G.echo?.cast(kind); G.surf?.cast(kind);
     if (kind === 'tide' && !this.echoing && G.charms?.on('maw') && !pl.grounded && !pl.bubbleHop && !G.ray?.riding) { pl.bubbleHop = true; pl.vel.y = Math.max(pl.vel.y, 9.5); pl.gliding = false; burst(pl.pos, { n: 18, color: 0xc8f4ff, speed: 3, life: 0.5, size: 0.4 }); } // the Maw charm: a bubble hop // an echo stone hears it
     if (!this.echoing && G.charms?.on('kettle') && !G.ray?.riding) { if (pl.grounded) pl.steamHop = false; // the Kettle charm: Tide, then Ember within 1.5 s, is a puff of steam under you
       if (kind === 'tide') this.tideAt = G.time; else if (kind === 'ember' && G.time - (this.tideAt ?? -9) < 1.5 && !pl.steamHop) { this.tideAt = -9; pl.steamHop = !pl.grounded; pl.vel.y = Math.max(pl.vel.y, 15); pl.grounded = false; pl.standingOn = null; pl.gliding = false; burst(pl.pos, { n: 26, color: 0xf0f0f0, speed: 4, life: 0.7, size: 0.6, up: 2 }); sfx('gust'); } }
