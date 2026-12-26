@@ -145,7 +145,7 @@ export class Missions {
   gust(pl, f) { if (this.thief && this.G.level === 'tide' && this.open('tide')) this.thief.gust(pl, f); }
   count() { return Object.keys(this.G.state.shards || {}).length; }
   total() { return Object.keys(this.shards).length; }
-  open(id) { return !!this.G.state[MISSIONS[id].flag]; }
+  open(id) { return !!this.G.state[MISSIONS[id].flag] && !(id === 'main' && this.G.hot?.busy); }
   done(id, k) { return !!this.G.state.solved[`m-${id}-${k}`]; }
   restore() {
     const st = this.G.state;

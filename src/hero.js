@@ -60,7 +60,7 @@ export class HeroLook {
   grow(dt, G) {
     const s = G.state, want = heroStage(s); if (s.stage === undefined || !this.checked) { this.checked = true; if (s.stage === undefined || s.stage > want) s.stage = want; if (this.stage !== s.stage) this.dress(s.stage); }
     if (want <= s.stage) { if (this.stage !== s.stage) this.dress(s.stage); this.growT = 0; return; }
-    const quiet = !G.cut && !G.celeb && !G.mapView && !G.ui.dialogueActive() && this.pl.grounded && !this.pl.frozen; this.growT = quiet ? this.growT + dt : 0; if (this.growT < 2.5) return;
+    const quiet = !G.cut && !G.hot?.busy && !G.celeb && !G.mapView && !G.ui.dialogueActive() && this.pl.grounded && !this.pl.frozen; this.growT = quiet ? this.growT + dt : 0; if (this.growT < 2.5) return;
     this.growT = 0; s.stage = want; this.dress(want); const L = HERO_STAGES[want]; sfx('wisp'); sfx('spark'); burst(v1.copy(this.pl.pos).setY(this.pl.pos.y + 1), { n: 60, color: this.col.getHex(), speed: 5, life: 0.9, size: 0.4 });
     if (Math.hypot(this.pl.vel.x, this.pl.vel.z) < 1 && this.pl.lockT <= 0) this.pl.oneShot('Cheer', 1.4); G.ui.banner('your magic has grown', L.name, L.text); G.save?.();
   }

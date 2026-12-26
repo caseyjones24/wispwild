@@ -15,7 +15,7 @@ The light has gone out of a world of floating islands, and the colour went with 
 A complete game with a beginning, twenty-six worlds past the home isles, and an ending at the sun:
 
 - **Lantern Rest**: the home islet, with Sable the keeper and a dark lighthouse.
-- **Emberfall**: the first island. Light its three braziers, then wake its heartstone and watch colour flood back.
+- **Emberfall**: the first island. Set light to haystacks, ride the hot air up its tower, and jump off the top with the last flame: colour floods back beneath you.
 - **Mistmere**: the second island, reached by a flying ferry stone once Emberfall is awake and the lighthouse is lit. Its lake is dry. Wake its three springs and the lake refills.
 - **Galecrest**: a windy island. Its three chimes sit on floating crests, reached by riding columns of rising air. One column only blows while a windmill spins, so you gust the windmill and hurry.
 - **Duskmoor**: an island in thick dark that wears you down unless you stay in lamp light. Its old lanterns burn out after half a minute, so you move from light to light to reach its three pyres.

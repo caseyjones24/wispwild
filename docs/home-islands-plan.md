@@ -1,6 +1,6 @@
 # The home islands: the plan
 
-**Status: an idea, not agreed. Running the fire across Emberfall was turned down as not fun enough. A hot-air playground is being tried in its place: light fires, ride the hot air up a tower, jump off with the flame.**
+**Status: Emberfall is built, but not as written below: instead of running the fire, you ride hot air up a tower and jump off with the last flame (see CLAUDE.md). The other islands are only a plan.**
 
 ## The one idea
 

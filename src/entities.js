@@ -409,7 +409,7 @@ export class Gloomling {
     for (const c of G.platforms) if (c.base !== undefined && p.y + 0.4 < c.top && p.y + 1 > c.base && (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 0.55) ** 2) return true; return false;
   }
   fight(dt, G) { // returns true while it is busy with you; otherwise it wanders as it always did
-    if (this.errand && this.stun <= 0 && this.mode !== 'lunge' && this.mode !== 'down' && this.mode !== 'tell') { const q = this.errand, ex = q.pos.x - this.pos.x, ez = q.pos.z - this.pos.z, e = Math.hypot(ex, ez) || 1; this.atkCd = Math.max(this.atkCd, 0.5); this.obj.rotation.y = Math.atan2(ex, ez); if (e > q.r + 1.1) this.step(ex / e, ez / e, dt, G, 6.5); return true; } // the hot-air playground: off to stamp out a fire (airplay.js)
+    if (this.errand && this.stun <= 0 && this.mode !== 'lunge' && this.mode !== 'down' && this.mode !== 'tell') { const q = this.errand, ex = q.pos.x - this.pos.x, ez = q.pos.z - this.pos.z, e = Math.hypot(ex, ez) || 1; this.atkCd = Math.max(this.atkCd, 0.5); this.obj.rotation.y = Math.atan2(ex, ez); if (e > q.r + 1.1) this.step(ex / e, ez / e, dt, G, 6.5); return true; } // off to stamp out a burning haystack (hotair.js)
     const p = this.pos, pl = G.player, dk = G.decoy && G.decoy.t > 0 && Math.hypot(G.decoy.pos.x - p.x, G.decoy.pos.z - p.z) < 16 ? G.decoy.pos : null, tq = dk || pl.pos;
     const dx = tq.x - p.x, dz = tq.z - p.z, d = Math.hypot(dx, dz) || 0.001, slow = this.soak > 0 ? 0.45 : 1; this.atkCd -= dt; this.mt -= dt;
     if (this.mode === 'down') { this.open -= dt; if (this.stun <= 0) this.step(this.lunge.x, this.lunge.z, dt, G, 1); this.lunge.multiplyScalar(Math.max(0, 1 - 5 * dt)); if (this.open <= 0) { this.open = 0; this.mode = 'stalk'; this.atkCd = 0.8; this.hopT = 0.35; } return true; }
@@ -683,8 +683,8 @@ const kq1 = new THREE.Quaternion(), kq2 = new THREE.Quaternion(), kq3 = new THRE
 // ---------- level layout ----------
 export function populate(G, assets, rand) {
   const s = G.scene, M = (lx, lz, up = 1.1) => P('main', lx, lz, up);
-  G.wisps = { ember: new Wisp('ember', P('home', 5.5, -2.5, 1.5), s), gale: new Wisp('gale', P('main', -26, -8, 1.8), s), terra: new Wisp('terra', P('main', -4, -40, 1.6), s), tide: new Wisp('tide', P('mist', -24, 6, 1.6), s) };
-  G.braziers = [new Brazier(0, P('main', 6, 34), s), new Brazier(1, P('main', 22, -30), s), new Brazier(2, P('perch', 0, 0), s)];
+  G.wisps = { ember: new Wisp('ember', P('home', 5.5, -2.5, 1.5), s), gale: new Wisp('gale', P('main', -26, -8, 1.8), s), terra: new Wisp('terra', PW('gale', -30, 24, 1.6), s), tide: new Wisp('tide', P('mist', -24, 6, 1.6), s) };
+  G.braziers = []; // Emberfall's goal is the flame on the tower (hotair.js)
   G.brambles = []; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; G.brambles.push(new Bramble(PA('main', 22, -30, Math.cos(a) * 4.6, Math.sin(a) * 4.6), s, rand)); }
   G.heart = new Heart(P('main', 0, 0), s);
   // Mistmere
