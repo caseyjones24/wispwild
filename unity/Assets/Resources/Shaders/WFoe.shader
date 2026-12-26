@@ -10,5 +10,6 @@ Shader "Wisp/WFoe" {
     #pragma vertex vert
     #pragma fragment frag
     #pragma multi_compile_local K_HIDE K_GLOOM K_CRUST K_HEART
+    #pragma multi_compile_local _ MANY
     #include "WSurf.cginc"
     ENDHLSL } } }

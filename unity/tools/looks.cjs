@@ -3,7 +3,7 @@
 //   node unity/tools/looks.cjs [out.json]           (a web server for the game runs at PORT, 8123)
 // Prints the tables that stand in unity/LOOKS.md; out.json also holds the source of each ShaderMaterial.
 const { chromium } = require('playwright'); const fs = require('fs');
-const LEVELS = 'home main mist gale dusk hush cinder cspout craft chollow rime clock tide bloom moon spire dune storm prism echo cap bub tee roll ring year tind weir wool trun lode slip sway span mum gliss sun'.split(' ');
+const LEVELS = 'home main mist gale dusk hush cinder cspout craft chollow wick reed rime clock tide bloom moon spire dune storm prism echo cap bub tee roll ring year tind weir wool trun lode slip sway span mum gliss sun'.split(' ');
 
 const inPage = async (o) => { const { levels, cp } = o; const THREE = await import('three'), G = window.__G, R = window.__R, V = THREE.Vector3;
   const made = new Set(), add = THREE.Object3D.prototype.add; THREE.Object3D.prototype.add = function (...a) { for (const x of a) made.add(x); return add.apply(this, a); }; // whatever joins the scene from here on, however short its life

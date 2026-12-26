@@ -28,7 +28,7 @@ namespace Wisp {
     public static Shader Shadow => Of("WShadow"); public const string ShadowTag = "";
 
     // ---------- shapes ----------
-    public static int Channel(string attribute) { switch (attribute) { case "uv": return 0; case "aSoft": return 1; case "aDat": return 2; default: return -1; } }
+    public static int Channel(string attribute) { switch (attribute) { case "uv": case "aD": return 0; case "aSoft": case "aC": return 1; case "aDat": case "aS": return 2; default: return -1; } }
     // A blade of grass has two texels: root x y z and the way it faces, then height and colour r g b. Each value has its fixed place, whether or not the others are there.
     static readonly string[] Copied = { "aRoot", "aAH", "aCol" }; static readonly int[] Place = { 0, 3, 5 };
     public static string[] CopyOrder(string[] perCopyAttributes) => Array.FindAll(Copied, n => Array.IndexOf(perCopyAttributes, n) >= 0);
@@ -39,6 +39,9 @@ namespace Wisp {
     static readonly Dictionary<string, Shader> found = new Dictionary<string, Shader>(); static readonly HashSet<string> told = new HashSet<string>();
     static Shader Of(string name) { if (!found.TryGetValue(name, out var s) || s == null) { s = Shader.Find("Wisp/" + name); if (s == null) Debug.LogError("no shader " + name); found[name] = s; } return s; }
     static void Tell(in LookAt a, string key) { string what = a.type + (a.hash != 0 ? " 0x" + a.hash.ToString("x8") : "") + " " + key + (a.many ? " many" : ""); if (told.Add(what)) Debug.LogWarning("unknown look: " + what); }
+
+    // Duskmoor's dome keeps a clock of its own under the name the whole world's clock has (Paint.Choose).
+    public const uint OwnTime = 0xc268f9ca;
 
     public static Look For(LookAt a) {
       string type = a.type ?? "", key = a.key ?? ""; if (type.EndsWith("Material")) type = type.Substring(0, type.Length - 8); if (key.IndexOf('{') >= 0 || key.IndexOf('(') >= 0) key = ""; // three's own key is the text of a function: nothing was changed
@@ -57,6 +60,10 @@ namespace Wisp {
           case 0xeedf9f55: file = "WAir"; word = "K_FLAME"; more.Add(("_FlameK", 0.62f)); more.Add(("_FlameA", 0.95f)); break;
           case 0x1365aef5: file = "WAir"; word = "K_NIGHT"; break;
           case 0xd05563cc: file = "WPoints"; more.Add(("_Spark", 1f)); break;
+          case 0x64c7c5de: file = "WPoints"; more.Add(("_Spark", 2f)); break;
+          case 0x0a89bf8b: file = "WLantern"; break;
+          case 0x85c404b6: file = "WAir"; word = "K_RACE"; break;
+          case OwnTime: file = "WAir"; word = "K_DOME"; break;
           default: Tell(a, key); file = a.dots ? "WPoints" : "WLit"; word = a.dots ? null : "PLAIN"; raw = true; break;
         } }
       else if (a.dots) file = "WPoints";
@@ -77,13 +84,13 @@ namespace Wisp {
             if (key == "lit-season") break;
             if (key == "lit-rock") { word = shiny ? "K_ROCKS" : "K_ROCK"; break; }
             if (key == "lit-rockT") { word = "K_ROCKT"; break; }
-            if (a.many) { Tell(a, key); break; }
             if (key == "lit-hide") { file = "WFoe"; word = "K_HIDE"; break; }
+            if (a.many) { Tell(a, key); break; }
             if (key == "lit-rockV") { file = "WGround"; word = "K_ROCKV"; break; }
             int g = key.IndexOf("-ground-"); string kind = g < 0 ? "" : key.Substring(g + 8), k = kind == "turf" ? "K_TURF" : kind == "sand" ? "K_SAND" : kind == "snow" ? "K_SNOW" : kind == "rock" ? "K_SLAB" : kind == "dust" ? "K_DUST" : null; if (k == null) { Tell(a, key); break; }
             file = "WGround"; word = k; break;
         }
-      bool own = type == "Shader", copies = a.many && (file == "WLit" || file == "WBasic"); if (a.many && !copies && file != "WGrass") Tell(a, key);
+      bool own = type == "Shader", copies = a.many && (file == "WLit" || file == "WBasic" || word == "K_HIDE"); if (a.many && !copies && file != "WGrass") Tell(a, key);
       var l = new Look { shader = Of(file) ?? Of("WLit"), keywords = word == null ? copies ? new[] { "MANY" } : new string[0] : copies ? new[] { word, "MANY" } : new[] { word }, raw = raw, more = more.ToArray(), solid = !through, mask = through ? 14 : 15, // what shows through leaves the distance in the fourth channel alone
         queue = a.transparent ? 3000 : through ? 2400 : 2000, cull = a.dots || a.wire || a.sprite || a.side == 2 ? 0 : a.side == 1 ? 1 : 2, shCull = a.side == 2 ? 0 : a.side == 1 ? 2 : 1, ztest = a.depthTest ? 4 : 8, zwrite = a.depthWrite && a.depthTest ? 1 : 0, offset = a.offset ? -2 : 0, twice = a.transparent && a.side == 2 && !own && !a.sprite && !a.lines && !a.dots };
       switch (a.blending) { case 0: l.src = 1; l.dst = 0; break; case 2: l.src = 5; l.dst = 1; break; case 3: l.src = 0; l.dst = 6; break; case 4: l.src = 0; l.dst = 3; break; case 5: l.src = Factor(a.blendSrc); l.dst = Factor(a.blendDst); break; default: l.src = through ? 5 : 1; l.dst = through ? 10 : 0; break; }
