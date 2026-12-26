@@ -59,6 +59,10 @@ export class Peal {
     if (!pl.grounded) for (const g of G.gloomlings) if (!g.dead && g.hover && g.isle === G.level) see(g, g.pos);
     return best;
   }
+  wants() { // something at your feet wants the wind more than a bell does: a boulder, a pinwheel, the harp, a mill
+    const G = this.G, p = G.player.pos, yaw = G.cam.yaw, fx = -Math.sin(yaw), fz = -Math.cos(yaw), at = (q, r, k) => { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); return d < r && Math.abs((q.y ?? p.y) - p.y) < 5 && (d < 2 || (dx * fx + dz * fz) / d > k); };
+    return G.quests.boulders.some((b) => at(b.pos, 7, 0.6)) || G.quests.charges.some((c) => c.kind === 'wind' && !c.group.done && !c.lit && at(c.pos, 9, 0.6)) || (G.wonders?.chimes || []).some((c) => at(c.pos, 9, 0.85)) || G.mills.some((m) => at({ x: m.x, z: m.z }, 9, 0.6));
+  }
   fling() { // a gust, when a bell is there to take it
     const G = this.G, pl = G.player; if (!this.set || G.ray?.riding || G.hang || this.stage === 2) return false; const b = this.aim; if (!b || b.dead) return false; if (pl.grounded && G.spells.aim(11, false)) return false; // something nearer wants the wind
     this.zip = { b, t: 0 }; G.hang = this; this.last = null; pl.gliding = false; sfx('gust'); rumble(0.3, 0.5, 120); burst(pl.pos, { n: 26, color: 0xcff6ff, speed: 7, life: 0.5, size: 0.45, flat: true }); return true;
@@ -92,7 +96,7 @@ export class Peal {
     if (this.stage === 0 && G.state.heart4 && !G.cut) this.settle();
     if (pl.grounded && !this.zip && this.chain.length) { if (this.chain.length > 3 && this.stage !== 2) sfx('pop'); this.chain.length = 0; }
     if (this.lookT > 0) { this.lookT -= dt; if (Math.abs(G.input?.lookX || 0) < 0.2) { let a = this.look - G.cam.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); G.cam.yaw += a * Math.min(1, dt * 6); } }
-    this.aim = this.zip || G.ray?.riding ? null : this.pick(G.input);
+    this.aim = this.zip || G.ray?.riding || (pl.grounded && this.wants()) ? null : this.pick(G.input);
     for (const b of set.bells) { b.ring = Math.max(0, b.ring - dt * 0.9); b.swingT = Math.max(0, (b.swingT || 0) - dt * 0.5); const sway = b.kind === 's' ? Math.asin(b.amp / 12) * Math.sin(t * 1.25 + b.id) : 0, o = b.obj; o.position.copy(b.home).y += 6 + Math.sin(t * 0.9 + b.id) * 0.35; if (b.kind === 's') { o.position.x += Math.cos(b.ax) * b.amp * Math.sin(t * 1.25 + b.id); o.position.z += Math.sin(b.ax) * b.amp * Math.sin(t * 1.25 + b.id); }
       o.rotation.set(Math.sin(t * 0.8 + b.id) * 0.05, 0, sway * 0.4 + Math.sin(t * 13) * 0.35 * b.swingT); b.pos.copy(o.position).y -= 6; b.m.rotation.y = b.id * 1.3 + Math.sin(t * 0.5 + b.id) * 0.3; const on = this.aim === b, k = this.chain.includes(b); b.glow.scale.setScalar(on ? 5.5 + Math.sin(t * 9) * 0.8 : k ? 4 : 1.6); b.glow.material.opacity = on ? 0.95 : k ? 0.7 : 0.3; if (b.muff) b.muff.rotation.y = t * 0.6; }
     if (set !== this) return; const gb = this.great; gb.ring = Math.max(0, gb.ring - dt * (this.stage === 2 ? 0.12 : 0.5)); this.big.rotation.z = Math.sin(t * 3.2) * 0.45 * gb.ring + Math.sin(t * 0.6) * 0.02; this.halo.scale.setScalar(this.aim === gb ? 18 + Math.sin(t * 9) * 2 : 10 + this.chain.length * 0.8); this.halo.material.opacity = this.aim === gb ? 0.9 : Math.min(0.85, 0.25 + this.chain.length * 0.07);

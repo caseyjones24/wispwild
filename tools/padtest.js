@@ -15,8 +15,8 @@ const { chromium } = require('playwright');
   await p.evaluate(() => { __pad.axes[1] = -1; }); await p.waitForTimeout(4000); await p.evaluate(() => { __pad.axes[1] = 0; });
   const c = await p.evaluate(() => [__G.player.pos.x, __G.player.pos.z]);
   console.log('moved', Math.hypot(c[0] - a[0], c[1] - a[1]).toFixed(2));
-  const y0 = await p.evaluate(() => __G.player.pos.y); await p.evaluate(() => { __pad.buttons[0] = { pressed: true, value: 1 }; }); await p.waitForTimeout(1200);
-  console.log('jump rise', (await p.evaluate(() => __G.player.pos.y) - y0).toFixed(2), 'airborne', await p.evaluate(() => !__G.player.grounded));
+  const y0 = await p.evaluate(() => __G.player.pos.y); await p.evaluate(() => { __pad.buttons[0] = { pressed: true, value: 1 }; }); let up = 0; for (let k = 0; k < 12; k++) { await p.waitForTimeout(100); up = Math.max(up, await p.evaluate(() => __G.player.pos.y) - y0); } // the highest point: on a quick machine the jump is over by the end
+  console.log('jump rise', up.toFixed(2));
   await p.evaluate(() => { __pad.buttons[0] = { pressed: false, value: 0 }; }); await p.waitForTimeout(1500);
   await p.evaluate(() => { __pad.axes[1] = -1; }); await p.waitForTimeout(300); await press(10, 300); const spr = await p.evaluate(() => __G.player.sprint); await p.evaluate(() => { __pad.axes[1] = 0; }); await p.waitForTimeout(600);
   console.log('sprint: left stick click starts it', spr, 'stopping ends it', !(await p.evaluate(() => __G.player.sprint)));

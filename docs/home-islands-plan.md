@@ -1,6 +1,6 @@
 # The home islands: the plan
 
-**Status: Emberfall is built, but not as written below: instead of running the fire, you ride hot air up a tower and jump off with the last flame (see CLAUDE.md). The other islands are only a plan.**
+**Status: all five islands are built, but not as written below. Each one is now built round one thing that is fun to do over and over: riding hot air (Emberfall), surfing water uphill (Mistmere), flying from bell to bell (Galecrest), gathering lights until the dark runs from you (Duskmoor), and a fight that asks for all of it (Hushpeak). CLAUDE.md has the details. The people's side of each island below (Bram, Wren, Nell, Moss letting go of something) is not built.**
 
 ## The one idea
 

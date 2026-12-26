@@ -16,10 +16,10 @@ A complete game with a beginning, twenty-six worlds past the home isles, and an 
 
 - **Lantern Rest**: the home islet, with Sable the keeper and a dark lighthouse.
 - **Emberfall**: the first island. Set light to haystacks, ride the hot air up its tower, and jump off the top with the last flame: colour floods back beneath you.
-- **Mistmere**: the second island, reached by a flying ferry stone once Emberfall is awake and the lighthouse is lit. Its lake is dry. Wake its three springs and the lake refills.
-- **Galecrest**: a windy island. Its three chimes sit on floating crests, reached by riding columns of rising air. One column only blows while a windmill spins, so you gust the windmill and hurry.
-- **Duskmoor**: an island in thick dark that wears you down unless you stay in lamp light. Its old lanterns burn out after half a minute, so you move from light to light to reach its three pyres.
-- **Hushpeak**: the last island. Bounce up a spiral of floating tiers to the arena at the top and face the Hush, the thing that swallowed the light. It cannot be hurt until all four lamps around it are lit (two with fire, two with water); then it falls and you can strike. Beat it and dawn breaks over every island.
+- **Mistmere**: the second island, reached by a flying ferry stone once Emberfall is awake and the lighthouse is lit. Its lake is dry. Throw water into the old wooden flumes and surf the wave uphill, jumping the gaps and burning the thorns, to let out the last water at the top. Then hold on.
+- **Galecrest**: a windy island hung with bells. A gust throws you from bell to bell, each a note higher than the last. Play a long enough tune without landing and the great bell answers.
+- **Duskmoor**: an island in thick dark. Lost lights gather round you as you run; the more you have, the bigger your light, until the dark is afraid of you. Break the dome over the heartstone and let them all go.
+- **Hushpeak**: the last island. Climb by seed pads or by bells to the arena at the top and face the Hush, the thing that swallowed the light, with everything the other islands taught you. Beat it and dawn breaks over every island.
 - **Four wisps**: Ember (fire), Gale (wind and gliding), Terra (stone), Tide (water).
 - **Six combined spells**, one for every pair of wisps:
 
