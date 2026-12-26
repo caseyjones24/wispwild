@@ -43,6 +43,7 @@ public static class Build
     {
         Prepare();
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.Medium); // the same as on the Xbox, so that the self-test would miss what the Xbox would miss
         Make(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, "Build/Windows/Wispwild.exe");
     }
 

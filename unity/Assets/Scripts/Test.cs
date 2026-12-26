@@ -1,4 +1,5 @@
-// A tour that plays by itself, for checking a build: Wispwild.exe -tour C:\folder. It takes pictures and writes PASS or FAIL lines to tour.txt. It never touches the save.
+// A tour that plays by itself, for checking a build: Wispwild.exe -tour C:\folder. It takes pictures and writes PASS or FAIL lines to tour.txt. It keeps a save of its own and never touches the player's.
+// Then: Wispwild.exe -tour C:\folder -continue. It carries on from the save the tour left and writes continue.txt.
 using System;
 using System.Collections;
 using System.IO;
@@ -6,9 +7,16 @@ using UnityEngine;
 
 namespace Wisp {
   public class Test : MonoBehaviour {
-    static string dir; static bool asked; public static bool On { get { if (!asked) { asked = true; string[] a = null; try { a = Environment.GetCommandLineArgs(); } catch (Exception) { } if (a == null) return false; int i = Array.IndexOf(a, "-tour"); if (i >= 0 && i + 1 < a.Length) dir = a[i + 1]; } return dir != null; } }
-    int n; void Log(string s) { File.AppendAllText(Path.Combine(dir, "tour.txt"), s + "\n"); } void Check(string what, bool ok) => Log((ok ? "PASS " : "FAIL ") + what);
-    void Awake() { Directory.CreateDirectory(dir); File.WriteAllText(Path.Combine(dir, "tour.txt"), SystemInfo.graphicsDeviceName + " " + SystemInfo.graphicsDeviceVersion + "\n"); Render.Fixed = 720; Application.logMessageReceived += (m, st, t) => { if (t != LogType.Log && errs++ < 12) Log(t + ": " + m + "\n" + st); }; StartCoroutine(Tour()); } int errs;
+    static string dir; static bool asked; public static bool Back { get; private set; } public static bool On { get { if (!asked) { asked = true; string[] a = null; try { a = Environment.GetCommandLineArgs(); } catch (Exception) { } if (a == null) return false; int i = Array.IndexOf(a, "-tour"); if (i >= 0 && i + 1 < a.Length) dir = a[i + 1]; Back = Array.IndexOf(a, "-continue") >= 0; } return dir != null; } }
+    int n; static string Out => Path.Combine(dir, Back ? "continue.txt" : "tour.txt"); void Log(string s) { File.AppendAllText(Out, s + "\n"); } void Check(string what, bool ok) => Log((ok ? "PASS " : "FAIL ") + what);
+    void Awake() { Directory.CreateDirectory(dir); File.WriteAllText(Out, SystemInfo.graphicsDeviceName + " " + SystemInfo.graphicsDeviceVersion + "\n"); Render.Fixed = 720; Application.logMessageReceived += (m, st, t) => { if (t != LogType.Log && errs++ < 12) Log(t + ": " + m + "\n" + st); }; StartCoroutine(Back ? Return() : Tour()); } int errs;
+    // Where the time goes: the processor's share and the graphics chip's, since the last time it was asked.
+    float cpu, main, gpu; int frames; readonly FrameTiming[] ft = new FrameTiming[1]; void Update() { FrameTimingManager.CaptureFrameTimings(); if (FrameTimingManager.GetLatestTimings(1, ft) > 0) { cpu += (float)ft[0].cpuRenderThreadFrameTime; main += (float)ft[0].cpuMainThreadFrameTime; gpu += (float)ft[0].gpuFrameTime; frames++; } }
+    void Times(string where) { int k = Mathf.Max(1, frames); Log("ms " + where + " " + Render.Ms.ToString("0.0") + " | game " + (main / k).ToString("0.0") + " | drawing " + (cpu / k).ToString("0.0") + " | graphics " + (gpu / k).ToString("0.0")); cpu = main = gpu = 0; frames = 0; }
+    static string Kept => Path.Combine(dir, "saved.json"); static string Now => JsonUtility.ToJson(G.st);
+    IEnumerator Return() { n = 40; G.peace = true; string was = File.Exists(Kept) ? File.ReadAllText(Kept) : ""; yield return W(2.5f); Check("Continue is offered", Game.HasSave); Check("the save is the same", was != "" && was == Now); if (was != Now) Log("was " + was + "\nnow " + Now); yield return Shot("title-continue"); G.pad.script = Script; yield return Press("confirm"); yield return W(2.5f); Check("Continue starts the game", Game.mode == "play" && !G.pl.frozen);
+      foreach (var k in new[] { "ember", "gale", "terra", "tide" }) Check(k + " is still a friend", G.wisps[k].friend); Check("Emberfall is still awake", G.heart.awake); Check("the lantern still burns", G.st.lighthouse); Check("the braziers still burn", G.braziers.TrueForAll(b => b.lit)); Check("the thorns are still gone", G.brambles[0].state == 2); Check("he stands on the ground", G.pl.grounded && G.pl.pos.y > -5); yield return Shot("continued"); Log(errs + " errors"); Log("END"); yield return W(0.5f); Application.Quit(); }
+
     IEnumerator Shot(string name) { yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(dir, (n++).ToString("00") + "-" + name + ".png")); yield return null; yield return null; }
     Vector2 stick; string held; void Script(Pad p) { p.move = stick; if (held != null) foreach (var k in held.Split(' ')) p.Set(k, true); }
     IEnumerator Press(string k, float secs = 0.12f) { held = k; yield return new WaitForSeconds(secs); held = null; yield return new WaitForSeconds(0.1f); }
@@ -18,7 +26,7 @@ namespace Wisp {
     static WaitForSeconds W(float s) => new WaitForSeconds(s);
     IEnumerator Cast(string a, string b, string btn, float wait) { G.st.slot1 = a; G.st.slot2 = b; foreach (var k in new[] { "ember", "gale", "terra", "tide", "combo" }) G.spells.cd[k] = 0; yield return Press(btn); yield return W(wait); }
 
-    IEnumerator Tour() { G.peace = true; yield return W(2.5f); yield return Shot("title"); Game.Play(); G.pad.script = Script; yield return W(3); yield return Shot("start"); Log("ms " + Render.Ms.ToString("0.0"));
+    IEnumerator Tour() { G.peace = true; yield return W(2.5f); yield return Shot("title"); Game.Play(); G.pad.script = Script; yield return W(3); yield return Shot("start"); Times("at home");
       At(Beside(G.sable.pos, 2.6f, 0.6f), 0.6f, 0.15f); yield return W(2); yield return Shot("sable"); yield return Press("interact"); yield return W(1.6f); Check("Sable talks", Ui.Talking); yield return Shot("talk"); for (int i = 0; i < 20 && Ui.Talking; i++) yield return Press("confirm"); Check("the talk ends", !Ui.Talking);
       foreach (var k in new[] { "ember", "gale", "terra", "tide" }) { var w = G.wisps[k].home; At(k == "tide" ? new Vector3(w.x + 1, World.WaterY + 0.8f, w.z) : Ground(w.x + 1.5f, w.z + 1.5f, w.y + 1), 0.7f); yield return W(0.8f); if (k == "ember") yield return Shot("wild-wisp"); yield return Press("interact"); yield return W(0.4f); Check(k + " joins", G.st.wisps.Contains(k)); if (k == "ember") { yield return W(1); yield return Shot("befriended"); } }
       yield return W(3); var home = Data.Spot("start-main", 0); At(home, 0); yield return W(1.5f); yield return Shot("emberfall-asleep");
@@ -32,7 +40,7 @@ namespace Wisp {
       foreach (var t in G.torches) t.Fill(); Check("three torches at once", G.torchDone); foreach (var b in G.braziers) if (!b.lit) b.Light(); Check("the heart is ready", G.heart.ready); At(Beside(G.heart.pos, 6), 0); yield return W(5.5f); yield return Shot("heart-ready"); yield return Press("interact"); yield return W(3.4f); yield return Shot("heart-wakes"); yield return W(7); Check("Emberfall wakes", G.st.heart && !G.pl.frozen); yield return Shot("awake");
       G.st.motes = 30; At(Beside(G.sable.pos, 2.6f, 0.6f), 0.6f); yield return W(1); yield return Press("interact"); for (int i = 0; i < 20 && Ui.Talking; i++) yield return Press("confirm"); Check("the lantern burns", G.st.lighthouse); yield return W(6); At(Data.Spot("start-home", 0), 0, 0.1f); yield return W(1.5f); yield return Shot("home-lit");
       Game.View = (new Vector3(tw.x + 30, tw.y + 6, tw.z + 38), tw); yield return W(1); yield return Shot("ember-tree-awake"); var m = G.mill; Game.View = (new Vector3(m.x + 18, m.y + 9, m.z + 26), m + Vector3.up * 6); At(Beside(m, 10), 0); G.SpinMill(); yield return W(1); yield return Shot("windmill"); var pd = Data.Spot("pond", 0); Game.View = (new Vector3(pd.x - 20, World.WaterY + 17, pd.z + 24), pd); At(Beside(pd, 18), 0); yield return W(2); yield return Shot("pond"); var c = G.heart.pos; Game.View = (c + new Vector3(70, 60, 95), c); yield return W(1); yield return Shot("isle-from-above");
-      Game.View = null; At(home, 0, 0.2f); yield return W(1.5f); yield return Shot("landing-awake"); var hp0 = G.pl.pos; Game.View = (hp0 + new Vector3(1.6f, 1.6f, -2.6f), hp0 + Vector3.up); G.pl.yaw = Mathf.PI * 0.85f; yield return W(0.5f); yield return Shot("hero"); Game.View = null; Log("ms awake " + Render.Ms.ToString("0.0"));
-      yield return Press("pause"); yield return W(0.4f); yield return Shot("paused"); Log(errs + " errors"); Log("END"); yield return W(0.5f); Application.Quit(); } bool shotGlide;
+      Game.View = null; At(home, 0, 0.2f); yield return W(1.5f); yield return Shot("landing-awake"); var hp0 = G.pl.pos; Game.View = (hp0 + new Vector3(1.6f, 1.6f, -2.6f), hp0 + Vector3.up); G.pl.yaw = Mathf.PI * 0.85f; yield return W(0.5f); yield return Shot("hero"); Game.View = null; Times("whole tour");
+      yield return Press("pause"); yield return W(0.4f); yield return Shot("paused"); File.WriteAllText(Kept, Now); Log(errs + " errors"); Log("END"); yield return W(0.5f); Application.Quit(); } bool shotGlide;
   }
 }

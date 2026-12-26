@@ -44,12 +44,13 @@ namespace Wisp {
   }
 
   public class Game : MonoBehaviour {
-    static Game me; public static float yaw, pitch = 0.32f; static float idle, dist = 8, clip = 8, lift, titleT, titleH, blend, saveT, cutT = -1, cutStage, bubble, stay; static Vector3 aim, vPos, vAt; public static string mode = "title"; static bool hasSave; const string Key = "wispwild-1"; public static float lhGrow = 1; static Model lh, wind, crown; static Transform beams; static Model lampGlow; readonly List<(Model m, float v)> clouds = new List<(Model, float)>(); static Vector3 crownAt;
+    static Game me; public static float yaw, pitch = 0.32f; static float idle, dist = 8, clip = 8, lift, titleT, titleH, blend, saveT, cutT = -1, cutStage, bubble, stay; static Vector3 aim, vPos, vAt; public static string mode = "title"; static bool hasSave; public static bool HasSave => hasSave; static string Key => Test.On ? "wispwild-test" : "wispwild-1"; // the self-test keeps a save of its own
+     public static float lhGrow = 1; static Model lh, wind, crown; static Transform beams; static Model lampGlow; readonly List<(Model m, float v)> clouds = new List<(Model, float)>(); static Vector3 crownAt;
     public static void Go() { var g = new GameObject("game"); me = g.AddComponent<Game>(); }
     public static void SaveSoon() { if (saveT <= 0) saveT = 1; }
-    static void SaveNow() { if (Test.On) return; saveT = 0; PlayerPrefs.SetString(Key, JsonUtility.ToJson(G.st)); PlayerPrefs.Save(); }
+    static void SaveNow() { saveT = 0; PlayerPrefs.SetString(Key, JsonUtility.ToJson(G.st)); PlayerPrefs.Save(); }
 
-    void Awake() { me = this; Application.targetFrameRate = -1; QualitySettings.vSyncCount = Render.Thirty ? 2 : 1; Data.Load(); World.Init(); Render.Init(); Fx.Init(); Ui.Init(); Spells.Warm(); gameObject.AddComponent<Sound>(); if (!Test.On && PlayerPrefs.HasKey(Key)) try { G.st = JsonUtility.FromJson<Save>(PlayerPrefs.GetString(Key)) ?? new Save(); hasSave = G.st.wisps.Count > 0; } catch (Exception e) { Debug.LogException(e); }
+    void Awake() { me = this; Application.targetFrameRate = -1; QualitySettings.vSyncCount = Render.Thirty ? 2 : 1; Data.Load(); World.Init(); Render.Init(); Fx.Init(); Ui.Init(); Spells.Warm(); gameObject.AddComponent<Sound>(); if (Test.On && !Test.Back) PlayerPrefs.DeleteKey(Key); if (PlayerPrefs.HasKey(Key)) try { G.st = JsonUtility.FromJson<Save>(PlayerPrefs.GetString(Key)) ?? new Save(); hasSave = G.st.wisps.Count > 0; } catch (Exception e) { Debug.LogException(e); }
       Build(); Title(); if (Test.On) gameObject.AddComponent<Test>(); else gameObject.AddComponent<Report>(); }
 
     static Vector3 S(string k, int i = 0) => Data.Spot(k, i); static int N(string k) => Data.Spots[k].Length;
@@ -115,6 +116,6 @@ namespace Wisp {
       if (G.millSpin > 0.05f) { G.millSpin *= Mathf.Max(0, 1 - dt * 0.25f); wind["blade0"].Rotate(0, 0, -G.millSpin * dt * Mathf.Rad2Deg, UnityEngine.Space.Self); } if (s.lighthouse) beams.Rotate(0, -0.5f * dt * Mathf.Rad2Deg, 0, UnityEngine.Space.Self); foreach (var (m, v) in clouds) { var c = m.t.position; c.x += v * dt; if (c.x > 400) c.x -= 800; m.t.position = c; }
       Fx.Tick(dt); Look(dt); Cam(dt); Render.Look(G.time, pl.pos); Ui.Hearts(pl.hp, pl.maxHp); Ui.Motes(s.motes); var cd = G.spells.cd; float F(string k) => k == null ? 0 : cd[k] / Spells.Cool[k]; Ui.Slots(G.S1, G.S2, F(G.S1), F(G.S2), F("combo")); Ui.Tick(dt, p); if (saveT > 0 && (saveT -= dt) <= 0) SaveNow(); }
     const float TowerUp = 1.3f;
-    void OnApplicationPause(bool off) { if (off && mode == "play" && !Ui.Talking && cutT < 0) { SaveNow(); Pause(); } } void OnApplicationQuit() { if (mode != "title") SaveNow(); }
+    void OnApplicationPause(bool off) { if (!off || mode == "title") return; SaveNow(); if (mode == "play" && !Ui.Talking && cutT < 0) Pause(); } void OnApplicationQuit() { if (mode != "title") SaveNow(); }
   }
 }
