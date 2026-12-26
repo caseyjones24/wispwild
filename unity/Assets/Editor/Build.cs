@@ -7,10 +7,26 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-// Called from tools/build.ps1: Unity.exe -batchmode -executeMethod Build.Xbox (or Build.Windows)
+// Unity.exe -batchmode -executeMethod Build.WindowsGame or Build.XboxGame: the whole game. Build.Windows and Build.Xbox: the small version by hand.
 public static class Build
 {
     const string Scene = "Assets/Main.unity";
+
+    // The whole game is the browser's own code in C# (Scripts/Js/Gen, written by tools/translate); WISP_GAME switches it on and the small version off.
+    static bool whole; static string Out => whole ? "Build/WholeGame" : "Build";
+    public static void WindowsGame() { whole = true; Bring(); Windows(); }
+    public static void XboxGame() { whole = true; Bring(); Xbox(); }
+
+    // The game reads its models and fonts as files, as it does in a browser. They come from the browser game's own folder.
+    static void Bring()
+    {
+        string from = Path.GetFullPath(Application.dataPath + "/../../assets"), to = Application.dataPath + "/StreamingAssets"; int n = 0;
+        if (!Directory.Exists(from)) { Debug.LogError("the browser game's assets folder is not here: " + from); EditorApplication.Exit(2); return; }
+        foreach (var f in Directory.GetFiles(from, "*", SearchOption.AllDirectories)) { if (f.EndsWith(".woff2")) continue; Lay(f, to + "/assets/" + f.Substring(from.Length + 1).Replace('\\', '/')); n++; }
+        foreach (var f in Directory.GetFiles(Application.dataPath + "/Resources/Fonts", "*.ttf")) { Lay(f, to + "/fonts/" + Path.GetFileName(f)); n++; }
+        AssetDatabase.Refresh(); Debug.Log("FILES " + n + " beside the game");
+    }
+    static void Lay(string from, string to) { Directory.CreateDirectory(Path.GetDirectoryName(to)); if (!File.Exists(to) || new FileInfo(to).Length != new FileInfo(from).Length || File.GetLastWriteTimeUtc(to) < File.GetLastWriteTimeUtc(from)) File.Copy(from, to, true); }
 
     static void Prepare()
     {
@@ -31,12 +47,12 @@ public static class Build
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.WindowsStoreApps, ScriptingImplementation.IL2CPP);
         // Leave out engine code the game never calls and share the rest: with everything in it, compiling takes over 15 minutes on the owner's PC.
         PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WindowsStoreApps, ManagedStrippingLevel.Medium);
-        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WindowsStoreApps, Il2CppCodeGeneration.OptimizeSize);
+        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WindowsStoreApps, whole ? Il2CppCodeGeneration.OptimizeSpeed : Il2CppCodeGeneration.OptimizeSize);
         PlayerSettings.WSA.packageName = "Wispwild.Unity"; PlayerSettings.WSA.applicationDescription = "A world finding its light";
         PlayerSettings.WSA.SetCapability(PlayerSettings.WSACapability.InternetClient, true);
         PlayerSettings.WSA.SetTargetDeviceFamily(PlayerSettings.WSATargetFamily.Xbox, true); PlayerSettings.WSA.SetTargetDeviceFamily(PlayerSettings.WSATargetFamily.Desktop, true);
         EditorUserBuildSettings.wsaUWPBuildType = WSAUWPBuildType.D3D; EditorUserBuildSettings.wsaArchitecture = "x64";
-        Make(BuildTarget.WSAPlayer, BuildTargetGroup.WSA, "Build/Xbox");
+        Make(BuildTarget.WSAPlayer, BuildTargetGroup.WSA, Out + "/Xbox");
     }
 
     public static void Windows()
@@ -44,7 +60,7 @@ public static class Build
         Prepare();
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
         PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.Medium); // the same as on the Xbox, so that the self-test would miss what the Xbox would miss
-        Make(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, "Build/Windows/Wispwild.exe");
+        Make(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, Out + "/Windows/Wispwild.exe");
     }
 
     // Unity leaves a manifest that is already there alone, so what must change with every build is written here: a higher version (or the
@@ -75,7 +91,7 @@ public static class Build
 
     static void Make(BuildTarget t, BuildTargetGroup g, string path)
     {
-        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = t, targetGroup = g, locationPathName = path });
+        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = t, targetGroup = g, locationPathName = path, extraScriptingDefines = whole ? new[] { "WISP_GAME" } : new string[0] });
         if (t == BuildTarget.WSAPlayer && r.summary.result == BuildResult.Succeeded) { Manifest(path); AskForAll(path); Tiles(path); }
         Debug.Log("RESULT " + r.summary.result + " errors " + r.summary.totalErrors + " seconds " + (int)r.summary.totalTime.TotalSeconds);
         EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);

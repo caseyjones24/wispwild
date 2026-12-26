@@ -2,6 +2,7 @@
 // The steps are a list; each is one of
 //   { "search": "fresh=1&autostart=1&cp=main" }   the page is loaded afresh with these settings (the first step should be this)
 //   { "tp": [x, y, z], "yaw": 0, "pitch": 0.3 }    he stands there, on the ground if y is null, seen from that side
+//   { "at": ["main", 0, 47] }   the same with a place on an island: its name and how far from its middle
 //   { "press": [0], "axes": [0, -1, 0, 0], "for": 1 }   buttons and sticks of a controller, numbered as in a browser, for so many seconds
 //   { "wait": 2 }  { "shot": "name" }  { "times": "where" }  { "read": "player.pos" }  { "set": "peace", "to": true }  { "call": "player.teleport", "with": [...] }
 //   { "check": "he moved", "path": "player.pos.x", "over": 3 }   also "under", "is", and "from": true to measure from where the last "mark" stood
@@ -39,6 +40,7 @@ namespace Wisp {
 
     string Do(Obj s) {
       if (J.GetK(s, "tp").o is Arr p) { double x = p.a[0].n, z = p.a[2].n; double y = p.a[1].IsNum ? p.a[1].n : J.N(J.C(Look("groundAt"), x, z)); ((Obj)Look("player").o).Do(N.teleport, 1, new Three.Vector3(x, y + 0.1, z), default, default, default, null); }
+      if (J.GetK(s, "at").o is Arr isle) { J.SetK(Look("state"), "checkpoint", isle.a[0]); ((Obj)Look("player").o).Do(N.teleport, 2, J.C(Look("P"), isle.a[0], isle.a[1], isle.a[2]), Math.PI, default, default, null); }
       if (J.GetK(s, "yaw").IsNum) J.SetK(Look("window.__cam"), "yaw", J.GetK(s, "yaw")); if (J.GetK(s, "pitch").IsNum) J.SetK(Look("window.__cam"), "pitch", J.GetK(s, "pitch"));
       if (Str(s, "set") is string w) { int d = w.LastIndexOf('.'); J.SetK(d < 0 ? Page.It.Get(N.__G) : Look(w.Substring(0, d)), w.Substring(d + 1), J.GetK(s, "to")); }
       if (Str(s, "call") is string c) { int d = c.LastIndexOf('.'); var on = (Obj)(d < 0 ? Page.It.Get(N.__G) : Look(c.Substring(0, d))).o; var a = J.GetK(s, "with").o as Arr; var all = new Val[a?.n ?? 0]; for (int i = 0; i < all.Length; i++) all[i] = a.a[i]; on.Do(Names.Id(c.Substring(d + 1)), all.Length, all.Length > 0 ? all[0] : default, all.Length > 1 ? all[1] : default, all.Length > 2 ? all[2] : default, all.Length > 3 ? all[3] : default, all.Length > 4 ? all : null); }

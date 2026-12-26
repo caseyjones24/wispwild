@@ -5,7 +5,9 @@
 const fs = require('fs'), path = require('path'), { readModule } = require('./scope.cjs'), { Emitter } = require('./emit.cjs');
 const root = path.join(__dirname, '../../..'), from = process.argv.find((a) => a.startsWith('--src='))?.slice(6), src = from ? path.resolve(from) : path.join(root, 'src'), scripts = path.join(root, 'unity/Assets/Scripts'), out = path.resolve(process.argv[2] || path.join(scripts, 'Gen')), native = JSON.parse(fs.readFileSync(path.join(__dirname, 'native.json'), 'utf8')).modules;
 
-const mods = {}; for (const f of fs.readdirSync(src).filter((f) => f.endsWith('.js')).sort()) { const m = readModule(path.join(src, f), fs.readFileSync(path.join(src, f), 'utf8')); mods[m.name] = m; }
+// faster.json rewrites a few lines that a browser runs well and a console does not. Each must do exactly what the line it replaces does; if the game's line has changed, this stops, so that nothing old is slipped in.
+const swaps = from || process.argv.includes('--plain') ? [] : JSON.parse(fs.readFileSync(path.join(__dirname, 'faster.json'), 'utf8')); const quicker = (f, text) => { for (const w of swaps) if (w.file === f) { if (text.split(w.from).length !== 2) throw new Error(`faster.json: this line is no longer in ${f}, look at it again: ${w.from.slice(0, 90)}`); text = text.split(w.from).join(w.to); } return text; };
+const mods = {}; for (const f of fs.readdirSync(src).filter((f) => f.endsWith('.js')).sort()) { const m = readModule(path.join(src, f), quicker(f, fs.readFileSync(path.join(src, f), 'utf8'))); mods[m.name] = m; }
 const sure = JSON.parse(fs.readFileSync(path.join(__dirname, 'native.json'), 'utf8')), e = new Emitter(mods, native, process.argv.includes('--check'), sure.numbers, sure.maths), list = Object.values(mods).filter((m) => !native.includes(m.name)); for (const m of list) e.module(m);
 
 // names the hand-written C# uses as N.something need a number too

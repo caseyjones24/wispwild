@@ -67,10 +67,10 @@ float3 soft(float3 c, float4 vs, float dist) { float3 q = vs.xyz; float mx = max
 #if GROUND
 static float gFade, gEarth;
 // Scattered points, one to a square: how near the nearest is, how much nearer than the next, and a number of its own.
-float3 cell(float2 p) { float2 i = floor(p), f = frac(p); float a = 9.0, b = 9.0, id = 0.0; [unroll] for (int y = -1; y <= 1; y++) [unroll] for (int x = -1; x <= 1; x++) { float2 g = float2(x, y), o = float2(h31(float3(i + g, 3.0)), h31(float3(i + g, 9.0))); float d = length(g + o - f); if (d < a) { b = a; a = d; id = o.x; } else if (d < b) b = d; } return float3(a, b - a, id); }
+float3 cell(float2 p) { float2 i = floor(p), f = frac(p); float a = 9.0, b = 9.0, id = 0.0; [unroll] for (int y = -1; y <= 1; y++) [unroll] for (int x = -1; x <= 1; x++) { float2 g = float2(x, y), o = float2(h31(float3(i + g, 3.0)), h31(float3(i + g, 9.0))); float d = length(g + o - f); id = d < a ? o.x : id; b = min(b, max(a, d)); a = min(a, d); } return float3(a, b - a, id); }
 #if K_TURF
 // grass and earth: soft mottling everywhere; where it is bare earth, packed dirt with stones pressed into it
-float2 stones(float2 p) { float2 i = floor(p), f = frac(p); float best = 9.0, id = 0.0; [unroll] for (int y = -1; y <= 1; y++) [unroll] for (int x = -1; x <= 1; x++) { float2 g = float2(x, y); float r = h31(float3(i + g, 3.0)), q = h31(float3(i + g, 9.0)), d = length(g + float2(r, q) - f) / (0.16 + 0.3 * h31(float3(i + g, 5.0))); if (d < best) { best = d; id = r; } } return float2(best, id); }
+float2 stones(float2 p) { float2 i = floor(p), f = frac(p); float best = 9.0, id = 0.0; [unroll] for (int y = -1; y <= 1; y++) [unroll] for (int x = -1; x <= 1; x++) { float2 g = float2(x, y); float r = h31(float3(i + g, 3.0)), q = h31(float3(i + g, 9.0)), d = length(g + float2(r, q) - f) / (0.16 + 0.3 * h31(float3(i + g, 5.0))); id = d < best ? r : id; best = min(best, d); } return float2(best, id); }
 float gh(float2 p) { float e = 0.0; [branch] if (gEarth > 0.0) { float2 s = stones(p * 1.5); e = (fb(float3(p * 2.6, 1.0)) * 0.12 + step(0.8, s.y) * (1.0 - smoothstep(0.35, 1.0, s.x)) * 0.13) * gEarth; } return e + fb(float3(p * 1.3, 4.0)) * 0.05; }
 float3 earth(float3 c, float2 p, float dist, float3 vd) { gFade = 1.0 - smoothstep(25.0, 70.0, dist); gEarth = smoothstep(1.02, 1.2, c.r / max(0.001, c.g));
   float a = fb(float3(p * 0.35, 0.0)), b = fb(float3(p * 1.9, 2.0)), e = vn(float3(p * 9.0, 5.0));
@@ -147,7 +147,7 @@ void hide(inout float3 c, inout float3 n, float3 at, float dist) { float3 p = at
 #if K_CRUST
 // Cooling slag: a dark crust split by glowing seams.
 float3 h33(float3 p) { return frac(sin(float3(dot(p, float3(127.1, 311.7, 74.7)), dot(p, float3(269.5, 183.3, 246.1)), dot(p, float3(113.5, 271.9, 124.6)))) * 43758.5453); }
-float seam(float3 x) { float3 n = floor(x), f = frac(x); float a = 8.0, b = 8.0; [unroll] for (int k = -1; k <= 1; k++) [unroll] for (int j = -1; j <= 1; j++) [unroll] for (int i = -1; i <= 1; i++) { float3 g = float3(i, j, k), r = g + h33(n + g) - f; float d = dot(r, r); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return sqrt(b) - sqrt(a); }
+float seam(float3 x) { float3 n = floor(x), f = frac(x); float a = 8.0, b = 8.0; [unroll] for (int k = -1; k <= 1; k++) [unroll] for (int j = -1; j <= 1; j++) [unroll] for (int i = -1; i <= 1; i++) { float3 g = float3(i, j, k), r = g + h33(n + g) - f; float d = dot(r, r); b = min(b, max(a, d)); a = min(a, d); } return sqrt(b) - sqrt(a); }
 #endif
 #if K_GLOOM
 float3 uRim;
@@ -182,13 +182,15 @@ float4 frag(V i, bool front : SV_IsFrontFace) : SV_Target {
     if (_Flat > 0.5) n = cut * (dot(cut, vd) < 0.0 ? -1.0 : 1.0) / max(length(cut), 1e-20); else if (!front) n = -n; // a leaf takes the light of the crown on both its faces
   #endif
   float3 n0 = n, c = i.c.rgb * map.rgb, glow = _Emissive.rgb; float a = _Color.a * map.a;
-  #if K_PLAIN || K_TURF
-    c = seasonTint(c, p);
-  #endif
   #if K_LIT
     [branch] if (i.s.w > 1.5) c = soft(c, i.s, dist);
   #elif GROUND
     ground(c, n, p, dist, vd);
+    #if K_TURF
+      c = seasonTint(c, p); // over the finished ground, so its stones turn with the year too
+    #endif
+  #elif K_PLAIN
+    c = seasonTint(c, p);
   #elif ROCK
     rock(c, n, p, dist);
   #elif K_HIDE

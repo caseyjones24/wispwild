@@ -10,10 +10,10 @@ Shader "Wisp/WPoints" {
     #pragma vertex vert
     #pragma fragment frag
     #include "W.cginc"
-    float4 _Color; float _Spark, _Size, _Atten, _VC, uScale; Texture2D _Map; SamplerState sampler_Map; Texture2D uTex; SamplerState sampleruTex;
+    float4 _Color; float _Spark, _Size, _Atten, _VC; Texture2D _Map; SamplerState sampler_Map; Texture2D uTex; SamplerState sampleruTex;
     struct A { float4 v : POSITION; float4 c : COLOR; float2 d : TEXCOORD2; float corner : TEXCOORD7; };
     struct V { float4 p : SV_POSITION; float d : TEXCOORD0; float4 c : TEXCOORD1; float2 uv : TEXCOORD2; };
-    V vert(A a) { V o; float3 uw = worldOf(a.v.xyz); float z = depthOf(uw), H = _ScreenParams.y, dots = _Spark > 0.5 ? a.d.x * uScale / max(z, 0.1) : _Size * (_Atten > 0.5 ? H * 0.5 / z : 1.0); float2 e = float2(a.corner > 0.5 && a.corner < 2.5 ? 1.0 : 0.0, a.corner > 1.5 ? 1.0 : 0.0);
+    V vert(A a) { V o; float3 uw = worldOf(a.v.xyz); float z = depthOf(uw), H = _ScreenParams.y, dots = _Spark > 0.5 ? a.d.x * H * 0.9 / max(z, 0.1) : _Size * (_Atten > 0.5 ? H * 0.5 / z : 1.0); float2 e = float2(a.corner > 0.5 && a.corner < 2.5 ? 1.0 : 0.0, a.corner > 1.5 ? 1.0 : 0.0);
       e -= 0.5; o.uv = e + 0.5; e *= dots / H * 2.0 * z / abs(UNITY_MATRIX_P._m11); uw += UNITY_MATRIX_V[0].xyz * e.x + UNITY_MATRIX_V[1].xyz * e.y; o.p = clipOf(uw); o.d = z; o.c = float4(_Spark > 0.5 || _VC > 0.5 ? a.c.rgb : 1.0, a.d.y); return o; }
     float4 frag(V i) : SV_Target { if (_Spark > 0.5) { float k = uTex.SampleLevel(sampleruTex, i.uv, 0).a * i.c.a; return float4(i.c.rgb * k * 1.15, k * 0.6); } float4 c = float4(i.c.rgb, 1.0) * _Color * _Map.SampleLevel(sampler_Map, i.uv, 0); return result(c.rgb, c.a, i.d); }
     ENDHLSL } } }

@@ -85,7 +85,7 @@ namespace Wisp {
         }
       bool own = type == "Shader", copies = a.many && (file == "WLit" || file == "WBasic"); if (a.many && !copies && file != "WGrass") Tell(a, key);
       var l = new Look { shader = Of(file) ?? Of("WLit"), keywords = word == null ? copies ? new[] { "MANY" } : new string[0] : copies ? new[] { word, "MANY" } : new[] { word }, raw = raw, more = more.ToArray(), solid = !through, mask = through ? 14 : 15, // what shows through leaves the distance in the fourth channel alone
-        queue = a.transparent ? 3000 : through ? 2400 : 2000, cull = a.dots || a.wire || a.side == 2 ? 0 : a.side == 1 ? 1 : 2, shCull = a.side == 2 ? 0 : a.side == 1 ? 2 : 1, ztest = a.depthTest ? 4 : 8, zwrite = a.depthWrite && a.depthTest ? 1 : 0, offset = a.offset ? -2 : 0, twice = a.transparent && a.side == 2 && !own && !a.sprite && !a.lines && !a.dots };
+        queue = a.transparent ? 3000 : through ? 2400 : 2000, cull = a.dots || a.wire || a.sprite || a.side == 2 ? 0 : a.side == 1 ? 1 : 2, shCull = a.side == 2 ? 0 : a.side == 1 ? 2 : 1, ztest = a.depthTest ? 4 : 8, zwrite = a.depthWrite && a.depthTest ? 1 : 0, offset = a.offset ? -2 : 0, twice = a.transparent && a.side == 2 && !own && !a.sprite && !a.lines && !a.dots };
       switch (a.blending) { case 0: l.src = 1; l.dst = 0; break; case 2: l.src = 5; l.dst = 1; break; case 3: l.src = 0; l.dst = 6; break; case 4: l.src = 0; l.dst = 3; break; case 5: l.src = Factor(a.blendSrc); l.dst = Factor(a.blendDst); break; default: l.src = through ? 5 : 1; l.dst = through ? 10 : 0; break; }
       return l; }
     // three's blend factors, 200 to 209, as Unity's.
