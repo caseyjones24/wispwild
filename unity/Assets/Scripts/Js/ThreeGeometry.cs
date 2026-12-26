@@ -60,7 +60,7 @@ namespace Wisp.Js {
     }
 
     // ---- a shape ----
-    static int geometryIds; internal enum Bare { Yes }
+    static int geometryIds = 3 /* three.js makes three of its own as it loads: the shape of a worn stone hangs on this number (soften.js) */; internal enum Bare { Yes }
     public class BufferGeometry : Speaker {
       public readonly int id = geometryIds++; string uuid; public string name = "", type = "BufferGeometry"; public Attr index; public Obj attributes = new Obj(); Obj morphs; Arr parts; public Box3 boundingBox; public Sphere boundingSphere; Val range, data; public Val parameters;
       public BufferGeometry() { Roll(); } internal BufferGeometry(string type) { Roll(); this.type = type; }

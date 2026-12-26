@@ -117,9 +117,10 @@ class Emitter {
     case 'ClassExpression': return this.bad(n, 'a class inside an expression');
   } return this.bad(n, 'cannot write ' + n.type); }
 
+  // A name given twice in one list: the last one counts, as in the browser, so those are put in one after the other.
   object(n) { const plain = n.properties.every((p) => p.type === 'Property' && !p.computed && p.kind === 'init'), key = (p) => this.prop(p.key.type === 'Identifier' ? p.key.name : p.key.value);
     if (!n.properties.length) return { c: '(Val)J.O0()', t: 'val' };
-    if (plain) { const k = n.properties.map(key).join(', '); let i = this.m.lits.indexOf(k); if (i < 0) i = this.m.lits.push(k) - 1; return { c: `J.O(L${i}, ${n.properties.map((p) => this.arg(p.value)).join(', ')})`, t: 'val' }; }
+    if (plain && new Set(n.properties.map(key)).size === n.properties.length) { const k = n.properties.map(key).join(', '); let i = this.m.lits.indexOf(k); if (i < 0) i = this.m.lits.push(k) - 1; return { c: `J.O(L${i}, ${n.properties.map((p) => this.arg(p.value)).join(', ')})`, t: 'val' }; }
     return { c: '(Val)J.O0()' + n.properties.map((p) => p.type === 'SpreadElement' ? `.Spread(${this.val(p.argument)})` : p.kind !== 'init' ? `.${p.kind === 'get' ? 'Getter' : 'Setter'}(${key(p)}, ${this.lambda(p.value)})` : p.computed ? `.PutK(${this.val(p.key)}, ${this.arg(p.value)})` : `.Put(${key(p)}, ${this.arg(p.value)})`).join(''), t: 'val' }; }
 
   unary(n) { switch (n.operator) { case '-': return { c: `(-${this.num(n.argument)})`, t: 'num' }; case '+': return { c: this.num(n.argument), t: 'num' }; case '!': return { c: `!${this.bool(n.argument)}`, t: 'bool' }; case '~': return { c: `(double)~J.I(${this.num(n.argument)})`, t: 'num' };
