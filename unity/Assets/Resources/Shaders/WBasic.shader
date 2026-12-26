@@ -3,7 +3,7 @@ Shader "Wisp/WBasic" {
   Properties { _Color ("Colour, and how solid", Vector) = (1,1,1,1) _Map ("Picture", 2D) = "white" {} _MapST ("Picture's scale and shift", Vector) = (1,1,0,0) _VC ("Colours in the shape", Float) = 0 _Raw ("Never grey", Float) = 1 _FogK ("Fog", Float) = 1 _Solid ("Solid", Float) = 1 _Sprite ("Always faces you", Float) = 0 _Turn ("A sprite's turn and middle", Vector) = (0,0.5,0.5,0)
     _Src ("Src", Float) = 1 _Dst ("Dst", Float) = 0 _ZWrite ("Writes depth", Float) = 1 _ZTest ("Depth test", Float) = 4 _Cull ("Cull", Float) = 2 _Mask ("Mask", Float) = 15 _Offset ("Offset", Float) = 0 _ShCull ("Cull in the sun's map", Float) = 1 }
   SubShader { Tags { "RenderType"="Opaque" "Queue"="Geometry" "DisableBatching"="True" } Pass {
-    Blend [_Src] [_Dst] ZWrite [_ZWrite] ZTest [_ZTest] Cull [_Cull] ColorMask [_Mask] Offset [_Offset], 0
+    Blend [_Src] [_Dst] ZWrite [_ZWrite] ZTest [_ZTest] Cull [_Cull] Offset [_Offset], 0 ColorMask [_Mask]
     HLSLPROGRAM
     #pragma target 4.0
     #pragma vertex vert

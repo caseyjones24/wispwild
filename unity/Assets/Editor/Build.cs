@@ -89,11 +89,23 @@ public static class Build
         const string cap = "<rescap:Capability Name=\"expandedResources\" />"; int c = x.IndexOf("<Capabilities>"); x = c >= 0 ? x.Insert(c + 14, "\n    " + cap) : x.Replace("</Package>", "  <Capabilities>\n    " + cap + "\n  </Capabilities>\n</Package>"); File.WriteAllText(f, x); Debug.Log("MANIFEST asks for expandedResources");
     }
 
+    // A shader Unity cannot read does not stop a build: the game then starts and shows nothing. So it is asked for here, before and after.
+    static bool Shaders()
+    {
+        int bad = 0; foreach (var id in AssetDatabase.FindAssets("t:Shader", new[] { "Assets/Resources" }))
+        {
+            var f = AssetDatabase.GUIDToAssetPath(id); var s = AssetDatabase.LoadAssetAtPath<Shader>(f); if (s != null && !ShaderUtil.ShaderHasError(s)) continue; bad++; Debug.LogError("BROKEN SHADER " + f);
+            if (s != null) foreach (var m in ShaderUtil.GetShaderMessages(s)) Debug.LogError("BROKEN SHADER " + Path.GetFileName(f) + " line " + m.line + ": " + m.message);
+        }
+        Debug.Log("SHADERS with errors: " + bad); return bad == 0;
+    }
+
     static void Make(BuildTarget t, BuildTargetGroup g, string path)
     {
+        if (!Shaders()) { EditorApplication.Exit(3); return; }
         var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = t, targetGroup = g, locationPathName = path, extraScriptingDefines = whole ? new[] { "WISP_GAME" } : new string[0] });
         if (t == BuildTarget.WSAPlayer && r.summary.result == BuildResult.Succeeded) { Manifest(path); AskForAll(path); Tiles(path); }
         Debug.Log("RESULT " + r.summary.result + " errors " + r.summary.totalErrors + " seconds " + (int)r.summary.totalTime.TotalSeconds);
-        EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);
+        EditorApplication.Exit(!Shaders() ? 3 : r.summary.result == BuildResult.Succeeded ? 0 : 1);
     }
 }

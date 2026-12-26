@@ -73,6 +73,9 @@ if __name__ == '__main__':
             for n, text, v, p in programs(f) for keys in combos(text) for st, e in (('vert', v), ('frag', p))]
     with ThreadPoolExecutor(4) as pool: done = list(pool.map(check, jobs))
     shutil.rmtree(tmp); bad = [d for d in done if d[1]]
+    for f in sorted(glob.glob(D + '/*.shader')): # Unity reads a 0 anywhere after "ColorMask [_Name]" on as a colour, and throws the whole shader away
+        for l, line in enumerate(open(f), 1):
+            if re.search(r'ColorMask\s*\[\w+\].*(?<![\w.])(0|[RGBA]+)\b', re.sub(r'//.*', '', line)): bad.append(f); print(f'{os.path.basename(f)} line {l}: a 0 or a colour letter after ColorMask [..]: put ColorMask last')
     for what, faults, size in done:
         if faults: print(what, '\n    ' + '\n    '.join(faults))
         elif '-v' in sys.argv: print(what, size or '')
