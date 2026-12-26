@@ -21,8 +21,8 @@ Shader "Wisp/WBasic" {
       #if MANY
         v = T(copyPlace(copyOf(a.copy), T(v))); o.c.rgb *= manyTexel(a.copy, 3.0).rgb;
       #endif
-      if (_Sprite > 0.5) { float2 s, e = (v.xy - (_Turn.yz - 0.5)) * float2(length(unity_ObjectToWorld._m00_m10_m20), length(unity_ObjectToWorld._m01_m11_m21)); sincos(_Turn.x, s.x, s.y); e = float2(s.y * e.x - s.x * e.y, s.x * e.x + s.y * e.y);
-        uw = unity_ObjectToWorld._m03_m13_m23 + UNITY_MATRIX_V[0].xyz * e.x + UNITY_MATRIX_V[1].xyz * e.y; }
+      if (_Sprite > 0.5) { float2 s, e = (v.xy - (_Turn.yz - 0.5)) * float2(length(mul((float3x3)unity_ObjectToWorld, float3(1, 0, 0))), length(mul((float3x3)unity_ObjectToWorld, float3(0, 1, 0)))); sincos(_Turn.x, s.x, s.y); e = float2(s.y * e.x - s.x * e.y, s.x * e.x + s.y * e.y);
+        uw = worldOf(0.0) + UNITY_MATRIX_V[0].xyz * e.x + UNITY_MATRIX_V[1].xyz * e.y; }
       else uw = worldOf(v);
       o.p = clipOf(uw); o.q = float4(T(uw), depthOf(uw)); o.uv = a.uv * _MapST.xy + _MapST.zw;
       #if MANY

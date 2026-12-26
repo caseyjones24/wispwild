@@ -1,4 +1,5 @@
 // The few shapes made while you play: raised stones, ice, seeds and leaves. Worked out in the browser's space, mirrored at the end.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -30,3 +31,4 @@ namespace Wisp {
       return turf = Round(new[] { new Vector2(1.0f, -1), new Vector2(1.02f, -0.4f), new Vector2(1.01f, -0.04f), new Vector2(0.93f, 0.045f), new Vector2(0.5f, 0.05f) }, 48, false, 0, (p) => { if (p.y > -0.02f) return p; float a = Mathf.Atan2(p.z, p.x), drip = 0.10f + 0.13f * (0.5f + 0.5f * Mathf.Sin(a * 6 + 1)) * (0.6f + 0.4f * Mathf.Sin(a * 11)); return new Vector3(p.x, p.y * drip, p.z); }, g); }
   }
 }
+#endif

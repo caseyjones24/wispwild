@@ -1,4 +1,5 @@
 // All sound is worked out as it plays: no recordings. The same voices, notes and slow music as the browser version.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -44,3 +45,4 @@ namespace Wisp {
     float[] dry, wetB;
   }
 }
+#endif

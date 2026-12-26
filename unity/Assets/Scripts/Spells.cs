@@ -1,4 +1,5 @@
 // Ember, Gale, Terra, Tide and the six they make together. FireAt and WaterAt are the only places fire and water touch the world.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -79,3 +80,4 @@ namespace Wisp {
         foreach (var g in G.glooms) if (!g.dead && !m.hit.Contains(g) && World.Flat(g.pos, m.pos) < 2.7f && Mathf.Abs(g.pos.y + 0.8f - m.pos.y) < 4) { m.hit.Add(g); g.Damage(3, m.pos, 14); } if (m.life <= 0 || m.pos.y < -30) { Fx.Burst(m.pos, 60, 0xff8a2a, 11, 0.9f, 0.9f); Fx.Burst(m.pos, 30, 0xffe08a, 6, 0.6f, 0.6f); FireAt(m.pos, 5, 3); Sound.Play("terra"); G.Shake(0.6f); G.pad.Rumble(1, 1, 300); m.m.Drop(); meteors.RemoveAt(i); } } }
   }
 }
+#endif

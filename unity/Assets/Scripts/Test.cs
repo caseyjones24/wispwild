@@ -1,5 +1,6 @@
 // A tour that plays by itself, for checking a build: Wispwild.exe -tour C:\folder. It takes pictures and writes PASS or FAIL lines to tour.txt. It keeps a save of its own and never touches the player's.
 // Then: Wispwild.exe -tour C:\folder -continue. It carries on from the save the tour left and writes continue.txt.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System;
 using System.Collections;
 using System.IO;
@@ -62,3 +63,4 @@ namespace Wisp {
       yield return Press("pause"); yield return W(0.4f); yield return Shot("paused"); File.WriteAllText(Kept, Now); Log(errs + " errors"); Log("END"); yield return W(0.5f); Application.Quit(); } bool shotGlide;
   }
 }
+#endif

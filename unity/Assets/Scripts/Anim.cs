@@ -1,4 +1,5 @@
 // Plays the exported clips on a set of bones, easing from whatever pose they were in.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -19,3 +20,4 @@ namespace Wisp {
         else { Vector3 v = Vector3.Lerp(x, y, f); if (t.prop == 0) b.t.localPosition = k >= 1 ? v : Vector3.Lerp(b.fp, v, k); else b.t.localScale = k >= 1 ? v : Vector3.Lerp(b.fs, v, k); } } }
   }
 }
+#endif

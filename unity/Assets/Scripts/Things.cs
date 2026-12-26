@@ -1,4 +1,5 @@
 // What stands and moves on the isle: wisps, lamps, thorns, seeds, gloomlings, motes, sky lanterns, blossoms, the heartstone.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -92,3 +93,4 @@ namespace Wisp {
     public bool Ignite() { bool was = burn > 0; burn = 9; if (!was) { Sound.Play("burn"); Fx.Burst(top, 26, 0xffa040, 5, 0.7f, 0.5f, false, 3); G.HintOnce("kindling", "Hot air rises. Jump into the column above the fire and ride it up.", 8); } return !was; } public bool Douse() { if (burn <= 0) return false; burn = 0; return true; }
     public void Tick(float dt) { t += dt; burn = Mathf.Max(0, burn - dt); float k = Mathf.Min(1, burn / 1.5f), f = 1 + Mathf.Sin(t * 11) * 0.12f; m["flame"].localScale = new Vector3(3 * k * f + 0.01f, 4.2f * k * f + 0.01f, 1); if (burn <= 0) return; if (Random.value < dt * 30) Fx.Spawn(pos + new Vector3(Fx.S(0.7f), 1, Fx.S(0.7f)), new Vector3(Fx.S(0.3f), 5 + Random.value * 4, Fx.S(0.3f)), Random.value < 0.5f ? 0xffb050 : 0xffe0a0, 0.9f, 0.35f, 0.4f); var pl = G.pl; if (World.Flat(pl.pos, pos) < 2.3f && pl.pos.y > pos.y + 0.8f && pl.pos.y < pos.y + rise) pl.lift = Mathf.Max(pl.lift, 10); } }
 }
+#endif

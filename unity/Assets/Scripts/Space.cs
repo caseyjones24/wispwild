@@ -1,5 +1,6 @@
 // The game thinks in the browser version's coordinates: x east, y up, z south, a yaw of 0 facing south. Unity's z runs the other way,
 // so a thing is turned round only when it is placed. Shapes were mirrored by the exporter.
+#if !WISP_GAME // the small first version; the full game does this another way
 using UnityEngine;
 
 namespace Wisp {
@@ -12,3 +13,4 @@ namespace Wisp {
     public static Quaternion U(Quaternion q) => new Quaternion(-q.x, -q.y, q.z, q.w);
   }
 }
+#endif

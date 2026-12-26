@@ -1,4 +1,5 @@
 // The people: eyes that blink and look about, a cloak and a hood's point that swing, a staff with a flame on it.
+#if !WISP_GAME // the small first version; the full game does this another way
 using UnityEngine;
 
 namespace Wisp {
@@ -36,3 +37,4 @@ namespace Wisp {
       if (d < 6 && !met) { met = true; Greet(); } if (cheerT > 0 && (cheerT -= dt) <= 0) p.anim.Play("Idle", 0.3f); p.anim.Tick(dt); p.joy += ((d < 5 ? 0.6f : 0) - p.joy) * Mathf.Min(1, dt * 3); p.Tick(dt); p.sw += ((cheerT > 0 ? 0 : 1) - p.sw) * Mathf.Min(1, dt * 8); p.Hold(p.sw, 0); flame.m.t.position = p.Top; flame.Tick(1.2f); }
   }
 }
+#endif

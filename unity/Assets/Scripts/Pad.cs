@@ -1,4 +1,5 @@
 // The controller first, a keyboard and mouse as well. Buttons are named by what they do.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,3 +26,4 @@ namespace Wisp {
     public void Rumble(float strong, float weak, int ms) { var g = Gamepad.current; if (g == null || !usingPad || script != null) return; g.SetMotorSpeeds(strong, weak); rumbleT = ms / 1000f; }
   }
 }
+#endif

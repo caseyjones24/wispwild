@@ -1,5 +1,6 @@
 // The picture: puts the scenery in the world, sets the light, draws the sun's shadow map, and finishes each frame.
 // Everything is drawn once, into a target of our own with the distance in its alpha; the finish (Post.shader) brings that to the screen.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -108,3 +109,4 @@ namespace Wisp {
   }
   public class Finish : MonoBehaviour { void OnPostRender() => Render.Draw(); }
 }
+#endif

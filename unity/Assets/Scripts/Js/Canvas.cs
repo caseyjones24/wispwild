@@ -1,7 +1,7 @@
 // The browser's 2D canvas, as far as the game paints on one: the map, the key beside it, the weights over the pans, and every texture
 // the game paints for itself. The picture is kept as bytes with plain (not premultiplied) see-through, top row first.
 //
-// How a shape is painted: its outline is cut into short straight pieces (Line2), each piece leaves its exact share of every pixel it
+// How a shape is painted: its outline is cut into short straight pieces (`Outline`), each piece leaves its exact share of every pixel it
 // crosses in `Ink`, and a running sum along each row then says how much of each pixel is covered. Strokes are turned into outlines first.
 using System;
 using System.Collections.Generic;
@@ -15,7 +15,7 @@ namespace Wisp.Js {
   }
 
   public sealed class Ctx2D : Native {
-    // Gives the bytes of a font file by its name in Resources/Fonts, without ".ttf": Regular, Italic, Medium, Bold, CapsMedium, CapsBold.
+    // Gives the bytes of one of the game's font files by its name without ".ttf"; to be set before the first canvas is made: Regular, Italic, Medium, Bold, CapsMedium, CapsBold.
     public static Func<string, byte[]> FontFile;
 
     readonly El canvas; byte[] pixels = new byte[0]; int w = -1, h = -1, version;
@@ -175,16 +175,20 @@ namespace Wisp.Js {
     static void Fill(Outline o) { for (int r = 0; r < o.runs; r++) { int a = o.from[r], b = o.To(r); if (b - a < 3) continue; double px = o.x[b - 1], py = o.y[b - 1]; for (int i = a; i < b; i++) { double qx = o.x[i], qy = o.y[i]; Ink.Edge(px, py, qx, qy); px = qx; py = qy; } } }
     void Stroke(Outline o, in Paint p) { var pen = new Pen(s); if (!Begin(o, pen.Reach)) return; pen.Draw(o, s.dash, s.dashAt); Finish(p); }
     // The part of the canvas to look at. With a shadow, what lies off the canvas counts too, as far as its shadow could reach in.
-    bool Begin(Outline o, double more) { if (o.n == 0) return false; int m = 0, ox = 0, oy = 0; if (s.Shaded) { m = Blur.Margin(s.blur) + 1; ox = (int)Math.Round(s.sx); oy = (int)Math.Round(s.sy); }
+    bool Begin(Outline o, double more) { if (o.n == 0) return false; int m = 0, ox = 0, oy = 0; if (s.Shaded) { m = Blur.Margin(s.blur) + 1; ox = (int)Math.Floor(s.sx); oy = (int)Math.Floor(s.sy); }
       return Ink.Begin(o.x0 - more, o.y0 - more, o.x1 + more, o.y1 + more, Math.Min(0, -ox - m), Math.Min(0, -oy - m), Math.Max(w, w - ox + m), Math.Max(h, h - oy + m)); }
     void Finish(in Paint p) {
       version++; if (!s.Shaded) { Ink.Lay(this, p, s.alpha); return; }
-      int m = Blur.Margin(s.blur), iw = Ink.w, ih = Ink.h, x = Ink.x, y = Ink.y; var ink = Room(ref inkRoom, iw * ih); Ink.Keep(ink); Shadow(ink, iw, ih, x, y, m, pixels, w, h, p.a * s.alpha); Stamp(ink, iw, ih, x, y, p, s.alpha);
+      int m = Blur.Margin(s.blur) + 1, iw = Ink.w, ih = Ink.h, x = Ink.x, y = Ink.y; var ink = Room(ref inkRoom, iw * ih); Ink.Keep(ink); Shadow(ink, iw, ih, x, y, m, pixels, w, h, p.a * s.alpha); Stamp(ink, iw, ih, x, y, p, s.alpha);
     }
     static byte[] inkRoom = new byte[0], shadeRoom = new byte[0]; static byte[] Room(ref byte[] b, int n) { if (b.Length < n) b = new byte[Math.Max(n, b.Length * 3 / 2)]; return b; }
     void Shadow(byte[] ink, int iw, int ih, int x, int y, int m, byte[] px, int pw, int ph, double alpha) {
       int sw = iw + 2 * m, sh = ih + 2 * m; var shade = Room(ref shadeRoom, sw * sh); Array.Clear(shade, 0, sw * sh); for (int j = 0; j < ih; j++) Buffer.BlockCopy(ink, j * iw, shade, (j + m) * sw + m, iw); Blur.Soften(shade, sw, sh, s.blur);
-      int ox = x - m + (int)Math.Round(s.sx), oy = y - m + (int)Math.Round(s.sy), full = Part(s.shade.a * alpha), i0 = Math.Max(0, -ox), i1 = Math.Min(sw, pw - ox); for (int j = Math.Max(0, -oy); j < sh && j + oy < ph; j++) { int k = j * sw + i0, o = ((j + oy) * pw + ox + i0) * 4; for (int i = i0; i < i1; i++, k++, o += 4) if (shade[k] != 0) Over(px, o, s.shade.r, s.shade.g, s.shade.b, (full * shade[k] + 127) / 255); }
+      // An offset that is not whole mixes each spot with the one before it.
+      int fx = (int)Math.Floor(s.sx), fy = (int)Math.Floor(s.sy), qx = (int)((s.sx - fx) * 256 + 0.5), qy = (int)((s.sy - fy) * 256 + 0.5);
+      if (qx > 0) for (int j = 0; j < sh; j++) for (int k = j * sw + sw - 1; k > j * sw; k--) shade[k] = (byte)((shade[k] * (256 - qx) + shade[k - 1] * qx + 128) >> 8);
+      if (qy > 0) for (int k = sw * sh - 1; k >= sw; k--) shade[k] = (byte)((shade[k] * (256 - qy) + shade[k - sw] * qy + 128) >> 8);
+      int ox = x - m + fx, oy = y - m + fy, full = Part(s.shade.a * alpha), i0 = Math.Max(0, -ox), i1 = Math.Min(sw, pw - ox); for (int j = Math.Max(0, -oy); j < sh && j + oy < ph; j++) { int k = j * sw + i0, o = ((j + oy) * pw + ox + i0) * 4; for (int i = i0; i < i1; i++, k++, o += 4) if (shade[k] != 0) Over(px, o, s.shade.r, s.shade.g, s.shade.b, (full * shade[k] + 127) / 255); }
     }
     void Clear(double x, double y, double cw, double ch) {
       version++; if (s.b == 0 && s.c == 0 && X(x, y) <= 0 && Y(x, y) <= 0 && X(x + cw, 0) >= w && Y(0, y + ch) >= h) { Array.Clear(pixels, 0, pixels.Length); return; }
@@ -294,7 +298,7 @@ namespace Wisp.Js {
       for (int i = 0; i < runCount; i += 3) { int at = runs[i], n = runs[i + 1]; if (runs[i + 2] != 0) { Buffer.BlockCopy(layer, at, pixels, at, n); continue; } for (int e = at + n; at < e; at += 4) Over(pixels, at, layer[at], layer[at + 1], layer[at + 2], Part(layer[at + 3] / 255.0)); }
     }
     void Scale(bool shaded) {
-      int fw = image.w, fh = image.h, m = shaded ? Blur.Margin(s.blur) + 1 : 0, dx = shaded ? (int)Math.Round(s.sx) : 0, dy = shaded ? (int)Math.Round(s.sy) : 0, x0 = Math.Max((int)Math.Floor(ix), Math.Min(0, -dx - m)), y0 = Math.Max((int)Math.Floor(iy), Math.Min(0, -dy - m)), cw = Math.Min((int)Math.Ceiling(ix + iw), Math.Max(w, w - dx + m)) - x0, ch = Math.Min((int)Math.Ceiling(iy + ih), Math.Max(h, h - dy + m)) - y0;
+      int fw = image.w, fh = image.h, m = shaded ? Blur.Margin(s.blur) + 1 : 0, dx = shaded ? (int)Math.Floor(s.sx) : 0, dy = shaded ? (int)Math.Floor(s.sy) : 0, x0 = Math.Max((int)Math.Floor(ix), Math.Min(0, -dx - m)), y0 = Math.Max((int)Math.Floor(iy), Math.Min(0, -dy - m)), cw = Math.Min((int)Math.Ceiling(ix + iw), Math.Max(w, w - dx + m)) - x0, ch = Math.Min((int)Math.Ceiling(iy + ih), Math.Max(h, h - dy + m)) - y0;
       if (layer.Length != pixels.Length) layer = new byte[pixels.Length]; else Array.Clear(layer, 0, layer.Length); runCount = 0; if (cw <= 0 || ch <= 0) return; var src = image.pixels; if (big.Length < cw * ch * 4) big = new byte[cw * ch * 4]; var ink = Room(ref inkRoom, cw * ch); var col = new int[cw]; var part = new float[cw];
       for (int i = 0; i < cw; i++) { double u = (x0 + i + 0.5 - ix) / iw * fw - 0.5; if (s.rough) u = Math.Floor(u + 0.5); u = Math.Max(0, Math.Min(fw - 1, u)); col[i] = Math.Min((int)u, Math.Max(0, fw - 2)); part[i] = (float)(u - col[i]); }
       for (int j = 0; j < ch; j++) { double v = (y0 + j + 0.5 - iy) / ih * fh - 0.5; if (s.rough) v = Math.Floor(v + 0.5); v = Math.Max(0, Math.Min(fh - 1, v)); int r = Math.Min((int)v, Math.Max(0, fh - 2)); float q = (float)(v - r); double cy = Math.Min(1, Math.Min(y0 + j + 1 - iy, iy + ih - y0 - j)); int down = fh > 1 ? fw * 4 : 0, right = fw > 1 ? 4 : 0;
@@ -406,7 +410,7 @@ namespace Wisp.Js {
     // "#rgb", "#rrggbb" and "rgb()" or "rgba()" with plain numbers, which is all the game writes.
     static bool Colour(string t, out int r, out int g, out int b, out double a) {
       r = g = b = 0; a = 1; if (t.Length > 3 && t[0] == '#') { int n = t.Length - 1, v = 0; if (n == 3 || n == 6) { bool ok = true; for (int i = 1; i <= n; i++) { int c = t[i] | 32, k = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; ok &= k >= 0; v = v << 4 | k & 15; if (n == 3) v = v << 4 | k & 15; } if (ok) { r = v >> 16; g = v >> 8 & 255; b = v & 255; return true; } } }
-      else if (t.StartsWith("rgb", StringComparison.Ordinal)) { int i = t.IndexOf('(') + 1; if (i > 0) { r = Byte(Number(t, ref i)); g = Byte(Number(t, ref i)); b = Byte(Number(t, ref i)); double v = Number(t, ref i); a = v == v ? Math.Max(0, Math.Min(1, v)) : 1; return true; } }
+      else if (t.StartsWith("rgb", StringComparison.Ordinal)) { int i = t.IndexOf('(') + 1; if (i > 0) { r = Byte(Number(t, ref i)); g = Byte(Number(t, ref i)); b = Byte(Number(t, ref i)); double v = Number(t, ref i); a = double.IsNaN(v) ? 1 : Math.Max(0, Math.Min(1, v)); return true; } }
       J.Missing("canvas colour " + t); return false;
     }
     static int Byte(double v) => v > 0 ? v < 255 ? (int)(v + 0.5) : 255 : 0;

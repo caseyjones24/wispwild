@@ -55,7 +55,7 @@ Shader "Wisp/WAir" {
       #elif K_FLAME
         return float4(c, _FlameA * smoothstep(0.05, 0.55, saturate(dot(normalize(i.n), i.e.xyz))) * (1.0 - smoothstep(0.7, 1.0, i.uv.z)));
       #elif K_CAGE
-        float3 g = float3(u.x * 6.0, u.y, u.x * 6.0 - u.y), w = max(fwidth(g), 1e-5), r = abs(g - floor(g + 0.5)) / w; clip(0.6 - min(r.x, min(r.y, r.z))); return result(_Color.rgb, 1.0, i.e.w);
+        float3 g = float3(u.x * 6.0, u.y, u.x * 6.0 - u.y), w = max(fwidth(g), 1e-5), r = abs(g - floor(g + 0.5)) / w; clip(0.8 - min(r.x, min(r.y, r.z))); return result(_Color.rgb, 1.0, i.e.w);
       #else
         return float4(0.0, 0.0, 0.02, 0.85 * (1.0 - smoothstep(-0.35, 0.25, dot(i.n, normalize(-i.e.xyz)))));
       #endif

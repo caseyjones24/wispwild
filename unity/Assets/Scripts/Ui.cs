@@ -1,4 +1,5 @@
 // Everything on the screen in front of the world: hearts, spells, words, menus. Sizes are in hundredths of the screen's height, inside a 5% margin for televisions.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -99,3 +100,4 @@ namespace Wisp {
       fadeA = Near(fadeA, fadeTo, dt * fadeV); var c = fade.color; c.a = fadeA; fade.color = c; fade.enabled = fadeA > 0.001f; for (int i = 0; i < pops.Count; i++) { pops[i] = Mathf.Max(0, pops[i] - dt * 4); if (rings[i]) rings[i].transform.localScale = Vector3.one * (1 + pops[i] * 0.16f); } if (Talking) Talk(dt, p); else if (Open) MenuTick(dt, p); }
   }
 }
+#endif

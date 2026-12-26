@@ -1,4 +1,5 @@
 // The player: how he moves lives here. Run, jump, glide, dodge, long jump, wall kick, ground pound. The numbers are the browser game's.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -74,3 +75,4 @@ namespace Wisp {
     public bool Hurt(Vector3 from) { if (iframes > 0 || frozen) return false; hp--; iframes = hurtT = 1.1f; Sound.Play("hurt"); G.pad.Rumble(0.9f, 0.6f, 200); G.Shake(0.5f); float dx = pos.x - from.x, dz = pos.z - from.z, d = World.Hyp(dx, dz); if (d < 0.01f) d = 1; vel = new Vector3(dx / d * 11, 7, dz / d * 11); grounded = false; dodgeT = 0.18f; OneShot("Hit_A", 0.3f); Fx.Burst(Chest, 14, 0xff6a7a, 5, 0.5f, 0.4f); return true; }
   }
 }
+#endif

@@ -1,4 +1,5 @@
 // Turns the exported node trees into game objects, and materials into Unity's.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -54,3 +55,4 @@ namespace Wisp {
     public void Drop() { foreach (var k in own.Keys) if (k) Object.Destroy(k.sharedMaterial); Object.Destroy(go); }
   }
 }
+#endif

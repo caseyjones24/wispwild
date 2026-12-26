@@ -1,4 +1,5 @@
 // The lie of the land: what is ground, what is in the way, what can be stood on.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -36,3 +37,4 @@ namespace Wisp {
     public static float Flat(Vector3 a, Vector3 b) => Hyp(a.x - b.x, a.z - b.z);
   }
 }
+#endif

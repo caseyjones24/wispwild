@@ -1,4 +1,5 @@
 // The game itself: what is where, the story beats, the camera, saving. G is what every other part reads.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -120,3 +121,4 @@ namespace Wisp {
     void Away() { if (mode == "title") return; SaveNow(); if (mode == "play" && !Ui.Talking && cutT < 0 && !Test.On) Pause(); } void OnApplicationPause(bool off) { if (off) Away(); } void OnApplicationFocus(bool on) { if (!on) Away(); } void OnApplicationQuit() { if (mode != "title") SaveNow(); }
   }
 }
+#endif

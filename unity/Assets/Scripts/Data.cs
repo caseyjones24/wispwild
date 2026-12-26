@@ -1,6 +1,7 @@
 // Reads world.bytes, the file unity/tools/export.cjs writes: shapes, materials, places, clips and the lie of the land.
 // Shapes, nodes, trees and clips are already mirrored into Unity's space. Isles, colliders, platforms, ramps and spots are in the
 // browser game's coordinates (z to the south), which is how the game logic thinks; see Space.cs.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -80,3 +81,4 @@ namespace Wisp {
     }
   }
 }
+#endif

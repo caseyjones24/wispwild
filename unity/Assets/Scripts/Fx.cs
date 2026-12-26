@@ -1,4 +1,5 @@
 // Sparks: one pool, one mesh. Places and speeds are in the game's own space.
+#if !WISP_GAME // the small first version; the full game does this another way
 using System;
 using Unity.Collections;
 using UnityEngine;
@@ -28,3 +29,4 @@ namespace Wisp {
       if (n > 0) mesh.SetVertexBufferData(vt, 0, 0, n * 4, 0, MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds); mesh.SetSubMesh(0, new SubMeshDescriptor(0, n * 6), MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices); }
   }
 }
+#endif

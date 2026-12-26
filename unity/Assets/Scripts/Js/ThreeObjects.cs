@@ -29,6 +29,7 @@ namespace Wisp.Js {
     static int objectIds;
     public class Object3D : Speaker {
       public readonly int id = objectIds++; string uuid; public string name = ""; public virtual string type => "Object3D";
+      public object Twin; // what the drawing layer keeps for this one
       public Object3D parent; public Arr kids; public readonly Vector3 position = new Vector3(), scale = new Vector3(1, 1, 1); public readonly Euler rotation = new Euler(); public readonly Quaternion quaternion = new Quaternion(); Vector3 above;
       public readonly Matrix4 matrix = new Matrix4(), matrixWorld = new Matrix4(); Matrix4 modelView; Matrix3 normal; Layers layer; Val data, clips; public double renderOrder;
       public bool visible = true, castShadow, receiveShadow, frustumCulled = true, matrixAutoUpdate = true, matrixWorldAutoUpdate = true, matrixWorldNeedsUpdate;

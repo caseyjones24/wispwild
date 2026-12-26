@@ -17,14 +17,19 @@ namespace Wisp {
     static readonly SemaphoreSlim go = new SemaphoreSlim(0), done = new SemaphoreSlim(0); static Thread thread; static volatile bool again, ending; static double ms; static string files, saves; static bool waiting, dirty;
     static Three.Object3D scene; static Arr shown; static Three.Camera camera; static bool rich, contact; static readonly System.Diagnostics.Stopwatch watch = new System.Diagnostics.Stopwatch(); static readonly List<object> gone = new List<object>(), gone2 = new List<object>();
 
-    public static void Go() { Application.runInBackground = true; QualitySettings.vSyncCount = 1; Application.targetFrameRate = 60; var o = new GameObject("Wispwild"); DontDestroyOnLoad(o); Picture.Start(); o.AddComponent<Speaker>(); o.AddComponent<Show>(); o.AddComponent<Report>(); }
+    public static void Go() { Application.runInBackground = true; QualitySettings.vSyncCount = 1; Application.targetFrameRate = 60; var o = new GameObject("Wispwild"); DontDestroyOnLoad(o); Picture.Start(); o.AddComponent<Speaker>(); o.AddComponent<Show>(); o.AddComponent<Report>(); if (Trial.On) o.AddComponent<Trial>(); }
 
     void Awake() {
-      files = Application.streamingAssetsPath + "/"; saves = Path.Combine(Application.persistentDataPath, Test.On ? "test-saves.json" : "saves.json"); Load();
-      Lib.ReadFile = Three.ReadFile = p => File.ReadAllBytes(files + p.TrimStart('.', '/')); J.Say = s => Debug.Log("game: " + s); Lib.Breathe = Rest; Page.Reload = () => again = true; Lib.Saves.Changed = () => dirty = true; Lib.Search = Search;
+      files = Application.streamingAssetsPath + "/"; saves = Path.Combine(Application.persistentDataPath, Trial.On ? "test-saves.json" : "saves.json"); Load();
+      Lib.ReadFile = Three.ReadFile = p => File.ReadAllBytes(files + p.TrimStart('.', '/')); J.Say = s => Debug.Log("game: " + s); Lib.Breathe = Rest; Page.Reload = () => again = true; Lib.Saves.Changed = () => dirty = true; Lib.Search = Search; Ctx2D.FontFile = n => File.ReadAllBytes(files + "fonts/" + n + ".ttf");
       Three.OnRender = (s, c) => { scene = s; shown = s.children; camera = c; asked = true; }; Three.Disposed = x => { lock (gone) gone.Add(x); };
       thread = new Thread(Run, 32 << 20) { IsBackground = true, Name = "game" }; thread.Start(); go.Release(); waiting = true; }
     static bool asked;
+    public static bool Idle => !waiting; // the game's thread stands still: anyone on Unity's thread may look at the game now
+    public static void Again(string search) { Lib.Search = search; Playing = false; again = true; }
+    static Val G => Page.It.Get(N.__G); public static Vector3 Spot { get { if (!Idle || !Playing || !(J.GetK(J.GetK(G, "player"), "pos").o is Three.Vector3 p)) return Vector3.zero; return new Vector3((float)p.x, (float)p.y, (float)p.z); } }
+    public static string Mode => !Playing ? "loading" : Idle ? J.S(J.GetK(G, "level")) + " " + J.S(J.GetK(G, "mode")) : "?"; public static void Note(string s) { if (Idle && Playing && J.GetK(G, "ui").o is Obj ui) ui.Do(N.hint, 2, s, 12, default, default, null); }
+    void LateUpdate() => Picture.Hold();
     void OnDestroy() { ending = true; go.Release(); }
 
     // ---------- the game's thread ----------
@@ -33,7 +38,7 @@ namespace Wisp {
     static void Rest() { done.Release(); go.Wait(); if (ending) throw new OperationCanceledException(); }
     static void Fault(Exception e) { while (e.InnerException != null) e = e.InnerException; if (e is OperationCanceledException) return; Faults++; string s = e.ToString(); if (s == LastFault) return; LastFault = s; Debug.LogError("game: " + s); try { Page.Tell("error", new Obj().Put(N.message, e.Message).Put(N.filename, "").Put(N.lineno, 0)); } catch (Exception) { } }
     // The page is loaded afresh, as in a browser: after another save was picked, for one.
-    static void Clear() { All.Again(); Lib.Forget(); Page.Forget(); }
+    static void Clear() { All.Again(); Lib.Forget(); Page.Forget(); Js.AudioContext.Install(); }
 
     // ---------- Unity's side ----------
     void Update() {
@@ -62,6 +67,8 @@ namespace Wisp {
       pad = new Obj().Put(N.connected, true).Put(N.id, "Xbox").Put(N.index, 0).Put(N.mapping, "standard").Put(N.buttons, l).Put(N.axes, axes).Put(N.vibrationActuator, new Obj().Put(N.playEffect, J.F2((_, kind, o) => { strong = (float)J.N(J.GetK(o, "strongMagnitude")); weak = (float)J.N(J.GetK(o, "weakMagnitude")); shakeFor = (float)J.N(J.GetK(o, "duration")) / 1000; return default; }))); }
     static void B(int i, float v) { buttons[i].Put(N.value, v); buttons[i].Put(N.pressed, v > 0.5f); }
     static Val Event(string code) => new Obj().Put(N.code, code).Put(N.preventDefault, J.F0(_ => default)).Put(N.repeat, false);
+    // A made-up controller, for the self-test.
+    public static void Play(double[] a, HashSet<int> held) { if (pad == null) Make(); if (Lib.Pads.n == 0) Lib.Pads.Add(pad); for (int i = 0; i < 4; i++) axes.a[i] = a[i]; for (int i = 0; i < 17; i++) B(i, held.Contains(i) ? 1 : 0); }
     public static void Read() {
       if (Show.Hands != null && Show.Hands()) return; var g = Gamepad.current;
       if (g == null) { if (Lib.Pads.n > 0) Lib.Pads.n = 0; }

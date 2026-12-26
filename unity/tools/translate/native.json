@@ -33,7 +33,7 @@
     "crag.mix": "a b t",
     "crag.round": "a n s",
     "soften.hash": "x y z",
-    "soften.softBox": "w h d b",
+    "soften.softBox": "w h d",
     "soften.softCyl": "rt rb h b wob",
     "fx.glowSprite": "size",
     "beasts.egg": "rx ry rz",
