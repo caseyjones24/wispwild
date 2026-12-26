@@ -54,5 +54,13 @@ namespace Wisp.Js {
     public static Val Quick_wear(Val pos, Val nor, Val col, Val points, Val normals, Val colours, Val tint, Val from, Val many, bool eye, double mk) {
       float[] p = ((F32)pos.o).a; sbyte[] q = ((I8)nor.o).a, ns = ((I8)normals.o).a; byte[] c = ((U8)col.o).a, cs = ((U8)colours.o).a; short[] ps = ((I16)points.o).a; double[] f = new double[3]; for (int j = 0; j < 3; j++) f[j] = J.N(((Arr)tint.o).a[j]); byte last = eye ? (byte)255 : unchecked((byte)J.I(mk)); int at = (int)J.N(from), m = (int)J.N(many);
       for (int i = 0; i < m; i++) { for (int j = 0; j < 3; j++) { p[(at + i) * 3 + j] = (float)(ps[i * 3 + j] / 10000.0); q[(at + i) * 4 + j] = ns[i * 3 + j]; c[(at + i) * 4 + j] = eye ? cs[i * 3 + j] : (byte)(int)Min(255, cs[i * 3 + j] * f[j]); } c[(at + i) * 4 + 3] = last; } return default; }
+
+    // Tumbledown's boulders: the walls and rocks that any of them could touch in this turn, in their old order. `far` is more than a boulder can go in one turn; one that
+    // comes back starts at its cradle, so those count too. All the walls of all the worlds stand in one list, and every boulder asked every one of them, several times a turn.
+    static Site wx, wz, wr, bp, bc;
+    public static Val Quick_around(Val walls, Val balls, double far) {
+      double x0 = 1e300, x1 = -1e300, z0 = 1e300, z1 = -1e300; var b = (Arr)balls.o; for (int i = 0; i < b.n; i++) for (int k = 0; k < 2; k++) { var p = (Three.Vector3)(k == 0 ? J.Get(b.a[i], N.pos, ref bp) : J.Get(b.a[i], N.cradle, ref bc)).o; x0 = Math.Min(x0, p.x); x1 = Math.Max(x1, p.x); z0 = Math.Min(z0, p.z); z1 = Math.Max(z1, p.z); }
+      x0 -= far; x1 += far; z0 -= far; z1 += far; var a = (Arr)walls.o; var near = new Arr(new Val[64], 0);
+      for (int i = 0; i < a.n; i++) { var w = a.a[i]; double x = J.Gn(w, N.x, ref wx), r = J.Gn(w, N.r, ref wr); if (x + r < x0 || x - r > x1) continue; double z = J.Gn(w, N.z, ref wz); if (z + r < z0 || z - r > z1) continue; near.Add(w); } return near; }
   }
 }
