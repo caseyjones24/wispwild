@@ -116,6 +116,7 @@ namespace Wisp {
       if (G.millSpin > 0.05f) { G.millSpin *= Mathf.Max(0, 1 - dt * 0.25f); wind["blade0"].Rotate(0, 0, -G.millSpin * dt * Mathf.Rad2Deg, UnityEngine.Space.Self); } if (s.lighthouse) beams.Rotate(0, -0.5f * dt * Mathf.Rad2Deg, 0, UnityEngine.Space.Self); foreach (var (m, v) in clouds) { var c = m.t.position; c.x += v * dt; if (c.x > 400) c.x -= 800; m.t.position = c; }
       Fx.Tick(dt); Look(dt); Cam(dt); Render.Look(G.time, pl.pos); Ui.Hearts(pl.hp, pl.maxHp); Ui.Motes(s.motes); var cd = G.spells.cd; float F(string k) => k == null ? 0 : cd[k] / Spells.Cool[k]; Ui.Slots(G.S1, G.S2, F(G.S1), F(G.S2), F("combo")); Ui.Tick(dt, p); if (saveT > 0 && (saveT -= dt) <= 0) SaveNow(); }
     const float TowerUp = 1.3f;
-    void OnApplicationPause(bool off) { if (!off || mode == "title") return; SaveNow(); if (mode == "play" && !Ui.Talking && cutT < 0) Pause(); } void OnApplicationQuit() { if (mode != "title") SaveNow(); }
+    // The Xbox does not say when it closes a game, only that the player has turned away (the Xbox button): save then, and wait for them.
+    void Away() { if (mode == "title") return; SaveNow(); if (mode == "play" && !Ui.Talking && cutT < 0 && !Test.On) Pause(); } void OnApplicationPause(bool off) { if (off) Away(); } void OnApplicationFocus(bool on) { if (!on) Away(); } void OnApplicationQuit() { if (mode != "title") SaveNow(); }
   }
 }

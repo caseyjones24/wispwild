@@ -16,7 +16,7 @@ public static class Build
     {
         PlayerSettings.companyName = "Wispwild"; PlayerSettings.productName = "Wispwild"; PlayerSettings.bundleVersion = "0.1.0";
         PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = true; PlayerSettings.enableFrameTimingStats = true; // for Report.cs
-        PlayerSettings.SplashScreen.showUnityLogo = false;
+        PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.backgroundColor = new Color32(11, 15, 26, 255);
         if (!File.Exists(Scene)) { var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); EditorSceneManager.SaveScene(s, Scene); }
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
         // controllers and keyboard through the Input System package
@@ -53,7 +53,16 @@ public static class Build
     {
         var f = path + "/Wispwild/Package.appxmanifest"; var x = File.ReadAllText(f); var now = DateTime.UtcNow; string v = "1." + (int)(now - new DateTime(2026, 1, 1)).TotalDays + "." + (now.Hour * 60 + now.Minute) + ".0";
         x = Regex.Replace(x, "(<Identity\\b[^>]*?\\bVersion=\")[^\"]*", "${1}" + v); x = Regex.Replace(x, "(<DisplayName>)[^<]*", "${1}Wispwild (Unity)"); x = Regex.Replace(x, "(<uap:VisualElements\\b[^>]*?\\bDisplayName=\")[^\"]*", "${1}Wispwild (Unity)");
+        x = Regex.Replace(x, "(<uap:SplashScreen\\b[^>]*?\\bBackgroundColor=\")[^\"]*", "${1}#0b0f1a"); x = Regex.Replace(x, "(<uap:VisualElements\\b[^>]*?\\bBackgroundColor=\")[^\"]*", "${1}#0b0f1a");
         File.WriteAllText(f, x); Debug.Log("MANIFEST version " + v);
+    }
+
+    // The game's own start-up picture and home screen tiles in place of Unity's stock ones (same names, same sizes).
+    static void Tiles(string path)
+    {
+        var from = Application.dataPath + "/../tiles"; if (!Directory.Exists(from)) { Debug.LogWarning("TILES not found, the stock ones stay"); return; }
+        int n = 0; foreach (var f in Directory.GetFiles(from, "*.png")) { var to = path + "/Wispwild/Assets/" + Path.GetFileName(f); if (File.Exists(to)) { File.Copy(f, to, true); n++; } else Debug.LogWarning("TILES no place for " + Path.GetFileName(f)); }
+        Debug.Log("TILES " + n + " in place");
     }
 
     // On the Xbox a game that asks for this gets 5 GB of memory and the whole graphics chip, not the small share of an app.
@@ -67,7 +76,7 @@ public static class Build
     static void Make(BuildTarget t, BuildTargetGroup g, string path)
     {
         var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = t, targetGroup = g, locationPathName = path });
-        if (t == BuildTarget.WSAPlayer && r.summary.result == BuildResult.Succeeded) { Manifest(path); AskForAll(path); }
+        if (t == BuildTarget.WSAPlayer && r.summary.result == BuildResult.Succeeded) { Manifest(path); AskForAll(path); Tiles(path); }
         Debug.Log("RESULT " + r.summary.result + " errors " + r.summary.totalErrors + " seconds " + (int)r.summary.totalTime.TotalSeconds);
         EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);
     }
