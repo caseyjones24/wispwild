@@ -1,7 +1,8 @@
 // Writes the browser game's logic as C# for the Unity version: node unity/tools/translate/translate.cjs [folder to write to]
+// --src=<folder> reads another folder instead (test/ checks the language itself this way). --needs lists what the code asks of three and the browser.
 // Modules listed in native.json are left out; their C# is written by hand, and anything still missing from it becomes a stub that says so once.
 const fs = require('fs'), path = require('path'), { readModule } = require('./scope.cjs'), { Emitter } = require('./emit.cjs');
-const root = path.join(__dirname, '../../..'), src = path.join(root, 'src'), scripts = path.join(root, 'unity/Assets/Scripts'), out = path.resolve(process.argv[2] || path.join(scripts, 'Gen')), native = JSON.parse(fs.readFileSync(path.join(__dirname, 'native.json'), 'utf8')).modules;
+const root = path.join(__dirname, '../../..'), from = process.argv.find((a) => a.startsWith('--src='))?.slice(6), src = from ? path.resolve(from) : path.join(root, 'src'), scripts = path.join(root, 'unity/Assets/Scripts'), out = path.resolve(process.argv[2] || path.join(scripts, 'Gen')), native = JSON.parse(fs.readFileSync(path.join(__dirname, 'native.json'), 'utf8')).modules;
 
 const mods = {}; for (const f of fs.readdirSync(src).filter((f) => f.endsWith('.js')).sort()) { const m = readModule(path.join(src, f), fs.readFileSync(path.join(src, f), 'utf8')); mods[m.name] = m; }
 const e = new Emitter(mods, native), list = Object.values(mods).filter((m) => !native.includes(m.name)); for (const m of list) e.module(m);

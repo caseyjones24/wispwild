@@ -108,7 +108,7 @@ namespace Wisp.Js {
     public static Val Math_minN(Arr v) { double r = double.PositiveInfinity; for (int i = 0; i < v.n; i++) r = Min(r, J.N(v.a[i])); return r; } public static Val Math_maxN(Arr v) { double r = double.NegativeInfinity; for (int i = 0; i < v.n; i++) r = Max(r, J.N(v.a[i])); return r; } public static Val Math_hypotN(Arr v) { double r = 0; for (int i = 0; i < v.n; i++) { double x = J.N(v.a[i]); r += x * x; } return Math.Sqrt(r); }
     // Chance. A test gives it a seed, and the browser game the same one, so both throw the same dice.
     static uint seed = (uint)Environment.TickCount; public static void Seed(uint s) => seed = s;
-    public static double Random() { unchecked { seed += 0x6D2B79F5; uint t = seed; t = (t ^ (t >> 15)) * (t | 1); t ^= t + (t ^ (t >> 7)) * (t | 61); return (t ^ (t >> 14)) / 4294967296.0; } }
+    public static double Rolls; public static double Random() { unchecked { Rolls++; seed += 0x6D2B79F5; uint t = seed; t = (t ^ (t >> 15)) * (t | 1); t ^= t + (t ^ (t >> 7)) * (t | 61); return (t ^ (t >> 14)) / 4294967296.0; } }
     public static double parseInt(Val v, Val b = default) { string s = J.S(v).Trim(); int i = 0, sign = 1; if (s.Length > 0 && (s[0] == '-' || s[0] == '+')) { sign = s[0] == '-' ? -1 : 1; i = 1; } double r = 0; int from = i, by = b.o == null ? 10 : (int)b.n; for (; i < s.Length; i++) { int d = s[i] <= '9' ? s[i] - '0' : char.ToLowerInvariant(s[i]) - 'a' + 10; if (d < 0 || d >= by) break; r = r * by + d; } return i == from ? double.NaN : sign * r; }
     public static double parseFloat(Val v) { var m = System.Text.RegularExpressions.Regex.Match(J.S(v), @"^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?"); return m.Success ? J.ParseNum(m.Value) : double.NaN; } public static double Number(Val v = default) => J.N(v); public static string String(Val v) => J.S(v); public static bool Boolean(Val v) => J.T(v); public static bool isNaN(Val v) => double.IsNaN(J.N(v)); public static bool isFinite(Val v) { double d = J.N(v); return !double.IsNaN(d) && !double.IsInfinity(d); }
     public static readonly Val g_Boolean = J.F1((_, v) => J.T(v)), g_Number = J.F1((_, v) => J.N(v)), Math_random_v = J.F0(_ => Random()); public static Func<double> Date = () => (DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalMilliseconds; public static Val Date_now() => Math.Floor(Date());
@@ -126,6 +126,8 @@ namespace Wisp.Js {
     // A three class handed about as a value and made later.
     public static Val Kind(string name) => Kind(name, v => Three.ByName(name, v));
     public static Val New_DataView(Val b, Val at = default, Val n = default) => new View(b, at); public static Val New_TextDecoder(Val v = default) => new Obj().Put(N.decode, J.F1((_, b) => Encoding.UTF8.GetString(b.o is Buf q ? q.b : ((TArr)b.o).Bytes()))); public static Val Regex(string p, string f) => new JRegex(p, f);
+
+    public static Val console_log(params Val[] v) { J.Say(new Arr(v).Join(" ")); return default; } public static Val console_warn(params Val[] v) => console_log(v); public static Val console_error(params Val[] v) => console_log(v);
 
     // ---- waiting ----
     public static Val Await(Val v) { if (v.o is JPromise p) { if (p.failed) throw new JsError(p.value); return p.value; } return v; } public static Val Async(Func<Val> f) { try { var v = f(); return v.o is JPromise ? v : new JPromise(v); } catch (Exception e) { return new JPromise(J.Caught(e), true); } }
