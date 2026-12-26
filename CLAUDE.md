@@ -171,6 +171,8 @@ The owner has a Windows developer account and an **Xbox One S** in Developer Mod
 
 ## The Unity version (`unity/`)
 
+Handed over to a session on a PC with Unity and the Xbox: start with `unity/HANDOFF.md`.
+
 The owner asked for the game in Unity, to run natively on the Xbox One S. First slice: the home islet and Emberfall only, to compare with the browser version on the console. **State: all code is written and passes a C# check against Unity's libraries; it has never run in Unity, so expect faults at the first run.** Only an empty project has been built into an Xbox package, and that was never installed.
 
 - Unity 6000.3.31f1, built-in render pipeline, no scene content: `Boot.cs` starts `Game.Go()`, everything is made from code and `Assets/Resources/world.bytes`.

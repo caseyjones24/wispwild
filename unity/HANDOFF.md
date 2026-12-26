@@ -1,0 +1,55 @@
+# Handoff: finish the Unity version and get it onto the Xbox
+
+For a Claude session on a PC that has Unity and can reach the owner's Xbox.
+
+## What the owner wants
+
+Wispwild is a browser game (three.js). The owner asked for it in Unity so it runs natively on their **Xbox One S in Developer Mode**. The first slice is the home islet and Emberfall only: the hero, his moves, the magic, that island. The owner plays it beside the browser version. If it is clearly better, the best worlds come next; do not start on them before that.
+
+The owner is not a game designer. They want Claude to make the calls, explain them briefly in plain words, and not stop for small questions. It has to look good and be readable on a TV with a controller.
+
+## Where it stands
+
+- All the code for the slice is written: `unity/` on branch `claude/amazing-tesla-myoqla`.
+- The C# compiles against Unity's libraries, with hand-written stand-ins for the Input System and UI packages. The shaders passed a rough checker (`tools/shadercheck.py`), not Unity's compiler.
+- **It has never been opened, built or run in Unity.** Expect faults at the first run.
+- An empty project was built into an x64 Xbox package on the owner's PC, so that chain worked once. Nothing from Unity has been installed on the Xbox.
+- Nobody has measured the speed of any of this on the console.
+
+Read next: "The Unity version (`unity/`)" in `CLAUDE.md` (file map, coordinates, colours, differences from the browser version), then `DESIGN-NEVER.md`. The browser code in `src/` is the reference for how everything should look and feel.
+
+## Do this
+
+1. **Get the branch**, and start your own from it (the repository is public). The other session has stopped working on `unity/`.
+2. **Build for Windows first.** Faults are much quicker to find there. Unity 6000.3.31f1, method `Build.Windows` in `Assets/Editor/Build.cs`, output `Build/Windows/Wispwild.exe`:
+   `Unity.exe -batchmode -quit -projectPath <repo>\unity -buildTarget Win64 -executeMethod Build.Windows -logFile build.log`
+   There are no `.meta` files, no scene and no project settings beyond the version in the repository; Unity and `Build.cs` make them. To play in the editor, open any empty scene and press Play: `Boot.cs` starts the game.
+   `tools/build.ps1 -Sha <full commit id> -What Windows|Xbox` does the same from a pushed commit, in `%USERPROFILE%\Wispwild` (make that folder first). It copies over the project there, so edit in the repository, not in that copy.
+3. **Run the self-test:** `Wispwild.exe -tour <folder>`. It plays the slice by itself, saves numbered pictures, and writes PASS, FAIL, errors and frame times to `tour.txt`, with `END` as the last line. It does not touch the save. Look at every picture, not only the PASS lines.
+4. **Fix and repeat** until the tour passes and the pictures look right beside the browser version (https://caseyjones24.github.io/wispwild/).
+5. **Play it with a controller**: a new journey from start to Emberfall's heart waking, then quit and continue from the save.
+6. **Build for Xbox:** `Build.Xbox` with `-buildTarget WindowsStoreApps`, then MSBuild on `Build/Xbox/Wispwild.sln`, Master, x64. The exact line is in `tools/build.ps1`. `Build.cs` adds `expandedResources` to the manifest after the build, which gives a game 5 GB and the whole GPU; check that it is there. Needs Visual Studio with the UWP and C++ parts.
+7. **Install** through the Xbox Device Portal (`https://<Xbox address>:11443`): the package plus the x64 dependencies beside it. If the app is listed as an app, set its type to Game in Dev Home.
+8. **On the console, check:** it starts, the controller works, sound plays, text is inside the TV's edges, saving survives a restart, and the frame rate holds while running through the trees and casting.
+
+## Look at these first when something is wrong
+
+- Shadows: which way they fall, their bias, and trees (drawn as instances) in the shadow pass. `Render.cs`.
+- The picture upside down, or bloom too strong. `Render.cs`.
+- Pink or missing surfaces: a shader did not compile, or a keyword variant was stripped from the build. Shaders load from `Resources/Shaders`; keywords are the `K_...` ones in `Models.cs`.
+- Things mirrored or facing backwards. Game code uses the browser's coordinates (z south); `Space3.U` turns them into Unity's.
+- Colours too dark or washed out. Colours are linear and set with `SetVector`, never `SetColor`.
+- The hero's body in pieces: bone order or bind poses. `Data.cs` (`ReadGeo`), `Models.cs`.
+- Text and button chips laid out wrongly. `Ui.cs`.
+- Controller not seen: Input System package and `activeInputHandler`. `Pad.cs`.
+- Something missing on the Xbox only: IL2CPP stripped it. The save uses `JsonUtility` on `Save` in `Game.cs`.
+
+## Rules
+
+- Shaders stay at Direct3D feature level 10 (`#pragma target 4.0`, no compute).
+- `Assets/Resources/world.bytes` is made by `tools/export.cjs` from the browser game. Do not edit it by hand.
+- Do not push to `main`: that is the live browser game. The owner says yes to each version that goes live.
+- No pull request unless the owner asks. Leave branch `claude/wispwild-real` alone.
+- The owner has another Unity game on the same PC. Do not touch that project.
+- Characters keep relaxed eyes, never a stare.
+- Tell the owner plainly what was run and seen, and what was not.
