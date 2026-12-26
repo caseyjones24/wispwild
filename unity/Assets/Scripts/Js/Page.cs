@@ -45,7 +45,7 @@ namespace Wisp.Js {
     void Clear() { foreach (var k in kids) k.parent = null; kids.Clear(); }
     void Write(string s) { if (kids.Count == 1 && kids[0].tag == Text) { var t = kids[0]; if (t.str == s) return; if (s != "") { t.str = s; said = null; Spoil(); Web.Letters(t); return; } } else if (kids.Count == 0 && s == "") return; Clear(); if (s != "") PutKid(Words(s)); Changed(); }
     void WriteHtml(string s) { if (said != null && said == s) return; if (s.IndexOf('<') < 0 && s.IndexOf('&') < 0) Write(s); else { Clear(); Html.Parse(s, this); Changed(); } said = s; }
-    void Leave() { if (parent == null) return; var p = parent; p.kids.Remove(this); parent = null; p.Changed(); }
+    public void Leave() { if (parent == null) return; var p = parent; p.kids.Remove(this); parent = null; p.Changed(); }
     void Take(Val v, int at) { if (!(v.o is El e)) e = Words(J.S(v)); e.Leave(); e.parent = this; kids.Insert(at < 0 || at > kids.Count ? kids.Count : at, e); if (e.id != "") Page.byId[e.id] = e; Changed(); }
     public El First(string s) => First(this, Web.Selectors(s)); static El First(El e, Web.Sel[] s) { foreach (var k in e.kids) { if (k.tag == Text) continue; if (Web.Fits(k, s)) return k; var r = First(k, s); if (r != null) return r; } return null; }
     static void Every(El e, Web.Sel[] s, Arr into) { foreach (var k in e.kids) { if (k.tag == Text) continue; if (Web.Fits(k, s)) into.Add(k); Every(k, s, into); } } public Arr Every(string s) { var r = J.A0(); Every(this, Web.Selectors(s), r); return r; }
@@ -74,7 +74,8 @@ namespace Wisp.Js {
     public static double Ratio = 1; // Ratio: real pixels to one of the game's units, for the pictures it paints itself (the map)
     // The file tools/page.cjs makes: the page's markup, its style sheet and the fonts, each with its name and length in front.
     public static void Load(byte[] file) { int at = 0; int Int() { int v = file[at] | file[at + 1] << 8 | file[at + 2] << 16 | file[at + 3] << 24; at += 4; return v; } string look = ""; for (int n = Int(); n > 0; n--) { int l = Int(); string name = Encoding.UTF8.GetString(file, at, l); at += l; l = Int(); if (name == "page") markup = Encoding.UTF8.GetString(file, at, l); else if (name == "look") look = Encoding.UTF8.GetString(file, at, l); else { var f = new byte[l]; Array.Copy(file, at, f, 0, l); Web.Faces.Put(name, f); } at += l; } Loaded = true; Begin(); Web.Open(look); }
-    static void Begin() { byId.Clear(); Body = new El("body"); Head = new El("head"); Root = new El("html"); Body.parent = Root; Root.kids.Add(Body); if (markup != null) Html.Parse(markup, Body); }
+    public static bool NoKeys; // on a console: the lines about the keyboard and "Best with a controller" go
+    static void Begin() { byId.Clear(); Body = new El("body"); Head = new El("head"); Root = new El("html"); Body.parent = Root; Root.kids.Add(Body); if (markup != null) { Html.Parse(markup, Body); if (NoKeys) { Body.First(".kb")?.Leave(); var foot = Body.First(".title-foot"); for (int i = foot != null ? foot.kids.Count - 1 : -1; i >= 0; i--) if (foot.kids[i].tag == "span") { if (foot.kids[i].id != "title-help") foot.kids[i].Leave(); break; } } } }
     // The page is loaded afresh: nobody listens any more, and every element is as it was at the start.
     public static void Forget() { heard.Clear(); It.hung = new Obj(); Begin(); Web.Close(); }
     public static bool Holds(El e) { for (; e != null; e = e.parent) if (e == Body) return true; return false; } static El Search(El e, string id) { foreach (var k in e.kids) { if (k.id == id) return k; var r = Search(k, id); if (r != null) return r; } return null; }

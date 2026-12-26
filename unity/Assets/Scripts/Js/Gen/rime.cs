@@ -41,8 +41,8 @@ public static Val FIRES_30;
 public static Val SPRING_31;
 public static Val GUST_32;
 public static readonly Cls Rime_35 = new Cls("Rime");
-static Arr kept131;
-static Arr kept132;
+static Arr kept133;
+static Arr kept134;
 internal static bool begun;
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
@@ -296,7 +296,7 @@ _ = J.Set(rocks_109, N.castShadow, ref S[303], J.Set(crys_110, N.castShadow, ref
 _ = J.M(s_46, N.add, ref S[308], im_148);
 } } }
 }
-{ Arr t27 = (kept131 ??= J.It(J.A(J.A(0d, (-13d), 1.2d), J.A((-1d), (-20d), 1.2d), J.A(1d, (-27d), 1.2d), J.A(0d, (-33d), 1.2d), J.A((-12d), 8d, 1.2d), J.A((-20d), 12d, 1.2d), J.A(16d, (-6d), 1.2d), J.A(18d, 12d, 1.2d), J.A(8d, 26d, 1.2d), J.A((-8d), 30d, 1.2d)))); for (int it27 = 0; it27 < t27.n; it27++) { Val lx_149 = J.At(t27.a[it27], 0d);
+{ Arr t27 = (kept133 ??= J.It(J.A(J.A(0d, (-13d), 1.2d), J.A((-1d), (-20d), 1.2d), J.A(1d, (-27d), 1.2d), J.A(0d, (-33d), 1.2d), J.A((-12d), 8d, 1.2d), J.A((-20d), 12d, 1.2d), J.A(16d, (-6d), 1.2d), J.A(18d, 12d, 1.2d), J.A(8d, 26d, 1.2d), J.A((-8d), 30d, 1.2d)))); for (int it27 = 0; it27 < t27.n; it27++) { Val lx_149 = J.At(t27.a[it27], 0d);
 Val lz_150 = J.At(t27.a[it27], 1d);
 Val up_151 = J.At(t27.a[it27], 2d);
 { _ = J.M(J.Get(G_45, N.motes, ref S[309]), N.add, ref S[310], M_world.P_134((Val)("rime"), J.N(lx_149), J.N(lz_150), J.N(up_151)));
@@ -517,7 +517,7 @@ _ = J.C(consider_205, (Val)new Three.Vector3((J.Xn(w_211, ref S[670]) + (Lib.Cos
 } } }
 if ((Lib.Hypot((J.Xn(J.Get(pl_209, N.pos, ref S[684]), ref S[685]) - J.Xn(J.Get(self, N.lake, ref S[686]), ref S[687])), (J.Zn(J.Get(pl_209, N.pos, ref S[688]), ref S[689]) - J.Zn(J.Get(self, N.lake, ref S[690]), ref S[691]))) < (J.Gn(J.Get(self, N.lake, ref S[692]), N.r, ref S[693]) + 6d))) { double fx_220 = Lib.Sin(J.Gn(pl_209, N.yaw, ref S[694]));
 double fz_221 = Lib.Cos(J.Gn(pl_209, N.yaw, ref S[695]));
-{ Arr t52 = (kept132 ??= J.It(J.A(3.4d, 4.6d, 5.8d))); for (int it52 = 0; it52 < t52.n; it52++) { Val k_222 = t52.a[it52];
+{ Arr t52 = (kept134 ??= J.It(J.A(3.4d, 4.6d, 5.8d))); for (int it52 = 0; it52 < t52.n; it52++) { Val k_222 = t52.a[it52];
 { double x_223 = default(double);
 double z_224 = default(double);
 x_223 = (J.Xn(J.Get(pl_209, N.pos, ref S[696]), ref S[697]) + (fx_220 * J.N(k_222)));

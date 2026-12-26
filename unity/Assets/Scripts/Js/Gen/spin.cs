@@ -28,7 +28,7 @@ public static double R2_9;
 public static double RT_10;
 public static double CORE_11;
 public static readonly Cls Spin_12 = new Cls("Spin");
-static Arr kept168;
+static Arr kept170;
 internal static bool begun;
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
@@ -101,7 +101,7 @@ for (; (k_54 < 6d); k_54++) { { Val sp_55 = (Val)new Three.Mesh((Val)new Three.B
 _ = J.Set(J.Get(sp_55, N.rotation, ref S[45]), N.z, ref S[46], ((k_54 / 6d) * Math.PI));
 _ = J.M(wheel_46, N.add, ref S[47], sp_55);
 } } }
-{ Arr t3 = (kept168 ??= J.It(J.A((-1d), 1d))); for (int it3 = 0; it3 < t3.n; it3++) { Val e_56 = t3.a[it3];
+{ Arr t3 = (kept170 ??= J.It(J.A((-1d), 1d))); for (int it3 = 0; it3 < t3.n; it3++) { Val e_56 = t3.a[it3];
 { _ = beam_24(J.C(at_22, (J.N(e_56) * 1.6d), 0d, (y0_16 + TOP_7)), J.C(at_22, 0d, 0d, ((y0_16 + TOP_7) + 3.6d)), 0.3d, darkM_20);
 } } }
 }

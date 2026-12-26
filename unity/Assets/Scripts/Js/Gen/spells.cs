@@ -43,7 +43,7 @@ public static Val turfM_18;
 public static Val colGeos_21;
 public static Val turfGeo_23;
 public static readonly Cls Spells_24 = new Cls("Spells");
-static Arr kept167;
+static Arr kept169;
 internal static bool begun;
 public static void Init() { if (begun) return; begun = true;
 M_world.Init();
@@ -224,7 +224,7 @@ Val dir_94 = (J.T(t_91) ? J.M(J.M(J.M(t_91, N.clone, ref S[180]), N.sub, ref S[1
 Val spr_95 = M_fx.spellOrb_26((evo_88 ? 16765024d : 16752704d), (evo_88 ? 2.4d : 1.8d));
 _ = J.M(J.Get(G_86, N.scene, ref S[186]), N.add, ref S[187], spr_95);
 _ = J.M(J.Get(self, N.bolts, ref S[188]), N.push, ref S[189], J.O(L4, from_93, J.M(J.M(dir_94, N.clone, ref S[190]), N.multiplyScalar, ref S[191], 34d), 1.4d, spr_95));
-if (evo_88) { { Arr t25 = (kept167 ??= J.It(J.A((-0.16d), 0.16d))); for (int it25 = 0; it25 < t25.n; it25++) { Val a_96 = t25.a[it25];
+if (evo_88) { { Arr t25 = (kept169 ??= J.It(J.A((-0.16d), 0.16d))); for (int it25 = 0; it25 < t25.n; it25++) { Val a_96 = t25.a[it25];
 { double c_97 = Lib.Cos(J.N(a_96));
 double sn_98 = Lib.Sin(J.N(a_96));
 Val d_99 = J.M((Val)new Three.Vector3(((J.Xn(dir_94, ref S[192]) * c_97) - (J.Zn(dir_94, ref S[193]) * sn_98)), J.Y(dir_94, ref S[194]), ((J.Xn(dir_94, ref S[195]) * sn_98) + (J.Zn(dir_94, ref S[196]) * c_97))), N.normalize, ref S[197]);

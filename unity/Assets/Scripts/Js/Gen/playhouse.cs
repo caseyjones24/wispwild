@@ -30,8 +30,8 @@ public static double LIFT1_V_13;
 public static double LIFT2_V_14;
 public static double BACK_T_15;
 public static readonly Cls Playhouse_17 = new Cls("Playhouse");
-static Arr kept129;
-static Arr kept130;
+static Arr kept131;
+static Arr kept132;
 internal static bool begun;
 public static void Init() { if (begun) return; begun = true;
 M_dungeon.Init();
@@ -163,7 +163,7 @@ _ = J.Set(J.Get(f_97, N.rotation, ref S[96]), N.x, ref S[97], Math.PI);
 _ = disc_41(sp_98, 3.2d, (y0_25 + 0.3d), default(Val));
 _ = J.M(J.Get(G_22, N.platforms, ref S[99]), N.push, ref S[100], J.O(L5, J.X(sp_98, ref S[101]), J.Z(sp_98, ref S[102]), 3.2d, (y0_25 + 0.3d), (y0_25 - 0.2d), true));
 _ = J.Set(self, N.stageZone, ref S[105], J.O(L6, J.X(sp_98, ref S[103]), J.Z(sp_98, ref S[104]), 3d, (y0_25 + 0.3d)));
-{ Arr t11 = (kept129 ??= J.It(J.A((-1d), 1d))); for (int it11 = 0; it11 < t11.n; it11++) { Val e_101 = t11.a[it11];
+{ Arr t11 = (kept131 ??= J.It(J.A((-1d), 1d))); for (int it11 = 0; it11 < t11.n; it11++) { Val e_101 = t11.a[it11];
 { _ = post_38(J.C(w_34, ((-12d) + (J.N(e_101) * 2.6d)), 3.4d, y0_25), 3.4d, 0.14d, redM_30);
 } } }
 _ = box_37(5.6d, 0.9d, 0.1d, clothM_32, J.C(w_34, (-12d), 3.4d, (y0_25 + 3d)), 0d);
@@ -200,7 +200,7 @@ Val lp_104 = J.Set(self, N.lift1At, ref S[141], J.C(w_34, 15.45d, 0.2d, yF_102))
 _ = J.Set(self, N.lift1, ref S[144], J.O(L10, J.X(lp_104, ref S[142]), J.Z(lp_104, ref S[143]), 1.6d, yF_102, (yF_102 - 0.4d), true, 0d));
 _ = J.M(J.Get(G_22, N.platforms, ref S[145]), N.push, ref S[146], J.Get(self, N.lift1, ref S[147]));
 _ = J.Set(self, N.lift1M, ref S[148], disc_41(lp_104, 1.6d, yF_102, default(Val)));
-{ Arr t17 = (kept130 ??= J.It(J.A((-1d), 1d))); for (int it17 = 0; it17 < t17.n; it17++) { Val e_110 = t17.a[it17];
+{ Arr t17 = (kept132 ??= J.It(J.A((-1d), 1d))); for (int it17 = 0; it17 < t17.n; it17++) { Val e_110 = t17.a[it17];
 { Val rope_111 = J.C(lv_26, (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.04d, 0.04d, ((F2_7 + 5d) - F1_6), 4d), woodM_28));
 _ = J.M(J.Get(rope_111, N.position, ref S[149]), N.set, ref S[150], (J.Xn(lp_104, ref S[151]) + (J.N(e_110) * 1.35d)), (yF_102 + (((F2_7 + 5d) - F1_6) / 2d)), J.Z(lp_104, ref S[152]));
 } } }
