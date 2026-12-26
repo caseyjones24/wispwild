@@ -35,7 +35,9 @@ namespace Wisp {
     void OnDestroy() { ending = true; go.Release(); }
 
     // ---------- the game's thread ----------
-    static void Run() { go.Wait(); for (;;) { if (ending) return; try { again = false; Mark("game begins"); All.Init(); while (!again) { Rest(); if (ending) return; watch.Restart(); try { Lib.Pass(ms, true); } catch (Exception e) when (!(e is ThreadAbortException)) { Fault(e); } GameMs = watch.Elapsed.TotalMilliseconds; Turns++; } } catch (Exception e) { Fault(e); if (ending) return; for (;;) { Rest(); if (ending) return; if (again) break; } } Clear(); } }
+    // Every start has a thread of its own: what a finished one still had in hand would keep the whole last game in memory.
+    static void Run() { go.Wait(); Once(); }
+    static void Once() { if (ending) return; try { again = false; Mark("game begins"); All.Init(); while (!again) { Rest(); if (ending) return; watch.Restart(); try { Lib.Pass(ms, true); } catch (Exception e) when (!(e is ThreadAbortException)) { Fault(e); } GameMs = watch.Elapsed.TotalMilliseconds; Turns++; } } catch (Exception e) { Fault(e); if (ending) return; for (;;) { Rest(); if (ending) return; if (again) break; } } Clear(); thread = new Thread(Once, 32 << 20) { IsBackground = true, Name = "game" }; thread.Start(); }
     // The game's turn is over (or it stops for a breath while it builds): Unity may look at everything until it says go again.
     static void Rest() { done.Release(); go.Wait(); turn.Restart(); breath.Restart(); if (ending) throw new OperationCanceledException(); }
     // While it builds it stops for a breath far more often than anyone can see: ten times a second is enough, each costs up to a sixtieth.

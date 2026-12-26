@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Wisp {
   public sealed class Speaker : MonoBehaviour {
     public static bool Hush, EvenAway; // Hush: silence until it is false again. EvenAway: keep playing behind other windows, for a test
-    AudioSource source; volatile bool on, broken; bool away, asleep; volatile string fault; volatile int rate = 48000; float level; readonly float[] some = new float[128]; int used = 128; float from, to; double part = 1;
+    AudioSource source; volatile bool on, broken; bool away, asleep; volatile string fault; volatile int rate = 48000; float level; readonly float[] some = new float[128]; int used = 128; float from, to; double part = 1; Js.AudioContext playing;
     void Awake() {
       rate = AudioSettings.outputSampleRate; Js.AudioContext.Rate = rate; Js.AudioContext.Install(); AudioSettings.OnAudioConfigurationChanged += Changed;
       source = gameObject.AddComponent<AudioSource>(); source.clip = AudioClip.Create("quiet", rate, 1, rate, false); source.loop = true; source.spatialBlend = 0; source.priority = 0; Set(); source.Play(); }
@@ -20,7 +20,8 @@ namespace Wisp {
 
     // On the sound thread. The limiter that keeps the loudest moments whole sits in the AudioContext.
     void OnAudioFilterRead(float[] data, int channels) {
-      Array.Clear(data, 0, data.Length); var c = Js.AudioContext.Now; bool go = on; if (c == null || broken || !go && level <= 0) return;
+      Array.Clear(data, 0, data.Length); var next = Js.AudioContext.Now; if (level <= 0 && !ReferenceEquals(playing, next)) { playing = next; used = some.Length; part = 1; } var c = playing; bool go = on && ReferenceEquals(c, next); // another game began: the last one fades out first
+      if (c == null || broken || !go && level <= 0) return;
       try { double step = c.rate / rate; for (int i = 0; i + channels <= data.Length; i += channels) { level = go ? Math.Min(1, level + 1 / 480f) : Math.Max(0, level - 1 / 480f); if (level <= 0) return; float y; if (step == 1) y = Next(c); else { while (part >= 1) { from = to; to = Next(c); part--; } y = from + (to - from) * (float)part; part += step; }
           data[i] = y *= level; if (channels > 1) data[i + 1] = y; } } // left and right only: with more loudspeakers a browser leaves the others silent too
       catch (Exception e) { broken = true; fault = e.ToString(); } }

@@ -1743,7 +1743,7 @@ _ = J.M(M_ui.ui_15, N.openPause, ref S[2342], J.A(J.O(L25, J.F0((_186) => (Val)(
 _ = J.Set(o_624, N.track, ref S[2352], ((J.Gn(o_624, N.track, ref S[2351]) == 0d) ? 1d : 0d));
 _ = save_189();
 return default(Val);
-})), J.O(L25, J.F0((_188) => (Val)(string.Concat("Picture quality: ", J.S(J.At(QNAMES_159, quality_158)), " &nbsp;<small>(reloads)</small>"))), J.F0((_189) => { _ = J.M(Lib.g_localStorage, N.setItem, ref S[2353], QUALITY_KEY_148, ((quality_158 + 1d) % 3d));
+})), J.O(L25, J.F0((_188) => (Val)(string.Concat("Picture quality: ", J.S(J.At(QNAMES_159, quality_158)), " &nbsp;<small>(starts again)</small>"))), J.F0((_189) => { _ = J.M(Lib.g_localStorage, N.setItem, ref S[2353], QUALITY_KEY_148, ((quality_158 + 1d) % 3d));
 _ = save_189();
 _ = J.M(Lib.g_location, N.reload, ref S[2354]);
 return default(Val);

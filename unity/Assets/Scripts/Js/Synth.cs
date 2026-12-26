@@ -198,7 +198,7 @@ namespace Wisp.Js {
     public const int Block = 128, Most = 128; // samples worked out at a time; sounds that may be on their way at once, so that a crowd cannot choke the console
     public static int Rate = 48000; public static volatile bool Heard; public static volatile AudioContext Now; // Heard: somebody is playing us
     // From here on the game finds an AudioContext on the page. Without it the game stays silent, as in a browser that has none.
-    public static void Install() => Page.It.Set(N.AudioContext, new Cls("AudioContext") { make = _ => Now = new AudioContext(Rate) });
+    public static void Install() { Now = null; Page.It.Set(N.AudioContext, new Cls("AudioContext") { make = _ => Now = new AudioContext(Rate) }); } // the last page's sounds end with it
 
     public readonly double rate; readonly OutNode end; public Limiter limit = new Limiter(); internal readonly SoundWaves waves; bool off;
     public AudioContext(double rate) { this.rate = rate; end = new OutNode(this); waves = drawn ??= new SoundWaves(); for (int i = 0; i < rooms.Length; i++) rooms[i] = new float[Block]; free = rooms.Length; } static SoundWaves drawn;
