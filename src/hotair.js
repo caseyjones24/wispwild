@@ -119,7 +119,7 @@ export class HotAir {
     if (this.stage !== 2) return;
     if (this.w < 1) { this.w = Math.min(1, this.w + dt / 10); h.wave = WAVE * (1 - (1 - this.w) ** 2); // each stack the colour reaches catches light, and each gloomling is gone
       for (const g of this.foes) if (!g.dead && g.rocket === undefined && g.pos.distanceTo(h.pos) < h.wave) g.die(G, true);
-      for (const q of this.stacks) if (!q.ever && (this.w === 1 || Math.hypot(q.pos.x - h.pos.x, q.pos.z - h.pos.z) < h.wave)) { q.ever = true; if (!q.on) this.ignite(q); } }
+      for (const q of this.stacks) if (q.lv === 'main' && !q.ever && (this.w === 1 || Math.hypot(q.pos.x - h.pos.x, q.pos.z - h.pos.z) < h.wave)) { q.ever = true; if (!q.on) this.ignite(q); } }
     else if (pl.grounded || (this.w += dt) > 7) { // down again (or still up there, having far too good a time), with the isle awake round you
       this.stage = 3; this.landT = this.t; this.carry.visible = false; [G.glideMul, G.glideSpeedMul] = this.glide; for (const g of this.foes) if (!g.dead) g.die(G, true); burst(this.carry.position, { n: 60, color: 0xffc060, speed: 7, life: 1.2, size: 0.5, up: 3 }); this.flame.light(G, true); pl.oneShot('Cheer', 1.6); sfx('fanfare'); G.onEmberfallAwake();
     }
