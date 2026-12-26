@@ -1,12 +1,17 @@
 # The whole game in Unity: the plan
 
-The Unity version holds the home islet and Emberfall, written by hand. The browser game holds everything: 27 worlds, 26 dungeons, the guardians, the folk and the six story chapters, about 2.1 million characters of code in `src/`. This is how the rest comes over.
+The first Unity version holds the home islet and Emberfall, written by hand. The browser game holds everything: 27 worlds, 26 dungeons, the guardians, the folk and the six story chapters, about 2.1 million characters of code in `src/`. This is how the rest comes over.
 
 ## The choice
 
 The game logic is **translated by a tool**, not rewritten by hand. `src/` stays the one place the game is written; run the tool again after a change there and Unity has it too. What touches the machine (drawing, sound, the controller, menus) stays hand-written C#.
 
-Status: **not proven yet.** The first goal is one world running the same as the browser version, fast enough. If it is too slow, or cannot be made to match, stop and say so before building more on it.
+Status: **proven without Unity, not yet built or run in it.**
+
+- Emberfall and 37 other places, 380 steps each: the same as the browser version, position by position.
+- 38 random play sessions of about 1600 steps, one per world, comparing the player, the foes, the save and every word on the screen: the same. The page, laid out again from nothing after every look, comes out in the same places.
+- 12 sessions of 4000 steps in the build as it ships: no faults.
+- These comparisons use `--exact`. The real build has one deliberate difference: enemies roughly a hundred paces away or more think every eighth step (marked `loose` in `tools/translate/faster.json`).
 
 ## Speed, measured in the container
 
@@ -18,21 +23,26 @@ One step of the game logic (`__sim`, 240 steps, a loaded 4-core machine):
 | Glissmere | 3.2 ms | 16.0 ms |
 | Clockroot | 4.6 ms | 28.5 ms |
 
-Translated code should land between the two columns. The Xbox One S is several times slower than this machine and has 33 ms for a whole frame at 30 a second, so a plain translation is probably too slow. A profile of Emberfall shows where the time goes: the camera's search through every collider (0.6 ms), `inLight` and `lightPushAt` (0.4 ms), `groundAt` (0.2 ms). Those get hand-written versions first, then whatever the next profile shows.
+The translated game, in the same container on Low, Emberfall: **2.4 ms a step and 47 KB of throwaway memory** (4.7 ms and 718 KB before the work on speed). Opening the map: 0.12 s. The Xbox One S is several times slower than this machine and has 33 ms for a whole frame at 30 a second. Nothing has been measured on one.
+
+Lines of `src/` that are slow when translated are swapped for quicker ones that do the same (`tools/translate/faster.json`); the tool stops if such a line has changed.
 
 ## The parts
 
-| Part | How |
-| --- | --- |
-| Rules, worlds, dungeons, guardians, folk, quests, story, spells, player | Translated |
-| `three` (vectors, colours, object trees), `fx`, `audio`, `input`, `ui`, `shaders`, `cast`, `post` | Hand-written C# with the same names, so translated code can call them |
-| Scenery: ground, trees, grass, cliffs, undergrowth, horizon | Exported per world from the running browser game, one file a world, only the current world loaded |
-| Shapes made by a world's own code (blocks, gears, lamps) | The code runs in Unity and asks for its shape by type, size, colour and level; the exporter has saved the finished, softened shape under that key. Shapes made in play are built live |
-| Creatures (`beasts.js`) | Exported as named models with their moving parts |
+| Part | How | Where |
+| --- | --- | --- |
+| Rules, worlds, dungeons, guardians, folk, quests, story, spells, player | Translated; the game builds its own scenery, as in the browser | `Js/Gen/` |
+| The language itself: values, lists, text, dice | By hand | `Js/Core.cs`, `Js/Lib.cs` |
+| `three`: vectors, colours, object trees, shapes, model files | By hand | `Js/Three*.cs` |
+| Menus, hearts, hints: `index.html` and `style.css`, laid out as a browser does | By hand | `Js/Html.cs`, `Css.cs`, `Layout.cs`, `Page.cs`, `PageView.cs`, `Resources/page.bytes` |
+| The map and other painted pictures | By hand | `Js/Canvas.cs` |
+| Surfaces (every look the browser version has) | By hand | `Looks.cs`, `Resources/Shaders/W*.shader`, `LOOKS.md` |
+| Showing it: Unity twins of the game's scene, the final picture, the two threads | By hand | `Show.cs`, `Stage.cs`, `StageParts.cs`, `Paint.cs`, `Picture.cs` |
+| Sound | By hand | `Js/Synth.cs`, `Speaker.cs` |
 
 ## The translator (`tools/translate/`)
 
-- Reads the modules with acorn and writes `Assets/Scripts/Gen/<module>.cs`. Generated files are committed, because the PC only fetches `unity/`. Never edit them by hand.
+- Reads the modules with acorn and writes `Assets/Scripts/Js/Gen/<module>.cs`. Generated files are committed, because the PC only fetches `unity/`. Never edit them by hand.
 - A value is a small struct (`Val`): a number, or a reference to a string, object, list or function. Where the type is plain from the code (arithmetic, `Math`, comparisons, `new THREE.Vector3`) it writes real C# numbers and types instead.
 - Every JavaScript object, class instances included, is one kind of C# object with numbered fields and a remembered place for each field at each spot in the code (`Obj`, `Shape`, `Site` in `Js/Core.cs`). Whole functions whose numbers are known to be numbers get real C# numbers. The busiest parts are written by hand.
 - A hand-written function replaces a translated one when it is listed in `native.json`. A missing one is written as a stub that reports itself once, so everything compiles from the first day.
