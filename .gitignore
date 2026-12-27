@@ -4,3 +4,4 @@ node_modules/
 tools/*.png
 # pictures tools/playtest.js leaves in the root folder
 /*.png
+unity/tools/ground/bin/
