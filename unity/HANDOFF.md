@@ -18,6 +18,10 @@ The owner is not a game designer. They want Claude to make the calls, explain th
 
 ## The whole game (this is where the work is now)
 
+**Newest, Dec 26 evening. The owner wants the Unity version as the real game: no more browser releases. One chat now does everything (the browser-game chat, session_015qttTX39Wgkx9SF2bquGvJ); it can send packages to the Xbox from GaragePC without a login (`curl` to the Device Portal, as in `INSTALL.md`), but not read the app list or files there.** New places are still written in `src/` on `claude/emberfall-fights` and translated.
+- 1.360.39.0 (82b858c) is on the owner's Xbox, the Xbox said the install succeeded. It adds the Long Downs, Hollin End and Morrow Fair (not on `main`). The tour of every place passed on Windows at 8473a65 (0 failed, no unknown looks), and a short one at 82b858c. The three places have not been compared with the browser step by step (`--exact`), and nobody has yet reported how it runs on the console.
+- Fixed: `replaceChildren` in `Page.cs` kept only its first argument, so people speaking in passing showed a name and no words.
+
 The owner then asked for the entire game in Unity. Its rules are translated from `src/` by a tool (`PLAN.md`); everything above is the small first version and still builds by itself.
 
 - **Written, and checked without Unity:** the translated game plays the same as the browser version (figures in `PLAN.md`), with its menus, map, sound, surfaces and 3D library in C#. It compiles against an old copy of Unity's own libraries.
