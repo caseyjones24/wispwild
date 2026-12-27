@@ -47,6 +47,9 @@ A second, smaller story runs through the far countries, the lands joined to the 
 
 - **Highwick** (north of Emberfall): her mother Agnes and a village that shut its doors when she went. After the long night there is a letter: she has gone to where the boats are.
 - **The Lantern Sea** (east of Mistmere): she gave the ember to the Far Lamp. It burned nine nights and brought fifteen boats in. She went on west with no light at all. The letter from the lamp room says there is high ground where you can hear anybody, and she means to ask if anyone else is awake.
+- **The Long Downs** (west of Galecrest): she stood on the hill and called for a day and a night. Marl was asleep with the good ear in the pillow. Her voice is still running about up there. When it is caught the horn sounds and people answer, too late for her to hear: she has gone south, where it is darkest, because if they cannot hear her she had better go and look.
+- **Hollin End** (south of Duskmoor): she left something in every grate in the street, and then she had none. She is sitting by the well. Bram, Linnet, Wren, Nell and her mother come, and each has brought some of what she gave them. Nobody explains it.
+- **Morrow Fair** (past Hushpeak): she has the job of lighting the big one, and asks somebody to hold the other end. "They will have seen that for MILES." "Who will, love?" "I don't know. Whoever is next."
 - Still to build: the high ground west of Galecrest, where people heard her voice go by; and the lost village south of Duskmoor, where she is found with nothing left, and everybody she gave light to brings some back.
 
 Nobody says that this is the same thing Orrin did, or that you are doing it too.
