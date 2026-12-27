@@ -28,9 +28,11 @@ public static class Build
     }
     static void Lay(string from, string to) { Directory.CreateDirectory(Path.GetDirectoryName(to)); if (!File.Exists(to) || new FileInfo(to).Length != new FileInfo(from).Length || File.GetLastWriteTimeUtc(to) < File.GetLastWriteTimeUtc(from)) File.Copy(from, to, true); }
 
+    // shown on the start screen, and the version of the Xbox package: days since 2026 began, then minutes of the day
+    static readonly DateTime now = DateTime.UtcNow; static readonly string Stamp = "1." + (int)(now - new DateTime(2026, 1, 1)).TotalDays + "." + (now.Hour * 60 + now.Minute);
     static void Prepare()
     {
-        PlayerSettings.companyName = "Wispwild"; PlayerSettings.productName = "Wispwild"; PlayerSettings.bundleVersion = "0.1.0";
+        PlayerSettings.companyName = "Wispwild"; PlayerSettings.productName = "Wispwild"; PlayerSettings.bundleVersion = Stamp;
         PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = true; PlayerSettings.enableFrameTimingStats = true; // for Report.cs
         PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.backgroundColor = new Color32(11, 15, 26, 255);
         if (!File.Exists(Scene)) { var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); EditorSceneManager.SaveScene(s, Scene); }
@@ -67,7 +69,7 @@ public static class Build
     // Xbox will not take it as an update) and a name of its own beside the browser version's app.
     static void Manifest(string path)
     {
-        var f = path + "/Wispwild/Package.appxmanifest"; var x = File.ReadAllText(f); var now = DateTime.UtcNow; string v = "1." + (int)(now - new DateTime(2026, 1, 1)).TotalDays + "." + (now.Hour * 60 + now.Minute) + ".0";
+        var f = path + "/Wispwild/Package.appxmanifest"; var x = File.ReadAllText(f); string v = Stamp + ".0";
         x = Regex.Replace(x, "(<Identity\\b[^>]*?\\bVersion=\")[^\"]*", "${1}" + v); x = Regex.Replace(x, "(<DisplayName>)[^<]*", "${1}Wispwild (Unity)"); x = Regex.Replace(x, "(<uap:VisualElements\\b[^>]*?\\bDisplayName=\")[^\"]*", "${1}Wispwild (Unity)");
         x = Regex.Replace(x, "(<uap:SplashScreen\\b[^>]*?\\bBackgroundColor=\")[^\"]*", "${1}#0b0f1a"); x = Regex.Replace(x, "(<uap:VisualElements\\b[^>]*?\\bBackgroundColor=\")[^\"]*", "${1}#0b0f1a");
         File.WriteAllText(f, x); Debug.Log("MANIFEST version " + v);

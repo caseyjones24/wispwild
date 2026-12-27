@@ -21,7 +21,6 @@ public static Val FACES_16;
 public static Val balls_18;
 public static Val hsl_25;
 public static Val levelAt_26;
-static Arr kept217;
 static Arr kept218;
 static Arr kept219;
 static Arr kept220;
@@ -33,6 +32,7 @@ static Arr kept225;
 static Arr kept226;
 static Arr kept227;
 static Arr kept228;
+static Arr kept229;
 static Val softBox_13_c; public static Val softBox_13_v { get { if (!J.NN(softBox_13_c)) softBox_13_c = J.F4((_, a0, a1, a2, a3) => softBox_13(J.N(a0), J.N(a1), J.N(a2), a3)); return softBox_13_c; } }
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
@@ -51,8 +51,8 @@ I_9 = (Val)new Three.Matrix4();
 TYPES_10 = J.O(L0, 1d, 1d, 1d, 1d, 1d, 1d, 1d, 1d, 1d);
 PHI_15 = ((1d + Math.Sqrt(5d)) / 2d);
 FACES_16 = J.A();
-{ Arr t1 = (kept217 ??= J.It(J.A((-1d), 1d))); for (int it1 = 0; it1 < t1.n; it1++) { Val a_136 = t1.a[it1];
-{ { Arr t2 = (kept218 ??= J.It(J.A((-1d), 1d))); for (int it2 = 0; it2 < t2.n; it2++) { Val b_137 = t2.a[it2];
+{ Arr t1 = (kept218 ??= J.It(J.A((-1d), 1d))); for (int it1 = 0; it1 < t1.n; it1++) { Val a_136 = t1.a[it1];
+{ { Arr t2 = (kept219 ??= J.It(J.A((-1d), 1d))); for (int it2 = 0; it2 < t2.n; it2++) { Val b_137 = t2.a[it2];
 { _ = J.M(FACES_16, N.push, ref S[0], J.A(0d, a_136, (J.N(b_137) * PHI_15)), J.A(a_136, (J.N(b_137) * PHI_15), 0d), J.A((J.N(b_137) * PHI_15), 0d, a_136));
 } } }
 } } }
@@ -85,9 +85,9 @@ idx_42 = J.A();
 Val H_43 = J.A((w_36 / 2d), (h_37 / 2d), (d_38 / 2d));
 id_44 = (Val)J.O0();
 Val key_45(Val s_48, double a_49) => J.Add(J.M(s_48, N.join, ref S[4]), (Val)(a_49));
-{ Arr t4 = (kept219 ??= J.It(J.A((-1d), 1d))); for (int it4 = 0; it4 < t4.n; it4++) { Val x_50 = t4.a[it4];
-{ { Arr t5 = (kept220 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val y_51 = t5.a[it5];
-{ { Arr t6 = (kept221 ??= J.It(J.A((-1d), 1d))); for (int it6 = 0; it6 < t6.n; it6++) { Val z_52 = t6.a[it6];
+{ Arr t4 = (kept220 ??= J.It(J.A((-1d), 1d))); for (int it4 = 0; it4 < t4.n; it4++) { Val x_50 = t4.a[it4];
+{ { Arr t5 = (kept221 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val y_51 = t5.a[it5];
+{ { Arr t6 = (kept222 ??= J.It(J.A((-1d), 1d))); for (int it6 = 0; it6 < t6.n; it6++) { Val z_52 = t6.a[it6];
 { { double a_53 = 0d;
 for (; (a_53 < 3d); a_53++) { { Val s_54 = J.A(x_50, y_51, z_52);
 _ = J.SetK(id_44, key_45(s_54, a_53), (J.Len(pos_40) / 3d));
@@ -118,7 +118,7 @@ for (; (a_67_o < 3d); a_67_o++) { double a_67 = a_67_o;
 double t_69 = default(double);
 u_68 = ((a_67 + 1d) % 3d);
 t_69 = ((a_67 + 2d) % 3d);
-{ Arr t7 = (kept222 ??= J.It(J.A((-1d), 1d))); for (int it7 = 0; it7 < t7.n; it7++) { Val sa_70 = t7.a[it7];
+{ Arr t7 = (kept223 ??= J.It(J.A((-1d), 1d))); for (int it7 = 0; it7 < t7.n; it7++) { Val sa_70 = t7.a[it7];
 { Val c_71(double su_72, double st_73) { Val s_74 = J.A(0d, 0d, 0d);
 _ = J.SetK(s_74, a_67, sa_70);
 _ = J.SetK(s_74, u_68, su_72);
@@ -127,8 +127,8 @@ return J.GetK(id_44, key_45(s_74, a_67));
 }
 _ = quad_47(c_71((-1d), (-1d)), c_71(1d, (-1d)), c_71(1d, 1d), c_71((-1d), 1d));
 } } }
-{ Arr t8 = (kept223 ??= J.It(J.A((-1d), 1d))); for (int it8 = 0; it8 < t8.n; it8++) { Val su_75 = t8.a[it8];
-{ { Arr t9 = (kept224 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val st_76 = t9.a[it9];
+{ Arr t8 = (kept224 ??= J.It(J.A((-1d), 1d))); for (int it8 = 0; it8 < t8.n; it8++) { Val su_75 = t8.a[it8];
+{ { Arr t9 = (kept225 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val st_76 = t9.a[it9];
 { Val c_77(double sa_78, double f_79) { Val s_80 = J.A(0d, 0d, 0d);
 _ = J.SetK(s_80, a_67, sa_78);
 _ = J.SetK(s_80, u_68, su_75);
@@ -139,9 +139,9 @@ _ = quad_47(c_77((-1d), u_68), c_77(1d, u_68), c_77(1d, t_69), c_77((-1d), t_69)
 } } }
 } } }
 } } }
-{ Arr t10 = (kept225 ??= J.It(J.A((-1d), 1d))); for (int it10 = 0; it10 < t10.n; it10++) { Val x_81 = t10.a[it10];
-{ { Arr t11 = (kept226 ??= J.It(J.A((-1d), 1d))); for (int it11 = 0; it11 < t11.n; it11++) { Val y_82 = t11.a[it11];
-{ { Arr t12 = (kept227 ??= J.It(J.A((-1d), 1d))); for (int it12 = 0; it12 < t12.n; it12++) { Val z_83 = t12.a[it12];
+{ Arr t10 = (kept226 ??= J.It(J.A((-1d), 1d))); for (int it10 = 0; it10 < t10.n; it10++) { Val x_81 = t10.a[it10];
+{ { Arr t11 = (kept227 ??= J.It(J.A((-1d), 1d))); for (int it11 = 0; it11 < t11.n; it11++) { Val y_82 = t11.a[it11];
+{ { Arr t12 = (kept228 ??= J.It(J.A((-1d), 1d))); for (int it12 = 0; it12 < t12.n; it12++) { Val z_83 = t12.a[it12];
 { Val s_84 = J.A(x_81, y_82, z_83);
 _ = tri_46(J.GetK(id_44, key_45(s_84, 0d)), J.GetK(id_44, key_45(s_84, 1d)), J.GetK(id_44, key_45(s_84, 2d)));
 } } }
@@ -157,7 +157,7 @@ double L_99 = default(double);
 Val rows_103 = default(Val);
 sec_93 = J.A();
 if (J.T(cut_90)) { { double i_107 = 0d;
-for (; (i_107 < J.N(N_88)); i_107++) { { { Arr t13 = (kept228 ??= J.It(J.A((-1d), 1d))); for (int it13 = 0; it13 < t13.n; it13++) { Val e_108 = t13.a[it13];
+for (; (i_107 < J.N(N_88)); i_107++) { { { Arr t13 = (kept229 ??= J.It(J.A((-1d), 1d))); for (int it13 = 0; it13 < t13.n; it13++) { Val e_108 = t13.a[it13];
 { Val a_109 = J.Add(start_89, (Val)(((((i_107 + 0.5d) + (J.N(e_108) * 0.5d)) / J.N(N_88)) * 6.283185d)));
 Val m_110 = J.Add(start_89, (Val)((((i_107 + 0.5d) / J.N(N_88)) * 6.283185d)));
 double k_111 = 0.14d;

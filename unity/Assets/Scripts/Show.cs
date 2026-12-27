@@ -19,11 +19,11 @@ namespace Wisp {
 
     // Where the time of a start goes, in seconds since the app was opened; the game's own list of steps goes on from there.
     static float opened; static readonly System.Diagnostics.Stopwatch since = new System.Diagnostics.Stopwatch(); static readonly List<string> marks = new List<string>(); static void Mark(string s) { lock (marks) if (marks.Count < 12) marks.Add(s + " " + (opened + since.Elapsed.TotalSeconds).ToString("0.0")); }
-    public static void Go() { opened = Time.realtimeSinceStartup; since.Restart(); Mark("Unity ready"); Application.runInBackground = true; QualitySettings.vSyncCount = 1; Application.targetFrameRate = 60; var o = new GameObject("Wispwild"); DontDestroyOnLoad(o); if (Trial.On) Search = Trial.First; Picture.Start(); Mark("shaders"); o.AddComponent<Speaker>(); Mark("sound"); o.AddComponent<Show>(); o.AddComponent<Report>(); if (Trial.On) o.AddComponent<Trial>(); }
+    public static void Go() { opened = Time.realtimeSinceStartup; since.Restart(); Mark("Unity ready"); Application.runInBackground = true; QualitySettings.vSyncCount = 1; Application.targetFrameRate = 60; var o = new GameObject("Wispwild"); DontDestroyOnLoad(o); if (Trial.On) Search = Trial.First; Picture.Start(); Mark("shaders"); o.AddComponent<Speaker>(); Mark("sound"); o.AddComponent<Show>(); o.AddComponent<Report>(); o.AddComponent<Pace>(); if (Trial.On) o.AddComponent<Trial>(); }
 
     void Awake() {
       files = Application.streamingAssetsPath + "/"; saves = Path.Combine(Application.persistentDataPath, Trial.On ? "test-saves.json" : "saves.json"); Load();
-      Lib.ReadFile = Three.ReadFile = p => File.ReadAllBytes(files + p.TrimStart('.', '/')); J.Say = s => Debug.Log("game: " + s); Lib.Breathe = Breath; Lib.Live = Lately; Page.Reload = () => again = true; Lib.Saves.Changed = () => dirty = true; Lib.Search = Search; Ctx2D.FontFile = n => File.ReadAllBytes(files + "fonts/" + n + ".ttf");
+      Lib.ReadFile = Three.ReadFile = p => File.ReadAllBytes(files + p.TrimStart('.', '/')); J.Say = s => Debug.Log("game: " + s); Lib.Breathe = Breath; Lib.Live = Lately; Page.Reload = () => again = true; Lib.Saves.Changed = () => dirty = true; Lib.Search = Search; Lib.Version = Application.version; if (Lib.GroundMark == "") { var gr = Resources.Load<TextAsset>("ground"); if (gr != null) Lib.Grounds = gr.bytes; } Ctx2D.FontFile = n => File.ReadAllBytes(files + "fonts/" + n + ".ttf");
       Three.OnRender = (s, c) => { scene = s; shown = s.children; camera = c; asked = true; }; Three.Disposed = x => { lock (gone) gone.Add(x); };
       thread = new Thread(Run, 32 << 20) { IsBackground = true, Name = "game" }; thread.Start(); go.Release(); waiting = true; }
     static bool asked;

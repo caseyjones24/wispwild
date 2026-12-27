@@ -6,7 +6,7 @@ using Unity.IL2CPP.CompilerServices;
 namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_cast {
-static readonly Site[] S = new Site[341];
+static readonly Site[] S = new Site[343];
 static readonly Lit L0 = new Lit(N.cloth, N.skin, N.hair, N.leather, N.metal, N.glow);
 static readonly Lit L1 = new Lit(N.t, N.l, N.l2, N.l3, N.b, N.b2, N.sole, N.p, N.s, N.g, N.book, N.pages, N.skin, N.hair, N.lip, N.mouth, N.d, N.d2, N.h, N.h2, N.t2, N.lens, N.glow, N.a, N.c);
 static readonly Lit L2 = new Lit(N.a, N.v, N.s, N.sv);
@@ -133,7 +133,7 @@ Person_23.Method(N.setGlow, J.F1(Person_23_setGlow));
 BOOK_K_29 = Lib.New_Set(J.A("hem", "placket", "apron", "pocket", "vest", "strap"));
 SK_30 = J.A(16173218d, 15908244d, 14260586d, 12088390d, 9065008d, 6962212d);
 NAVY_32 = 1325162d;
-LOOKS_34 = J.O(L3, J.F0((_17) => J.O(L4, J.M(J.A("robe", "hem", "placket", "belt", "buckle", "pouch", "flap", "stud", "boot", "sole", "sleeve", "sleeveband", "shirt", "glove", "glovecuff", "mantle", "mantleband", "cloak", "cloakband", "face", "brow", "moustache", "beard", "lip", "mouth", "hood", "hoodrim", "eyes"), N.map, ref S[216], J.F1((_18, n_184) => (Val)(("s." + J.S(n_184))))), J.O(L5, 11831884d, 3107654d, 7293488d, 15380874d, 15130834d), 8018474d, J.A(0.4d, 0.3d, (-0.1d)), 0.93d, 7162416d)), J.F0((_19) => P_31("gown", "o", J.A("beard", "moustache", "hair_ring", "mantle", "mantleband", "cloak", "cloakband"), J.O(L6, 14208960d, 15525076d, 13153418d, 12102808d, J.At(SK_30, 1d), 16052458d), J.O(L7, 9075376d, J.A(0.4d, 0.34d, (-0.14d)), 0.86d, J.A("hem")))), J.F0((_20) => P_31("mid", "l", J.A("moustache", "beard", "fringe", "hood", "hoodrim", "mantle", "mantleband", "cloak", "cloakband", "pack", "packflap", "roll"), J.O(L8, 9067066d, 11031850d, 14725200d, 5929610d, J.At(SK_30, 2d), 5918792d, 5913124d), J.O(L9, true, 3828314d, J.A(0.46d, 0.44d, (-0.06d)), 0.9d))), J.F0((_21) => P_31("slim", "m", J.A("hair_short", "goggles", "lens", "strapg", "pouch", "flap"), J.O(L10, 14721088d, 8014378d, 10117688d, J.At(SK_30, 1d), 13138484d, 8014378d, 4872826d), J.O(L11, true, 3832394d, 0.76d, J.A("apron", "pocket")))), J.F0((_22) => P_31("big", "m", J.A("walrus", "hair_short_u", "hat_straw", "hatband"), J.O(L12, 8036426d, 9071170d, 6966832d, 14860408d, 4880954d, J.At(SK_30, 2d), 10115626d, 5917236d), J.O(L7, 4876842d, J.A(0.46d, 0.42d, 0d), 0.86d, J.A("apron", "pocket")))), J.F0((_23) => P_31("slim", "f", J.A("hair_pony", "bag", "bagflap", "scarf", "scarftail"), J.O(L13, 4163272d, 15245370d, 2380938d, 15784096d, 11037240d, J.At(SK_30, 3d), 3809304d, 3820138d), J.O(L14, 5913112d, 1d, 0.8d, J.A("vest", "strap")))), J.F0((_24) => P_31("gown", "f", J.A("hair_bun", "kerchief", "mantle", "mantleband", "scarf"), J.O(L15, 12077114d, 15787208d, 15251530d, 15787208d, 4156042d, 4156042d, J.At(SK_30, 3d), 14999770d), J.O(L16, 4863008d, 1d, J.A(0.42d, 0.4d, (-0.1d)), 0.74d, J.A("apron", "pocket")))), J.F0((_25) => P_31("gown", "o", J.M(J.A("hair_ring", "beard", "moustache", "specs", "mantle", "mantleband", "book"), N.filter, ref S[217], J.F1((_26, n_185) => (Val)(!J.Eq(n_185, (Val)("book"))))), J.O(L17, 8020656d, 5521546d, 13154536d, J.At(SK_30, 0d), 13683912d), J.O(L18, true, 4872826d, J.A(0.44d, 0.4d, (-0.08d)), 0.84d, J.A("hem", "placket")))), J.F0((_27) => P_31("gown", "f", J.A("hair_bun", "mantle", "mantleband", "scarf"), J.O(L19, 5925450d, 13129274d, 15259832d, 14725200d, 13153418d, J.At(SK_30, 1d), 13159632d), J.O(L16, 4876922d, 1d, J.A(0.48d, 0.42d, 0.06d), 0.86d, J.A("apron", "pocket")))), J.F0((_28) => P_31("big", "m", J.A("moustache", "hair_short_u", "kerchief"), J.O(L20, 15788248d, 14178362d, 14178362d, 12077098d, J.At(SK_30, 4d), 2891290d, 6969930d), J.O(L7, 4861976d, J.A(0.42d, 0.4d, (-0.04d)), 0.9d, J.A("apron", "pocket")))), J.F0((_29) => P_31("slim", "m", J.A("hair_curly", "scarf", "scarftail"), J.O(L21, 14190122d, 4158120d, 8016948d, J.At(SK_30, 2d), 12083242d, 5925450d), J.O(L22, 4880954d, 0.58d, J.A("strap")))), J.F0((_30) => P_31("big", "l", J.A("hat_straw", "hatband", "goatee", "hair_short_u"), J.O(L12, 9083568d, 8018490d, 5915696d, 14729328d, 13129274d, J.At(SK_30, 3d), 5917242d, 4872810d), J.O(L7, 5917226d, J.A(0.4d, 0.36d, (-0.12d)), 0.88d, J.A("strap")))), J.F0((_31) => P_31("gown", "f", J.A("hair_ring", "specs", "mantle", "scarf"), J.O(L23, 10115706d, 15255728d, 6982282d, 15786184d, J.At(SK_30, 0d), 15789288d), J.O(L16, 5929578d, 1d, J.A(0.42d, 0.38d, (-0.12d)), 0.74d, J.A("apron")))), J.F0((_32) => P_31("mid", "f", J.A("hair_bun", "scarf", "cloak"), J.O(L23, 4151930d, 3097696d, 15777872d, 13148224d, J.At(SK_30, 4d), 10130072d), J.O(L16, 4876906d, 1d, J.A(0.46d, 0.42d, 0.04d), 0.9d, J.A("pocket")))), J.F0((_33) => P_31("big", "l", J.A("beard", "moustache", "kerchief", "hair_short_u"), J.O(L20, 14207136d, 3111552d, 8016948d, 5914672d, J.At(SK_30, 2d), 13132842d, 4868698d), J.O(L7, 4880986d, J.A(0.42d, 0.38d, (-0.08d)), 0.92d, J.A("apron", "pocket")))), J.F0((_34) => P_31("slim", "f", J.A("hair_curly", "kerchief", "scarf"), J.O(L24, 14725178d, 13130298d, 5933736d, 15788248d, J.At(SK_30, 4d), 2759704d, 4876922d), J.O(L14, 5913120d, 1d, 0.6d, J.A("strap")))), J.F0((_35) => P_31("gown", "o", J.A("hair_ring", "beard", "moustache", "mantle", "mantleband", "scarf"), J.O(L25, 9075274d, 5925434d, 14207120d, 15259808d, J.At(SK_30, 2d), 15262940d), J.O(L7, 6978122d, J.A(0.5d, 0.46d, 0.02d), 0.84d, J.A("hem")))), J.F0((_36) => P_31("slim", "m", J.A("hair_short_u", "scarf", "scarftail"), J.O(L21, 5937872d, 15226938d, 8016948d, J.At(SK_30, 3d), 3810332d, 9071178d), J.O(L22, 5913120d, 0.6d, J.A("strap")))), J.F0((_37) => P_31("mid", "f", J.A("hat_straw", "hatband", "hair_bun", "scarf"), J.O(L26, 5929546d, 13150296d, 12081786d, 14205048d, 5929546d, J.At(SK_30, 4d), 5913130d), J.O(L16, 4880970d, 1d, J.A(0.42d, 0.38d, (-0.08d)), 0.88d, J.A("apron", "pocket")))), J.F0((_38) => P_31("mid", "m", J.A("moustache", "specs", "hair_short_u", "scarf"), J.O(L27, 3820170d, 13148224d, 9071146d, 2765920d, J.At(SK_30, 1d), 9076872d, 3816010d), J.O(L18, true, 4872810d, J.A(0.42d, 0.38d, (-0.1d)), 0.86d, J.A("strap", "pocket")))), J.F0((_39) => P_31("gown", "f", J.A("hair_ring", "kerchief", "mantle", "mantleband"), J.O(L28, 6965882d, 14203080d, 15255648d, 9067162d, 15255648d, J.At(SK_30, 4d), 14210264d), J.O(L16, 4864554d, 1d, J.A(0.46d, 0.4d, (-0.04d)), 0.76d, J.A("apron")))), J.F0((_40) => P_31("slim", "f", J.A("hair_curly", "scarf", "scarftail", "cloak"), J.O(L29, 5929562d, 13129274d, 14725200d, 12094010d, J.At(SK_30, 1d), 11028522d, 6969930d), J.O(L16, 4876922d, 1d, J.A(0.44d, 0.4d, 0.02d), 0.8d, J.A("strap")))), J.F0((_41) => P_31("mid", "f", J.A("hair_bun", "goggles", "lens", "strapg"), J.O(L30, 13130292d, 6963248d, 5517343d, 15773792d, J.At(SK_30, 3d), 2759708d, 5913128d), J.O(L31, true, 8013848d, 1d, 0.84d, J.A("apron", "pocket")))), J.F0((_42) => P_31("big", "o", J.A("beard", "moustache", "hat_fur", "furband", "scarf", "cloak"), J.O(L32, 5929624d, 6967872d, 11029050d, 8018500d, 14207152d, J.At(SK_30, 0d), 9062952d, 8018496d), J.O(L33, 3828362d, J.A(0.46d, 0.44d, 0.04d), 0.92d))), J.F0((_43) => P_31("slim", "l", J.A("hair_ring", "moustache", "specs", "pouch", "flap"), J.O(L34, 11569722d, 5925450d, 8010292d, J.At(SK_30, 1d), 13155502d, 5917242d), J.O(L18, true, 5925434d, J.A(0.5d, 0.44d, (-0.06d)), 0.8d, J.A("vest")))), J.F0((_44) => P_31("mid", "o", J.A("hair_short_u", "goatee", "kerchief", "scarf", "bag", "bagflap"), J.O(L35, 4165776d, 14182986d, 15786176d, J.At(SK_30, 3d), 13156532d, 9071176d), J.O(L7, 4881018d, J.A(0.44d, 0.4d, (-0.04d)), 0.86d, J.A("strap")))), J.F0((_45) => P_31("gown", "f", J.A("hair_braids_u", "braidties", "hat_straw", "hatband"), J.O(L36, 5939274d, 15787204d, 14715552d, 15255680d, 14715552d, 14715552d, J.At(SK_30, 0d), 13131818d, 15787204d), J.O(L14, 3832378d, 1d, 0.8d, J.A("apron", "pocket")))), J.F0((_46) => P_31("gown", "f", J.M(J.A("hair_bob", "mantle", "mantleband", "cloak", "cloakband", "collar_"), N.filter, ref S[218], J.F1((_47, n_186) => (Val)(!J.Eq(n_186, (Val)("collar_"))))), J.O(L17, 8029388d, 3818632d, 15788224d, J.At(SK_30, 0d), 13685994d), J.O(L31, true, 5925568d, 1d, 0.82d, J.A("hem")))), J.F0((_48) => P_31("gown", "l", J.A("moustache", "goatee", "turban", "mantle", "mantleband"), J.O(L37, 15127204d, 12084538d, 15786688d, 3836554d, J.At(SK_30, 4d), 2759702d, J.At(SK_30, 4d)), J.O(L7, 4860946d, J.A(0.48d, 0.46d, 0.02d), 0.88d, J.A("hem")))), J.F0((_49) => P_31("gown", "f", J.A("hair_bob", "hood", "hoodrim", "mantle", "cloak"), J.O(L38, 9086140d, 15251514d, 13144618d, J.At(SK_30, 2d), 4863024d, 15251514d), J.O(L39, 4876938d, 1d, 0.82d))), J.F0((_50) => P_31("mid", "o", J.A("hair_ring", "specs", "walrus", "ruff"), J.O(L40, 9071162d, 4864602d, 16051416d, J.At(SK_30, 1d), 11049612d, 14263361d), J.O(L18, true, 5917226d, J.A(0.42d, 0.42d, 0d), 0.82d, J.A("vest", "placket")))), J.F0((_51) => P_31("gown", "f", J.A("hair_bun", "mantle", "mantleband"), J.O(L41, 9073848d, 15260908d, 15788272d, 12100816d, 10143904d, J.At(SK_30, 4d), 5917252d), J.O(L14, 4863008d, 1d, 0.82d, J.A("apron")))), J.F0((_52) => P_31("gown", "o", J.A("hair_ring", "beard", "moustache", "hat_straw", "hatband", "mantle"), J.O(L42, 10127460d, 15788248d, 13150312d, 6965812d, J.At(SK_30, 1d), 15789284d), J.O(L33, 5929610d, J.A(0.4d, 0.36d, (-0.1d)), 0.86d))), J.F0((_53) => P_31("big", "m", J.A("hat_fur", "furband", "moustache", "scarf", "scarftail"), J.O(L43, 4158152d, 15265012d, 3820154d, 15789284d, J.At(SK_30, 0d), 14198872d, 6965812d), J.O(L7, 3832496d, J.A(0.54d, 0.46d, 0d), 0.9d, J.A("vest")))), J.F0((_54) => P_31("mid", "l", J.A("hair_short_u", "moustache", "goatee", "hat_top", "topband", "feather", "ruff", "cloak", "cloakband"), J.O(L44, 13122116d, 4857936d, 16182488d, 3808320d, 13122116d, 15777856d, J.At(SK_30, 2d), 2364952d), J.O(L18, true, 6961690d, J.A(0.5d, 0.5d, 0.1d), 0.88d, J.A("vest", "hem")))), J.F0((_55) => P_31("slim", "f", J.A("hair_braids_u", "braidties", "hat_cap", "capband", "badge", "bag", "bagflap"), J.O(L45, 14180426d, 3824266d, 2374752d, 15781984d, 12089920d, J.At(SK_30, 1d), 14723144d, 3824266d), J.O(L31, true, 3832496d, 1d, 0.74d, J.A("strap")))), J.F0((_56) => P_31("slim", "m", J.A("hair_curly", "pouch", "flap"), J.O(L46, 5937748d, 9067060d, 6964264d, J.At(SK_30, 4d), 2890776d, 6969924d, 12089914d), J.O(L22, 5911572d, 0.78d, J.A("vest", "strap")))), J.F0((_57) => P_31("gown", "f", J.A("hair_up_u", "kerchief", "scarf"), J.O(L47, 12085844d, 15785152d, 15259840d, 13146744d, J.At(SK_30, 1d), 11051164d), J.O(L16, 5917242d, 1d, J.A(0.46d, 0.38d, (-0.08d)), 0.84d, J.A("apron", "pocket")))), J.F0((_58) => P_31("big", "m", J.A("beard", "moustache", "hair_short", "strapg", "goggles", "lens"), J.O(L30, 5925514d, 5913126d, 4466714d, 4872810d, J.At(SK_30, 3d), 2892834d, 4861984d), J.O(L18, true, 4861976d, J.A(0.48d, 0.46d, 0.06d), 0.94d, J.A("apron", "pocket")))), J.F0((_59) => P_31("mid", "m", J.A("hat_cap", "capband", "badge", "moustache", "hair_short_u"), J.O(L48, 4872810d, 8007476d, 8007476d, 2892848d, J.At(SK_30, 4d), 3811876d, 14725200d), J.O(L11, true, 4860948d, 0.84d, J.A("vest", "placket")))), J.F0((_60) => P_31("slim", "f", J.A("hair_curly", "mantle", "bag", "bagflap"), J.O(L49, 6984804d, 14207140d, J.At(SK_30, 5d), 2759706d, 8020552d, 10119744d), J.O(L14, 4860948d, 1d, 0.8d, J.A("strap")))), J.F0((_61) => P_31("mid", "m", J.A("hat_straw", "hatband", "veil", "goatee", "hair_short_u"), J.O(L43, 15785120d, 16183000d, 14727258d, 3812388d, J.At(SK_30, 1d), 9067056d, 15787204d), J.O(L33, 8018458d, J.A(0.44d, 0.44d, 0d), 0.84d))), J.F0((_62) => P_31("mid", "o", J.A("hair_ring", "walrus", "scarf", "scarftail", "hat_cap"), J.O(L50, 9067064d, 5929540d, 13124666d, 6978122d, J.At(SK_30, 1d), 15789282d), J.O(L7, 5925434d, J.A(0.38d, 0.36d, (-0.12d)), 0.8d, J.A("vest")))), J.F0((_63) => P_31("big", "l", J.A("hair_ring", "walrus"), J.O(L51, 14205072d, 8018490d, J.At(SK_30, 2d), 12089916d, 5925450d), J.O(L7, 4872746d, J.A(0.48d, 0.4d, (-0.04d)), 0.86d, J.A("vest", "strap")))), J.F0((_64) => P_31("gown", "f", J.A("hair_pony_u", "kerchief", "scarf"), J.O(L52, 3119784d, 15764074d, 16177344d, J.At(SK_30, 3d), 5909540d, 16177344d), J.O(L14, 2783866d, 1d, 0.8d, J.A("hem", "placket")))), J.F0((_65) => P_31("gown", "f", J.A("hair_bob", "hat_cap2", "spots", "mantle"), J.O(L53, 9067168d, 15259840d, 14174788d, 16445664d, 15259840d, J.At(SK_30, 1d), 8014384d), J.O(L14, 6965898d, 1d, 0.76d, J.A("apron", "pocket")))), J.F0((_66) => P_31("mid", "l", J.A("hood", "hoodrim", "fringe", "mantle", "mantleband", "goatee"), J.O(L17, 9089184d, 4160104d, 14729328d, J.At(SK_30, 4d), 3811878d), J.O(L11, true, 4861976d, 0.84d, J.A("hem")))), J.F0((_67) => P_31("gown", "f", J.A("hair_up", "goggles", "lens", "strapg", "scarf"), J.O(L54, 10123472d, 15778008d, 13168872d, 15245536d, J.At(SK_30, 2d), 4861008d), J.O(L31, true, 8014512d, 1d, 0.8d, J.A("apron", "pocket")))));
+LOOKS_34 = J.O(L3, J.F0((_17) => J.O(L4, J.M(J.A("robe", "hem", "placket", "belt", "buckle", "pouch", "flap", "stud", "boot", "sole", "sleeve", "sleeveband", "shirt", "glove", "glovecuff", "mantle", "mantleband", "cloak", "cloakband", "face", "brow", "moustache", "beard", "lip", "mouth", "hood", "hoodrim", "eyes"), N.map, ref S[218], J.F1((_18, n_184) => (Val)(("s." + J.S(n_184))))), J.O(L5, 11831884d, 3107654d, 7293488d, 15380874d, 15130834d), 8018474d, J.A(0.4d, 0.3d, (-0.1d)), 0.93d, 7162416d)), J.F0((_19) => P_31("gown", "o", J.A("beard", "moustache", "hair_ring", "mantle", "mantleband", "cloak", "cloakband"), J.O(L6, 14208960d, 15525076d, 13153418d, 12102808d, J.At(SK_30, 1d), 16052458d), J.O(L7, 9075376d, J.A(0.4d, 0.34d, (-0.14d)), 0.86d, J.A("hem")))), J.F0((_20) => P_31("mid", "l", J.A("moustache", "beard", "fringe", "hood", "hoodrim", "mantle", "mantleband", "cloak", "cloakband", "pack", "packflap", "roll"), J.O(L8, 9067066d, 11031850d, 14725200d, 5929610d, J.At(SK_30, 2d), 5918792d, 5913124d), J.O(L9, true, 3828314d, J.A(0.46d, 0.44d, (-0.06d)), 0.9d))), J.F0((_21) => P_31("slim", "m", J.A("hair_short", "goggles", "lens", "strapg", "pouch", "flap"), J.O(L10, 14721088d, 8014378d, 10117688d, J.At(SK_30, 1d), 13138484d, 8014378d, 4872826d), J.O(L11, true, 3832394d, 0.76d, J.A("apron", "pocket")))), J.F0((_22) => P_31("big", "m", J.A("walrus", "hair_short_u", "hat_straw", "hatband"), J.O(L12, 8036426d, 9071170d, 6966832d, 14860408d, 4880954d, J.At(SK_30, 2d), 10115626d, 5917236d), J.O(L7, 4876842d, J.A(0.46d, 0.42d, 0d), 0.86d, J.A("apron", "pocket")))), J.F0((_23) => P_31("slim", "f", J.A("hair_pony", "bag", "bagflap", "scarf", "scarftail"), J.O(L13, 4163272d, 15245370d, 2380938d, 15784096d, 11037240d, J.At(SK_30, 3d), 3809304d, 3820138d), J.O(L14, 5913112d, 1d, 0.8d, J.A("vest", "strap")))), J.F0((_24) => P_31("gown", "f", J.A("hair_bun", "kerchief", "mantle", "mantleband", "scarf"), J.O(L15, 12077114d, 15787208d, 15251530d, 15787208d, 4156042d, 4156042d, J.At(SK_30, 3d), 14999770d), J.O(L16, 4863008d, 1d, J.A(0.42d, 0.4d, (-0.1d)), 0.74d, J.A("apron", "pocket")))), J.F0((_25) => P_31("gown", "o", J.M(J.A("hair_ring", "beard", "moustache", "specs", "mantle", "mantleband", "book"), N.filter, ref S[219], J.F1((_26, n_185) => (Val)(!J.Eq(n_185, (Val)("book"))))), J.O(L17, 8020656d, 5521546d, 13154536d, J.At(SK_30, 0d), 13683912d), J.O(L18, true, 4872826d, J.A(0.44d, 0.4d, (-0.08d)), 0.84d, J.A("hem", "placket")))), J.F0((_27) => P_31("gown", "f", J.A("hair_bun", "mantle", "mantleband", "scarf"), J.O(L19, 5925450d, 13129274d, 15259832d, 14725200d, 13153418d, J.At(SK_30, 1d), 13159632d), J.O(L16, 4876922d, 1d, J.A(0.48d, 0.42d, 0.06d), 0.86d, J.A("apron", "pocket")))), J.F0((_28) => P_31("big", "m", J.A("moustache", "hair_short_u", "kerchief"), J.O(L20, 15788248d, 14178362d, 14178362d, 12077098d, J.At(SK_30, 4d), 2891290d, 6969930d), J.O(L7, 4861976d, J.A(0.42d, 0.4d, (-0.04d)), 0.9d, J.A("apron", "pocket")))), J.F0((_29) => P_31("slim", "m", J.A("hair_curly", "scarf", "scarftail"), J.O(L21, 14190122d, 4158120d, 8016948d, J.At(SK_30, 2d), 12083242d, 5925450d), J.O(L22, 4880954d, 0.58d, J.A("strap")))), J.F0((_30) => P_31("big", "l", J.A("hat_straw", "hatband", "goatee", "hair_short_u"), J.O(L12, 9083568d, 8018490d, 5915696d, 14729328d, 13129274d, J.At(SK_30, 3d), 5917242d, 4872810d), J.O(L7, 5917226d, J.A(0.4d, 0.36d, (-0.12d)), 0.88d, J.A("strap")))), J.F0((_31) => P_31("gown", "f", J.A("hair_ring", "specs", "mantle", "scarf"), J.O(L23, 10115706d, 15255728d, 6982282d, 15786184d, J.At(SK_30, 0d), 15789288d), J.O(L16, 5929578d, 1d, J.A(0.42d, 0.38d, (-0.12d)), 0.74d, J.A("apron")))), J.F0((_32) => P_31("mid", "f", J.A("hair_bun", "scarf", "cloak"), J.O(L23, 4151930d, 3097696d, 15777872d, 13148224d, J.At(SK_30, 4d), 10130072d), J.O(L16, 4876906d, 1d, J.A(0.46d, 0.42d, 0.04d), 0.9d, J.A("pocket")))), J.F0((_33) => P_31("big", "l", J.A("beard", "moustache", "kerchief", "hair_short_u"), J.O(L20, 14207136d, 3111552d, 8016948d, 5914672d, J.At(SK_30, 2d), 13132842d, 4868698d), J.O(L7, 4880986d, J.A(0.42d, 0.38d, (-0.08d)), 0.92d, J.A("apron", "pocket")))), J.F0((_34) => P_31("slim", "f", J.A("hair_curly", "kerchief", "scarf"), J.O(L24, 14725178d, 13130298d, 5933736d, 15788248d, J.At(SK_30, 4d), 2759704d, 4876922d), J.O(L14, 5913120d, 1d, 0.6d, J.A("strap")))), J.F0((_35) => P_31("gown", "o", J.A("hair_ring", "beard", "moustache", "mantle", "mantleband", "scarf"), J.O(L25, 9075274d, 5925434d, 14207120d, 15259808d, J.At(SK_30, 2d), 15262940d), J.O(L7, 6978122d, J.A(0.5d, 0.46d, 0.02d), 0.84d, J.A("hem")))), J.F0((_36) => P_31("slim", "m", J.A("hair_short_u", "scarf", "scarftail"), J.O(L21, 5937872d, 15226938d, 8016948d, J.At(SK_30, 3d), 3810332d, 9071178d), J.O(L22, 5913120d, 0.6d, J.A("strap")))), J.F0((_37) => P_31("mid", "f", J.A("hat_straw", "hatband", "hair_bun", "scarf"), J.O(L26, 5929546d, 13150296d, 12081786d, 14205048d, 5929546d, J.At(SK_30, 4d), 5913130d), J.O(L16, 4880970d, 1d, J.A(0.42d, 0.38d, (-0.08d)), 0.88d, J.A("apron", "pocket")))), J.F0((_38) => P_31("mid", "m", J.A("moustache", "specs", "hair_short_u", "scarf"), J.O(L27, 3820170d, 13148224d, 9071146d, 2765920d, J.At(SK_30, 1d), 9076872d, 3816010d), J.O(L18, true, 4872810d, J.A(0.42d, 0.38d, (-0.1d)), 0.86d, J.A("strap", "pocket")))), J.F0((_39) => P_31("gown", "f", J.A("hair_ring", "kerchief", "mantle", "mantleband"), J.O(L28, 6965882d, 14203080d, 15255648d, 9067162d, 15255648d, J.At(SK_30, 4d), 14210264d), J.O(L16, 4864554d, 1d, J.A(0.46d, 0.4d, (-0.04d)), 0.76d, J.A("apron")))), J.F0((_40) => P_31("slim", "f", J.A("hair_curly", "scarf", "scarftail", "cloak"), J.O(L29, 5929562d, 13129274d, 14725200d, 12094010d, J.At(SK_30, 1d), 11028522d, 6969930d), J.O(L16, 4876922d, 1d, J.A(0.44d, 0.4d, 0.02d), 0.8d, J.A("strap")))), J.F0((_41) => P_31("mid", "f", J.A("hair_bun", "goggles", "lens", "strapg"), J.O(L30, 13130292d, 6963248d, 5517343d, 15773792d, J.At(SK_30, 3d), 2759708d, 5913128d), J.O(L31, true, 8013848d, 1d, 0.84d, J.A("apron", "pocket")))), J.F0((_42) => P_31("big", "o", J.A("beard", "moustache", "hat_fur", "furband", "scarf", "cloak"), J.O(L32, 5929624d, 6967872d, 11029050d, 8018500d, 14207152d, J.At(SK_30, 0d), 9062952d, 8018496d), J.O(L33, 3828362d, J.A(0.46d, 0.44d, 0.04d), 0.92d))), J.F0((_43) => P_31("slim", "l", J.A("hair_ring", "moustache", "specs", "pouch", "flap"), J.O(L34, 11569722d, 5925450d, 8010292d, J.At(SK_30, 1d), 13155502d, 5917242d), J.O(L18, true, 5925434d, J.A(0.5d, 0.44d, (-0.06d)), 0.8d, J.A("vest")))), J.F0((_44) => P_31("mid", "o", J.A("hair_short_u", "goatee", "kerchief", "scarf", "bag", "bagflap"), J.O(L35, 4165776d, 14182986d, 15786176d, J.At(SK_30, 3d), 13156532d, 9071176d), J.O(L7, 4881018d, J.A(0.44d, 0.4d, (-0.04d)), 0.86d, J.A("strap")))), J.F0((_45) => P_31("gown", "f", J.A("hair_braids_u", "braidties", "hat_straw", "hatband"), J.O(L36, 5939274d, 15787204d, 14715552d, 15255680d, 14715552d, 14715552d, J.At(SK_30, 0d), 13131818d, 15787204d), J.O(L14, 3832378d, 1d, 0.8d, J.A("apron", "pocket")))), J.F0((_46) => P_31("gown", "f", J.M(J.A("hair_bob", "mantle", "mantleband", "cloak", "cloakband", "collar_"), N.filter, ref S[220], J.F1((_47, n_186) => (Val)(!J.Eq(n_186, (Val)("collar_"))))), J.O(L17, 8029388d, 3818632d, 15788224d, J.At(SK_30, 0d), 13685994d), J.O(L31, true, 5925568d, 1d, 0.82d, J.A("hem")))), J.F0((_48) => P_31("gown", "l", J.A("moustache", "goatee", "turban", "mantle", "mantleband"), J.O(L37, 15127204d, 12084538d, 15786688d, 3836554d, J.At(SK_30, 4d), 2759702d, J.At(SK_30, 4d)), J.O(L7, 4860946d, J.A(0.48d, 0.46d, 0.02d), 0.88d, J.A("hem")))), J.F0((_49) => P_31("gown", "f", J.A("hair_bob", "hood", "hoodrim", "mantle", "cloak"), J.O(L38, 9086140d, 15251514d, 13144618d, J.At(SK_30, 2d), 4863024d, 15251514d), J.O(L39, 4876938d, 1d, 0.82d))), J.F0((_50) => P_31("mid", "o", J.A("hair_ring", "specs", "walrus", "ruff"), J.O(L40, 9071162d, 4864602d, 16051416d, J.At(SK_30, 1d), 11049612d, 14263361d), J.O(L18, true, 5917226d, J.A(0.42d, 0.42d, 0d), 0.82d, J.A("vest", "placket")))), J.F0((_51) => P_31("gown", "f", J.A("hair_bun", "mantle", "mantleband"), J.O(L41, 9073848d, 15260908d, 15788272d, 12100816d, 10143904d, J.At(SK_30, 4d), 5917252d), J.O(L14, 4863008d, 1d, 0.82d, J.A("apron")))), J.F0((_52) => P_31("gown", "o", J.A("hair_ring", "beard", "moustache", "hat_straw", "hatband", "mantle"), J.O(L42, 10127460d, 15788248d, 13150312d, 6965812d, J.At(SK_30, 1d), 15789284d), J.O(L33, 5929610d, J.A(0.4d, 0.36d, (-0.1d)), 0.86d))), J.F0((_53) => P_31("big", "m", J.A("hat_fur", "furband", "moustache", "scarf", "scarftail"), J.O(L43, 4158152d, 15265012d, 3820154d, 15789284d, J.At(SK_30, 0d), 14198872d, 6965812d), J.O(L7, 3832496d, J.A(0.54d, 0.46d, 0d), 0.9d, J.A("vest")))), J.F0((_54) => P_31("mid", "l", J.A("hair_short_u", "moustache", "goatee", "hat_top", "topband", "feather", "ruff", "cloak", "cloakband"), J.O(L44, 13122116d, 4857936d, 16182488d, 3808320d, 13122116d, 15777856d, J.At(SK_30, 2d), 2364952d), J.O(L18, true, 6961690d, J.A(0.5d, 0.5d, 0.1d), 0.88d, J.A("vest", "hem")))), J.F0((_55) => P_31("slim", "f", J.A("hair_braids_u", "braidties", "hat_cap", "capband", "badge", "bag", "bagflap"), J.O(L45, 14180426d, 3824266d, 2374752d, 15781984d, 12089920d, J.At(SK_30, 1d), 14723144d, 3824266d), J.O(L31, true, 3832496d, 1d, 0.74d, J.A("strap")))), J.F0((_56) => P_31("slim", "m", J.A("hair_curly", "pouch", "flap"), J.O(L46, 5937748d, 9067060d, 6964264d, J.At(SK_30, 4d), 2890776d, 6969924d, 12089914d), J.O(L22, 5911572d, 0.78d, J.A("vest", "strap")))), J.F0((_57) => P_31("gown", "f", J.A("hair_up_u", "kerchief", "scarf"), J.O(L47, 12085844d, 15785152d, 15259840d, 13146744d, J.At(SK_30, 1d), 11051164d), J.O(L16, 5917242d, 1d, J.A(0.46d, 0.38d, (-0.08d)), 0.84d, J.A("apron", "pocket")))), J.F0((_58) => P_31("big", "m", J.A("beard", "moustache", "hair_short", "strapg", "goggles", "lens"), J.O(L30, 5925514d, 5913126d, 4466714d, 4872810d, J.At(SK_30, 3d), 2892834d, 4861984d), J.O(L18, true, 4861976d, J.A(0.48d, 0.46d, 0.06d), 0.94d, J.A("apron", "pocket")))), J.F0((_59) => P_31("mid", "m", J.A("hat_cap", "capband", "badge", "moustache", "hair_short_u"), J.O(L48, 4872810d, 8007476d, 8007476d, 2892848d, J.At(SK_30, 4d), 3811876d, 14725200d), J.O(L11, true, 4860948d, 0.84d, J.A("vest", "placket")))), J.F0((_60) => P_31("slim", "f", J.A("hair_curly", "mantle", "bag", "bagflap"), J.O(L49, 6984804d, 14207140d, J.At(SK_30, 5d), 2759706d, 8020552d, 10119744d), J.O(L14, 4860948d, 1d, 0.8d, J.A("strap")))), J.F0((_61) => P_31("mid", "m", J.A("hat_straw", "hatband", "veil", "goatee", "hair_short_u"), J.O(L43, 15785120d, 16183000d, 14727258d, 3812388d, J.At(SK_30, 1d), 9067056d, 15787204d), J.O(L33, 8018458d, J.A(0.44d, 0.44d, 0d), 0.84d))), J.F0((_62) => P_31("mid", "o", J.A("hair_ring", "walrus", "scarf", "scarftail", "hat_cap"), J.O(L50, 9067064d, 5929540d, 13124666d, 6978122d, J.At(SK_30, 1d), 15789282d), J.O(L7, 5925434d, J.A(0.38d, 0.36d, (-0.12d)), 0.8d, J.A("vest")))), J.F0((_63) => P_31("big", "l", J.A("hair_ring", "walrus"), J.O(L51, 14205072d, 8018490d, J.At(SK_30, 2d), 12089916d, 5925450d), J.O(L7, 4872746d, J.A(0.48d, 0.4d, (-0.04d)), 0.86d, J.A("vest", "strap")))), J.F0((_64) => P_31("gown", "f", J.A("hair_pony_u", "kerchief", "scarf"), J.O(L52, 3119784d, 15764074d, 16177344d, J.At(SK_30, 3d), 5909540d, 16177344d), J.O(L14, 2783866d, 1d, 0.8d, J.A("hem", "placket")))), J.F0((_65) => P_31("gown", "f", J.A("hair_bob", "hat_cap2", "spots", "mantle"), J.O(L53, 9067168d, 15259840d, 14174788d, 16445664d, 15259840d, J.At(SK_30, 1d), 8014384d), J.O(L14, 6965898d, 1d, 0.76d, J.A("apron", "pocket")))), J.F0((_66) => P_31("mid", "l", J.A("hood", "hoodrim", "fringe", "mantle", "mantleband", "goatee"), J.O(L17, 9089184d, 4160104d, 14729328d, J.At(SK_30, 4d), 3811878d), J.O(L11, true, 4861976d, 0.84d, J.A("hem")))), J.F0((_67) => P_31("gown", "f", J.A("hair_up", "goggles", "lens", "strapg", "scarf"), J.O(L54, 10123472d, 15778008d, 13168872d, 15245536d, J.At(SK_30, 2d), 4861008d), J.O(L31, true, 8014512d, 1d, 0.8d, J.A("apron", "pocket")))));
 EVERYONE_35 = Lib.Object_keys(LOOKS_34);
 HEAD_37 = H_36(new Val[] { "face", "brow", "moustache", "beard", "lip", "mouth", "eyes" });
 DRESS_38 = H_36(new Val[] { "robe", "legs", "boot", "sole", "cuff", "sleeve", "shirt", "glove", "mantle" });
@@ -225,90 +225,91 @@ Val rest_145 = J.M(J.Get(look_142, N.parts, ref S[90]), N.filter, ref S[91], J.F
 Val mk_146(Val g_152, Val m_153) { Val o_154 = (Val)new Three.SkinnedMesh(g_152, m_153);
 _ = J.M(o_154, N.bind, ref S[93], J.Get(self, N.skel, ref S[94]), (Val)new Three.Matrix4());
 _ = J.Set(o_154, N.boundingSphere, ref S[96], J.Get(g_152, N.boundingSphere, ref S[95]));
-_ = J.Set(o_154, N.frustumCulled, ref S[97], false);
-_ = J.Set(o_154, N.receiveShadow, ref S[98], true);
-_ = J.M(J.Get(self, N.par, ref S[99]), N.add, ref S[100], o_154);
-if (J.T(J.Get(self, N.layer, ref S[101]))) { _ = J.M(J.Get(o_154, N.layers, ref S[102]), N.set, ref S[103], J.Get(self, N.layer, ref S[104]));
+_ = J.Set(o_154, N.boundingBox, ref S[98], J.Get(g_152, N.boundingBox, ref S[97]));
+_ = J.Set(o_154, N.frustumCulled, ref S[99], false);
+_ = J.Set(o_154, N.receiveShadow, ref S[100], true);
+_ = J.M(J.Get(self, N.par, ref S[101]), N.add, ref S[102], o_154);
+if (J.T(J.Get(self, N.layer, ref S[103]))) { _ = J.M(J.Get(o_154, N.layers, ref S[104]), N.set, ref S[105], J.Get(self, N.layer, ref S[106]));
 }
 return o_154;
 }
-_ = J.Set(self, N.body, ref S[108], mk_146(merge_22(rest_145, J.Get(look_142, N.pal, ref S[105]), !J.Eq(J.Get(look_142, N.gold, ref S[106]), (Val)(false)), own_143), bodyMaterial_17(J.Get(self, N.lit, ref S[107]))));
-_ = J.Set(self, N.eyes, ref S[111], mk_146(merge_22(eye_144, J.Get(look_142, N.pal, ref S[109]), true, own_143), eyeMaterial_19(look_142, J.Get(self, N.lit, ref S[110]))));
-_ = J.Set(J.Get(self, N.eyes, ref S[113]), N.renderOrder, ref S[114], 1d);
-_ = J.Set(J.Get(self, N.body, ref S[116]), N.name, ref S[117], "cast_body");
-_ = J.Set(J.Get(self, N.eyes, ref S[119]), N.name, ref S[120], "cast_eyes");
-if (J.Eq(own_143, LITE_6)) { _ = J.Set(self, N.shade, ref S[121], Val.Null);
-_ = J.Set(J.Get(self, N.body, ref S[123]), N.castShadow, ref S[124], true);
+_ = J.Set(self, N.body, ref S[110], mk_146(merge_22(rest_145, J.Get(look_142, N.pal, ref S[107]), !J.Eq(J.Get(look_142, N.gold, ref S[108]), (Val)(false)), own_143), bodyMaterial_17(J.Get(self, N.lit, ref S[109]))));
+_ = J.Set(self, N.eyes, ref S[113], mk_146(merge_22(eye_144, J.Get(look_142, N.pal, ref S[111]), true, own_143), eyeMaterial_19(look_142, J.Get(self, N.lit, ref S[112]))));
+_ = J.Set(J.Get(self, N.eyes, ref S[115]), N.renderOrder, ref S[116], 1d);
+_ = J.Set(J.Get(self, N.body, ref S[118]), N.name, ref S[119], "cast_body");
+_ = J.Set(J.Get(self, N.eyes, ref S[121]), N.name, ref S[122], "cast_eyes");
+if (J.Eq(own_143, LITE_6)) { _ = J.Set(self, N.shade, ref S[123], Val.Null);
+_ = J.Set(J.Get(self, N.body, ref S[125]), N.castShadow, ref S[126], true);
 return default(Val);
 }
-g_147 = merge_22(rest_145, J.Get(look_142, N.pal, ref S[125]), false, LITE_6);
-Val sh_148 = J.Set(self, N.shade, ref S[127], mk_146(g_147, bodyMaterial_17(J.Get(self, N.lit, ref S[126]))));
-_ = J.Set(sh_148, N.name, ref S[128], "cast_shade");
-_ = J.Set(sh_148, N.castShadow, ref S[129], true);
-_ = J.Set(sh_148, N.receiveShadow, ref S[130], false);
-_ = J.M(g_147, N.setDrawRange, ref S[131], 0d, 0d);
-_ = J.Set(sh_148, N.onBeforeShadow, ref S[135], J.F0((_12) => { _ = J.Set(J.Get(g_147, N.drawRange, ref S[133]), N.count, ref S[134], double.PositiveInfinity);
+g_147 = merge_22(rest_145, J.Get(look_142, N.pal, ref S[127]), false, LITE_6);
+Val sh_148 = J.Set(self, N.shade, ref S[129], mk_146(g_147, bodyMaterial_17(J.Get(self, N.lit, ref S[128]))));
+_ = J.Set(sh_148, N.name, ref S[130], "cast_shade");
+_ = J.Set(sh_148, N.castShadow, ref S[131], true);
+_ = J.Set(sh_148, N.receiveShadow, ref S[132], false);
+_ = J.M(g_147, N.setDrawRange, ref S[133], 0d, 0d);
+_ = J.Set(sh_148, N.onBeforeShadow, ref S[137], J.F0((_12) => { _ = J.Set(J.Get(g_147, N.drawRange, ref S[135]), N.count, ref S[136], double.PositiveInfinity);
 return default(Val);
 }));
-_ = J.Set(sh_148, N.onAfterShadow, ref S[139], J.F0((_13) => { _ = J.Set(J.Get(g_147, N.drawRange, ref S[137]), N.count, ref S[138], 0d);
+_ = J.Set(sh_148, N.onAfterShadow, ref S[141], J.F0((_13) => { _ = J.Set(J.Get(g_147, N.drawRange, ref S[139]), N.count, ref S[140], 0d);
 return default(Val);
 }));
 return default(Val);
 }
 public static Val Person_23_update(Val self, Val dt_155, Val p14_1, Val p14_2) { Val fwd_156 = J.Def(p14_1) ? p14_1 : (Val)(0d);
 Val up_157 = J.Def(p14_2) ? p14_2 : (Val)(0d);
-_ = J.Set(self, N.t, ref S[141], J.Add(J.Get(self, N.t, ref S[140]), dt_155));
-Val U_158 = J.Get(J.Get(J.Get(J.Get(self, N.eyes, ref S[142]), N.material, ref S[143]), N.userData, ref S[144]), N.u, ref S[145]);
-Val t_159 = J.Get(self, N.t, ref S[146]);
-_ = J.Set(self, N.blinkT, ref S[148], (J.Gn(self, N.blinkT, ref S[147]) - J.N(dt_155)));
-if ((J.Gn(self, N.blinkT, ref S[150]) < (-0.15d))) { _ = J.Set(self, N.blinkT, ref S[151], ((Lib.Random() < 0.15d) ? 0.12d : (2d + (Lib.Random() * 3.5d))));
+_ = J.Set(self, N.t, ref S[143], J.Add(J.Get(self, N.t, ref S[142]), dt_155));
+Val U_158 = J.Get(J.Get(J.Get(J.Get(self, N.eyes, ref S[144]), N.material, ref S[145]), N.userData, ref S[146]), N.u, ref S[147]);
+Val t_159 = J.Get(self, N.t, ref S[148]);
+_ = J.Set(self, N.blinkT, ref S[150], (J.Gn(self, N.blinkT, ref S[149]) - J.N(dt_155)));
+if ((J.Gn(self, N.blinkT, ref S[152]) < (-0.15d))) { _ = J.Set(self, N.blinkT, ref S[153], ((Lib.Random() < 0.15d) ? 0.12d : (2d + (Lib.Random() * 3.5d))));
 }
-double b_160 = ((J.Gn(self, N.blinkT, ref S[153]) < 0d) ? (Math.Abs((J.Gn(self, N.blinkT, ref S[154]) + 0.075d)) / 0.075d) : 1d);
-_ = J.Set(J.Get(U_158, N.uOpen, ref S[156]), N.value, ref S[157], b_160);
-_ = J.Set(J.Get(J.Get(U_158, N.uLid, ref S[163]), N.value, ref S[164]), N.y, ref S[165], (J.N(J.At((J.T(out Val t22, J.Get(J.Get(self, N.look, ref S[160]), N.lid, ref S[161])) ? t22 : J.A(0.56d, 0.52d, 0d)), 1d)) - (J.Gn(self, N.joy, ref S[162]) * 0.2d)));
-if ((J.Set(self, N.gzT, ref S[169], (J.Gn(self, N.gzT, ref S[168]) - J.N(dt_155))) < 0d)) { _ = J.Set(self, N.gzT, ref S[170], (0.8d + (Lib.Random() * 2.6d)));
-if ((Lib.Random() < 0.55d)) { _ = J.M(J.Get(self, N.gz, ref S[171]), N.set, ref S[172], 0d, 0d);
-} else { _ = J.M(J.Get(self, N.gz, ref S[173]), N.set, ref S[174], ((Lib.Random() - 0.5d) * 0.24d), ((Lib.Random() - 0.5d) * 0.1d));
+double b_160 = ((J.Gn(self, N.blinkT, ref S[155]) < 0d) ? (Math.Abs((J.Gn(self, N.blinkT, ref S[156]) + 0.075d)) / 0.075d) : 1d);
+_ = J.Set(J.Get(U_158, N.uOpen, ref S[158]), N.value, ref S[159], b_160);
+_ = J.Set(J.Get(J.Get(U_158, N.uLid, ref S[165]), N.value, ref S[166]), N.y, ref S[167], (J.N(J.At((J.T(out Val t22, J.Get(J.Get(self, N.look, ref S[162]), N.lid, ref S[163])) ? t22 : J.A(0.56d, 0.52d, 0d)), 1d)) - (J.Gn(self, N.joy, ref S[164]) * 0.2d)));
+if ((J.Set(self, N.gzT, ref S[171], (J.Gn(self, N.gzT, ref S[170]) - J.N(dt_155))) < 0d)) { _ = J.Set(self, N.gzT, ref S[172], (0.8d + (Lib.Random() * 2.6d)));
+if ((Lib.Random() < 0.55d)) { _ = J.M(J.Get(self, N.gz, ref S[173]), N.set, ref S[174], 0d, 0d);
+} else { _ = J.M(J.Get(self, N.gz, ref S[175]), N.set, ref S[176], ((Lib.Random() - 0.5d) * 0.24d), ((Lib.Random() - 0.5d) * 0.1d));
 }
 }
-_ = J.M(J.Get(J.Get(U_158, N.uGaze, ref S[175]), N.value, ref S[176]), N.lerp, ref S[177], J.Get(self, N.gz, ref S[178]), Lib.Min(1d, (J.N(dt_155) * 16d)));
-Val S_161 = J.Get(self, N.sw, ref S[179]);
+_ = J.M(J.Get(J.Get(U_158, N.uGaze, ref S[177]), N.value, ref S[178]), N.lerp, ref S[179], J.Get(self, N.gz, ref S[180]), Lib.Min(1d, (J.N(dt_155) * 16d)));
+Val S_161 = J.Get(self, N.sw, ref S[181]);
 double h_162 = Lib.Min(J.N(dt_155), (1d / 30d));
 double want_163 = (Lib.Min(1.05d, ((Lib.Max(0d, J.N(fwd_156)) * 0.062d) + (Lib.Max(0d, (-J.N(up_157))) * 0.05d))) - Lib.Min(0.12d, (Lib.Max(0d, J.N(up_157)) * 0.012d)));
-_ = J.Set(S_161, N.v, ref S[183], J.Add(J.Get(S_161, N.v, ref S[180]), (Val)(((((want_163 - J.N(J.Get(S_161, N.a, ref S[181]))) * 60d) - (J.N(J.Get(S_161, N.v, ref S[182])) * 9d)) * h_162))));
-_ = J.Set(S_161, N.a, ref S[186], J.Add(J.Get(S_161, N.a, ref S[184]), (Val)((J.N(J.Get(S_161, N.v, ref S[185])) * h_162))));
-_ = J.Set(S_161, N.sv, ref S[190], J.Add(J.Get(S_161, N.sv, ref S[187]), (Val)(((((((-Lib.Min(0.5d, (J.N(fwd_156) * 0.03d))) - (J.N(up_157) * 0.018d)) - J.N(J.Get(S_161, N.s, ref S[188]))) * 130d) - (J.N(J.Get(S_161, N.sv, ref S[189])) * 8d)) * h_162))));
-_ = J.Set(S_161, N.s, ref S[193], Lib.Max((-0.8d), Lib.Min(0.6d, J.N(J.Add(J.Get(S_161, N.s, ref S[191]), (Val)((J.N(J.Get(S_161, N.sv, ref S[192])) * h_162)))))));
+_ = J.Set(S_161, N.v, ref S[185], J.Add(J.Get(S_161, N.v, ref S[182]), (Val)(((((want_163 - J.N(J.Get(S_161, N.a, ref S[183]))) * 60d) - (J.N(J.Get(S_161, N.v, ref S[184])) * 9d)) * h_162))));
+_ = J.Set(S_161, N.a, ref S[188], J.Add(J.Get(S_161, N.a, ref S[186]), (Val)((J.N(J.Get(S_161, N.v, ref S[187])) * h_162))));
+_ = J.Set(S_161, N.sv, ref S[192], J.Add(J.Get(S_161, N.sv, ref S[189]), (Val)(((((((-Lib.Min(0.5d, (J.N(fwd_156) * 0.03d))) - (J.N(up_157) * 0.018d)) - J.N(J.Get(S_161, N.s, ref S[190]))) * 130d) - (J.N(J.Get(S_161, N.sv, ref S[191])) * 8d)) * h_162))));
+_ = J.Set(S_161, N.s, ref S[195], Lib.Max((-0.8d), Lib.Min(0.6d, J.N(J.Add(J.Get(S_161, N.s, ref S[193]), (Val)((J.N(J.Get(S_161, N.sv, ref S[194])) * h_162)))))));
 double fl_164 = Lib.Min(1d, (J.N(fwd_156) / 8d));
-Val set_165(Val o_166, Val x_167, double y_168, double z_169) => (J.T(out Val t23, o_166) ? J.M(J.M(J.Get(o_166, N.quaternion, ref S[194]), N.copy, ref S[195], J.Get(J.Get(o_166, N.userData, ref S[196]), N.rest, ref S[197])), N.multiply, ref S[198], J.M(q1_11, N.setFromEuler, ref S[199], J.M(e1_12, N.set, ref S[200], x_167, y_168, z_169))) : t23);
-_ = set_165(J.Get(J.Get(self, N.b, ref S[201]), N.cape, ref S[202]), (Val)(((J.N(J.Get(S_161, N.a, ref S[203])) * 0.72d) + (Lib.Sin((J.N(t_159) * 1.3d)) * 0.018d))), 0d, ((Lib.Sin((J.N(t_159) * 7d)) * 0.035d) * fl_164));
-_ = set_165(J.Get(J.Get(self, N.b, ref S[204]), N.cape2, ref S[205]), (Val)((((J.N(J.Get(S_161, N.a, ref S[206])) * 0.45d) + (Lib.Sin(((J.N(t_159) * 1.3d) - 0.8d)) * 0.03d)) + ((Lib.Sin((J.N(t_159) * 9d)) * 0.07d) * fl_164))), 0d, ((Lib.Sin(((J.N(t_159) * 7d) - 1d)) * 0.05d) * fl_164));
-_ = set_165(J.Get(J.Get(self, N.b, ref S[207]), N.tip, ref S[208]), J.Add(J.Get(S_161, N.s, ref S[209]), (Val)((Lib.Sin((J.N(t_159) * 1.7d)) * 0.02d))), 0d, (Lib.Sin((J.N(t_159) * 1.1d)) * 0.03d));
+Val set_165(Val o_166, Val x_167, double y_168, double z_169) => (J.T(out Val t23, o_166) ? J.M(J.M(J.Get(o_166, N.quaternion, ref S[196]), N.copy, ref S[197], J.Get(J.Get(o_166, N.userData, ref S[198]), N.rest, ref S[199])), N.multiply, ref S[200], J.M(q1_11, N.setFromEuler, ref S[201], J.M(e1_12, N.set, ref S[202], x_167, y_168, z_169))) : t23);
+_ = set_165(J.Get(J.Get(self, N.b, ref S[203]), N.cape, ref S[204]), (Val)(((J.N(J.Get(S_161, N.a, ref S[205])) * 0.72d) + (Lib.Sin((J.N(t_159) * 1.3d)) * 0.018d))), 0d, ((Lib.Sin((J.N(t_159) * 7d)) * 0.035d) * fl_164));
+_ = set_165(J.Get(J.Get(self, N.b, ref S[206]), N.cape2, ref S[207]), (Val)((((J.N(J.Get(S_161, N.a, ref S[208])) * 0.45d) + (Lib.Sin(((J.N(t_159) * 1.3d) - 0.8d)) * 0.03d)) + ((Lib.Sin((J.N(t_159) * 9d)) * 0.07d) * fl_164))), 0d, ((Lib.Sin(((J.N(t_159) * 7d) - 1d)) * 0.05d) * fl_164));
+_ = set_165(J.Get(J.Get(self, N.b, ref S[209]), N.tip, ref S[210]), J.Add(J.Get(S_161, N.s, ref S[211]), (Val)((Lib.Sin((J.N(t_159) * 1.7d)) * 0.02d))), 0d, (Lib.Sin((J.N(t_159) * 1.1d)) * 0.03d));
 return default(Val);
 }
-public static Val Person_23_setGlow(Val self, Val c_170) { if (J.NN(out Val t24, J.Get(J.Get(J.Get(J.Get(self, N.body, ref S[210]), N.material, ref S[211]), N.userData, ref S[212]), N.glow, ref S[213]))) { _ = J.M(J.Get(t24, N.value, ref S[214]), N.copy, ref S[215], c_170); }
+public static Val Person_23_setGlow(Val self, Val c_170) { if (J.NN(out Val t24, J.Get(J.Get(J.Get(J.Get(self, N.body, ref S[212]), N.material, ref S[213]), N.userData, ref S[214]), N.glow, ref S[215]))) { _ = J.M(J.Get(t24, N.value, ref S[216]), N.copy, ref S[217], c_170); }
 return default(Val);
 }
 public static Val skyEnv_13(Val renderer_44) { Val s_45 = (Val)new Three.Scene();
 Val g_46 = (Val)new Three.SphereGeometry(10d, 32d, 24d);
-Val p_47 = J.Get(J.Get(g_46, N.attributes, ref S[219]), N.position, ref S[220]);
+Val p_47 = J.Get(J.Get(g_46, N.attributes, ref S[221]), N.position, ref S[222]);
 Val c_48 = J.A();
 Val a_49 = (Val)new Three.Color();
 { double i_53 = 0d;
-for (; (i_53 < J.N(J.Get(p_47, N.count, ref S[222]))); i_53++) { { double y_54 = (J.N(J.M(p_47, N.getY, ref S[223], i_53)) / 10d);
-if ((y_54 > 0d)) { _ = J.M(J.M(a_49, N.setRGB, ref S[224], 0.95d, 0.88d, 0.8d), N.lerp, ref S[225], (Val)new Three.Color(0.3d, 0.5d, 0.92d), Lib.Pow(y_54, 0.55d));
-} else { _ = J.M(J.M(a_49, N.setRGB, ref S[226], 0.46d, 0.42d, 0.33d), N.lerp, ref S[227], (Val)new Three.Color(0.1d, 0.11d, 0.06d), Lib.Pow((-y_54), 0.5d));
+for (; (i_53 < J.N(J.Get(p_47, N.count, ref S[224]))); i_53++) { { double y_54 = (J.N(J.M(p_47, N.getY, ref S[225], i_53)) / 10d);
+if ((y_54 > 0d)) { _ = J.M(J.M(a_49, N.setRGB, ref S[226], 0.95d, 0.88d, 0.8d), N.lerp, ref S[227], (Val)new Three.Color(0.3d, 0.5d, 0.92d), Lib.Pow(y_54, 0.55d));
+} else { _ = J.M(J.M(a_49, N.setRGB, ref S[228], 0.46d, 0.42d, 0.33d), N.lerp, ref S[229], (Val)new Three.Color(0.1d, 0.11d, 0.06d), Lib.Pow((-y_54), 0.5d));
 }
-_ = J.M(c_48, N.push, ref S[228], J.Get(a_49, N.r, ref S[229]), J.Get(a_49, N.g, ref S[230]), J.Get(a_49, N.b, ref S[231]));
+_ = J.M(c_48, N.push, ref S[230], J.Get(a_49, N.r, ref S[231]), J.Get(a_49, N.g, ref S[232]), J.Get(a_49, N.b, ref S[233]));
 } } }
-_ = J.M(g_46, N.setAttribute, ref S[232], "color", (Val)new Three.Float32BufferAttribute(c_48, 3d));
-_ = J.M(s_45, N.add, ref S[233], (Val)new Three.Mesh(g_46, (Val)new Three.MeshBasicMaterial(J.O(L57, true, Three.BackSide))));
-Val m_50 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(1.1d, 16d, 12d), (Val)new Three.MeshBasicMaterial(J.O(L58, J.M((Val)new Three.Color(16769720d), N.multiplyScalar, ref S[234], 26d))));
-_ = J.M(J.Get(m_50, N.position, ref S[235]), N.set, ref S[236], 5d, 6d, 4d);
-_ = J.M(s_45, N.add, ref S[237], m_50);
+_ = J.M(g_46, N.setAttribute, ref S[234], "color", (Val)new Three.Float32BufferAttribute(c_48, 3d));
+_ = J.M(s_45, N.add, ref S[235], (Val)new Three.Mesh(g_46, (Val)new Three.MeshBasicMaterial(J.O(L57, true, Three.BackSide))));
+Val m_50 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(1.1d, 16d, 12d), (Val)new Three.MeshBasicMaterial(J.O(L58, J.M((Val)new Three.Color(16769720d), N.multiplyScalar, ref S[236], 26d))));
+_ = J.M(J.Get(m_50, N.position, ref S[237]), N.set, ref S[238], 5d, 6d, 4d);
+_ = J.M(s_45, N.add, ref S[239], m_50);
 Val pm_51 = (Val)new Three.PMREMGenerator(renderer_44);
-Val t_52 = J.Get(J.M(pm_51, N.fromScene, ref S[238], s_45, 0.02d, 0.1d, 50d), N.texture, ref S[239]);
-_ = J.M(pm_51, N.dispose, ref S[240]);
+Val t_52 = J.Get(J.M(pm_51, N.fromScene, ref S[240], s_45, 0.02d, 0.1d, 50d), N.texture, ref S[241]);
+_ = J.M(pm_51, N.dispose, ref S[242]);
 return t_52;
 }
 public static Val loadCast_15(Val rigGltf_58, Val renderer_59, Val p69_2) => Lib.Async(() => { Val quality_60 = J.Def(p69_2) ? p69_2 : (Val)(2d);
@@ -318,27 +319,27 @@ Val full_62 = J.At(t25, 1d);
 _ = (LITE_6 = lite_61);
 _ = (FULL_5 = (J.T(out Val t26, full_62) ? t26 : lite_61));
 _ = (BOOK_4 = ((J.N(quality_60) > 1d) ? FULL_5 : LITE_6));
-_ = (RIG_7 = J.O(L59, Three.clone(J.Get(rigGltf_58, N.scene, ref S[241])), J.Get(rigGltf_58, N.animations, ref S[242])));
+_ = (RIG_7 = J.O(L59, Three.clone(J.Get(rigGltf_58, N.scene, ref S[243])), J.Get(rigGltf_58, N.animations, ref S[244])));
 _ = (ENV_8 = ((J.N(quality_60) > 0d) ? skyEnv_13(renderer_59) : Val.Null));
 return default(Val);
 });
 public static Val bodyMaterial_17(Val lit_63) { Val m_64 = default(Val);
 Val prev_65 = default(Val);
-if (J.T(J.M(bodyMats_16, N.has, ref S[243], lit_63))) { return J.M(bodyMats_16, N.get, ref S[244], lit_63);
+if (J.T(J.M(bodyMats_16, N.has, ref S[245], lit_63))) { return J.M(bodyMats_16, N.get, ref S[246], lit_63);
 }
 m_64 = (J.T(ENV_8) ? (Val)new Three.MeshStandardMaterial(J.O(L60, true, 0.92d, 1d, ENV_8, 0.9d)) : (Val)new Three.MeshLambertMaterial(J.O(L61, true)));
 _ = M_shaders.patchLit_16(m_64);
-prev_65 = J.Get(m_64, N.onBeforeCompile, ref S[245]);
-_ = J.Set(m_64, N.onBeforeCompile, ref S[268], J.F2((_71, s_66, r_67) => { _ = J.M(prev_65, N.call, ref S[246], m_64, s_66, r_67);
-if (!J.T(lit_63)) { _ = J.Set(J.Get(s_66, N.uniforms, ref S[248]), N.uGlobal, ref S[249], J.O(L62, 1d));
+prev_65 = J.Get(m_64, N.onBeforeCompile, ref S[247]);
+_ = J.Set(m_64, N.onBeforeCompile, ref S[270], J.F2((_71, s_66, r_67) => { _ = J.M(prev_65, N.call, ref S[248], m_64, s_66, r_67);
+if (!J.T(lit_63)) { _ = J.Set(J.Get(s_66, N.uniforms, ref S[250]), N.uGlobal, ref S[251], J.O(L62, 1d));
 }
-_ = J.Set(J.Get(s_66, N.uniforms, ref S[256]), N.uGlow, ref S[257], J.Set(J.Get(m_64, N.userData, ref S[254]), N.glow, ref S[255], (J.T(out Val t30, J.Get(J.Get(m_64, N.userData, ref S[252]), N.glow, ref S[253])) ? t30 : J.O(L62, (Val)new Three.Color(9429247d)))));
-_ = J.Set(s_66, N.vertexShader, ref S[260], J.M(J.Get(s_66, N.vertexShader, ref S[258]), N.replace, ref S[259], "#include <color_vertex>", "#include <color_vertex>\nvColor.rgb *= vColor.rgb;"));
-_ = J.Set(s_66, N.fragmentShader, ref S[267], J.M(J.M(J.M(J.M(J.M(J.Get(s_66, N.fragmentShader, ref S[261]), N.replace, ref S[262], "#include <common>", "#include <common>\nuniform vec3 uGlow;\nfloat cGold, cGlow;"), N.replace, ref S[263], "#include <color_fragment>", "cGlow = step(0.9, vColor.a); cGold = cGlow > 0.5 ? 0.0 : min(1.0, vColor.a * 2.0); diffuseColor.rgb *= vColor.rgb;"), N.replace, ref S[264], "#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.40, cGold);"), N.replace, ref S[265], "#include <metalnessmap_fragment>", "float metalnessFactor = cGold * 0.55;"), N.replace, ref S[266], "#include <opaque_fragment>", string.Concat("{\n        float nv = saturate(dot(normal, normalize(vViewPosition))), up = 0.5 + 0.5 * inverseTransformDirection(normal, viewMatrix).y; vec3 alb = diffuseColor.rgb;\n        float day = saturate(dot(reflectedLight.indirectDiffuse, vec3(0.8)) / max(0.04, dot(alb, vec3(0.8)))); // follows the sky's light, so nobody shines at night\n        outgoingLight += alb * vec3(0.90, 0.84, 0.92) * 0.34 * (0.45 + 0.55 * up) * day; outgoingLight += (alb * 0.8 + 0.04) * vec3(0.8, 0.9, 1.1) * pow(max(0.0001, 1.0 - nv), 2.6) * up * 0.5 * day;\n        ", (J.T(ENV_8) ? "" : "outgoingLight += alb * cGold * (0.25 + 1.1 * pow(nv, 6.0)) * day;"), "\n        outgoingLight = mix(outgoingLight, uGlow * (0.75 + 0.9 * nv), cGlow); }\n      #include <opaque_fragment>")));
+_ = J.Set(J.Get(s_66, N.uniforms, ref S[258]), N.uGlow, ref S[259], J.Set(J.Get(m_64, N.userData, ref S[256]), N.glow, ref S[257], (J.T(out Val t30, J.Get(J.Get(m_64, N.userData, ref S[254]), N.glow, ref S[255])) ? t30 : J.O(L62, (Val)new Three.Color(9429247d)))));
+_ = J.Set(s_66, N.vertexShader, ref S[262], J.M(J.Get(s_66, N.vertexShader, ref S[260]), N.replace, ref S[261], "#include <color_vertex>", "#include <color_vertex>\nvColor.rgb *= vColor.rgb;"));
+_ = J.Set(s_66, N.fragmentShader, ref S[269], J.M(J.M(J.M(J.M(J.M(J.Get(s_66, N.fragmentShader, ref S[263]), N.replace, ref S[264], "#include <common>", "#include <common>\nuniform vec3 uGlow;\nfloat cGold, cGlow;"), N.replace, ref S[265], "#include <color_fragment>", "cGlow = step(0.9, vColor.a); cGold = cGlow > 0.5 ? 0.0 : min(1.0, vColor.a * 2.0); diffuseColor.rgb *= vColor.rgb;"), N.replace, ref S[266], "#include <roughnessmap_fragment>", "float roughnessFactor = mix(roughness, 0.40, cGold);"), N.replace, ref S[267], "#include <metalnessmap_fragment>", "float metalnessFactor = cGold * 0.55;"), N.replace, ref S[268], "#include <opaque_fragment>", string.Concat("{\n        float nv = saturate(dot(normal, normalize(vViewPosition))), up = 0.5 + 0.5 * inverseTransformDirection(normal, viewMatrix).y; vec3 alb = diffuseColor.rgb;\n        float day = saturate(dot(reflectedLight.indirectDiffuse, vec3(0.8)) / max(0.04, dot(alb, vec3(0.8)))); // follows the sky's light, so nobody shines at night\n        outgoingLight += alb * vec3(0.90, 0.84, 0.92) * 0.34 * (0.45 + 0.55 * up) * day; outgoingLight += (alb * 0.8 + 0.04) * vec3(0.8, 0.9, 1.1) * pow(max(0.0001, 1.0 - nv), 2.6) * up * 0.5 * day;\n        ", (J.T(ENV_8) ? "" : "outgoingLight += alb * cGold * (0.25 + 1.1 * pow(nv, 6.0)) * day;"), "\n        outgoingLight = mix(outgoingLight, uGlow * (0.75 + 0.9 * nv), cGlow); }\n      #include <opaque_fragment>")));
 return default(Val);
 }));
-_ = J.Set(m_64, N.customProgramCacheKey, ref S[269], J.F0((_72) => (Val)("cast")));
-_ = J.M(bodyMats_16, N.set, ref S[270], lit_63, m_64);
+_ = J.Set(m_64, N.customProgramCacheKey, ref S[271], J.F0((_72) => (Val)("cast")));
+_ = J.M(bodyMats_16, N.set, ref S[272], lit_63, m_64);
 return m_64;
 }
 public static Val eyeMaterial_19(Val look_68, Val lit_69) { Val m_70 = default(Val);
@@ -346,19 +347,19 @@ Val prev_71 = default(Val);
 Val U_72 = default(Val);
 m_70 = (Val)new Three.MeshLambertMaterial(J.O(L63, true, true, false, true, (-2d)));
 _ = M_shaders.patchLit_16(m_70);
-prev_71 = J.Get(m_70, N.onBeforeCompile, ref S[271]);
-U_72 = J.Set(J.Get(m_70, N.userData, ref S[278]), N.u, ref S[279], J.O(L64, J.O(L62, 1d), J.O(L62, (Val)new Three.Vector2()), J.O(L62, (Val)new Three.Color((J.T(out Val t32, J.Get(look_68, N.iris, ref S[273])) ? t32 : (Val)(8015390d)))), J.O(L62, (Val)new Three.Color(J.Get(J.Get(look_68, N.pal, ref S[274]), N.skin, ref S[275]))), J.O(L62, (J.T(J.Get(look_68, N.lash, ref S[276])) ? 1d : 0d)), J.O(L62, (Val)new Three.Vector3(J.A0().AddAll((J.T(out Val t33, J.Get(look_68, N.lid, ref S[277])) ? t33 : J.A(0.56d, 0.52d, 0d)))))));
-_ = J.Set(m_70, N.onBeforeCompile, ref S[290], J.F2((_74, s_73, r_74) => { _ = J.M(prev_71, N.call, ref S[280], m_70, s_73, r_74);
-if (!J.T(lit_69)) { _ = J.Set(J.Get(s_73, N.uniforms, ref S[282]), N.uGlobal, ref S[283], J.O(L62, 1d));
+prev_71 = J.Get(m_70, N.onBeforeCompile, ref S[273]);
+U_72 = J.Set(J.Get(m_70, N.userData, ref S[280]), N.u, ref S[281], J.O(L64, J.O(L62, 1d), J.O(L62, (Val)new Three.Vector2()), J.O(L62, (Val)new Three.Color((J.T(out Val t32, J.Get(look_68, N.iris, ref S[275])) ? t32 : (Val)(8015390d)))), J.O(L62, (Val)new Three.Color(J.Get(J.Get(look_68, N.pal, ref S[276]), N.skin, ref S[277]))), J.O(L62, (J.T(J.Get(look_68, N.lash, ref S[278])) ? 1d : 0d)), J.O(L62, (Val)new Three.Vector3(J.A0().AddAll((J.T(out Val t33, J.Get(look_68, N.lid, ref S[279])) ? t33 : J.A(0.56d, 0.52d, 0d)))))));
+_ = J.Set(m_70, N.onBeforeCompile, ref S[292], J.F2((_74, s_73, r_74) => { _ = J.M(prev_71, N.call, ref S[282], m_70, s_73, r_74);
+if (!J.T(lit_69)) { _ = J.Set(J.Get(s_73, N.uniforms, ref S[284]), N.uGlobal, ref S[285], J.O(L62, 1d));
 }
-_ = Lib.Object_assign(J.Get(s_73, N.uniforms, ref S[284]), U_72);
-_ = J.Set(s_73, N.fragmentShader, ref S[289], J.M(J.M(J.M(J.Get(s_73, N.fragmentShader, ref S[285]), N.replace, ref S[286], "#include <common>", "#include <common>\nuniform float uOpen, uLash; uniform vec2 uGaze; uniform vec3 uIris, uSkin, uLid;"), N.replace, ref S[287], "#include <color_fragment>", EYE_18), N.replace, ref S[288], "#include <opaque_fragment>", "outgoingLight = outgoingLight * 1.05 + diffuseColor.rgb * 0.10;\n#include <opaque_fragment>"));
+_ = Lib.Object_assign(J.Get(s_73, N.uniforms, ref S[286]), U_72);
+_ = J.Set(s_73, N.fragmentShader, ref S[291], J.M(J.M(J.M(J.Get(s_73, N.fragmentShader, ref S[287]), N.replace, ref S[288], "#include <common>", "#include <common>\nuniform float uOpen, uLash; uniform vec2 uGaze; uniform vec3 uIris, uSkin, uLid;"), N.replace, ref S[289], "#include <color_fragment>", EYE_18), N.replace, ref S[290], "#include <opaque_fragment>", "outgoingLight = outgoingLight * 1.05 + diffuseColor.rgb * 0.10;\n#include <opaque_fragment>"));
 return default(Val);
 }));
-_ = J.Set(m_70, N.customProgramCacheKey, ref S[291], J.F0((_75) => (Val)("casteye")));
+_ = J.Set(m_70, N.customProgramCacheKey, ref S[293], J.F0((_75) => (Val)("casteye")));
 return m_70;
 }
-public static Val merge_22(Val names_75, Val pal_76, bool gold_77, Val BOOK_78) { Val P_79 = J.M(names_75, N.map, ref S[292], J.F1((_77, n_93) => { Val p_94 = J.GetK(J.Get(BOOK_78, N.parts, ref S[293]), n_93);
+public static Val merge_22(Val names_75, Val pal_76, bool gold_77, Val BOOK_78) { Val P_79 = J.M(names_75, N.map, ref S[294], J.F1((_77, n_93) => { Val p_94 = J.GetK(J.Get(BOOK_78, N.parts, ref S[295]), n_93);
 if (!J.T(p_94)) { throw J.Throw(Lib.New_Error(("no cast part " + J.S(n_93))));
 }
 return p_94;
@@ -388,19 +389,19 @@ Val oW_102 = J.At(t36.a[it36], 6d);
 Val oT_103 = J.At(t36.a[it36], 7d);
 Val slot_104 = J.At(t36.a[it36], 8d);
 Val mat_105 = J.At(t36.a[it36], 9d);
-{ Val at_106 = J.Get(BOOK_78, N.at, ref S[294]);
-Val ps_107 = Lib.New_Int16Array(J.M(J.Get(BOOK_78, N.buf, ref S[295]), N.slice, ref S[296], J.Add(at_106, oP_98), J.Add(J.Add(at_106, oP_98), (Val)((J.N(n_96) * 6d)))));
-Val ns_108 = Lib.New_Int8Array(J.Get(BOOK_78, N.buf, ref S[297]), J.Add(at_106, oN_99), (J.N(n_96) * 3d));
-Val cs_109 = Lib.New_Uint8Array(J.Get(BOOK_78, N.buf, ref S[298]), J.Add(at_106, oC_100), (J.N(n_96) * 3d));
-Val ts_110 = Lib.New_Uint16Array(J.M(J.Get(BOOK_78, N.buf, ref S[299]), N.slice, ref S[300], J.Add(at_106, oT_103), J.Add(J.Add(at_106, oT_103), (Val)((J.N(k_97) * 6d)))));
+{ Val at_106 = J.Get(BOOK_78, N.at, ref S[296]);
+Val ps_107 = Lib.New_Int16Array(J.M(J.Get(BOOK_78, N.buf, ref S[297]), N.slice, ref S[298], J.Add(at_106, oP_98), J.Add(J.Add(at_106, oP_98), (Val)((J.N(n_96) * 6d)))));
+Val ns_108 = Lib.New_Int8Array(J.Get(BOOK_78, N.buf, ref S[299]), J.Add(at_106, oN_99), (J.N(n_96) * 3d));
+Val cs_109 = Lib.New_Uint8Array(J.Get(BOOK_78, N.buf, ref S[300]), J.Add(at_106, oC_100), (J.N(n_96) * 3d));
+Val ts_110 = Lib.New_Uint16Array(J.M(J.Get(BOOK_78, N.buf, ref S[301]), N.slice, ref S[302], J.Add(at_106, oT_103), J.Add(J.Add(at_106, oT_103), (Val)((J.N(k_97) * 6d)))));
 bool eye_111 = J.Eq(mat_105, (Val)("eye"));
 bool plain_112 = (J.Eq(slot_104, (Val)("t")) && !gold_77);
-_ = J.M(c_88, N.set, ref S[301], (J.NN(out Val t37, J.GetK(pal_76, slot_104)) ? t37 : J.GetK(BASE_21, slot_104)));
-Val f_113 = J.M(J.A(J.Get(c_88, N.r, ref S[302]), J.Get(c_88, N.g, ref S[303]), J.Get(c_88, N.b, ref S[304])), N.map, ref S[305], J.F1((_78, x_115) => (Val)(Math.Sqrt((J.N(x_115) * 2d)))));
+_ = J.M(c_88, N.set, ref S[303], (J.NN(out Val t37, J.GetK(pal_76, slot_104)) ? t37 : J.GetK(BASE_21, slot_104)));
+Val f_113 = J.M(J.A(J.Get(c_88, N.r, ref S[304]), J.Get(c_88, N.g, ref S[305]), J.Get(c_88, N.b, ref S[306])), N.map, ref S[307], J.F1((_78, x_115) => (Val)(Math.Sqrt((J.N(x_115) * 2d)))));
 double mk_114 = Lib.Round((J.N((plain_112 ? (Val)(0d) : (J.T(out Val t38, J.GetK(MATK_20, mat_105)) ? t38 : (Val)(0d)))) * 255d));
 _ = Lib.Quick_wear(pos_82, nor_83, col_84, ps_107, ns_108, cs_109, f_113, v_89, n_96, eye_111, mk_114);
-_ = J.M(jo_85, N.set, ref S[306], Lib.New_Uint8Array(J.Get(BOOK_78, N.buf, ref S[307]), J.Add(at_106, oJ_101), (J.N(n_96) * 4d)), (J.N(v_89) * 4d));
-_ = J.M(we_86, N.set, ref S[308], Lib.New_Uint8Array(J.Get(BOOK_78, N.buf, ref S[309]), J.Add(at_106, oW_102), (J.N(n_96) * 4d)), (J.N(v_89) * 4d));
+_ = J.M(jo_85, N.set, ref S[308], Lib.New_Uint8Array(J.Get(BOOK_78, N.buf, ref S[309]), J.Add(at_106, oJ_101), (J.N(n_96) * 4d)), (J.N(v_89) * 4d));
+_ = J.M(we_86, N.set, ref S[310], Lib.New_Uint8Array(J.Get(BOOK_78, N.buf, ref S[311]), J.Add(at_106, oW_102), (J.N(n_96) * 4d)), (J.N(v_89) * 4d));
 { double i_116 = 0d;
 for (; (i_116 < (J.N(k_97) * 3d)); i_116++) { { _ = J.SetK(idx_87, (t_90 + i_116), J.Add(J.At(ts_110, i_116), v_89));
 } } }
@@ -409,39 +410,39 @@ _ = (t_90 += (J.N(k_97) * 3d));
 } } }
 Val g_91 = (Val)new Three.BufferGeometry();
 Val A_92 = Lib.Kind("BufferAttribute");
-_ = J.M(g_91, N.setAttribute, ref S[310], "position", J.New(A_92, pos_82, 3d));
-_ = J.M(g_91, N.setAttribute, ref S[311], "normal", J.New(A_92, nor_83, 4d, true));
-_ = J.M(g_91, N.setAttribute, ref S[312], "color", J.New(A_92, col_84, 4d, true));
-_ = J.M(g_91, N.setAttribute, ref S[313], "skinIndex", J.New(A_92, jo_85, 4d));
-_ = J.M(g_91, N.setAttribute, ref S[314], "skinWeight", J.New(A_92, we_86, 4d, true));
-_ = J.M(g_91, N.setIndex, ref S[315], J.New(A_92, idx_87, 1d));
-{ Arr t39 = J.Walk(J.Get(g_91, N.attributes, ref S[316])); for (int it39 = 0; it39 < t39.n; it39++) { string k_117 = J.S(t39.a[it39]);
-{ _ = J.M(J.GetK(J.Get(g_91, N.attributes, ref S[317]), k_117), N.onUpload, ref S[318], J.F0((self79) => { _ = J.Set(self79, N.array, ref S[319], Val.Null);
+_ = J.M(g_91, N.setAttribute, ref S[312], "position", J.New(A_92, pos_82, 3d));
+_ = J.M(g_91, N.setAttribute, ref S[313], "normal", J.New(A_92, nor_83, 4d, true));
+_ = J.M(g_91, N.setAttribute, ref S[314], "color", J.New(A_92, col_84, 4d, true));
+_ = J.M(g_91, N.setAttribute, ref S[315], "skinIndex", J.New(A_92, jo_85, 4d));
+_ = J.M(g_91, N.setAttribute, ref S[316], "skinWeight", J.New(A_92, we_86, 4d, true));
+_ = J.M(g_91, N.setIndex, ref S[317], J.New(A_92, idx_87, 1d));
+{ Arr t39 = J.Walk(J.Get(g_91, N.attributes, ref S[318])); for (int it39 = 0; it39 < t39.n; it39++) { string k_117 = J.S(t39.a[it39]);
+{ _ = J.M(J.GetK(J.Get(g_91, N.attributes, ref S[319]), k_117), N.onUpload, ref S[320], J.F0((self79) => { _ = J.Set(self79, N.array, ref S[321], Val.Null);
 return default(Val);
 }));
 } } }
-_ = J.M(J.Get(g_91, N.index, ref S[320]), N.onUpload, ref S[321], J.F0((self80) => { _ = J.Set(self80, N.array, ref S[322], Val.Null);
+_ = J.M(J.Get(g_91, N.index, ref S[322]), N.onUpload, ref S[323], J.F0((self80) => { _ = J.Set(self80, N.array, ref S[324], Val.Null);
 return default(Val);
 }));
-_ = J.Set(g_91, N.boundingSphere, ref S[323], (Val)new Three.Sphere((Val)new Three.Vector3(0d, 1.1d, 0d), 1.9d));
-_ = J.Set(g_91, N.boundingBox, ref S[324], (Val)new Three.Box3((Val)new Three.Vector3((-1.1d), 0d, (-1d)), (Val)new Three.Vector3(1.1d, 2.6d, 1d)));
-_ = J.Set(J.Get(g_91, N.userData, ref S[326]), N.tris, ref S[327], nt_81);
+_ = J.Set(g_91, N.boundingSphere, ref S[325], (Val)new Three.Sphere((Val)new Three.Vector3(0d, 1.1d, 0d), 1.9d));
+_ = J.Set(g_91, N.boundingBox, ref S[326], (Val)new Three.Box3((Val)new Three.Vector3((-1.1d), 0d, (-1d)), (Val)new Three.Vector3(1.1d, 2.6d, 1d)));
+_ = J.Set(J.Get(g_91, N.userData, ref S[328]), N.tris, ref S[329], nt_81);
 return g_91;
 }
-public static Val animations_24() => J.Get(RIG_7, N.animations, ref S[328]);
+public static Val animations_24() => J.Get(RIG_7, N.animations, ref S[330]);
 public static Val goldEnv_25() => ENV_8;
-public static bool hasPart_26(Val n_171) => !!J.T(J.GetK(J.Get(BOOK_4, N.parts, ref S[329]), n_171));
+public static bool hasPart_26(Val n_171) => !!J.T(J.GetK(J.Get(BOOK_4, N.parts, ref S[331]), n_171));
 public static Val face_27(Val[] v84) { Val k_172 = J.Arg(v84, 0);
 Val o_173 = J.Rest(v84, 1);
 return (Val)J.A0().Add(string.Concat("face_", J.S(k_172))).Add(string.Concat("eyes_", J.S(k_172))).AddAll(o_173); }
 public static Val bodyOf_28(Val[] v85) { Val k_174 = J.Arg(v85, 0);
 Val o_175 = J.Rest(v85, 1);
-return (Val)J.A0().Add(string.Concat("robe_", J.S(k_174))).Add(string.Concat("belt_", J.S(k_174))).Add(string.Concat("buckle_", J.S(k_174))).Add("sleeve").Add("shirt").Add("glove").Add("boot").Add("sole").Add("cuff").AddAll((J.Eq(k_174, (Val)("gown")) ? J.A() : J.A("legs"))).AddAll(J.M(o_175, N.map, ref S[330], J.F1((_86, n_176) => (J.T(J.M(BOOK_K_29, N.has, ref S[331], n_176)) ? (Val)(string.Concat(J.S(n_176), "_", J.S(k_174))) : n_176)))); }
+return (Val)J.A0().Add(string.Concat("robe_", J.S(k_174))).Add(string.Concat("belt_", J.S(k_174))).Add(string.Concat("buckle_", J.S(k_174))).Add("sleeve").Add("shirt").Add("glove").Add("boot").Add("sole").Add("cuff").AddAll((J.Eq(k_174, (Val)("gown")) ? J.A() : J.A("legs"))).AddAll(J.M(o_175, N.map, ref S[332], J.F1((_86, n_176) => (J.T(J.M(BOOK_K_29, N.has, ref S[333], n_176)) ? (Val)(string.Concat(J.S(n_176), "_", J.S(k_174))) : n_176)))); }
 public static Val P_31(string k_177, string f_178, Val parts_179, Val pal_180, Val p87_4) { Val o_181 = J.Def(p87_4) ? p87_4 : (Val)J.O0();
-return (Val)J.O0().Put(N.parts, (Val)J.A0().AddAll(J.CSN(bodyOf_28_v, default(Val), J.A0().Add(k_177).AddAll((J.T(out Val t41, J.Get(o_181, N.body, ref S[332])) ? t41 : J.A())))).AddAll(face_27(new Val[] { f_178 })).AddAll((J.T(J.M(parts_179, N.includes, ref S[333], "hood")) ? J.A() : J.A("ears"))).AddAll((J.T(J.M(parts_179, N.some, ref S[334], J.F1((_88, n_182) => J.M(Lib.Regex("beard|walrus|moustache", ""), N.test, ref S[335], n_182)))) ? (J.T(J.M(parts_179, N.includes, ref S[336], "beard")) ? J.A("lip", "mouth") : J.A(string.Concat("smile_", f_178))) : J.A(string.Concat("smile_", f_178)))).AddAll((J.T(J.M(parts_179, N.includes, ref S[337], "brow")) ? J.A() : ((f_178 == "f") ? J.A("browthin") : J.A("brow")))).AddAll(parts_179)).Put(N.pal, (Val)J.O0().Put(N.g, J.Get(pal_180, N.skin, ref S[338])).Spread(pal_180)).Put(N.gold, false).Spread(o_181); }
-public static Val looks_33(Val id_183) { return J.C((J.T(out Val t42, J.GetK(LOOKS_34, id_183)) ? t42 : J.Get(LOOKS_34, N.pip, ref S[339])));
+return (Val)J.O0().Put(N.parts, (Val)J.A0().AddAll(J.CSN(bodyOf_28_v, default(Val), J.A0().Add(k_177).AddAll((J.T(out Val t41, J.Get(o_181, N.body, ref S[334])) ? t41 : J.A())))).AddAll(face_27(new Val[] { f_178 })).AddAll((J.T(J.M(parts_179, N.includes, ref S[335], "hood")) ? J.A() : J.A("ears"))).AddAll((J.T(J.M(parts_179, N.some, ref S[336], J.F1((_88, n_182) => J.M(Lib.Regex("beard|walrus|moustache", ""), N.test, ref S[337], n_182)))) ? (J.T(J.M(parts_179, N.includes, ref S[338], "beard")) ? J.A("lip", "mouth") : J.A(string.Concat("smile_", f_178))) : J.A(string.Concat("smile_", f_178)))).AddAll((J.T(J.M(parts_179, N.includes, ref S[339], "brow")) ? J.A() : ((f_178 == "f") ? J.A("browthin") : J.A("brow")))).AddAll(parts_179)).Put(N.pal, (Val)J.O0().Put(N.g, J.Get(pal_180, N.skin, ref S[340])).Spread(pal_180)).Put(N.gold, false).Spread(o_181); }
+public static Val looks_33(Val id_183) { return J.C((J.T(out Val t42, J.GetK(LOOKS_34, id_183)) ? t42 : J.Get(LOOKS_34, N.pip, ref S[341])));
 }
 public static Val H_36(Val[] v90) { Val n_187 = J.Rest(v90, 0);
-return J.M(n_187, N.map, ref S[340], J.F1((_91, x_188) => (Val)(("h." + J.S(x_188))))); }
+return J.M(n_187, N.map, ref S[342], J.F1((_91, x_188) => (Val)(("h." + J.S(x_188))))); }
 }
 }

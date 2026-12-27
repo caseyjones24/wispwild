@@ -41,8 +41,8 @@ public static Val v3_24;
 public static Val vA_25;
 public static Val vP_26;
 public static readonly Cls Ring_28 = new Cls("Ring");
-static Arr kept200;
 static Arr kept201;
+static Arr kept202;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; BIG_18 = default(Val); EYE_19 = default(Val); SINK_20 = default(double); TURN_T_21 = default(double); RAISE_T_22 = default(double); LANE_T_23 = default(double); v3_24 = default(Val); vA_25 = default(Val); vP_26 = default(Val); }
@@ -269,7 +269,7 @@ _ = J.M(J.Get(m_114, N.position, ref S[213]), N.set, ref S[214], (Lib.Cos(a_113)
 _ = J.Set(J.Get(m_114, N.rotation, ref S[219]), N.z, ref S[220], a_113);
 _ = J.M(lift_104, N.add, ref S[221], m_114);
 } } }
-if (big_100) { { Arr t18 = (kept200 ??= J.It(J.A((-1d), 1d))); for (int it18 = 0; it18 < t18.n; it18++) { Val e_115 = t18.a[it18];
+if (big_100) { { Arr t18 = (kept201 ??= J.It(J.A((-1d), 1d))); for (int it18 = 0; it18 < t18.n; it18++) { Val e_115 = t18.a[it18];
 { Val f_116 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(1d, 0.9d, 1.1d), J.Get(self, N.stoneM, ref S[222]));
 _ = J.M(J.Get(f_116, N.position, ref S[223]), N.set, ref S[224], ((J.N(e_115) * J.N(J.Get(D_101, N.R, ref S[225]))) * 0.72d), 0.42d, 0d);
 _ = J.M(lift_104, N.add, ref S[226], f_116);
@@ -361,7 +361,7 @@ _ = J.M(g_144, N.add, ref S[401], wall_146);
 for (; (k_147 <= 22d); k_147++) { { double th_148 = ((((-Math.PI) / 2d) + gap_145) + ((k_147 / 22d) * ((Math.PI * 2d) - (gap_145 * 2d))));
 _ = J.M(M_world.colliders_152, N.push, ref S[402], J.O(L8, (J.Xn(c_141, ref S[403]) + (Lib.Sin(th_148) * J.N(r_142))), (J.Zn(c_141, ref S[404]) + (Lib.Cos(th_148) * J.N(r_142))), 0.45d, (J.N(J.Add(J.Y(c_141, ref S[405]), h_143)) - 0.3d)));
 } } }
-{ Arr t31 = (kept201 ??= J.It(J.A((-1d), 1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val e_149 = t31.a[it31];
+{ Arr t31 = (kept202 ??= J.It(J.A((-1d), 1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val e_149 = t31.a[it31];
 { double th_150 = (((-Math.PI) / 2d) + (J.N(e_149) * gap_145));
 Val p_151 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.7d, J.Add(h_143, (Val)(0.6d)), 0.7d), J.Get(self, N.darkM, ref S[406]));
 _ = J.M(J.Get(p_151, N.position, ref S[407]), N.set, ref S[408], (Lib.Sin(th_150) * J.N(r_142)), (J.N(h_143) / 2d), (Lib.Cos(th_150) * J.N(r_142)));

@@ -40,8 +40,8 @@ public static double SUN_GATE_15;
 public static Val WORLDS_16;
 public static Val SUN_W_17;
 public static readonly Cls Voyage_21 = new Cls("Voyage");
-static Arr kept264;
 static Arr kept265;
+static Arr kept266;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_14 = default(Val); SUN_GATE_15 = default(double); WORLDS_16 = default(Val); SUN_W_17 = default(Val); }
@@ -199,7 +199,7 @@ _ = J.M(geo_129, N.setAttribute, ref S[210], "position", (Val)new Three.BufferAt
 _ = J.M(geo_129, N.setAttribute, ref S[211], "color", (Val)new Three.BufferAttribute(col_128, 3d));
 _ = J.M(sc_118, N.add, ref S[212], (Val)new Three.Points(geo_129, (Val)new Three.PointsMaterial(J.O(L10, 2d, false, true))));
 }
-{ Arr t13 = (kept264 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
+{ Arr t13 = (kept265 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
 Val y_137 = J.At(t13.a[it13], 1d);
 Val z_138 = J.At(t13.a[it13], 2d);
 Val c_139 = J.At(t13.a[it13], 3d);
@@ -657,7 +657,7 @@ _ = J.Set(t_72, N.colorSpace, ref S[1098], Three.SRGBColorSpace);
 Val bal_73 = add_51((Val)new Three.SphereGeometry(1d, 24d, 14d), M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L13, t_72))), 0d, 10.6d, 0d);
 _ = J.M(J.Get(bal_73, N.scale, ref S[1099]), N.set, ref S[1100], 3.8d, 3d, 7.6d);
 }
-{ Arr t75 = (kept265 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
+{ Arr t75 = (kept266 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
 Val z_76 = J.At(t75.a[it75], 1d);
 { Val r_77 = add_51((Val)new Three.CylinderGeometry(0.035d, 0.035d, 8.4d, 4d), dark_50, (J.N(x_75) * 0.75d), 4.6d, (J.N(z_76) * 0.8d));
 _ = J.M(J.Get(r_77, N.rotation, ref S[1101]), N.set, ref S[1102], ((-J.N(z_76)) * 0.03d), 0d, (J.N(x_75) * 0.05d));

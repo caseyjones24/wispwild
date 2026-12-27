@@ -19,7 +19,7 @@ namespace Wisp {
       var g = Gamepad.current; bool all = g != null && g.leftShoulder.isPressed && g.rightShoulder.isPressed && g.selectButton.isPressed; float was = held; held = all ? held + d : 0; if (was < 1 && held >= 1) Tell(last); }
 
 #if WISP_GAME
-    static string Extra => Picture.Lines + " lines | game " + Show.GameMs.ToString("0.0") + " ms, scene " + Show.StageMs.ToString("0.0") + " ms, things " + Stage.Things + ", moved " + Stage.Moved + " | memory " + (GC.GetTotalMemory(false) >> 20) + " MB, clean-ups " + GC.CollectionCount(0); static string Loading => Show.Loading; static Vector3 Spot => Show.Spot; static string Mode => Show.Mode; static void Tell(string s) => Show.Note(s);
+    static string Extra => Application.version + " | " + Pace.Said + " | " + Picture.Lines + " lines | game " + Show.GameMs.ToString("0.0") + " ms, scene " + Show.StageMs.ToString("0.0") + " ms, things " + Stage.Things + ", moved " + Stage.Moved + " | memory " + (GC.GetTotalMemory(false) >> 20) + " MB, clean-ups " + GC.CollectionCount(0); static string Loading => Show.Loading; static Vector3 Spot => Show.Spot; static string Mode => Show.Mode; static void Tell(string s) => Show.Note(s);
 #else
     static string Extra => Render.Lines + " lines" + (Render.Thirty ? " | steady 30" : ""); static string Loading => ""; static Vector3 Spot => G.pl != null ? G.pl.pos : Vector3.zero; static string Mode => Game.mode.ToString(); static void Tell(string s) => Ui.Hint(s, 12);
 #endif

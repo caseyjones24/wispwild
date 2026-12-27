@@ -2,12 +2,12 @@
 // painting world. Each pays out a sun shard: a piece of the sun's lost light, the thing the sun's gate counts.
 // Getting one is a moment: the game stops, the hero cheers, a fanfare plays (`G.celebrate` in main.js).
 //   tokens  eight small things hidden around the isle, three of them up high (red coins)
-//   chief   a big gloomling that stands its ground, fearless of light, and hits hard; a ground pound flips it
+//   chief   a big gloomling that stands its ground, fearless of light: a fight in three rounds (class Chief)
 //   stones  three humming stones that only a ground pound breaks
 // State keys: `missions` { tokens: { main: [0/1 x8] }, stones: { main: [0/1 x3] }, seen: { main: 1 } } and `shards` { 'main-chief': 1 } (taken),
 // `solved['m-main-chief']` (the shard has appeared).
 import * as THREE from 'three';
-import { P, rng, surfaceAt, ISLANDS, TSEA } from './world.js';
+import { P, rng, surfaceAt, groundAt, ISLANDS, TSEA } from './world.js';
 import { Gloomling } from './entities.js';
 import { burst } from './fx.js';
 import { sfx } from './audio.js';
@@ -52,10 +52,47 @@ export const MISSIONS = {
 const ISLES = Object.keys(MISSIONS);
 
 // A gloomling twice the size that does not run from light and takes a real fight
+// A chief fights like Emberfall's gloomlings (`fight` in entities.js), only bigger and never afraid of light. Its hide turns every blow
+// until it is on its back: dodge its charge as it arrives, let it run into a tree, a rock or a pillar you raised, or throw it (a ground
+// pound, stone or steam). Each time it can lose a third of its strength, then it leaps up and comes down hard: jump the ring. Every
+// round it charges once more in a row, and the last charge is the one that leaves it open; the second round it calls two helpers.
+const v3 = new THREE.Vector3(), CHIEF_HP = 12, CHIEF_ROUND = 4, RING_V = 9.5, RING_R = 12;
 class Chief extends Gloomling {
-  constructor(pos, scene, isle, name) { super(pos, scene, isle); this.name = name; this.hp = this.maxHp = 10; this.speed = 3.4; this.reach = 2.6; this.reward = 20; this.fearless = true; this.obj.scale.setScalar(2.1); this.flipped = 0; this.thrown = false; this.chief = true; }
-  blocks(heavy) { return this.flipped <= 0 && !heavy && Math.random() < 0.5; } // half of plain hits glance off until it is flipped
-  landed() { if (this.thrown) { this.flipped = 3; this.stun = 3; this.thrown = false; sfx('land'); } }
+  constructor(pos, scene, isle, name) { super(pos, scene, isle); this.name = name; this.hp = this.maxHp = CHIEF_HP; this.reach = 2.6; this.girth = 1.3; this.rush = 18; this.reward = 20; this.fearless = this.fighter = this.chief = true; this.obj.scale.setScalar(2.1); this.flipped = 0; this.thrown = false; this.took = 0; this.left = 0; this.throwCd = 0; this.helpers = [];
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 56), new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; this.ring.userData.level = this.obj.userData.level; scene.add(this.ring); placeNew(this.ring); this.ringR = 0; }
+  get round() { return Math.min(2, Math.floor((this.maxHp - this.hp) / CHIEF_ROUND)); }
+  damage(n, from, G, knock, heavy) {
+    if (this.dead || !this.awake) return false; const open = this.mode === 'down' && this.open > 0;
+    if (!open) { const thrown = this.thrown || heavy; this.thrown = false;
+      if (thrown && this.throwCd <= 0 && this.mode !== 'lunge') { this.throwCd = 9; this.left = 0; this.tumble(G, false); return true; }
+      this.hitT = 0.12; sfx('clang'); burst(v3.set(this.pos.x, this.pos.y + 2, this.pos.z), { n: 8, color: 0xdfe6ff, speed: 5, life: 0.3, size: 0.3 }); G.hintOnce('chief-hide', 'Its hide turns your blows. Dodge its charge as it arrives, or let it run into something hard, and it lands on its back.', 9); return false; }
+    n = Math.min(n + (this.soak > 0 ? 1 : 0), CHIEF_ROUND - this.took, this.hp); this.thrown = false; if (n <= 0) return false;
+    this.took += n; this.hp -= n; this.hitT = 0.25; sfx('hit'); G.hitStop(this.hp <= 0 ? 0.14 : 0.06); G.shake(0.25); burst(v3.set(this.pos.x, this.pos.y + 1.4, this.pos.z), { n: 14, color: 0xb9a2ff, speed: 5, life: 0.5, size: 0.5 });
+    if (this.hp <= 0) this.die(G, true); else if (this.took >= CHIEF_ROUND) this.rise(G); return true;
+  }
+  freeze() { this.soak = 0; this.stun = Math.max(this.stun, 0.8); sfx('ice'); } // too big to freeze solid
+  // back on its feet with a leap; the landing sends out the ring
+  rise(G) { this.open = 0; this.mode = 'stalk'; this.atkCd = 1.6; this.leap = true; this.air = true; this.vel.set(0, 13, 0); sfx('growl');
+    if (this.round === 1 && !this.helpers.length) for (const s of [-1, 1]) { const at = this.pos.clone(); at.x += s * 5; at.y = groundAt(at.x, at.z, at.y + 6); if (at.y > -1e8) { const g = new Gloomling(at, G.scene, this.isle); this.helpers.push(g); G.gloomlings.push(g); burst(at, { n: 24, color: 0x6a4fb0, speed: 5, life: 0.6, size: 0.6 }); } } }
+  landed() { if (this.leap) { this.leap = false; this.boom = true; } else if (this.flung) { this.flung = false; this.heave = true; } }
+  tumble(G, perfect) {
+    if (perfect && this.left > 0) { this.again(); return; } // it wheels round and comes again
+    super.tumble(G, perfect); this.open = perfect ? 3.4 : 2.8; this.took = 0; this.left = 0; G.hintOnce('chief-open', 'It is on its back. Hit it with everything you have!', 5); }
+  again() { this.left--; this.mode = 'tell'; this.mt = 0.46; this.beaten = false; this.lunge.setLength(1); sfx('growl'); }
+  fight(dt, G) {
+    const was = this.mode, busy = super.fight(dt, G);
+    if (this.mode === 'tell' && was === 'stalk') this.left = this.round;
+    if (this.mode === 'rest' && was === 'lunge' && this.left > 0) { G.gloomTurn = this; this.again(); }
+    if (this.mode === 'stalk' && was === 'down' && this.open <= 0 && !this.leap) this.rise(G); return busy; }
+  update(dt, G) {
+    if (this.dead) { if (this.ring.visible) this.ring.visible = false; for (const g of this.helpers) if (!g.dead) g.die(G, true); return; }
+    this.throwCd -= dt; if (this.air && !this.leap && this.vel.y > 12) this.flung = true; super.update(dt, G); const p = this.pos, pl = G.player;
+    if (this.heave) { this.heave = false; if (this.throwCd <= 0) { this.throwCd = 9; this.left = 0; this.tumble(G, false); } else this.boom = true; }
+    if (this.boom) { this.boom = false; this.ringR = 1.5; this.ring.visible = true; this.ring.position.set(p.x, p.y + 0.25, p.z); this.struck = false; sfx('land'); G.shake(0.5); burst(v3.set(p.x, p.y + 0.2, p.z), { n: 30, color: 0xffb060, speed: 8, life: 0.5, size: 0.5, flat: true }); G.hintOnce('chief-ring', 'Jump over the ring!', 4); }
+    if (this.ring.visible) { this.ringR += RING_V * dt; const R = this.ringR, q = this.ring.position; this.ring.scale.setScalar(R); this.ring.material.opacity = 0.85 * (1 - R / RING_R); const d = Math.hypot(pl.pos.x - q.x, pl.pos.z - q.z);
+      if (!this.struck && !G.peace && Math.abs(d - R) < 0.7 && pl.pos.y - groundAt(pl.pos.x, pl.pos.z, pl.pos.y + 1) < 0.7 && Math.abs(pl.pos.y - q.y) < 3 && pl.iframes <= 0) { this.struck = true; pl.hurt(q, G); } if (R > RING_R) this.ring.visible = false; }
+    if (this.awake && this.hp < this.maxHp && Math.hypot(pl.pos.x - this.home.x, pl.pos.z - this.home.z) > 42) { this.hp = this.maxHp; this.mode = 'roam'; this.awake = false; for (const g of this.helpers) if (!g.dead) { g.dead = true; g.obj.visible = false; } this.helpers.length = 0; } // you left: it gets its breath back
+  }
 }
 
 // Nab the gull: it stole a sun shard and hops from perch to perch round Tidewell, always just ahead of you.
@@ -199,7 +236,7 @@ export class Missions {
     for (const s of this.stones[id]) if (!s.broken) s.o.children[2].material.color.setHex(Math.hypot(pl.x - s.p.x, pl.z - s.p.z) < 6 && Math.sin(G.time * 8) > 0 ? 0xffffff : MISSIONS[id].col);
     // the chief: made the first time you visit an awake isle, waits until you come close
     if (!this.done(id, 'chief') && !this.chiefs[id] && !G.cut) { /* not during the heart's waking, whose wave would take it */ const c = this.chiefs[id] = new Chief(this.chiefAt[id], G.scene, id, MISSIONS[id].chief.replace(/ (by|in|keeps).*/, '')); c.awake = false; G.gloomlings.push(c); c.onDie = () => this.win(id, 'chief', c.pos); }
-    const c = this.chiefs[id]; if (c && !c.dead && !c.awake && !G.celeb && Math.hypot(pl.x - c.pos.x, pl.z - c.pos.z) < 14) { c.awake = true; sfx('horn'); G.ui.banner('a chief stands its ground', c.name, 'Throw it onto its back first'); }
+    const c = this.chiefs[id]; if (c && !c.dead && !c.awake && !G.celeb && Math.hypot(pl.x - c.pos.x, pl.z - c.pos.z) < 14) { c.awake = true; sfx('horn'); G.ui.banner('a chief stands its ground', c.name, 'Dodge its charge as it arrives'); }
     if (c && !c.awake) c.stun = 1; // it waits
     if (c && c.dead && !this.done(id, 'chief')) this.win(id, 'chief', c.pos);
     if (this.sky[id]) this.updateSky(id, dt);

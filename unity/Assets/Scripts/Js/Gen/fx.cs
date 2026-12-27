@@ -125,8 +125,10 @@ _ = spawn_19(tp_20, tv_21, (Val)J.O0().Spread(o_45).Put(N.life, ((J.NN(out Val t
 } } }
 return default(Val);
 }
-public static Val updateFx_23(double dt_54) { { double i_56 = 0d;
-for (; (i_56 < MAX_2); i_56++) { { if ((J.N(J.At(life_7, i_56)) <= 0d)) { if (!J.Eq(J.At(dat_5, ((i_56 * 2d) + 1d)), (Val)(0d))) { _ = J.SetK(dat_5, ((i_56 * 2d) + 1d), 0d);
+public static Val updateFx_23(double dt_54) { if (J.T(Lib.Quick_sparks(life_7, dat_5, drag_11, vel_6, grav_9, pos_3, size0_10, maxLife_8, dt_54))) { return default(Val);
+}
+{ double i_56 = 0d;
+for (; (i_56 < 0d); i_56++) { { if ((J.N(J.At(life_7, i_56)) <= 0d)) { if (!J.Eq(J.At(dat_5, ((i_56 * 2d) + 1d)), (Val)(0d))) { _ = J.SetK(dat_5, ((i_56 * 2d) + 1d), 0d);
 _ = J.SetK(dat_5, (i_56 * 2d), 0d);
 }
 continue;

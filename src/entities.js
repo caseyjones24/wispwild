@@ -373,11 +373,11 @@ export class Gloomling {
   }
   step(dx, dz, dt, G, sp) { // one step over the ground, never off the edge or into light
     const p = this.pos, nx = p.x + dx * sp * dt, nz = p.z + dz * sp * dt;
-    if (groundAt(nx, nz, p.y + 1.5) > -1e8 && !G.inLight(nx, nz, 0) && !(this.avoid && this.avoid(nx, nz))) { p.x = nx; p.z = nz; p.y = groundAt(nx, nz, p.y + 1.5); return true; } return false;
+    if (groundAt(nx, nz, p.y + 1.5) > -1e8 && (this.fearless || !G.inLight(nx, nz, 0)) && !(this.avoid && this.avoid(nx, nz))) { p.x = nx; p.z = nz; p.y = groundAt(nx, nz, p.y + 1.5); return true; } return false;
   }
   bonk(G) { // has the lunge met something solid?
-    const p = this.pos; for (const c of colliders) if (!c.camOnly && p.y + 0.4 < c.top && p.y + 1.4 > (c.bottom ?? -1e9) && (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 0.55) ** 2) return true;
-    for (const c of G.platforms) if (c.base !== undefined && p.y + 0.4 < c.top && p.y + 1 > c.base && (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 0.55) ** 2) return true; return false;
+    const p = this.pos; for (const c of colliders) if (!c.camOnly && p.y + 0.4 < c.top && p.y + 1.4 > (c.bottom ?? -1e9) && (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + (this.girth || 0.55)) ** 2) return true;
+    for (const c of G.platforms) if (c.base !== undefined && p.y + 0.4 < c.top && p.y + 1 > c.base && (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + (this.girth || 0.55)) ** 2) return true; return false;
   }
   fight(dt, G) { // returns true while it is busy with you; otherwise it wanders as it always did
     if (this.errand && this.stun <= 0 && this.mode !== 'lunge' && this.mode !== 'down' && this.mode !== 'tell') { const q = this.errand, ex = q.pos.x - this.pos.x, ez = q.pos.z - this.pos.z, e = Math.hypot(ex, ez) || 1; this.atkCd = Math.max(this.atkCd, 0.5); this.obj.rotation.y = Math.atan2(ex, ez); if (e > q.r + 1.1) this.step(ex / e, ez / e, dt, G, 6.5); return true; } // off to stamp out a burning haystack (hotair.js)
@@ -391,18 +391,18 @@ export class Gloomling {
       p.y = gy; if (this.bonk(G)) { p.x -= this.lunge.x * dt; p.z -= this.lunge.z * dt; this.tumble(G, false); return true; }
       if (Math.random() < dt * 40) spawn(v3.set(p.x, p.y + 0.5, p.z), { x: 0, y: 1, z: 0 }, { color: 0xff9a4a, life: 0.35, size: 0.4 });
       if (!G.peace && Math.abs(pl.pos.y - p.y) < 1.7) { const e = Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z);
-        if (pl.dodgeT > 0 && e < 3.9) this.beaten = true; // you moved as it came: it flies past, then trips
+        if (pl.dodgeT > 0 && e < 3.9 + (this.reach || 0)) this.beaten = true; // you moved as it came: it flies past, then trips
         if (this.beaten && e > (this.lastE ?? 99)) { this.tumble(G, true); return true; } this.lastE = e;
-        if (!dk && !this.beaten && e < 1.45 && pl.iframes <= 0) { pl.hurt(p, G); this.mt = 0; } }
+        if (!dk && !this.beaten && e < (this.reach || 1.45) && pl.iframes <= 0) { pl.hurt(p, G); this.mt = 0; } }
       if (this.mt <= 0) { if (this.beaten) { this.tumble(G, true); return true; } this.letGo(G); this.mode = 'rest'; this.mt = 0.7; } return true;
     }
-    const sees = !G.peace && !pl.frozen && Math.abs(tq.y - p.y) < 6 && !G.inLight(tq.x, tq.z, 1.5) && !(G.masked && !dk), light = G.lightPushAt(p.x, p.z);
+    const sees = !G.peace && !pl.frozen && Math.abs(tq.y - p.y) < 6 && (this.fearless || !G.inLight(tq.x, tq.z, 1.5)) && !(G.masked && !dk), light = this.fearless ? null : G.lightPushAt(p.x, p.z);
     if (light || !sees || d > 20) { this.letGo(G); this.mode = 'roam'; return false; }
     if (this.mode === 'roam') { if (d > 16) return false; this.notice(G); }
     const ux = dx / d, uz = dz / d, face = Math.atan2(ux, uz);
     if (this.mode === 'tell') { // crouched and glowing; it stops following you just before it goes, so there is a moment to read
       if (this.mt > 0.14) { this.obj.rotation.y = face; this.lunge.set(ux, 0, uz); } if (Math.random() < dt * 26) spawn(v3.set(p.x + (Math.random() - 0.5) * 1.4, p.y + 0.2, p.z + (Math.random() - 0.5) * 1.4), { x: 0, y: 2.4, z: 0 }, { color: 0xffa04a, life: 0.4, size: 0.3 });
-      if (this.mt <= 0) { this.mode = 'lunge'; this.mt = 0.5; this.beaten = false; this.lastE = 99; this.lunge.setLength(16.5 * slow); sfx('dodge'); } return true;
+      if (this.mt <= 0) { this.mode = 'lunge'; this.mt = 0.5; this.beaten = false; this.lastE = 99; this.lunge.setLength((this.rush || 16.5) * slow); sfx('dodge'); } return true;
     }
     if (this.mode === 'rest') { if (this.mt <= 0) { this.mode = 'stalk'; this.atkCd = 1.1 + Math.random() * 0.8; } return true; }
     // stalking: close in, then circle just out of reach until its turn comes
@@ -453,7 +453,7 @@ Gloomling.prototype.fightPose = function (dt) {
   else if (m === 'rest') sy = 0.85 + Math.sin(this.t * 16) * 0.05;
   else if (m !== 'down') { y = Math.abs(Math.sin(this.t * 6)) * 0.45; sy = 1 + Math.sin(this.t * 12) * 0.08; sxz = 1 / sy; }
   if (this.hopT > 0) y += Math.sin(this.hopT / 0.35 * Math.PI) * 0.9;
-  const down = m === 'down', want = down ? Math.PI : 0; o.rotation.z += (want - o.rotation.z) * Math.min(1, dt * 14); const over = Math.sin(o.rotation.z / 2); if (down) { o.rotation.y += Math.sin(this.t * 14) * 0.05; if (Math.random() < dt * 9) { const a = this.t * 5; spawn(v3.set(p.x + Math.cos(a) * 0.9, p.y + 1.9, p.z + Math.sin(a) * 0.9), { x: 0, y: 0.4, z: 0 }, { color: 0xffe07a, life: 0.5, size: 0.35 }); } }
+  const down = m === 'down', want = down ? Math.PI : 0; o.rotation.z += (want - o.rotation.z) * Math.min(1, dt * 14); const over = Math.sin(o.rotation.z / 2) * o.scale.y; if (down) { o.rotation.y += Math.sin(this.t * 14) * 0.05; if (Math.random() < dt * 9) { const a = this.t * 5; spawn(v3.set(p.x + Math.cos(a) * 0.9, p.y + 1.9, p.z + Math.sin(a) * 0.9), { x: 0, y: 0.4, z: 0 }, { color: 0xffe07a, life: 0.5, size: 0.35 }); } }
   o.position.set(p.x + (Math.random() - 0.5) * shake, p.y + y + over * 1.5, p.z + (Math.random() - 0.5) * shake);
   this.body.scale.set(sxz, sy * (this.hitT > 0 ? 0.6 : 1), m === 'lunge' ? 1.35 : sxz); this.body.position.y = 0.75 * (m === 'tell' ? 0.35 + 0.65 * sy : 1);
   if (this.hitT > 0) this.body.material.emissive.setHex(0xffffff); else this.body.material.emissive.copy(COOL).lerp(WARM, heat * 0.85); this.eyeM.color.copy(EYE).lerp(EYEHOT, heat);

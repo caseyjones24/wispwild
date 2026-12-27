@@ -54,10 +54,10 @@ public static Val m4_39;
 public static Val s3_40;
 public static double LEAVES_41;
 public static readonly Cls Sway_42 = new Cls("Sway");
-static Arr kept236;
 static Arr kept237;
 static Arr kept238;
 static Arr kept239;
+static Arr kept240;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; GRAV_21 = default(double); GRAB_R_22 = default(double); PUMP_23 = default(double); REL_UP_24 = default(double); REGRAB_T_25 = default(double); MAXA_26 = default(double); DAMP_27 = default(double); DAMP_R_28 = default(double); GUST_V_29 = default(double); HANDS_30 = default(double); LEN_V_31 = default(double); ASSIST_32 = default(double); DROP_B_33 = default(double); v3_34 = default(Val); v4_35 = default(Val); v5_36 = default(Val); DOWN_37 = default(Val); q4_38 = default(Val); m4_39 = default(Val); s3_40 = default(Val); LEAVES_41 = default(double); }
@@ -257,7 +257,7 @@ Val pts_106 = J.A();
 for (; (k_117 <= 16d); k_117++) { { _ = J.M(pts_106, N.push, ref S[195], J.C(arch_105, (k_117 / 16d)));
 } } }
 Val curve_107 = (Val)new Three.CatmullRomCurve3(pts_106);
-{ Arr t7 = (kept236 ??= J.It(J.A(J.A(0.9d, 0d), J.A(0.55d, 0.9d), J.A(0.5d, (-0.8d))))); for (int it7 = 0; it7 < t7.n; it7++) { Val rr_118 = J.At(t7.a[it7], 0d);
+{ Arr t7 = (kept237 ??= J.It(J.A(J.A(0.9d, 0d), J.A(0.55d, 0.9d), J.A(0.5d, (-0.8d))))); for (int it7 = 0; it7 < t7.n; it7++) { Val rr_118 = J.At(t7.a[it7], 0d);
 Val off_119 = J.At(t7.a[it7], 1d);
 { Val m_120 = J.C(lv_53, (Val)new Three.Mesh((Val)new Three.TubeGeometry(curve_107, 40d, rr_118, 7d), J.Get(self, N.barkM, ref S[196])));
 _ = J.Set(J.Get(m_120, N.position, ref S[198]), N.z, ref S[199], off_119);
@@ -298,7 +298,7 @@ _ = J.M(g_130, N.add, ref S[256], post_131);
 Val roof_132 = (Val)new Three.Mesh((Val)new Three.ConeGeometry(1.1d, 0.8d, 6d), J.Get(self, N.darkM, ref S[257]));
 _ = J.Set(J.Get(roof_132, N.position, ref S[259]), N.y, ref S[260], 4.6d);
 _ = J.M(g_130, N.add, ref S[261], roof_132);
-{ Arr t11 = (kept237 ??= J.It(J.A(0d, 1d, 2d))); for (int it11 = 0; it11 < t11.n; it11++) { Val k_134 = t11.a[it11];
+{ Arr t11 = (kept238 ??= J.It(J.A(0d, 1d, 2d))); for (int it11 = 0; it11 < t11.n; it11++) { Val k_134 = t11.a[it11];
 { double a_135 = (J.N(k_134) * 2.094d);
 Val r_136 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.05d, 0.05d, 1.3d, 4d), J.Get(self, N.woodM, ref S[262]));
 _ = J.M(J.Get(r_136, N.position, ref S[263]), N.set, ref S[264], (Lib.Cos(a_135) * 0.55d), 3.85d, (Lib.Sin(a_135) * 0.55d));
@@ -333,7 +333,7 @@ u_145 = J.M((Val)new Three.Vector3((J.Xn(e2_142, ref S[328]) - J.Xn(e1_141, ref 
 Val side_146 = (Val)new Three.Vector3((-J.Zn(u_145, ref S[333])), 0d, J.X(u_145, ref S[334]));
 { Arr t14 = J.It(J.A(J.A(e1_141, (-1d)), J.A(e2_142, 1d))); for (int it14 = 0; it14 < t14.n; it14++) { Val p_149 = J.At(t14.a[it14], 0d);
 Val k_150 = J.At(t14.a[it14], 1d);
-{ { Arr t15 = (kept238 ??= J.It(J.A((-1d), 1d))); for (int it15 = 0; it15 < t15.n; it15++) { Val sd_151 = t15.a[it15];
+{ { Arr t15 = (kept239 ??= J.It(J.A((-1d), 1d))); for (int it15 = 0; it15 < t15.n; it15++) { Val sd_151 = t15.a[it15];
 { Val q_152 = J.M(J.M(J.M(p_149, N.clone, ref S[335]), N.addScaledVector, ref S[336], u_145, (J.N(k_150) * 0.8d)), N.addScaledVector, ref S[337], side_146, (J.N(sd_151) * 1.6d));
 _ = J.Set(q_152, N.y, ref S[341], M_world.groundAt_143(J.Xn(q_152, ref S[338]), J.Zn(q_152, ref S[339]), (J.Yn(q_152, ref S[340]) + 4d)));
 Val post_153 = J.C(lv_53, (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.2d, 0.26d, 6.6d, 6d), J.Get(self, N.woodM, ref S[342])));
@@ -526,7 +526,7 @@ _ = J.Set(J.Get(m_232, N.position, ref S[641]), N.y, ref S[642], (-0.46d));
 _ = J.Set(m_232, N.castShadow, ref S[644], J.Set(m_232, N.receiveShadow, ref S[643], true));
 _ = J.M(g_230, N.add, ref S[645], m_232);
 _ = J.Set(J.Get(g_230, N.rotation, ref S[649]), N.y, ref S[650], Lib.Atan2(J.Xn(u_231, ref S[647]), J.Zn(u_231, ref S[648])));
-{ Arr t44 = (kept239 ??= J.It(J.A((-1d), 1d))); for (int it44 = 0; it44 < t44.n; it44++) { Val sd_233 = t44.a[it44];
+{ Arr t44 = (kept240 ??= J.It(J.A((-1d), 1d))); for (int it44 = 0; it44 < t44.n; it44++) { Val sd_233 = t44.a[it44];
 { Val r_234 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.04d, 0.04d, 1.2d, 4d), J.Get(self, N.vineM, ref S[651]));
 _ = J.M(J.Get(r_234, N.position, ref S[652]), N.set, ref S[653], 0d, (-0.2d), (J.N(sd_233) * 1d));
 _ = J.Set(J.Get(r_234, N.rotation, ref S[655]), N.x, ref S[656], (J.N(sd_233) * 0.9d));
