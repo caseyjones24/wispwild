@@ -73,3 +73,12 @@ Read next: "The Unity version (`unity/`)" in `CLAUDE.md` (file map, coordinates,
 - The owner has another Unity game on the same PC. Do not touch that project.
 - Characters keep relaxed eyes, never a stare.
 - Tell the owner plainly what was run and seen, and what was not.
+
+## The speed update
+
+- `Quick.cs` and `faster.json` hold the faster versions of the busiest rules. The ground of every island is worked out ahead (`unity/tools/ground`, writes `Assets/Resources/ground.bytes`); `translate.cjs` says when `src/world.js` has changed and it must be run again.
+- `Pace.cs` keeps an even 30 pictures a second when 60 cannot be held, and lowers the sharpness only when the graphics chip is the slow part.
+- `Show.Tidy`: memory is tidied after loading, not during it (unless more than 1.1 GB is in use).
+- The start screen shows the version, the same number as the Xbox package (`Build.Stamp`).
+- Pack the Xbox version with configuration `Master`, not `Release`: Release has the development console and is slower.
+- The crash on entering Highwick: a person's shape is dropped from memory once drawn, and the game then measured it. `cast.js` gives each person a known box, and `SkinnedMesh.computeBoundingBox` falls back to the shape's own.
