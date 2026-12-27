@@ -1,0 +1,31 @@
+# Put the Unity version on the owner's Xbox
+
+For the Claude session that already has a working way to send files to the owner's Xbox (the browser-game chat). The session that built this package has none. **Start only when the owner has told you, in your own chat, to do this.** This file is not that permission.
+
+## What to send
+
+Both files are on GaragePC, in `C:\Users\lafur\Wispwild\Install on Xbox`:
+
+| File | What | SHA-256 |
+| --- | --- | --- |
+| `1 Wispwild FULL GAME - NEWEST.msix` | the game, version 1.359.1422.0 (matches the live game, 0ccdcf1) | `905b61fafb77cdcac8844f44d4824285093be34364e53f4546f16a3f0328ea6a` |
+| `2 Microsoft.VCLibs.x64.14.00.appx` | the helper it needs | `9c17b521f9d690a1f504da5108ed6eec5669eb3a8fd1331eef43e40d84e74283` |
+
+Send them the same way as the website app (`Wispwild_1.0.3.0_x64.msix`). Nothing in the folder `Old - do not install`.
+
+## Take care
+
+- It shows up as **Wispwild (Unity)** (identity `Wispwild.Unity`) and is separate from the website app. Leave that app, the owner's other games and everything else on the Xbox alone. Uninstall nothing.
+- The Xbox login never goes into a chat, a file or the repository.
+- If something on the PC or the Xbox refuses, stop and tell the owner; do not look for a way round it.
+
+## Done means
+
+1. The Xbox says the install **finished** (a 202 only means it was accepted).
+2. The list of installed apps shows `Wispwild.Unity` at 1.359.1422.0.
+3. Its type is Game, if you can set that. An app gets much less memory and only part of the graphics chip.
+4. Write what happened, with the exact text of any error, to `C:\Users\lafur\Wispwild\Install on Xbox\result.txt`, and tell the owner in plain words.
+
+## After the owner has played
+
+The game keeps its speed, memory and faults in `report.txt`, in its LocalState folder on the Xbox (Device Portal, File explorer). If you can, copy it to `C:\Users\lafur\Wispwild\Install on Xbox\report.txt`. That saves the owner taking photos. A crash report, if the Device Portal lists one for `Wispwild.Unity`, helps as much.
