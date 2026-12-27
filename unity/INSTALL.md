@@ -11,7 +11,7 @@ Both files are on GaragePC, in `C:\Users\lafur\Wispwild\Install on Xbox`:
 | `1 Wispwild FULL GAME - NEWEST.msix` | the game, version 1.359.1422.0 (matches the live game, 0ccdcf1) | `905b61fafb77cdcac8844f44d4824285093be34364e53f4546f16a3f0328ea6a` |
 | `2 Microsoft.VCLibs.x64.14.00.appx` | the helper it needs | `9c17b521f9d690a1f504da5108ed6eec5669eb3a8fd1331eef43e40d84e74283` |
 
-Send them the same way as the website app (`Wispwild_1.0.3.0_x64.msix`). Nothing in the folder `Old - do not install`.
+Send them the same way as the website app (`Wispwild_1.0.3.0_x64.msix`). **Not** `1 Wispwild FULL GAME.msix`, which lies in the same folder and is the old game (1.359.1029.0), and nothing in `Older small versions`.
 
 ## Take care
 
