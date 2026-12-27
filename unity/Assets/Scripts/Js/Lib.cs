@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 namespace Wisp.Js {
   public sealed class Arr : Native {
     public Val[] a; public int n; public Arr(Val[] v) { a = v; n = v.Length; } public Arr(Val[] v, int n) { a = v; this.n = n; }
+    public void Room(int more) { if (n + more > a.Length) Array.Resize(ref a, n + more); }
     public Arr Add(Val v) { if (n == a.Length) Array.Resize(ref a, Math.Max(4, n * 2)); a[n++] = v; return this; }
     public Arr AddAll(Val v) { var w = J.It(v); int m = w.n; if (n + m > a.Length) Array.Resize(ref a, n == 0 ? m : Math.Max(n + m, n * 2)); Array.Copy(w.a, 0, a, n, m); n += m; return this; }
     public void Put(int i, Val v) { while (n <= i) Add(default); a[i] = v; }

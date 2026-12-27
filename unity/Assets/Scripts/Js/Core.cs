@@ -30,7 +30,8 @@ namespace Wisp.Js {
     public const int Acc = 1 << 30; // a field that is worked out by a getter
     public readonly Cls cls; public readonly Shape up; public readonly int key, n; Dictionary<int, Shape> next; Dictionary<int, int> index; int asked; public Val[] named; public byte simple;
     public Shape(Cls cls) { this.cls = cls; key = -1; }
-    Shape(Shape up, int key) { cls = up.cls; this.up = up; this.key = key; n = up.n + 1; }
+    public readonly Shape first; public int most; // of things that begin with the same field, how many fields the largest came to have: room is made for that at once
+    Shape(Shape up, int key) { cls = up.cls; this.up = up; this.key = key; n = up.n + 1; first = up.up == null ? this : up.first; }
     public Shape Add(int k) { next ??= new Dictionary<int, Shape>(); if (!next.TryGetValue(k, out var s)) next[k] = s = new Shape(this, k); return s; }
     // The same through a small table of the last answers: the places in the code that see many kinds of thing come here for each of them.
     readonly long[] memo = new long[16]; public int Quick(int k) { long m = memo[k & 15]; if ((int)(m >> 32) == k + 1) return (int)m; int at = Find(k); memo[k & 15] = (long)(k + 1) << 32 | (uint)at; return at; }
@@ -50,7 +51,7 @@ namespace Wisp.Js {
 
     int Own(int id) => shape != null ? shape.Find(id) : map != null && map.TryGetValue(id, out int at) ? at : -1;
     void ToTable() { map = new Dictionary<int, int>(); order = new List<int>(); var k = shape.Keys(); for (int i = 0; i < k.Length; i++) { map[k[i]] = i; order.Add(k[i]); } shape = null; }
-    void Append(int id, Val v, bool table) { named = null; int n; if (shape != null && table && shape.n >= 24 && cls == null) ToTable(); if (shape != null) { n = shape.n; shape = shape.Add(id); } else { map ??= new Dictionary<int, int>(); order ??= new List<int>(); n = order.Count; map[id] = n; order.Add(id); } if (slots.Length <= n) Array.Resize(ref slots, Math.Max(4, n + (n >> 1) + 1)); slots[n] = v; }
+    void Append(int id, Val v, bool table) { named = null; int n; if (shape != null && table && shape.n >= 24 && cls == null) ToTable(); if (shape != null) { n = shape.n; shape = shape.Add(id); } else { map ??= new Dictionary<int, int>(); order ??= new List<int>(); n = order.Count; map[id] = n; order.Add(id); } if (slots.Length <= n) Array.Resize(ref slots, Math.Max(Math.Max(4, n + (n >> 1) + 1), shape != null ? Math.Min(shape.first.most, n == 0 ? 16 : 64) : 0)); if (shape != null && shape.first.most <= n) shape.first.most = n + 1; slots[n] = v; }
 
     // A field, the slow way: own, then a getter, then the class.
     public virtual Val Get(int id) { int at = Own(id); if (at >= 0) return slots[at]; at = Own(id | Shape.Acc); if (at >= 0) { var g = ((Accessor)slots[at].o).get; return g != null ? g.Call(this) : default; } if (cls != null) { if (cls.FindMethod(id, out var m)) return m; var g = cls.FindGetter(id); if (g != null) return g.Call(this); if (id == N.constructor) return cls; } return default; }

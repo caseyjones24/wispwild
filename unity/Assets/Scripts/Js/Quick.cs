@@ -96,6 +96,14 @@ namespace Wisp.Js {
     static Val Corners(uint[] l) { uint most = 0; foreach (var x in l) if (x > most) most = x; if (most >= 65535) { var w = new U32(0); w.a = l; w.n = l.Length; return new Three.Uint32BufferAttribute(w, 1); } var s = new U16(l.Length); for (int i = 0; i < l.Length; i++) s.a[i] = (ushort)l[i]; return new Three.Uint16BufferAttribute(s, 1); }
 
     // egg of beasts.js: most of every body that lives.
+    // the skin of a limb, horn or neck (tube of beasts.js)
+    public static Val Quick_tube(Val curve, Val steps, Val sides, Val rads, Val ring, Val pos, Val idx) { var cv = (Three.Curve)curve.o; int n = (int)J.N(steps), S = (int)J.N(sides), W = S + 1; var rd = (Arr)rads.o; var f = ring.o as Fn; Arr p = (Arr)pos.o, x = (Arr)idx.o; Three.Vector3 T = new Three.Vector3(), Q = new Three.Vector3(1, 0, 0), B = new Three.Vector3(), c = new Three.Vector3();
+      var ca = new double[W]; var sa = new double[W]; for (int s = 0; s <= S; s++) { double a = (double)s / S * (Math.PI * 2); ca[s] = Cos(a); sa[s] = Sin(a); }
+      p.Room((n + 1) * W * 3); x.Room(n * S * 6);
+      for (int i = 0; i <= n; i++) { double t = (double)i / n, e = Math.Min(1, Math.Min(t, 1 - t) * n / 2); cv.Spot(t, c); cv.Tangent(t, T); Q.addScaledVector(T, -Q.dot(T)); if (Q.lengthSq() < 1e-6) Q.set(0, 0, 1).addScaledVector(T, -T.z); Q.normalize(); B.crossVectors(T, Q);
+        double q = t * (rd.n - 1), k = Math.Min(rd.n - 2, Math.Floor(q)); double Rad(double at) => at >= 0 && at < rd.n ? J.N(rd.a[(int)at]) : double.NaN; double r = Rad(k) + (Rad(k + 1) - Rad(k)) * (q - k); r *= Math.Sqrt(1 - (1 - e) * (1 - e)) * 0.98 + 0.02; if (f != null) r *= J.N(f.Call(default, t));
+        for (int s = 0; s <= S; s++) { p.Add(c.x + (Q.x * ca[s] + B.x * sa[s]) * r); p.Add(c.y + (Q.y * ca[s] + B.y * sa[s]) * r); p.Add(c.z + (Q.z * ca[s] + B.z * sa[s]) * r); } }
+      for (int i = 0; i < n; i++) for (int s = 0; s < S; s++) { int a = i * W + s, b = a + W; x.Add(a); x.Add(a + 1); x.Add(b); x.Add(a + 1); x.Add(b + 1); x.Add(b); } return default; }
     public static Val Quick_egg(Val at, double rx, double ry, double rz, Val bend, Val squared) { double sq = J.N(squared); var p = ((F32)((Three.BufferAttribute)at.o).array).a; var f = bend.o as Fn; Three.Vector3 u = new Three.Vector3(), v = new Three.Vector3();
       for (int i = 0; i + 2 < p.Length; i += 3) { u.x = p[i]; u.y = p[i + 1]; u.z = p[i + 2]; double k = sq == 2 ? 1 : Math.Pow(Math.Pow(Math.Abs(u.x), sq) + Math.Pow(Math.Abs(u.y), sq) + Math.Pow(Math.Abs(u.z), sq), -1 / sq); v.x = u.x * k * rx; v.y = u.y * k * ry; v.z = u.z * k * rz; if (f != null) f.Call(default, v, u); p[i] = (float)v.x; p[i + 1] = (float)v.y; p[i + 2] = (float)v.z; } return default; }
 

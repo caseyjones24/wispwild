@@ -49,6 +49,13 @@ namespace Wisp {
     static void Clear() { All.Again(); Lib.Forget(); Page.Forget(); Js.AudioContext.Install(); scene = null; shown = null; camera = null; asked = false; lock (gone) gone.Clear(); afresh = true; } static bool afresh;
 
     // ---------- Unity's side ----------
+    // Building a world makes over a gigabyte of short-lived things. Tidying memory up in between took about a sixth of the loading time, so it waits until the end.
+    static void Tidy(bool was) {
+#if !UNITY_EDITOR
+      var want = Playing || GC.GetTotalMemory(false) >> 20 > 1100 ? UnityEngine.Scripting.GarbageCollector.Mode.Enabled : UnityEngine.Scripting.GarbageCollector.Mode.Disabled; if (UnityEngine.Scripting.GarbageCollector.GCMode != want) UnityEngine.Scripting.GarbageCollector.GCMode = want; if (Playing && !was) GC.Collect();
+#endif
+    }
+
     void Update() {
       if (waiting) { bool ok = Playing ? done.Wait(250) : done.Wait(0); if (!ok) return; waiting = false; Take(); }
       if (dirty) Save(); Controls.Read(); Rumble(); double d = Step > 0 ? Step * 1000 : Math.Min(0.25, Time.unscaledDeltaTime) * 1000; ms = d; asked = false; waiting = true; go.Release();
@@ -56,7 +63,7 @@ namespace Wisp {
     public static string Loading { get { lock (marks) return string.Join(", ", marks) + " | " + (Lib.Saves.kept.TryGetValue("wispwild-report", out var s) ? s : ""); } } // what the game itself wrote down about its last start
     public static bool Ahead; // on: the game works out the next moment while Unity draws this one. Faster on many slow cores, a frame later on the screen
     void Take() {
-      if (afresh) { afresh = false; Stage.Clear(); PageView.Clear(); } bool was = Playing; Playing = Page.It.Get(N.__G).o is Obj g && J.T(g.Get(N.ready)); if (Playing && !was) Mark("playing"); lock (gone) { gone2.AddRange(gone); gone.Clear(); } foreach (var x in gone2) { if (x is Three.Material m) Paint.Gone(m); else if (x is Three.Texture t) Pictures.Gone(t); } gone2.Clear();
+      if (afresh) { afresh = false; Stage.Clear(); PageView.Clear(); } bool was = Playing; Playing = Page.It.Get(N.__G).o is Obj g && J.T(g.Get(N.ready)); if (Playing && !was) Mark("playing"); Tidy(was); lock (gone) { gone2.AddRange(gone); gone.Clear(); } foreach (var x in gone2) { if (x is Three.Material m) Paint.Gone(m); else if (x is Three.Texture t) Pictures.Gone(t); } gone2.Clear();
       if (asked && scene != null) { asked = false; long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); try { Picture.Draw(scene, shown, camera); } catch (Exception e) { Fault(e); } StageMs = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; }
       PageView.Take(); After?.Invoke(); }
 
