@@ -82,9 +82,9 @@ _ = J.Set(self, N.stage, ref S[2], 0d);
 _ = J.Set(self, N.stacks, ref S[3], J.A());
 _ = J.Set(self, N.lit, ref S[4], 0d);
 Val s_24 = J.Get(G_23, N.scene, ref S[5]);
-c_25 = M_world.P_139((Val)("main"), 0d, 0d, 0d);
+c_25 = M_world.P_145((Val)("main"), 0d, 0d, 0d);
 at_26 = J.F3((_2, x_29, z_30, p2_2) => { Val up_31 = J.Def(p2_2) ? p2_2 : (Val)(0d);
-double y_32 = M_world.groundAt_137(J.N(J.Add(J.X(c_25, ref S[6]), x_29)), J.N(J.Add(J.Z(c_25, ref S[7]), z_30)), 60d);
+double y_32 = M_world.groundAt_143(J.N(J.Add(J.X(c_25, ref S[6]), x_29)), J.N(J.Add(J.Z(c_25, ref S[7]), z_30)), 60d);
 return (Val)new Three.Vector3(J.Add(J.X(c_25, ref S[8]), x_29), J.Add((Val)(y_32), up_31), J.Add(J.Z(c_25, ref S[9]), z_30));
 });
 _ = J.Set(self, N.straw, ref S[10], (Val)new Three.MeshLambertMaterial(J.O(L7, 14726216d, 4862472d)));
@@ -99,7 +99,7 @@ return default(Val);
 { Arr t2 = J.It(STACKS_16); for (int it2 = 0; it2 < t2.n; it2++) { Val o_36 = t2.a[it2];
 { _ = J.Set(J.M(self, N.stack, ref S[31], J.C(at_26, J.X(o_36, ref S[32]), J.Z(o_36, ref S[33])), J.Get(o_36, N.size, ref S[34]), J.Get(o_36, N.rise, ref S[35]), true), N.thorns, ref S[36], !!J.T(J.Get(o_36, N.thorns, ref S[30])));
 } } }
-_ = J.M(self, N.stack, ref S[37], M_world.P_139((Val)("perch"), 0d, 0d, 0d), "m", 28d, true);
+_ = J.M(self, N.stack, ref S[37], M_world.P_145((Val)("perch"), 0d, 0d, 0d), "m", 28d, true);
 { Val q_37 = J.C(at_26, 13d, 47d);
 double h_38 = 7.5d;
 Val m_39 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(4d, 4.6d, (h_38 + 2d), 12d), J.Get(self, N.stone, ref S[38]));
@@ -333,12 +333,12 @@ public static Val HotAir_22_foesUpdate(Val self, Val dt_100) { Val G_101 = J.Get
 { Arr t37 = J.It(J.Get(self, N.foes, ref S[497])); for (int it37 = 0; it37 < t37.n; it37++) { Val g_102 = t37.a[it37];
 { if (!J.Eq(J.Get(g_102, N.rocket, ref S[498]), default(Val))) { if (J.T(J.Get(g_102, N.dead, ref S[499]))) { continue;
 }
-_ = J.Set(g_102, N.rocket, ref S[501], (J.Gn(g_102, N.rocket, ref S[500]) - J.N(dt_100)));
+_ = J.Set(g_102, N.rocket, ref S[501], (J.N(J.Get(g_102, N.rocket, ref S[500])) - J.N(dt_100)));
 { double i_103 = 0d;
 for (; (i_103 < 3d); i_103++) { { _ = M_fx.spawn_19(J.Get(g_102, N.pos, ref S[502]), J.O(L12, ((Lib.Random() - 0.5d) * 3d), (-2d), ((Lib.Random() - 0.5d) * 3d)), J.O(L13, (J.T(i_103) ? 16752704d : 16769168d), 0.6d, 0.6d));
 } } }
 _ = J.Set(J.Tmp(out Val t38, J.Get(J.Get(g_102, N.obj, ref S[503]), N.rotation, ref S[504])), N.x, ref S[506], (J.Xn(t38, ref S[505]) + (J.N(dt_100) * 16d)));
-if ((J.Gn(g_102, N.rocket, ref S[508]) <= 0d)) { _ = J.Set(g_102, N.reward, ref S[509], 5d);
+if ((J.N(J.Get(g_102, N.rocket, ref S[508])) <= 0d)) { _ = J.Set(g_102, N.reward, ref S[509], 5d);
 _ = J.M(g_102, N.die, ref S[510], G_101, false);
 }
 continue;

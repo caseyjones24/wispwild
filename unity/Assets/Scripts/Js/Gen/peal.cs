@@ -29,7 +29,7 @@ public static Val TUNE_20;
 public static Val KITE_21;
 public static Val RUNS_22;
 public static readonly Cls Peal_24 = new Cls("Peal");
-static Arr kept156;
+static Arr kept193;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_14 = default(Val); w_15 = default(Val); REACH_16 = default(double); ZIP_17 = default(double); NEED_18 = default(double); WAVE_19 = default(double); TUNE_20 = default(Val); KITE_21 = default(Val); RUNS_22 = default(Val); }
@@ -88,7 +88,7 @@ _ = J.Set(self, N.S, ref S[8], (J.T(out Val t1, J.Get(J.Get(G_39, N.state, ref S
 _ = J.Set(self, N.chain, ref S[9], J.A());
 _ = J.Set(self, N.zip, ref S[10], Val.Null);
 _ = J.Set(self, N.aim, ref S[11], Val.Null);
-c_40 = J.Set(self, N.c, ref S[12], M_world.P_139((Val)("gale"), 0d, 0d, 0d));
+c_40 = J.Set(self, N.c, ref S[12], M_world.P_145((Val)("gale"), 0d, 0d, 0d));
 _ = J.Set(c_40, N.y, ref S[13], 8d);
 _ = J.Set(self, N.bells, ref S[14], J.A());
 mat_41 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L1, true, Three.DoubleSide)));
@@ -406,7 +406,7 @@ _ = J.Set(h_151, N.awake, ref S[470], true);
 _ = J.Set(S_152, N.chimes, ref S[471], J.A(1d, 1d, 1d));
 _ = J.M(h_151, N.setProgress, ref S[472], 3d);
 _ = J.Set(S_152, N.heart4, ref S[473], true);
-{ Arr t41 = (kept156 ??= J.It(J.A((-24d), (-12d), 0d, 4d, 7d, 12d))); for (int it41 = 0; it41 < t41.n; it41++) { Val k_153 = t41.a[it41];
+{ Arr t41 = (kept193 ??= J.It(J.A((-24d), (-12d), 0d, 4d, 7d, 12d))); for (int it41 = 0; it41 < t41.n; it41++) { Val k_153 = t41.a[it41];
 { _ = M_audio.bell_26(k_153, 1.4d);
 } } }
 _ = M_audio.sfx_20((Val)("heart"), 1d);

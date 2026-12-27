@@ -92,7 +92,7 @@ return (Val)new Three.Vector2(r_53, y_54); }));
 Val m_50 = J.C(lv_25, (Val)new Three.Mesh((Val)new Three.LatheGeometry(prof_49, 14d), barkM_27));
 _ = J.M(J.Get(m_50, N.position, ref S[24]), N.copy, ref S[25], J.C(at_30, 0d, 0d, y0_24));
 _ = J.Set(m_50, N.castShadow, ref S[27], J.Set(m_50, N.receiveShadow, ref S[26], true));
-_ = J.M(M_world.colliders_146, N.push, ref S[28], J.O(L3, J.X(J.Get(m_50, N.position, ref S[29]), ref S[30]), J.Z(J.Get(m_50, N.position, ref S[31]), ref S[32]), (TR_17 + 0.4d), ((y0_24 + TOP_13) - 0.4d)));
+_ = J.M(M_world.colliders_152, N.push, ref S[28], J.O(L3, J.X(J.Get(m_50, N.position, ref S[29]), ref S[30]), J.Z(J.Get(m_50, N.position, ref S[31]), ref S[32]), (TR_17 + 0.4d), ((y0_24 + TOP_13) - 0.4d)));
 { double k_55 = 0d;
 for (; (k_55 < 7d); k_55++) { { double an_56 = (((k_55 / 7d) * 6.283d) + 0.3d);
 Val r0_57 = J.M(J.C(at_30, 0d, 0d, y0_24), N.add, ref S[33], (Val)new Three.Vector3((Lib.Cos(an_56) * (TR_17 + 1d)), 0.4d, (Lib.Sin(an_56) * (TR_17 + 1d))));
@@ -135,7 +135,7 @@ _ = J.Set(self, N.heatT, ref S[72], 0d);
 Val A_68 = J.C(at_30, (-7d), (-3.3d), (y0_24 + 21d));
 _ = limb_32(J.C(at_30, ((-TR_17) + 0.5d), (-1.6d), (y0_24 + 19.5d)), J.M(J.M(A_68, N.clone, ref S[73]), N.setY, ref S[74], (J.Yn(A_68, ref S[75]) + 0.4d)), 0.6d);
 _ = J.Set(self, N.vine, ref S[77], J.M(W_22, N.liana, ref S[76], "OV", A_68, 3d, J.O(L6, 3d, 3d, 9d)));
-_ = J.M(M_world.colliders_146, N.push, ref S[78], J.O(L3, J.X(bp_66, ref S[79]), J.Z(bp_66, ref S[80]), 0.7d, ((y0_24 + F1_11) + 1.1d)));
+_ = J.M(M_world.colliders_152, N.push, ref S[78], J.O(L3, J.X(bp_66, ref S[79]), J.Z(bp_66, ref S[80]), 0.7d, ((y0_24 + F1_11) + 1.1d)));
 }
 Val f2_34 = J.Set(self, N.f2, ref S[81], J.C(at_30, 0d, (-13d), (y0_24 + F2_12)));
 _ = deck_31(f2_34, (y0_24 + F2_12), R2_15);

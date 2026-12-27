@@ -28,7 +28,7 @@ public static double R2_9;
 public static double RT_10;
 public static double CORE_11;
 public static readonly Cls Spin_12 = new Cls("Spin");
-static Arr kept196;
+static Arr kept233;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; F1_5 = default(double); F2_6 = default(double); TOP_7 = default(double); R1_8 = default(double); R2_9 = default(double); RT_10 = default(double); CORE_11 = default(double); }
@@ -94,7 +94,7 @@ for (; (y_51 < TOP_7); _ = (y_51 += 6d)) { { double w_52 = (3.4d - ((y_51 / TOP_
 for (; (k_53 < 4d); k_53++) { { _ = beam_24(foot_45(k_53, (y0_16 + y_51), w_52), foot_45(((k_53 + 1d) % 4d), (y0_16 + y_51), w_52), 0.3d, default(Val));
 } } }
 } } }
-_ = J.M(M_world.colliders_146, N.push, ref S[31], J.O(L3, J.X(c_43, ref S[32]), J.Z(c_43, ref S[33]), CORE_11, ((y0_16 + TOP_7) - 0.5d)));
+_ = J.M(M_world.colliders_152, N.push, ref S[31], J.O(L3, J.X(c_43, ref S[32]), J.Z(c_43, ref S[33]), CORE_11, ((y0_16 + TOP_7) - 0.5d)));
 Val wheel_46 = J.Set(self, N.wheel, ref S[34], J.C(lv_17, (Val)new Three.Mesh((Val)new Three.TorusGeometry(3.2d, 0.25d, 6d, 24d), ironM_21)));
 _ = J.M(J.Get(wheel_46, N.position, ref S[35]), N.copy, ref S[36], J.C(at_22, 0d, 0d, ((y0_16 + TOP_7) + 3.6d)));
 _ = J.Set(J.Get(wheel_46, N.rotation, ref S[42]), N.y, ref S[43], Lib.Atan2(J.Xn(J.Get(self, N.side, ref S[38]), ref S[39]), J.Zn(J.Get(self, N.side, ref S[40]), ref S[41])));
@@ -103,7 +103,7 @@ for (; (k_54 < 6d); k_54++) { { Val sp_55 = (Val)new Three.Mesh((Val)new Three.B
 _ = J.Set(J.Get(sp_55, N.rotation, ref S[45]), N.z, ref S[46], ((k_54 / 6d) * Math.PI));
 _ = J.M(wheel_46, N.add, ref S[47], sp_55);
 } } }
-{ Arr t3 = (kept196 ??= J.It(J.A((-1d), 1d))); for (int it3 = 0; it3 < t3.n; it3++) { Val e_56 = t3.a[it3];
+{ Arr t3 = (kept233 ??= J.It(J.A((-1d), 1d))); for (int it3 = 0; it3 < t3.n; it3++) { Val e_56 = t3.a[it3];
 { _ = beam_24(J.C(at_22, (J.N(e_56) * 1.6d), 0d, (y0_16 + TOP_7)), J.C(at_22, 0d, 0d, ((y0_16 + TOP_7) + 3.6d)), 0.3d, darkM_20);
 } } }
 }

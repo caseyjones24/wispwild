@@ -118,7 +118,7 @@ double x_39 = (J.Xn(F_24, ref S[67]) + (Lib.Cos(an_38) * 12.6d));
 double z_40 = (J.Zn(F_24, ref S[68]) + (Lib.Sin(an_38) * 12.6d));
 Val c_41 = J.C(lv_20, (Val)new Three.Mesh((Val)new Three.ConeGeometry(1.1d, (F1_9 + 3d), 4d), sandM_22));
 _ = J.M(J.Get(c_41, N.position, ref S[69]), N.set, ref S[70], x_39, (y0_17 + ((F1_9 + 3d) / 2d)), z_40);
-_ = J.M(M_world.colliders_146, N.push, ref S[71], J.O(L8, x_39, z_40, 1.1d, ((y0_17 + F1_9) + 2d)));
+_ = J.M(M_world.colliders_152, N.push, ref S[71], J.O(L8, x_39, z_40, 1.1d, ((y0_17 + F1_9) + 2d)));
 } } }
 double a0_25 = (Lib.Atan2((-J.Zn(dir_18, ref S[72])), (-J.Xn(dir_18, ref S[73]))) + 0.5d);
 _ = J.Set(self, N.steps, ref S[74], J.A());
@@ -140,7 +140,7 @@ _ = J.M(J.Get(m_50, N.scale, ref S[88]), N.set, ref S[89], 3.4d, (2.4d + (J.N(i_
 _ = J.M(J.Get(m_50, N.position, ref S[90]), N.set, ref S[91], J.X(mid_49, ref S[92]), (y0_17 + ((2.4d + (J.N(i_48) * 1.6d)) * 0.5d)), J.Z(mid_49, ref S[93]));
 _ = J.Set(m_50, N.castShadow, ref S[94], true);
 Val col_51 = J.O(L10, J.X(mid_49, ref S[95]), J.Z(mid_49, ref S[96]), 2.6d, ((y0_17 + 2.4d) + (J.N(i_48) * 3.2d)), (y0_17 - 1d));
-_ = J.M(M_world.colliders_146, N.push, ref S[97], col_51);
+_ = J.M(M_world.colliders_152, N.push, ref S[97], col_51);
 return J.O(L11, i_48, m_50, col_51, (Val)new Three.Vector3(J.X(mid_49, ref S[98]), (y0_17 + 1d), J.Z(mid_49, ref S[99])));
 })));
 _ = J.Set(self, N.shelves, ref S[101], J.A());
@@ -175,8 +175,8 @@ return default(Val);
 }
 public static Val Pyramid_14_blow(Val self, Val d_67, Val quiet_68) { _ = J.SetK(J.Get(J.Get(self, N.S, ref S[144]), N.drifts, ref S[145]), J.Get(d_67, N.i, ref S[143]), 1d);
 _ = J.Set(J.Get(d_67, N.m, ref S[147]), N.visible, ref S[148], false);
-double i_69 = J.N(J.M(M_world.colliders_146, N.indexOf, ref S[149], J.Get(d_67, N.col, ref S[150])));
-if ((i_69 >= 0d)) { _ = J.M(M_world.colliders_146, N.splice, ref S[151], i_69, 1d);
+double i_69 = J.N(J.M(M_world.colliders_152, N.indexOf, ref S[149], J.Get(d_67, N.col, ref S[150])));
+if ((i_69 >= 0d)) { _ = J.M(M_world.colliders_152, N.splice, ref S[151], i_69, 1d);
 }
 { Arr t14 = J.It(J.M(J.Get(self, N.steps, ref S[152]), N.slice, ref S[153], (J.N(J.Get(d_67, N.i, ref S[154])) * 3d), ((J.N(J.Get(d_67, N.i, ref S[155])) * 3d) + 3d))); for (int it14 = 0; it14 < t14.n; it14++) { Val s_71 = t14.a[it14];
 { _ = J.Set(J.Get(s_71, N.m, ref S[157]), N.visible, ref S[158], true);

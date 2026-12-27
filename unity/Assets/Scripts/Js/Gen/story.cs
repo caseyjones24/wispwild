@@ -102,7 +102,7 @@ for (; (i_36 < J.N(J.Get(p_33, N.count, ref S[26]))); i_36++) { { _ = J.M(p_33, 
 _ = J.M(geo_32, N.computeVertexNormals, ref S[30]);
 _ = J.Set(self, N.pages, ref S[57], J.M(Lib.Object_keys(PAGES_14), N.map, ref S[31], J.F1((_5, id_37) => { Val h_38 = J.GetK(J.Get(G_26, N.heartOf, ref S[32]), id_37);
 Val at_39 = J.M(J.M(J.Get(h_38, N.pos, ref S[33]), N.clone, ref S[34]), N.add, ref S[35], (Val)new Three.Vector3((-3.2d), 0d, (-2.6d)));
-_ = J.Set(at_39, N.y, ref S[42], Lib.Max((J.Yn(J.Get(h_38, N.pos, ref S[36]), ref S[37]) + 0.4d), M_world.groundAt_137(J.Xn(at_39, ref S[38]), J.Zn(at_39, ref S[39]), (J.Yn(J.Get(h_38, N.pos, ref S[40]), ref S[41]) + 2d))));
+_ = J.Set(at_39, N.y, ref S[42], Lib.Max((J.Yn(J.Get(h_38, N.pos, ref S[36]), ref S[37]) + 0.4d), M_world.groundAt_143(J.Xn(at_39, ref S[38]), J.Zn(at_39, ref S[39]), (J.Yn(J.Get(h_38, N.pos, ref S[40]), ref S[41]) + 2d))));
 Val g_40 = (Val)new Three.Group();
 _ = J.M(J.Get(g_40, N.position, ref S[43]), N.copy, ref S[44], at_39);
 Val m_41 = (Val)new Three.Mesh(geo_32, paper_31);
@@ -221,10 +221,10 @@ _ = M_fx.burst_22(J.Get(J.Get(w_82, N.obj, ref S[176]), N.position, ref S[177]),
 c_83 = J.Get(J.Get(G_69, N.keeper, ref S[179]), N.pos, ref S[180]);
 m_84 = J.M(J.M(pl_70, N.clone, ref S[181]), N.lerp, ref S[182], c_83, 0.5d);
 d_85 = J.M((Val)new Three.Vector3((J.Xn(c_83, ref S[183]) - J.Xn(pl_70, ref S[184])), 0d, (J.Zn(c_83, ref S[185]) - J.Zn(pl_70, ref S[186]))), N.normalize, ref S[187]);
-Val far_86(Val q_89) => Lib.Math_minN(J.A0().Add(9d).AddAll(J.M(J.M(M_world.colliders_146, N.filter, ref S[188], J.F1((_24, o_90) => (Val)((J.N(J.Get(o_90, N.top, ref S[191])) > (J.Yn(c_83, ref S[192]) + 1d))))), N.map, ref S[193], J.F1((_25, o_91) => (Val)((Lib.Hypot((J.Xn(o_91, ref S[194]) - J.Xn(q_89, ref S[195])), (J.Zn(o_91, ref S[196]) - J.Zn(q_89, ref S[197]))) - J.Gn(o_91, N.r, ref S[198])))))));
+Val far_86(Val q_89) => Lib.Math_minN(J.A0().Add(9d).AddAll(J.M(J.M(M_world.colliders_152, N.filter, ref S[188], J.F1((_24, o_90) => (Val)((J.N(J.Get(o_90, N.top, ref S[191])) > (J.Yn(c_83, ref S[192]) + 1d))))), N.map, ref S[193], J.F1((_25, o_91) => (Val)((Lib.Hypot((J.Xn(o_91, ref S[194]) - J.Xn(q_89, ref S[195])), (J.Zn(o_91, ref S[196]) - J.Zn(q_89, ref S[197]))) - J.Gn(o_91, N.r, ref S[198])))))));
 Val at_87(double k_92) => J.M(J.M(m_84, N.clone, ref S[199]), N.add, ref S[200], (Val)new Three.Vector3(((-J.Zn(d_85, ref S[201])) * k_92), 0d, (J.Xn(d_85, ref S[202]) * k_92)));
 pos_88 = (J.Gt(far_86(at_87(4.4d)), far_86(at_87((-4.4d)))) ? at_87(4.4d) : at_87((-4.4d)));
-_ = J.Set(pos_88, N.y, ref S[207], Lib.Max((J.Yn(pl_70, ref S[203]) + 1.3d), (M_world.groundAt_137(J.Xn(pos_88, ref S[204]), J.Zn(pos_88, ref S[205]), (J.Yn(pl_70, ref S[206]) + 3d)) + 0.9d)));
+_ = J.Set(pos_88, N.y, ref S[207], Lib.Max((J.Yn(pl_70, ref S[203]) + 1.3d), (M_world.groundAt_143(J.Xn(pos_88, ref S[204]), J.Zn(pos_88, ref S[205]), (J.Yn(pl_70, ref S[206]) + 3d)) + 0.9d)));
 _ = J.Set(self, N.shot, ref S[218], J.F0((_27) => { _ = J.M(J.M(J.M(J.Get(J.Get(w_82, N.obj, ref S[208]), N.position, ref S[209]), N.copy, ref S[210], pl_70), N.lerp, ref S[211], c_83, 0.42d), N.setY, ref S[212], ((J.Yn(pl_70, ref S[213]) + 1.75d) + (Lib.Sin((J.N(J.Get(self, N.t, ref S[214])) * 1.5d)) * 0.08d)));
 return J.O(L8, pos_88, J.M(J.M(m_84, N.clone, ref S[215]), N.setY, ref S[216], (J.Yn(pl_70, ref S[217]) + 0.95d)), 44d);
 }));
@@ -240,11 +240,11 @@ if ((J.N(J.M(dir_73, N.lengthSq, ref S[239])) < 0.1d)) { _ = J.M(dir_73, N.set, 
 }
 _ = J.M(dir_73, N.normalize, ref S[241]);
 Val at_74(double sd_93) => J.M(J.M(J.M(a_72, N.clone, ref S[242]), N.addScaledVector, ref S[243], dir_73, 3.6d), N.add, ref S[244], (Val)new Three.Vector3(((-J.Zn(dir_73, ref S[245])) * sd_93), 0d, (J.Xn(dir_73, ref S[246]) * sd_93)));
-Val clear_75(Val p_94) => Lib.Math_minN(J.A0().Add(9d).AddAll(J.M(J.M(M_world.colliders_146, N.filter, ref S[247], J.F1((_33, c_95) => (Val)((J.N(J.Get(c_95, N.top, ref S[250])) > (J.Yn(a_72, ref S[251]) + 1d))))), N.map, ref S[252], J.F1((_34, c_96) => (Val)((Lib.Hypot((J.Xn(c_96, ref S[253]) - J.Xn(p_94, ref S[254])), (J.Zn(c_96, ref S[255]) - J.Zn(p_94, ref S[256]))) - J.Gn(c_96, N.r, ref S[257])))))));
+Val clear_75(Val p_94) => Lib.Math_minN(J.A0().Add(9d).AddAll(J.M(J.M(M_world.colliders_152, N.filter, ref S[247], J.F1((_33, c_95) => (Val)((J.N(J.Get(c_95, N.top, ref S[250])) > (J.Yn(a_72, ref S[251]) + 1d))))), N.map, ref S[252], J.F1((_34, c_96) => (Val)((Lib.Hypot((J.Xn(c_96, ref S[253]) - J.Xn(p_94, ref S[254])), (J.Zn(c_96, ref S[255]) - J.Zn(p_94, ref S[256]))) - J.Gn(c_96, N.r, ref S[257])))))));
 Val L_76 = at_74(2.1d);
 Val R_77 = at_74((-2.1d));
 pos_78 = (J.Ge(clear_75(L_76), clear_75(R_77)) ? L_76 : R_77);
-_ = J.Set(pos_78, N.y, ref S[262], Lib.Max((J.Yn(a_72, ref S[258]) + 1.75d), (M_world.groundAt_137(J.Xn(pos_78, ref S[259]), J.Zn(pos_78, ref S[260]), (J.Yn(a_72, ref S[261]) + 3d)) + 1d)));
+_ = J.Set(pos_78, N.y, ref S[262], Lib.Max((J.Yn(a_72, ref S[258]) + 1.75d), (M_world.groundAt_143(J.Xn(pos_78, ref S[259]), J.Zn(pos_78, ref S[260]), (J.Yn(a_72, ref S[261]) + 3d)) + 1d)));
 _ = J.Set(self, N.shot, ref S[266], J.F0((_35) => J.O(L11, pos_78, J.M(J.M(a_72, N.clone, ref S[263]), N.setY, ref S[264], (J.Yn(a_72, ref S[265]) + 1.15d)))));
 return default(Val);
 }

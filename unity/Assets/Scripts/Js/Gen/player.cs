@@ -159,7 +159,7 @@ _ = J.Set(self, N.grounded, ref S[83], false);
 _ = J.M(J.Get(self, N.lastSafe, ref S[84]), N.copy, ref S[85], p_42);
 return default(Val);
 }
-public static Val Player_29_floorAt(Val self, Val x_44, Val z_45, Val y_46, Val G_47) { Val gy_48 = (Val)(Lib.Max(M_world.groundAt_137(J.N(x_44), J.N(z_45), J.N(y_46)), M_world.rampAt_148(J.N(x_44), J.N(z_45), J.N(y_46))));
+public static Val Player_29_floorAt(Val self, Val x_44, Val z_45, Val y_46, Val G_47) { Val gy_48 = (Val)(Lib.Max(M_world.groundAt_143(J.N(x_44), J.N(z_45), J.N(y_46)), M_world.rampAt_154(J.N(x_44), J.N(z_45), J.N(y_46))));
 Val on_49 = Val.Null;
 { Arr t4 = J.It(J.Get(G_47, N.platforms, ref S[86])); for (int it4 = 0; it4 < t4.n; it4++) { Val p_50 = t4.a[it4];
 { if (!J.T(J.Get(p_50, N.solid, ref S[87]))) { continue;
@@ -459,7 +459,7 @@ _ = J.Set(self, N.lift, ref S[692], 0d);
 _ = J.Set(p_81, N.x, ref S[695], (J.Xn(p_81, ref S[693]) + (J.Xn(v_82, ref S[694]) * J.N(dt_77))));
 _ = J.Set(p_81, N.z, ref S[698], (J.Zn(p_81, ref S[696]) + (J.Zn(v_82, ref S[697]) * J.N(dt_77))));
 _ = J.Set(p_81, N.y, ref S[701], (J.Yn(p_81, ref S[699]) + (J.Yn(v_82, ref S[700]) * J.N(dt_77))));
-{ Arr t85 = J.It(M_world.colliders_146); for (int it85 = 0; it85 < t85.n; it85++) { Val c_117 = t85.a[it85];
+{ Arr t85 = J.It(M_world.colliders_152); for (int it85 = 0; it85 < t85.n; it85++) { Val c_117 = t85.a[it85];
 { if ((((J.Yn(p_81, ref S[704]) > J.N(J.Get(c_117, N.top, ref S[705]))) || J.T(J.Get(c_117, N.camOnly, ref S[706]))) || (J.Yn(p_81, ref S[709]) < J.N((J.NN(out Val t87, J.Get(c_117, N.bottom, ref S[710])) ? t87 : (Val)((-1000000000d))))))) { continue;
 }
 double dx_118 = (J.Xn(p_81, ref S[711]) - J.Xn(c_117, ref S[712]));
@@ -562,8 +562,8 @@ _ = J.Set(self, N.grounded, ref S[851], false);
 _ = J.Set(self, N.standingOn, ref S[852], Val.Null);
 }
 
-_ = J.Set(self, N.wading, ref S[857], (J.T(out Val t96, J.Get(self, N.grounded, ref S[853])) ? (Val)(M_world.inWater_138(J.Xn(p_81, ref S[854]), J.Zn(p_81, ref S[855]), J.Yn(p_81, ref S[856]))) : t96));
-if ((((J.T(J.Get(self, N.grounded, ref S[858])) && !J.T(J.Get(self, N.standingOn, ref S[859]))) && (J.Set(self, N.safeT, ref S[863], (J.Gn(self, N.safeT, ref S[862]) - J.N(dt_77))) <= 0d)) && (M_world.distToEdge_143(J.Xn(p_81, ref S[866]), J.Zn(p_81, ref S[867])) > 2.2d))) { _ = J.Set(self, N.safeT, ref S[868], 0.4d);
+_ = J.Set(self, N.wading, ref S[857], (J.T(out Val t96, J.Get(self, N.grounded, ref S[853])) ? (Val)(M_world.inWater_144(J.Xn(p_81, ref S[854]), J.Zn(p_81, ref S[855]), J.Yn(p_81, ref S[856]))) : t96));
+if ((((J.T(J.Get(self, N.grounded, ref S[858])) && !J.T(J.Get(self, N.standingOn, ref S[859]))) && (J.Set(self, N.safeT, ref S[863], (J.Gn(self, N.safeT, ref S[862]) - J.N(dt_77))) <= 0d)) && (M_world.distToEdge_149(J.Xn(p_81, ref S[866]), J.Zn(p_81, ref S[867])) > 2.2d))) { _ = J.Set(self, N.safeT, ref S[868], 0.4d);
 _ = J.M(J.Get(self, N.lastSafe, ref S[869]), N.copy, ref S[870], p_81);
 }
 _ = J.Set(J.Get(J.Get(self, N.root, ref S[874]), N.rotation, ref S[875]), N.y, ref S[876], J.Get(self, N.yaw, ref S[873]));

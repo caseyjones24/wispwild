@@ -88,8 +88,8 @@ _ = J.M(g_51, N.add, ref S[53], ring_55);
 return J.O(L5, w_49, g_51, ball_53, mat_52, halo_54, ring_55, (0.12d + (0.2d * J.N(J.C(rng_16((Val)((31d + (J.N(i_50) * 17d)))))))), J.M(M_keepsakes.WORLDS_11, N.find, ref S[54], J.F1((_6, x_56) => (Val)(J.Eq(J.Get(x_56, N.id, ref S[55]), J.Get(w_49, N.id, ref S[56]))))));
 })));
 Val groups_42 = (Val)J.O0();
-{ Arr t5 = J.It(M_world.ISLANDS_121); for (int it5 = 0; it5 < t5.n; it5++) { Val isl_57 = t5.a[it5];
-{ Val wid_58 = J.C(M_atlas.worldOfLevel_15, M_world.LEVEL_OF_125(J.Get(isl_57, N.id, ref S[58])));
+{ Arr t5 = J.It(M_world.ISLANDS_127); for (int it5 = 0; it5 < t5.n; it5++) { Val isl_57 = t5.a[it5];
+{ Val wid_58 = J.C(M_atlas.worldOfLevel_15, M_world.LEVEL_OF_131(J.Get(isl_57, N.id, ref S[58])));
 _ = J.M((J.NN(out Val t6, J.GetK(groups_42, wid_58)) ? t6 : (Val)J.SetK(groups_42, wid_58, J.A())), N.push, ref S[59], isl_57);
 } } }
 _ = J.Set(self, N.make, ref S[60], (Val)J.O0());
