@@ -55,12 +55,12 @@ class SkyLantern {
 
 // ---------- Mistmere: fish ----------
 const FISH = [
-  { name: 'Mistminnow', desc: 'A little grey fish that loves the shallows.', w: () => 5, col: 0x9aa4b0, s: 0.8 },
-  { name: 'Glimmerfin', desc: 'Its fins catch what little light there is.', w: () => 3, col: 0xd8f0ff, s: 0.9 },
-  { name: 'Rainbelly', desc: 'Rises to feed while the rain falls.', w: (G) => G.warm < 0.5 ? 3 : 0.8, col: 0x6a8ac8, s: 1 },
-  { name: 'Lantern Carp', desc: 'Glows like a lamp, but only in waking water.', w: (G) => G.warm > 0.5 ? 3 : 0, col: 0xffb040, s: 1.2 },
-  { name: 'Moonwhisker', desc: 'Only leaps when the water is stirred.', w: (G, f) => f.stirred ? 3.5 : 0, col: 0xe8e0ff, s: 1.1 },
-  { name: 'Old Stormscale', desc: 'An ancient eel. Few have ever seen it.', w: () => 0.7, col: 0x3a5a4a, s: 1.9 },
+  { name: 'Mistminnow', desc: 'A little grey fish that loves the shallows.', clue: 'a little grey one, in the shallows.', w: () => 5, col: 0x9aa4b0, s: 0.8 },
+  { name: 'Glimmerfin', desc: 'Its fins catch what little light there is.', clue: 'something with bright fins.', w: () => 3, col: 0xd8f0ff, s: 0.9 },
+  { name: 'Rainbelly', desc: 'Rises to feed while the rain falls.', clue: 'a blue one that likes grey, rainy days.', w: (G) => G.warm < 0.5 ? 3 : 0.8, col: 0x6a8ac8, s: 1 },
+  { name: 'Lantern Carp', desc: 'Glows like a lamp, but only in waking water.', clue: 'one that glows, now the water is awake.', w: (G) => G.warm > 0.5 ? 3 : 0, col: 0xffb040, s: 1.2 },
+  { name: 'Moonwhisker', desc: 'Only leaps when the water is stirred.', clue: 'a pale one that sleeps on the bottom until water is thrown at the lake.', w: (G, f) => f.stirred ? 6 : 0, col: 0xe8e0ff, s: 1.1 },
+  { name: 'Old Stormscale', desc: 'An ancient eel. Few have ever seen it.', clue: 'the old eel. Nobody hurries him.', w: () => 0.7, col: 0x3a5a4a, s: 1.9 },
 ];
 
 export class Wonders {
@@ -165,7 +165,7 @@ export class Wonders {
   }
   waterAt(pos, r) {
     let hit = false; for (const l of this.lanterns) if (near(l.pos, pos, r + 1.4) && Math.abs(l.pos.y - pos.y) < 4 && l.douse()) hit = true;
-    if (this.inLake(pos, r + 1) && pos.y < this.lakeY() + 1.2 && this.scare <= 0 && this.leaps.length < 4) for (let k = 0; k < 3; k++) this.leap(true, pos, k * 0.25);
+    if (this.inLake(pos, r + 9) && this.scare <= 0 && this.leaps.filter((l) => l.stirred).length < 3) for (let k = 0; k < 3; k++) this.leap(true, pos, k * 0.25); // a splash on the shore counts too
     return hit;
   }
   gust(pl, f) {
@@ -211,7 +211,7 @@ export class Wonders {
   lakeY() { return this.mistY + LAKE.level; }
   lakeC() { return this._lc || (this._lc = P('mist', LAKE.lx, LAKE.lz)); }
   inLake(pos, pad = 0) { if (!this.lakeFull()) return false; const c = this.lakeC(); return Math.hypot(pos.x - c.x, pos.z - c.z) < LAKE.r * SC + pad && Math.abs(pos.y - this.lakeY()) < 4; }
-  pick(stirred) { const G = this.G, W = G.state.wonders, opts = FISH.map((x) => [x, x.w(G, { stirred }) * (W.fish[x.name] ? 1 : 1.6)]).filter((o) => o[1] > 0), tot = opts.reduce((a, o) => a + o[1], 0); let r = Math.random() * tot; for (const [x, w] of opts) if ((r -= w) <= 0) return x; return opts[0][0]; }
+  pick(stirred) { const G = this.G, W = G.state.wonders, opts = FISH.map((x) => [x, x.w(G, { stirred }) * (W.fish[x.name] ? 1 : 1.6 + (W.dry || 0) * 0.15)]).filter((o) => o[1] > 0), tot = opts.reduce((a, o) => a + o[1], 0); let r = Math.random() * tot; for (const [x, w] of opts) if ((r -= w) <= 0) return x; return opts[0][0]; }
   fishMesh(k) { // a fish: a body, a tail, an eye
     const g = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: k.col, emissive: k.name === 'Lantern Carp' ? 0x7a3a00 : 0x000000 });
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 7), m); body.scale.set(0.42, 0.55, 1.1); g.add(body);
@@ -223,13 +223,15 @@ export class Wonders {
     const c = this.lakeC(), pl = this.G.player.pos, R = LAKE.r * SC * 0.85; let x, z;
     for (let k = 0; k < 12; k++) { const base = near || pl, a = Math.random() * 6.283, d = Math.random() * 9; x = base.x + Math.cos(a) * d; z = base.z + Math.sin(a) * d; if (Math.hypot(x - c.x, z - c.z) < R) break; const t = Math.random(); x = c.x + (pl.x - c.x) * 0.6 * t; z = c.z + (pl.z - c.z) * 0.6 * t; }
     const kind = this.pick(stirred), a = Math.random() * 6.283, o = this.fishMesh(kind), y = this.lakeY();
-    this.leaps.push({ kind, o, t: -delay, dur: 1.15 + Math.random() * 0.3, h: 2.6 + Math.random() * 1.6, from: new THREE.Vector3(x, y, z), to: new THREE.Vector3(x + Math.cos(a) * 4.5, y, z + Math.sin(a) * 4.5), at: new THREE.Vector3(x, y - 1, z), caught: false });
+    this.leaps.push({ kind, o, stirred, t: -delay, dur: 1.15 + Math.random() * 0.3, h: 2.6 + Math.random() * 1.6, from: new THREE.Vector3(x, y, z), to: new THREE.Vector3(x + Math.cos(a) * 4.5, y, z + Math.sin(a) * 4.5), at: new THREE.Vector3(x, y - 1, z), caught: false });
   }
   catchLeap(l) { l.caught = true; l.ct = 0; l.cfrom = l.at.clone(); sfx('gust'); sfx('pop'); burst(l.at, { n: 16, color: 0xcff4ff, speed: 4, life: 0.4, size: 0.35 }); }
   landFish(fish) {
     const G = this.G, W = G.state.wonders; const fresh = !W.fish[fish.name]; W.fish[fish.name] = (W.fish[fish.name] || 0) + 1; const kinds = Object.keys(W.fish).length;
     sfx('splash'); sfx('spark'); rumble(0.4, 0.3, 150);
     if (kinds === FISH.length && fresh) G.quests.solve('mist-fish', false);
+    W.dry = fresh ? 0 : (W.dry || 0) + 1; // the longer nothing new comes, the likelier the missing ones
+    if (!fresh && W.dry % 10 === 0) { const m = FISH.find((x) => !W.fish[x.name]); if (m) { G.ui.hint(`Still out there: <i>${m.clue}</i>`, 7); G.addMotes(2); G.save(); return; } }
     if (fresh) { G.ui.banner(`a new fish &nbsp;${kinds} / ${FISH.length}`, fish.name, fish.desc); G.addMotes(8); } else { G.ui.hint(`${fish.name} &nbsp;&middot;&nbsp; ${kinds} / ${FISH.length} kinds`, 3); G.addMotes(2); }
     G.save();
   }
@@ -257,7 +259,7 @@ export class Wonders {
     if (near(pl, this.tip, 3) && Math.abs(pl.y - this.tip.y) < 1.5) {
       if (!this.lakeFull()) return { html: '<span class="btn x">X</span> Look at the lake', act: () => G.ui.hint('Dry mud, and a very old boot.', 5) };
       const kinds = Object.keys(G.state.wonders.fish).length;
-      return { html: `<span class="btn x">X</span> Read the fisher's board &nbsp;(${kinds} / ${FISH.length} kinds)`, act: () => G.ui.hint('Chalked on the board: <i>They jump when the water is stirred. Blow one out of the air and it is yours.</i>', 7) };
+      return { html: `<span class="btn x">X</span> Read the fisher's board &nbsp;(${kinds} / ${FISH.length} kinds)`, act: () => G.ui.hint('Chalked on the board: <i>They jump when the water is stirred. Blow one out of the air and it is yours.</i>' + (() => { const m = FISH.find((x) => !G.state.wonders.fish[x.name]); return kinds > 1 && m ? `<br>Below, in newer chalk: <i>${m.clue}</i>` : ''; })(), 9) };
     }
     const h = this.harp; if (near(pl, h.pos, 1.8) && h.state !== 'demo' && h.state !== 'wait' && h.state !== 'listen') return { html: h.state === 'done' ? '<span class="btn x">X</span> Hear the song stone' : '<span class="btn x">X</span> Listen to the song stone', act: () => { if (h.state === 'done') { h.round = 2; this.playSong(); h.free = true; } else this.playSong(); G.hintOnce('harp', 'Remember the tune, then gust the chimes in the same order. Face a chime to ring it.', 8); } };
     if (near(pl, this.door, 2.6)) { const n = this.stones.filter((t) => t.lit).length; return n < 5 ? { html: `<span class="btn x">X</span> Look through the telescope`, act: () => G.ui.hint(`Only darkness. The star stones are cold &nbsp; ${n} / 5`, 5) } : { html: '<span class="btn x">X</span> Look through the telescope', act: () => this.telescope() }; }
