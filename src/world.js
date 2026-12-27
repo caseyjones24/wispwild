@@ -228,6 +228,24 @@ export function reedH(x, z) {
   return y;
 }
 
+// The Long Downs, Galecrest's far country (downs.js): rolling hills with a hamlet at the east where the wind road lands and the Listening Hill
+// in the middle. The hills are one smooth sum of sines, because a hare runs over them at forty and leaves the ground at the crests.
+export const DOWN = { x: -474, y: 4, z: 60, R: 160, hark: { x: 124, z: 0, r: 20 }, horn: { x: -10, z: -6 }, torn: { x: -74, z: 62, r: 40 } };
+export function downH(x, z) {
+  const d = Math.hypot(x, z), hx = x - DOWN.horn.x, hz = z - DOWN.horn.z; let y = 13 + 6.2 * Math.sin(x * 0.084 + 0.7 * Math.sin(z * 0.031)) + 4.6 * Math.sin(z * 0.078 + 1.2 + 0.6 * Math.sin(x * 0.027)) + 14 * Math.exp(-(hx * hx + hz * hz) / 1100);
+  y += (8 - y) * sstep(138, 156, d); const k = 1 - sstep(DOWN.hark.r * 0.8, DOWN.hark.r * 1.9, Math.hypot(x - DOWN.hark.x, z - DOWN.hark.z)); return y + (9 - y) * k;
+}
+// Hollin End, Duskmoor's far country (hollin.js): a village street on the high north rim, only doorsteps left, and below it a bowl of mist
+// (its top at `mist`) with a few dry hummocks and a well in the middle.
+export const HOLL = { x: 20, y: -2, z: 432, R: 112, mist: 4.4, street: { x: 0, z: -80, r: 24, h: 7.4 }, well: { x: 0, z: 34, r: 11, h: 0.9 }, dry: [[-44, -18, 8, 6.2], [38, -10, 7, 5.9], [-36, 52, 8, 6.2], [46, 50, 8, 6.3], [4, -30, 6, 5.7]] };
+export function hollH(x, z) {
+  const d = Math.hypot(x, z), n = fbm(x * 0.05 + 11, z * 0.05 + 4) - 0.5; let y = n * 2 + (7.4 + n * 3) * sstep(66, 88, d);
+  for (const [cx, cz, r, h] of [[HOLL.well.x, HOLL.well.z, HOLL.well.r, HOLL.well.h], [HOLL.street.x, HOLL.street.z, HOLL.street.r, HOLL.street.h], ...HOLL.dry]) { const k = 1 - sstep(r * 0.75, r * 1.5, Math.hypot(x - cx, z - cz)); y += (h - y) * k; } return y;
+}
+// Morrow Fair, past Hushpeak (fair.js): a level green in the sky with room for everything a fair has.
+export const FAIR = { x: 300, y: 8, z: -430, R: 92 };
+export function fairH(x, z) { const d = Math.hypot(x, z); return 2.5 + (fbm(x * 0.04 + 2, z * 0.04 + 7) - 0.5) * 3 * sstep(48, 84, d); }
+
 export const ISLANDS = [
   { id: 'home', cx: 0, cy: 0, cz: 0, R: 19, depth: 16, seed: 1, wob: 0.07, grass: 1,
     h: (x, z) => (fbm(x * 0.09 + 3, z * 0.09) - 0.5) * 0.9 + 1.5 * g(x + 6, z + 3, 5),
@@ -406,6 +424,9 @@ export const ISLANDS = [
   { id: 'chollow', S: SC, cx: CHOLLOW.x, cy: CHOLLOW.y, cz: CHOLLOW.z, R: 38, depth: 30, seed: 64, wob: 0.1, grass: 0, pal: 'cinder',
     h: (x, z) => { const d = Math.hypot(x, z); return (fbm(x * 0.07 + 41, z * 0.07 + 9) - 0.5) * 2.4 + 5 * sstep(20, 32, d) * (0.6 + 0.4 * Math.sin(Math.atan2(z, x) * 3)) + 1.4 * sstep(7, 3, d); },
     paths: [[[0, 38], [2, 26], [0, 12], [0, 4]], [[0, 12], [-16, 6], [-22, -8]], [[0, 12], [16, 4], [22, -10]], [[0, 4], [0, -22]]] },
+  { id: 'down', cx: DOWN.x, cy: DOWN.y, cz: DOWN.z, R: DOWN.R, depth: 46, seed: 63, wob: 0.02, grass: 1, sparse: 0.34, fine: 0.62, h: downH, paths: [[[156, 0], [140, 1], [124, 0], [106, -3]], [[124, 0], [128, -14]], [[124, 0], [120, 13]]] },
+  { id: 'holl', cx: HOLL.x, cy: HOLL.y, cz: HOLL.z, R: HOLL.R, depth: 40, seed: 71, wob: 0.05, grass: 1, sparse: 0.42, fine: 0.8, h: hollH, paths: [[[0, -108], [1, -94], [0, -80], [-2, -64], [2, -48]], [[-20, -80], [0, -80], [20, -79]]] },
+  { id: 'fair', cx: FAIR.x, cy: FAIR.y, cz: FAIR.z, R: FAIR.R, turf: 0.5, depth: 36, seed: 83, wob: 0.05, grass: 1, sparse: 0.5, fine: 0.9, h: fairH, paths: [[[-46, 76], [-30, 48], [-10, 18], [0, 0]], [[0, 0], [34, -6], [52, -20]], [[0, 0], [-34, -10], [-50, -24]], [[0, 0], [4, -36]]] },
   { id: 'reed', cx: REED.x, cy: REED.y, cz: REED.z, R: REED.R, depth: 40, seed: 57, wob: 0.02, grass: 1, sparse: 0.32, fine: 0.62, h: reedH, paths: [[[-136, 0], [-122, 1], [-108, 0], [-94, 0]], [[-114, 0], [-116, -14]], [[-114, 0], [-112, 14]]] },
   { id: 'wick', cx: WICK.x, cy: WICK.y, cz: WICK.z, R: WICK.R, depth: 44, seed: 91, wob: 0.07, grass: 1, sparse: 0.45, h: wickH,
     paths: [[[0, 84], [2, 60], [-2, 34], [0, 14], [0, -4]], [[0, -4], [-18, -16], [-34, -30], [-50, -42]], [[0, -4], [20, -14], [34, -22], [40, -30]], [[0, -4], [16, 9], [30, 18], [42, 22]], [...WICK.track, WICK.track[0]]] },
@@ -414,7 +435,7 @@ export const ISLANDS = [
 // ----- wind roads: chains of small islets, each with an updraft vent, linking two isles beside the ferry's way -----
 // Every vent lifts you high enough to glide to the next islet; the end islets sit low enough to glide to from the isle's edge.
 export const ROADS = [];
-for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['home', 'dusk', 1], ['mist', 'hush', 1], ['cinder', 'cspout', 1], ['cinder', 'craft', -1], ['cinder', 'chollow', 1], ['main', 'wick', 1], ['mist', 'reed', 1]]) {
+for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['home', 'dusk', 1], ['mist', 'hush', 1], ['cinder', 'cspout', 1], ['cinder', 'craft', -1], ['cinder', 'chollow', 1], ['main', 'wick', 1], ['mist', 'reed', 1], ['gale', 'down', 1], ['dusk', 'holl', 1], ['hush', 'fair', -1]]) {
   const A = ISLANDS.find((i) => i.id === from), D = ISLANDS.find((i) => i.id === to), dx = D.cx - A.cx, dz = D.cz - A.cz, L0 = Math.hypot(dx, dz), ux = dx / L0, uz = dz / L0, vx = -uz * side, vz = ux * side;
   const a = A.R * (A.S || 1) + 2, L = L0 - D.R * (D.S || 1) - 2 - a, n = Math.max(2, Math.ceil((L - 44) / 38) + 1), road = { from, to, islets: [] };
   for (let k = 0; k < n; k++) {
@@ -426,12 +447,12 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
 }
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
-const REGION = { reed: 'reed', wick: 'wick', gliss: 'gliss', glissW: 'gliss', glight: 'gliss', mum: 'mum', mumW: 'mum', mplay: 'mum', sspin: 'span', span: 'span', spanN: 'span', spanP: 'span', spanW: 'span', shoak: 'sway', sway: 'sway', swayN: 'sway', swayW: 'sway', swayP: 'sway', skiln: 'slip', slip: 'slip', slipN: 'slip', slipS: 'slip', slipW: 'slip', lode: 'lode', lodeN: 'lode', lstar: 'lode', tround: 'trun', trun: 'trun', trunN: 'trun', trunW: 'trun', wool: 'wool', woolW: 'wool', wbarn: 'wool', weir: 'weir', weirN: 'weir', weirW: 'weir', wstair: 'weir', tind: 'tind', tindN: 'tind', tindW: 'tind', tgran: 'tind', year: 'year', yearW: 'year', yalm: 'year', ring: 'ring', ringW: 'ring', rgyre: 'ring', roll: 'roll', rollW: 'roll', rmill: 'roll', tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
+const REGION = { down: 'down', holl: 'holl', fair: 'fair', reed: 'reed', wick: 'wick', gliss: 'gliss', glissW: 'gliss', glight: 'gliss', mum: 'mum', mumW: 'mum', mplay: 'mum', sspin: 'span', span: 'span', spanN: 'span', spanP: 'span', spanW: 'span', shoak: 'sway', sway: 'sway', swayN: 'sway', swayW: 'sway', swayP: 'sway', skiln: 'slip', slip: 'slip', slipN: 'slip', slipS: 'slip', slipW: 'slip', lode: 'lode', lodeN: 'lode', lstar: 'lode', tround: 'trun', trun: 'trun', trunN: 'trun', trunW: 'trun', wool: 'wool', woolW: 'wool', wbarn: 'wool', weir: 'weir', weirN: 'weir', weirW: 'weir', wstair: 'weir', tind: 'tind', tindN: 'tind', tindW: 'tind', tgran: 'tind', year: 'year', yearW: 'year', yalm: 'year', ring: 'ring', ringW: 'ring', rgyre: 'ring', roll: 'roll', rollW: 'roll', rmill: 'roll', tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
 for (const r of ROADS) for (const i of r.islets) REGION[i.id] = 'road-' + r.to; // a road islet belongs to its road, not to either isle
 // ----- levels: each isle is its own level; only the current one is drawn -----
 // The level an island belongs to (a road is its own level), and which levels a level can see.
 export const LEVEL_OF = (id) => { const r = REGION[id]; return r === 'arena' ? 'hush' : r; };
-export const LEVELS = ['home', 'wick', 'reed', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
+export const LEVELS = ['home', 'wick', 'reed', 'down', 'holl', 'fair', 'main', 'mist', 'gale', 'dusk', 'hush', 'cinder', 'cspout', 'craft', 'chollow', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'spire', 'sun', ...ROADS.map((r) => 'road-' + r.to)];
 export function levelSees(level) { // a level shows itself, and the roads that leave it; a road shows both of its isles
   const r = ROADS.find((x) => 'road-' + x.to === level); if (r) return new Set([level, r.from, r.to]);
   return new Set([level, ...ROADS.filter((x) => x.from === level || x.to === level).map((x) => 'road-' + x.to)]);
@@ -567,6 +588,8 @@ export function surface(isl, lx, lz) {
   if (isl.id === 'wick') { // stubble gold, and the wheat standing in the fields
     if (!rocky && pth < 0.5) tmpC.lerp(PAL.autumnGrass, 0.38 + 0.4 * sstep(0.4, 0.68, n)); const w = wickField(lx, lz) * (1 - rocky) * (1 - pth); tmpC.lerp(PAL.wheat, w * 0.95);
   }
+  if (isl.id === 'down') { const t = sstep(5, 24, localH(isl, lx, lz)); tmpC.lerp(PAL.mumClover, 0.3 + 0.4 * t); if (Math.hypot(lx - DOWN.torn.x, lz - DOWN.torn.z) < DOWN.torn.r * (0.8 + n2 * 0.3)) { tmpC.lerp(PAL.mumDark, 0.55); grow *= 0.25; } }
+  if (isl.id === 'holl') tmpC.lerp(PAL.mumDark, 0.16 + 0.22 * (1 - sstep(3, 6, localH(isl, lx, lz))));
   if (isl.id === 'reed') { const wet = 1 - sstep(0.5, 1.7, localH(isl, lx, lz) + (n2 - 0.5)); tmpC.lerp(PAL.sand, wet * (1 - rocky * 0.6)); grow *= 1 - sstep(0.05, 0.4, wet); tmpC.lerp(PAL.reed, 0.2 * (1 - wet)); }
   if (isl.id === 'mist') {
     tmpC.lerp(PAL.reed, 0.3);
@@ -666,6 +689,9 @@ export function surface(isl, lx, lz) {
 // The trees of each story isle: crown colours for the broad ones, and every how many trees one is an evergreen.
 const FOREST = { home: { broad: SUMMER, pine: EVERGREEN, every: 5 }, main: { broad: AUTUMN, pine: EVERGREEN, every: 5 },
   mist: { broad: [0x4f9a72, 0x5aa884, 0x6fb08a, 0x8cc09a], pine: [0x2f6a5a, 0x3a7a66], every: 3 }, // rain-dark greens
+  down: { broad: [0x7fae4a, 0x98ba52, 0x6a9a48], pine: EVERGREEN, every: 9 },
+  holl: { broad: [0x3f6a5a, 0x4f7a58, 0x5a5a86], pine: EVERGREEN, every: 2 },
+  fair: { broad: [0x8ab850, 0xe0a0b8, 0xd8b850], pine: EVERGREEN, every: 9 },
   reed: { broad: [0x6f9a5a, 0x8aa860, 0x5a8a66], pine: EVERGREEN, every: 3 },
   wick: { broad: [0xd8862a, 0xc85a28, 0xe0a83a, 0xa8482a], pine: EVERGREEN, every: 6 },
   gale: { broad: [0xa8b84a, 0x8fb050, 0xd0b850], pine: [0x3f7a50, 0x4a8558, 0x5a8a50], every: 2 }, // wind-combed pines, yellow birch
@@ -892,6 +918,8 @@ export function buildWorld(scene, assets, quality) {
 
   // ----- grass -----
   const density = [0.5, 1.5, 2.3][quality], Rm = R; world.grassMeshes = [];
+  { const keep = R; R = rng(9211); keepClear.push(['down', DOWN.hark.x, DOWN.hark.z, 24], ['down', DOWN.horn.x, DOWN.horn.z, 26], ['holl', 0, -80, 27], ['holl', 0, -58, 12], ['fair', 0, 0, 70]);
+    scatterTrees('down', 26, 0.55, 0.96); scatterTrees('holl', 95, 0.76, 0.97); scatterRocks('holl', 40); scatterTrees('fair', 40, 0.76, 0.96); R = keep; }
   R = rng(555); // grass and decoration use their own sequence so the layout is the same at every quality level
   // Grass is grown with the rest of its world (growOne, from worldSteps in main.js), so nothing grows while you play and the
   world.grassJobs = []; world.scene = scene; world.quality = quality;

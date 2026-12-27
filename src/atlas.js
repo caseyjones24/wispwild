@@ -10,10 +10,10 @@ const WORLD_NAME = { wisp: 'Wispwild', cinder: 'Cinderglass', rime: 'Rimehollow'
 const WORLD_IDS = ['wisp', 'cinder', 'rime', 'clock', 'tide', 'bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss', 'sun'];
 export const worldOfLevel = worldKey;
 // land colour of each level when awake (asleep land is grey)
-const TINT = { reed: [92, 160, 206], wick: [226, 176, 84], home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
+const TINT = { down: [168, 206, 96], holl: [122, 128, 188], fair: [226, 150, 140], reed: [92, 160, 206], wick: [226, 176, 84], home: [126, 196, 106], main: [140, 206, 92], mist: [92, 190, 176], gale: [184, 216, 138], dusk: [150, 126, 206], hush: [200, 184, 232],
   cinder: [222, 104, 60], cspout: [230, 132, 64], craft: [214, 150, 96], chollow: [200, 92, 70], rime: [222, 238, 255], clock: [204, 162, 96], tide: [232, 212, 154] };
 const ROAD_TINT = [150, 200, 226];
-const LABEL = { reed: 'The Lantern Sea', wick: 'Highwick', home: 'Lantern Rest', keep: 'Hall of Worlds' };
+const LABEL = { down: 'The Long Downs', holl: 'Hollin End', fair: 'Morrow Fair', reed: 'The Lantern Sea', wick: 'Highwick', home: 'Lantern Rest', keep: 'Hall of Worlds' };
 // what you do with the three lamps of each isle, in a few words
 const TASK = { main: 'Take the flame from the tower', mist: 'Wake the last water', gale: 'Ring the great bell', dusk: 'Break the dark dome', cinder: 'Seal the ash vents', cspout: 'Light the forges',
   craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines', bloom: 'Open the sunflowers', moon: 'Light the moon beacons', dune: 'Wake the sundials', storm: 'Strike the lightning rods', prism: 'Light the prism lamps', echo: 'Light the echo lamps', cap: 'Light the glowcaps', bub: 'Light the pearl lamps', tee: 'Light the brass lamps', roll: 'Ring the gongs', ring: 'Light the beacons', year: 'Light the beacons', tind: 'Light the beacons', weir: 'Light the beacons', wool: 'Fill the folds', trun: 'Light the beacons', lode: 'Light the beacons', slip: 'Light the kilns', span: 'Light the beacons', mum: 'Light the stage lanterns', gliss: 'Light the frost lanterns', sway: 'Light the lanterns' };
@@ -50,6 +50,9 @@ export class Atlas {
     const gd = G.guardians?.all.find((g) => g.isle === level); if (gd) row(s[I[level].flag] || gd.dead ? `Defeat ${gd.name}` : `Or call out ${gd.name}`, gd.dead ? 1 : 0); if (G.story && s[I[level]?.flag] && PAGES[level]) row('Read the page by the heartstone', G.story.S.pages[level] ? 1 : 0);
     if (level === 'dusk' && !G.glim.taken) row('Lights with you', Math.min(100, G.glim.n), 100);
     if (level === 'mist' && s.heart2) row('Find where the fish came from', s.reed?.met ? 1 : 0);
+    if (level === 'gale' && s.heart4) row('Find out who is not answering', s.down?.met ? 1 : 0);
+    if (level === 'dusk' && s.heart5) row('Take the road south', s.holl?.met ? 1 : 0);
+    if (level === 'hush' && s.heart3) row('Follow the music', s.fair?.met ? 1 : 0);
     if (level === 'main' && s.heart) row('Fly the old balloon', s.wick?.met ? 1 : 0);
     if (level === 'gale' && s.heart4) row('Meet Loft the skyray', s.ray ? 1 : 0);
     if (level === 'sun') { const su = s.sun || {}; row('Light the three sun lamps', (su.lamps || []).reduce((a, c) => a + c, 0), 3); row('Reach the core', su.done ? 1 : 0); if (su.done) row('Give the light back', su.given || s.sunEnd ? 1 : 0); }
@@ -162,10 +165,10 @@ export class Atlas {
     return (this.lands[world] = { x0, z0, x1, z1, cell, W, H, ys, lv, ymin, ymax, c, key: '', isl });
   }
   paintLand(L) {
-    const s = this.G.state, key = Object.keys(this.ISLE).map((id) => s[this.ISLE[id].flag] ? 1 : 0).join('') + (s.heart3 ? 'd' : '') + (s.wick?.open ? 'w' : '') + (s.reed?.open ? 'r' : ''); if (L.key === key) return; L.key = key;
+    const s = this.G.state, key = Object.keys(this.ISLE).map((id) => s[this.ISLE[id].flag] ? 1 : 0).join('') + (s.heart3 ? 'd' : '') + (s.wick?.open ? 'w' : '') + (s.reed?.open ? 'r' : '') + (s.down?.open ? 'o' : '') + (s.holl?.open ? 'h' : '') + (s.fair ? 'f' : ''); if (L.key === key) return; L.key = key;
     const ctx = L.c.getContext('2d'), img = ctx.createImageData(L.W, L.H), d = img.data, span = Math.max(1, L.ymax - L.ymin);
     for (let k = 0; k < L.W * L.H; k++) {
-      const y = L.ys[k]; if (y !== y) continue; const l = L.lv[k] || 'home', road = l.startsWith('road-'), awake = road || s.heart3 && worldOfLevel(l) === 'wisp' || s[this.ISLE[l === 'keep' ? 'home' : l]?.flag] || l === 'home' || s[l]?.open;
+      const y = L.ys[k]; if (y !== y) continue; const l = L.lv[k] || 'home', road = l.startsWith('road-'), awake = road || s.heart3 && worldOfLevel(l) === 'wisp' || s[this.ISLE[l === 'keep' ? 'home' : l]?.flag] || l === 'home' || s[l]?.open || l === 'fair';
       const t = l === 'reed' && y > -0.2 ? TINT.home : TINT[l] || (road ? ROAD_TINT : TINT.home), shade = 0.62 + 0.5 * (y - L.ymin) / span;
       const gy = 0.3 * t[0] + 0.55 * t[1] + 0.15 * t[2], m = awake ? 1 : 0.12, c = (v) => Math.min(255, (gy * 0.8 + (v - gy * 0.8) * m) * shade);
       d[k * 4] = c(t[0]); d[k * 4 + 1] = c(t[1]); d[k * 4 + 2] = c(t[2]); d[k * 4 + 3] = 255;

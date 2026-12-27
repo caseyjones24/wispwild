@@ -149,6 +149,14 @@ const LOOKS = {
   'v-hesper': () => P('mid', 'f', ['hair_bun', 'scarf', 'cloak'], { a: 0x3f5a7a, c: 0x2f4460, d: 0xf0c050, d2: 0xc8a040, skin: SK[4], hair: 0x9a9298 }, { iris: 0x4a6a6a, lash: 1, lid: [0.46, 0.42, 0.04], scale: 0.9, body: ['pocket'] }),
   'v-cobb': () => P('big', 'l', ['beard', 'moustache', 'kerchief', 'hair_short_u'], { a: 0xd8c8a0, h: 0x2f7a80, d: 0x7a5434, d2: 0x5a4030, skin: SK[2], hair: 0xc8642a, p: 0x4a4a5a }, { iris: 0x4a7a5a, lid: [0.42, 0.38, -0.08], scale: 0.92, body: ['apron', 'pocket'] }),
   'v-linnet': () => P('slim', 'f', ['hair_curly', 'kerchief', 'scarf'], { a: 0xe0b03a, h: 0xc85a3a, d: 0x5a8aa8, c: 0xf0e8d8, skin: SK[4], hair: 0x2a1c18, p: 0x4a6a7a }, { iris: 0x5a3a20, lash: 1, scale: 0.6, body: ['strap'] }),
+  // the Long Downs
+  'v-marl': () => P('gown', 'o', ['hair_ring', 'beard', 'moustache', 'mantle', 'mantleband', 'scarf'], { a: 0x8a7a4a, c: 0x5a6a3a, d: 0xd8c890, t: 0xe8d8a0, skin: SK[2], hair: 0xe8e4dc }, { iris: 0x6a7a4a, lid: [0.5, 0.46, 0.02], scale: 0.84, body: ['hem'] }),
+  'v-perrin': () => P('slim', 'm', ['hair_short_u', 'scarf', 'scarftail'], { a: 0x5a9ad0, d: 0xe8583a, c: 0x7a5434, skin: SK[3], hair: 0x3a241c, p: 0x8a6a4a }, { iris: 0x5a3a20, scale: 0.6, body: ['strap'] }),
+  'v-sedge': () => P('mid', 'f', ['hat_straw', 'hatband', 'hair_bun', 'scarf'], { a: 0x5a7a4a, c: 0xc8a858, d: 0xb85a7a, h: 0xd8c078, h2: 0x5a7a4a, skin: SK[4], hair: 0x5a3a2a }, { iris: 0x4a7a4a, lash: 1, lid: [0.42, 0.38, -0.08], scale: 0.88, body: ['apron', 'pocket'] }),
+  // Hollin End
+  'v-tibbs': () => P('mid', 'm', ['moustache', 'specs', 'hair_short_u', 'scarf'], { a: 0x3a4a8a, d: 0xc8a040, d2: 0x8a6a2a, c: 0x2a3460, skin: SK[1], hair: 0x8a8088, p: 0x3a3a4a }, { gold: true, iris: 0x4a5a6a, lid: [0.42, 0.38, -0.1], scale: 0.86, body: ['strap', 'pocket'] }),
+  'v-nettie': () => P('gown', 'f', ['hair_ring', 'kerchief', 'mantle', 'mantleband'], { a: 0x6a4a7a, c: 0xd8b8c8, h: 0xe8c860, d: 0x8a5a9a, t: 0xe8c860, skin: SK[4], hair: 0xd8d4d8 }, { iris: 0x4a3a2a, lash: 1, lid: [0.46, 0.4, -0.04], scale: 0.76, body: ['apron'] }),
+  'v-juniper': () => P('slim', 'f', ['hair_curly', 'scarf', 'scarftail', 'cloak'], { a: 0x5a7a5a, c: 0xc8563a, d: 0xe0b050, d2: 0xb88a3a, skin: SK[1], hair: 0xa8482a, p: 0x6a5a4a }, { iris: 0x4a6a7a, lash: 1, lid: [0.44, 0.4, 0.02], scale: 0.8, body: ['strap'] }),
   // one by the landing of each world
   ferro: () => P('mid', 'f', ['hair_bun', 'goggles', 'lens', 'strapg'], { a: 0xc85a34, d: 0x6a4030, d2: 0x54301f, lens: 0xf0b060, skin: SK[3], hair: 0x2a1c1c, g: 0x5a3a28 }, { gold: true, iris: 0x7a4818, lash: 1, scale: 0.84, body: ['apron', 'pocket'] }),
   brannoch: () => P('big', 'o', ['beard', 'moustache', 'hat_fur', 'furband', 'scarf', 'cloak'], { a: 0x5a7a98, c: 0x6a5240, d: 0xa84a3a, h: 0x7a5a44, h2: 0xd8c8b0, skin: SK[0], hair: 0x8a4a28, g: 0x7a5a40 }, { iris: 0x3a6a8a, lid: [0.46, 0.44, 0.04], scale: 0.92 }),
