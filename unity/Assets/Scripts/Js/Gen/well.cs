@@ -133,7 +133,7 @@ _ = J.M(J.Get(self, N.lid, ref S[127]), N.add, ref S[128], band_51);
 _ = J.Set(self, N.glow, ref S[129], M_fx.glowSprite_24((Val)(13162751d), 0.01d, 0.8d));
 _ = J.Set(J.Get(J.Get(self, N.glow, ref S[132]), N.position, ref S[133]), N.y, ref S[134], 1.4d);
 _ = J.M(J.Get(self, N.chest, ref S[135]), N.add, ref S[136], J.Get(self, N.glow, ref S[137]));
-_ = J.M(M_world.colliders_152, N.push, ref S[138], J.O(L5, J.X(L3_27, ref S[139]), J.Z(L3_27, ref S[140]), 1.1d, (J.Yn(L3_27, ref S[141]) + 1.2d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[138], J.O(L5, J.X(L3_27, ref S[139]), J.Z(L3_27, ref S[140]), 1.1d, (J.Yn(L3_27, ref S[141]) + 1.2d)));
 _ = J.Set(J.Get(self, N.chest, ref S[143]), N.visible, ref S[144], false);
 }
 _ = J.Set(self, N.guards, ref S[145], J.A());

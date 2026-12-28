@@ -23,83 +23,83 @@ import { Keeper } from './entities.js';
 const v3 = new THREE.Vector3(), v3f = new THREE.Vector3();
 const FOLK = {
   ferro: { world: 'cinder', name: 'Ferro, the glassblower', side: 1, quest: 'Help Ferro set her glass',
-    hello: ['Mind the lava, stranger. I am Ferro. I make glass out here, when my kiln will let me.', 'It has gone cold. Glass wants fire to soften it and water to set it, and the water has to come while it still glows.', 'Do that for me and I will give you the best thing I ever pulled out of it.'],
-    thanks: ['Look at that. Clear as morning. Here, this was in the bottom of the kiln when I first lit it. It is warmer than glass has any right to be.'] },
+    hello: ['Watch your step, there\'s lava everywhere! I\'m Ferro, and I make glass. At least, I do when my kiln\'s working.', 'It\'s gone cold, and there\'s a piece still inside. I need fire to melt the glass, and then water to set it while it\'s still glowing.', 'If you can do that for me, I\'ll give you the most beautiful thing I ever found in there.'],
+    thanks: ['Look at that, it\'s perfect! Here, this is yours. I found it in the bottom of the kiln the first time I lit it, and it\'s never stopped being warm.'] },
   brannoch: { world: 'rime', name: 'Brannoch, the trapper', side: -1, quest: 'Thaw Brannoch\'s door',
-    hello: ['Frozen out of my own hut. Three slabs of ice over the door, and my fire on the wrong side of it.', 'You have the look of someone who carries a spark. Would you?'],
-    thanks: ['Ahh. Warm. Take this, I found it on the ice the night the cold came. It never went dark, not once.'] },
-  pell: { world: 'clock', name: 'Pell, the tinker', side: 1, quest: 'Wind Pell\'s music box',
-    hello: ['Shh. Listen. Nothing. My music box has not played since the gears went quiet.', 'It needs its spring wound, and the crank only turns in a good wind. A few gusts, quickly, before the spring slips.'],
-    thanks: ['There it is! That tune is older than this whole wood. The box was holding this for me. Hold it for me instead.'] },
+    hello: ['I\'ve been locked out of my own house! There are three slabs of ice blocking the door, and my nice warm fire\'s on the other side.', 'You look like you know a bit about fire. Could you melt them for me?'],
+    thanks: ['Ahh, that\'s so much better! Please, take this. I found it on the ice the night the cold came, and it\'s been glowing ever since.'] },
+  pell: { world: 'clock', name: 'Pell, the tinker', side: 1, quest: 'Wind up Pell\'s music box',
+    hello: ['Can you hear that? Exactly! Nothing! My music box hasn\'t played a note since the gears stopped turning.', 'You can wind it up with gusts of wind. You\'ll need a few, one right after the other, or the spring slips and you have to start again.'],
+    thanks: ['There it is! My grandmother used to play me that tune. This was tucked away inside the box, and I\'d like you to have it.'] },
   marrow: { world: 'tide', name: 'Marrow, the beachcomber', side: -1, quest: 'Find Marrow\'s three bottles',
-    hello: ['Every low tide the sandbars come up with something. This week it is my letters, three bottles of them, that the sea stole off my porch.', 'They only show at low tide, mind. When the water comes back it takes them again.'],
-    thanks: ['All three! The sea gave you something for your trouble too, by the look of it. Here.'] },
+    hello: ['The sea stole my letters! It washed them right off my porch. They\'re in three bottles, somewhere out on the sandbars.', 'You can only see them at low tide, so you\'ll need to be quick. When the water comes back up, it takes them away again.'],
+    thanks: ['You found all three! I thought I\'d lost those forever. Here, this washed up on the beach, and I think you should have it.'] },
   tamsin: { world: 'bloom', name: 'Tamsin, the gardener', side: 1, quest: 'Grow Tamsin\'s three seedlings',
-    hello: ['Oh! A visitor, and a wet one I hope. My seedlings have not had a drop since the gloom came.', 'Three pots. Water makes them shoot up here, you will see. The middle one has gone to thorns, mind. Burn those off first.'],
-    thanks: ['Look at them go! Here, one of them grew this in its heart. I think it was waiting for you.'] },
+    hello: ['Oh, a visitor! And you\'ve got water with you? My poor seedlings haven\'t had a drop since it got dark.', 'There are three pots. Give them some water and they\'ll shoot right up. The middle one\'s covered in thorns, so you\'ll have to burn those off first.'],
+    thanks: ['Look at them grow! This was inside one of the flowers when it opened. I think it\'s meant for you.'] },
   luma: { world: 'moon', name: 'Luma, the lamplighter', side: -1, quest: 'Light Luma\'s three moon lamps at once',
-    hello: ['Hush, careful where you step. Out here, only what is lit is there.', 'My three lamps are moon lamps. They burn quick and go out. Light all three at once and the old path shows its shape for a moment. I have never managed it alone.'],
-    thanks: ['There! Did you see it? The whole path, for one breath. Take this. It fell out of the sky the night the sun dimmed.'] },
-  sef: { world: 'dune', name: 'Sef, the caravan guide', side: 1, quest: 'Dig out Sef\'s caravan',
-    hello: ['A sandstorm came through in the night and buried my whole caravan. Three chests under three drifts.', 'Sand moves for the wind, not for a shovel. If you can call a gale, call it.'],
-    thanks: ['Ha! Not a grain inside. Take this, it was the one thing I never sold. It is warm like the sun used to be.'] },
+    hello: ['Careful where you walk! Around here, the ground\'s only solid where there\'s light on it.', 'I\'ve got three moon lamps, but they burn out in seconds. If all three are lit at the same time, you can see the old path. I\'ve never been quick enough to do it by myself.'],
+    thanks: ['We did it! Did you see the path? Here, take this. It fell out of the sky the night the sun went dim.'] },
+  sef: { world: 'dune', name: 'Sef, the caravan guide', side: 1, quest: 'Dig out Sef\'s three chests',
+    hello: ['A sandstorm hit us last night and buried everything I own. There are three chests somewhere under those piles of sand.', 'Digging\'s no use, the sand just slides back in. But if you can make some wind, you could blow it all away.'],
+    thanks: ['All three, and there isn\'t a single grain of sand inside! Take this. I\'ve sold everything else I ever owned, but I could never bring myself to sell this.'] },
   corra: { world: 'storm', name: 'Corra, the rain-keeper', side: -1, quest: 'Bring rain to Corra\'s three planters',
-    hello: ['Up here even the rain is lazy. My three planters have not had a shower in weeks.', 'A cloud with a little water in it will rain wherever you push it. Not a thundercloud, mind. Those just scorch things.'],
-    thanks: ['Listen to that! Proper rain. Here, the storm left this on my roof the night the sun went dim.'] },
+    hello: ['It hasn\'t rained on my three planters in weeks, and everything\'s dying. The clouds up here just float past and ignore us.', 'Put a little water in a cloud, then push it over a planter, and it\'ll rain. Don\'t put too much in, though, or you\'ll get a thundercloud and burn everything to a crisp.'],
+    thanks: ['Listen to that! Proper rain! Here, this landed on my roof the night the sun went dim. I\'d like you to have it.'] },
   quill: { world: 'tee', name: 'Quill, the weigher', side: -1, quest: 'Balance Quill\'s market scale',
-    hello: ['My market scale has a sack of flour on one pan and nothing on the other. The flour weighs four.', 'Make the empty pan weigh four too, so the beam hangs level, and keep off it while it settles. Not three, not five. Four.'],
-    thanks: ['Level as a still pond. You have a weigher\'s eye. Take this, it was at the bottom of the flour.'] },
+    hello: ['I need some help with my scale. There\'s a sack of flour on one side that weighs four, and nothing on the other side.', 'Put exactly four on the empty side so it balances. A stone weighs two, and a splash of water weighs one. Don\'t stand on it yourself, or you\'ll throw it off!'],
+    thanks: ['Perfectly level! You\'re a natural. Take this. I found it at the bottom of the flour sack, and I\'ve never worked out how it got there.'] },
   wenna: { world: 'ring', name: 'Wenna, the lily keeper', side: 1, quest: 'Water Wenna\'s moon-lilies',
-    hello: ['My moon-lilies are in the glasshouse, and its door rusted shut before I was born. They are so thirsty.', 'There is an eye ring by the path, and its twin hangs inside over the beds. Water in at one comes out of the other. Three lilies, three splashes.'],
-    thanks: ['Listen to them drink. Three moon-lilies open at once! You have a steady hand. Here, I found this under the beds.'] },
+    hello: ['My moon-lilies are locked in that glasshouse, and the door rusted shut years ago. They\'re so thirsty, and I can\'t get in to water them.', 'See that little stone ring by the path? Whatever goes in there comes out of another ring inside the glasshouse. Throw some water through it, once for each of the three lilies.'],
+    thanks: ['They\'re opening! All three of them! You\'re wonderful. Here, I found this under the flower beds.'] },
   wendel: { world: 'wool', name: 'Wendel, the shepherd', side: 1, quest: 'Bring Wendel\'s three strays home',
-    hello: ['Three of my lumbs got over the wall into the far corner, and they will not come back the way they went.', 'They keep a step away from you, so walk round behind them. A gust moves them along, water draws them to drink. The gap is at the wall\'s east end; my pen is here.'],
-    thanks: ['All three home, and not a tuft lost! You would make a fine shepherd. Take this: it was tangled in the wool.'] },
+    hello: ['Three of my lumbs jumped the wall into the far corner, and now they can\'t work out how to get back.', 'They back away if you walk at them, but they\'ll come to water. Splash some on the ground to lead them through the gap at the east end of the wall, then into my pen over here.'],
+    thanks: ['All three home safe, thank you! You\'d make a good shepherd. Take this, I found it tangled up in their wool.'] },
   ivo: { world: 'gliss', name: 'Ivo, the ice-cutter', side: 1, quest: 'Fill the three bays of Ivo\'s ice-house',
-    hello: ['Every block I cut this winter, and not one in its bay. The ice-house is round the shore to the west, past the old bull\'s ground.', 'Three bays in the back wall, snow on their floors, so a block stops dead in one. Shove a block and it slides till it meets something. Line each one up first: a wall, a rock, another block.'],
-    thanks: ['All three in their bays, and square! That will see the village through to the thaw. Take this; I found it frozen in a block.'] },
+    hello: ['I cut all this ice, and none of it\'s where it should be! My ice-house is west along the shore, past where that big old tusker lives.', 'I need one block in each of the three bays at the back. If you push a block it\'ll slide until it hits something, but it stops on snow, and there\'s snow in the bays. Think before you push!'],
+    thanks: ['All three, and perfectly straight! That\'ll keep the village going until spring. Here, I found this frozen inside one of the blocks.'] },
   marlo: { world: 'mum', name: 'Marlo, the troupe master', side: -1, quest: 'Put Marlo\'s three players on their marks',
-    hello: ['My players have gone to bronze, every one, and on a first night. Three marks on the stage past the maypole, three players in the wings.', 'A little fire wakes them and they follow your feet; a splash of water and they hold their places. The gold masks copy you, the silver one mirrors you, and the end one was always contrary.'],
-    thanks: ['Places! All three on their marks, and not one of them missed a cue. Take this, from the takings box.'] },
+    hello: ['It\'s opening night, and all my actors have turned into bronze statues! I need all three of them standing on their marks, on the stage past the maypole.', 'A bit of fire wakes them up, and then they copy the way you walk. Splash them with water and they\'ll stop. The silver mask does everything backwards, and the one on the end always goes the wrong way.'],
+    thanks: ['They\'re all in their places! What a performance! Here, somebody dropped this in the ticket box.'] },
   posy: { world: 'span', name: 'Posy, the post-runner', side: 1, quest: 'Send Posy\'s three parcels down their lines',
-    hello: ['Three parcels for three cottages, and not one line I can trust. One runs uphill, one sags like a hammock and the last does both.', 'Terra lifts my post masts, fire tightens hemp. Then a puff of wind from behind sends a parcel on its way.'],
-    thanks: ['All three delivered, and nothing broken! You have the knack of the wire. This was in the dead-letter sack.'] },
+    hello: ['I\'ve got three parcels to deliver to three cottages, and all my ropeways are broken. One goes uphill, one sags in the middle, and the third one does both.', 'Terra makes the posts taller, and fire pulls the ropes tight. Once it\'s downhill all the way, give the parcel a push with some wind.'],
+    thanks: ['All three delivered, and nothing\'s broken! You could have my job. This has been in our lost property for years, so I think it\'s yours now.'] },
   pim: { world: 'sway', name: 'Pim, the bridgewright', side: 1, quest: 'Level the three planks of Pim\'s bridge',
-    hello: ['My bridge home! Every plank hangs on a vine of its own, and the vines have grown every which way. One too high, two too low.', 'Water grows a vine longer and lowers its plank; fire burns it shorter and lifts it. Level with the ends, mind, or I trip in the dark.'],
-    thanks: ['Level as a table! I can walk home tonight. Here, this rolled out of the woodpile.'] },
+    hello: ['That bridge is my only way home, and I can\'t get across. Each plank hangs on its own vine. One\'s too high, and the other two are too low.', 'Water makes a vine grow longer, so the plank goes down. Fire makes it shorter, so the plank goes up. Get all three level, please. I always trip over it in the dark!'],
+    thanks: ['That\'s perfect! I can go home tonight! Here, this rolled out of my woodpile, and I\'d like you to have it.'] },
   ottilie: { world: 'slip', name: 'Ottilie, the potter', side: 1, quest: 'Throw and fire three jugs on Ottilie\'s wheels',
-    hello: ['Three lumps of clay on my wheels, dry as old bread, and my arms too stiff to throw them.', 'Wet a lump and a gust will spin the wheel and pull it up into a jug. Then fire it. Fire it before it is thrown and you have a brick.'],
-    thanks: ['Three jugs, and not a crack in them! The last one rang when I tapped it, and this fell out.'] },
+    hello: ['I\'ve got three jugs to make, but the clay\'s dried out and my arms are too sore to turn the wheels.', 'Wet the clay, then use some wind to spin the wheel. When it looks like a jug, bake it with fire. Don\'t bake it too early, or you\'ll have made me a brick!'],
+    thanks: ['Three lovely jugs, and not one crack! The last one rattled when I picked it up, and this was inside.'] },
   hobb: { world: 'lode', name: 'Hobb, the smith', side: 1, quest: 'Bring Hobb\'s three tool chests to his barrow',
-    hello: ['My forge is lit, so the stone in my barrow is no use to me: a hot stone pulls nothing. And the wind has had my three tool chests off across the moor.', 'Cool the stone and it will draw in any chest near enough to feel it. The ones further off you will have to nudge closer first.'],
-    thanks: ['All three, and not a dent! This rattled out of the bottom of the last one. It shines like no metal I know.'] },
+    hello: ['The wind\'s blown my three tool chests all over the moor! Normally the magnet stone in my barrow would pull them back, but it\'s too close to my forge, and hot stones don\'t work.', 'If you cool that stone down, it\'ll pull in any chest that\'s close enough. You\'ll have to push the far ones nearer with some wind first.'],
+    thanks: ['All three, and there isn\'t a scratch on them! This was rattling around at the bottom of the last one. I\'ve worked with metal all my life, and I don\'t know what it is.'] },
   bram: { world: 'trun', name: 'Bram, the porter', side: -1, quest: 'Bring Bram\'s cart home to the shed',
-    hello: ['My parcel cart lost its brake and ran off down the yard. It sits at the end of the siding now, and it will not climb back by itself.', 'Steam would carry it up to the depot, and from there it rolls down on its own. Mind the points: the shed is at the end of the line that runs south.'],
-    thanks: ['Home in the shed, every parcel dry! This came loose from the bottom of a crate. I think it is more yours than mine.'] },
+    hello: ['The brake snapped on my parcel cart, and it rolled all the way to the end of the siding. I can\'t push it back up by myself.', 'Use steam to drive it up to the depot. After that it\'ll roll down to the shed on its own, but check the switch first. The shed\'s on the track that goes south.'],
+    thanks: ['It\'s home, and every parcel\'s still dry! This fell out of one of the crates. There\'s no name on it, so I think you should have it.'] },
   brook: { world: 'weir', name: 'Brook, the goatherd', side: -1, quest: 'Fill Brook\'s three goat troughs',
-    hello: ['My goats are thirsty, and the troughs at the end of the south channel only ever get a trickle.', 'The spring splits its water among every channel that runs, and the south one splits again three ways. Send more water south and all three will fill.'],
-    thanks: ['Listen to them slurp! Three full troughs. You have a way with water. Here, this was in the bottom of one.'] },
-  hollis: { world: 'tind', name: 'Hollis, the beekeeper', side: 1, quest: 'Smoke Hollis\'s three hives',
-    hello: ['My bees have been cross since the heath went grey. Three hives in the grass west of here, and not a drop of honey.', 'Smoke calms them. Light the grass upwind of a hive and let the smoke drift over it. Not the hive itself, mind! Turn the wind if you must.'],
-    thanks: ['Listen to them hum, sleepy as you like. Honey by morning! Take this, I found it in the comb.'] },
-  aldo: { world: 'year', name: 'Aldo, the orchard keeper', side: -1, quest: 'Give Aldo\'s apple tree a year',
-    hello: ['My apple tree has slept since the long winter came. Not a blossom, not an apple.', 'Give it a year: spring for the blossom, then summer for the fruit, then autumn to ripen it. In that order, mind. Anything else and it starts again.'],
-    thanks: ['Listen to them drop! A whole basket, and red as embers. Here, this was in the roots when I planted it.'] },
+    hello: ['My goats are so thirsty! There are three troughs at the end of the south channel, but only a tiny trickle ever gets there.', 'The spring shares its water between all the channels. If you block off some of the others, more of it will come south, and that should fill all three.'],
+    thanks: ['Listen to them slurping! All three are full! You\'re really good at this. Here, this was at the bottom of one of the troughs.'] },
+  hollis: { world: 'tind', name: 'Hollis, the beekeeper', side: 1, quest: 'Calm Hollis\'s bees with smoke',
+    hello: ['My bees have been so grumpy since everything went grey. There are three hives in the grass, west of here, and they won\'t let me anywhere near the honey.', 'Smoke calms them down. Light the grass so that the wind blows the smoke over each hive. You can change the wind if you need to, but please don\'t set fire to the hives!'],
+    thanks: ['They\'ve gone all sleepy! Listen to that hum. I\'ll have honey by tomorrow! Here, I found this in one of the combs.'] },
+  aldo: { world: 'year', name: 'Aldo, the orchard keeper', side: -1, quest: 'Take Aldo\'s apple tree through the seasons',
+    hello: ['My apple tree went to sleep when winter came, and winter never ended. I haven\'t had an apple in years.', 'It needs to go through the seasons again. Spring first, so it flowers. Then summer, so the apples grow. Then autumn, so they get ripe. If you mix them up, it\'ll have to start over.'],
+    thanks: ['Look at them all! A whole basket of apples, and they\'re so red! Take this. I found it in the ground when I first planted that tree.'] },
   tobin: { world: 'roll', name: 'Tobin, the bowler', side: 1, quest: 'Bowl a strike on Tobin\'s lane',
-    hello: ['Six pins at the end of my lane, east of here, between the gate and the hut. Nobody has knocked all six down at once since the wind took my last good boulder.', 'Bowl the one at the top of the lane with a gust. All six in one roll, mind, or they stand up again.'],
-    thanks: ['A strike! All six in one go. I have not seen that since I was a boy. Here, take this.'] },
+    hello: ['I\'ve got a bowling lane just east of here, between the gate and the hut. Nobody\'s knocked down all six pins in one go since I lost my good boulder.', 'There\'s a new boulder at the top of the lane. Hit it with a gust and send it down. You have to get all six at once, or they stand back up.'],
+    thanks: ['A strike! All six of them! I haven\'t seen one of those since I was a boy. Here, you\'ve earned this.'] },
   coral: { world: 'bub', name: 'Coral, the chime-maker', side: -1, quest: 'Ring Coral\'s three bubble chimes',
-    hello: ['My chimes only sing when a bubble kisses them. I hang them high, and the bubbles never drift the right way.', 'Blow a bubble from the anemone under each chime, then give it a little gust. Three chimes, three songs.'],
-    thanks: ['All three! Listen to them. I found this in a bubble once, and it never popped. It is yours.'] },
+    hello: ['My chimes only ring when a bubble floats into them. I\'ve hung them up nice and high, but the bubbles always drift off the wrong way.', 'There\'s a sea flower under each chime. Splash it with water to blow a bubble, then use a little gust to push the bubble into the chime. There are three of them.'],
+    thanks: ['All three! Isn\'t that lovely? I found this inside a bubble once, and I\'d like you to have it.'] },
   fennel: { world: 'cap', name: 'Fennel, the spore-gatherer', side: 1, quest: 'Tilt Fennel\'s three caps at her basket',
-    hello: ['Spores, spores everywhere but in my basket. My three little caps keep flinging them the wrong way.', 'A good gust tilts a cap. Tilt all three to point at my basket and the spores will come to me for once.'],
-    thanks: ['Oh, look at them all fly in! A full basket. Here, I found this at the bottom of it. It does not look like a spore.'] },
-  wynn: { world: 'echo', name: 'Wynn, the bell-ringer', side: -1, quest: 'Ring Wynn\'s two bells as one',
-    hello: ['Two bells, and they were cast to ring together. One here, one out in the valley. Nobody can be in both places at once.', 'Nobody but an echo. That stone by my bell remembers a gust. Ring them both in the same breath and I will give you what I found in the old belfry.'],
-    thanks: ['There! One voice from two bells. I have waited my whole life to hear that. Here, take this.'] },
+    hello: ['I\'m trying to collect spores in this basket, but my three little mushrooms keep firing them off in the wrong direction.', 'A gust of wind will tilt a mushroom. If you tip all three so they point at my basket, the spores should fly right in.'],
+    thanks: ['Look at that, they\'re all going in! Here, I found this at the bottom of the basket. I don\'t think it\'s a spore.'] },
+  wynn: { world: 'echo', name: 'Wynn, the bell-ringer', side: -1, quest: 'Ring Wynn\'s two bells together',
+    hello: ['I\'ve got two bells that are meant to be rung together. The trouble is, one\'s here and the other\'s way out in the valley, so nobody can do both at once.', 'But an echo could! That stone next to my bell copies any spell you cast there, a few seconds later. If you can get both bells to ring at the same moment, I\'ll give you something special.'],
+    thanks: ['Did you hear that? They sounded like one bell! I\'ve waited my whole life to hear that. Here, this is for you.'] },
   iris: { world: 'prism', name: 'Iris, the glazier', side: 1, quest: 'Colour Iris\'s three window crystals',
-    hello: ['Every crystal here keeps the last spell that touched it. I am making a window out of three of them.', 'But a window of one colour is no window at all. Give each of the three a different spell: one fire, one water, one wind.'],
-    thanks: ['Oh, look at the light through that! Three colours at once. Here, this was in the middle of the biggest crystal when I cut it open.'] },
+    hello: ['I\'m making a stained glass window out of three crystals. Each one takes on the colour of the last spell that hit it.', 'I want three different colours, please. So that\'s one with fire, one with water, and one with wind.'],
+    thanks: ['Oh, that\'s gorgeous! Look at the light coming through it! Here, this was right in the middle of the biggest crystal when I cut it open.'] },
 };
 
 const IRIS_COL = { none: 0x6a6480, fire: 0xff7a30, water: 0x3a8ad8, wind: 0x9ae8ff };
@@ -257,16 +257,16 @@ export class Folk {
       q.g.rotation.x = Math.min(Math.PI / 2, q.g.rotation.x + dt * 8); q.g.rotation.y += q.vel.length() * dt; }
     const down = L.pins.filter((q) => !q.up).length; if (!down) return;
     if (down === L.pins.length) { if (!this.done('tobin')) { G.state.folk.talked.tobin = 1; burst(L.end.clone().setY(L.end.y + 1.5), { n: 70, color: 0xffe8a0, speed: 8, life: 1.2, size: 0.5, up: 3 }); sfx('chime'); G.ui.banner('all six', 'A strike!', 'Tell Tobin'); this.finish('tobin'); } return; }
-    if (b.state === 'gone' || sp < 0.1) { if ((this.laneT += dt) > 2.5) { this.laneT = 0; for (const q of L.pins) { q.up = true; q.g.position.copy(q.home); q.g.rotation.set(0, 0, 0); } if (b.state !== 'gone') G.roll.respawn(b); G.hintOnce('tobin-reset', 'The pins stand up again. All six in one roll.', 5); } } else this.laneT = 0; }
+    if (b.state === 'gone' || sp < 0.1) { if ((this.laneT += dt) > 2.5) { this.laneT = 0; for (const q of L.pins) { q.up = true; q.g.position.copy(q.home); q.g.rotation.set(0, 0, 0); } if (b.state !== 'gone') G.roll.respawn(b); G.hintOnce('tobin-reset', 'The pins stand back up. You need to get all six in one go.', 5); } } else this.laneT = 0; }
   irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
-    const ks = new Set(this.irises.map((x) => x.kind)); if (!ks.has('none') && ks.size === 3) { G.state.folk.talked.iris = 1; sfx('heart'); this.finish('iris'); } else if (ks.size < this.irises.filter((x) => x.kind !== 'none').length + (ks.has('none') ? 1 : 0)) G.hintOnce('iris-same', 'Two crystals hold the same spell. Iris wants three different colours.', 5); }
+    const ks = new Set(this.irises.map((x) => x.kind)); if (!ks.has('none') && ks.size === 3) { G.state.folk.talked.iris = 1; sfx('heart'); this.finish('iris'); } else if (ks.size < this.irises.filter((x) => x.kind !== 'none').length + (ks.has('none') ? 1 : 0)) G.hintOnce('iris-same', 'Two of the crystals are the same colour. Iris wants three different ones.', 5); }
   // Aldo's tree takes each season in turn: spring, summer, autumn
   orchard(sea) { const O = this.orch, G = this.G; if (!O || this.done('aldo') || O.fall >= 0) return; const want = ['spring', 'summer', 'autumn'][O.n];
     if (sea === want) { O.n++; if (G.player.pos.distanceTo(O.T) < 40) G.ui.hint(['', 'The apple tree blossoms.', 'Little green apples!', 'The apples blush red, and fall.'][O.n], 4); if (O.n === 3) O.fall = 0; }
-    else { const was = O.n; O.n = sea === 'spring' ? 1 : 0; if (was > O.n && G.player.pos.distanceTo(O.T) < 40) G.hintOnce('aldo-again', 'Out of order: the apple tree starts its year again. Spring, then summer, then autumn.', 6); } }
+    else { const was = O.n; O.n = sea === 'spring' ? 1 : 0; if (was > O.n && G.player.pos.distanceTo(O.T) < 40) G.hintOnce('aldo-again', 'That\'s the wrong season, so the tree starts again. It needs spring, then summer, then autumn.', 6); } }
   openLily(l, quiet) { l.open = true; l.bud.visible = false; l.fl.visible = true; l.st.rotation.z = 0; if (!quiet) { sfx('tide'); sfx('chime'); burst(l.p, { n: 30, color: 0xe8e0ff, speed: 4, life: 0.7, size: 0.4, up: 2 }); } }
   angry(h) { const G = this.G, F = G.state.folk; F.hives[h.i] = 0; sfx('hit'); burst(h.pos.clone(), { n: 40, color: 0xffd040, speed: 7, life: 0.8, size: 0.3 }); if (G.player.pos.distanceTo(h.pos) < 7) G.player.hurt(h.pos.clone(), G);
-    G.ui.hint('Not the hive itself! The bees boil out, furious. Burn the grass upwind of it and let the smoke drift over.', 6); }
+    G.ui.hint('You set the hive on fire, and now the bees are furious! Burn the grass nearby and let the wind carry the smoke over.', 6); }
   hivesTick(dt) { const G = this.G, F = G.state.folk; for (const h of this.hives) { const on = F.hives[h.i] || this.done('hollis');
       h.glow.scale.setScalar(on ? 1.6 + Math.sin(G.time * 3 + h.i) * 0.3 : 0.01);
       if (!on && Math.random() < dt * 14) spawn(v3f.set(h.pos.x + (Math.random() - 0.5) * 2.4, h.pos.y + Math.random() * 1.6, h.pos.z + (Math.random() - 0.5) * 2.4), { x: (Math.random() - 0.5) * 6, y: (Math.random() - 0.5) * 3, z: (Math.random() - 0.5) * 6 }, { color: 0xffd040, life: 0.4, size: 0.16 }); // angry bees
@@ -305,7 +305,7 @@ export class Folk {
       if (this.pots.every((x) => x.grown)) { G.state.folk.talked.tamsin = 1; this.finish('tamsin'); } }
     if (G.level === 'prism') for (const c of this.irises) if (c.p.distanceTo(pos) < r + 1.2) { this.irisSet(c, 'water'); hit = true; }
     if (G.level === 'ring' && !this.done('wenna')) { let best = null, bd = r + 1.0; for (const l of this.lilies) { const d = l.p.distanceTo(pos); if (!l.open && d < bd) { bd = d; best = l; } } // one lily a splash
-      if (best) { this.openLily(best); hit = true; if (this.lilies.every((l) => l.open)) { G.state.folk.talked.wenna = 1; this.finish('wenna'); } else G.hintOnce('wenna-one', 'A moon-lily opens. Two more are thirsty.', 5); } }
+      if (best) { this.openLily(best); hit = true; if (this.lilies.every((l) => l.open)) { G.state.folk.talked.wenna = 1; this.finish('wenna'); } else G.hintOnce('wenna-one', 'One moon-lily\'s open. Keep going!', 5); } }
     if (this.moth && !this.moth.dead && this.moth.pos.distanceTo(pos) < r + 1.4) { this.moth.pop(); hit = true; }
     return hit;
   }
@@ -314,7 +314,7 @@ export class Folk {
     if (G.level === 'clock' && !this.done('pell') && b.pos.distanceTo(pl.pos) < 10) { b.winds++; b.t = 4; sfx('windmill'); if (b.winds >= 3) { b.play = 6; b.winds = 0; G.state.folk.talked.pell = 1; [0, 4, 7, 12, 7, 4, 0].forEach((n, i) => setTimeout(() => sfx('twinkle'), i * 180)); this.finish('pell'); } else G.ui.hint(`The spring tightens &nbsp;${b.winds} / 3`, 2); }
     if (G.level === 'dune' && !this.done('sef')) for (const d of this.drifts) { if (d.n >= 3) continue; const dx = d.p.x - pl.pos.x, dz = d.p.z - pl.pos.z, dd = Math.hypot(dx, dz) || 1; if (dd < 9 && (dx * f.x + dz * f.z) / dd > 0.6) { d.n++; d.heap.scale.setScalar(1 - d.n / 3); d.heap.scale.y *= 0.8; d.heap.visible = d.n < 3; sfx('gust'); burst(d.p.clone().setY(d.p.y + 1), { n: 30, color: 0xe0c080, speed: 5, life: 0.8, size: 0.5, up: 1 }); G.state.folk.talked.sef = 1; if (this.drifts.every((x) => x.n >= 3)) this.finish('sef'); break; } }
     if (G.level === 'echo' && !this.done('wynn')) for (const b of this.bells) { const dx = b.p.x - pl.pos.x, dz = b.p.z - pl.pos.z, dd = Math.hypot(dx, dz) || 1; if (dd < 11 && (dd < 3 || (dx * f.x + dz * f.z) / dd > 0.6)) { b.t = 0.6; b.swing = 1; sfx('horn'); sfx('chime');
-      if (this.bells.every((x) => x.t > 0)) { G.state.folk.talked.wynn = 1; burst(this.bells[0].top, { n: 60, color: 0xffe0a0, speed: 7, life: 1, size: 0.5 }); this.finish('wynn'); } else G.hintOnce('wynn-one', 'One bell alone. Wynn wants both in the same breath.', 5); } }
+      if (this.bells.every((x) => x.t > 0)) { G.state.folk.talked.wynn = 1; burst(this.bells[0].top, { n: 60, color: 0xffe0a0, speed: 7, life: 1, size: 0.5 }); this.finish('wynn'); } else G.hintOnce('wynn-one', 'Only one bell rang. Wynn wants them both at the same moment.', 5); } }
     if (G.level === 'prism' && !this.done('iris')) { let best = null, bd = 1e9; for (const c of this.irises) { const dx = c.p.x - pl.pos.x, dz = c.p.z - pl.pos.z, dd = Math.hypot(dx, dz) || 1; if (dd < 9 && (dx * f.x + dz * f.z) / dd > 0.6 && dd < bd) { bd = dd; best = c; } } if (best) this.irisSet(best, 'wind'); }
     const m = this.moth; if (m && !m.dead) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 11 && (dx * f.x + dz * f.z) / d > 0.6) m.pop(); }
   }
@@ -341,10 +341,10 @@ export class Folk {
       if (O.fall >= 0 && O.fall < 9) { O.fall += dt; const k = Math.min(1, O.fall / 1.2); O.apples.forEach((a, i) => { a.position.y = -0.4 + (i % 2) * 0.3 - k * k * 3.2; });
         if (O.fall >= 1.2 && !O.heap.visible) { O.heap.visible = true; sfx('thud'); burst(O.basket.clone().setY(O.basket.y + 0.6), { n: 20, color: 0xd8302a, speed: 3, life: 0.5, size: 0.3 }); G.state.folk.talked.aldo = 1; this.finish('aldo'); } }
       if (O.fall >= 9) O.heap.visible = true; }
-    if (this.kiln.hot > 0) { this.kiln.hot -= dt; if (this.kiln.hot <= 0) G.ui.hint('The kiln has cooled. Glass wants water while it glows.', 4); }
+    if (this.kiln.hot > 0) { this.kiln.hot -= dt; if (this.kiln.hot <= 0) G.ui.hint('The glass went cold. Add the water while it\'s still glowing.', 4); }
     this.kilnGlow.scale.setScalar(this.kiln.hot > 0 ? 3 + Math.sin(G.time * 8) * 0.3 : 0.01); this.kilnMouth.material.color.setHex(this.kiln.hot > 0 ? 0xffa040 : 0x1a1010);
     if (G.level === 'storm' && !this.done('corra') && G.storm) for (const q of this.planters) { if (q.grown) continue; const c = G.storm.clouds.find((c) => Math.hypot(c.pos.x - q.p.x, c.pos.z - q.p.z) < 3 && c.pos.y > q.p.y);
-      if (c && c.thunder > 0 && Math.random() < dt * 0.5) G.hintOnce('corra-thunder', 'Not a thundercloud! Corra wants gentle rain.', 5);
+      if (c && c.thunder > 0 && Math.random() < dt * 0.5) G.hintOnce('corra-thunder', 'That\'s a thundercloud! Corra wants gentle rain, so use less water.', 5);
       else if (c && c.wet > 0 && c.thunder <= 0) { q.grown = true; sfx('tide'); sfx('chime'); burst(q.p.clone().setY(q.p.y + 1), { n: 30, color: 0x9ae06a, speed: 4, life: 0.8, size: 0.4, up: 2 }); if (this.planters.every((x) => x.grown)) { G.state.folk.talked.corra = 1; this.finish('corra'); } } }
     if (G.level === 'storm') for (const q of this.planters) q.sp.scale.setScalar(q.sp.scale.x + ((q.grown ? 1 : 0.15) - q.sp.scale.x) * Math.min(1, dt * 3));
     if (G.level === 'bloom') for (const pt of this.pots) { const want = pt.grown || this.done('tamsin') ? 1 : 0.15; pt.sprout.scale.setScalar(pt.sprout.scale.x + (want - pt.sprout.scale.x) * Math.min(1, dt * 3)); }
@@ -359,7 +359,7 @@ export class Folk {
     const b = this.box; if (b.t > 0) { b.t -= dt; this.crank.rotation.x += dt * 8; if (b.t <= 0) b.winds = 0; } if (b.play > 0) { b.play -= dt; this.crank.rotation.x += dt * 4; }
     // bottles: out at low tide only
     if (G.level === 'tide') { const low = G.tide.phase === 'low' || G.tide.phase === 'falling' && G.tide.tideK?.() < 0.15; const F = G.state.folk;
-      for (const bt of this.bottles) { const on = !F.bottles[bt.i] && G.tide.phase === 'low'; bt.g.visible = on; if (on) { bt.g.rotation.y += dt; if (Math.hypot(pl.x - bt.p.x, pl.y - bt.p.y, pl.z - bt.p.z) < 1.6) { F.bottles[bt.i] = 1; F.talked.marrow = 1; sfx('spark'); burst(bt.p, { n: 20, color: 0x9fffd0, speed: 4, life: 0.6, size: 0.4 }); const n = F.bottles.reduce((a, c) => a + c, 0); G.ui.hint(n < 3 ? `A bottle with a letter in it &nbsp;${n} / 3` : 'All three bottles. Marrow will be glad.', 4); G.save(); } } } }
+      for (const bt of this.bottles) { const on = !F.bottles[bt.i] && G.tide.phase === 'low'; bt.g.visible = on; if (on) { bt.g.rotation.y += dt; if (Math.hypot(pl.x - bt.p.x, pl.y - bt.p.y, pl.z - bt.p.z) < 1.6) { F.bottles[bt.i] = 1; F.talked.marrow = 1; sfx('spark'); burst(bt.p, { n: 20, color: 0x9fffd0, speed: 4, life: 0.6, size: 0.4 }); const n = F.bottles.reduce((a, c) => a + c, 0); G.ui.hint(n < 3 ? `A bottle with a letter in it &nbsp;${n} / 3` : 'That\'s all three bottles! Take them back to Marrow.', 4); G.save(); } } } }
     // the mote moth: on any awake place, now and then
     if (this.moth) { this.moth.update(dt); if (this.moth.dead) this.moth = null; }
     else if (!G.cut && !G.camView && (this.mothT -= dt) <= 0) { this.mothT = 50 + Math.random() * 70; const h = G.heartOf?.[G.level]; if ((h && h.awake) || G.level === 'home') { const a = Math.random() * 6.28, at = v3.set(pl.x + Math.cos(a) * 14, pl.y, pl.z + Math.sin(a) * 14); const gy = groundAt(at.x, at.z, pl.y + 8); if (gy > -1e9) { at.y = gy + 1.6; this.moth = new Moth(G, at); sfx('twinkle'); } } }

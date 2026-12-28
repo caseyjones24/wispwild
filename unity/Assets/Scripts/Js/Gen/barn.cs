@@ -82,7 +82,7 @@ Val darkM_28 = L_26(4863012d);
 Val hayM_29 = J.Set(self, N.hayM, ref S[10], L_26(14202976d));
 Val gorseM_30 = L_26(4876842d);
 Val flowerM_31 = (Val)new Three.MeshLambertMaterial(J.O(L3, 15781952d, 4864512d));
-Val col_32(Val c_41) { _ = J.M(M_world.colliders_152, N.push, ref S[11], c_41);
+Val col_32(Val c_41) { _ = J.M(M_world.colliders_153, N.push, ref S[11], c_41);
 _ = J.M(J.Get(W_21, N.cols, ref S[12]), N.push, ref S[13], c_41);
 return c_41;
 }
@@ -341,7 +341,7 @@ _ = J.M(G_158, N.save, ref S[382]);
 { _ = J.Set(s_159, N.on, ref S[384], true);
 if (J.T(quiet_157)) { _ = J.Set(s_159, N.t, ref S[385], 1d);
 }
-if (!J.T(J.M(M_world.ramps_153, N.includes, ref S[386], J.Get(s_159, N.ramp, ref S[387])))) { _ = J.M(M_world.ramps_153, N.push, ref S[388], J.Get(s_159, N.ramp, ref S[389]));
+if (!J.T(J.M(M_world.ramps_154, N.includes, ref S[386], J.Get(s_159, N.ramp, ref S[387])))) { _ = J.M(M_world.ramps_154, N.push, ref S[388], J.Get(s_159, N.ramp, ref S[389]));
 }
 } } }
 if (!J.T(quiet_157)) { _ = M_audio.sfx_20((Val)("heart"), 1d);

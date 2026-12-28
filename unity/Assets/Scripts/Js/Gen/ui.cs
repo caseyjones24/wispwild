@@ -9,7 +9,7 @@ public static class M_ui {
 static readonly Site[] S = new Site[263];
 static readonly Lit L0 = new Lit(N.ember, N.gale, N.terra, N.tide);
 static readonly Lit L1 = new Lit(N.name, N.color, N.css);
-static readonly Lit L2 = new Lit(N.s3155_, N.s3156_, N.s3157_, N.s3158_, N.s3159_, N.s3160_);
+static readonly Lit L2 = new Lit(N.s3161_, N.s3162_, N.s3163_, N.s3164_, N.s3165_, N.s3166_);
 static readonly Lit L3 = new Lit(N.name, N.css);
 static readonly Lit L4 = new Lit(N.lines, N.i, N.shown, N.name, N.onDone, N.active, N.t);
 static readonly Lit L5 = new Lit(N.dialogueActive, N.showHud, N.hearts, N.motes, N.refreshSlots, N.slots, N.sparks, N.dark, N.boss, N.objective, N.call, N.hint, N.prompt, N.banner, N.fadeTo, N.sail, N.sailProgress, N.flash, N.say, N.update, N.loadProgress, N.titleReady, N.titleMenu, N.titleControls, N.hideTitle, N.pause, N.openPause, N.closePause, N.drawPause, N.updatePause, N.error);
@@ -25,12 +25,12 @@ public static Val lastSlots_10;
 public static Val objTimer_11;
 public static Val hintTimer_12;
 public static double bannerTimer_13;
-public static Val callTimer_14;
+public static double callTimer_14;
 public static Val dlg_15;
 public static Val ui_16;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
-public static void Again() { begun = false; VIEW_BTN_4 = default(string); DPAD_UP_5 = default(string); DPAD_DOWN_6 = default(string); WISP_INFO_7 = default(Val); COMBO_INFO_8 = default(Val); lastHearts_9 = default(string); lastSlots_10 = default(Val); objTimer_11 = default(Val); hintTimer_12 = default(Val); bannerTimer_13 = default(double); callTimer_14 = default(Val); dlg_15 = default(Val); ui_16 = default(Val); }
+public static void Again() { begun = false; VIEW_BTN_4 = default(string); DPAD_UP_5 = default(string); DPAD_DOWN_6 = default(string); WISP_INFO_7 = default(Val); COMBO_INFO_8 = default(Val); lastHearts_9 = default(string); lastSlots_10 = default(Val); objTimer_11 = default(Val); hintTimer_12 = default(Val); bannerTimer_13 = default(double); callTimer_14 = default(double); dlg_15 = default(Val); ui_16 = default(Val); }
 public static void Init() { if (begun) return; begun = true;
 M_audio.Init();
 Main();
@@ -46,7 +46,7 @@ lastSlots_10 = (Val)("");
 objTimer_11 = (Val)(0d);
 hintTimer_12 = (Val)(0d);
 bannerTimer_13 = 0d;
-callTimer_14 = (Val)(0d);
+callTimer_14 = 0d;
 dlg_15 = J.O(L4, J.A(), 0d, 0d, "", Val.Null, false, 0d);
 ui_16 = J.O(L5, J.F0((_1) => J.Get(dlg_15, N.active, ref S[0])), J.F1((self2, v_19) => { _ = J.M(J.Get(__2("hud"), N.classList, ref S[1]), N.toggle, ref S[2], "hidden", !J.T(v_19));
 return default(Val);
@@ -109,7 +109,7 @@ Val b_58 = J.M(Lib.g_document, N.createElement, ref S[41], "b");
 _ = J.Set(b_58, N.textContent, ref S[42], name_54);
 _ = J.M(e_57, N.replaceChildren, ref S[43], b_58, text_55);
 _ = J.M(J.Get(e_57, N.classList, ref S[44]), N.add, ref S[45], "show");
-_ = (callTimer_14 = secs_56);
+_ = (callTimer_14 = Lib.Max(J.N(secs_56), (1.6d + (J.Len(text_55) * 0.055d))));
 return default(Val);
 }), J.F2((self15, html_59, p15_1) => { Val secs_60 = J.Def(p15_1) ? p15_1 : (Val)(8d);
 Val e_61 = __2("hint");
@@ -174,7 +174,7 @@ _ = J.Set(__2("dlg-text"), N.textContent, ref S[108], "");
 return default(Val);
 }), J.F2((self23, dt_81, input_82) => { if (((J.N(objTimer_11) > 0d) && (J.N((objTimer_11 = (J.N(objTimer_11) - J.N(dt_81)))) <= 0d))) { _ = J.M(J.Get(__2("objective"), N.classList, ref S[109]), N.remove, ref S[110], "show");
 }
-if (((J.N(callTimer_14) > 0d) && (J.N((callTimer_14 = (J.N(callTimer_14) - J.N(dt_81)))) <= 0d))) { _ = J.M(J.Get(__2("call"), N.classList, ref S[111]), N.remove, ref S[112], "show");
+if (((callTimer_14 > 0d) && ((callTimer_14 = (callTimer_14 - J.N(dt_81))) <= 0d))) { _ = J.M(J.Get(__2("call"), N.classList, ref S[111]), N.remove, ref S[112], "show");
 }
 if (((J.N(hintTimer_12) > 0d) && (J.N((hintTimer_12 = (J.N(hintTimer_12) - J.N(dt_81)))) <= 0d))) { _ = J.M(J.Get(__2("hint"), N.classList, ref S[113]), N.add, ref S[114], "hidden");
 }

@@ -38,7 +38,7 @@ export class Hush extends Gloomling {
   freeze(G) { if (this.wary > 0 || this.phase !== 1 || this.state !== 'fight' || this.frozen > 0) return; this.frozen = 5; this.soak = 0; this.ice.visible = true; sfx('ice'); G.shake(0.3); burst(this.pos, { n: 60, color: 0xdff6ff, speed: 9, life: 0.8, size: 0.6 }); }
   damage(n, from, G) {
     if (this.dead || this.state !== 'fight') return false; if (this.phase === 1 && this.frozen > 0) { this.frozen = 0; this.ice.visible = false; burst(this.pos, { n: 90, color: 0xdff6ff, speed: 14, life: 1, size: 0.7 }); sfx('ice'); this.hurtIt(); return true; }
-    if (this.hitT <= 0) { this.hitT = 0.12; sfx('clang'); burst(v.copy(this.pos), { n: 8, color: 0x9a86d0, speed: 5, life: 0.3, size: 0.35 }); if (this.phase === 0) G.hintOnce('hush-up', 'It takes no notice. It has not once looked up.', 5); } return false;
+    if (this.hitT <= 0) { this.hitT = 0.12; sfx('clang'); burst(v.copy(this.pos), { n: 8, color: 0x9a86d0, speed: 5, life: 0.3, size: 0.35 }); if (this.phase === 0) G.hintOnce('hush-up', 'It isn\'t paying you any attention. You\'ll need to get above it.', 5); } return false;
   }
   hurtIt() { // a blow that counts
     const G = this.G; this.hits++; this.hp--; this.hitT = 0.5; sfx('hit'); sfx('heart'); G.hitStop(0.12); G.slowMo(0.25); G.shake(0.6); rumble(1, 0.8, 350); burst(this.pos, { n: 70, color: 0xffd27a, speed: 13, life: 1, size: 0.7 });
@@ -57,7 +57,7 @@ export class Hush extends Gloomling {
   }
   rung(n) { // the bell at the end of the tune is the Hush
     const G = this.G, pl = G.player; v.set(pl.pos.x - this.pos.x, 0, pl.pos.z - this.pos.z).normalize(); pl.vel.copy(v).multiplyScalar(9); G.peal.drop(12, 1); G.peal.chain.length = 0;
-    if (n >= TUNES[Math.min(1, this.hits)]) this.hurtIt(); else { this.hitT = 0.2; sfx('clang'); G.ui.hint('It barely felt that. A longer tune would hit harder.', 4); }
+    if (n >= TUNES[Math.min(1, this.hits)]) this.hurtIt(); else { this.hitT = 0.2; sfx('clang'); G.ui.hint('It barely felt that. A longer tune would hit it harder.', 4); }
   }
   reset(G) { if (this.dead || this.state === 'sleep') return; this.state = 'sleep'; this.hits = 0; this.hp = this.maxHp - NEEDS.slice(0, this.phase).reduce((a, c) => a + c, 0); this.clear(); this.frozen = this.soak = 0; this.ice.visible = false; for (const b of this.sky.bells) b.obj.visible = false; if (this.night) { this.last.stop(); this.daybreak(); } }
   clear() { for (const o of this.orbs) this.scene.remove(o.mesh); for (const r of this.rings) this.scene.remove(r.mesh); this.orbs = []; this.rings = []; }

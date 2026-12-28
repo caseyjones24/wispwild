@@ -82,7 +82,7 @@ _ = J.Set(self, N.stage, ref S[2], 0d);
 _ = J.Set(self, N.stacks, ref S[3], J.A());
 _ = J.Set(self, N.lit, ref S[4], 0d);
 Val s_24 = J.Get(G_23, N.scene, ref S[5]);
-c_25 = M_world.P_145((Val)("main"), 0d, 0d, 0d);
+c_25 = M_world.P_146((Val)("main"), 0d, 0d, 0d);
 at_26 = J.F3((_2, x_29, z_30, p2_2) => { Val up_31 = J.Def(p2_2) ? p2_2 : (Val)(0d);
 double y_32 = M_world.groundAt_143(J.N(J.Add(J.X(c_25, ref S[6]), x_29)), J.N(J.Add(J.Z(c_25, ref S[7]), z_30)), 60d);
 return (Val)new Three.Vector3(J.Add(J.X(c_25, ref S[8]), x_29), J.Add((Val)(y_32), up_31), J.Add(J.Z(c_25, ref S[9]), z_30));
@@ -99,7 +99,7 @@ return default(Val);
 { Arr t2 = J.It(STACKS_16); for (int it2 = 0; it2 < t2.n; it2++) { Val o_36 = t2.a[it2];
 { _ = J.Set(J.M(self, N.stack, ref S[31], J.C(at_26, J.X(o_36, ref S[32]), J.Z(o_36, ref S[33])), J.Get(o_36, N.size, ref S[34]), J.Get(o_36, N.rise, ref S[35]), true), N.thorns, ref S[36], !!J.T(J.Get(o_36, N.thorns, ref S[30])));
 } } }
-_ = J.M(self, N.stack, ref S[37], M_world.P_145((Val)("perch"), 0d, 0d, 0d), "m", 28d, true);
+_ = J.M(self, N.stack, ref S[37], M_world.P_146((Val)("perch"), 0d, 0d, 0d), "m", 28d, true);
 { Val q_37 = J.C(at_26, 13d, 47d);
 double h_38 = 7.5d;
 Val m_39 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(4d, 4.6d, (h_38 + 2d), 12d), J.Get(self, N.stone, ref S[38]));

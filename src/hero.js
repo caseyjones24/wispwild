@@ -9,7 +9,7 @@ import { sfx } from './audio.js';
 import { Person, HERO_STAGES, goldEnv } from './cast.js';
 
 export const HERO_SCALE = 0.74; // a head shorter than Sable
-const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), UNIT = new THREE.Quaternion(), WHITE = new THREE.Color(1, 1, 1);
+const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), UNIT = new THREE.Quaternion(), WHITE = new THREE.Color(1, 1, 1);
 
 export function heroStage(s) { // from what is awake, so an older save is dressed right at once
   if (s.sunEnd || s.sun?.given) return 5; if (s.solar) return 4; if (s.heart3) return 3;
@@ -64,6 +64,19 @@ export class HeroLook {
     this.growT = 0; s.stage = want; this.dress(want); const L = HERO_STAGES[want]; sfx('wisp'); sfx('spark'); burst(v1.copy(this.pl.pos).setY(this.pl.pos.y + 1), { n: 60, color: this.col.getHex(), speed: 5, life: 0.9, size: 0.4 });
     if (Math.hypot(this.pl.vel.x, this.pl.vel.z) < 1 && this.pl.lockT <= 0) this.pl.oneShot('Cheer', 1.4); G.ui.banner('your magic has grown', L.name, L.text); G.save?.();
   }
+  // Turn a bone so that it points along d (in the hero's own space: y up along his body, z the way he faces), as far as k goes.
+  point(name, x, y, z, k) {
+    const b = this.man.b[THREE.PropertyBinding.sanitizeNodeName(name)]; if (!b) return; this.pl.model.getWorldQuaternion(q2); v2.set(x, y, z).normalize().applyQuaternion(q2); b.parent.getWorldQuaternion(q1); q2.copy(q1).multiply(b.quaternion); v1.set(0, 1, 0).applyQuaternion(q2);
+    q3.setFromUnitVectors(v1, v2).multiply(q2); b.quaternion.slerp(q1.invert().multiply(q3), k); b.updateMatrixWorld(true);
+  }
+  // In deep water: a crawl when he moves, treading water when he does not. The mixer has just posed him; this turns arms, legs and head on top.
+  swim(dt, G) {
+    const pl = this.pl, k = pl.swimK || 0, t = pl.treadK || 0; if (t < 0.01) return; this.stroke = (this.stroke || 0) + dt * (1.6 + 5.2 * k); const a = this.stroke; pl.model.updateWorldMatrix(true, true);
+    for (const s of [1, -1]) { const side = s > 0 ? '.l' : '.r', p = a + (s > 0 ? 0 : Math.PI), c = Math.sin(a * 1.3) * 0.25;
+      this.point('upperarm' + side, s * (0.9 - 0.55 * k), Math.cos(p) * k - 0.35 * (1 - k), -Math.sin(p) * k + (0.35 + c) * (1 - k), t); this.point('lowerarm' + side, s * (0.8 - 0.65 * k), Math.cos(p + 0.35) * k - 0.15 * (1 - k), -Math.sin(p + 0.35) * k + (0.6 - c) * (1 - k), t);
+      const f = Math.sin(a * 2.2 + (s > 0 ? 0 : Math.PI)) * (0.25 + 0.1 * k); this.point('upperleg' + side, s * 0.12, -1, f, t); this.point('lowerleg' + side, s * 0.08, -1, f * 0.6 - 0.2, t); }
+    this.point('head', Math.sin(a) * 0.12 * k, 1, -1.9 * k, k);
+  }
   hold(dt) {
     const pl = this.pl, n = pl.curName || '', run = /^(Running|Walking)/.test(n) ? 1 : 0, calm = (run || n === 'Idle') && pl.grounded ? 1 : 0; this.w += (calm - this.w) * Math.min(1, dt * 11); this.run += (run - this.run) * Math.min(1, dt * 9);
     const S = this.staff, k = this.w, r = this.run; pl.model.updateWorldMatrix(true, true); if (k < 0.01) { S.quaternion.copy(UNIT); S.position.set(0, 0, 0); return; }
@@ -72,7 +85,7 @@ export class HeroLook {
   }
   update(dt, G) {
     const pl = this.pl, F = this.flame; if (G?.scene && !this.added) { G.scene.add(F.g); this.added = true; } if (G.state && G.ui) this.grow(dt, G);
-    this.man.joy += ((pl.curName === 'Cheer' ? 1 : 0) - this.man.joy) * Math.min(1, dt * 8); this.man.update(dt, G.ray?.riding ? 8 : Math.hypot(pl.vel.x, pl.vel.z), pl.grounded ? 0 : pl.vel.y); this.hold(dt);
+    this.man.joy += ((pl.curName === 'Cheer' ? 1 : 0) - this.man.joy) * Math.min(1, dt * 8); this.swim(dt, G); this.man.update(dt, G.ray?.riding ? 8 : Math.hypot(pl.vel.x, pl.vel.z), pl.grounded ? 0 : pl.vel.y); this.hold(dt);
     const k = G.state?.slot1, w = k && G.wisps?.[k], pulse = w ? w.pulse : 0, L = HERO_STAGES[this.stage]; this.want.set(w ? w.color : 0xffb060); this.col.lerp(this.want, Math.min(1, dt * 6)); this.size += (L.flame - this.size) * Math.min(1, dt * 2);
     F.g.visible = pl.root.visible && pl.model.visible; this.staff.localToWorld(F.g.position.copy(this.staff.userData.top)); F.lean.value.lerp(v2.set(-pl.vel.x * 0.006, -pl.vel.z * 0.006, 0), Math.min(1, dt * 6)); F.update(G.time, this.size, pulse); this.man.setGlow(this.lit.copy(this.col).addScalar(0.15)); // a Color, never a Vector3: that mix-up made NaN and a black screen, twice
   }

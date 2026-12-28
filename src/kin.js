@@ -15,7 +15,7 @@ const AFTER = { main: 'heart', mist: 'heart2', gale: 'heart4', dusk: 'heart5' },
 const SPOT = { main: [5, 6], mist: [-30, 18], gale: [6, 5], dusk: [5, 6] }; // where they end up: world offsets from the heartstone
 const JAR = 5; // lights you need with you before Moss's come out of the jar
 // what they shout from home when the Hush has put out every light: [seconds into the night, who, line]
-const SENT = [[3.4, 'bram', 'Mind the stalk end, it is hot.'], [7, 'wren', 'That one is a loan!'], [10.6, 'nell', 'Louder!'], [14.2, 'moss', 'Seventy. I counted them out, I want them counted in.'], [17.8, 'sable', 'Soup is on. Do not be long.']];
+const SENT = [[3.4, 'bram', 'I\'ve sent you my flame! Careful, it\'s hot!'], [7, 'wren', 'You can borrow mine! But I want it back!'], [10.6, 'nell', 'Louder!'], [14.2, 'moss', 'I sent seventy lights. I counted them, so I want all seventy back!'], [17.8, 'sable', 'You can do this! And there\'s soup when you get home!']];
 
 export class Actor extends Keeper { // a Keeper who can get up and go
   constructor(id, pos, scene, lv) { super('v-' + id, pos, scene); colliders.pop(); this.id = id; this.lv = lv; this.model.userData.level = lv; this.acts = {}; this.now = this.idle; this.yaw = this.model.rotation.y; this.watch = true; this.move = null; }
@@ -100,44 +100,44 @@ export class Kin {
     a.update(dt, G);
   }
   main(dt, a, p) {
-    const H = this.G.hot; if (!a || a.free) return; if (H.stage === 0) { if (p.y > H.top - 13 && p.y < H.top - 4 && Math.hypot(p.x - H.T.x, p.z - H.T.z) < 14) this.once('bram', 'b0', 'Is somebody down there? Do not make a draught.'); return; }
-    if (!a.up) { a.up = 1; a.rest = null; a.watch = true; a.play('Use_Item', true, 1.3); this.once('bram', 'b1', 'Oh, take it. My arms have gone to sleep.'); }
-    if (H.stage === 2 && a.up === 1) { a.up = 2; a.wait = 1.1; } if (a.up === 2 && (a.wait -= dt) <= 0) { a.up = 3; this.once('bram', 'b2', 'Wait! How do I get down?'); a.fly(this.spot('main'), 9.5, 3, () => this.land(a)); }
+    const H = this.G.hot; if (!a || a.free) return; if (H.stage === 0) { if (p.y > H.top - 13 && p.y < H.top - 4 && Math.hypot(p.x - H.T.x, p.z - H.T.z) < 14) this.once('bram', 'b0', 'Hello? Is somebody down there? Please don\'t blow my flame out!'); return; }
+    if (!a.up) { a.up = 1; a.rest = null; a.watch = true; a.play('Use_Item', true, 1.3); this.once('bram', 'b1', 'Here, you take it! I\'ve been holding this up for years!'); }
+    if (H.stage === 2 && a.up === 1) { a.up = 2; a.wait = 1.1; } if (a.up === 2 && (a.wait -= dt) <= 0) { a.up = 3; this.once('bram', 'b2', 'Wait a minute! How am I supposed to get down?'); a.fly(this.spot('main'), 9.5, 3, () => this.land(a)); }
   }
   mist(dt, a, p) {
     const W = this.G.surf, w = this.props.mist; if (W.stage > 0 && w.k < 1) { w.k = Math.min(1, w.k + dt * 1.6); w.gate.position.y = 2.6 * w.k; w.w.rotation.z += dt * 14; } if (this.print) this.print.visible = LAKE.level < -3;
     if (!a || a.free) return; const c = W.cis;
-    if (W.stage === 0) { if (p.distanceTo(c) < 9) this.once('wren', 'w0', 'That is the last of it. I count it every morning.'); return; }
-    if (!a.up) { a.up = 1; a.wait = 0.55; a.watch = false; a.play('Interact', true, 1.6); this.call('wren', 'Fine! Fine. Let it run!', 3); }
+    if (W.stage === 0) { if (p.distanceTo(c) < 9) this.once('wren', 'w0', 'Don\'t touch that gate! It\'s the last water we\'ve got left!'); return; }
+    if (!a.up) { a.up = 1; a.wait = 0.55; a.watch = false; a.play('Interact', true, 1.6); this.call('wren', 'Oh, fine! Let it all out, then!', 3); }
     if (a.up === 1 && (a.wait -= dt) <= 0) { a.up = 2; a.ride = 6; a.v = 16; a.tray.visible = true; a.play('Sit_Floor_Idle'); a.rest = 'Sit_Floor_Idle'; }
     if (!a.ride) { if (a.move) a.tray.position.copy(a.pos); return; }
     const me = W.cur?.ch === W.down ? W.cur : null; if (!me && !(a.up === 2)) return; const want = me ? Math.max(me.v, 14) + (me.s + 15 - a.ride) * 1.5 : 26; a.v += (Math.max(12, Math.min(52, want)) - a.v) * Math.min(1, dt * 4); a.ride += a.v * dt;
-    if (a.ride > W.down.len * 0.3) this.once('wren', 'w1', 'This is my good tray!');
+    if (a.ride > W.down.len * 0.3) this.once('wren', 'w1', 'This is my best tray! Don\'t you dare scratch it!');
     if (a.ride >= W.down.len - 1) { const q = W.pt(W.down, W.down.len - 1); a.ride = 0; a.pos.copy(q); a.play('Jump_Idle'); a.fly(this.spot('mist'), 2.6, 11, () => this.land(a)); a.tray.position.copy(a.pos); return; }
     const q = W.pt(W.down, a.ride), d = W.dir(W.down, a.ride); a.pos.copy(q).y += 0.42; a.yaw = Math.atan2(d.x, d.z) + Math.sin(this.t * 2.2) * 0.5; a.tray.position.copy(a.pos).y -= 0.04; a.tray.rotation.x = -d.y * 0.6;
     for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) spawn(v.copy(a.pos), { x: -d.x * 6 + (Math.random() - 0.5) * 4, y: 3 + Math.random() * 3, z: -d.z * 6 + (Math.random() - 0.5) * 4 }, { color: 0xe8f8ff, life: 0.5, size: 0.45, gravity: 12 });
   }
   gale(dt, a, p) {
     const B = this.G.peal, r = this.props.gale, n = B.chain.length;
-    if (!r.cut && (n >= 8 || B.stage > 0)) { r.cut = true; r.fall = 0; sfx('slip'); note(-17, 0.8); if (a && !a.free) { a.play('1H_Melee_Attack_Chop', true, 1.4); this.call('nell', 'Oh, have it, then! Ring it!', 3.5); } }
+    if (!r.cut && (n >= 8 || B.stage > 0)) { r.cut = true; r.fall = 0; sfx('slip'); note(-17, 0.8); if (a && !a.free) { a.play('1H_Melee_Attack_Chop', true, 1.4); this.call('nell', 'Oh, go on then! Ring it as loud as you can!', 3.5); } }
     if (r.cut && r.rope.visible) { r.fall = (r.fall ?? 9) + dt; r.rope.rotation.x = Math.sin(r.fall * 3) * 0.3 * Math.min(1, r.fall); r.rope.position.y -= r.fall * 22 * dt; if (r.fall > 2.4) r.rope.visible = false; }
     if (!a || a.free) return; if (a.kite.visible) { a.kite.position.copy(a.pos); a.kite.rotation.y = a.yaw; }
     if (B.stage === 0) {
-      if (p.distanceTo(a.pos) < 7) this.once('nell', 'n0', 'Hush, you! I tied that bell up so it would not hear us.');
-      if (n === 4) this.once('nell', 'n1', 'Shh! Shh!'); if (n === 6) this.once('nell', 'n2', 'I know this one.');
-      if (this.lastN >= 5 && n === 0) this.once('nell', 'n3', 'And that is all? I mean, good. Good.'); this.lastN = n; return;
+      if (p.distanceTo(a.pos) < 7) this.once('nell', 'n0', 'Shh! I tied that bell up so the dark wouldn\'t hear us!');
+      if (n === 4) this.once('nell', 'n1', 'Not so loud! It\'ll hear you!'); if (n === 6) this.once('nell', 'n2', 'Oh! I used to know this song.');
+      if (this.lastN >= 5 && n === 0) this.once('nell', 'n3', 'Is that it? I mean, good. Nice and quiet.'); this.lastN = n; return;
     }
-    if (!a.up) { a.up = 1; a.wait = 2; } if (a.up === 1 && (a.wait -= dt) <= 0) { a.up = 2; a.kite.visible = true; a.fly(this.spot('gale'), 8, 4, () => this.land(a)); this.once('nell', 'n4', 'Again! Do it again!'); }
+    if (!a.up) { a.up = 1; a.wait = 2; } if (a.up === 1 && (a.wait -= dt) <= 0) { a.up = 2; a.kite.visible = true; a.fly(this.spot('gale'), 8, 4, () => this.land(a)); this.once('nell', 'n4', 'That was brilliant! Do it again!'); }
   }
   dusk(dt, a, p) {
     const G = this.G, L = G.glim, j = this.props.dusk; if (!a || a.free) return; const pl = G.player, d = p.distanceTo(a.pos);
     if (!a.with) {
-      if (L.stage !== 0) return; if (d < 11) { a.yaw = turn(a.yaw, Math.atan2(p.x - a.pos.x, p.z - a.pos.z), Math.min(1, dt * 3)); if (L.n < JAR) this.once('moss', 'm0', 'That is close enough. I have eleven, and I am not sharing.'); }
-      if (d < 6 && L.n >= JAR) { a.with = true; a.wait = 1.5; j.dead = true; a.rest = null; a.play('Sit_Floor_StandUp', true, 1.4); a.jar.glow.visible = false; a.jar.glass.material.color.set(0x4a4a5a); sfx('wisp'); burst(v.copy(a.pos).setY(a.pos.y + 1), { n: 40, color: 0xffd890, speed: 5, life: 0.9, size: 0.45, up: 3 }); this.call('moss', 'Wait. Come back. Where are you all...', 3); this.crumbs = []; } return;
+      if (L.stage !== 0) return; if (d < 11) { a.yaw = turn(a.yaw, Math.atan2(p.x - a.pos.x, p.z - a.pos.z), Math.min(1, dt * 3)); if (L.n < JAR) this.once('moss', 'm0', 'That\'s close enough! I\'ve got eleven lights in this jar, and I\'m not sharing.'); }
+      if (d < 6 && L.n >= JAR) { a.with = true; a.wait = 1.5; j.dead = true; a.rest = null; a.play('Sit_Floor_StandUp', true, 1.4); a.jar.glow.visible = false; a.jar.glass.material.color.set(0x4a4a5a); sfx('wisp'); burst(v.copy(a.pos).setY(a.pos.y + 1), { n: 40, color: 0xffd890, speed: 5, life: 0.9, size: 0.45, up: 3 }); this.call('moss', 'Wait, come back! Where are you all going?', 3); this.crumbs = []; } return;
     }
     // he comes along, in your light: he walks where you walked
-    if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0) this.call('moss', 'Well, somebody had better write this down.', 3.5); return; }
-    if (L.comet) this.once('moss', 'm1', 'A hundred! I am going to need more paper.'); if (L.stage === 2 && this.once('moss', 'm2', 'How do you spell "whoosh"?')) { a.watch = true; }
+    if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0) this.call('moss', 'They like you better than my jar. Fine, I\'m coming with you.', 3.5); return; }
+    if (L.comet) this.once('moss', 'm1', 'You\'ve got a hundred lights! I\'m going to need more paper!'); if (L.stage === 2 && this.once('moss', 'm2', 'I\'m writing this down! How do you spell "whoosh"?')) { a.watch = true; }
     if (L.stage >= 2) { a.ran = false; a.play('Idle'); if (L.stage === 3) this.land(a); return; }
     const C = this.crumbs, last = C[C.length - 1]; if (pl.grounded && groundAt(p.x, p.z, p.y + 1) > p.y - 0.6 && (!last || last.distanceTo(p) > 1)) C.push(p.clone());
     if (d > 32 && C.length > 3) { C.splice(0, C.length - 3); a.pos.copy(C[0]); } // far behind, out of the light: he has found a short cut

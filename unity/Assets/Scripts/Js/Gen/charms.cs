@@ -172,7 +172,7 @@ return (Val)(string.Concat(new string[] { "<div class=\"pg-charm\" style=\"borde
 public static Val Charms_6_page(Val self) { Val o_38 = default(Val);
 o_38 = J.M(self, N.owned, ref S[319]);
 Val left_39 = J.M(Lib.Object_keys(CHARMS_3), N.filter, ref S[320], J.F1((_19, k_40) => (Val)(!J.T(J.M(o_38, N.includes, ref S[321], k_40)))));
-return (Val)((("<div class=\"pg-h\">Charms</div>" + (J.T(J.Len(o_38)) ? (J.S(J.M(J.M(o_38, N.map, ref S[322], J.F1((_20, k_41) => J.M(self, N.card, ref S[323], k_41))), N.join, ref S[324], "")) + string.Concat("<p class=\"pg-foot\">Press <span class=\"btn a\">A</span> to choose which to wear (", J.S(MAX_WORN_4), " at once).</p>")) : "<p>Every world has a guardian. Beat one and it leaves a charm that bends one rule.</p>")) + (J.T(J.Len(left_39)) ? string.Concat("<p class=\"pg-foot\">Still out there: ", J.S(J.Len(left_39)), " more, held by the guardians of other worlds.</p>") : "")));
+return (Val)((("<div class=\"pg-h\">Charms</div>" + (J.T(J.Len(o_38)) ? (J.S(J.M(J.M(o_38, N.map, ref S[322], J.F1((_20, k_41) => J.M(self, N.card, ref S[323], k_41))), N.join, ref S[324], "")) + string.Concat("<p class=\"pg-foot\">Press <span class=\"btn a\">A</span> to choose which to wear (", J.S(MAX_WORN_4), " at once).</p>")) : "<p>Every world has a guardian. Beat it and you'll get a charm that gives you a new power.</p>")) + (J.T(J.Len(left_39)) ? string.Concat("<p class=\"pg-foot\">Still out there: ", J.S(J.Len(left_39)), " more, held by the guardians of other worlds.</p>") : "")));
 }
 public static Val Charms_6_menu(Val self, Val back_42) { Val G_43 = J.Get(self, N.G, ref S[325]);
 Val o_44 = J.M(self, N.owned, ref S[326]);

@@ -102,7 +102,7 @@ double x_41 = (J.Xn(at_34, ref S[85]) + (Lib.Cos(J.N(an_40)) * J.N(r_36)));
 double z_42 = (J.Zn(at_34, ref S[86]) + (Lib.Sin(J.N(an_40)) * J.N(r_36)));
 Val c_43 = J.M(self, N.lv, ref S[87], (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.8d, 1d, J.Add(h_37, (Val)(2d)), 6d), J.Get(self, N.stoneM, ref S[88])));
 _ = J.M(J.Get(c_43, N.position, ref S[89]), N.set, ref S[90], x_41, (J.Gn(self, N.y0, ref S[91]) + (J.N(h_37) / 2d)), z_42);
-_ = J.M(M_world.colliders_152, N.push, ref S[92], J.O(L3, x_41, z_42, 1d, J.Add(J.Add(J.Get(self, N.y0, ref S[93]), h_37), (Val)(1d))));
+_ = J.M(M_world.colliders_153, N.push, ref S[92], J.O(L3, x_41, z_42, 1d, J.Add(J.Add(J.Get(self, N.y0, ref S[93]), h_37), (Val)(1d))));
 } } }
 return default(Val);
 }
@@ -132,7 +132,7 @@ _ = J.M(J.Get(self, N.lid, ref S[127]), N.add, ref S[128], bd_55);
 _ = J.Set(self, N.glow, ref S[129], M_fx.glowSprite_24(band_49, 0.01d, 0.8d));
 _ = J.Set(J.Get(J.Get(self, N.glow, ref S[132]), N.position, ref S[133]), N.y, ref S[134], 1.4d);
 _ = J.M(c_50, N.add, ref S[135], J.Get(self, N.glow, ref S[136]));
-_ = J.M(M_world.colliders_152, N.push, ref S[137], J.O(L5, J.X(at_47, ref S[138]), J.Z(at_47, ref S[139]), 1.1d, (J.Yn(at_47, ref S[140]) + 1.2d), (J.Yn(at_47, ref S[141]) - 1d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[137], J.O(L5, J.X(at_47, ref S[138]), J.Z(at_47, ref S[139]), 1.1d, (J.Yn(at_47, ref S[140]) + 1.2d), (J.Yn(at_47, ref S[141]) - 1d)));
 return default(Val);
 }
 public static Val Dungeon_16_restore(Val self) { if (J.T(J.Get(J.Get(self, N.S, ref S[142]), N.done, ref S[143]))) { _ = J.M(self, N.openChest, ref S[144], true);

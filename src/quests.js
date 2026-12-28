@@ -108,7 +108,7 @@ export class PlateSet {
     for (const p of this.plates) p.update(dt, G, this.done);
     if (this.done) { if (this.cage.visible) { this.lift += dt; this.cage.position.y += dt * 4; if (this.lift > 1.6) this.cage.visible = false; } return; }
     const n = this.plates.filter((p) => p.down).length;
-    if (n && !this.hinted && this.cage.position.distanceTo(G.player.pos) < 40) { this.hinted = true; /* only when you are there to see it */ G.hintOnce('plates', 'The cage opens only while every plate is held down. You can only stand on one. What else is heavy?', 9); }
+    if (n && !this.hinted && this.cage.position.distanceTo(G.player.pos) < 40) { this.hinted = true; /* only when you are there to see it */ G.hintOnce('plates', 'The cage only opens while every plate is held down, and you can only stand on one. Is there something heavy nearby that you could push?', 9); }
     if (n === this.plates.length) this.solve(G, false);
   }
 }
@@ -125,7 +125,7 @@ export class GloomNest {
   }
   damage(n, G) {
     if (this.dead) return; if (this.soak > 0) n += 1; this.hp -= n; this.hitT = 0.25; sfx('hit'); burst(this.top, { n: 16, color: 0xb9a2ff, speed: 5, life: 0.5, size: 0.5 });
-    G.hintOnce('nest', 'A gloom nest. Burn it away before it fills the isle with gloomlings. Soaking it first makes fire bite deeper.', 9);
+    G.hintOnce('nest', 'This is a gloom nest. Burn it before it fills the island with gloomlings. Soak it with water first and the fire does more damage.', 9);
     if (this.hp <= 0) this.kill(G, false);
   }
   kill(G, quiet) {
@@ -258,6 +258,7 @@ export class Quests {
     // Emberfall
     group('main-torch', 'main', [C('fire', 'main', 34, -2, 9), C('fire', 'main', 42, -14, 9), C('fire', 'main', 28, -18, 9)], P('main', 35, -11, 1.4));
     plates('main-plates', 'main', [['main', -30, 20], ['main', -38, 10]], P('main', -42, 22));
+    this.boulders.push(new Boulder(P('main', -26, 14), P('main', -30, 18), s, G)); // wind rolls it onto one plate and you stand on the other: the Terra wisp waits two isles further on
     run('main-run', 'main', P('main', -10, 8), [R('main', -16, 2, 1.6), R('main', -20, -4, 2.2), R('main', -26, -8, 3), R('main', -34, -12, 1.5), R('main', -40, -4, 2), R('main', -34, 6, 2), R('main', -22, 10, 2)], 18);
     // Mistmere
     group('mist-wheel', 'mist', [C('wind', 'mist', 30, 4, 7), C('wind', 'mist', 37, 14, 7), C('wind', 'mist', 26, 18, 7)], P('mist', 31, 12, 1.4));

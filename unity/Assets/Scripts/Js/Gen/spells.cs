@@ -44,7 +44,7 @@ public static Val turfM_19;
 public static Val colGeos_22;
 public static Val turfGeo_24;
 public static readonly Cls Spells_25 = new Cls("Spells");
-static Arr kept233;
+static Arr kept234;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_13 = default(Val); v3b_14 = default(Val); COOLDOWN_15 = default(Val); comboKeys_16 = default(Val); rockM_18 = default(Val); turfM_19 = default(Val); colGeos_22 = default(Val); turfGeo_24 = default(Val); }
@@ -232,7 +232,7 @@ Val dir_96 = (J.T(t_93) ? J.M(J.M(J.M(t_93, N.clone, ref S[192]), N.sub, ref S[1
 Val spr_97 = M_fx.spellOrb_26((evo_90 ? 16765024d : 16752704d), (evo_90 ? 2.4d : 1.8d));
 _ = J.M(J.Get(G_88, N.scene, ref S[198]), N.add, ref S[199], spr_97);
 _ = J.M(J.Get(self, N.bolts, ref S[200]), N.push, ref S[201], J.O(L4, from_95, J.M(J.M(dir_96, N.clone, ref S[202]), N.multiplyScalar, ref S[203], 34d), 1.4d, spr_97));
-if (evo_90) { { Arr t31 = (kept233 ??= J.It(J.A((-0.16d), 0.16d))); for (int it31 = 0; it31 < t31.n; it31++) { Val a_98 = t31.a[it31];
+if (evo_90) { { Arr t31 = (kept234 ??= J.It(J.A((-0.16d), 0.16d))); for (int it31 = 0; it31 < t31.n; it31++) { Val a_98 = t31.a[it31];
 { double c_99 = Lib.Cos(J.N(a_98));
 double sn_100 = Lib.Sin(J.N(a_98));
 Val d_101 = J.M((Val)new Three.Vector3(((J.Xn(dir_96, ref S[204]) * c_99) - (J.Zn(dir_96, ref S[205]) * sn_100)), J.Y(dir_96, ref S[206]), ((J.Xn(dir_96, ref S[207]) * sn_100) + (J.Zn(dir_96, ref S[208]) * c_99))), N.normalize, ref S[209]);
@@ -294,7 +294,7 @@ if ((Lib.Hypot(dx_118, dz_119) < 10d)) { _ = J.M(J.Get(m_117, N.dir, ref S[305])
 _ = J.Set(m_117, N.speed, ref S[310], (J.Gn(m_117, N.speed, ref S[309]) + 6d));
 }
 } } }
-Val wm_106 = J.Get(M_world.world_167, N.windmill, ref S[311]);
+Val wm_106 = J.Get(M_world.world_168, N.windmill, ref S[311]);
 if ((J.T(wm_106) && (Lib.Hypot((J.Xn(J.Get(wm_106, N.position, ref S[320]), ref S[321]) - J.Xn(J.Get(pl_89, N.pos, ref S[322]), ref S[323])), (J.Zn(J.Get(wm_106, N.position, ref S[324]), ref S[325]) - J.Zn(J.Get(pl_89, N.pos, ref S[326]), ref S[327]))) < 20d))) { _ = J.M(G_88, N.spinWindmill, ref S[328]);
 }
 { Arr t42 = J.It(J.Get(G_88, N.mills, ref S[329])); for (int it42 = 0; it42 < t42.n; it42++) { Val m_120 = t42.a[it42];

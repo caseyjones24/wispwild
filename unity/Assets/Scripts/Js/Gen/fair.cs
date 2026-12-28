@@ -98,7 +98,7 @@ JELLY_31 = J.A(2d, (-60d));
 BIG_32 = J.A(0d, (-34d));
 BULB_33 = J.A(16765040d, 16747120d, 10148095d, 12120208d, 16754912d);
 FOLK_34 = J.A(J.A("juniper", 4d, (-26d)), J.A("agnes", 7d, (-25d)), J.A("bram", 26d, 0d), J.A("wren", (-20d), 14d), J.A("nell", (-52d), (-14d)), J.A("moss", 10d, 14d), J.A("tully", (-26d), 2d, "wick"), J.A("fitch", 20d, 50d, "wick"), J.A("dot", (-10d), 24d, "wick"), J.A("linnet", 44d, (-8d), "reed"), J.A("cobb", (-30d), (-14d), "reed"), J.A("hesper", 16d, (-18d), "reed"), J.A("marl", (-12d), (-8d), "down"), J.A("perrin", (-46d), (-22d), "down"), J.A("tibbs", 14d, 32d, "holl"), J.A("nettie", (-8d), 8d, "holl"));
-TALK_35 = J.O(L0, J.F1((_1, S_49) => (J.T(J.Get(S_49, N.big, ref S[0])) ? J.A(J.A("I could see your face from here. All the way up.", "I have still got a bit left. I am going to see who wants it."), J.A("Mum says bed. Mum has been saying bed since yesterday.")) : J.A(J.A("They gave me the job of lighting it. I have been carrying this about all day so as not to drop it.", "Go and have a go on something first. It is no good lighting it while people are still in the queue.")))), J.F0((_2) => J.A(J.A("I have held on to that child's hood since we got here. She does not know."), J.A("She has had two dinners. I counted."))), J.F1((_3, S_50) => (J.T(J.Get(S_50, N.strong, ref S[1])) ? J.A(J.A("The clapper is still up there. I am not going to be the one to fetch it down."), J.A("You have broken it. Good. It was smug.")) : J.A(J.A("Hit the pad, ring the bell. I have hit it all afternoon and I have got as far as TURNIP.", "It is not the arm. It is how far you have come when you get there.")))), J.F0((_4) => J.A(J.A("This is on loan. That is on loan. I am, in a manner of speaking, on loan."), J.A("I have eaten something on a stick. I am not certain that it was food."))), J.F1((_5, S_51) => (J.T(J.Get(S_51, N.jelly, ref S[2])) ? J.A(J.A("Straight in! You could hear the SLAP!"), J.A("Moss had a go. He was very quiet, going over.")) : J.A(J.A("Get in it! It is only a cannon!", "You want to be where that jelly is GOING.")))), J.F0((_6) => J.A(J.A("It is loud. It is bright. There are people touching my sleeve.", "I am having quite a nice time."), J.A("Somebody has given me a balloon. I do not know what to do with my face."))), J.F0((_7) => J.A(J.A("Seeded, plain, or on fire. The on fire one was an accident and it is the one they all want."))), J.F1((_8, S_52) => (J.T(J.Get(S_52, N.dip, ref S[3])) ? J.A(J.A("Again! Go again! I counted the gaps, there are THREE!"), J.A("I am too short for it. It is the rule. I WROTE the rule and I am too short for it.")) : J.A(J.A("It goes ALL the way round! There are bits missing! You have to JUMP the bits!", "And there are lanterns to set light to. Nobody said you could not.")))), J.F0((_9) => J.A(J.A("Pudding is judging the marrows. She has eaten two of the finalists."))), J.F0((_10) => J.A(J.A("Fifty-one! Fifty-two! That one keeps going round, I have done him four times!"), J.A("All in. Everybody, all in. I am going to count them again."))), J.F0((_11) => J.A(J.A("There is no water up here. I looked over the edge. I felt better."))), J.F0((_12) => J.A(J.A("I have left the lamp lit. I can see it from the top of the wheel. I have been round nine times."))), J.F0((_13) => J.A(J.A("Terrible racket. TERRIBLE. Come and stand here, it is the best place for it."))), J.F0((_14) => J.A(J.A("If I sat on your shoulders I would be tall enough for the cannon. I would not tell."))), J.F0((_15) => J.A(J.A("I have had to put temporary numbers on the tents."), J.A("There is a letter here for \"whoever is next\". No address. I am just going to leave it on the gate."))), J.F0((_16) => J.A(J.A("Nine came with us. It is over by the trees, pretending to be a shed."), J.A("My husband has gone to find the privy. I told him, take your time."))));
+TALK_35 = J.O(L0, J.F1((_1, S_49) => (J.T(J.Get(S_49, N.big, ref S[0])) ? J.A(J.A("I could see you smiling the whole way up!", "I've still got a bit of fire left. I'm going to see if anybody needs it."), J.A("Mum says it's bedtime. She's been saying that since yesterday.")) : J.A(J.A("They asked me to light the big firework! I've been carrying this around all day, and I'm so scared I'll drop it.", "Go and have some fun on the rides first. I don't want to light it while people are still queuing.")))), J.F0((_2) => J.A(J.A("I've been holding on to Juniper's hood ever since we got here. She hasn't noticed yet."), J.A("She's had two dinners today. I made sure of it."))), J.F1((_3, S_50) => (J.T(J.Get(S_50, N.strong, ref S[1])) ? J.A(J.A("You hit it so hard that the bell broke! I'm not climbing up there to fix it."), J.A("You broke it! Good. That machine's been laughing at me all day.")) : J.A(J.A("You have to hit that pad hard enough to ring the bell. I've been trying all afternoon, and the best I've got is \"Turnip\".", "Being strong won't help. You need to come down on it from really high up. Have you been on the wheel yet?")))), J.F0((_4) => J.A(J.A("I've lent out half my stall today, and I'm not even charging for it. Don't tell anyone, I've got a reputation."), J.A("I just ate something on a stick. I'm not completely sure it was food."))), J.F1((_5, S_51) => (J.T(J.Get(S_51, N.jelly, ref S[2])) ? J.A(J.A("You went straight into the jelly! I heard the splat from here!"), J.A("Moss had a turn in the cannon. He didn't say a word the whole way over.")) : J.A(J.A("Come on, get in! It's perfectly safe! It's only a cannon!", "The jelly keeps moving, so don't aim at it. Aim at where it's going to be.")))), J.F0((_6) => J.A(J.A("It's very loud, it's very bright, and people keep hugging me.", "I'm actually having a really nice time."), J.A("Somebody gave me a balloon. Nobody's ever given me a balloon before."))), J.F0((_7) => J.A(J.A("You can have seeded, plain, or on fire. The on-fire ones were an accident, but now everyone wants one."))), J.F1((_8, S_52) => (J.T(J.Get(S_52, N.dip, ref S[3])) ? J.A(J.A("Go again! There are three gaps in the track. I counted!"), J.A("I'm too short to ride it. I wrote the height rule myself, and I'm too short. It's so unfair!")) : J.A(J.A("It goes all the way around, but there are bits of track missing, so you have to jump over the gaps!", "See those lanterns along the track? Try to light them all as you go past!")))), J.F0((_9) => J.A(J.A("Pudding's judging the vegetable contest. She's eaten two of the finalists."))), J.F0((_10) => J.A(J.A("Fifty-one, fifty-two! Wait, that man keeps going round and round. I've counted him four times!"), J.A("Everybody's here! Every single person! I'm going to count them all again, just because I can."))), J.F0((_11) => J.A(J.A("I checked over the edge, and there isn't any sea up here. I feel much better now."))), J.F0((_12) => J.A(J.A("I left the big lamp on, and I can see it from the top of the wheel! I've been up nine times to look at it."))), J.F0((_13) => J.A(J.A("What an awful noise! Come and stand next to me, it's even louder here!"))), J.F0((_14) => J.A(J.A("If I sat on your shoulders I'd be tall enough for the cannon. I won't tell anyone if you don't."))), J.F0((_15) => J.A(J.A("Nobody could find their tent, so I've given them all house numbers."), J.A("I've got a letter here for \"whoever comes next\", with no address on it. I think I'll leave it on the gate for them."))), J.F0((_16) => J.A(J.A("Number Nine came with us! She's over by those trees, pretending to be a shed."), J.A("My husband's gone to look for a toilet. I told him to take all the time he needs."))));
 HATS_36 = J.A(J.A("dip", "Fitch's spinning cap"), J.A("jelly", "A copper jelly mould"), J.A("strong", "The Mighty Turnip crown"), J.A("big", "Two stars on springs"));
 Fair_37.Setup((Val)M_land.Land_6);
 Fair_37.ctor = (Fn)J.F1(Fair_37_ctor).o;
@@ -189,7 +189,7 @@ _ = J.M(s_55, N.add, ref S[42], M_beasts.tube_10(J.A(J.A(J.X(p_71, ref S[43]), (
 _ = J.M(s_55, N.add, ref S[49], (Val)new Three.ConeGeometry(0.4d, 1.2d, 4d), c1_68, J.A((J.Xn(p_71, ref S[50]) + 0.6d), ((J.Yn(p_71, ref S[51]) + h_67) + 1.1d), J.Z(p_71, ref S[52])), J.A(0d, 0d, (-1.57d)));
 double a_73 = Lib.Atan2((-x_64), (-z_65));
 _ = J.M(s_55, N.add, ref S[53], M_beasts.egg_8((r_66 * 0.3d), (h_67 * 0.36d), 0.12d, Val.Null, 16d, default(Val)), 5909050d, J.A((J.Xn(p_71, ref S[54]) + (Lib.Sin(a_73) * r_66)), (J.Yn(p_71, ref S[55]) + (h_67 * 0.1d)), (J.Zn(p_71, ref S[56]) + (Lib.Cos(a_73) * r_66))), J.A(0d, a_73, 0d));
-_ = J.M(M_world.colliders_152, N.push, ref S[57], J.O(L4, J.X(p_71, ref S[58]), J.Z(p_71, ref S[59]), (r_66 + 0.2d), (J.Yn(p_71, ref S[60]) + (h_67 * 0.8d))));
+_ = J.M(M_world.colliders_153, N.push, ref S[57], J.O(L4, J.X(p_71, ref S[58]), J.Z(p_71, ref S[59]), (r_66 + 0.2d), (J.Yn(p_71, ref S[60]) + (h_67 * 0.8d))));
 _ = J.M(J.Get(J.Get(self, N.G, ref S[61]), N.platforms, ref S[62]), N.push, ref S[63], J.O(L5, J.X(p_71, ref S[64]), J.Z(p_71, ref S[65]), (r_66 * 0.62d), (J.Yn(p_71, ref S[66]) + (h_67 * 0.7d)), (J.Yn(p_71, ref S[67]) + (h_67 * 0.5d)), true, 21d));
 return default(Val);
 }
@@ -217,7 +217,7 @@ for (; (i_95 < 8d); i_95++) { { _ = A_86((Val)new Three.BoxGeometry(0.5d, 0.08d,
 { double i_96 = 0d;
 for (; (i_96 < 12d); i_96++) { { _ = A_86(J.C(goods_82, i_96), J.At(BULB_33, (i_96 % 5d)), (((i_96 % 6d) - 2.5d) * 0.56d), (1.32d + ((i_96 > 5d) ? 0.1d : 0d)), ((i_96 > 5d) ? (-0.3d) : 0.25d), default(Val));
 } } }
-_ = J.M(M_world.colliders_152, N.push, ref S[75], J.O(L4, J.X(p_83, ref S[76]), J.Z(p_83, ref S[77]), 1.9d, (J.Yn(p_83, ref S[78]) + 3d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[75], J.O(L4, J.X(p_83, ref S[76]), J.Z(p_83, ref S[77]), 1.9d, (J.Yn(p_83, ref S[78]) + 3d)));
 return default(Val);
 }
 _ = stall_60((-24d), (-4d), 14174266d, J.F0((_25) => M_beasts.egg_8(0.22d, 0.16d, 0.22d, Val.Null, 10d, default(Val))));
@@ -235,7 +235,7 @@ _ = J.M(s_55, N.add, ref S[88], M_beasts.egg_8(0.26d, 0.26d, 0.26d, Val.Null, 10
 c0_62 = at_27((Val)(0d), (Val)(0d), 11d);
 _ = J.M(s_55, N.add, ref S[92], M_beasts.tube_10(J.A(J.A(J.X(c0_62, ref S[93]), (J.Yn(c0_62, ref S[94]) - 11.4d), J.Z(c0_62, ref S[95])), J.A(J.X(c0_62, ref S[96]), J.Y(c0_62, ref S[97]), J.Z(c0_62, ref S[98]))), J.A(0.26d, 0.15d), 9d, 2d, default(Val)), 8016948d);
 _ = J.M(s_55, N.add, ref S[99], M_beasts.lathe_11(J.A(J.A(1.5d, (-0.4d)), J.A(1.4d, 0.2d), J.A(0.4d, 0.5d)), Val.Null, 20d), 10127984d, J.A(J.X(c0_62, ref S[100]), (J.Yn(c0_62, ref S[101]) - 11d), J.Z(c0_62, ref S[102])));
-_ = J.M(M_world.colliders_152, N.push, ref S[103], J.O(L4, J.X(c0_62, ref S[104]), J.Z(c0_62, ref S[105]), 0.7d, J.Y(c0_62, ref S[106])));
+_ = J.M(M_world.colliders_153, N.push, ref S[103], J.O(L4, J.X(c0_62, ref S[104]), J.Z(c0_62, ref S[105]), 0.7d, J.Y(c0_62, ref S[106])));
 Val string_63(Val a_100, Val b_101, double sag_102, Val bunt_103) { Val pts_104 = J.A();
 { double i_107 = 0d;
 for (; (i_107 <= 10d); i_107++) { { double k_108 = (i_107 / 10d);
@@ -278,7 +278,7 @@ return default(Val);
 _ = J.M(J.Get(J.Get(J.Get(self, N.ho, ref S[208]), N.wm, ref S[209]), N.color, ref S[210]), N.set, ref S[211], 16765056d);
 _ = J.Set(J.Get(J.Get(self, N.ho, ref S[218]), N.g, ref S[219]), N.visible, ref S[220], !!J.T((J.NN(out Val t22, J.Get(J.Get(J.Get(self, N.G, ref S[214]), N.state, ref S[215]), N.holl, ref S[216])) ? J.Get(t22, N.open, ref S[217]) : default(Val))));
 _ = J.M(J.Get(self, N.props, ref S[221]), N.add, ref S[222], J.Get(J.Get(self, N.ho, ref S[223]), N.g, ref S[224]));
-if (J.T(J.Get(J.Get(J.Get(self, N.ho, ref S[225]), N.g, ref S[226]), N.visible, ref S[227]))) { _ = J.M(M_world.colliders_152, N.push, ref S[228], J.O(L4, J.X(J.Get(J.Get(J.Get(self, N.ho, ref S[229]), N.g, ref S[230]), N.position, ref S[231]), ref S[232]), J.Z(J.Get(J.Get(J.Get(self, N.ho, ref S[233]), N.g, ref S[234]), N.position, ref S[235]), ref S[236]), 3d, (J.Yn(J.Get(J.Get(J.Get(self, N.ho, ref S[237]), N.g, ref S[238]), N.position, ref S[239]), ref S[240]) + 5d)));
+if (J.T(J.Get(J.Get(J.Get(self, N.ho, ref S[225]), N.g, ref S[226]), N.visible, ref S[227]))) { _ = J.M(M_world.colliders_153, N.push, ref S[228], J.O(L4, J.X(J.Get(J.Get(J.Get(self, N.ho, ref S[229]), N.g, ref S[230]), N.position, ref S[231]), ref S[232]), J.Z(J.Get(J.Get(J.Get(self, N.ho, ref S[233]), N.g, ref S[234]), N.position, ref S[235]), ref S[236]), 3d, (J.Yn(J.Get(J.Get(J.Get(self, N.ho, ref S[237]), N.g, ref S[238]), N.position, ref S[239]), ref S[240]) + 5d)));
 }
 return default(Val);
 }
@@ -516,7 +516,7 @@ double n_211 = J.Len(J.M(J.Get(self, N.lan, ref S[499]), N.filter, ref S[500], J
 if ((n_211 == 12d)) { _ = J.Set(J.Get(self, N.S, ref S[503]), N.dip, ref S[504], 1d);
 _ = J.M(self, N.prize, ref S[505], 0d);
 _ = J.M(self, N.win, ref S[506], "dip", at_27((Val)(18d), (Val)(56d), default(Val)));
-_ = J.M(self, N.call, ref S[507], "fitch", "ALL of them! And you did the BITS!", 5d);
+_ = J.M(self, N.call, ref S[507], "fitch", "You lit every one! And you jumped all the gaps!", 5d);
 } else { _ = J.M(J.Get(J.Get(self, N.G, ref S[508]), N.ui, ref S[509]), N.objective, ref S[510], string.Concat(J.S(n_211), " of 12 lanterns"), 4d);
 }
 }
@@ -543,7 +543,7 @@ _ = M_fx.burst_22(p_215, J.O(L11, 50d, 16765040d, 9d, 0.8d, 0.5d));
 _ = J.M(self, N.off, ref S[545], (((ix_216 / l_218) * 15d) + (J.Xn(t_213, ref S[546]) * 6d)), 17d, (((iz_217 / l_218) * 15d) + (J.Zn(t_213, ref S[547]) * 6d)));
 _ = J.Set(c_214, N.u, ref S[548], 0d);
 _ = J.Set(c_214, N.sp, ref S[549], 0d);
-_ = J.M(self, N.once, ref S[550], "spill", "fitch", "You have to JUMP the bits!", 4d);
+_ = J.M(self, N.once, ref S[550], "spill", "fitch", "You have to jump over the gaps!", 4d);
 return default(Val);
 }
 public static Val Fair_37_shoot(Val self) { Val pl_219 = J.Get(J.Get(self, N.G, ref S[551]), N.player, ref S[552]);
@@ -687,7 +687,7 @@ _ = J.Set(self, N.bl, ref S[768], J.M(l_263, N.mesh, ref S[762], J.Get(self, N.c
 _ = J.Set(self, N.puck, ref S[769], (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.42d, 0.42d, 0.34d, 16d), (Val)new Three.MeshBasicMaterial(J.O(L6, 16738896d))));
 _ = J.M(J.Get(self, N.props, ref S[770]), N.add, ref S[771], J.Get(self, N.puck, ref S[772]));
 _ = J.Set(self, N.pk, ref S[773], J.O(L15, 0d, 0d));
-_ = J.M(M_world.colliders_152, N.push, ref S[774], J.O(L4, J.X(p_260, ref S[775]), (J.Zn(p_260, ref S[776]) - 3d), 1d, (J.Yn(p_260, ref S[777]) + 16d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[774], J.O(L4, J.X(p_260, ref S[775]), (J.Zn(p_260, ref S[776]) - 3d), 1d, (J.Yn(p_260, ref S[777]) + 16d)));
 _ = J.M(J.Get(J.Get(self, N.G, ref S[778]), N.platforms, ref S[779]), N.push, ref S[780], J.O(L8, J.X(p_260, ref S[781]), J.Z(p_260, ref S[782]), 2.1d, (J.Yn(p_260, ref S[783]) + 0.58d), (J.Yn(p_260, ref S[784]) - 0.4d), true));
 return default(Val);
 }
@@ -761,7 +761,7 @@ _ = J.Set(self, N.gb, ref S[922], J.M(b_276, N.mesh, ref S[920], J.Get(self, N.c
 _ = J.Set(J.Get(J.Get(self, N.gb, ref S[925]), N.userData, ref S[926]), N.crisp, ref S[927], true);
 _ = J.M(J.Get(self, N.props, ref S[928]), N.add, ref S[929], J.Get(self, N.gb, ref S[930]));
 _ = J.Set(self, N.aim, ref S[931], J.O(L16, Lib.Atan2((J.N(J.At(JELLY_31, 0d)) - J.N(J.At(GUN_30, 0d))), (J.N(J.At(JELLY_31, 1d)) - J.N(J.At(GUN_30, 1d)))), 0.8d));
-_ = J.M(M_world.colliders_152, N.push, ref S[932], J.O(L4, J.X(p_274, ref S[933]), J.Z(p_274, ref S[934]), 1.7d, (J.Yn(p_274, ref S[935]) + 3d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[932], J.O(L4, J.X(p_274, ref S[933]), J.Z(p_274, ref S[934]), 1.7d, (J.Yn(p_274, ref S[935]) + 3d)));
 _ = J.Set(self, N.dots, ref S[936], J.A());
 Val g_277 = (Val)new Three.SphereGeometry(0.2d, 8d, 6d);
 Val m_278 = (Val)new Three.MeshBasicMaterial(J.O(L6, 16773312d));
@@ -885,7 +885,7 @@ _ = J.M(b_318, N.add, ref S[1104], M_beasts.tube_10(J.A(J.A((Lib.Sin(a_326) * 1.
 } } }
 _ = J.M(b_318, N.mesh, ref S[1105], J.Get(self, N.clay, ref S[1106]), J.Get(self, N.props, ref S[1107]), J.A(J.X(p_315, ref S[1108]), J.Y(p_315, ref S[1109]), J.Z(p_315, ref S[1110])));
 _ = J.Set(self, N.rc, ref S[1114], J.O(L4, J.X(p_315, ref S[1111]), J.Z(p_315, ref S[1112]), 1.9d, (J.Yn(p_315, ref S[1113]) + 7d)));
-_ = J.M(M_world.colliders_152, N.push, ref S[1115], J.Get(self, N.rc, ref S[1116]));
+_ = J.M(M_world.colliders_153, N.push, ref S[1115], J.Get(self, N.rc, ref S[1116]));
 _ = J.Set(self, N.fly, ref S[1117], J.O(L20, 0d, 0d, 0d, 0d, 0d, 0d, 0d));
 _ = J.Set(self, N.stars, ref S[1118], J.A());
 Val R_319 = rng_26(41d);
@@ -917,7 +917,7 @@ return default(Val);
 if (!first_330) { _ = J.C(go_331);
 return default(Val);
 }
-_ = J.M(J.Get(G_329, N.story, ref S[1140]), N.scene, ref S[1141], J.A(J.A("juniper", "Right. Everybody has had a go on everything. Moss has been on the wheel TWICE.", "I had it in my head I would do it by myself. I do not know why. Hold this end."), J.A("agnes", "Is that safe?"), J.A("juniper", "No!", "Go on, get on. Somebody ought to see it from up there.")), go_331);
+_ = J.M(J.Get(G_329, N.story, ref S[1140]), N.scene, ref S[1141], J.A(J.A("juniper", "Right, that's everyone! We've all been on everything. Moss has been on the wheel twice!", "I always thought I'd have to light this by myself. I don't know why. Will you hold the other end for me?"), J.A("agnes", "Is that safe?"), J.A("juniper", "No!", "Go on, climb on! Somebody should see it from up there, and I think it should be you!")), go_331);
 return default(Val);
 }
 public static Val Fair_37_picture(Val self, Val kind_333, Val c_334, Val col_335, Val p67_3) { Val S_336 = J.Def(p67_3) ? p67_3 : (Val)(1d);
@@ -1092,7 +1092,7 @@ G_401 = J.Get(self, N.G, ref S[1287]);
 _ = J.Set(J.Get(self, N.S, ref S[1289]), N.big, ref S[1290], 1d);
 _ = J.M(self, N.prize, ref S[1291], 3d);
 _ = J.M(G_401, N.save, ref S[1292]);
-_ = J.M(J.Get(G_401, N.story, ref S[1293]), N.scene, ref S[1294], J.A(J.A("juniper", "They will have seen that for MILES."), J.A("agnes", "Who will, love?"), J.A("juniper", "I don't know. Whoever is next.")), J.F0((_77) => { _ = J.M(J.Get(G_401, N.ui, ref S[1295]), N.banner, ref S[1296], "everybody stayed up", "Morrow Fair", "Last one out can leave the lights on");
+_ = J.M(J.Get(G_401, N.story, ref S[1293]), N.scene, ref S[1294], J.A(J.A("juniper", "I bet people could see that for miles!"), J.A("agnes", "Who do you think saw it, love?"), J.A("juniper", "I don't know. Whoever needs it next, I suppose.")), J.F0((_77) => { _ = J.M(J.Get(G_401, N.ui, ref S[1295]), N.banner, ref S[1296], "Nobody went to bed", "Morrow Fair", "Leave the lights on for whoever comes next");
 _ = J.M(self, N.win, ref S[1297], "big", at_27((Val)((-6d)), (Val)((-26d)), default(Val)));
 _ = J.M(self, N.display, ref S[1298]);
 _ = J.Set(self, N.showT, ref S[1299], 1.5d);
@@ -1419,7 +1419,7 @@ if ((J.Gn(self, N.fw, ref S[1886]) <= 0d)) { _ = J.Set(self, N.fw, ref S[1887], 
 _ = J.M(self, N.fireworks, ref S[1888], (2d + Math.Floor((Lib.Random() * 3d))));
 }
 }
-if ((((J.T(J.M(self, N.ready, ref S[1889])) && !J.T(J.Get(S_469, N.big, ref S[1890]))) && !J.T(J.Get(self, N.mode, ref S[1891]))) && !J.T(J.Get(G_468, N.celeb, ref S[1892])))) { _ = J.M(self, N.once, ref S[1893], "rdy", "juniper", "I think that is everybody! Come on, I want to light it!", 5d);
+if ((((J.T(J.M(self, N.ready, ref S[1889])) && !J.T(J.Get(S_469, N.big, ref S[1890]))) && !J.T(J.Get(self, N.mode, ref S[1891]))) && !J.T(J.Get(G_468, N.celeb, ref S[1892])))) { _ = J.M(self, N.once, ref S[1893], "rdy", "juniper", "I think everyone's here! Come on, I can't wait any longer!", 5d);
 }
 if (J.T(J.Get(J.Get(J.Get(self, N.hs, ref S[1894]), N.g, ref S[1895]), N.visible, ref S[1896]))) { _ = J.M(J.Get(J.Get(self, N.hs, ref S[1897]), N.ears, ref S[1898]), N.forEach, ref S[1899], J.F2((_97, e_472, i_473) => { _ = J.Set(J.Get(e_472, N.rotation, ref S[1902]), N.x, ref S[1903], ((-0.15d) + (Lib.Sin(J.N(J.Add((Val)((J.N(J.Get(self, N.t, ref S[1901])) * 2d)), i_473))) * 0.08d)));
 return default(Val);
@@ -1427,7 +1427,7 @@ return default(Val);
 _ = J.Set(J.Get(J.Get(J.Get(self, N.hs, ref S[1908]), N.body, ref S[1909]), N.position, ref S[1910]), N.y, ref S[1911], (1.05d + (Math.Abs(Lib.Sin((J.N(J.Get(self, N.t, ref S[1907])) * 5d))) * 0.12d)));
 }
 if ((!J.T(J.Get(J.Get(self, N.said, ref S[1912]), N.hi, ref S[1913])) && J.T(J.Get(pl_470, N.grounded, ref S[1914])))) { _ = J.Set(J.Get(self, N.said, ref S[1916]), N.hi, ref S[1917], 1d);
-_ = J.M(self, N.call, ref S[1918], "moss", "Oh good. It is you. Stand near me.", 5d);
+_ = J.M(self, N.call, ref S[1918], "moss", "Oh good, it's you! Will you stand next to me?", 5d);
 }
 return default(Val);
 }

@@ -51,7 +51,7 @@ export class Pig {
     if (this.state === 'rodeo') {
       this.holdT += dt; this.yaw += (Math.sin(this.t * 1.7) * 1.9 + Math.sin(this.t * 3.1) * 1.4) * dt; this.sp += (12 - this.sp) * Math.min(1, dt * 3); if (this.run(dt, this.sp) || groundAt(this.pos.x + Math.sin(this.yaw) * 7, this.pos.z + Math.cos(this.yaw) * 7, this.pos.y + 3) < -1e8) this.yaw += dt * 9; if (Math.sin(this.t * 7) > 0.9) this.hop(6);
       const shove = Math.sin(this.t * 1.35) * 1.25 + Math.sin(this.t * 2.6 + 1) * 0.6, k = Math.min(1, this.holdT / 2); this.bal += (shove * k + this.bal * 0.8 + (input.moveX || 0) * 3.2) * dt; this.bal *= 1 - dt * 0.35; this.lean += (this.bal * 0.95 - this.lean) * Math.min(1, dt * 9);
-      if (Math.abs(this.bal) > 1.05) { this.leave(11, Math.sign(this.bal) * -9); this.state = 'wild'; this.squeal(); G.ui.call('Gus', 'Ooh. That is how she got me.', 4); pl.update(dt, none, cam.yaw, G); return; }
+      if (Math.abs(this.bal) > 1.05) { this.leave(11, Math.sign(this.bal) * -9); this.state = 'wild'; this.squeal(); G.ui.call('Gus', 'Ouch. That\'s exactly how she got me!', 4); pl.update(dt, none, cam.yaw, G); return; }
       if (this.holdT > HOLD) { this.state = 'tame'; this.bal = 0; this.onTame?.(); }
     } else {
       if (input.pressed.dodge) { this.leave(); pl.update(dt, none, cam.yaw, G); return; } if (input.pressed.jump) this.hop();

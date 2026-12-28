@@ -39,7 +39,7 @@ function setBeam(m, a, b) { m.visible = true; m.position.copy(a); const d = a.di
 class Gloam extends Guardian {
   constructor(G, sun) {
     super(G, 'gloam', 'the Gloam', 'sun', 12, 4); this.sun = sun; this.heartKey = 'sunGate'; this.home = P('sun', 0, 0); this.pos = this.home.clone();
-    this.intro = '"You have brought it. Give it here, before it goes out."'; this.hint = 'Its shroud turns everything away. Throw the sun\'s light onto it.';
+    this.intro = '"You\'ve brought it all back to me! Quick, give it here, before it goes out!"'; this.hint = 'Nothing can get through its shroud. Try pointing the sunlight at it with the mirrors.';
     const body = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0x140c1c })); this.obj.add(body);
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff4e0 })); eye.position.z = 2; this.obj.add(eye); this.eye = eye;
     const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 6), new THREE.MeshBasicMaterial({ color: 0x2a0a10 })); pupil.position.z = 2.42; this.obj.add(pupil);
@@ -53,7 +53,7 @@ class Gloam extends Guardian {
   sleepPose() { this.open = 0; this.obj.visible = !this.dead && this.sun?.lit() === 3; this.pos.copy(this.home).setY(this.home.y + 9); this.obj.position.copy(this.pos); if (this.shroud) this.shroud.visible = true; }
   close() { this.open = Math.min(this.open, 0.3); }
   hitSphere() { return this.pos; }
-  expose() { if (this.open > 0 || !this.awake) return; this.open = 7; this.took = 0; this.shroud.visible = false; sfx('chime'); sfx('thunder'); this.G.shake(0.4); burst(this.pos, { n: 60, color: 0xffd060, speed: 9, life: 0.9, size: 0.6 }); this.G.hintOnce('gloam-open', 'Its shroud is gone. Hit it with anything!', 5); }
+  expose() { if (this.open > 0 || !this.awake) return; this.open = 7; this.took = 0; this.shroud.visible = false; sfx('chime'); sfx('thunder'); this.G.shake(0.4); burst(this.pos, { n: 60, color: 0xffd060, speed: 9, life: 0.9, size: 0.6 }); this.G.hintOnce('gloam-open', 'The shroud\'s gone! Hit it with anything!', 5); }
   update(dt) {
     if (!this.tick(dt)) return; const G = this.G, pl = G.player, hpK = this.hp / this.maxHp;
     this.ang += dt * (this.open > 0 ? 0.2 : 0.5); const R = 6, y = this.home.y + (this.open > 0 ? 4.2 : 7.5) + Math.sin(this.t * 1.3) * 0.6;
@@ -69,7 +69,7 @@ class Gloam extends Guardian {
   }
   shut() { // the shroud closes again; later it drinks a lamp, at the end it calls help
     this.open = 0; this.shroud.visible = true; this.took = 0; sfx('gust'); const G = this.G;
-    if (this.hp <= 8) { const k = this.sun.lamps.findIndex((l, i) => !this.sun.dark[i]); if (k >= 0) { this.sun.dark[k] = true; this.sun.lampLook(k); G.ui.hint('The Gloam drank a lamp dark. Fire wakes it again.', 5); } }
+    if (this.hp <= 8) { const k = this.sun.lamps.findIndex((l, i) => !this.sun.dark[i]); if (k >= 0) { this.sun.dark[k] = true; this.sun.lampLook(k); G.ui.hint('The Gloam has drained one of the lamps. Light it again with some fire.', 5); } }
     if (this.hp <= 4) for (let k = 0; k < 2; k++) { const a = Math.random() * 6.28, g = new Gloomling(P('sun', Math.cos(a) * 10, Math.sin(a) * 10), G.scene, 'sun'); g.obj.userData.level = 'sun'; G.gloomlings.push(g); }
   }
   hitBy(pos, r = 0) { if (!this.awake) return false; if (pos.distanceTo(this.pos) > 3.4 + r) return false; if (this.open > 0) this.hurt(1, pos); else this.clang(pos); return true; }
@@ -176,9 +176,9 @@ export class Sun {
     const G = this.G; if (G.level !== 'sun') return null;
     const st = G.state.sun, X = '<span class="btn x">X</span> ', say = (t, act) => ({ html: X + t, act }); if (this.giveT > 0) return null;
     if (st.done && !st.given && this.heart.pos.distanceTo(pl) < 5) return say('Give the sun its light', () => this.give());
-    if (st.done && !G.state.sunEnd && this.orrin.pos.distanceTo(pl) < 3) return say('Talk to Orrin', () => G.ui.say('Orrin, the wayfarer', st.given ? ['Ready when you are.'] : ['It will not do it by itself. It has had its hands shut for a very long time.', 'The heart is just there. Take as long as you like. I would.']));
-    if (st.done && this.keeper.pos.distanceTo(pl) < 3) return say(st.given ? 'Talk to the lamp-trimmer' : 'Talk to the keeper', () => G.ui.say('The keeper of the sun', st.given ? KEEPER_AFTER[this.kSaid = ((this.kSaid ?? -1) + 1) % KEEPER_AFTER.length] : ['It is so bright, what you have there. You could keep it safe. You could be careful with it.', 'I was so careful.']));
-    if (!st.done && this.lit() === 3 && !this.gloam.awake && this.amber.position.distanceTo(pl) < 4) return say('Touch the amber', () => G.ui.hint('Orrin is inside, asleep. Something above the core is watching you.', 5));
+    if (st.done && !G.state.sunEnd && this.orrin.pos.distanceTo(pl) < 3) return say('Talk to Orrin', () => G.ui.say('Orrin, the wayfarer', st.given ? ['Whenever you\'re ready.'] : ['The sun can\'t light itself. It\'s been held too tightly for too long, so it needs somebody to start it off.', 'The heart\'s just over there. Take as long as you need. I would.']));
+    if (st.done && this.keeper.pos.distanceTo(pl) < 3) return say(st.given ? 'Talk to the lamp-trimmer' : 'Talk to the keeper', () => G.ui.say('The keeper of the sun', st.given ? KEEPER_AFTER[this.kSaid = ((this.kSaid ?? -1) + 1) % KEEPER_AFTER.length] : ['You\'ve got so much light in you. You could keep it safe. You could be really careful with it.', 'I was so careful, and look what I did.']));
+    if (!st.done && this.lit() === 3 && !this.gloam.awake && this.amber.position.distanceTo(pl) < 4) return say('Touch the amber', () => G.ui.hint('Orrin is asleep inside. Something above the core is watching you.', 5));
     return null;
   }
   get active() { return this.gloam.awake ? this.gloam : null; }
@@ -213,14 +213,14 @@ export class Sun {
   }
   rekindle() { // the shroud is off it. What is left is somebody old, still holding on; and Orrin, out of the amber
     const G = this.G; sfx('chime'); sfx('gust'); G.shake(0.6); rumble(0.8, 0.8, 700); burst(this.core.clone().setY(this.core.y + 4), { n: 120, color: 0x8a6ad0, speed: 9, life: 1.6, size: 0.7, up: 3 }); burst(this.core.clone().setY(this.core.y + 2), { n: 90, color: 0xffb040, speed: 7, life: 1.4, size: 0.6 });
-    this.freed(true); G.save(); G.ui.banner('the shroud is gone', 'There was somebody inside', ''); G.ui.objective('See who it is', 6); this.sayT = 3;
+    this.freed(true); G.save(); G.ui.banner('the shroud is gone', 'There was a person inside all along', ''); G.ui.objective('Go and see who it is', 6); this.sayT = 3;
   }
   give() { // the shards go home, one after another, out of his pockets and into the heart of the sun
     const G = this.G; if (this.giveT > 0 || G.state.sun.given) return; this.giveT = 5; G.player.frozen = true; sfx('combo'); rumble(0.4, 0.8, 900); G.player.oneShot('Cheer', 3);
   }
   given() { const G = this.G, s = G.state; if (s.sun.given) return; s.sun.given = 1; sfx('heart'); sfx('fanfare'); G.shake(0.9); rumble(1, 1, 900); G.ui.flash(1, '#fff3d0'); this.burnT = 12; burst(this.heart.pos.clone().setY(this.core.y + 4), { n: 220, color: 0xffe0a0, speed: 14, life: 2, size: 0.8, up: 6 });
-    this.freed(false); s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; G.addMotes(100); G.save(); G.ui.banner('morning', 'The sun burns again', 'You gave it back'); G.ui.objective('Morning', 5); this.sayT = 5.5; }
+    this.freed(false); s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; G.addMotes(100); G.save(); G.ui.banner('morning', 'The sun burns again', 'You gave it all back'); G.ui.objective('Morning', 5); this.sayT = 5.5; }
   freed(quiet) { this.amber.visible = false; this.dome.visible = false; if (this.G.state.sun.given || this.G.state.sunEnd) { this.heart.awake = true; this.heart.wave = 90; } this.heart.setProgress?.(3); this.crown.forEach((c) => { c.inBeam.visible = false; c.outBeam.visible = false; }); if (!quiet) this.G.player.play?.('Cheer', 0.2, true, 1); }
 }
 
-const KEEPER_AFTER = [['I have done the lamps twice. I may do them again.'], ['I sent it out this morning. All of it. And then I sat down, and I was not afraid.', 'It came back, you know. It always did.'], ['I still cannot think of my name. Your friend has been trying some on me. I quite like Ansel.']];
+const KEEPER_AFTER = [['I\'ve cleaned the lamps twice today. I might do them again. I\'ve missed this.'], ['I sent the whole morning out today, every last bit of it. Then I sat down, and I realised I wasn\'t scared.', 'And the light came back again the next day. It always did. I\'d just forgotten.'], ['I still can\'t remember my own name. Orrin\'s been helping me try out new ones. I quite like Ansel.']];

@@ -85,7 +85,7 @@ Val lv_34(Val o_44) { _ = J.Set(J.Get(o_44, N.userData, ref S[18]), N.level, ref
 _ = J.M(s_30, N.add, ref S[20], o_44);
 return o_44;
 }
-_ = J.Set(self, N.pits, ref S[46], J.M(M_world.DPITS_44, N.map, ref S[21], J.F1((_4, d_45) => { Val c_46 = M_world.P_145((Val)("dune"), J.Xn(d_45, ref S[22]), J.Zn(d_45, ref S[23]), 0d);
+_ = J.Set(self, N.pits, ref S[46], J.M(M_world.DPITS_44, N.map, ref S[21], J.F1((_4, d_45) => { Val c_46 = M_world.P_146((Val)("dune"), J.Xn(d_45, ref S[22]), J.Zn(d_45, ref S[23]), 0d);
 double R_47 = (J.Gn(d_45, N.r, ref S[24]) * J.N(J.Get(I_33, N.S, ref S[25])));
 Val g_48 = lv_34((Val)new Three.Group());
 _ = J.M(J.Get(g_48, N.position, ref S[26]), N.set, ref S[27], J.X(c_46, ref S[28]), (J.Yn(c_46, ref S[29]) + 0.06d), J.Z(c_46, ref S[30]));
@@ -113,7 +113,7 @@ dark_36 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L4, 80184
 Val SPOTS_37 = J.A(J.A(0d, (-32d)), J.A(J.X(J.At(M_world.DPITS_44, 1d), ref S[53]), J.Z(J.At(M_world.DPITS_44, 1d), ref S[54])), J.A(J.X(J.At(M_world.DPITS_44, 0d), ref S[55]), J.Z(J.At(M_world.DPITS_44, 0d), ref S[56])));
 _ = J.Set(self, N.dials, ref S[87], J.M(SPOTS_37, N.map, ref S[57], J.F2((_5, p5_0, i_55) => { Val lx_53 = J.At(p5_0, 0d);
 Val lz_54 = J.At(p5_0, 1d);
-Val p_56 = M_world.P_145((Val)("dune"), J.N(lx_53), J.N(lz_54), 0d);
+Val p_56 = M_world.P_146((Val)("dune"), J.N(lx_53), J.N(lz_54), 0d);
 if (J.T(i_55)) { _ = J.Set(p_56, N.y, ref S[59], (J.Yn(p_56, ref S[58]) + 1.2d));
 }
 Val g_57 = lv_34((Val)new Three.Group());
@@ -131,7 +131,7 @@ _ = J.M(g_57, N.add, ref S[75], gn_60);
 Val glow_61 = M_fx.glowSprite_24((Val)(16760928d), 0.01d, 0.9d);
 _ = J.Set(J.Get(glow_61, N.position, ref S[77]), N.y, ref S[78], 1.8d);
 _ = J.M(g_57, N.add, ref S[79], glow_61);
-_ = J.M(M_world.colliders_152, N.push, ref S[80], J.O(L5, J.X(p_56, ref S[81]), J.Z(p_56, ref S[82]), 1.6d, (J.Yn(p_56, ref S[83]) + 1.1d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[80], J.O(L5, J.X(p_56, ref S[81]), J.Z(p_56, ref S[82]), 1.6d, (J.Yn(p_56, ref S[83]) + 1.1d)));
 return J.O(L6, i_55, p_56, g_57, glow_61, J.M(J.M(p_56, N.clone, ref S[84]), N.setY, ref S[85], (J.Yn(p_56, ref S[86]) + 1.4d)), false, 0d, face_59);
 })));
 { Arr t14 = J.It(J.M(J.Get(self, N.dials, ref S[88]), N.slice, ref S[89], 1d)); for (int it14 = 0; it14 < t14.n; it14++) { Val d_62 = t14.a[it14];
@@ -146,7 +146,7 @@ _ = J.Set(J.Get(m_65, N.scale, ref S[114]), N.y, ref S[115], 0.75d);
 _ = J.Set(self, N.mound, ref S[124], J.O(L8, m_65, J.O(L7, J.X(J.Get(d_64, N.pos, ref S[116]), ref S[117]), J.Z(J.Get(d_64, N.pos, ref S[118]), ref S[119]), 5.4d, (J.Yn(J.Get(d_64, N.pos, ref S[120]), ref S[121]) + 3d), (J.Yn(J.Get(d_64, N.pos, ref S[122]), ref S[123]) - 2d), true)));
 _ = J.M(J.Get(G_29, N.platforms, ref S[125]), N.push, ref S[126], J.Get(J.Get(self, N.mound, ref S[127]), N.plat, ref S[128]));
 }
-_ = J.Set(self, N.heart, ref S[129], J.New((Val)M_entities.Heart_88, M_world.P_145((Val)("dune"), 0d, 0d, 0d), s_30, 1d));
+_ = J.Set(self, N.heart, ref S[129], J.New((Val)M_entities.Heart_88, M_world.P_146((Val)("dune"), 0d, 0d, 0d), s_30, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[130]), N.mat, ref S[131]), N.color, ref S[132]), N.setHex, ref S[133], 16756800d);
 Val R_38 = mulberry_28(4040d);
 Val cactus_39 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L4, 5933642d, true)));
@@ -163,7 +163,7 @@ if (((J.T(J.M(M_world.DPITS_44, N.some, ref S[134], J.F1((_6, q_73) => (Val)((Li
 Val z_75 = J.At(p7_0, 1d);
 return (Val)((Lib.Hypot((lx_69 - J.N(x_74)), (lz_70 - J.N(z_75))) < 8d)); })))) || ((Math.Abs(lx_69) < 4d) && (lz_70 > 4d)))) { continue;
 }
-Val p_71 = M_world.P_145((Val)("dune"), lx_69, lz_70, 0d);
+Val p_71 = M_world.P_146((Val)("dune"), lx_69, lz_70, 0d);
 Val g_72 = lv_34((Val)new Three.Group());
 _ = J.M(J.Get(g_72, N.position, ref S[142]), N.copy, ref S[143], p_71);
 if (J.T((i_66 % 3d))) { double h_76 = (1.6d + (J.N(J.C(R_38)) * 1.4d));
@@ -180,7 +180,7 @@ _ = J.M(J.Get(el_80, N.position, ref S[154]), N.set, ref S[155], (J.N(sd_78) * 0
 _ = J.M(g_72, N.add, ref S[156], el_80);
 }
 } } }
-_ = J.M(M_world.colliders_152, N.push, ref S[157], J.O(L5, J.X(p_71, ref S[158]), J.Z(p_71, ref S[159]), 0.5d, (J.Yn(p_71, ref S[160]) + h_76)));
+_ = J.M(M_world.colliders_153, N.push, ref S[157], J.O(L5, J.X(p_71, ref S[158]), J.Z(p_71, ref S[159]), 0.5d, (J.Yn(p_71, ref S[160]) + h_76)));
 } else { double h_81 = (5d + (J.N(J.C(R_38)) * 3d));
 Val t_82 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.22d, 0.35d, h_81, 6d), trunk_40);
 _ = J.Set(J.Get(t_82, N.position, ref S[162]), N.y, ref S[163], (h_81 / 2d));
@@ -193,7 +193,7 @@ _ = J.M(J.Get(f_84, N.rotation, ref S[174]), N.set, ref S[175], ((k_83 < 7d) ? 0
 _ = J.Set(f_84, N.castShadow, ref S[176], true);
 _ = J.M(g_72, N.add, ref S[177], f_84);
 } } }
-_ = J.M(M_world.colliders_152, N.push, ref S[178], J.O(L5, J.X(p_71, ref S[179]), J.Z(p_71, ref S[180]), 0.4d, (J.Yn(p_71, ref S[181]) + h_81)));
+_ = J.M(M_world.colliders_153, N.push, ref S[178], J.O(L5, J.X(p_71, ref S[179]), J.Z(p_71, ref S[180]), 0.4d, (J.Yn(p_71, ref S[181]) + h_81)));
 }
 } } }
 { Val Q_85 = J.Get(G_29, N.quests, ref S[182]);
@@ -209,7 +209,7 @@ _ = J.Set(Q_85, N.all, ref S[206], Lib.Object_values(J.Get(Q_85, N.blossoms, ref
 Val foes_42 = J.M(J.A(J.A((-12d), 22d, 0d), J.A(14d, 24d, 0d), J.A((-34d), (-16d), 0d), J.A(10d, (-24d), 0d), J.A((-20d), (-30d), 1d), J.A(34d, 16d, 1d)), N.map, ref S[207], J.F1((_8, p8_0) => { Val x_89 = J.At(p8_0, 0d);
 Val z_90 = J.At(p8_0, 1d);
 Val k_91 = J.At(p8_0, 2d);
-Val g_92 = (J.T(k_91) ? J.New((Val)M_entities.Gloomshell_78, M_world.P_145((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune") : J.New((Val)M_entities.Gloomling_69, M_world.P_145((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune"));
+Val g_92 = (J.T(k_91) ? J.New((Val)M_entities.Gloomshell_78, M_world.P_146((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune") : J.New((Val)M_entities.Gloomling_69, M_world.P_146((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune"));
 _ = J.Set(J.Get(J.Get(g_92, N.obj, ref S[210]), N.userData, ref S[211]), N.level, ref S[212], "dune");
 return g_92;
 }));
@@ -397,7 +397,7 @@ if ((Lib.Random() < (J.N(dt_147) * 20d))) { _ = M_fx.spawn_19(J.M(v3_22, N.set, 
 _ = J.M(G_148, N.hintOnce, ref S[509], "dune-sink", "Quicksand! Get out, or firm it with water.", 5d);
 if ((J.N(J.Get(self, N.sink, ref S[511])) > SINK_SECS_25)) { _ = J.Set(self, N.sink, ref S[512], 0d);
 _ = J.M(pl_149, N.hurt, ref S[513], p_150, G_148);
-Val dest_157 = (J.T(out Val t47, J.Get(self, N.safe, ref S[514])) ? t47 : M_world.P_145((Val)("dune"), 0d, 36d, 0d));
+Val dest_157 = (J.T(out Val t47, J.Get(self, N.safe, ref S[514])) ? t47 : M_world.P_146((Val)("dune"), 0d, 36d, 0d));
 _ = J.M(pl_149, N.teleport, ref S[515], J.M(J.M(dest_157, N.clone, ref S[516]), N.setY, ref S[517], (J.Yn(dest_157, ref S[518]) + 0.3d)));
 _ = J.M(J.Get(pl_149, N.vel, ref S[519]), N.set, ref S[520], 0d, 0d, 0d);
 _ = J.M(J.Get(G_148, N.ui, ref S[521]), N.flash, ref S[522], 0.4d, "#e0c080");

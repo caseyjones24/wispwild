@@ -127,7 +127,7 @@ _ = J.Set(self, N.stage, ref S[2], 0d);
 _ = J.Set(self, N.cur, ref S[3], Val.Null);
 _ = J.Set(self, N.hop, ref S[4], Val.Null);
 _ = J.Set(self, N.S, ref S[10], (J.T(out Val t1, J.Get(J.Get(G_36, N.state, ref S[5]), N.surf, ref S[6])) ? t1 : J.Set(J.Get(G_36, N.state, ref S[8]), N.surf, ref S[9], J.O(L3, J.A(0d, 0d, 0d)))));
-c_37 = J.Set(self, N.c, ref S[11], M_world.P_145((Val)("mist"), 0d, 0d, 0d));
+c_37 = J.Set(self, N.c, ref S[11], M_world.P_146((Val)("mist"), 0d, 0d, 0d));
 _ = J.Set(c_37, N.y, ref S[12], 4d);
 _ = J.Set(self, N.wood, ref S[13], M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L4, 8806460d, Three.DoubleSide))));
 _ = J.Set(self, N.stone, ref S[14], M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L5, 9211804d))));
@@ -191,13 +191,13 @@ return b_76;
 return J.O(L6, s_71, bs_74);
 })));
 _ = J.Set(self, N.lands, ref S[123], J.M(LANDS_32, N.map, ref S[70], J.F2((_12, l_77, i_78) => { Val p_79 = default(Val);
-if (J.T(J.Get(l_77, N.ledge, ref S[71]))) { _ = (p_79 = M_world.P_145((Val)("ledge"), 0d, 0d, 0d));
+if (J.T(J.Get(l_77, N.ledge, ref S[71]))) { _ = (p_79 = M_world.P_146((Val)("ledge"), 0d, 0d, 0d));
 } else { _ = (p_79 = (Val)new Three.Vector3((J.Xn(c_37, ref S[72]) + (Lib.Cos((J.N(J.Get(l_77, N.a, ref S[73])) * R_17)) * J.Gn(l_77, N.r, ref S[74]))), (J.Yn(c_37, ref S[75]) + J.Yn(l_77, ref S[76])), (J.Zn(c_37, ref S[77]) + (Lib.Sin((J.N(J.Get(l_77, N.a, ref S[78])) * R_17)) * J.Gn(l_77, N.r, ref S[79])))));
 _ = J.M(self, N.deck, ref S[80], p_79, 3.9d);
 }
 Val spring_80 = J.New((Val)M_entities.Spring_55, i_78, p_79, J.Get(G_36, N.scene, ref S[81]));
 _ = J.M(J.Get(J.Get(spring_80, N.obj, ref S[82]), N.scale, ref S[83]), N.setScalar, ref S[84], 0.8d);
-Val col_81 = J.At(M_world.colliders_152, (J.Len(M_world.colliders_152) - 1d));
+Val col_81 = J.At(M_world.colliders_153, (J.Len(M_world.colliders_153) - 1d));
 _ = J.Set(col_81, N.bottom, ref S[86], (J.Yn(p_79, ref S[85]) - 1d));
 _ = J.Set(col_81, N.r, ref S[87], 1.4d);
 _ = J.Set(J.Get(spring_80, N.beacon, ref S[89]), N.visible, ref S[90], false);
@@ -382,7 +382,7 @@ if (J.T(gp_159)) { if ((J.N(J.At(gp_159, 0d)) > (i_155 * STEP_18))) { _ = (b_158
 if ((b_158 <= a_157)) { continue;
 }
 }
-_ = J.M(M_world.ramps_153, N.push, ref S[296], J.O(L11, J.M(J.At(J.Get(ch_125, N.p, ref S[297]), a_157), N.clone, ref S[298]), J.M(J.At(J.Get(ch_125, N.p, ref S[299]), b_158), N.clone, ref S[300]), (W_19 + 0.1d)));
+_ = J.M(M_world.ramps_154, N.push, ref S[296], J.O(L11, J.M(J.At(J.Get(ch_125, N.p, ref S[297]), a_157), N.clone, ref S[298]), J.M(J.At(J.Get(ch_125, N.p, ref S[299]), b_158), N.clone, ref S[300]), (W_19 + 0.1d)));
 } } }
 Val posts_140 = J.A();
 Val arms_141 = J.A();
@@ -402,7 +402,7 @@ double y_163 = M_world.groundAt_143(J.Xn(p_162, ref S[329]), J.Zn(p_162, ref S[3
 if ((!(y_163 > (-100000000d)) || ((J.Yn(p_162, ref S[333]) - y_163) < 1.4d))) { continue;
 }
 _ = J.M(posts_140, N.push, ref S[334], J.A(p_162, y_163));
-_ = J.M(M_world.colliders_152, N.push, ref S[335], J.O(L12, J.X(p_162, ref S[336]), J.Z(p_162, ref S[337]), 0.42d, (J.Yn(p_162, ref S[338]) - 0.5d), (y_163 - 1d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[335], J.O(L12, J.X(p_162, ref S[336]), J.Z(p_162, ref S[337]), 0.42d, (J.Yn(p_162, ref S[338]) - 0.5d), (y_163 - 1d)));
 } } }
 im_142 = (Val)new Three.InstancedMesh(J.M((Val)new Three.CylinderGeometry(0.26d, 0.42d, 1d, 8d), N.translate, ref S[339], 0d, 0.5d, 0d), J.Get(self, N.wood, ref S[340]), J.Len(posts_140));
 _ = J.M(posts_140, N.forEach, ref S[341], J.F2((_28, p28_0, i_171) => { Val p_169 = J.At(p28_0, 0d);
@@ -434,7 +434,7 @@ _ = J.M(J.Get(col_181, N.position, ref S[389]), N.set, ref S[390], J.X(p_175, re
 _ = J.Set(J.Get(col_181, N.userData, ref S[395]), N.look, ref S[396], "brick");
 _ = J.Set(col_181, N.castShadow, ref S[398], J.Set(col_181, N.receiveShadow, ref S[397], true));
 _ = J.M(J.Get(G_178, N.scene, ref S[399]), N.add, ref S[400], col_181);
-_ = J.M(M_world.colliders_152, N.push, ref S[401], J.O(L12, J.X(p_175, ref S[402]), J.Z(p_175, ref S[403]), (J.T(big_177) ? 3d : 1.4d), (J.Yn(p_175, ref S[404]) - 1.2d), (y_180 - 1d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[401], J.O(L12, J.X(p_175, ref S[402]), J.Z(p_175, ref S[403]), (J.T(big_177) ? 3d : 1.4d), (J.Yn(p_175, ref S[404]) - 1.2d), (y_180 - 1d)));
 return default(Val);
 }
 public static Val Surf_34_wetAt(Val self, Val ch_182, Val s_183) { Val w_184 = J.Get(ch_182, N.wet, ref S[405]);
@@ -584,7 +584,7 @@ _ = J.M(self, N.off, ref S[666]);
 _ = J.Set(J.Tmp(out Val t50, J.M(J.Get(pl_223, N.pos, ref S[667]), N.copy, ref S[668], J.M(self, N.pt, ref S[669], J.Get(r_224, N.ch, ref S[670]), J.Get(r_224, N.s, ref S[671])))), N.y, ref S[673], (J.Yn(t50, ref S[672]) + 0.2d));
 _ = J.M(pl_223, N.hurt, ref S[674], e_237, G_222);
 _ = J.M(pl_223, N.update, ref S[675], dt_219, none_225, J.Get(cam_221, N.yaw, ref S[676]), G_222);
-_ = J.M(G_222, N.hintOnce, ref S[677], "surf-thorn", "Fire reaches further than you do.", 5d);
+_ = J.M(G_222, N.hintOnce, ref S[677], "surf-thorn", "Fire reaches further than you do. Try burning the thorns before you get there.", 5d);
 return default(Val);
 }
 } } }

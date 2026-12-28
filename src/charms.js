@@ -65,7 +65,7 @@ export class Charms {
   card(k) { const c = CHARMS[k]; return `<div class="pg-charm" style="border-color:${c.color}"><b>${c.name}</b>${this.on(k) ? ' &nbsp;<i style="color:#e8b86a">worn</i>' : ''}<span>${c.desc}. Left behind by ${c.from}.</span></div>`; }
   page() { // the pause menu's Charms page
     const o = this.owned(), left = Object.keys(CHARMS).filter((k) => !o.includes(k));
-    return `<div class="pg-h">Charms</div>` + (o.length ? o.map((k) => this.card(k)).join('') + `<p class="pg-foot">Press <span class="btn a">A</span> to choose which to wear (${MAX_WORN} at once).</p>` : '<p>Every world has a guardian. Beat one and it leaves a charm that bends one rule.</p>')
+    return `<div class="pg-h">Charms</div>` + (o.length ? o.map((k) => this.card(k)).join('') + `<p class="pg-foot">Press <span class="btn a">A</span> to choose which to wear (${MAX_WORN} at once).</p>` : '<p>Every world has a guardian. Beat it and you\'ll get a charm that gives you a new power.</p>')
       + (left.length ? `<p class="pg-foot">Still out there: ${left.length} more, held by the guardians of other worlds.</p>` : '');
   }
   menu(back) { // a page of the pause menu

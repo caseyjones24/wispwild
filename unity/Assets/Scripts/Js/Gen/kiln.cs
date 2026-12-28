@@ -29,7 +29,7 @@ public static double HEAT_R_18;
 public static double DOUSE_T_19;
 public static Val BAKE_C_20;
 public static readonly Cls Kiln_21 = new Cls("Kiln");
-static Arr kept146;
+static Arr kept147;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; F1_11 = default(double); F2_12 = default(double); TOP_13 = default(double); R1_14 = default(double); R2_15 = default(double); RT_16 = default(double); HEAT_T_17 = default(double); HEAT_R_18 = default(double); DOUSE_T_19 = default(double); BAKE_C_20 = default(Val); }
@@ -88,7 +88,7 @@ _ = J.M(J.Get(self, N.decks, ref S[23]), N.push, ref S[24], d_46);
 _ = J.M(J.Get(Sl_23, N.decks, ref S[25]), N.push, ref S[26], d_46);
 return d_46;
 }
-Val posts_35(Val c_47, double top_48, double rr_49) { { Arr t1 = (kept146 ??= J.It(J.A(0.25d, 0.75d, 1.25d, 1.75d))); for (int it1 = 0; it1 < t1.n; it1++) { Val k_50 = t1.a[it1];
+Val posts_35(Val c_47, double top_48, double rr_49) { { Arr t1 = (kept147 ??= J.It(J.A(0.25d, 0.75d, 1.25d, 1.75d))); for (int it1 = 0; it1 < t1.n; it1++) { Val k_50 = t1.a[it1];
 { double an_51 = (J.N(k_50) * Math.PI);
 double x_52 = (J.Xn(c_47, ref S[27]) + (Lib.Cos(an_51) * rr_49));
 double z_53 = (J.Zn(c_47, ref S[28]) + (Lib.Sin(an_51) * rr_49));
@@ -96,7 +96,7 @@ Val m_54 = J.C(lv_26, (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.7d, 
 _ = J.M(J.Get(m_54, N.position, ref S[29]), N.set, ref S[30], x_52, (((y0_25 + top_48) - 1d) / 2d), z_53);
 _ = J.Set(m_54, N.castShadow, ref S[31], true);
 _ = J.Set(J.Get(m_54, N.userData, ref S[33]), N.look, ref S[34], "brick");
-_ = J.M(M_world.colliders_152, N.push, ref S[35], J.O(L3, x_52, z_53, 0.85d, (top_48 - 1.2d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[35], J.O(L3, x_52, z_53, 0.85d, (top_48 - 1.2d)));
 } } }
 return default(Val);
 }
@@ -144,7 +144,7 @@ for (; (k_67 < 3d); k_67++) { { Val band_68 = J.C(lv_26, (Val)new Three.Mesh((Va
 _ = J.Set(J.Get(band_68, N.rotation, ref S[89]), N.x, ref S[90], (Math.PI / 2d));
 _ = J.M(J.M(J.Get(band_68, N.position, ref S[91]), N.copy, ref S[92], ch_38), N.setY, ref S[93], ((y0_25 + 3d) + (k_67 * 6.5d)));
 } } }
-_ = J.M(M_world.colliders_152, N.push, ref S[94], J.O(L3, J.X(ch_38, ref S[95]), J.Z(ch_38, ref S[96]), (RT_16 + 0.8d), ((y0_25 + TOP_13) - 1.2d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[94], J.O(L3, J.X(ch_38, ref S[95]), J.Z(ch_38, ref S[96]), (RT_16 + 0.8d), ((y0_25 + TOP_13) - 1.2d)));
 Val T_64 = J.M(J.M(ch_38, N.clone, ref S[97]), N.setY, ref S[98], (y0_25 + TOP_13));
 _ = J.M(self, N.floor, ref S[99], T_64, (y0_25 + TOP_13), RT_16, 16765562d);
 _ = deck_34(ch_38, (y0_25 + TOP_13), RT_16);

@@ -39,6 +39,13 @@ Triangles, main view, standing at the start of each isle: Low 137-357k, Medium 2
 - Their wind roads come last in `ROADS` and their sparklings are placed last (`G.roadMotes`), because saves store sparklings by number. The decorative isle `far1` was moved from behind Highwick.
 - Triangles, main view: Highwick 230-469k Low, up to 744k Medium; the Lantern Sea 171-197k Low, 255-289k Medium; the Long Downs 212-275k and 305-613k; Hollin End 170-275k and 259-543k; the fair 173-224k and 308-470k. Nobody has played any of them with a controller; the night fight, the derby, the regatta and the eel are tuned only against a scripted bot.
 - Loft gets its strength back while you are on foot (it only did in rising air before).
+## Notes from the owner's Xbox play (December)
+
+- **If a change breaks something, fix it or say so and suggest a change. Never leave it noted and broken** (the owner's words, about Emberfall's plates). Whenever a wisp, tool or rule moves to another isle, run `node tools/earlytest.js`: it solves the trials of Emberfall and Mistmere with only the wisps you have by then (`wisps=ember,gale` in the URL sets exactly which). Emberfall's plate trial has a boulder now, so it needs no Terra.
+- **Swimming**: in water deeper than 1.1 (`lakeAt()` in `world.js`) or on a platform with `swim`, the hero swims (`player.swimming`, `swimK` crawl, `treadK` treading; the pose is `HeroLook.swim()` in `hero.js`). Nothing a mission asks for may lie on a lake bed that fills: `missions.js` floats such tokens and moves stones ashore (`ashore()`). Test: `node tools/swimtest.js`.
+- **Camera**: it holds still while things pass by. Thin things (`THIN`) never move it unless it would stand in them; big ones have to block for 0.15 s, move it gently, and it waits 0.7 s before drifting back. `node tools/camtest.js` measures the jerks on four isles.
+- **Dialogue** was rewritten in plain spoken English: see "How people talk" in `STORY.md`. Shouts (`ui.call`) stay up long enough to read and wrap.
+
 ## The story (read `STORY.md` before touching any text)
 
 The owner said the story is the most important thing about the game and asked for a new direction: every world used to open the next in a line of 26, the game thanked you for playing after five of them, and nobody learned anything on the way. Now:

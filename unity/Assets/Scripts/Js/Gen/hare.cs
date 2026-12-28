@@ -236,7 +236,7 @@ if ((J.Yn(p_75, ref S[268]) < (J.Yn(M_world.DOWN_121, ref S[269]) - 30d))) { _ =
 _ = J.Set(self, N.air, ref S[272], false);
 _ = J.Set(self, N.sp, ref S[273], 0d);
 }
-{ Arr t13 = J.It(M_world.colliders_152); for (int it13 = 0; it13 < t13.n; it13++) { Val c_102 = t13.a[it13];
+{ Arr t13 = J.It(M_world.colliders_153); for (int it13 = 0; it13 < t13.n; it13++) { Val c_102 = t13.a[it13];
 { if (((J.T(J.Get(c_102, N.camOnly, ref S[274])) || (J.Yn(p_75, ref S[277]) > (J.N(J.Get(c_102, N.top, ref S[278])) - 0.3d))) || ((J.Yn(p_75, ref S[281]) + 1.5d) < J.N((J.NN(out Val t15, J.Get(c_102, N.bottom, ref S[282])) ? t15 : (Val)((-1000000000d))))))) { continue;
 }
 double dx_103 = (J.Xn(p_75, ref S[283]) - J.Xn(c_102, ref S[284]));

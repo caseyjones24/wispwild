@@ -29,7 +29,7 @@ public static Val TUNE_20;
 public static Val KITE_21;
 public static Val RUNS_22;
 public static readonly Cls Peal_24 = new Cls("Peal");
-static Arr kept194;
+static Arr kept195;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_14 = default(Val); w_15 = default(Val); REACH_16 = default(double); ZIP_17 = default(double); NEED_18 = default(double); WAVE_19 = default(double); TUNE_20 = default(Val); KITE_21 = default(Val); RUNS_22 = default(Val); }
@@ -88,7 +88,7 @@ _ = J.Set(self, N.S, ref S[8], (J.T(out Val t1, J.Get(J.Get(G_39, N.state, ref S
 _ = J.Set(self, N.chain, ref S[9], J.A());
 _ = J.Set(self, N.zip, ref S[10], Val.Null);
 _ = J.Set(self, N.aim, ref S[11], Val.Null);
-c_40 = J.Set(self, N.c, ref S[12], M_world.P_145((Val)("gale"), 0d, 0d, 0d));
+c_40 = J.Set(self, N.c, ref S[12], M_world.P_146((Val)("gale"), 0d, 0d, 0d));
 _ = J.Set(c_40, N.y, ref S[13], 8d);
 _ = J.Set(self, N.bells, ref S[14], J.A());
 mat_41 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L1, true, Three.DoubleSide)));
@@ -395,7 +395,7 @@ if ((J.N(n_147) < NEED_18)) { _ = M_audio.bell_26((Val)((-24d)), 0.8d);
 _ = J.Set(J.Get(self, N.great, ref S[458]), N.ring, ref S[459], 0.25d);
 _ = J.M(J.M(J.Get(pl_149, N.vel, ref S[460]), N.copy, ref S[461], out_150), N.multiplyScalar, ref S[462], 12d);
 _ = J.M(self, N.drop, ref S[463], 11d, 1d);
-_ = J.M(J.Get(G_148, N.ui, ref S[464]), N.hint, ref S[465], "The great bell only hums. It wants a longer tune.", 5d);
+_ = J.M(J.Get(G_148, N.ui, ref S[464]), N.hint, ref S[465], "The great bell only hums. Ring more bells in a row before you reach it.", 5d);
 return default(Val);
 }
 _ = J.Set(self, N.stage, ref S[466], 2d);
@@ -406,7 +406,7 @@ _ = J.Set(h_151, N.awake, ref S[470], true);
 _ = J.Set(S_152, N.chimes, ref S[471], J.A(1d, 1d, 1d));
 _ = J.M(h_151, N.setProgress, ref S[472], 3d);
 _ = J.Set(S_152, N.heart4, ref S[473], true);
-{ Arr t41 = (kept194 ??= J.It(J.A((-24d), (-12d), 0d, 4d, 7d, 12d))); for (int it41 = 0; it41 < t41.n; it41++) { Val k_153 = t41.a[it41];
+{ Arr t41 = (kept195 ??= J.It(J.A((-24d), (-12d), 0d, 4d, 7d, 12d))); for (int it41 = 0; it41 < t41.n; it41++) { Val k_153 = t41.a[it41];
 { _ = M_audio.bell_26(k_153, 1.4d);
 } } }
 _ = M_audio.sfx_20((Val)("heart"), 1d);
@@ -486,7 +486,7 @@ _ = J.Set(h_168, N.wave, ref S[622], ((WAVE_19 * (1d - Math.Pow((1d - k_169), 2d
 } } }
 if ((((!J.T(J.Get(self, N.caught, ref S[636])) && (J.Yn(J.Get(pl_157, N.vel, ref S[639]), ref S[640]) < (-4d))) && !J.T(J.Get(J.Get(G_156, N.ray, ref S[641]), N.riding, ref S[642]))) && !J.Eq(J.Get(J.Get(G_156, N.ray, ref S[643]), N.mode, ref S[644]), (Val)("come")))) { _ = J.Set(self, N.caught, ref S[645], true);
 if (!J.T(J.Get(J.Get(G_156, N.state, ref S[646]), N.ray, ref S[647]))) { _ = J.Set(J.Get(G_156, N.state, ref S[649]), N.ray, ref S[650], 1d);
-_ = J.M(J.Get(G_156, N.ui, ref S[651]), N.banner, ref S[652], "a friend of the wind", "Loft the skyray", "It has been waiting for somebody to ring that");
+_ = J.M(J.Get(G_156, N.ui, ref S[651]), N.banner, ref S[652], "a friend of the wind", "Loft the skyray", "It's been waiting for someone to ring that bell");
 _ = Lib.setTimeout(J.F0((_32) => J.M(J.Get(G_156, N.ui, ref S[653]), N.hint, ref S[654], string.Concat(M_ui.DPAD_DOWN_6, " calls Loft, wherever you are."), 8d)), 5000d);
 }
 Val r_171 = J.Get(G_156, N.ray, ref S[655]);

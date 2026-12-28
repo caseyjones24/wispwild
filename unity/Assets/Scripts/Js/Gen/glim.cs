@@ -85,7 +85,7 @@ _ = J.Set(self, N.t, ref S[1], 0d);
 _ = J.Set(self, N.stage, ref S[2], 0d);
 _ = J.Set(self, N.all, ref S[3], J.A());
 _ = J.Set(self, N.clots, ref S[4], J.A());
-Val c_25 = J.Set(self, N.c, ref S[6], (J.T(out Val t1, (J.NN(out Val t2, field_24) ? J.Get(t2, N.c, ref S[5]) : default(Val))) ? t1 : M_world.P_145((Val)("dusk"), 0d, 4d, 0d)));
+Val c_25 = J.Set(self, N.c, ref S[6], (J.T(out Val t1, (J.NN(out Val t2, field_24) ? J.Get(t2, N.c, ref S[5]) : default(Val))) ? t1 : M_world.P_146((Val)("dusk"), 0d, 4d, 0d)));
 _ = J.Set(self, N.lv, ref S[8], (J.T(out Val t3, (J.NN(out Val t4, field_24) ? J.Get(t4, N.lv, ref S[7]) : default(Val))) ? t3 : (Val)("dusk")));
 _ = J.Set(self, N.need, ref S[10], (J.T(out Val t5, (J.NN(out Val t6, field_24) ? J.Get(t6, N.need, ref S[9]) : default(Val))) ? t5 : (Val)(COMET_14)));
 seed_26 = 11d;
@@ -105,7 +105,7 @@ Val n_37 = J.At(t8.a[it8], 2d);
 Val sp_38 = J.At(t8.a[it8], 3d);
 Val h_39 = J.At(t8.a[it8], 4d);
 { { double i_40 = 0d;
-for (; (i_40 < J.N(n_37)); i_40++) { { Val q_41 = M_world.P_145((Val)("dusk"), J.N(J.Add(x_35, (Val)(((rand_27() - 0.5d) * J.N(sp_38))))), J.N(J.Add(z_36, (Val)(((rand_27() - 0.5d) * J.N(sp_38))))), 0d);
+for (; (i_40 < J.N(n_37)); i_40++) { { Val q_41 = M_world.P_146((Val)("dusk"), J.N(J.Add(x_35, (Val)(((rand_27() - 0.5d) * J.N(sp_38))))), J.N(J.Add(z_36, (Val)(((rand_27() - 0.5d) * J.N(sp_38))))), 0d);
 _ = J.Set(q_41, N.y, ref S[20], J.Add(J.Y(q_41, ref S[19]), J.Add(h_39, (Val)((rand_27() * 0.6d)))));
 _ = add_28(q_41, default(Val));
 } } }
@@ -125,7 +125,7 @@ if (!J.T(field_24)) { { Arr t10 = J.It(CLOTS_19); for (int it10 = 0; it10 < t10.
 Val z_46 = J.At(t10.a[it10], 1d);
 Val need_47 = J.At(t10.a[it10], 2d);
 Val n_48 = J.At(t10.a[it10], 3d);
-{ Val pos_49 = M_world.P_145((Val)("dusk"), J.N(x_45), J.N(z_46), 0d);
+{ Val pos_49 = M_world.P_146((Val)("dusk"), J.N(x_45), J.N(z_46), 0d);
 double r_50 = (1.6d + (J.N(need_47) * 0.036d));
 Val m_51 = (Val)new Three.Mesh(clotGeo_21(need_47), M_entities.gloomMat_58(default(Val)));
 _ = J.Set(J.Tmp(out Val t11, J.M(J.Get(m_51, N.position, ref S[37]), N.copy, ref S[38], pos_49)), N.y, ref S[40], (J.Yn(t11, ref S[39]) + (r_50 * 0.55d)));

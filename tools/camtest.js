@@ -1,0 +1,11 @@
+// The camera must keep still while trees, rocks and hills pass between it and the hero: walks through the thick of four isles and measures the jerks.
+// node tools/camtest.js   (server on 8123; PORT= for another)
+const { chromium } = require('playwright'); (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let fails = 0;
+  const p = await b.newPage({ viewport: { width: 480, height: 270 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto(`http://localhost:${process.env.PORT || 8123}/?fresh=1&give=2&cp=main&autostart=1&awake=4&nodyn=1&sim=1&q=0`); await p.waitForFunction(() => window.__G && __G.ready, null, { timeout: 100000 });
+  const r = await p.evaluate(() => { const G = __G, pl = G.player, V = pl.pos.constructor, out = {}; G.peace = true; __sim(400);
+    for (const id of ['main', 'mist', 'gale', 'dusk']) { const c = G.P(id, 0, 0); let worst = 0, sum = 0, jerks = 0, n = 0, under = 0, hid = 0;
+      for (let k = 0; k < 6; k++) { const a = k * 1.047, s = G.P(id, Math.cos(a) * 26, Math.sin(a) * 26, 1); if (!isFinite(s.y)) continue; pl.teleport(s); __cam.yaw = a + 2.2; __cam.pitch = 0.29; __sim(60); G.snapCamera(); let was = null;
+        for (let i = 0; i < 240; i++) { __sim(1, { axes: { moveY: -1, lookX: Math.sin(i / 40) * 0.12 } }); if (Math.hypot(pl.pos.x - c.x, pl.pos.z - c.z) > 70 || G.groundAt(pl.pos.x, pl.pos.z, pl.pos.y + 1) < pl.pos.y - 5) break; /* off the edge: a fall is a fall */ const q = G.camPos, t = __cam.target, d = Math.hypot(q.x - t.x, q.z - t.z), h = q.y - t.y; if (was) { const m = Math.hypot(d - was[0], h - was[1]) * 60; worst = Math.max(worst, m); sum += m; n++; if (m > 12) jerks++; } was = [d, h]; if (q.y < G.groundAt(q.x, q.z, q.y + 1.5) + 0.15) under++; } }
+      out[id] = { worst: +worst.toFixed(1), mean: +(sum / n).toFixed(2), jerks, n, under }; } return out; });
+  for (const [id, m] of Object.entries(r)) { const ok = m.jerks === 0 && m.under === 0; if (!ok) fails++; console.log(ok ? 'PASS' : 'FAIL', id, 'keeps the camera steady (units a second it is pushed about)', JSON.stringify(m)); }
+  console.log(errs.join('\n') || 'no page errors'); await b.close(); process.exit(fails ? 1 : 0); })();

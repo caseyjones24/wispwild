@@ -120,7 +120,7 @@ export class SkyRay {
     let tp = this.stam > 0 ? want : Math.min(want, -0.28); if (p.y > CEIL) tp = Math.min(tp, -0.1);
     this.pitch += (tp - this.pitch) * Math.min(1, dt * 3);
     // Hushpeak keeps its dark until Duskmoor wakes: Loft turns away
-    if (!G.state.heart5) for (const i of this.hush) { const dx = p.x - i.cx, dz = p.z - i.cz, d = Math.hypot(dx, dz), r = i.R * (i.S || 1) + 28; if (d < r) { const away = Math.atan2(dx, dz); this.yaw += ang(away - this.yaw) * Math.min(1, dt * 3); p.x = i.cx + dx / d * r; p.z = i.cz + dz / d * r; G.hintOnce('rayhush', 'Loft shies away from Hushpeak. Something up there frightens it.', 6); } }
+    if (!G.state.heart5) for (const i of this.hush) { const dx = p.x - i.cx, dz = p.z - i.cz, d = Math.hypot(dx, dz), r = i.R * (i.S || 1) + 28; if (d < r) { const away = Math.atan2(dx, dz); this.yaw += ang(away - this.yaw) * Math.min(1, dt * 3); p.x = i.cx + dx / d * r; p.z = i.cz + dz / d * r; G.hintOnce('rayhush', 'Loft won\'t go near Hushpeak. Something up there scares it.', 6); } }
     // strength
     if (up) { this.stam = Math.min(1, this.stam + dt * 0.55); this.vy += (11 - this.vy) * Math.min(1, dt * 2.5); if (Math.random() < 0.5) spawn(v3.set(p.x + (Math.random() - 0.5) * 3, p.y - 1, p.z + (Math.random() - 0.5) * 3), { x: 0, y: 6, z: 0 }, { color: 0xfff0c0, life: 0.6, size: 0.25 }); }
     else this.stam = Math.max(0, this.stam - dt / (STAMINA_SECS * (G.charms?.on('pearl') ? 2 : 1)) * (1 + Math.max(0, this.pitch) * 1.6));
@@ -156,7 +156,7 @@ export class SkyRay {
     return { html: '<span class="btn x">X</span> Climb onto the skyray', act: () => this.meet() };
   }
   meet() {
-    const G = this.G; G.state.ray = 1; G.save(); G.ui.banner('a friend of the wind', 'Loft the skyray', `Press ${DPAD_DOWN} to call Loft from anywhere`); sfx('heart'); setTimeout(() => G.ui.hint('Far to the west of Galecrest a pale beam stands in the sky: an old tower no one has climbed in an age. Only wings could reach it.', 12), 6000);
+    const G = this.G; G.state.ray = 1; G.save(); G.ui.banner('a friend of the wind', 'Loft the skyray', `Press ${DPAD_DOWN} to call Loft from anywhere`); sfx('heart'); setTimeout(() => G.ui.hint('Far to the west of Galecrest there\'s a beam of light over an old tower. The only way to get there is to fly.', 12), 6000);
     this.yaw = Math.atan2(G.player.pos.x - this.rest.x, G.player.pos.z - this.rest.z) + Math.PI; G.player.yaw = this.yaw; this.mount();
   }
   mapMark() { return this.waiting() ? this.rest : null; }

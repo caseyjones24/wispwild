@@ -7,7 +7,7 @@
 // State keys: `missions` { tokens: { main: [0/1 x8] }, stones: { main: [0/1 x3] }, seen: { main: 1 } } and `shards` { 'main-chief': 1 } (taken),
 // `solved['m-main-chief']` (the shard has appeared).
 import * as THREE from 'three';
-import { P, rng, surfaceAt, groundAt, ISLANDS, TSEA } from './world.js';
+import { P, rng, surfaceAt, groundAt, lakeAt, ISLANDS, TSEA } from './world.js';
 import { Gloomling } from './entities.js';
 import { burst } from './fx.js';
 import { sfx } from './audio.js';
@@ -65,7 +65,7 @@ class Chief extends Gloomling {
     if (this.dead || !this.awake) return false; const open = this.mode === 'down' && this.open > 0;
     if (!open) { const thrown = this.thrown || heavy; this.thrown = false;
       if (thrown && this.throwCd <= 0 && this.mode !== 'lunge') { this.throwCd = 9; this.left = 0; this.tumble(G, false); return true; }
-      this.hitT = 0.12; sfx('clang'); burst(v3.set(this.pos.x, this.pos.y + 2, this.pos.z), { n: 8, color: 0xdfe6ff, speed: 5, life: 0.3, size: 0.3 }); G.hintOnce('chief-hide', 'Its hide turns your blows. Dodge its charge as it arrives, or let it run into something hard, and it lands on its back.', 9); return false; }
+      this.hitT = 0.12; sfx('clang'); burst(v3.set(this.pos.x, this.pos.y + 2, this.pos.z), { n: 8, color: 0xdfe6ff, speed: 5, life: 0.3, size: 0.3 }); G.hintOnce('chief-hide', 'Its thick hide blocks your attacks. Dodge when it charges, or get it to crash into something hard, and it\'ll fall on its back.', 9); return false; }
     n = Math.min(n + (this.soak > 0 ? 1 : 0), CHIEF_ROUND - this.took, this.hp); this.thrown = false; if (n <= 0) return false;
     this.took += n; this.hp -= n; this.hitT = 0.25; sfx('hit'); G.hitStop(this.hp <= 0 ? 0.14 : 0.06); G.shake(0.25); burst(v3.set(this.pos.x, this.pos.y + 1.4, this.pos.z), { n: 14, color: 0xb9a2ff, speed: 5, life: 0.5, size: 0.5 });
     if (this.hp <= 0) this.die(G, true); else if (this.took >= CHIEF_ROUND) this.rise(G); return true;
@@ -135,6 +135,12 @@ class Thief {
   }
 }
 
+// A stone on the bed of a lake could never be reached once the lake has filled: move it straight out to the muddy edge.
+function ashore(p) {
+  const w = lakeAt(p.x, p.z, true); if (!w || w.depth < 0.5) return; const d = Math.hypot(p.x - w.x, p.z - w.z) || 1, ux = (p.x - w.x) / d || 1, uz = (p.z - w.z) / d;
+  for (let r = d; r < d + 40; r += 0.5) { const x = w.x + ux * r, z = w.z + uz * r, q = lakeAt(x, z, true); if (q && q.depth >= 0.5) continue; const g = surfaceAt(x, z); if (g) p.set(x, g.y, z); return; }
+}
+
 export class Missions {
   constructor(G) {
     this.G = G; const s = G.scene, st = G.state; st.missions = st.missions || {}; const M = st.missions; for (const k of ['tokens', 'chief', 'stones', 'seen']) M[k] = M[k] || {};
@@ -144,8 +150,8 @@ export class Missions {
       const ok = (p) => !G.dune?.pitAt(p.x, p.z) && !G.platforms.some((q) => q.solid && Math.hypot(p.x - q.x, p.z - q.z) < q.r + 1.2) && (!G.cinder || !G.cinder.cellsNear(p.x, p.z, 2.6).length) && (id !== 'tide' || p.y > isl.cy + TSEA.high + 0.6) && !isl.wet?.((p.x - isl.cx) / (isl.S || 1), (p.z - isl.cz) / (isl.S || 1)); // never on lava, below the high tide or in Yearwood's river
       const spot = (minR, maxR, up) => { for (let k = 0; k < 90; k++) { const a = r() * 6.283, d = R * (minR + r() * (maxR - minR)), p = P(id, Math.cos(a) * d, Math.sin(a) * d, up), q = surfaceAt(p.x, p.z); if (q && q.id === id && Math.abs(q.y + up - p.y) < 0.2 && ok(q)) return p; } return P(id, 0, 0, up); };
       M.tokens[id] = M.tokens[id] || [0, 0, 0, 0, 0, 0, 0, 0]; M.stones[id] = M.stones[id] || [0, 0, 0];
-      this.tokens[id] = M.tokens[id].map((got, i) => { const p = spot(0.2, 0.82, i < 3 ? 2.5 : 1); const o = this.token(m, p); o.visible = false; return { p, o, got: !!got }; });
-      this.stones[id] = M.stones[id].map((b, i) => { const p = spot(0.25, 0.75, 0); const o = this.stone(m, p); return { p, o, broken: !!b }; });
+      this.tokens[id] = M.tokens[id].map((got, i) => { const p = spot(0.2, 0.82, i < 3 ? 2.5 : 1), w = lakeAt(p.x, p.z, true); if (w) p.y = Math.max(p.y, w.y + 1); /* over the water, not on the bed of the lake */ const o = this.token(m, p); o.visible = false; return { p, o, got: !!got }; });
+      this.stones[id] = M.stones[id].map((b, i) => { const p = spot(0.25, 0.75, 0); ashore(p); const o = this.stone(m, p); return { p, o, broken: !!b }; });
       this.chiefAt[id] = spot(0.3, 0.6, 0);
       for (const k of this.kinds(id)) this.shards[`${id}-${k}`] = this.shard(id, k);
       if (m.sky) { // ten rings in a loop over the isle, rising and falling, for Loft

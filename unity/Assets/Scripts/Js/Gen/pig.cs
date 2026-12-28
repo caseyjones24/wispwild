@@ -128,7 +128,7 @@ if ((((gy_80 < (-100000000d)) && !J.T(J.Get(self, N.air, ref S[107]))) && !J.T(J
 }
 _ = J.Set(p_74, N.x, ref S[109], nx_78);
 _ = J.Set(p_74, N.z, ref S[110], nz_79);
-{ Arr t7 = J.It(M_world.colliders_152); for (int it7 = 0; it7 < t7.n; it7++) { Val c_82 = t7.a[it7];
+{ Arr t7 = J.It(M_world.colliders_153); for (int it7 = 0; it7 < t7.n; it7++) { Val c_82 = t7.a[it7];
 { if (((J.T(J.Get(c_82, N.camOnly, ref S[111])) || (J.Yn(p_74, ref S[114]) > (J.N(J.Get(c_82, N.top, ref S[115])) - 0.4d))) || ((J.Yn(p_74, ref S[118]) + 1d) < J.N((J.NN(out Val t9, J.Get(c_82, N.bottom, ref S[119])) ? t9 : (Val)((-1000000000d))))))) { continue;
 }
 double dx_83 = (J.Xn(p_74, ref S[120]) - J.Xn(c_82, ref S[121]));
@@ -213,7 +213,7 @@ _ = J.Set(self, N.lean, ref S[260], J.Add(J.Get(self, N.lean, ref S[257]), (Val)
 if ((Math.Abs(J.Gn(self, N.bal, ref S[262])) > 1.05d)) { _ = J.M(self, N.leave, ref S[263], 11d, (Lib.Sign(J.Gn(self, N.bal, ref S[264])) * (-9d)));
 _ = J.Set(self, N.state, ref S[265], "wild");
 _ = J.M(self, N.squeal, ref S[266]);
-_ = J.M(J.Get(G_96, N.ui, ref S[267]), N.call, ref S[268], "Gus", "Ooh. That is how she got me.", 4d);
+_ = J.M(J.Get(G_96, N.ui, ref S[267]), N.call, ref S[268], "Gus", "Ouch. That's exactly how she got me!", 4d);
 _ = J.M(pl_97, N.update, ref S[269], dt_93, none_98, J.Get(cam_95, N.yaw, ref S[270]), G_96);
 return default(Val);
 }

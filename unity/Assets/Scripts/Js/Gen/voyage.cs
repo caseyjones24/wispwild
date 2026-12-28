@@ -40,8 +40,8 @@ public static double SUN_GATE_15;
 public static Val WORLDS_16;
 public static Val SUN_W_17;
 public static readonly Cls Voyage_21 = new Cls("Voyage");
-static Arr kept265;
 static Arr kept266;
+static Arr kept267;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_14 = default(Val); SUN_GATE_15 = default(double); WORLDS_16 = default(Val); SUN_W_17 = default(Val); }
@@ -156,7 +156,7 @@ _ = J.Set(J.Get(self, N.planks, ref S[166]), N.visible, ref S[167], true);
 _ = J.M(self, N.moorAt, ref S[168], (J.T(out Val t11, J.Get(J.Get(J.Get(self, N.G, ref S[169]), N.state, ref S[170]), N.shipAt, ref S[171])) ? t11 : (Val)("home")));
 _ = M_levels.showLevel_12(J.Get(self, N.G, ref S[172]), J.Get(J.Get(self, N.G, ref S[173]), N.level, ref S[174]));
 if (!J.T(quiet_114)) { _ = M_audio.sfx_20((Val)("heart"), 1d);
-_ = J.M(J.Get(J.Get(self, N.G, ref S[175]), N.ui, ref S[176]), N.objective, ref S[177], "Orrin's sky-ship is moored off the west cliff of Lantern Rest", 14d);
+_ = J.M(J.Get(J.Get(self, N.G, ref S[175]), N.ui, ref S[176]), N.objective, ref S[177], "Orrin's ship is waiting for you, off the west cliff of Lantern Rest", 14d);
 }
 return default(Val);
 }
@@ -199,7 +199,7 @@ _ = J.M(geo_129, N.setAttribute, ref S[210], "position", (Val)new Three.BufferAt
 _ = J.M(geo_129, N.setAttribute, ref S[211], "color", (Val)new Three.BufferAttribute(col_128, 3d));
 _ = J.M(sc_118, N.add, ref S[212], (Val)new Three.Points(geo_129, (Val)new Three.PointsMaterial(J.O(L10, 2d, false, true))));
 }
-{ Arr t13 = (kept265 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
+{ Arr t13 = (kept266 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
 Val y_137 = J.At(t13.a[it13], 1d);
 Val z_138 = J.At(t13.a[it13], 2d);
 Val c_139 = J.At(t13.a[it13], 3d);
@@ -278,14 +278,14 @@ Val sent_165 = J.M(J.Get(J.Get(self, N.G, ref S[330]), N.story, ref S[331]), N.g
 Val open_166 = (J.T(out Val t29, (Val)((J.N(n_163) >= SUN_GATE_15))) ? sent_165 : t29);
 double done_167 = J.Gn(J.Get(J.Get(self, N.G, ref S[333]), N.state, ref S[334]), N.sunEnd, ref S[335]);
 string act_168 = (here_164 ? "You are here &nbsp;&nbsp; " : (J.T(open_166) ? "<span class=\"btn a\">A</span> Sail into the sun &nbsp;&nbsp; " : ""));
-_ = J.Set(J.Get(J.Get(self, N.mapData, ref S[346]), N.panel, ref S[347]), N.innerHTML, ref S[348], string.Concat(new string[] { "<div style=\"font-size:6vh;font-weight:700\">The Sun</div><div style=\"font-size:2.6vh;opacity:.85;margin:1vh 0 1vh\">", (J.T(done_167) ? "Burning. Somebody is up there trimming the lamps." : ((J.Gn(J.Get(J.Get(J.Get(self, N.G, ref S[342]), N.story, ref S[343]), N.S, ref S[344]), N.told, ref S[345]) >= 3d) ? "Something has its arms round it." : "Fading. Orrin sailed in to find out why, and the ship came home alone.")), "</div><div style=\"font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh\">", (J.T(open_166) ? "The gate is open" : ((J.N(n_163) >= SUN_GATE_15) ? "You have shards enough for the gate. But not yet: there is more to find out first" : string.Concat("Its gate opens to ", J.S(SUN_GATE_15), " sun shards"))), " &nbsp;&middot;&nbsp; you have ", J.S(n_163), "</div><div style=\"font:2.4vh sans-serif\">", act_168, "<span class=\"btn b\">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>" }));
+_ = J.Set(J.Get(J.Get(self, N.mapData, ref S[346]), N.panel, ref S[347]), N.innerHTML, ref S[348], string.Concat(new string[] { "<div style=\"font-size:6vh;font-weight:700\">The Sun</div><div style=\"font-size:2.6vh;opacity:.85;margin:1vh 0 1vh\">", (J.T(done_167) ? "Burning brightly. Somebody's up there looking after the lamps." : ((J.Gn(J.Get(J.Get(J.Get(self, N.G, ref S[342]), N.story, ref S[343]), N.S, ref S[344]), N.told, ref S[345]) >= 3d) ? "Something is holding on to it and won't let go." : "It's fading. Orrin sailed there to find out why, and the ship came home empty.")), "</div><div style=\"font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh\">", (J.T(open_166) ? "The gate is open" : ((J.N(n_163) >= SUN_GATE_15) ? "You've got enough shards to open the gate, but there's more to find out before you go" : string.Concat("Its gate opens to ", J.S(SUN_GATE_15), " sun shards"))), " &nbsp;&middot;&nbsp; you have ", J.S(n_163), "</div><div style=\"font:2.4vh sans-serif\">", act_168, "<span class=\"btn b\">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>" }));
 return default(Val);
 }
 Val w_157 = J.GetK(WORLDS_16, J.Get(J.Get(self, N.map, ref S[349]), N.sel, ref S[350]));
 bool here_158 = J.Eq(J.Get(w_157, N.id, ref S[351]), worldOf_18(J.Get(J.Get(self, N.G, ref S[352]), N.region, ref S[353])));
 Val k_159 = J.M(self, N.known, ref S[354], w_157);
 Val name_160 = (J.T(k_159) ? J.Get(w_157, N.name, ref S[355]) : (Val)("? ? ?"));
-string sub_161 = (J.T(k_159) ? (J.S(J.Get(w_157, N.sub, ref S[356])) + (J.Eq(J.Get(w_157, N.id, ref S[357]), (Val)("wisp")) ? "" : (J.T(J.M(J.Get(J.Get(self, N.G, ref S[358]), N.story, ref S[359]), N.awake, ref S[360], J.Get(w_157, N.id, ref S[361]))) ? " &nbsp;&middot;&nbsp; <span style=\"color:#ffd25a\">awake</span>" : " &nbsp;&middot;&nbsp; still asleep"))) : "Somewhere out here. Nobody has found it yet.");
+string sub_161 = (J.T(k_159) ? (J.S(J.Get(w_157, N.sub, ref S[356])) + (J.Eq(J.Get(w_157, N.id, ref S[357]), (Val)("wisp")) ? "" : (J.T(J.M(J.Get(J.Get(self, N.G, ref S[358]), N.story, ref S[359]), N.awake, ref S[360], J.Get(w_157, N.id, ref S[361]))) ? " &nbsp;&middot;&nbsp; <span style=\"color:#ffd25a\">awake</span>" : " &nbsp;&middot;&nbsp; still asleep"))) : "It's out here somewhere, but nobody's found it yet.");
 string act_162 = (!J.T(k_159) ? "" : (here_158 ? "You are here" : string.Concat("<span class=\"btn a\">A</span> Sail to ", J.S(J.Get(w_157, N.name, ref S[362])))));
 _ = J.Set(J.Get(J.Get(self, N.mapData, ref S[365]), N.panel, ref S[366]), N.innerHTML, ref S[367], string.Concat(new string[] { "<div style=\"font-size:6vh;font-weight:700\">", J.S(name_160), "</div><div style=\"font-size:2.6vh;opacity:.85;margin:1vh 0 2.4vh\">", sub_161, "</div><div style=\"font:2.4vh sans-serif\">", act_162, " &nbsp;&nbsp; <span class=\"btn b\">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>" }));
 return default(Val);
@@ -657,7 +657,7 @@ _ = J.Set(t_72, N.colorSpace, ref S[1098], Three.SRGBColorSpace);
 Val bal_73 = add_51((Val)new Three.SphereGeometry(1d, 24d, 14d), M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L13, t_72))), 0d, 10.6d, 0d);
 _ = J.M(J.Get(bal_73, N.scale, ref S[1099]), N.set, ref S[1100], 3.8d, 3d, 7.6d);
 }
-{ Arr t75 = (kept266 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
+{ Arr t75 = (kept267 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
 Val z_76 = J.At(t75.a[it75], 1d);
 { Val r_77 = add_51((Val)new Three.CylinderGeometry(0.035d, 0.035d, 8.4d, 4d), dark_50, (J.N(x_75) * 0.75d), 4.6d, (J.N(z_76) * 0.8d));
 _ = J.M(J.Get(r_77, N.rotation, ref S[1101]), N.set, ref S[1102], ((-J.N(z_76)) * 0.03d), 0d, (J.N(x_75) * 0.05d));

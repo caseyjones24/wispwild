@@ -54,9 +54,19 @@ A second, smaller story runs through the far countries, the lands joined to the 
 
 Nobody says that this is the same thing Orrin did, or that you are doing it too.
 
+## How people talk (the owner's rule)
+
+The owner: "Every conversation is so awkward and doesn't make sense. It's barely English. That's not how people speak." Every line was rewritten after that. Keep to this:
+
+- Write what a warm, funny person would really say out loud. Contractions, whole sentences, one thought leading to the next.
+- Say what happened, who it happened to, and what the speaker wants. Somebody who skipped the last conversation should still follow this one. Name people instead of "she" or "it" the first time.
+- Whoever asks for help says what the problem is, what they need, and enough about how. They do not hint in riddles.
+- No clipped fragments ("Eleven in. Four out."), no proverbs, no lines that only make sense to the writer. If a joke needs explaining, cut it.
+- Read it aloud. If you would not say it to a friend, rewrite it.
+
 ## Voices
 
-- **Sable**: dry, kind, short sentences. Changes the subject to soup when things get heavy.
+- **Sable**: dry and kind, talks like a favourite aunt or uncle. Changes the subject to soup when things get heavy.
 - **Orrin**: funny in writing, funnier when frightened. Always "they".
 - **The Gloam**: polite. Never shouts, never threatens. Says "I", and means it.
 - **The hero** never speaks. Others notice how he is.

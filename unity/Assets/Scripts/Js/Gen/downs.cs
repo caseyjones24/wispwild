@@ -66,7 +66,7 @@ v2_25 = (Val)new Three.Vector3();
 TAU_26 = (Math.PI * 2d);
 eu_29 = (Val)new Three.Euler();
 RUNS_31 = J.A(J.A(J.A(84d, 14d), J.A(58d, 46d), J.A(16d, 72d), J.A((-30d), 84d), J.A((-78d), 64d), J.A((-108d), 20d), J.A((-92d), (-34d)), J.A((-52d), (-62d))), J.A(J.A((-52d), (-62d)), J.A((-10d), (-92d)), J.A(40d, (-96d)), J.A(86d, (-66d)), J.A(96d, (-22d)), J.A(58d, 0d), J.A(30d, 50d), J.A((-6d), 96d), J.A((-58d), 104d)), J.A(J.A((-58d), 104d), J.A((-104d), 70d), J.A((-120d), 6d), J.A((-96d), (-62d)), J.A((-40d), (-108d)), J.A(24d, (-112d)), J.A(76d, (-78d)), J.A(70d, (-20d)), J.A(34d, 24d), J.A((-10d), 40d)));
-WORDS_32 = J.A("Hello! Is anybody there? It is only me!", "I gave it away! It is all right! I think it is all right!", "If you are awake too, say something! Anything! I do not mind what!");
+WORDS_32 = J.A("Hello! Is anybody out there? It's only me!", "I gave the ember away! But it's all right! I think it's going to be all right!", "If anyone else is awake, please say something! It doesn't matter what!");
 KITES_33 = J.A(J.A(70d, (-34d)), J.A(40d, (-58d)), J.A(6d, (-78d)), J.A((-32d), (-84d)), J.A((-70d), (-66d)), J.A((-98d), (-34d)), J.A((-112d), 8d));
 MOLE_34 = 12d;
 Downs_35.Setup((Val)M_land.Land_6);
@@ -148,7 +148,7 @@ _ = A_55(M_beasts.egg_8(0.07d, 0.07d, 0.07d, Val.Null, 8d, default(Val)), (Val)(
 } } }
 _ = A_55(M_beasts.tube_10(J.A(J.A(1.2d, 3.6d, (-1d)), J.A(1.5d, 5.2d, (-1.2d)), J.A(2.3d, 6d, (-1.8d))), J.A(0.1d, 0.14d, 0.2d), 10d, 10d, default(Val)), (Val)(13146684d), 0d, 0d, default(Val), default(Val));
 _ = A_55(M_beasts.lathe_11(J.A(J.A(0.2d, 0d), J.A(0.3d, 0.35d), J.A(0.75d, 0.95d), J.A(0.8d, 0.98d), J.A(0.24d, 0.35d)), Val.Null, 22d), (Val)(14198856d), 2.25d, 5.95d, (-1.75d), J.A((-0.55d), 0.9d, (-0.6d)));
-_ = J.M(M_world.colliders_152, N.push, ref S[46], J.O(L6, J.X(p_53, ref S[47]), J.Z(p_53, ref S[48]), J.Add(r_52, (Val)(0.2d)), (J.Yn(p_53, ref S[49]) + 3.4d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[46], J.O(L6, J.X(p_53, ref S[47]), J.Z(p_53, ref S[48]), J.Add(r_52, (Val)(0.2d)), (J.Yn(p_53, ref S[49]) + 3.4d)));
 _ = J.M(J.Get(J.Get(self, N.G, ref S[50]), N.platforms, ref S[51]), N.push, ref S[52], J.O(L7, J.X(p_53, ref S[53]), J.Z(p_53, ref S[54]), (J.N(r_52) * 0.75d), (J.Yn(p_53, ref S[55]) + 4.15d), (J.Yn(p_53, ref S[56]) + 3.4d), true));
 } } }
 { double i_70 = 0d;
@@ -191,7 +191,7 @@ _ = J.Set(self, N.hm, ref S[104], J.M(s_79, N.mesh, ref S[102], J.Get(self, N.cl
 _ = J.Set(J.Get(J.Get(self, N.hm, ref S[107]), N.userData, ref S[108]), N.look, ref S[109], "plain");
 _ = J.Set(J.Get(J.Get(self, N.hm, ref S[112]), N.userData, ref S[113]), N.crisp, ref S[114], true);
 _ = J.M(self, N.put, ref S[115], J.Get(self, N.hm, ref S[116]), p_78, 0.5d);
-_ = J.M(M_world.colliders_152, N.push, ref S[117], J.O(L6, J.X(p_78, ref S[118]), J.Z(p_78, ref S[119]), 1.7d, (J.Yn(p_78, ref S[120]) + 5d)));
+_ = J.M(M_world.colliders_153, N.push, ref S[117], J.O(L6, J.X(p_78, ref S[118]), J.Z(p_78, ref S[119]), 1.7d, (J.Yn(p_78, ref S[120]) + 5d)));
 _ = J.Set(self, N.mouth, ref S[125], J.M(J.M(J.M(J.M(v2_25, N.set, ref S[121], 6.4d, 12d, 0d), N.applyAxisAngle, ref S[122], (Val)new Three.Vector3(0d, 1d, 0d), 0.5d), N.add, ref S[123], p_78), N.clone, ref S[124]));
 _ = J.Set(self, N.hg, ref S[126], M_fx.glowSprite_24((Val)(16769184d), 0.01d, 0.8d));
 _ = J.M(J.Get(J.Get(self, N.hg, ref S[127]), N.position, ref S[128]), N.copy, ref S[129], J.Get(self, N.mouth, ref S[130]));
@@ -375,7 +375,7 @@ if (J.NN(out Val t26, J.Get(G_160, N.hitStop, ref S[383]))) { _ = J.CS(t26, G_16
 _ = J.M(G_160, N.shake, ref S[384], 0.6d);
 _ = J.Set(m_159, N.mode, ref S[387], ((J.Gn(m_159, N.hp, ref S[386]) <= 0d) ? "dying" : "dazed"));
 _ = J.Set(m_159, N.t, ref S[388], 0d);
-_ = J.M(self, N.once, ref S[389], ("m" + J.S(J.Get(m_159, N.hp, ref S[390]))), J.At(J.A("sedge", "perrin"), (double)(J.I(((J.Gn(m_159, N.hp, ref S[391]) / 3d) % 2d)) | J.I(0d))), J.At(J.A("", "One more! Go HIGHER!", "It does not like that! Do it AGAIN!", "You landed ON it! On PURPOSE!"), Lib.Max(1d, Lib.Round((J.Gn(m_159, N.hp, ref S[392]) / 3d)))), 3.5d);
+_ = J.M(self, N.once, ref S[389], ("m" + J.S(J.Get(m_159, N.hp, ref S[390]))), J.At(J.A("sedge", "perrin"), (double)(J.I(((J.Gn(m_159, N.hp, ref S[391]) / 3d) % 2d)) | J.I(0d))), J.At(J.A("", "One more! You need to get higher!", "It really didn't like that! Do it again!", "You landed right on it! Did you mean to do that?"), Lib.Max(1d, Lib.Round((J.Gn(m_159, N.hp, ref S[392]) / 3d)))), 3.5d);
 return default(Val);
 }
 public static Val Downs_35_slam(Val self, Val p_161) { if (!J.Eq(J.Get(J.Get(self, N.G, ref S[393]), N.level, ref S[394]), (Val)("down"))) { return default(Val);
@@ -410,7 +410,7 @@ _ = J.Set(m_165, N.t, ref S[492], 0d);
 _ = J.Set(m_165, N.hp, ref S[493], MOLE_34);
 _ = M_audio.sfx_20((Val)("growl"), 1d);
 _ = J.M(G_166, N.shake, ref S[494], 0.5d);
-_ = J.M(self, N.once, ref S[495], "mole", "sedge", "That is the Moudie! It is soft on top! Get up high and come down on it!", 6d);
+_ = J.M(self, N.once, ref S[495], "mole", "sedge", "That's the Moudie! It's got a soft head. Get up as high as you can and land on it!", 6d);
 }
 return default(Val);
 }
@@ -474,7 +474,7 @@ _ = J.Set(J.Get(self, N.md, ref S[639]), N.visible, ref S[640], J.Set(J.Get(self
 _ = M_audio.sfx_20((Val)("fanfare"), 1d);
 _ = M_fx.burst_22(J.Get(m_165, N.p, ref S[641]), J.O(L17, 120d, 12116080d, 12d, 1.4d, 0.7d, 7d));
 _ = J.M(self, N.win, ref S[642], "mole", J.Get(m_165, N.p, ref S[643]));
-_ = J.M(self, N.call, ref S[644], "sedge", "Well! I shall never say a word against jumping again.", 5d);
+_ = J.M(self, N.call, ref S[644], "sedge", "I'll never complain about people jumping on things ever again.", 5d);
 return default(Val);
 }
 }
@@ -571,7 +571,7 @@ _ = J.M(J.Get(J.Get(self, N.a, ref S[848]), N.sedge, ref S[849]), N.stand, ref S
 _ = J.Set(self, N.ringT, ref S[857], 0.01d);
 _ = M_audio.sfx_20((Val)("horn"), 1d);
 Val S_192 = J.Get(G_191, N.state, ref S[858]);
-_ = J.M(J.Get(G_191, N.story, ref S[859]), N.scene, ref S[860], (Val)J.A0().Add(J.A("marl", "Shh. Shh! That was the horn. That was the HORN.")).Add(J.A("bram", "Hello? Bram here. Who is that? Is it about the kettle?")).Add(J.A("wren", "We heard! We are all up! Who was that? Is she all right?")).Add(J.A("nell", "Louder, girl! Stand up straight and shout!")).AddAll((J.T((J.NN(out Val t57, J.Get(S_192, N.wick, ref S[861])) ? J.Get(t57, N.met, ref S[862]) : default(Val))) ? J.A(J.A("agnes", "Juniper? Juniper, that was you. I know that was you.")) : J.A())).AddAll((J.T((J.NN(out Val t58, J.Get(S_192, N.reed, ref S[863])) ? J.Get(t58, N.met, ref S[864]) : default(Val))) ? J.A(J.A("linnet", "One! I heard ONE! Who is she? I want to count her!")) : J.A())).Add(J.A("marl", "She stood where you are standing. Shouted her head off, a day and a night, and I was fast asleep with my good ear in the pillow.", "Then she went south, to where it is darkest. She said, if they cannot hear me, I had better go and look.")).Add(J.A("sedge", "With no light. And no coat, I shouldn't wonder.")), J.F0((_34) => { _ = J.M(J.Get(G_191, N.ui, ref S[865]), N.banner, ref S[866], "the hills can hear again", "The Long Downs", "You never heard such a racket");
+_ = J.M(J.Get(G_191, N.story, ref S[859]), N.scene, ref S[860], (Val)J.A0().Add(J.A("marl", "Shh, listen! That was the horn! We haven't heard that horn in years!")).Add(J.A("bram", "Hello? This is Bram, on Emberfall! Who's that calling?")).Add(J.A("wren", "We heard you! We're all awake over here! Is she all right?")).Add(J.A("nell", "Speak up, girl! I can hardly hear you!")).AddAll((J.T((J.NN(out Val t57, J.Get(S_192, N.wick, ref S[861])) ? J.Get(t57, N.met, ref S[862]) : default(Val))) ? J.A(J.A("agnes", "Juniper? That was my Juniper! I'd know that voice anywhere!")) : J.A())).AddAll((J.T((J.NN(out Val t58, J.Get(S_192, N.reed, ref S[863])) ? J.Get(t58, N.met, ref S[864]) : default(Val))) ? J.A(J.A("linnet", "I heard somebody! Who is she? Is she coming here?")) : J.A())).Add(J.A("marl", "She stood right where you're standing and shouted for a whole day and night. I slept through all of it, with my good ear in the pillow. I'll never forgive myself.", "When nobody answered, she went south, to where it's darkest. She said that if people couldn't hear her, she'd just have to go and find them.")).Add(J.A("sedge", "She didn't have a light with her. She didn't even have a coat.")), J.F0((_34) => { _ = J.M(J.Get(G_191, N.ui, ref S[865]), N.banner, ref S[866], "the hills can hear again", "The Long Downs", "You've never heard so many people talking at once");
 _ = J.M(self, N.win, ref S[867], "voice", at_30((Val)((J.Xn(J.Get(M_world.DOWN_121, N.horn, ref S[868]), ref S[869]) + 9d)), (Val)((J.Zn(J.Get(M_world.DOWN_121, N.horn, ref S[870]), ref S[871]) + 12d)), 0d));
 _ = J.M(J.Get(J.Get(self, N.a, ref S[872]), N.marl, ref S[873]), N.stand, ref S[874], J.Get(J.Get(self, N.spot, ref S[875]), N.marl, ref S[876]));
 _ = J.M(J.Get(J.Get(self, N.a, ref S[877]), N.sedge, ref S[878]), N.stand, ref S[879], J.Get(J.Get(self, N.spot, ref S[880]), N.sedge, ref S[881]));
@@ -583,7 +583,7 @@ public static Val Downs_35_at(Val self, Val who_194) { return (J.T(out Val t59, 
 }
 public static Val Downs_35_onBoard(Val self) { _ = J.Set(self, N.kn, ref S[890], 0d);
 if ((J.T(J.Get(J.Get(self, N.S, ref S[891]), N.hare, ref S[892])) && !J.T(J.Get(J.Get(self, N.said, ref S[893]), N.up, ref S[894])))) { _ = J.Set(J.Get(self, N.said, ref S[896]), N.up, ref S[897], 1d);
-_ = J.M(self, N.call, ref S[898], "sedge", "She is AWAKE! Nobody has sat on her for a year! Hold ON!", 5d);
+_ = J.M(self, N.call, ref S[898], "sedge", "She's awake! Nobody's ridden her in years! Hold on tight!", 5d);
 }
 return default(Val);
 }
@@ -598,7 +598,7 @@ if (best_200) { _ = J.Set(J.Get(self, N.S, ref S[907]), N.best, ref S[908], n_19
 }
 _ = J.M(J.Get(G_197, N.ui, ref S[909]), N.objective, ref S[910], string.Concat(J.S(n_199), " yards", (best_200 ? ". Your best yet" : "")), 3.5d);
 if ((n_199 >= 90d)) { _ = J.M(self, N.win, ref S[911], "leap", J.M(J.M(v2_25, N.copy, ref S[912], J.Get(J.Get(self, N.hare, ref S[913]), N.pos, ref S[914])), N.add, ref S[915], J.M(v_24, N.set, ref S[916], (Lib.Sin(J.Gn(J.Get(self, N.hare, ref S[917]), N.yaw, ref S[918])) * 14d), 1d, (Lib.Cos(J.Gn(J.Get(self, N.hare, ref S[919]), N.yaw, ref S[920])) * 14d))));
-} else if ((n_199 > 60d)) { _ = J.M(self, N.once, ref S[921], "near", "perrin", "I counted that! You nearly went off the EDGE of the counting!", 4d);
+} else if ((n_199 > 60d)) { _ = J.M(self, N.once, ref S[921], "near", "perrin", "I was counting that! I nearly ran out of numbers!", 4d);
 }
 
 return default(Val);
@@ -645,7 +645,7 @@ if ((Math.Abs(wrap_27((w_210 - J.Gn(H_203, N.yaw, ref S[1031])))) < 1.2d)) { _ =
 if ((J.Gn(self, N.kn, ref S[1036]) > 1d)) { _ = J.M(J.Get(J.Get(self, N.G, ref S[1037]), N.ui, ref S[1038]), N.objective, ref S[1039], string.Concat(J.S(J.Get(self, N.kn, ref S[1040])), " / 7"), 1.6d);
 }
 if ((J.Gn(self, N.kn, ref S[1041]) == 7d)) { _ = M_audio.sfx_20((Val)("fanfare"), 1d);
-_ = J.M(self, N.call, ref S[1042], "perrin", "ALL of them! You did ALL of them! Do it backwards!", 5d);
+_ = J.M(self, N.call, ref S[1042], "perrin", "You got every single one! Can you do it backwards?", 5d);
 _ = J.M(self, N.win, ref S[1043], "kites", (J.T(J.Get(H_203, N.on, ref S[1044])) ? J.M(v2_25, N.set, ref S[1045], (J.Xn(J.Get(H_203, N.pos, ref S[1046]), ref S[1047]) + (Lib.Sin(J.Gn(H_203, N.yaw, ref S[1048])) * 20d)), (J.Yn(J.Get(H_203, N.pos, ref S[1049]), ref S[1050]) + 1d), (J.Zn(J.Get(H_203, N.pos, ref S[1051]), ref S[1052]) + (Lib.Cos(J.Gn(H_203, N.yaw, ref S[1053])) * 20d))) : J.Get(pl_204, N.pos, ref S[1054])));
 }
 }
@@ -669,9 +669,9 @@ if ((((J.Yn(p_211, ref S[1067]) + 1.5d) + y_221) < J.Yn(q_212, ref S[1068]))) { 
 return (Val)(hi_216);
 }
 public static Val Downs_35_lines(Val self, Val id_222) { Val S_223 = J.Get(self, N.S, ref S[1069]);
-if (!J.T(J.Get(S_223, N.open, ref S[1070]))) { return J.GetK(J.O(L4, J.M(self, N.pick, ref S[1071], id_222, J.A(J.A("Eh? No. Nothing. I have been listening since the spring and there is nothing.", "You used to be able to hear the sea from here. You used to be able to hear people changing their minds."), J.A("There is something running about out there. I can see it. I cannot HEAR it. It is very fast."))), J.M(self, N.pick, ref S[1072], id_222, J.A(J.A("My kites are up and I cannot get them down. I have decided I like them there.", "If you went off that hill fast enough you could hit all seven. I have thought about it a LOT."))), (J.T(J.Get(J.Get(self, N.S, ref S[1073]), N.hare, ref S[1074])) ? J.M(self, N.pick, ref S[1075], id_222, J.A(J.A("Press her down the hills and give her her head going up. That is all there is to it. That is all there is to most things."), J.A("She has never thrown anybody. People have left, now and then."))) : J.A("That is not a hill with ears. That is Thistle.", "She lay down when it all went quiet. Nobody dares wake her. You would have to jump on her."))), id_222);
+if (!J.T(J.Get(S_223, N.open, ref S[1070]))) { return J.GetK(J.O(L4, J.M(self, N.pick, ref S[1071], id_222, J.A(J.A("Sorry, did you say something? No? I've been listening out for people since spring, and I haven't heard a thing.", "You can usually hear everything from up here. You could hear the sea, and people arguing three islands away. Now it's just silent."), J.A("There's something running around out there. It looks like it's shouting, but I can't hear it at all. If you could catch it, maybe we'd find out what it's saying."))), J.M(self, N.pick, ref S[1072], id_222, J.A(J.A("My kites got stuck up in the sky. I've decided I like them there.", "If you jumped off that hill fast enough, I bet you could hit all seven in one go. I've thought about this a lot."))), (J.T(J.Get(J.Get(self, N.S, ref S[1073]), N.hare, ref S[1074])) ? J.M(self, N.pick, ref S[1075], id_222, J.A(J.A("Hold on tight going downhill to pick up speed, then let her jump at the top. That's all there is to it."), J.A("She's never thrown anybody off. A few people have let go, though."))) : J.A("You see that hill with ears? That's not a hill. That's Thistle.", "She lay down when everything went quiet, and nobody's been brave enough to wake her. I think you'd have to jump on her."))), id_222);
 }
-return J.GetK(J.O(L4, J.M(self, N.pick, ref S[1076], id_222, J.A(J.A("Somebody in Highwick is burning a pie. Somebody on the water is singing it wrong.", "It is wonderful. I have not slept."), J.A("South, she went. Past Duskmoor. I listen that way last thing at night."))), J.M(self, N.pick, ref S[1077], id_222, J.A(J.A((("Best so far: " + J.S((J.T(out double t71, J.Gn(S_223, N.best, ref S[1078])) ? t71 : 0d))) + " yards. I wrote it on my arm.")), J.A("I am going to do it when I am ten. Sedge says eleven. I say nine and a half."))), (J.T(J.Get(S_223, N.mole, ref S[1079])) ? J.M(self, N.pick, ref S[1080], id_222, J.A(J.A("Look at that. Grass, by the spring. Not a hump in it."), J.A("She likes you. She has eaten my hat, and she likes you."))) : J.A("Something is under the bottom field. It has turned the whole of it over. Four times.", "Soft on top, moles. If somebody were to come down on it from a great height, I would not tell anybody."))), id_222);
+return J.GetK(J.O(L4, J.M(self, N.pick, ref S[1076], id_222, J.A(J.A("I can hear everything again! Somebody in Highwick's burning a pie, and somebody out at sea is singing completely out of tune.", "It's wonderful. I haven't slept for days, and I don't care."), J.A("Juniper went south, past Duskmoor. Every night before bed I listen out in that direction, just in case."))), J.M(self, N.pick, ref S[1077], id_222, J.A(J.A((("Your best jump so far is " + J.S((J.T(out double t71, J.Gn(S_223, N.best, ref S[1078])) ? t71 : 0d))) + " yards. I wrote it on my arm so I won't forget.")), J.A("When I'm ten I'm going to try that jump myself. Sedge says I have to wait until I'm eleven, but we'll see."))), (J.T(J.Get(S_223, N.mole, ref S[1079])) ? J.M(self, N.pick, ref S[1080], id_222, J.A(J.A("Look at that field! The grass is growing back, and there isn't a single hole in it."), J.A("Thistle likes you. She ate my hat, but she likes you."))) : J.A("Something's living under the bottom field. It's dug up the whole thing four times now.", "It's a giant mole, and moles have soft heads. If somebody landed on it from high enough up, I don't think it'd come back. I'm just saying."))), id_222);
 }
 public static Val Downs_35_board(Val self, Val p_224) { Val H_225 = default(Val);
 H_225 = J.Get(self, N.hare, ref S[1081]);
@@ -750,10 +750,10 @@ if ((J.N(J.Get(r_240, N.t, ref S[1275])) > 4.2d)) { _ = J.Set(J.Get(r_240, N.r, 
 _ = J.M(J.Get(J.Get(self, N.hg, ref S[1279]), N.scale, ref S[1280]), N.setScalar, ref S[1281], (J.T(J.Get(S_231, N.open, ref S[1282])) ? (6d + Lib.Sin((J.N(J.Get(self, N.t, ref S[1283])) * 3d))) : 0.01d));
 if ((J.T(J.Get(S_231, N.open, ref S[1284])) && !J.T(J.M(J.Get(G_230, N.ui, ref S[1285]), N.dialogueActive, ref S[1286])))) { _ = J.Set(self, N.farT, ref S[1288], ((J.NN(out Val t80, J.Get(self, N.farT, ref S[1287])) ? J.N(t80) : 25d) - J.N(dt_229)));
 if ((J.Gn(self, N.farT, ref S[1290]) <= 0d)) { _ = J.Set(self, N.farT, ref S[1291], (38d + (Lib.Random() * 25d)));
-Val L_241 = J.A(J.A("Bram", "Kettle is on, if anybody can hear this."), J.A("Wren", "That one was a loan!"), J.A("Nell", "I can hear you scowling from here."), J.A("Moss", "Goodnight, all. It is noon. Goodnight."));
-if (J.T((J.NN(out Val t81, J.Get(J.Get(G_230, N.state, ref S[1292]), N.wick, ref S[1293])) ? J.Get(t81, N.open, ref S[1294]) : default(Val)))) { _ = J.M(L_241, N.push, ref S[1295], J.A("Tully", "Who has had the seeded ones?"), J.A("Fitch", "I can say ANYTHING! Bottom!"));
+Val L_241 = J.A(J.A("Bram", "I've just put the kettle on, if anyone wants a cup of tea!"), J.A("Wren", "That lantern was only borrowed, you know! I want it back!"), J.A("Nell", "I can hear you frowning from all the way over here!"), J.A("Moss", "Good night, everyone! Yes, I know it's lunchtime!"));
+if (J.T((J.NN(out Val t81, J.Get(J.Get(G_230, N.state, ref S[1292]), N.wick, ref S[1293])) ? J.Get(t81, N.open, ref S[1294]) : default(Val)))) { _ = J.M(L_241, N.push, ref S[1295], J.A("Tully", "Who took all the seeded rolls?"), J.A("Fitch", "They can all hear me! I can say anything I want! Bottom!"));
 }
-if (J.T((J.NN(out Val t82, J.Get(J.Get(G_230, N.state, ref S[1296]), N.reed, ref S[1297])) ? J.Get(t82, N.open, ref S[1298]) : default(Val)))) { _ = J.M(L_241, N.push, ref S[1299], J.A("Linnet", "None out!"), J.A("Cobb", "It is not a leak. It is a feature."));
+if (J.T((J.NN(out Val t82, J.Get(J.Get(G_230, N.state, ref S[1296]), N.reed, ref S[1297])) ? J.Get(t82, N.open, ref S[1298]) : default(Val)))) { _ = J.M(L_241, N.push, ref S[1299], J.A("Linnet", "Every boat's home tonight!"), J.A("Cobb", "The boat isn't leaking! It's meant to do that!"));
 }
 Val t83 = J.At(L_241, Math.Floor((Lib.Random() * J.Len(L_241))));
 Val w_242 = J.At(t83, 0d);
@@ -761,7 +761,7 @@ Val l_243 = J.At(t83, 1d);
 _ = J.M(J.Get(G_230, N.ui, ref S[1300]), N.call, ref S[1301], (J.S(w_242) + ", on the wind"), l_243, 4d);
 }
 }
-if ((((!J.T(J.Get(J.Get(self, N.said, ref S[1302]), N.hi, ref S[1303])) && (Lib.Hypot((J.Xn(J.Get(pl_232, N.pos, ref S[1314]), ref S[1315]) - J.Xn(J.Get(J.Get(self, N.spot, ref S[1316]), N.marl, ref S[1317]), ref S[1318])), (J.Zn(J.Get(pl_232, N.pos, ref S[1319]), ref S[1320]) - J.Zn(J.Get(J.Get(self, N.spot, ref S[1321]), N.marl, ref S[1322]), ref S[1323]))) < 20d)) && J.T(J.Get(pl_232, N.grounded, ref S[1324]))) && !J.T(J.Get(S_231, N.open, ref S[1325])))) { _ = J.M(self, N.once, ref S[1326], "hi", "marl", "Speak up! Oh. You did not say anything. Good. That is what I thought.", 5d);
+if ((((!J.T(J.Get(J.Get(self, N.said, ref S[1302]), N.hi, ref S[1303])) && (Lib.Hypot((J.Xn(J.Get(pl_232, N.pos, ref S[1314]), ref S[1315]) - J.Xn(J.Get(J.Get(self, N.spot, ref S[1316]), N.marl, ref S[1317]), ref S[1318])), (J.Zn(J.Get(pl_232, N.pos, ref S[1319]), ref S[1320]) - J.Zn(J.Get(J.Get(self, N.spot, ref S[1321]), N.marl, ref S[1322]), ref S[1323]))) < 20d)) && J.T(J.Get(pl_232, N.grounded, ref S[1324]))) && !J.T(J.Get(S_231, N.open, ref S[1325])))) { _ = J.M(self, N.once, ref S[1326], "hi", "marl", "Speak up, I can't hear you! Oh, you didn't say anything? Good. I thought I'd gone deaf again.", 5d);
 }
 return default(Val);
 }

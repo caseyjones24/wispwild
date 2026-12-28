@@ -191,8 +191,8 @@ export class Wonders {
   telescope() {
     const G = this.G, W = G.state.wonders, O = this.obs, d = this.scopeDir; this.planet.visible = true; this.view = 6; G.player.frozen = true; G.ui.fadeTo(1, 0.3); this.fadeIn = 0.4;
     const eye = new THREE.Vector3(O.x, O.y + 9, O.z); this.pendingView = { pos: eye, at: eye.clone().addScaledVector(d, 100) };
-    sfx('heart'); if (!W.cinder) { W.cinder = 1; G.quests.solve('dusk-stars', false); G.ui.banner('far across the dark', 'Cinderglass', 'A world of glass and fire beyond this one. Sable should hear of it.'); G.save(); }
-    else G.ui.hint('Cinderglass, burning far across the dark.', 5);
+    sfx('heart'); if (!W.cinder) { W.cinder = 1; G.quests.solve('dusk-stars', false); G.ui.banner('far across the dark', 'Cinderglass', 'There\'s a whole other world out there! Sable needs to hear about this.'); G.save(); }
+    else G.ui.hint('You can see Cinderglass, burning far away in the dark.', 5);
   }
 
   // ---------- Galecrest ----------
@@ -257,7 +257,7 @@ export class Wonders {
   interact(pl) {
     const G = this.G;
     if (near(pl, this.tip, 3) && Math.abs(pl.y - this.tip.y) < 1.5) {
-      if (!this.lakeFull()) return { html: '<span class="btn x">X</span> Look at the lake', act: () => G.ui.hint('Dry mud, and a very old boot.', 5) };
+      if (!this.lakeFull()) return { html: '<span class="btn x">X</span> Look at the lake', act: () => G.ui.hint('There\'s nothing here but dry mud and a very old boot.', 5) };
       const kinds = Object.keys(G.state.wonders.fish).length;
       return { html: `<span class="btn x">X</span> Read the fisher's board &nbsp;(${kinds} / ${FISH.length} kinds)`, act: () => G.ui.hint('Chalked on the board: <i>They jump when the water is stirred. Blow one out of the air and it is yours.</i>' + (() => { const m = FISH.find((x) => !G.state.wonders.fish[x.name]); return kinds > 1 && m ? `<br>Below, in newer chalk: <i>${m.clue}</i>` : ''; })(), 9) };
     }

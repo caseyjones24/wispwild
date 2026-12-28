@@ -1,6 +1,6 @@
 // The player: movement feel lives here. Run, variable jump, glide, dodge / air-dash.
 import * as THREE from 'three';
-import { groundAt, rampAt, colliders, distToEdge, inWater } from './world.js';
+import { groundAt, rampAt, colliders, distToEdge, inWater, lakeAt } from './world.js';
 import { burst, spawn } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
@@ -52,7 +52,7 @@ export class Player {
   // sitting on Loft the skyray: the ray moves us; we only pose and animate
   ridePose(dt, G, roll = 0, pitch = 0) {
     this.iframes -= dt; this.lockT -= dt; this.hurtT -= dt; this.gliding = false; this.sail.visible = false;
-    this.root.rotation.y = this.yaw; this.model.rotation.x = -pitch * 0.8; this.model.rotation.z = -roll; this.model.position.y = -0.5; this.model.scale.setScalar(HERO_SCALE);
+    this.root.rotation.y = this.yaw; this.model.rotation.x = -pitch * 0.8; this.model.rotation.z = -roll; this.model.position.set(0, -0.5, 0); this.swimming = false; this.swimK = this.treadK = 0; this.model.scale.setScalar(HERO_SCALE);
     if (this.lockT <= 0) this.play('Sit_Chair_Idle', 0.2);
     this.model.visible = !(this.iframes > 0 && this.hurtT > 0 && Math.floor(G.time * 20) % 2 === 0);
     this.mixer.update(dt); this.look?.update(dt, G);
@@ -61,7 +61,7 @@ export class Player {
   // hanging on a liana (Swaybough): the liana moves us; we lean along the rope, arms up
   hangPose(dt, G, pitch = 0, roll = 0, anim = 'Jump_Idle') {
     this.iframes -= dt; this.lockT -= dt; this.hurtT -= dt; this.dodgeCd -= dt; this.gliding = false; this.sail.visible = false; this.grounded = false; this.standingOn = null;
-    this.root.rotation.y = this.yaw; this.model.rotation.set(pitch, 0, roll); this.model.position.y = 0; this.model.scale.setScalar(HERO_SCALE);
+    this.root.rotation.y = this.yaw; this.model.rotation.set(pitch, 0, roll); this.model.position.set(0, 0, 0); this.swimming = false; this.swimK = this.treadK = 0; this.model.scale.setScalar(HERO_SCALE);
     if (this.lockT <= 0) this.play(anim, 0.15);
     this.model.visible = !(this.iframes > 0 && this.hurtT > 0 && Math.floor(G.time * 20) % 2 === 0);
     this.mixer.update(dt); this.look?.update(dt, G);
@@ -111,7 +111,7 @@ export class Player {
 
     // --- horizontal movement ---
     if (this.flingV > 0) this.flingV = this.grounded ? 0 : Math.max(0, this.flingV - dt * 0.6); // a liana's let-go keeps its speed for a while
-    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (G.glimRun || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) * (1 + (G.blades ? Math.min(1, Math.max(0, (this.sprintT || 0) - 1) / 1.5) * 0.25 : 0)) : this.sprint ? 1.2 : 1)) * (this.wading ? 0.6 : 1) * (G.sandMul || 1);
+    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (G.glimRun || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) * (1 + (G.blades ? Math.min(1, Math.max(0, (this.sprintT || 0) - 1) / 1.5) * 0.25 : 0)) : this.sprint ? 1.2 : 1)) * (this.swimming ? 0.8 : this.wading ? 0.6 : 1) * (G.sandMul || 1);
     const maxSp = this.flingV > 0 && !this.grounded ? Math.max(maxSp0, this.flingV) : maxSp0;
     if (this.cannonT > 0 && !this.grounded) this.cannonT -= dt; // a catapult throw flies true: no steering until you land
     if (this.dodgeT <= 0 && !this.pound && !(this.cannonT > 0 && !this.grounded)) {
@@ -197,6 +197,8 @@ export class Player {
       if (this.spring) { this.spring = false; v.y = 15; this.grounded = false; this.standingOn = null; this.launched = true; sfx('pop'); } // the Springcap
     } else { if (wasGrounded) this.airT = 0; this.grounded = false; this.standingOn = null; }
     this.wading = this.grounded && inWater(p.x, p.z, p.y);
+    { const was = this.swimming, w = this.wading && !this.standingOn ? lakeAt(p.x, p.z) : null; this.swimming = this.grounded && (!!this.standingOn?.swim || !!w && w.depth > 1.1); // too deep to stand: he swims (the pose is in hero.js)
+      if (this.swimming && !was && !wasGrounded && w) { sfx('splash'); burst(v3.set(p.x, w.y, p.z), { n: 30, color: 0xe4faff, speed: 6, life: 0.7, size: 0.5, up: 4 }); } }
 
     // remember the last safe spot (for falling off)
     if (this.grounded && !this.standingOn && (this.safeT -= dt) <= 0 && distToEdge(p.x, p.z) > 2.2) { this.safeT = 0.4; this.lastSafe.copy(p); }
@@ -213,6 +215,10 @@ export class Player {
         else this.play('Idle', 0.2);
       } else this.play('Jump_Idle', 0.15, false, this.gliding ? 0.5 : 1);
     }
+    if (this.swimming && this.lockT <= 0) this.play('Jump_Idle', 0.2, false, 0.6);
+    { const go = this.swimming && sp > 1 && this.lockT <= 0 ? 1 : 0; this.swimK = (this.swimK || 0) + (go - (this.swimK || 0)) * Math.min(1, dt * 7); this.treadK = (this.treadK || 0) + ((this.swimming && this.lockT <= 0 ? 1 : 0) - (this.treadK || 0)) * Math.min(1, dt * 9); if (!this.grounded) this.swimK = this.treadK = 0;
+      const k = this.swimK, lie = 1.1 * k; if (k > 0.01) this.model.rotation.x = lie; this.model.position.z = -1.0 * Math.sin(lie); if (this.treadK > 0.01) this.model.position.y = this.treadK * Math.sin(G.time * 2.6) * 0.06 + 0.66 * k; // lying in the water, his middle stays where he is
+      if (k > 0.5 && (this.wakeT = (this.wakeT || 0) - dt * sp) <= 0) { this.wakeT = 3.4; sfx('splash', 0.35); burst(v3.set(p.x + Math.sin(this.yaw) * 0.9, p.y + 0.8, p.z + Math.cos(this.yaw) * 0.9), { n: 7, color: 0xe4faff, speed: 2.2, life: 0.45, size: 0.32, up: 1.5 }); } }
     this.model.visible = !(this.iframes > 0 && this.hurtT > 0 && Math.floor(G.time * 20) % 2 === 0);
     this.mixer.update(dt); this.look?.update(dt, G);
   }

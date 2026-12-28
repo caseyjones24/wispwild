@@ -110,7 +110,7 @@ export class Voyage {
   }
   reveal(quiet) {
     this.ship.visible = true; this.planks.visible = true; this.moorAt(this.G.state.shipAt || 'home'); showLevel(this.G, this.G.level);
-    if (!quiet) { sfx('heart'); this.G.ui.objective('Orrin\'s sky-ship is moored off the west cliff of Lantern Rest', 14); }
+    if (!quiet) { sfx('heart'); this.G.ui.objective('Orrin\'s ship is waiting for you, off the west cliff of Lantern Rest', 14); }
   }
   restore() { const s = this.G.state; if (s.ship) this.reveal(true); else { this.planks.visible = false; this.deck.forEach((d) => { d.top = -1e4; d.bottom = -1e4 - 1; }); } }
   helmPos() { return this.ship.userData.helm.getWorldPosition(v3).clone(); }
@@ -154,9 +154,9 @@ export class Voyage {
   drawPanel() {
     if (this.map.sel < 0) { const n = this.G.missions?.count() || 0; // the sun itself: always on the map, the end of the road
       const here = worldOf(this.G.region) === 'sun', sent = this.G.story.gateOpen(), open = n >= SUN_GATE && sent, done = this.G.state.sunEnd, act = here ? 'You are here &nbsp;&nbsp; ' : open ? '<span class="btn a">A</span> Sail into the sun &nbsp;&nbsp; ' : '';
-      this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">The Sun</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 1vh">${done ? 'Burning. Somebody is up there trimming the lamps.' : this.G.story.S.told >= 3 ? 'Something has its arms round it.' : 'Fading. Orrin sailed in to find out why, and the ship came home alone.'}</div><div style="font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh">${open ? 'The gate is open' : n >= SUN_GATE ? 'You have shards enough for the gate. But not yet: there is more to find out first' : `Its gate opens to ${SUN_GATE} sun shards`} &nbsp;&middot;&nbsp; you have ${n}</div><div style="font:2.4vh sans-serif">${act}<span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`; return; }
+      this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">The Sun</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 1vh">${done ? 'Burning brightly. Somebody\'s up there looking after the lamps.' : this.G.story.S.told >= 3 ? 'Something is holding on to it and won\'t let go.' : 'It\'s fading. Orrin sailed there to find out why, and the ship came home empty.'}</div><div style="font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh">${open ? 'The gate is open' : n >= SUN_GATE ? 'You\'ve got enough shards to open the gate, but there\'s more to find out before you go' : `Its gate opens to ${SUN_GATE} sun shards`} &nbsp;&middot;&nbsp; you have ${n}</div><div style="font:2.4vh sans-serif">${act}<span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`; return; }
     const w = WORLDS[this.map.sel], here = w.id === worldOf(this.G.region), k = this.known(w);
-    const name = k ? w.name : '? ? ?', sub = k ? w.sub + (w.id === 'wisp' ? '' : this.G.story.awake(w.id) ? ' &nbsp;&middot;&nbsp; <span style="color:#ffd25a">awake</span>' : ' &nbsp;&middot;&nbsp; still asleep') : 'Somewhere out here. Nobody has found it yet.';
+    const name = k ? w.name : '? ? ?', sub = k ? w.sub + (w.id === 'wisp' ? '' : this.G.story.awake(w.id) ? ' &nbsp;&middot;&nbsp; <span style="color:#ffd25a">awake</span>' : ' &nbsp;&middot;&nbsp; still asleep') : 'It\'s out here somewhere, but nobody\'s found it yet.';
     const act = !k ? '' : here ? 'You are here' : `<span class="btn a">A</span> Sail to ${w.name}`;
     this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">${name}</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 2.4vh">${sub}</div><div style="font:2.4vh sans-serif">${act} &nbsp;&nbsp; <span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`;
   }

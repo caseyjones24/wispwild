@@ -181,7 +181,7 @@ const G = { quality,
   },
   hintOnce(key, text, secs = 8) { if (this.state.seen[key]) return; this.state.seen[key] = 1; ui.hint(text, secs); },
   onNearDodge() { rumble(0.25, 0.6, 120); G.player.dodgeCd = Math.min(G.player.dodgeCd, 0.15); }, // you may dodge again at once
-  onHushWakes(part) { if (!part) ui.banner('the last dark', 'The Hush', 'It has been told to keep it safe'); sfx('terra'); this.shake(0.6); },
+  onHushWakes(part) { if (!part) ui.banner('the last dark', 'The Hush', 'It was told to keep the light safe, and it won\'t let go'); sfx('terra'); this.shake(0.6); },
   onHushDefeated(h) {
     h.clear(); h.obj.visible = false; sfx('heart'); rumble(1, 1, 900); this.shake(1); ui.flash(0.9, '#fff3d0');
     burst(h.pos, { n: 200, color: 0xffd27a, speed: 18, life: 2, size: 0.9 }); burst(h.pos, { n: 80, color: 0x8a5cf0, speed: 9, life: 1.2, size: 0.7 });
@@ -193,29 +193,29 @@ const G = { quality,
     const I = ISLE[l.isle], arr = this.state[I.lampKey]; arr[l.id] = 1; const n = arr.reduce((a, c) => a + c, 0); this.heartOf[l.isle].setProgress(n); rumble(0.6, 0.6, 300);
     if (n < 3) { ui.banner(I.one, `${n} of 3`, I.sub); ui.objective(`${I.goal} &nbsp; ${n} / 3`, 9); }
     else { ui.banner(I.all[0], I.all[1], I.all[2]); ui.objective(I.wake, 14); if (l.isle === 'mist') { LAKE.level = Math.max(LAKE.level, -8.6); sfx('heart'); } }
-    if (l.isle === 'main' && n === 1) this.hintOnce('gloom', 'Gloomlings cannot stand the light. Step into the colour and they back away.', 9);
+    if (l.isle === 'main' && n === 1) this.hintOnce('gloom', 'Gloomlings hate the light. Stand somewhere colourful and they\'ll back away.', 9);
     save();
   },
   onSpring(sp) { this.onLamp(sp); },
   onBrazier(b) { this.onLamp(b); },
   onSpark(sp) {
     const s = this.state; s.sparks[sp.id] = 1; sp.take(); sfx('spark'); rumble(0.3, 0.6, 200); burst(sp.pos, { n: 40, color: 0xffc8e6, speed: 6, life: 1, size: 0.45 });
-    const n = Object.keys(s.sparks).length; ui.sparks(n, this.sparks.length); ui.hint(n === 1 ? `A lost sparkling! There are ${this.sparks.length} hidden across the isles, in places that take a spell or two to reach. Sable will want to hear about them.` : `Sparkling found &nbsp; ${n} / ${this.sparks.length}`, n === 1 ? 10 : 4); save();
+    const n = Object.keys(s.sparks).length; ui.sparks(n, this.sparks.length); ui.hint(n === 1 ? `You found a lost sparkling! There are ${this.sparks.length} of them hidden around the islands, usually somewhere tricky to reach. Sable would love to hear about them.` : `Sparkling found &nbsp; ${n} / ${this.sparks.length}`, n === 1 ? 10 : 4); save();
   },
-  spinWindmill() { this.millSpin = 14; if (!this.state.seen.mill) { this.state.seen.mill = 1; sfx('windmill'); const p = world.windmill.position; for (let i = 0; i < 10; i++) this.motes.add(new THREE.Vector3(p.x + (Math.random() - 0.5) * 7, p.y + 7 + Math.random() * 3, p.z + 4 + (Math.random() - 0.5) * 5), false); ui.hint('The old mill remembers the wind.', 5); save(); } },
+  spinWindmill() { this.millSpin = 14; if (!this.state.seen.mill) { this.state.seen.mill = 1; sfx('windmill'); const p = world.windmill.position; for (let i = 0; i < 10; i++) this.motes.add(new THREE.Vector3(p.x + (Math.random() - 0.5) * 7, p.y + 7 + Math.random() * 3, p.z + 4 + (Math.random() - 0.5) * 5), false); ui.hint('The old mill starts turning again.', 5); save(); } },
 };
 G.onEmberfallAwake = () => { // the flame has landed (hotair.js)
-  ui.banner('the isle of', 'Emberfall', 'is awake'); ui.objective('Emberfall is awake. Another isle is waiting in the dark.', 14); growHome(true); showLevel(G, G.level); save();
-  ui.hint((G.state.lighthouse ? 'The lantern has found another isle. Talk to Sable at Lantern Rest.' : 'Bring Sable twenty-five motes to wake the lantern. It will show the way to the next isle.') + ' A tinker has set up shop there too.', 12);
+  ui.banner('the isle of', 'Emberfall', 'is awake'); ui.objective('Emberfall is awake! There\'s another island out there in the dark.', 14); growHome(true); showLevel(G, G.level); save();
+  ui.hint((G.state.lighthouse ? 'The lantern has found another island. Go and talk to Sable at Lantern Rest.' : 'Bring Sable twenty-five motes to light the lantern. It\'ll show you where the next island is.') + ' A tinker has opened a workshop there too.', 12);
 };
 G.onMistmereAwake = () => { // the last water has reached the lake (surf.js)
-  ui.banner('the isle of', 'Mistmere', 'is awake'); ui.objective('Mistmere is awake. Tell Sable what you saw.', 14); growHome(true); showLevel(G, G.level); save();
+  ui.banner('the isle of', 'Mistmere', 'is awake'); ui.objective('Mistmere is awake! Go and tell Sable all about it.', 14); growHome(true); showLevel(G, G.level); save();
 };
 G.onGalecrestAwake = () => { // the great bell has rung (peal.js)
-  ui.banner('the isle of', 'Galecrest', 'is awake'); ui.objective('Galecrest is awake. They will have heard it at home.', 14); growHome(true); showLevel(G, G.level); save();
+  ui.banner('the isle of', 'Galecrest', 'is awake'); ui.objective('Galecrest is awake! They must have heard those bells all the way home.', 14); growHome(true); showLevel(G, G.level); save();
 };
 G.onDuskmoorAwake = () => { // the dome is broken and the lights have gone up (glim.js)
-  ui.banner('the isle of', 'Duskmoor', 'is awake'); ui.objective('Duskmoor is awake. There is one isle left.', 14); growHome(true); showLevel(G, G.level); save();
+  ui.banner('the isle of', 'Duskmoor', 'is awake'); ui.objective('Duskmoor is awake! There\'s only one island left.', 14); growHome(true); showLevel(G, G.level); save();
 };
 G.waking = () => Object.values(G.showpiece || {}).some((m) => m.busy); // missions, their chiefs and new outfits wait until an isle has finished waking
 window.__G = G; window.__R = renderer; G.P = P; G.regionAt = regionAt; G.groundAt = groundAt; G.ui = ui; G.save = () => save();
@@ -269,7 +269,7 @@ function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if
 // ---------- camera ----------
 G.snapCamera = () => updateCamera(0, true);
 const cam = window.__cam = { yaw: 0, pitch: 0.29, dist: 8.0, target: new THREE.Vector3(), idle: 0, distNow: 8.0 };
-const camPos = new THREE.Vector3(), CAM_MIN = 5;
+const camPos = new THREE.Vector3(), CAM_MIN = 5, THIN = 1.9;
 G.cam = cam; G.input = input;
 function updateCamera(dt, snap = false) {
   const pl = G.player, [mdx, mdy] = consumeMouse();
@@ -291,17 +291,24 @@ function updateCamera(dt, snap = false) {
   const up = Math.max(0, -cam.pitch) / 0.85; // 0 at level, 1 when looking all the way up
   let dist = cam.distNow * (1 - 0.42 * up); const hx = Math.sin(cam.yaw) * cp, hy = Math.sin(cam.pitch), hz = Math.cos(cam.yaw) * cp;
   // never closer than CAM_MIN: if something blocks nearer than that, lift the camera over it instead of zooming into the player
+  // It keeps still while things pass by: what is thin (a trunk, a post) is let through unless the camera itself would stand in it, and
+  // for what is big it moves over gently, stays there a moment, and only then drifts back. It never jumps from one frame to the next.
   let lift = 0;
   for (let d = 2.5; d <= dist; d += 0.75) {
     const x = cam.target.x + hx * d, y = cam.target.y + hy * d, z = cam.target.z + hz * d; let hit = null;
-    for (const c of colliders) { const r = (c.cr ?? c.r) + 0.2; if (y < (c.ctop ?? c.top) && (x - c.x) ** 2 + (z - c.z) ** 2 < r * r && (pl.pos.x - c.x) ** 2 + (pl.pos.z - c.z) ** 2 > (r + 1) ** 2) { hit = c; break; } }
-    if (hit) { dist = Math.max(CAM_MIN, d - 0.9); if (d - 0.9 < CAM_MIN) lift = Math.min(5, Math.max(0, (hit.ctop ?? hit.top) - y + 0.6)); break; }
+    for (const c of colliders) { const r = (c.cr ?? c.r) + 0.2; if (r < THIN && d < dist - 1.6) continue; if (y < (c.ctop ?? c.top) && y > (c.bottom ?? -1e9) && (x - c.x) ** 2 + (z - c.z) ** 2 < r * r && (pl.pos.x - c.x) ** 2 + (pl.pos.z - c.z) ** 2 > (r + 1) ** 2) { hit = c; break; } }
+    if (hit) { dist = Math.max(CAM_MIN, d - 0.9); if (d - 0.9 < CAM_MIN) lift = Math.min(4, Math.max(0, (hit.ctop ?? hit.top) - y + 0.6)); break; }
   }
-  cam.clip = Math.min(dist, (cam.clip ?? dist) + dt * 5); dist = cam.clip;
-  cam.lift = (cam.lift ?? 0) + (lift - (cam.lift ?? 0)) * Math.min(1, dt * 4);
+  const soft = (now, to, inward, outward) => now + (to - now) * Math.min(1, dt * (to < now ? inward : outward));
+  if (snap || cam.clip === undefined) { cam.clip = dist; cam.lift = lift; cam.hold = 0; }
+  if (dist < cam.clip - 0.05 || lift > cam.lift + 0.05) { cam.block = (cam.block || 0) + dt; if (cam.block > 0.15) { cam.hold = 0.7; cam.clip = Math.min(cam.clip, soft(cam.clip, dist, 3.5, 1)); if (lift > cam.lift) cam.lift = soft(cam.lift, lift, 1, 2.2); } }
+  else { cam.block = 0; if ((cam.hold = (cam.hold || 0) - dt) <= 0) { cam.clip = soft(cam.clip, dist, 3.5, 1.3); cam.lift = soft(cam.lift, lift, 1.3, 2.2); } }
+  dist = cam.clip;
   camPos.set(cam.target.x + hx * dist, cam.target.y + hy * dist + 0.6 + cam.lift, cam.target.z + hz * dist);
+  // don't sink into hills: follow the ground from the hero to the camera, so that an island floating overhead is not taken for a hill
+  { let g = -1e9; for (let k = 1; k <= 4; k++) { const u = k / 4, y = cam.target.y + (camPos.y - cam.target.y) * u; g = groundAt(cam.target.x + (camPos.x - cam.target.x) * u, cam.target.z + (camPos.z - cam.target.z) * u, Math.max(y + 0.8, g + 1.5)); }
+    const need = g > -1e8 ? Math.max(0, g + 1.1 - camPos.y) : 0; if (snap || cam.hill === undefined) cam.hill = need; cam.hill = soft(cam.hill, need, 2, 7); camPos.y += Math.max(cam.hill, need - 0.7); }
   G.camPos = camPos; G.camDist = camPos.distanceTo(cam.target);
-  const gy = groundAt(camPos.x, camPos.z, camPos.y + 6); if (gy > -1e8 && camPos.y < gy + 0.7) camPos.y = gy + 0.7; // don't sink into hills
   if (G.shakeAmt > 0) { camPos.x += (Math.random() - 0.5) * G.shakeAmt; camPos.y += (Math.random() - 0.5) * G.shakeAmt; G.shakeAmt = Math.max(0, G.shakeAmt - dt * 1.6); }
   camera.position.copy(camPos); camera.lookAt(cam.target.x, cam.target.y + up * up * 11, cam.target.z); // aim high when looking up
   sky.position.copy(camera.position); cloudSea.position.x = camera.position.x; cloudSea.position.z = camera.position.z; // the cloud sea is endless: it follows you to other worlds
@@ -312,7 +319,7 @@ function updateCamera(dt, snap = false) {
 const SPAWN = { down: () => P('down', 126, 6), holl: () => P('holl', 0, -88), fair: () => P('fair', -30, 52), reed: () => P('reed', -112, 5), wick: () => P('wick', 0, 74), gliss: () => P('gliss', 0, 40), mum: () => P('mum', 0, 38), span: () => P('span', 0, 38), sway: () => P('sway', 0, 38), slip: () => P('slip', 0, 38), lode: () => P('lode', 0, 38), trun: () => P('trun', 0, 38), wool: () => P('wool', 0, 38), weir: () => P('weir', 0, 38), tind: () => P('tind', 0, 38), year: () => P('year', 0, 38), ring: () => P('ring', 0, 38), roll: () => P('roll', 0, 38), tee: () => P('tee', 0, 38), bub: () => P('bub', 0, 38), cap: () => P('cap', 0, 38), echo: () => P('echo', 0, 38), prism: () => P('prism', 0, 38), storm: () => P('storm', 0, 38), spire: () => P('spire', 0, 7), dune: () => P('dune', 0, 38), moon: () => P('moon', 0, 22), bloom: () => P('bloom', 0, 38), sun: () => P('sun', 0, 40), home: () => P('home', 3, 8), main: () => P('main', 0, 47), mist: () => P('mist', -38, 0), hush: () => P('hush', -28, 0), arena: () => P('arena', 0, 13), gale: () => P('gale', 34, 0), dusk: () => P('dusk', 0, -35), cinder: () => P('cinder', 0, 36), cspout: () => P('cspout', 27, 0), craft: () => P('craft', -38, 0), chollow: () => P('chollow', 0, 34), rime: () => P('rime', 3, 36), clock: () => P('clock', 3, 33), tide: () => P('tide', 3, 38) };
 function respawn(full) {
   const pl = G.player; G.ray?.drop(); ui.flash(1, '#0b0f1a');
-  if (full) { pl.hp = pl.maxHp; G.hush.reset(G); for (const g of G.guardians.all) if (g.awake) g.reset(); for (const g of G.gloomlings) if (g.add && !g.dead) { g.dead = true; g.obj.visible = false; } pl.teleport(SPAWN[G.state.checkpoint](), Math.PI); ui.hint('The wisps carry you back to safe ground.', 4); }
+  if (full) { pl.hp = pl.maxHp; G.hush.reset(G); for (const g of G.guardians.all) if (g.awake) g.reset(); for (const g of G.gloomlings) if (g.add && !g.dead) { g.dead = true; g.obj.visible = false; } pl.teleport(SPAWN[G.state.checkpoint](), Math.PI); ui.hint('Your wisps carry you back to safe ground.', 4); }
   else pl.teleport(pl.lastSafe.clone());
   pl.iframes = 1.5; updateCamera(0, true);
 }
@@ -333,32 +340,32 @@ function befriend(kind) {
   s.wisps.push(kind); slotWisps(); sfx('wisp'); rumble(0.5, 0.8, 400); w.pulse = 2; G.player.oneShot('Cheer', 1.2);
   burst(w.obj.position, { n: 60, color: w.color, speed: 7, life: 1.2, size: 0.5 });
   const [name, sub, hint] = WISP_BLURB[kind]; ui.banner('a wisp joins you', name, sub); ui.hint(hint, 12);
-  if (kind === 'ember') ui.objective('Cross the bridge. One flame still burns on Emberfall, at the top of the tower', 12);
+  if (kind === 'ember') ui.objective('Cross the bridge to Emberfall. There\'s one flame left, at the top of the tower', 12);
   if (kind === 'tide') ui.objective(ISLE.mist.goal, 12);
   save();
 }
 function keeperLines() {
   const s = G.state;
-  if (!s.wisps.length) return [['You are awake. After all these years. I had stopped saying good morning to you.', 'You came about my roof, the night the light went out. You fell asleep standing up, and nothing would wake you. I kept a blanket on you.', 'My lantern burned that whole time. Last night it went out as well. And this morning, here you are.', 'Orrin, my oldest friend, had sailed off to ask the sun what was wrong. The ship came home alone. I would like to know why.', 'There is one small light left, over by my tent. It lets nobody near it. But it has been watching you.']];
-  if (s.motes >= 25 && !s.lighthouse) return [['You are carrying a pocketful of light. Twenty-five motes would be enough to wake my lantern.', 'Hold still. This will only tingle a little.'], relight];
+  if (!s.wisps.length) return [['You\'re awake! Oh, thank goodness. I\'ve said good morning to you every day for years, and I\'d nearly given up on getting an answer.', 'You came here to fix my roof, the night all the lights went out. You fell asleep standing up, and nothing I tried would wake you. So I put a blanket on you and waited.', 'My lantern stayed lit that whole time. Then last night it finally went out, and this morning you opened your eyes. I don\'t think that\'s a coincidence.', 'My best friend Orrin sailed off to find out what was wrong with the sun. The ship came home with nobody on it. I need to know what happened, and I can\'t do it by myself.', 'Let\'s start small. See that little light over by my tent? It won\'t let anybody near it, but it\'s been watching you all morning. Go and say hello.']];
+  if (s.motes >= 25 && !s.lighthouse) return [['You\'ve collected twenty-five motes! That\'s enough light to get my lantern going again.', 'Hold still a second. This might tickle.'], relight];
   if (s.sparkTier < SPARK_REWARDS.length && Object.keys(s.sparks).length >= SPARK_REWARDS[s.sparkTier][0]) { const r = SPARK_REWARDS[s.sparkTier]; return [[r[1], `They brought you something. ${r[2]}.`], () => { s.sparkTier++; r[3](s); applyUpgrades(); sfx('wisp'); ui.banner('the sparklings thank you', r[2].split(':')[0], r[2].split(':')[1] || ''); save(); }]; }
-  if (s.wonders?.cinder && !s.ship) return [['You saw it through the old telescope? A world of fire, hanging in our sky. Orrin always swore it was real.', 'You had better see something. Off the west cliff, under the tarpaulin. That is Orrin\'s ship, the Wayfarer.', 'It came home by itself, that same night. Nobody at the helm, and the kettle still warm.', 'It knows the way Orrin went. I never had the nerve to ask it.'], () => { s.ship = 1; G.voyage.reveal(false); save(); }];
+  if (s.wonders?.cinder && !s.ship) return [['So you saw it through the telescope? A whole world made of fire, just hanging there? Orrin always swore it was real, and I never believed a word of it.', 'Then it\'s time I showed you something. There\'s a ship under that big sheet off the west cliff. It\'s Orrin\'s ship, the Wayfarer.', 'It sailed home on its own that same night. There was nobody on board, and the kettle was still warm.', 'The ship remembers the way Orrin went. I\'ve always been too scared to follow. But I think you could.'], () => { s.ship = 1; G.voyage.reveal(false); save(); }];
   if (G.story.ready()) return null; // a chapter ends: the scene is in story.js
-  if (s.sunEnd) return [['Good morning.', 'I say it to everybody now. I say it to the lamp.', 'The roof still leaks, by the way. Whenever you have a minute. No hurry.']];
-  if (G.story.gateOpen()) return [G.missions.count() >= G.missions.gate ? ['The gate will open for you now. It is the bright one in the middle of the map. You cannot miss it.', 'It will ask you for what you are carrying, and it will be polite. Remember what Orrin wrote.'] : [`The sun's gate wants ${G.missions.gate} shards. You have ${G.missions.count()}.`, 'Anywhere you have woken will have some lying about. People will hand them over if you help them. They are only waiting for somebody to ask.']];
+  if (s.sunEnd) return [['Good morning.', 'I say that to everyone now. I even say it to the lantern.', 'The roof\'s still leaking, by the way. Whenever you get a minute. There\'s no rush, it\'s only been a few years.']];
+  if (G.story.gateOpen()) return [G.missions.count() >= G.missions.gate ? ['You\'ve got enough shards now, so the gate to the sun will open for you. It\'s the big bright one in the middle of the star map.', 'It\'s going to ask you to hand over everything you\'re carrying, and it\'ll be very polite about it. Remember what Orrin wrote in those pages.'] : [`The sun's gate wants ${G.missions.gate} shards. You have ${G.missions.count()}.`, 'You\'ll find more on any world you\'ve woken up. Lots of people have one tucked away somewhere, and they\'ll happily give it to you if you help them out.']];
   if (s.heart3 && G.story.S.told >= 1) return [{
-    1: s.wonders?.cinder ? ['Orrin kept a log. If there are pages of it about, they will be near the heartstones. That is where anybody goes to get warm.', 'I am not worried. I am only standing out here because I like the air.'] : ['Orrin used to say the old telescope on Duskmoor could see past our sky, when all five of its star stones burn.', 'I never believed it. But then I never believed in dawn either.'],
-    2: ['Three worlds would be enough to go on, I think. Go where you like the look of.', 'If you find more pages, bring them home. I know Orrin\'s hand. Even scorched.'],
-    3: ['I keep hearing it. "Thank you for gathering it." As if you had picked up its shopping.', 'It has a voice, so it was somebody. Find out who.'],
-    4: ['When it is quiet you can hear them hum, those shards of yours. I put my hand on your pack while you were asleep. Sorry.', 'I could see how a person might want to keep that.'],
+    1: s.wonders?.cinder ? ['Orrin always kept a diary when travelling. If there are any pages out there, check near the heartstones. That\'s where I\'d stop to get warm.', 'I\'m not worried about you. I\'m only standing out here because I like the fresh air.'] : ['Orrin used to say that the old telescope on Duskmoor can see right past our sky. You have to light the five star stones around it first.', 'I never believed it. But then, I didn\'t think we\'d ever see another sunrise either, and look at us now.'],
+    2: ['I think waking up three of those worlds would tell us a lot. Pick whichever ones you like the look of.', 'If you find any more pages, bring them back here. I\'d know Orrin\'s handwriting anywhere, even burned.'],
+    3: ['I can\'t stop thinking about that voice. "Thank you for collecting them for me." As if you\'d been out doing its shopping!', 'If it can talk, then it must have been a person once. Try to find out who.'],
+    4: ['When it\'s quiet, I can hear those shards humming in your bag. I put my hand on them while you were asleep, just for a second. Sorry.', 'I\'ll be honest, I didn\'t want to let go. I can see how somebody might end up like that thing.'],
   }[Math.min(4, G.story.S.told)]];
-  if (s.heart5) return [['Four isles awake. Even the moor. I can hardly believe it.', 'The lantern has found the last isle. Hushpeak. Whatever swallowed the light is sitting at the top of it.', 'The ferry stone knows the way now. Take every wisp you have. And visit Pip first.']];
-  if (s.heart4) return [['Listen. You can hear the bells of Galecrest from here now.', 'The lantern has found Duskmoor, to the south. The dark is thickest there. Even your wisps will struggle to push it back.', 'There are old lanterns along its paths. They do not burn for long. The small lights of the moor used to hide in them. They will be glad of the company.']];
-  if (s.heart2) return [['Two isles awake, and the lake is full again. You can hear it from here.', 'The lantern has found another, far to the west. Galecrest. Its bells used to ring all day.', 'They answer to wind, not fire. Nobody ever climbed up to ring them. They jumped.']];
-  if (s.heart && s.lighthouse) return [['The lantern has found something. Look east: its beam has stopped on another isle.', 'Mistmere. It was all water once. They had flumes that ran uphill. Orrin used to ride them on a tea tray.', 'The old ferry stone at the east jetty is awake again. It will carry you there. Mind the thorns.']];
-  if (s.heart) return [[s.lighthouse ? 'Look at it. Colour, all the way to the edge. I had forgotten the grass was green.' : 'You woke Emberfall! Bring me twenty-five motes and I will wake the lantern too.', 'There are more isles out there in the dark. When the lantern is strong enough, it will show us the way to the next one.']];
-  if (!s.wisps.includes('gale')) return [['It chose you! An ember wisp. Ask it for fire and it will give it.', 'Emberfall is over the bridge. One flame still burns there, on top of the tall tower. The stairs fell down years ago.', 'Bram used to burn his old hay in the autumn. My washing went over the lighthouse. Twice.']];
-  return [['I can see that flame from my tent. It has been up there on its own for a long time.', 'The gloomlings put out any fire they can reach. They are not very careful about where they jump.', s.lighthouse ? 'The lantern is with you.' : 'If you find loose motes of light, bring me twenty-five. My lantern has been dark too long.']];
+  if (s.heart5) return [['That\'s four islands awake, and even Duskmoor\'s got its lights back! I can hardly believe it.', 'There\'s only Hushpeak left now. Whatever\'s been taking the light is sitting right at the top of it.', 'The ferry stone will take you there. Bring all your wisps, and stop by Pip\'s workshop first. This one\'s going to be a real fight.']];
+  if (s.heart4) return [['Can you hear that? Those are the bells on Galecrest! I haven\'t heard them in years.', 'My lantern\'s found the next island. It\'s called Duskmoor, it\'s south of here, and it\'s the darkest one of all. Your wisps will only light up a small patch around you.', 'There are old lanterns along the paths. They only burn for a little while, but light them as you go. Lots of little lost lights are hiding out there, and they\'ll follow you if you find them.']];
+  if (s.heart2) return [['Two islands awake, and the lake\'s full again! I can hear the water from here.', 'My lantern\'s found another island, a long way to the west. It\'s called Galecrest, and it\'s full of bells that used to ring all day long.', 'You ring them with wind, not fire. And don\'t bother climbing. Use a gust near a bell and it\'ll throw you right up to it. People used to cross the whole island that way.']];
+  if (s.heart && s.lighthouse) return [['Look east! My lantern\'s beam has stopped on another island.', 'That\'s Mistmere. It used to be full of water, with slides that ran uphill. Orrin used to ride them on a tea tray. I\'ve never laughed so hard.', 'The ferry stone at the east jetty is working again, so it can take you over there. Watch out for the thorns on the way.']];
+  if (s.heart) return [[s.lighthouse ? 'Look at all that colour! It goes right to the edge of the island. I\'d honestly forgotten that grass was green.' : 'You did it! You woke up Emberfall! Now bring me twenty-five motes, and I can get my lantern going again too.', 'There are more islands out there in the dark. Once my lantern\'s bright enough, its beam will show us where the next one is.']];
+  if (!s.wisps.includes('gale')) return [['It likes you! That\'s an ember wisp. Ask it for fire and it\'ll throw some for you. Try not to set light to my tent.', 'Now cross the bridge to Emberfall. There\'s one flame still burning there, at the very top of the tall tower. If you can get to it, I think we can wake the whole island up.', 'The stairs fell down years ago, but there\'s old hay all over the place. When it burns, the hot air will lift you right off your feet. That\'s how my washing ended up on the lighthouse.']];
+  return [['I can see that flame on the tower from my tent. It\'s been burning up there all alone for years.', 'Watch out for the gloomlings. They\'ll run over and stamp out any fire they can reach. If one jumps at you, dodge, and it\'ll fall flat on its face.', s.lighthouse ? 'Good luck. I\'ll keep the lantern on for you.' : 'If you pick up any of those little floating lights, bring me twenty-five of them. I\'d love to get my lantern lit again.']];
 }
 // ---------- home grows: Pip's workshop, where motes buy upgrades ----------
 const UPGRADES = [
@@ -407,14 +414,14 @@ function solarFinale() {
   ui.objective('Sail home and talk to Sable', 14); save();
 }
 // What the Hush says as it goes: the end of the first chapter
-function hushGoes() { ui.say('What is left of the Hush', ['I was only told to keep it safe.', 'Now it is all over the place. It will get used up.', 'I am a hand. It will want to know what happened to its hand.'], () => ui.objective('Ride the ferry stone home and tell Sable', 14)); }
+function hushGoes() { ui.say('What is left of the Hush', ['I was only told to keep it safe.', 'Now you\'ve let it all out. It\'ll get used up, and there won\'t be any left.', 'I\'m only a hand. Somebody is going to want to know what happened to their hand.'], () => ui.objective('Ride the ferry stone home and tell Sable', 14)); }
 
 // What Sable gives when enough sparklings are home: [count needed, what Sable says, reward text, what it does]
 const SPARK_REWARDS = [
-  [8, 'Eight of the little ones, home safe! Listen to them chatter.', 'Stout heart: one more heart', (s) => { s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; }],
-  [18, 'Eighteen sparklings. The lantern room is full of them.', 'Kindled bond: combined spells are ready much sooner', (s) => { s.up.bond = 1; }],
-  [30, 'Thirty! They have started following Pip around.', 'Stout heart: one more heart', (s) => { s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; }],
-  [46, 'Every one of them. Every single lost sparkling, home.', 'Lightbringer: a hundred motes, and their thanks', (s) => { s.motes += 100; ui.motes(s.motes); }],
+  [8, 'You\'ve brought eight of them home! Listen to them all chattering away.', 'Stout heart: one more heart', (s) => { s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; }],
+  [18, 'That\'s eighteen sparklings! There\'s hardly any room left in my lantern.', 'Kindled bond: combined spells are ready much sooner', (s) => { s.up.bond = 1; }],
+  [30, 'Thirty of them! They\'ve started following Pip around everywhere.', 'Stout heart: one more heart', (s) => { s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; }],
+  [46, 'You found every single one. There isn\'t a lost sparkling left out there!', 'Lightbringer: a hundred motes, and their thanks', (s) => { s.motes += 100; ui.motes(s.motes); }],
 ];
 
 function relight() {
@@ -432,16 +439,16 @@ function updateCutscene(dt) {
   if (c.stage === 1 && c.t > 2.6) { c.stage = 2; if (dawn) ui.banner('the light is back', 'Dawn', 'Every isle is awake'); else ui.banner('the isle of', ISLE[c.isle].name, 'is awake'); }
   if (c.stage === 2 && c.t > 8.5) {
     G.cut = null; G.player.frozen = false; h.wave = WAVE[c.isle];
-    if (main) { ui.objective('Emberfall is awake. Another isle is waiting in the dark.', 14); ui.hint((G.state.lighthouse ? 'The lantern has found another isle. Talk to Sable at Lantern Rest.' : 'Bring Sable twenty-five motes to wake the lantern. It will show the way to the next isle.') + ' A tinker has set up shop there too.', 12); }
+    if (main) { ui.objective('Emberfall is awake! There\'s another island out there in the dark.', 14); ui.hint((G.state.lighthouse ? 'The lantern has found another island. Go and talk to Sable at Lantern Rest.' : 'Bring Sable twenty-five motes to light the lantern. It\'ll show you where the next island is.') + ' A tinker has opened a workshop there too.', 12); }
     growHome(true); showLevel(G, G.level);
     if (CINDER_ISLES.includes(c.isle)) {
       const left = CINDER_ISLES.filter((id) => !G.state[ISLE[id].flag]).map((id) => ISLE[id].name); G.addMotes(40);
-      if (!left.length) { ui.banner('a whole world', 'Cinderglass is awake', 'You feel stronger: one more heart'); G.state.maxHp += 1; G.player.maxHp = G.state.maxHp; G.player.hp = G.state.maxHp; G.state.wonders.rime = 1; ui.objective('A new world shines on the star map: Rimehollow', 14); ui.hint('In the Glass Heart\'s light, a pale world shows far out past the sun. Take the Wayfarer\'s helm to find it.', 12); }
+      if (!left.length) { ui.banner('a whole world', 'Cinderglass is awake', 'You feel stronger: one more heart'); G.state.maxHp += 1; G.player.maxHp = G.state.maxHp; G.player.hp = G.state.maxHp; G.state.wonders.rime = 1; ui.objective('A new world shines on the star map: Rimehollow', 14); ui.hint('The Glass Heart is shining on a pale world, far out past the sun. Take the Wayfarer\'s helm to go there.', 12); }
       else { ui.objective(`${ISLE[c.isle].name} is awake. Still asleep: ${left.join(', ')}`, 14); ui.hint(c.isle === 'cinder' ? 'The Glass Heart gives you 40 motes. Three roads of hot air leave this isle, to the west, the east and the north. Ride the vents and glide.' : 'The heart gives you 40 motes. The roads of hot air lead back to the landing isle and the Wayfarer.', 12); }
     }
     else if (c.isle === 'rime') { G.addMotes(50); G.state.wonders.clock = 1; ui.objective('Rimehollow is awake. A new world shines on the star map: Clockroot', 14); ui.hint('The Rime Heart gives you 50 motes, and its light finds a small world close to the sun. Take the Wayfarer\'s helm.', 12); }
     else if (c.isle === 'clock') { G.addMotes(50); G.state.wonders.tide = 1; ui.objective('Clockroot is awake. A new world shines on the star map: Tidewell', 14); ui.hint('The Root Heart gives you 50 motes. Its clocks all point the same way: to a blue world far from the sun.', 12); }
-    else if (c.isle === 'tide') { G.addMotes(50); if (!solarDone()) { ui.objective('Tidewell is awake. The road goes on to the sun', 14); ui.hint('A page has come down by the heartstone. But the Hush still sits on Hushpeak, back home, and Sable is alone with it.', 12); } }
+    else if (c.isle === 'tide') { G.addMotes(50); if (!solarDone()) { ui.objective('Tidewell is awake. The road goes on to the sun', 14); ui.hint('One of Orrin\'s pages has appeared by the heartstone. But the Hush is still up on Hushpeak back home, and Sable is there alone with it.', 12); } }
     else if (G.story.woke(c.isle)) { /* chapters three to five: story.js says what comes next */ }
     else if (!main && !dawn) { ui.objective(`${ISLE[c.isle].name} is awake. The dark is not gone yet.`, 14); ui.hint('The lantern has found another isle. Talk to Sable at Lantern Rest.', 12); }
     if (dawn) { U.uGlobal.value = 1; ui.objective('Every isle is awake', 14); if (solarDone()) solarFinale(); hushGoes(); }
@@ -455,36 +462,36 @@ function updateCutscene(dt) {
 const isleOpen = (id) => { const s = G.state; return CINDER_ISLES.includes(id) || SOLO.includes(id) || id === 'home' || id === 'main' || (id === 'wick' && s.heart) || (id === 'reed' && s.heart2) || (id === 'down' && s.heart4) || (id === 'holl' && s.heart5) || (id === 'fair' && s.heart3) || (id === 'mist' && s.heart && s.lighthouse) || (id === 'gale' && s.heart2) || (id === 'dusk' && s.heart4) || (id === 'hush' && (s.heart5 || s.heart3)); };
 const roadOpen = (r) => G.player.canGlide && isleOpen(r.from) && isleOpen(r.to);
 const CACHE_NOTES = {
-  down: ['You could hear a pin drop here. I tried it. I did not hear it.', 'Something very large asleep on the hill, with ears. I did not wake it. I have regretted this ever since.'],
-  holl: ['Slept on a doorstep. There was no house behind it. There had been one when I lay down.', 'Knock before you go in. Some of them kick.'],
-  fair: ['Won a goldfish. Let it go in the sea on the way home.', 'If you have come this far, sit down. Somebody will bring you something on a stick.'],
-  reed: ['The harbour is full and the sea is empty. It ought to be the other way about.', 'Asked a girl how many boats there are. She knew at once. Then she told me how many there should be.'],
-  wick: ['Knocked at every door in Highwick. A voice told me nobody was in. It was very sure about it.', 'There is a good smell of cold ovens. If you have a light, go in by the chimneys.'],
-  mist: ['I laid these stones so nobody would need the ferry. The ferry was always late.', 'Ride the rising air, then glide. Count the islets, not the clouds. Clouds lie.'],
-  gale: ['Galecrest wind will carry anyone who asks it nicely. Asking nicely means jumping.', 'Leave a mote for the next wayfarer. Or don\'t. I am not your mother.'],
-  dusk: ['Do not glide toward Duskmoor at night. It is always night toward Duskmoor.', 'If the dark starts to bite, find a lantern. If there is no lantern, light one.'],
-  cspout: ['The fountains here keep time like a drummer. Count them, and the stone will wait for you.', 'Water stops them mid-leap. I climbed one once. Then I sneezed fire on it. Do not do that.'],
-  craft: ['Pumice floats on fire, which nobody believes until they are standing on it.', 'The current goes round and round. A gust from the raft is a sail. A gust at the raft is a shove.'],
-  chollow: ['The little fire folk in the Hollow eat flame. Do not feed them.', 'They hate water more than I hate wet socks. Their nests go out if you soak them thoroughly.'],
-  hush: ['The last isle is quiet because something there is listening.', 'Bring light. Bring friends. I brought neither, which is why I turned back here.'],
+  down: ['It\'s completely silent here. I dropped a pin to check. I couldn\'t hear it.', 'There\'s something huge asleep on the hill, and it\'s got ears. I didn\'t wake it up to see what it was, and I\'ve regretted that ever since.'],
+  holl: ['I fell asleep on somebody\'s doorstep last night. When I woke up, the house had gone.', 'Always knock before you go into a house here. Some of them kick.'],
+  fair: ['I won a goldfish at the fair! I let it go in the sea on the way home. It looked happy.', 'If you\'ve come this far, you deserve a rest. Sit down, and somebody will bring you something to eat on a stick.'],
+  reed: ['Every boat\'s in the harbour, and there\'s nobody out at sea. That can\'t be right.', 'I asked a little girl how many boats there are. She told me straight away. Then she told me how many there should be.'],
+  wick: ['I knocked on every door in Highwick. A voice told me there was nobody home. I was almost convinced.', 'All the fires are out in this village. If you\'ve got a light with you, try dropping it down the chimneys.'],
+  mist: ['I put these stepping stones here so that nobody would have to wait for the ferry. The ferry was always late.', 'Let the rising air carry you up, then glide to the next stone. Don\'t aim for the clouds. I tried that once.'],
+  gale: ['The wind on Galecrest will carry you if you trust it. You have to jump first, though. That\'s the hard part.', 'I\'ve left some motes here for whoever comes by next. You could leave some too, if you\'re feeling kind.'],
+  dusk: ['Try not to glide to Duskmoor at night. It\'s always night on Duskmoor, so this isn\'t very useful advice.', 'The dark here will hurt you if you stand in it for too long. Find a lantern, and if there isn\'t one, light one.'],
+  cspout: ['The fountains here go off in a rhythm. Count along with them, and you\'ll know when it\'s safe to go.', 'If you splash one of these fountains, it turns to stone and you can climb it. Just don\'t sneeze fire on it when you\'re at the top. I did.'],
+  craft: ['Pumice stone floats on lava! Nobody ever believes me until they\'re standing on it.', 'The current here goes round in a circle. Blow some wind while you\'re on the raft and you can steer it, like a sail.'],
+  chollow: ['Those little fire creatures in the Hollow eat flames, so fire only makes them stronger. I learned that the hard way.', 'They hate water even more than I hate wet socks. Soak their nests properly and they\'ll go out for good.'],
+  hush: ['The last island is so quiet because something up there is listening.', 'Bring plenty of light with you, and bring your friends. I didn\'t bring either, so this is where I turned back.'],
 };
 function openCache(c) {
   const s = G.state; s.caches[c.to] = 1; c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false;
   sfx('spark'); burst(c.pos.clone().setY(c.pos.y + 1), { n: 40, color: 0xffd27a, speed: 6, life: 0.9, size: 0.45, up: 2 }); G.addMotes(15); save();
-  ui.say(`A wayfarer's note (${Object.keys(s.caches).length} of ${G.caches.length})`, CACHE_NOTES[c.to].concat(['15 motes are tucked under the note. It is signed: Orrin.']));
+  ui.say(`A wayfarer's note (${Object.keys(s.caches).length} of ${G.caches.length})`, CACHE_NOTES[c.to].concat(['There are 15 motes tucked under this note. It\'s signed: Orrin.']));
 }
 function updateRoads(dt) {
   const pl = G.player.pos;
   if (G.ferryStone) G.ferryStone.beam.visible = !G.ferry && !!(G.state.heart && G.state.lighthouse);
   for (const v of G.roadVents) { const open = roadOpen(v.road); if (open) v.timer = 1; if (v.beam) v.beam.visible = open; const d = Math.hypot(pl.x - v.pos.x, pl.z - v.pos.z);
-    if (d < 4 && Math.abs(pl.y - v.pos.y) < 3) G.hintOnce(open ? 'road' : 'road-asleep', open ? 'A wind road. Step into the vent, ride the air up, then hold <span class="btn a">A</span> to glide to the next islet.' : 'This vent is asleep. The wind road wakes once the ferry reaches the isles at both ends, and you can glide.', 9); }
+    if (d < 4 && Math.abs(pl.y - v.pos.y) < 3) G.hintOnce(open ? 'road' : 'road-asleep', open ? 'A wind road. Step into the vent, ride the air up, then hold <span class="btn a">A</span> to glide to the next islet.' : 'This vent isn\'t working yet. It\'ll start once the ferry goes to the islands at both ends, and you can glide.', 9); }
 }
 
 // ---------- interaction ----------
 function findInteract() {
   const pl = G.player.pos, s = G.state;
   for (const k of ['ember', 'gale', 'terra', 'tide']) { const w = G.wisps[k]; if (!w.friend && w.obj.position.distanceTo(pl) < 4) return { html: `<span class="btn x">X</span> Reach out to the little light`, act: () => befriend(k) }; }
-  if (G.pip && G.pip.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Visit Pip's workshop`, act: () => { if (s.seen.pip) return openShop(); s.seen.pip = 1; ui.say('Pip, the tinker', ['Oh! A customer. I walked here the moment the colour came back to Emberfall.', 'I make things out of light. You bring the motes, I do the tinkering. Have a look.'], openShop); } };
+  if (G.pip && G.pip.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Visit Pip's workshop`, act: () => { if (s.seen.pip) return openShop(); s.seen.pip = 1; ui.say('Pip, the tinker', ['Oh, my first customer! I came over here as soon as I saw the colours come back on Emberfall.', 'I\'m Pip, and I make things out of light. Bring me some motes and I\'ll build you something useful. Have a look!'], openShop); } };
   if (G.keeper.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Talk to Sable`, act: () => { const said = keeperLines(); if (!said) return G.story.tell(); const [lines, done] = said; ui.say('Sable, keeper of the lantern', lines, done); } };
   if (G.orrin && G.orrin.pos.distanceTo(pl) < 3) return { html: `<span class="btn x">X</span> Talk to Orrin`, act: () => ui.say('Orrin, the wayfarer', HOME_ORRIN[G.orrinSaid = ((G.orrinSaid ?? -1) + 1) % HOME_ORRIN.length]) };
   for (const id of ORDER) { const h = G.heartOf[id]; if (id !== 'hush' && h.ready && !s[ISLE[id].flag] && h.pos.distanceTo(pl) < (id === 'main' ? 8 : 6)) return { html: `<span class="btn x">X</span> Wake the heartstone`, act: () => wakeHeart(id) }; }
@@ -496,7 +503,7 @@ function findInteract() {
     const dests = [['mist', 'Mistmere', s.heart && s.lighthouse], ['gale', 'Galecrest', s.heart2], ['dusk', 'Duskmoor', s.heart4], ['hush', 'Hushpeak, the last isle', s.heart5 || s.heart3]].filter((d) => d[2]);
     if (dests.length === 1) return { html: `<span class="btn x">X</span> Ride the ferry stone to ${dests[0][1]}`, act: () => startFerry(dests[0][0]) };
     if (dests.length) return { html: `<span class="btn x">X</span> Ride the ferry stone`, act: () => ui.openPause(dests.map(([id, name]) => ({ label: () => name + (s[ISLE[id].flag] ? ' &nbsp;&middot;&nbsp; awake' : ''), act: () => { ui.closePause(); startFerry(id); } })).concat([{ label: () => 'Stay here', act: () => ui.closePause() }]), 'Where to?', false) };
-    return { html: `<span class="btn x">X</span> Touch the ferry stone`, act: () => ui.hint('The ferry stone is asleep. It will wake when Emberfall is awake and the lantern is lit.', 7) };
+    return { html: `<span class="btn x">X</span> Touch the ferry stone`, act: () => ui.hint('The ferry stone is asleep. It\'ll wake up once Emberfall is awake and Sable\'s lantern is lit.', 7) };
   }
   return null;
 }
@@ -538,9 +545,9 @@ function updateFerry(dt) {
   {
     G.ferry = null; fs.at = f.dest; fs.top = FERRY_POS()[f.dest].y; fs.bottom = fs.top - 1.2; fs.mesh.position.y = fs.top; G.state.checkpoint = f.dest; sfx('land');
     const L = lookOf(f.dest); ui.banner(f.dest === 'home' ? 'home' : 'you arrive at', L.name, L.sub);
-    if (f.dest === 'hush' && !G.state.seen.hush) { G.state.seen.hush = 1; ui.banner('the last isle', 'Hushpeak', 'Something at the top swallowed the light'); ui.objective('Climb the floating tiers to the top', 14); ui.hint('Water the seed pods: each one throws you up to the next tier.', 12); }
+    if (f.dest === 'hush' && !G.state.seen.hush) { G.state.seen.hush = 1; ui.banner('the last isle', 'Hushpeak', 'Something at the top has been taking all the light'); ui.objective('Climb the floating tiers to the top', 14); ui.hint('Water the seed pods: each one throws you up to the next tier.', 12); }
     if (f.dest === 'gale' && !G.state.seen.gale) { G.state.seen.gale = 1; ui.banner('a windswept isle', 'Galecrest', 'Its bells hang silent in the sky'); ui.objective(ISLE.gale.goal, 12); }
-    if (f.dest === 'dusk' && !G.state.seen.dusk) { G.state.seen.dusk = 1; ui.banner('the deep dark', 'Duskmoor', 'Something small is lost out there'); ui.objective(ISLE.dusk.goal, 12); }
+    if (f.dest === 'dusk' && !G.state.seen.dusk) { G.state.seen.dusk = 1; ui.banner('the deep dark', 'Duskmoor', 'Lots of small lights are lost out there'); ui.objective(ISLE.dusk.goal, 12); }
     if (f.dest === 'mist' && !G.state.seen.mist) { G.state.seen.mist = 1; ui.banner('a silent isle', 'Mistmere', 'Its lake is dry and its springs are still'); ui.objective('Something blue is glowing up the path', 12); }
     save();
   }
@@ -683,7 +690,7 @@ function update(dt) {
     if (G.region === 'dusk' && !s.heart5 && !G.cut && !G.ferry && !ui.dialogueActive()) {
       const wh = G.spells.whirls[0], safe = G.inLight(pl.pos.x, pl.pos.z, -1.5) || (wh && Math.hypot(wh.pos.x - pl.pos.x, wh.pos.z - pl.pos.z) < 8) || G.peace || G.glim.n > 0;
       G.darkT = safe ? Math.max(0, G.darkT - dt * 2.5) : G.darkT + dt * (G.darkRate || 1);
-      if (G.darkT > 3.4) { G.darkT = 0.9; pl.hp -= 1; sfx('hurt'); rumble(0.7, 0.4, 250); ui.flash(0.4, '#140a26'); G.hintOnce('dark', 'The dark of Duskmoor wears you down. It keeps off anyone who has a light with them.', 8); }
+      if (G.darkT > 3.4) { G.darkT = 0.9; pl.hp -= 1; sfx('hurt'); rumble(0.7, 0.4, 250); ui.flash(0.4, '#140a26'); G.hintOnce('dark', 'The dark on Duskmoor slowly hurts you. Stay close to a light and it\'ll leave you alone.', 8); }
     } else G.darkT = 0;
     ui.dark(G.darkT / 3.4);
     if (s.checkpoint === 'main') { if (!s.seen.arrive) { s.seen.arrive = 1; if (!s.heart) ui.banner('a sleeping isle', 'Emberfall', 'Its colour is gone, but not for good'); } }
@@ -717,14 +724,14 @@ function castSlot(id, kind) { if (G.spells.cast(kind)) popSlot(id); }
 
 function endPage(lines, facts) { return lines.map((l) => `<p class="pg-next">${l}</p>`).join('') + `<p class="pg-foot">${facts}</p>`; }
 function sunEnding() { // the last page
-  const s = G.state, page = () => endPage(['Fed the sun. Trimmed the lamps. Sent the morning out to every world.', 'A good day.'], `${G.missions.count()} of ${G.missions.total()} sun shards &nbsp;&middot;&nbsp; ${G.quests.count()} of ${G.quests.all.length} heart blossoms &nbsp;&middot;&nbsp; ${playTime()}<br>Orrin is waiting at the ship. Thank you for playing.`);
+  const s = G.state, page = () => endPage(['Cleaned the lamps, fed the sun, and sent the morning out to every world.', 'It was a good day. I love this job.'], `${G.missions.count()} of ${G.missions.total()} sun shards &nbsp;&middot;&nbsp; ${G.quests.count()} of ${G.quests.all.length} heart blossoms &nbsp;&middot;&nbsp; ${playTime()}<br>Orrin is waiting at the ship. Thank you for playing.`);
   U.uGlobal.value = 1; s.sunEnd = 1; ui.openPause([{ label: () => 'Take Orrin home', act: () => { ui.closePause(); ui.objective('Sail home', 12); }, page }], 'Morning', false); G.save();
 }
 function celebrate(small, big, sub) { // the moment of getting something that matters
   const pl = G.player; G.celeb = { t: 0, small, big, sub }; pl.vel.set(0, 0, 0); ui.showHud(false); pl.play('Cheer', 0.15, true, 1); pl.lockT = 4; sfx('fanfare'); rumble(0.6, 0.4, 300);
   burst(pl.pos.clone().setY(pl.pos.y + 1.6), { n: 80, color: 0xffd25a, speed: 6, life: 1.4, size: 0.5 }); G.shake?.(0.15);
 }
-const HOME_ORRIN = [['Sable had a hat waiting. It had been waiting since I left. It is a terrible hat.', 'I am never taking it off.'], ['I do still think about the hammer. I would do it again. I would write a better letter first.'], ['There are worlds on the map you have never set foot on, you know. The ship is yours. I only want the window seat.']];
+const HOME_ORRIN = [['Sable had a hat waiting for me when I got home. It\'s been sitting there ever since I left. It\'s a truly awful hat.', 'I\'m never taking it off.'], ['I still think about that hammer. I\'d do it again, but I\'d write everyone a much better letter first.'], ['You know, there are worlds on that map you\'ve never even visited. The ship\'s yours now. I only want the window seat.']];
 function goHome() { // Orrin, back where they belong
   if (!G.state.sunEnd || G.orrin) return; G.orrin = new Keeper('orrin', P('home', -4.6, 1.6), scene); G.orrin.model.userData.level = 'home'; placeNew(G.orrin.model); }
 function placeName(id) { return LOOK[id] && !ISLE[id] && id !== 'home' && id !== 'keep' ? LOOK[id].name : id === 'home' || !ISLE[id] ? 'Lantern Rest' : ISLE[id].name; }
@@ -855,7 +862,7 @@ function startPlay() {
   else if (CINDER_ISLES.includes(s.checkpoint)) { const id = s.checkpoint, key = { cspout: 'forge', craft: 'bells', chollow: 'nests' }[id]; ui.objective(s[ISLE[id].flag] ? `${ISLE[id].name} is awake` : `${ISLE[id].goal} &nbsp; ${sum(s.cisles[key])} / 3`, 10); }
   else if (!s.wisps.length) { ui.objective('Something is glowing near the tent', 12); ui.hint(`<span class="btn">LS</span> move (click it to sprint) &nbsp; <span class="btn">RS</span> look around &nbsp; <span class="btn a">A</span> jump &nbsp; <span class="btn b">B</span> dodge`, 12); }
   else if (!s.heart) ui.objective('Take the last flame from the top of Emberfall\'s tower', 9);
-  else if (s.heart5 && !s.heart3) ui.objective(s.seen.hush ? 'Climb Hushpeak and face what swallowed the light' : 'The lantern has found the last isle. Talk to Sable.', 10);
+  else if (s.heart5 && !s.heart3) ui.objective(s.seen.hush ? 'Climb Hushpeak and face whatever took the light' : 'The lantern has found the last isle. Talk to Sable.', 10);
   else if (s.heart2 && !s.heart5) { const id = s.heart4 ? 'dusk' : 'gale'; ui.objective(s.seen[id] ? `${ISLE[id].goal}` : 'The lantern has found another isle. Talk to Sable.', 10); }
   else if (s.wisps.includes('tide') && !s.heart2) ui.objective(ISLE.mist.goal, 9);
 }
@@ -916,6 +923,7 @@ async function boot() {
 
   load(); if (params.get('fresh')) G.state = freshState();
   if (params.get('give')) G.state.wisps = +params.get('give') > 1 ? ['ember', 'gale', 'terra', 'tide'] : ['ember', 'gale', 'terra'];
+  if (params.get('wisps')) G.state.wisps = params.get('wisps').split(','); // exactly these, for testing what can be done early
   if (+params.get('awake') > 1) Object.assign(G.state, { springs: [1, 1, 1], heart2: true });
   if (+params.get('awake') > 2) Object.assign(G.state, { chimes: [1, 1, 1], heart4: true });
   if (+params.get('awake') > 3) Object.assign(G.state, { pyres: [1, 1, 1], heart5: true });

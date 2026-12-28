@@ -26,10 +26,10 @@ public static double MINSP_14;
 public static double CEIL_15;
 public static Val v3_16;
 public static readonly Cls SkyRay_22 = new Cls("SkyRay");
-static Arr kept212;
 static Arr kept213;
 static Arr kept214;
 static Arr kept215;
+static Arr kept216;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; STAMINA_SECS_11 = default(double); BASE_12 = default(double); MAXSP_13 = default(double); MINSP_14 = default(double); CEIL_15 = default(double); v3_16 = default(Val); }
@@ -271,7 +271,7 @@ if ((d_159 < r_160)) { double away_161 = Lib.Atan2(dx_157, dz_158);
 _ = J.Set(self, N.yaw, ref S[346], (J.Gn(self, N.yaw, ref S[344]) + (ang_17((away_161 - J.Gn(self, N.yaw, ref S[345]))) * Lib.Min(1d, (J.N(dt_135) * 3d)))));
 _ = J.Set(p_141, N.x, ref S[348], (J.Gn(i_156, N.cx, ref S[347]) + ((dx_157 / d_159) * r_160)));
 _ = J.Set(p_141, N.z, ref S[350], (J.Gn(i_156, N.cz, ref S[349]) + ((dz_158 / d_159) * r_160)));
-_ = J.M(G_138, N.hintOnce, ref S[351], "rayhush", "Loft shies away from Hushpeak. Something up there frightens it.", 6d);
+_ = J.M(G_138, N.hintOnce, ref S[351], "rayhush", "Loft won't go near Hushpeak. Something up there scares it.", 6d);
 }
 } } }
 }
@@ -333,7 +333,7 @@ _ = J.M(J.Get(pl_139, N.vel, ref S[471]), N.set, ref S[472], vx_148, vyy_150, vz
 _ = J.Set(pl_139, N.yaw, ref S[474], J.Get(self, N.yaw, ref S[473]));
 _ = J.Set(pl_139, N.grounded, ref S[475], false);
 _ = J.M(pl_139, N.ridePose, ref S[476], dt_135, G_138, J.Get(self, N.roll, ref S[477]), J.Get(self, N.pitch, ref S[478]));
-if ((Lib.Random() < 0.35d)) { { Arr t34 = (kept212 ??= J.It(J.A((-1d), 1d))); for (int it34 = 0; it34 < t34.n; it34++) { Val sd_164 = t34.a[it34];
+if ((Lib.Random() < 0.35d)) { { Arr t34 = (kept213 ??= J.It(J.A((-1d), 1d))); for (int it34 = 0; it34 < t34.n; it34++) { Val sd_164 = t34.a[it34];
 { _ = M_fx.spawn_19(J.M(v3_16, N.set, ref S[479], (J.Xn(p_141, ref S[480]) + ((Lib.Cos(J.Gn(self, N.yaw, ref S[481])) * 2.7d) * J.N(sd_164))), (J.Yn(p_141, ref S[482]) - 0.4d), (J.Zn(p_141, ref S[483]) - ((Lib.Sin(J.Gn(self, N.yaw, ref S[484])) * 2.7d) * J.N(sd_164)))), J.O(L0, ((-vx_148) * 0.1d), 0d, ((-vz_149) * 0.1d)), J.O(L4, 8382207d, 0.5d, 0.22d, 1d));
 } } }
 }
@@ -359,7 +359,7 @@ _ = J.Set(J.Get(G_167, N.state, ref S[528]), N.ray, ref S[529], 1d);
 _ = J.M(G_167, N.save, ref S[530]);
 _ = J.M(J.Get(G_167, N.ui, ref S[531]), N.banner, ref S[532], "a friend of the wind", "Loft the skyray", string.Concat("Press ", M_ui.DPAD_DOWN_6, " to call Loft from anywhere"));
 _ = M_audio.sfx_20((Val)("heart"), 1d);
-_ = Lib.setTimeout(J.F0((_23) => J.M(J.Get(G_167, N.ui, ref S[533]), N.hint, ref S[534], "Far to the west of Galecrest a pale beam stands in the sky: an old tower no one has climbed in an age. Only wings could reach it.", 12d)), 6000d);
+_ = Lib.setTimeout(J.F0((_23) => J.M(J.Get(G_167, N.ui, ref S[533]), N.hint, ref S[534], "Far to the west of Galecrest there's a beam of light over an old tower. The only way to get there is to fly.", 12d)), 6000d);
 _ = J.Set(self, N.yaw, ref S[545], (Lib.Atan2((J.Xn(J.Get(J.Get(G_167, N.player, ref S[535]), N.pos, ref S[536]), ref S[537]) - J.Xn(J.Get(self, N.rest, ref S[538]), ref S[539])), (J.Zn(J.Get(J.Get(G_167, N.player, ref S[540]), N.pos, ref S[541]), ref S[542]) - J.Zn(J.Get(self, N.rest, ref S[543]), ref S[544]))) + Math.PI));
 _ = J.Set(J.Get(G_167, N.player, ref S[548]), N.yaw, ref S[549], J.Get(self, N.yaw, ref S[547]));
 _ = J.M(self, N.mount, ref S[550]);
@@ -444,14 +444,14 @@ Val skin_72 = M_shaders.shiny_9(J.O(L9, 16777215d, true, 0.5d, 666176d, 0.45d));
 Val body_73 = (Val)new Three.Mesh(bodyGeo_19(), skin_72);
 _ = J.M(g_66, N.add, ref S[589], body_73);
 Val wings_74 = J.A();
-{ Arr t39 = (kept213 ??= J.It(J.A((-1d), 1d))); for (int it39 = 0; it39 < t39.n; it39++) { Val side_80 = t39.a[it39];
+{ Arr t39 = (kept214 ??= J.It(J.A((-1d), 1d))); for (int it39 = 0; it39 < t39.n; it39++) { Val side_80 = t39.a[it39];
 { Val piv_81 = (Val)new Three.Group();
 _ = J.M(J.Get(piv_81, N.position, ref S[590]), N.set, ref S[591], (J.N(side_80) * 0.7d), 0d, 0.1d);
 _ = J.M(g_66, N.add, ref S[592], piv_81);
 Val w_82 = (Val)new Three.Mesh(wingGeo_20(side_80), skin_72);
 _ = J.M(J.Get(w_82, N.position, ref S[593]), N.set, ref S[594], ((-J.N(side_80)) * 0.25d), 0d, (-0.1d));
 _ = J.M(piv_81, N.add, ref S[595], w_82);
-{ Arr t40 = (kept214 ??= J.It(J.A(J.A(1.15d, 0.12d, 0.1d), J.A(1.75d, (-0.12d), 0.08d), J.A(0.8d, (-0.5d), 0.075d), J.A(2.25d, (-0.42d), 0.06d)))); for (int it40 = 0; it40 < t40.n; it40++) { Val x_84 = J.At(t40.a[it40], 0d);
+{ Arr t40 = (kept215 ??= J.It(J.A(J.A(1.15d, 0.12d, 0.1d), J.A(1.75d, (-0.12d), 0.08d), J.A(0.8d, (-0.5d), 0.075d), J.A(2.25d, (-0.42d), 0.06d)))); for (int it40 = 0; it40 < t40.n; it40++) { Val x_84 = J.At(t40.a[it40], 0d);
 Val z_85 = J.At(t40.a[it40], 1d);
 Val r_86 = J.At(t40.a[it40], 2d);
 { Val d_87 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(r_86, 12d, 8d), glow_71);
@@ -464,7 +464,7 @@ _ = J.M(J.Get(tip_83, N.position, ref S[602]), N.set, ref S[603], (J.N(side_80) 
 _ = J.M(piv_81, N.add, ref S[604], tip_83);
 _ = J.M(wings_74, N.push, ref S[605], piv_81);
 } } }
-{ Arr t42 = (kept215 ??= J.It(J.A((-1d), 1d))); for (int it42 = 0; it42 < t42.n; it42++) { Val side_88 = t42.a[it42];
+{ Arr t42 = (kept216 ??= J.It(J.A((-1d), 1d))); for (int it42 = 0; it42 < t42.n; it42++) { Val side_88 = t42.a[it42];
 { Val f_89 = (Val)new Three.Mesh((Val)new Three.TubeGeometry((Val)new Three.CatmullRomCurve3(J.M(J.A(J.A(0.44d, 0.02d, 1d), J.A(0.52d, 0d, 1.45d), J.A(0.42d, (-0.06d), 1.82d), J.A(0.26d, (-0.12d), 1.92d)), N.map, ref S[606], J.F1((_30, p30_0) => { Val x_93 = J.At(p30_0, 0d);
 Val y_94 = J.At(p30_0, 1d);
 Val z_95 = J.At(p30_0, 2d);

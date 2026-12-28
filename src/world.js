@@ -514,6 +514,14 @@ export function groundAt(x, z, yRef = 1e9) {
   }
   return best;
 }
+// How deep a lake is at a point (0 on dry land); `full`: as deep as it will be once it has filled.
+export function lakeAt(x, z, full = false) {
+  for (const w of WATERS) {
+    const m = byId[w.island], S = m.S || 1, lx = (x - m.cx) / S, lz = (z - m.cz) / S, dx = lx - w.lx, dz = lz - w.lz; if (dx * dx + dz * dz >= w.r * w.r) continue;
+    const y = m.cy + (full ? w.full ?? w.level : w.level), depth = y - m.cy - localH(m, lx, lz); if (depth > 0) return { y, depth, x: m.cx + w.lx * S, z: m.cz + w.lz * S };
+  }
+  return null;
+}
 export function inWater(x, z, y) {
   for (const w of WATERS) {
     const m = byId[w.island], S = m.S || 1, lx = (x - m.cx) / S - w.lx, lz = (z - m.cz) / S - w.lz;

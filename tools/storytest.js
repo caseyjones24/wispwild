@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
     for (let k = 0; k < 5; k++) {
       r = await p.evaluate(({ k, w, flags }) => { const G = __G, s = G.state, o = {}; if (k === 1) for (const f of ['heart6', 'heart7', 'heart8', 'heart9']) s[f] = true; if (k) { o.hidden = k === 1 || w.every((x) => s.wonders[x]); for (const x of w.slice(0, k === 1 ? 3 : 2)) s[flags[x]] = true; o.early = k > 1 && G.story.ready(); for (const x of w) s[flags[x]] = true; } o.ready = G.story.ready(); o.next = G.atlas.next()?.t; T.sable(); o.who = T.name(); return o; }, { k, w: C[k - 1] || [], flags });
       await shot(p, `turn${k}-sable`);
-      for (let i = 0; i < 40; i++) { const at = await p.evaluate(() => { __sim(1, { press: ['confirm'] }); __sim(40); return __G.ui.dialogueActive() ? T.name() + '|' + (__G.camView ? 1 : 0) + '|' + T.text().slice(0, 20) : ''; }); if (!at) break; if (/^Something/.test(at) && !r.dark) { r.dark = true; await shot(p, `turn${k}-dark`); } if (/It was always yours/.test(at)) { r.ember = true; await shot(p, `turn${k}-ember`); } }
+      for (let i = 0; i < 40; i++) { const at = await p.evaluate(() => { __sim(1, { press: ['confirm'] }); __sim(40); return __G.ui.dialogueActive() ? T.name() + '|' + (__G.camView ? 1 : 0) + '|' + T.text().slice(0, 20) : ''; }); if (!at) break; if (/^Something/.test(at) && !r.dark) { r.dark = true; await shot(p, `turn${k}-dark`); } if (/yours all along/.test(at)) { r.ember = true; await shot(p, `turn${k}-ember`); } }
       Object.assign(r, await p.evaluate(() => ({ told: __G.state.story.told, cam: !!__G.camView, obj: document.getElementById('objective').textContent, next2: __G.atlas.next()?.t, again: __G.story.ready(), known: Object.keys(__G.state.wonders).length }))); await p.evaluate(() => __sim(60)); await shot(p, `turn${k}-card`);
       check(`turn ${k + 1}: Sable tells it, the chapter opens`, r.ready && !r.early && r.told === k + 1 && !r.cam && !r.again && (k < 2 || k === 4 ? true : r.dark), r);
     }
@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
   if (only.includes('d')) { // a page, and the pause menu's Story page
     const p = await open('&fresh=1&give=2&awake=5&worlds=1&told=3&cp=bloom'); await p.evaluate(() => { __G.state.heart13 = true; __G.heartOf.bloom.awake = true; __G.heartOf.bloom.wave = 60; }); let r;
     r = await p.evaluate(() => { const G = __G, o = {}, pg = G.story.pages.find((q) => q.id === 'bloom'); T.tp(pg.at.x + 1, pg.at.y + 0.5, pg.at.z + 1); __sim(30); o.level = G.level; o.vis = pg.g.visible; o.prompt = T.prompt(); return o; }); await shot(p, 'page');
-    Object.assign(r, await p.evaluate(() => { const o = {}; __sim(1, { press: ['interact'] }); __sim(3); o.who = T.name(); T.see(); o.read = !!__G.state.story.pages.bloom; o.hist = __G.story.page().includes('child with a cat'); return o; })); check('a page by the heartstone', r.vis && /Read the page/.test(r.prompt) && r.read && r.hist, r);
+    Object.assign(r, await p.evaluate(() => { const o = {}; __sim(1, { press: ['interact'] }); __sim(3); o.who = T.name(); T.see(); o.read = !!__G.state.story.pages.bloom; o.hist = __G.story.page().includes('put the cat down'); return o; })); check('a page by the heartstone', r.vis && /Read the page/.test(r.prompt) && r.read && r.hist, r);
     // the pause menu's Story page
     await p.evaluate(() => { __sim(1, { press: ['pause'] }); for (let i = 0; i < 3; i++) { __sim(1, { press: ['down'] }); __sim(3); } }); await shot(p, 'storypage'); await p.evaluate(() => { __sim(1, { press: ['pause'] }); __sim(5); });
     await p.context().close();

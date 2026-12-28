@@ -14,26 +14,26 @@ const v3 = new THREE.Vector3();
 // ---------- villagers ----------
 const VILLAGERS = { // the home isles' people. Where they are until their isle wakes, and what they let go of, is in kin.js
   bram: { name: 'Bram, the gardener', home: ['home', -11, 1.5],
-    found: ['I knew every flicker of that flame. We used to talk, in the winters.', 'I had a garden once. I am going to dig one at Lantern Rest, just to have somewhere to put my hands.', 'Come and grow something in it.'] },
+    found: ['I looked after that flame for years. I was so scared it would go out if I took my eyes off it. Now look, it\'s everywhere!', 'I don\'t quite know what to do with myself now. I used to have a garden. Do you think Sable would let me plant one at Lantern Rest?', 'Come and find me there. I\'ll teach you how to grow something.'] },
   wren: { name: 'Wren, the trader', home: ['home', 12.5, -1.5],
-    found: ['Again? No? Well. I am going again.', 'I trade things. Useful things, shiny things. Meet me at Lantern Rest, and bring motes.', 'If you find a tray in that lake, it is mine.'] },
+    found: ['That was the best ride of my life, and I\'m not even angry about the tray. I kept that gate shut for years because I was scared we\'d run out of water. I should\'ve done this ages ago.', 'Anyway, I\'m a trader. I\'m going to set up a stall at Lantern Rest. Bring me some motes and I\'ll sell you something good.', 'And if you find a tea tray in that lake, it\'s mine!'] },
   nell: { name: 'Nell, the bell-ringer', home: ['home', 4, -12.5],
-    found: ['I thought if we were quiet it would go round us. It did not go round us. So then it was dark, and quiet.', 'What a racket that was. I could hear it in my teeth.', 'Is there room at Lantern Rest? I will bring something to hang up.'] },
+    found: ['I tied up that bell because I thought if we stayed quiet, the dark would leave us alone. It didn\'t. We just ended up in the dark with no music.', 'I\'d forgotten how wonderful it sounds. I could feel it in my teeth!', 'Is there any room at Lantern Rest? I\'d love to come and live there, and I\'ll bring some bells with me.'] },
   moss: { name: 'Moss, the record keeper', home: ['home', -4.5, 7.5],
-    found: ['I keep records. Of everything. The night it went dark I wrote down which way the light went.', 'Not out. Up. Over there, towards Hushpeak, like birds.', 'I will put up a board at Lantern Rest for every trial on the isles. You run, I write.'] },
+    found: ['I\'m Moss, and I write everything down. The night it went dark, I even wrote down which way the light went.', 'It didn\'t go out, you see. It flew away! It all went up and over there, towards Hushpeak, like a flock of birds.', 'I\'m going to put up a board at Lantern Rest with every trial on these islands. You do the running around, and I\'ll keep score.'] },
 };
 // ---------- critters ----------
 const CRITTERS = {
   pup: { name: 'Emberpup', isle: 'main', at: ['main', 14, -40], col: 0xff9a5a, ear: 0xffd08a, need: 'fire', perk: 'digs up a few motes for you whenever you come home',
-    wild: 'A tiny pup, shivering with cold.', tip: 'It is shivering. Something warm would help.' },
+    wild: 'A tiny puppy, shivering with cold.', tip: 'It\'s freezing. Try warming it up with some fire.' },
   puff: { name: 'Mudpuff', isle: 'mist', at: ['mist', -30, -4], col: 0x8a6a4a, ear: 0x6aa8ff, need: 'water', perk: 'keeps the garden wet twice as long',
-    wild: 'A dried-out little puff of mud, too stiff to move.', tip: 'It has dried out completely. It needs water.' },
+    wild: 'A dried-out little puff of mud, too stiff to move.', tip: 'It\'s dried out completely. It needs some water.' },
   hop: { name: 'Thistlehop', isle: 'gale', at: ['gale', 24, -20], col: 0xbfe8ff, ear: 0xffffff, need: 'wind', perk: 'your gust-hop throws you higher',
-    wild: 'A fluffy seed with feet. It looks like it wants to fly.', tip: 'It is waiting for a breeze. Give it one.' },
+    wild: 'A fluffy seed with feet. It looks like it wants to fly.', tip: 'It\'s waiting for a breeze. Try giving it one.' },
   moth: { name: 'Glowmoth', isle: 'dusk', at: ['dusk', -33, 10], col: 0xfff0a8, ear: 0xffc8e6, need: 'light', perk: 'the dark of Duskmoor wears you down more slowly',
-    wild: 'A moth that glows faintly. It only settles near a lit lantern.', tip: 'It will only come to you inside lamp light.' },
+    wild: 'A moth that glows faintly. It only settles near a lit lantern.', tip: 'It\'ll only come to you when you\'re standing in lantern light.' },
   skit: { name: 'Skitter', isle: 'hush', at: ['hush', 16, -12], col: 0x9a8aff, ear: 0xffd27a, need: 'catch', perk: 'motes fly to you from further away',
-    wild: 'A quick little thing. It runs if you walk up to it.', tip: 'Too quick to walk up to. Dodge into it.' },
+    wild: 'A quick little thing. It runs if you walk up to it.', tip: 'It\'s too quick to walk up to. Try dodging into it.' },
 };
 const SHOP = [
   { id: 'compass', name: 'Trial lanterns', desc: 'a beam of light over every trial you have not solved', cost: 35 },
@@ -134,7 +134,7 @@ export class Home {
   fireAt(pos, r) {
     let hit = false;
     for (const c of Object.values(this.critters)) if (c.state === 'wild' && Math.hypot(c.pos.x - pos.x, c.pos.z - pos.z) < r + 1.6 && Math.abs(c.pos.y - pos.y) < 3) { c.touch('fire', this.G); hit = true; }
-    for (const p of this.plots) if (p.g >= 0 && p.g < 1 && Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z) < r + 1.4 && Math.abs(p.pos.y - pos.y) < 3) { p.g = -1; hit = true; sfx('burn'); burst(p.pos.clone().setY(p.pos.y + 0.5), { n: 20, color: 0xff7a2a, speed: 3, life: 0.6, size: 0.4 }); this.G.hintOnce('plot-burn', 'Oops. Fire and seedlings do not mix.', 5); }
+    for (const p of this.plots) if (p.g >= 0 && p.g < 1 && Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z) < r + 1.4 && Math.abs(p.pos.y - pos.y) < 3) { p.g = -1; hit = true; sfx('burn'); burst(p.pos.clone().setY(p.pos.y + 0.5), { n: 20, color: 0xff7a2a, speed: 3, life: 0.6, size: 0.4 }); this.G.hintOnce('plot-burn', 'Oops! Fire and seedlings don\'t mix.', 5); }
     return hit;
   }
   waterAt(pos, r) {
@@ -154,7 +154,7 @@ export class Home {
       if (p.g >= 1) return { html: `<span class="btn x">X</span> Harvest`, act: () => { p.g = -1; G.addMotes(8); burst(p.pos.clone().setY(p.pos.y + 1), { n: 30, color: 0xffd27a, speed: 5, life: 0.8, size: 0.4 }); this.saveGarden(); } };
     }
     for (const id in this.v) { const v = this.v[id];
-      if (v.atHome && near(v.home.pos, 2.8)) { if (id === 'wren') return { html: `<span class="btn x">X</span> Trade with Wren`, act: () => this.openShop() }; if (id === 'moss') return { html: `<span class="btn x">X</span> Read Moss's trial board`, act: () => this.openBoard() }; if (id === 'nell') return { html: `<span class="btn x">X</span> Talk to Nell`, act: () => G.ui.say(v.d.name, ['Gust at them. Go on. As loud as you like.', 'Sable says it is a lot, before breakfast. I said, before breakfast is the best time.']) }; if (id === 'bram') return { html: `<span class="btn x">X</span> Talk to Bram`, act: () => G.ui.say(v.d.name, ['Plant a seed, then water it with your Tide wisp. Plants only grow while the soil is wet.', 'When the fruit glows, it is ripe. Each harvest is worth a handful of motes. And keep fire away from my seedlings!']) }; }
+      if (v.atHome && near(v.home.pos, 2.8)) { if (id === 'wren') return { html: `<span class="btn x">X</span> Trade with Wren`, act: () => this.openShop() }; if (id === 'moss') return { html: `<span class="btn x">X</span> Read Moss's trial board`, act: () => this.openBoard() }; if (id === 'nell') return { html: `<span class="btn x">X</span> Talk to Nell`, act: () => G.ui.say(v.d.name, ['Try using a gust of wind on my bells. Go on, make as much noise as you like!', 'Sable says it\'s a bit much before breakfast. I think before breakfast is the best time.']) }; if (id === 'bram') return { html: `<span class="btn x">X</span> Talk to Bram`, act: () => G.ui.say(v.d.name, ['Plant a seed in the soil, then water it with your Tide wisp. It\'ll only grow while the soil\'s wet, so keep an eye on it.', 'When the fruit starts to glow, it\'s ready to pick, and you\'ll get a handful of motes for it. Just please keep your fire away from my seedlings!']) }; }
     }
     for (const c of Object.values(this.critters)) if (c.state === 'wild' && near(c.pos, 3)) return c.ready ? { html: `<span class="btn x">X</span> Make friends with the ${c.def.name}`, act: () => this.befriend(c) } : (G.ui.prompt(null), G.hintOnce('cwild-' + c.id, `${c.def.wild} ${c.def.tip}`, 7), null);
     return null;
