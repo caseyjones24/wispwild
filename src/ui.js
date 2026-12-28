@@ -85,7 +85,9 @@ export const ui = {
   closePause() { this.pause.open = false; $('pause').classList.add('hidden'); },
   drawPause() {
     const p = this.pause, paged = p.items.some((it) => it.page), cur = p.items[p.sel];
-    $('pause-items').innerHTML = p.items.map((it, i) => `<div class="pitem ${i === p.sel ? 'sel' : ''}">${it.label()}</div>`).join('');
+    const tall = p.items.map((it) => it.label().replace(/<[^>]*>|&nbsp;/g, '').length > 23 ? 1.67 : 1); let a = 0, N = p.items.length; // a list too long for the screen shows the part round the chosen one
+    if (tall.reduce((x, y) => x + y, 0) > 10.1) { let sum = tall[p.sel], e = p.sel; a = p.sel; for (;;) { const up = a > 0 && sum + tall[a - 1] <= 9.2, dn = e < N - 1 && sum + tall[e + 1] <= 9.2; if (!up && !dn) break; if (up && (!dn || p.sel - a <= e - p.sel)) sum += tall[--a]; else sum += tall[++e]; } N = e - a + 1; }
+    $('pause-items').innerHTML = (a > 0 ? '<div class="pmore">&hellip;</div>' : '') + p.items.slice(a, a + N).map((it, j) => [it, a + j]).map(([it, i]) => `<div class="pitem ${i === p.sel ? 'sel' : ''}">${it.label()}</div>`).join('') + (a + N < p.items.length ? '<div class="pmore">&hellip;</div>' : '');
     const pg = $('pause-page'); pg.classList.toggle('hidden', !paged); $('pause-items').parentElement.classList.toggle('two', paged);
     if (paged) { const src = cur.page ? cur : p.items.find((it) => it.page); const key = src.label(); if (pg.dataset.k !== key || cur.live) { pg.dataset.k = key; pg.innerHTML = src.page(); pg.scrollTop = 0; } }
   },

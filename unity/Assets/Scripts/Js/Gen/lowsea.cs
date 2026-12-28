@@ -35,7 +35,7 @@ static readonly Lit L24 = new Lit(N.id, N.k, N.side, N.sh, N.pos, N.u, N.vy);
 static readonly Lit L25 = new Lit(N.t, N.prog, N.last, N.@out);
 static readonly Lit L26 = new Lit(N.x, N.y, N.z);
 static readonly Lit L27 = new Lit(N.color, N.life, N.size, N.drag);
-static readonly Lit L28 = new Lit(N.t, N.n, N.of);
+static readonly Lit L28 = new Lit(N.k, N.t, N.n, N.of);
 static readonly Lit L29 = new Lit(N.title, N.rows);
 static readonly Lit L30 = new Lit(N.t, N.at, N.lv);
 static readonly Lit L31 = new Lit(N.x, N.z, N.r, N.top, N.bottom, N.solid, N.swim);
@@ -1307,7 +1307,7 @@ public static Val LowSea_43_goals(Val self, Val level_438) { Val S_439 = J.Get(s
 Val rows_440 = J.A();
 if (!J.Eq(level_438, (Val)("reed"))) { return Val.Null;
 }
-if (!J.T(J.Get(S_439, N.open, ref S[1900]))) { _ = J.M(rows_440, N.push, ref S[1901], J.O(L28, "Bring the boats home", J.M(J.Get(S_439, N.home, ref S[1902]), N.reduce, ref S[1903], J.F2((_96, a_441, c_442) => J.Add(a_441, c_442)), 0d), 4d));
+if (!J.T(J.Get(S_439, N.open, ref S[1900]))) { _ = J.M(rows_440, N.push, ref S[1901], J.O(L28, "boats", "Bring the boats home", J.M(J.Get(S_439, N.home, ref S[1902]), N.reduce, ref S[1903], J.F2((_96, a_441, c_442) => J.Add(a_441, c_442)), 0d), 4d));
 }
 { Arr t107 = J.It(J.M(J.Get(J.Get(self, N.G, ref S[1904]), N.missions, ref S[1905]), N.rows, ref S[1906], "reed")); for (int it107 = 0; it107 < t107.n; it107++) { Val r_443 = t107.a[it107];
 { if ((J.T(J.Get(S_439, N.open, ref S[1907])) || !J.T(J.M(Lib.Regex("boats", ""), N.test, ref S[1908], J.Get(r_443, N.t, ref S[1909]))))) { _ = J.M(rows_440, N.push, ref S[1910], r_443);

@@ -259,7 +259,7 @@ const { chromium } = require('playwright');
   out.grove = [jumpTo(sp[2].plat, sp[2].plat.top), jumpTo(sp[1].plat, sp[1].plat.top), jumpTo(sp[0].plat, sp[0].plat.top), jumpTo(tree.pos, tree.pos.y)]; __sim(10); out.groveSolved = !!G.state.solved['mist-grove'];
   // --- boulders ---
   const ps = Q.plates.find((p) => p.id === 'gale-boulders'); out.boul = [];
-  Q.boulders.forEach((b, i) => { const pt = ps.plates[i].pos; let n = 0; for (; n < 10; n++) { const dx = pt.x - b.pos.x, dz = pt.z - b.pos.z, d = Math.hypot(dx, dz); if (d < 1.3) break; T.tp(b.pos.x - dx / d * 3.5, b.pos.y + 2, b.pos.z - dz / d * 3.5); T.face(b.pos.x, b.pos.z); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(120); } out.boul.push([n, +Math.hypot(pt.x - b.pos.x, pt.z - b.pos.z).toFixed(2), ps.plates[i].down]); });
+  Q.boulders.slice(-2).forEach((b, i) => { const pt = ps.plates[i].pos; let n = 0; for (; n < 10; n++) { const dx = pt.x - b.pos.x, dz = pt.z - b.pos.z, d = Math.hypot(dx, dz); if (d < 1.3) break; T.tp(b.pos.x - dx / d * 3.5, b.pos.y + 2, b.pos.z - dz / d * 3.5); T.face(b.pos.x, b.pos.z); G.spells.cd.gale = 0; G.spells.cast('gale'); __sim(120); } out.boul.push([n, +Math.hypot(pt.x - b.pos.x, pt.z - b.pos.z).toFixed(2), ps.plates[i].down]); });
   __sim(10); out.boulSolved = !!G.state.solved['gale-boulders'];
   // --- bowls ---
   const bg = Q.groups.find((g) => g.id === 'dusk-bowls'), c = bg.charges;

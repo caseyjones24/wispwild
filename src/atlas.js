@@ -1,6 +1,7 @@
 // The map (View button or d-pad up, M or Tab) and the on-screen checklist of the current isle's goals.
 // It only reads game state; nothing here changes the game.
 import { PAGES } from './story.js';
+import { clueFor } from './clues.js';
 import { ISLANDS, ROADS, LEVEL_OF, CINDER_ISLES, SOLO, worldKey, surfaceAt } from './world.js';
 import { sfx } from './audio.js';
 import { VIEW_BTN, DPAD_UP } from './ui.js';
@@ -17,6 +18,8 @@ const LABEL = { down: 'The Long Downs', holl: 'Hollin End', fair: 'Morrow Fair',
 // what you do with the three lamps of each isle, in a few words
 const TASK = { main: 'Take the flame from the tower', mist: 'Wake the last water', gale: 'Ring the great bell', dusk: 'Break the dark dome', cinder: 'Seal the ash vents', cspout: 'Light the forges',
   craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines', bloom: 'Open the sunflowers', moon: 'Light the moon beacons', dune: 'Wake the sundials', storm: 'Strike the lightning rods', prism: 'Light the prism lamps', echo: 'Light the echo lamps', cap: 'Light the glowcaps', bub: 'Light the pearl lamps', tee: 'Light the brass lamps', roll: 'Ring the gongs', ring: 'Light the beacons', year: 'Light the beacons', tind: 'Light the beacons', weir: 'Light the beacons', wool: 'Fill the folds', trun: 'Light the beacons', lode: 'Light the beacons', slip: 'Light the kilns', span: 'Light the beacons', mum: 'Light the stage lanterns', gliss: 'Light the frost lanterns', sway: 'Light the lanterns' };
+const MAIN = ['chim', 'boats', 'voice', 'juniper', 'lamps', 'heart', 'climb', 'hush', 'core', 'give', 'torches', 'wheels', 'top', 'go'];
+const ISLET = { spire: 'spire', forge: 'cforge', vault: 'rvault', tower: 'ctower', grotto: 'tgrotto', thornkeep: 'bkeep', pyramid: 'dpyr', stormtower: 'stower', kaleido: 'pkal', sporeway: 'cspore', bell: 'bbell', scalehouse: 'tscale', mill: 'rmill', gyre: 'rgyre', alm: 'yalm', gran: 'tgran', wstair: 'wstair', barn: 'wbarn', round: 'tround', lstar: 'lstar', skiln: 'skiln', oak: 'shoak', spin: 'sspin', play: 'mplay', rlight: 'glight' };
 const WISP_ON = { home: ['ember'], main: ['gale'], mist: ['tide'], gale: ['terra'] };
 const WISP_COL = { ember: '#ff9a4a', gale: '#8fe9ff', terra: '#b6e36a', tide: '#6aa8ff' };
 const sum = (a) => (a || []).reduce((x, y) => x + (y ? 1 : 0), 0);
@@ -32,33 +35,33 @@ export class Atlas {
 
   // ----- what to do: rows for one level -----
   goals(level) {
-    const G = this.G, s = G.state, I = this.ISLE, rows = [], row = (t, n, of = 1) => rows.push({ t, n: Math.min(n, of), of });
+    const G = this.G, s = G.state, I = this.ISLE, rows = [], row = (k, t, n, of = 1) => rows.push({ k, t, n: Math.min(n, of), of });
     if (!level) return null;
     if (level.startsWith('road-')) {
       const to = level.slice(5), c = G.caches.find((x) => x.to === to);
-      row(`Cross to ${I[to]?.name || LABEL[to] || to}`, s[to]?.met || s[I[to]?.flag] || s.checkpoint === to ? 1 : 0);
-      if (c) row('Open the wayfarer\'s cache', s.caches[to] ? 1 : 0);
+      row('go', `Cross to ${I[to]?.name || LABEL[to] || to}`, s[to]?.met || s[I[to]?.flag] || s.checkpoint === to ? 1 : 0);
+      if (c) row('cache', 'Open the wayfarer\'s cache', s.caches[to] ? 1 : 0);
       return { title: 'Wind road', rows };
     }
     { const q = G.lands?.goals(level); if (q) return q; }
-    if (level === 'spire') { const sp = s.spire || {}; row('Light the three torches', sp.f1 ? 3 : G.spire.torches.filter((c) => c.lit).length, 3); row('Climb the saplings', sp.f3 || G.player.pos.y > G.spire.y0 + 26 ? 1 : 0); row('Turn the three pinwheels', sp.f3 ? 3 : G.spire.wheels.filter((c) => c.lit).length, 3); row('Clear the crown and open the chest', sp.done ? 1 : 0); return { title: 'The Windward Spire', rows }; }
+    if (level === 'spire') { const sp = s.spire || {}; row('torches', 'Light the three torches', sp.f1 ? 3 : G.spire.torches.filter((c) => c.lit).length, 3); row('climb', 'Climb the saplings', sp.f3 || G.player.pos.y > G.spire.y0 + 26 ? 1 : 0); row('wheels', 'Turn the three pinwheels', sp.f3 ? 3 : G.spire.wheels.filter((c) => c.lit).length, 3); row('top', 'Clear the crown and open the chest', sp.done ? 1 : 0); return { title: 'The Windward Spire', rows }; }
     const title = LABEL[level] || I[level]?.name || (level === 'sun' ? 'The Sun' : level);
-    for (const k of WISP_ON[level] || []) row(`Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) ? 1 : 0);
-    if (TASK[level]) G.showpiece[level] ? row(TASK[level], G.showpiece[level].taken ? 1 : 0) : row(TASK[level], this.lampsDone(level), 3);
-    if (level === 'hush') { row('Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('Defeat the Hush', s.heart3 ? 1 : 0); }
-    else if (I[level]?.flag) row('Wake the heartstone', s[I[level].flag] ? 1 : 0);
-    const gd = G.guardians?.all.find((g) => g.isle === level); if (gd) row(s[I[level].flag] || gd.dead ? `Defeat ${gd.name}` : `Or call out ${gd.name}`, gd.dead ? 1 : 0); if (G.story && s[I[level]?.flag] && PAGES[level]) row('Read the page by the heartstone', G.story.S.pages[level] ? 1 : 0);
-    if (level === 'dusk' && !G.glim.taken) row('Lights with you', Math.min(100, G.glim.n), 100);
-    if (level === 'mist' && s.heart2) row('Find where the fish came from', s.reed?.met ? 1 : 0);
-    if (level === 'gale' && s.heart4) row('Find out who is not answering', s.down?.met ? 1 : 0);
-    if (level === 'dusk' && s.heart5) row('Take the road south', s.holl?.met ? 1 : 0);
-    if (level === 'hush' && s.heart3) row('Follow the music', s.fair?.met ? 1 : 0);
-    if (level === 'main' && s.heart) row('Fly the old balloon', s.wick?.met ? 1 : 0);
-    if (level === 'gale' && s.heart4) row('Meet Loft the skyray', s.ray ? 1 : 0);
-    if (level === 'sun') { const su = s.sun || {}; row('Light the three sun lamps', (su.lamps || []).reduce((a, c) => a + c, 0), 3); row('Reach the core', su.done ? 1 : 0); if (su.done) row('Give the light back', su.given || s.sunEnd ? 1 : 0); }
-    for (const m of G.missions?.rows(level) || []) row(m.t, m.n, m.of);
-    const [ba, bb] = G.quests.countOn(level); if (bb) row('Heart blossoms', ba, bb);
-    const sp = G.sparks.filter((q) => q.isle === level); if (sp.length) row('Sparklings', sp.filter((q) => q.taken).length, sp.length);
+    for (const k of WISP_ON[level] || []) row('wisp:' + k, `Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) ? 1 : 0);
+    if (TASK[level]) G.showpiece[level] ? row('lamps', TASK[level], G.showpiece[level].taken ? 1 : 0) : row('lamps', TASK[level], this.lampsDone(level), 3);
+    if (level === 'hush') { row('climb', 'Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('hush', 'Defeat the Hush', s.heart3 ? 1 : 0); }
+    else if (I[level]?.flag) row('heart', 'Wake the heartstone', s[I[level].flag] ? 1 : 0);
+    const gd = G.guardians?.all.find((g) => g.isle === level); if (gd) row('guard', s[I[level].flag] || gd.dead ? `Defeat ${gd.name}` : `Or call out ${gd.name}`, gd.dead ? 1 : 0); if (G.story && s[I[level]?.flag] && PAGES[level]) row('page', 'Read the page by the heartstone', G.story.S.pages[level] ? 1 : 0);
+    if (level === 'dusk' && !G.glim.taken) row('lights', 'Lights with you', Math.min(100, G.glim.n), 100);
+    if (level === 'mist' && s.heart2) row('go:reed', 'Find where the fish came from', s.reed?.met ? 1 : 0);
+    if (level === 'gale' && s.heart4) row('go:down', 'Find out who is not answering', s.down?.met ? 1 : 0);
+    if (level === 'dusk' && s.heart5) row('go:holl', 'Take the road south', s.holl?.met ? 1 : 0);
+    if (level === 'hush' && s.heart3) row('go:fair', 'Follow the music', s.fair?.met ? 1 : 0);
+    if (level === 'main' && s.heart) row('go:wick', 'Fly the old balloon', s.wick?.met ? 1 : 0);
+    if (level === 'gale' && s.heart4) row('ray', 'Meet Loft the skyray', s.ray ? 1 : 0);
+    if (level === 'sun') { const su = s.sun || {}; row('lamps', 'Light the three sun lamps', (su.lamps || []).reduce((a, c) => a + c, 0), 3); row('core', 'Reach the core', su.done ? 1 : 0); if (su.done) row('give', 'Give the light back', su.given || s.sunEnd ? 1 : 0); }
+    for (const m of G.missions?.rows(level) || []) row(m.k, m.t, m.n, m.of);
+    const [ba, bb] = G.quests.countOn(level); if (bb) row('blossoms', 'Heart blossoms', ba, bb);
+    const sp = G.sparks.filter((q) => q.isle === level); if (sp.length) row('sparks', 'Sparklings', sp.filter((q) => q.taken).length, sp.length);
     return { title, rows };
   }
   lamps(id) { // the three goals of an isle, with where they are
@@ -116,6 +119,64 @@ export class Atlas {
     if (M && M.count() >= M.gate || s.sunOpen) return { t: 'Sail into the sun', at: G.voyage.ship.visible ? G.voyage.ship.position : null };
     return tail();
   }
+  // ----- where a task is: for the order of the short list, and for the circle on the map once you have asked for the second clue -----
+  nearest(list) { const p = this.G.player.pos; let b = null, bd = 1e9; for (const q of list || []) { const a = q.pos || q.p; if (!a) continue; const d = Math.hypot(a.x - p.x, a.z - p.z); if (d < bd) { bd = d; b = q; } } return b; }
+  where(level, k) {
+    const G = this.G, M = G.missions, spot = (q) => q ? q.pos || q.p || null : null, isl = (id) => { const i = ISLANDS.find((q) => q.id === id); return i ? { x: i.cx, z: i.cz } : null; };
+    if (!k) return null;
+    if (k.startsWith('wisp:')) return G.wisps[k.slice(5)].obj.position;
+    if (k === 'go:wick') return G.lands.wick.balloon.pos;
+    if (k.startsWith('go:')) { const r = ROADS.find((q) => q.to === k.slice(3)); return r ? { x: r.islets[0].cx, z: r.islets[0].cz } : null; }
+    if (k.startsWith('folk-')) return spot(G.folk.people[k.slice(5)]);
+    if (k === 'blossoms') return spot(this.nearest(G.quests.all.filter((q) => q.isle === level && !q.taken)));
+    if (k === 'sparks') return spot(this.nearest(G.sparks.filter((q) => q.isle === level && !q.taken)));
+    if (k === 'tokens') return spot(this.nearest((M.tokens[level] || []).filter((q) => !q.got)));
+    if (k === 'stones') return spot(this.nearest((M.stones[level] || []).filter((q) => !q.broken)));
+    if (k === 'chief') return M.chiefAt[level] || null;
+    if (k === 'sky') { const r = M.sky[level]?.rings[0]; return r ? r.p || r.pos || null : null; }
+    if (k === 'thief') return M.thief ? M.thief.pos : null;
+    if (k === 'well') return G.well?.entry || G.moon.C;
+    if (k === 'ray') return G.ray.pos || null;
+    if (k === 'lamps') return level === 'sun' ? G.sun.heart.pos : spot(this.nearest(this.lamps(level).filter((q) => !q.done)));
+    if (k === 'core' || k === 'give') return G.sun.heart.pos;
+    if (level === 'spire') return isl('spire');
+    if (k === 'heart' || k === 'page') return G.heartOf[level]?.pos || null;
+    if (k === 'hush' || (k === 'climb' && level === 'hush')) return G.heart3.pos;
+    if (k === 'guard') return G.guardians.all.find((q) => q.isle === level)?.home || null;
+    if (ISLET[k]) return isl(ISLET[k]);
+    const L = G.lands;
+    if (level === 'wick') { const w = L.wick; return k === 'pig' ? w.pig.pos : k === 'flour' ? w.balloon.moor[2].pos : k === 'seek' ? w.a.fitch.pos : k === 'derby' ? w.a.gus.pos : k === 'night' ? w.bellAt : spot(this.nearest(w.homes.filter((q) => !q.lamp.lit))); }
+    if (level === 'reed') { const w = L.reed; return k === 'boats' ? spot(this.nearest(w.lost.filter((q) => q.state === 'adrift'))) : k === 'race' ? w.a.cobb.pos : k === 'eel' ? w.top : w.wp; }
+    if (level === 'down') { const w = L.down; return k === 'kites' ? w.kites[0].p : k === 'mole' ? w.mo.p : w.hare.pos; }
+    if (level === 'holl') { const w = L.holl; return k === 'juniper' ? w.nine.pos : k === 'land' ? w.lo.p : k === 'privy' ? w.pr.p : spot(this.nearest(w.houses.filter((q) => !w.S.home[q.i]))); }
+    if (level === 'fair') { const w = L.fair; return k === 'dip' ? w.stnAt : k === 'jelly' ? w.gp : k === 'strong' ? w.sp : w.rp; }
+    return null;
+  }
+  // ----- asking Sable: the first time she says how to think about it, the second time what to do, and the map gets a circle -----
+  clueKey(level, k) { if (k !== 'blossoms') return level + ':' + k; const b = this.nearest(this.G.quests.all.filter((q) => q.isle === level && !q.taken)); return level + ':b:' + (b ? b.id : ''); }
+  asked(level, k) { return (this.G.state.clues || {})[this.clueKey(level, k)] || 0; }
+  ask(level, k) { const c = this.G.state.clues = this.G.state.clues || {}, n = this.clueKey(level, k); if ((c[n] || 0) >= 2) return; c[n] = (c[n] || 0) + 1; sfx(c[n] > 1 ? 'chime' : 'talk'); this.G.save(); }
+  tasks() { // the pause menu's list for the isle you are on
+    const G = this.G, level = G.level, g = this.goals(level); if (!g) return { title: 'Tasks', items: [] };
+    const left = this.order(level, g.rows.filter((r) => r.n < r.of));
+    return { title: g.title, done: g.rows.length - left.length, items: left.map((r) => ({ label: () => `${r.t}${r.of > 1 ? ` &nbsp;<small>${r.n} / ${r.of}</small>` : ''}`, live: true, act: () => this.ask(level, r.k),
+      page: () => { const n = this.asked(level, r.k), c = clueFor(level, r.k, G, this), at = n > 1 && this.where(level, r.k);
+        return `<div class="pg-h">${r.t}</div>` + (n ? `<div class="clue"><b>Sable</b>${c[0]}</div>` : '') + (n > 1 ? `<div class="clue">${c[1]}</div>` : '')
+          + (n > 1 ? (at ? `<div class="pg-foot">There's a circle on your map where you should look.</div>` : '') : `<div class="clue-ask"><span class="btn a">A</span> ${n ? 'Ask her to be a bit clearer' : 'Ask Sable for a clue'}</div>`); } })) };
+  }
+  order(level, rows) { // the main job first, then whatever is closest
+    const p = this.G.player.pos, d = new Map(); rows.forEach((r, i) => { const w = this.where(level, r.k); d.set(r, (w ? Math.hypot(w.x - p.x, w.z - p.z) : 400) + i * 0.01); });
+    const main = rows.find((r) => MAIN.includes(r.k)); return rows.slice().sort((a, b) => (b === main ? 1 : 0) - (a === main ? 1 : 0) || d.get(a) - d.get(b));
+  }
+  short(level, rows) { // what the on-screen list shows: three at most. A row stays put until it is done or you have gone well away from it, and a finished one lingers a moment
+    const t = this.G.time, left = this.order(level, rows.filter((r) => r.n < r.of)); if (this.shownOn !== level) { this.shownOn = level; this.shown = []; this.sortT = 0; }
+    const by = new Map(rows.map((r) => [r.k, r])); let keep = this.shown.filter((q) => by.has(q.k));
+    for (const q of keep) { const r = by.get(q.k); if (r.n >= r.of) { if (!q.end) q.end = t + 4; } else q.end = 0; }
+    keep = keep.filter((q) => !q.end || t < q.end);
+    if (t >= this.sortT) { this.sortT = t + 12; const want = left.slice(0, 3).map((r) => r.k); keep = keep.filter((q) => q.end || want.includes(q.k)); }
+    for (const r of left) { if (keep.length >= 3) break; if (!keep.some((q) => q.k === r.k)) keep.push({ k: r.k, end: 0 }); }
+    this.shown = keep; return { rows: keep.map((q) => by.get(q.k)), more: left.filter((r) => !keep.some((q) => q.k === r.k)).length };
+  }
   near(p) { const q = surfaceAt(p.x, p.z); return q ? LEVEL_OF(q.id) : null; } // the level a point is on
   lampsDone(id) {
     const s = this.G.state;
@@ -135,10 +196,11 @@ export class Atlas {
     if ((this.t -= dt) > 0) return; this.t = 0.25;
     const g = this.goals(G.level); if (!g) return;
     const nx = this.next(), nt = nx && nx.lv !== G.level ? nx.t : ''; // the nudge shows only when it points past this isle's own list
-    const key = g.title + JSON.stringify(g.rows); if (key === this.lastKey && nt === this.lastNext) return; this.lastNext = nt;
+    const sh = this.short(G.level, g.rows), more = sh.more; g.rows = sh.rows;
+    const key = g.title + JSON.stringify(g.rows); if (key === this.lastKey && nt === this.lastNext && more === this.lastMore) return; this.lastNext = nt; this.lastMore = more;
     const was = this.lastKey && this.lastKey.startsWith(g.title) ? JSON.parse(this.lastKey.slice(g.title.length)) : null; this.lastKey = key;
-    this.tk.innerHTML = `<div class="tk-title">${g.title}</div>` + this.rowsHtml(g) + (nt ? `<div class="tk-next"><span>Next</span>${nt}</div>` : '');
-    if (was) g.rows.forEach((r, i) => { if (was[i] && r.n > was[i].n) this.tk.children[i + 1]?.classList.add('pop'); });
+    this.tk.innerHTML = `<div class="tk-title">${g.title}</div>` + this.rowsHtml(g) + (more ? `<div class="tk-more">and ${more} more</div>` : '') + (nt ? `<div class="tk-next"><span>Next</span>${nt}</div>` : '');
+    if (was) g.rows.forEach((r, i) => { const o = was.find((q) => q.k === r.k); if (o && r.n > o.n) this.tk.children[i + 1]?.classList.add('pop'); });
   }
 
   // ----- the map -----
@@ -207,6 +269,9 @@ export class Atlas {
     if (G.ray?.mapMark()) add(G.ray.mapMark(), 'ray', false);
     if (s.tower?.done && G.missions) { const M = G.missions; for (const id in M.tokens) { if (!M.open?.(id)) continue; if (!M.done(id, 'tokens')) M.tokens[id].forEach((t) => !t.got && add(t.p, 'shard', false)); if (!M.done(id, 'stones')) M.stones[id].forEach((t) => !t.broken && add(t.p, 'shard', false)); if (!M.done(id, 'chief') && M.chiefAt[id]) add(M.chiefAt[id], 'shard', false); } } // the Wayfarer's Compass
     if (s.spin?.done && G.sparks) for (const sp of G.sparks) if (!sp.taken && !s.sparks?.[sp.id]) add(sp.pos, 'spark', false); // the Spyglass
+    if (s.clues) for (const id in s.clues) if (s.clues[id] > 1) { const c = id.indexOf(':'), lv = id.slice(0, c), k = id.slice(c + 1).startsWith('b:') ? 'blossoms' : id.slice(c + 1); if (worldOfLevel(lv) !== this.world || this.clueKey(lv, k) !== id || !this.goals(lv)?.rows.some((r) => r.k === k && r.n < r.of)) continue;
+      const w = this.where(lv, k); if (!w) continue; const h = Math.sin(w.x * 12.9 + w.z * 78.2) * 43758.5, a = (h - Math.floor(h)) * 6.283, R = 15; // the circle holds the place, but not at its middle
+      ctx.save(); ctx.beginPath(); ctx.arc(X(w.x + Math.cos(a) * 7), Z(w.z + Math.sin(a) * 7), Math.max(R * sc, u * 3), 0, 7); ctx.fillStyle = 'rgba(255,200,90,.16)'; ctx.fill(); ctx.lineWidth = u * 0.45; ctx.setLineDash([u * 1.2, u * 0.9]); ctx.strokeStyle = `rgba(255,205,110,${0.65 + pulse * 0.35})`; ctx.stroke(); ctx.restore(); }
     const nx = this.next(); if (nx?.at && worldOfLevel(this.near(nx.at)) === this.world) add(nx.at, 'next', false);
     this.marks = mk;
     for (const m of mk) { if (m.x < L.x0 || m.x > L.x1 || m.z < L.z0 || m.z > L.z1) continue; this.mark(ctx, X(m.x), Z(m.z), m, u, pulse); }

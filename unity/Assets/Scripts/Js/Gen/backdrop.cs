@@ -89,7 +89,7 @@ return J.O(L5, w_49, g_51, ball_53, mat_52, halo_54, ring_55, (0.12d + (0.2d * J
 })));
 Val groups_42 = (Val)J.O0();
 { Arr t5 = J.It(M_world.ISLANDS_127); for (int it5 = 0; it5 < t5.n; it5++) { Val isl_57 = t5.a[it5];
-{ Val wid_58 = J.C(M_atlas.worldOfLevel_15, M_world.LEVEL_OF_131(J.Get(isl_57, N.id, ref S[58])));
+{ Val wid_58 = J.C(M_atlas.worldOfLevel_16, M_world.LEVEL_OF_131(J.Get(isl_57, N.id, ref S[58])));
 _ = J.M((J.NN(out Val t6, J.GetK(groups_42, wid_58)) ? t6 : (Val)J.SetK(groups_42, wid_58, J.A())), N.push, ref S[59], isl_57);
 } } }
 _ = J.Set(self, N.make, ref S[60], (Val)J.O0());
@@ -167,7 +167,7 @@ Val cam_104 = J.Get(G_102, N.camera, ref S[118]);
 if (!J.T(cam_104)) { return default(Val);
 }
 _ = J.Set(self, N.t, ref S[120], J.Add(J.Get(self, N.t, ref S[119]), dt_101));
-wid_105 = J.C(M_atlas.worldOfLevel_15, J.Get(G_102, N.level, ref S[121]));
+wid_105 = J.C(M_atlas.worldOfLevel_16, J.Get(G_102, N.level, ref S[121]));
 if (!J.Eq(wid_105, J.Get(self, N.world, ref S[122]))) { { Arr t14 = J.It(J.Get(self, N.ring, ref S[123])); for (int it14 = 0; it14 < t14.n; it14++) { Val m_114 = t14.a[it14];
 { _ = J.M(m_114, N.removeFromParent, ref S[124]);
 _ = J.M(J.Get(m_114, N.geometry, ref S[125]), N.dispose, ref S[126]);

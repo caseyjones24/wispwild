@@ -289,7 +289,7 @@ if ((J.Set(self, N.guideT, ref S[385], (J.Gn(self, N.guideT, ref S[384]) - J.N(d
 Val nx_120 = J.M(J.Get(G_116, N.atlas, ref S[387]), N.next, ref S[388]);
 _ = J.Set(self, N.guideAt, ref S[389], Val.Null);
 if (J.T((J.NN(out Val t24, nx_120) ? J.Get(t24, N.at, ref S[390]) : default(Val)))) { Val lvl_121 = (J.Is1(out Val t25, J.Get(G_116, N.atlas, ref S[391])) && J.NN(out Val t26, J.Get(t25, N.near, ref S[392])) ? J.CS(t26, t25, J.Get(nx_120, N.at, ref S[393])) : default(Val));
-if ((!J.T(lvl_121) || J.Eq(J.C(M_atlas.worldOfLevel_15, lvl_121), J.C(M_atlas.worldOfLevel_15, J.Get(G_116, N.level, ref S[394]))))) { _ = J.Set(self, N.guideAt, ref S[405], (J.T(J.Get(J.Get(nx_120, N.at, ref S[395]), N.clone, ref S[396])) ? J.M(J.Get(nx_120, N.at, ref S[397]), N.clone, ref S[398]) : (Val)new Three.Vector3(J.X(J.Get(nx_120, N.at, ref S[399]), ref S[400]), J.Y(J.Get(nx_120, N.at, ref S[401]), ref S[402]), J.Z(J.Get(nx_120, N.at, ref S[403]), ref S[404]))));
+if ((!J.T(lvl_121) || J.Eq(J.C(M_atlas.worldOfLevel_16, lvl_121), J.C(M_atlas.worldOfLevel_16, J.Get(G_116, N.level, ref S[394]))))) { _ = J.Set(self, N.guideAt, ref S[405], (J.T(J.Get(J.Get(nx_120, N.at, ref S[395]), N.clone, ref S[396])) ? J.M(J.Get(nx_120, N.at, ref S[397]), N.clone, ref S[398]) : (Val)new Three.Vector3(J.X(J.Get(nx_120, N.at, ref S[399]), ref S[400]), J.Y(J.Get(nx_120, N.at, ref S[401]), ref S[402]), J.Z(J.Get(nx_120, N.at, ref S[403]), ref S[404]))));
 }
 }
 }

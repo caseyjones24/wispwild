@@ -141,6 +141,10 @@ html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; col
 .tk-row i { flex: none; width: 2.2vh; height: 2.2vh; border-radius: 50%; border: .3vh solid rgba(255,255,255,.75); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 1.6vh; color: #2a1a04; }
 .tk-row.done { color: #8f8b7c; }
 .tk-row.done i { background: var(--amber); border-color: var(--amber); }
+.tk-more { margin-top: .5vh; padding-left: 3.2vh; color: #a9a593; font-size: 1.9vh; }
+.clue { margin: 1.4vh 0; max-width: 62vh; } .clue b { display: block; color: var(--gold); font-weight: 700; }
+.pmore { padding: 0 2.4vh; color: #8f8b7c; line-height: 1; }
+.clue-ask { margin-top: 2.4vh; color: #f6ead0; } .pg-li { margin: .6vh 0; color: #cfc8b6; }
 .tk-row.pop { animation: tkpop .9s ease-out; }
 @keyframes tkpop { 0% { transform: scale(1.25); color: #ffe7a0; } 100% { transform: scale(1); } }
 #atlas { position: fixed; inset: 0; background: #0d1220; display: flex; gap: 3vw; padding: 5vh 5vw; box-sizing: border-box; color: #e8ecf6; text-shadow: 0 2px 6px rgba(0,0,0,.6); z-index: 20; }

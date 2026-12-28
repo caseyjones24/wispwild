@@ -39,7 +39,7 @@ static readonly Lit L28 = new Lit(N.t, N.wave, N.left, N.next);
 static readonly Lit L29 = new Lit(N.top, N.hor, N.fog, N.sun, N.hemi, N.sea);
 static readonly Lit L30 = new Lit(N.n, N.color, N.speed, N.life, N.size, N.flat);
 static readonly Lit L31 = new Lit(N.m, N.a, N.foe, N.t);
-static readonly Lit L32 = new Lit(N.t, N.n, N.of);
+static readonly Lit L32 = new Lit(N.k, N.t, N.n, N.of);
 static readonly Lit L33 = new Lit(N.title, N.rows);
 static readonly Lit L34 = new Lit(N.t, N.at, N.lv);
 static readonly Lit L35 = new Lit(N.x, N.y, N.z);
@@ -1455,13 +1455,13 @@ Val S_522 = J.Get(self, N.S, ref S[1900]);
 Val G_523 = J.Get(self, N.G, ref S[1901]);
 Val rows_524 = J.A();
 Val n_525 = J.M(J.Get(S_522, N.chim, ref S[1902]), N.reduce, ref S[1903], J.F2((_111, a_526, c_527) => J.Add(a_526, c_527)), 0d);
-if (!J.T(J.Get(S_522, N.open, ref S[1904]))) { _ = J.M(rows_524, N.push, ref S[1905], J.O(L32, "Light the chimneys", n_525, 6d));
+if (!J.T(J.Get(S_522, N.open, ref S[1904]))) { _ = J.M(rows_524, N.push, ref S[1905], J.O(L32, "chim", "Light the chimneys", n_525, 6d));
 }
 { Arr t134 = J.It(J.M(J.Get(G_523, N.missions, ref S[1906]), N.rows, ref S[1907], "wick")); for (int it134 = 0; it134 < t134.n; it134++) { Val r_528 = t134.a[it134];
 { if ((J.T(J.Get(S_522, N.open, ref S[1908])) || !J.T(J.M(Lib.Regex("door", ""), N.test, ref S[1909], J.Get(r_528, N.t, ref S[1910]))))) { _ = J.M(rows_524, N.push, ref S[1911], r_528);
 }
 } } }
-if (J.T(J.Get(self, N.cargo, ref S[1912]))) { _ = J.M(rows_524, N.push, ref S[1913], J.O(L32, "Flour aboard", J.Get(self, N.cargo, ref S[1914]), 3d));
+if (J.T(J.Get(self, N.cargo, ref S[1912]))) { _ = J.M(rows_524, N.push, ref S[1913], J.O(L32, "flour", "Flour aboard", J.Get(self, N.cargo, ref S[1914]), 3d));
 }
 return J.O(L33, "Highwick", rows_524);
 }

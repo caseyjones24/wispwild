@@ -196,13 +196,13 @@ export class Missions {
   }
   win(id, k, at) { // a mission is done: its sun shard appears where it ended
     const G = this.G; if (G.state.solved[`m-${id}-${k}`]) return; G.state.solved[`m-${id}-${k}`] = 1;
-    this.showShard(this.shards[`${id}-${k}`], this.v.copy(at).setY(at.y + 1.8)); G.ui.hint('A sun shard', 4); G.save();
+    this.showShard(this.shards[`${id}-${k}`], this.v.copy(at).setY(at.y + 1.8)); G.ui.hint('A sun shard', 4); G.cheer?.won(id, at); G.save();
   }
   rows(id) { // for the checklist
-    const ex = (this.extras[id] || []).filter((e) => e.open()).map((e) => ({ t: e.name, n: this.done(id, e.k) ? 1 : 0, of: 1 }));
-    if (!MISSIONS[id] || !this.open(id)) return ex; const sky = MISSIONS[id].sky && this.G.state.ray ? [{ t: MISSIONS[id].sky, n: this.done(id, 'sky') ? 1 : 0, of: 1 }] : [];
+    const ex = (this.extras[id] || []).filter((e) => e.open()).map((e) => ({ k: e.k, t: e.name, n: this.done(id, e.k) ? 1 : 0, of: 1 }));
+    if (!MISSIONS[id] || !this.open(id)) return ex; const sky = MISSIONS[id].sky && this.G.state.ray ? [{ k: 'sky', t: MISSIONS[id].sky, n: this.done(id, 'sky') ? 1 : 0, of: 1 }] : [];
     const t = this.G.state.missions.tokens[id], s = this.G.state.missions.stones[id], m = MISSIONS[id];
-    return [{ t: m.tokens, n: this.done(id, 'tokens') ? 8 : t.reduce((a, c) => a + c, 0), of: 8 }, { t: m.chief, n: this.done(id, 'chief') ? 1 : 0, of: 1 }, { t: m.stones, n: this.done(id, 'stones') ? 3 : s.reduce((a, c) => a + c, 0), of: 3 }].concat(m.thief ? [{ t: m.thief, n: this.done(id, 'thief') ? 1 : 0, of: 1 }] : [], sky, ex);
+    return [{ k: 'tokens', t: m.tokens, n: this.done(id, 'tokens') ? 8 : t.reduce((a, c) => a + c, 0), of: 8 }, { k: 'chief', t: m.chief, n: this.done(id, 'chief') ? 1 : 0, of: 1 }, { k: 'stones', t: m.stones, n: this.done(id, 'stones') ? 3 : s.reduce((a, c) => a + c, 0), of: 3 }].concat(m.thief ? [{ k: 'thief', t: m.thief, n: this.done(id, 'thief') ? 1 : 0, of: 1 }] : [], sky, ex);
   }
   get active() { const c = this.chiefs[this.G.level]; return c && !c.dead && c.awake ? c : null; }
   pound(p, r) { // a ground pound breaks a humming stone you land on or beside

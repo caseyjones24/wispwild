@@ -251,7 +251,7 @@ export class Wick {
   }
   pound(p, r) { this.smash(p, r); }
   goals(level) {
-    if (level !== 'wick') return null; const S = this.S, G = this.G, rows = []; const n = S.chim.reduce((a, c) => a + c, 0); if (!S.open) rows.push({ t: 'Light the chimneys', n, of: 6 }); for (const r of G.missions.rows('wick')) if (S.open || !/door/.test(r.t)) rows.push(r); if (this.cargo) rows.push({ t: 'Flour aboard', n: this.cargo, of: 3 }); return { title: 'Highwick', rows };
+    if (level !== 'wick') return null; const S = this.S, G = this.G, rows = []; const n = S.chim.reduce((a, c) => a + c, 0); if (!S.open) rows.push({ k: 'chim', t: 'Light the chimneys', n, of: 6 }); for (const r of G.missions.rows('wick')) if (S.open || !/door/.test(r.t)) rows.push(r); if (this.cargo) rows.push({ k: 'flour', t: 'Flour aboard', n: this.cargo, of: 3 }); return { title: 'Highwick', rows };
   }
   next() {
     const S = this.S, G = this.G; if (!S.open) { const p = G.player.pos, h = this.homes.filter((q) => !q.lamp.lit).sort((a, b) => a.p.distanceTo(p) - b.p.distanceTo(p))[0]; return { t: 'Light Highwick\'s chimneys', at: h?.p, lv: 'wick' }; }

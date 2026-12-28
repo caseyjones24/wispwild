@@ -46,6 +46,10 @@ Triangles, main view, standing at the start of each isle: Low 137-357k, Medium 2
 - **Camera**: it holds still while things pass by. Thin things (`THIN`) never move it unless it would stand in them; big ones have to block for 0.15 s, move it gently, and it waits 0.7 s before drifting back. `node tools/camtest.js` measures the jerks on four isles.
 - **Dialogue** was rewritten in plain spoken English: see "How people talk" in `STORY.md`. Shouts (`ui.call`) stay up long enough to read and wrap.
 
+- **The short list and Sable's clues** (the owner found the goals unclear but did not want them obvious): the on-screen list shows three tasks (`Atlas.short`: the main job, then the closest) and how many more there are. Pause, Tasks and clues lists them all; A on one asks Sable (`Atlas.ask`, state `clues`): the first clue is how to think about it, the second says what to do and circles the area on the map. All the words are in `src/clues.js`, by isle and the row's key `k` (a blossom is `b:<id>`, a dungeon is in `TOWERS`); `Atlas.where(level, k)` says where a task is. A new task needs a `k`, clues and a place: `node tools/cluetest.js` finds what is missing.
+- **Finished tasks** (`src/cheer.js`, `G.cheer`, state `cheer`): `Missions.win` sets off five fireworks and leaves a bed of flowers there for good; when everything on an isle's list is done there is a show, a banner and 50 motes. The colour of an isle is never held back for tasks: the owner likes the coloured world.
+- Packing the Xbox version (MSBuild, Master) takes longer than the ten minutes one command may run on the owner's PC, and a stopped run keeps nothing.
+
 ## The story (read `STORY.md` before touching any text)
 
 The owner said the story is the most important thing about the game and asked for a new direction: every world used to open the next in a line of 26, the game thanked you for playing after five of them, and nobody learned anything on the way. Now:

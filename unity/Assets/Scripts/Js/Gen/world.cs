@@ -729,12 +729,12 @@ _ = (id_615 = J.Get(isl_616, N.id, ref S[788]));
 } } }
 return (J.T(out Val t30, id_615) ? J.GetK(REGION_130, id_615) : t30);
 }
-public static Val surfaceAt_136(double x_622, double z_623) { double best_624 = (-double.PositiveInfinity);
+public static Val surfaceAt_136(Val x_622, Val z_623) { double best_624 = (-double.PositiveInfinity);
 Val id_625 = Val.Null;
-{ Arr t31 = J.It(nearIsles_142(x_622, z_623)); for (int it31 = 0; it31 < t31.n; it31++) { Val isl_626 = t31.a[it31];
+{ Arr t31 = J.It(nearIsles_142(J.N(x_622), J.N(z_623))); for (int it31 = 0; it31 < t31.n; it31++) { Val isl_626 = t31.a[it31];
 { Val S_627 = (J.T(out Val t32, J.Get(isl_626, N.S, ref S[789])) ? t32 : (Val)(1d));
-double lx_628 = ((x_622 - J.Gn(isl_626, N.cx, ref S[790])) / J.N(S_627));
-double lz_629 = ((z_623 - J.Gn(isl_626, N.cz, ref S[791])) / J.N(S_627));
+double lx_628 = ((J.N(x_622) - J.Gn(isl_626, N.cx, ref S[790])) / J.N(S_627));
+double lz_629 = ((J.N(z_623) - J.Gn(isl_626, N.cz, ref S[791])) / J.N(S_627));
 double r2_630 = ((lx_628 * lx_628) + (lz_629 * lz_629));
 if (((r2_630 > ((J.N(J.Get(isl_626, N.R, ref S[794])) * J.N(J.Get(isl_626, N.R, ref S[795]))) * 1.5d)) || (Math.Sqrt(r2_630) > edgeR_137(isl_626, Lib.Atan2(lz_629, lx_628))))) { continue;
 }

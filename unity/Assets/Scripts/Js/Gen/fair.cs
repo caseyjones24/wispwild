@@ -163,7 +163,7 @@ _ = J.M(self, N.shards, ref S[20], J.A(J.O(L2, "dip", "Every lantern on the big 
 return default(Val);
 }
 public static Val Fair_37_ready(Val self) { Val S_54 = J.Get(self, N.S, ref S[22]);
-return (Val)(((J.N(J.Add(J.Add((J.T(out Val t7, J.Get(S_54, N.dip, ref S[26])) ? t7 : (Val)(0d)), (J.T(out Val t8, J.Get(S_54, N.jelly, ref S[27])) ? t8 : (Val)(0d))), (Val)((J.T(out double t9, J.Gn(S_54, N.strong, ref S[28])) ? t9 : 0d)))) >= 2d) || !!J.T(J.Get(S_54, N.big, ref S[29]))));
+return (Val)(((J.N(J.Add(J.Add((J.T(out Val t7, J.Get(S_54, N.dip, ref S[26])) ? t7 : (Val)(0d)), (J.T(out Val t8, J.Get(S_54, N.jelly, ref S[27])) ? t8 : (Val)(0d))), (J.T(out Val t9, J.Get(S_54, N.strong, ref S[28])) ? t9 : (Val)(0d)))) >= 2d) || !!J.T(J.Get(S_54, N.big, ref S[29]))));
 }
 public static Val Fair_37_green(Val self) { Val s_55 = default(Val);
 Val o_56 = default(Val);

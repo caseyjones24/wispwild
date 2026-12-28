@@ -345,7 +345,7 @@ _ = J.Set(J.Get(self, N.beam, ref S[396]), N.visible, ref S[397], (J.T(out Val t
 return default(Val);
 }
 public static Val Story_20_next(Val self) { Val G_125 = J.Get(self, N.G, ref S[398]);
-if (J.T(J.M(self, N.ready, ref S[399]))) { return ((J.Eq(J.Get(G_125, N.level, ref S[400]), (Val)("home")) || J.Eq(J.C(M_atlas.worldOfLevel_15, J.Get(G_125, N.level, ref S[401])), (Val)("wisp"))) ? J.O(L13, "Talk to Sable", J.Get(J.Get(G_125, N.keeper, ref S[402]), N.pos, ref S[403])) : J.O(L13, "Sail home and talk to Sable", J.Get(J.Get(J.Get(G_125, N.voyage, ref S[404]), N.ship, ref S[405]), N.position, ref S[406])));
+if (J.T(J.M(self, N.ready, ref S[399]))) { return ((J.Eq(J.Get(G_125, N.level, ref S[400]), (Val)("home")) || J.Eq(J.C(M_atlas.worldOfLevel_16, J.Get(G_125, N.level, ref S[401])), (Val)("wisp"))) ? J.O(L13, "Talk to Sable", J.Get(J.Get(G_125, N.keeper, ref S[402]), N.pos, ref S[403])) : J.O(L13, "Sail home and talk to Sable", J.Get(J.Get(J.Get(G_125, N.voyage, ref S[404]), N.ship, ref S[405]), N.position, ref S[406])));
 }
 double k_126 = J.Gn(J.Get(self, N.S, ref S[407]), N.told, ref S[408]);
 Val c_127 = J.At(CHAPTERS_13, k_126);
