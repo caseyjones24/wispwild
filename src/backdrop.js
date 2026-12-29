@@ -21,7 +21,7 @@ const tmp = new THREE.Vector3(), cA = new THREE.Color(), cB = new THREE.Color();
 
 export function radial(stops, n = 128) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
   for (const [t, col] of stops) gr.addColorStop(t, col); g.fillStyle = gr; g.fillRect(0, 0, n, n); const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex; }
-export function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 export class Backdrop {
   constructor(G, scene, sky, sunDir) {
@@ -94,7 +94,7 @@ const H3 = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) *
 function noise(x, y, z) { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = ease(x - i), v = ease(y - j), w = ease(z - k), m = (a, b, t) => a + (b - a) * t;
   return m(m(m(H3(i, j, k), H3(i + 1, j, k), u), m(H3(i, j + 1, k), H3(i + 1, j + 1, k), u), v), m(m(H3(i, j, k + 1), H3(i + 1, j, k + 1), u), m(H3(i, j + 1, k + 1), H3(i + 1, j + 1, k + 1), u), v), w) * 2 - 1; }
 // A floating rock: a rolling top with a broken rim, and an underside that hangs down in several points.
-export function rock(r, up, down, seed) {
+function rock(r, up, down, seed) {
   const N = Math.round(44 * FINE), pos = [], idx = [], ring = (a, f, k) => noise(Math.cos(a) * f + seed, Math.sin(a) * f, k), rim = (a) => r * (1 + 0.2 * ring(a, 1.6, 3) + 0.1 * ring(a, 5, 8)), top = [0, 0.3, 0.55, 0.78, 0.92, 1];
   const low = [[0.03, 1.03], [0.1, 0.97], [0.17, 0.98], [0.26, 0.82], [0.36, 0.76], [0.47, 0.56], [0.6, 0.43], [0.74, 0.25], [0.88, 0.12], [1, 0.02]]; // cliffs in broken steps
   const tips = [0, 1, 2, 3].map((k) => { const a = k * 1.7 + seed, d = 0.3 + 0.32 * H3(k, seed, 1); return [Math.cos(a) * d, Math.sin(a) * d, 0.55 + 0.6 * H3(seed, k, 2)]; }); // where it hangs lowest

@@ -59,7 +59,7 @@ function planetTexture(col, seed, kind) {
 }
 
 // ---------- the ship ----------
-export function buildShip() {
+function buildShip() {
   const g = new THREE.Group(), wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5236, flatShading: true })), dark = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a3222, flatShading: true }));
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
   const hull = add(new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), wood, 0, 0, 0); hull.scale.set(3.2, 2.2, 7.4);

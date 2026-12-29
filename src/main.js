@@ -928,7 +928,8 @@ async function boot() {
   REPORT.at = Date.now(); const step = (f, note) => { REPORT.steps.push([Math.round(performance.now()), note.replace('…', '')]); report(); ui.loadProgress(f, note); return new Promise((r) => setTimeout(r, 30)); }; // let the bar redraw between the long steps
   const loader = new GLTFLoader(manager), get = (u) => loader.loadAsync(u);
   const worldNames = ['tree_single_A', 'tree_single_B', 'rock_single_A', 'rock_single_B', 'rock_single_C', 'rock_single_D', 'rock_single_E', 'cloud_big', 'cloud_small', 'waterlily_A', 'waterplant_A', 'building_home_A_blue', 'building_home_B_blue', 'building_windmill_blue', 'building_well_blue', 'building_destroyed', 'barrel', 'crate_A_big', 'tent', 'flag_blue', 'sack', 'wheelbarrow'];
-  const [mage, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
+  const greet = !params.get('autostart') && !sessionStorage.getItem('wispwild-begin'); // the start screen will be seen
+  const [mage, painting, ...models] = await Promise.all([get('assets/models/chars/Mage.glb'), greet ? get('assets/title/title.glb') : null, ...worldNames.map((n) => get(`assets/models/world/${n}.gltf`))]);
   const assets = G.assets = {}; await loadCast(mage, renderer, quality); worldNames.forEach((n, i) => { assets[n] = models[i].scene; if (!DETAIL.on) mattModel(assets[n]); });
 
   load(); if (params.get('fresh')) G.state = freshState();
@@ -981,7 +982,7 @@ async function boot() {
     for (let i = 0; i < steps.length; i++) { steps[i](); if (performance.now() - t > 60) { await step(0.78 + 0.11 * (i + 1) / steps.length, 'Growing the grass…'); t = performance.now(); } }
     built.add(w); showLevel(G, lv); }
   updateCamera(0, true); await step(0.89, 'Painting the world…'); await prepareShaders((k, n, all) => ui.loadProgress(0.89 + 0.1 * k, `Painting the world… ${n} of ${all}`)); await step(1, 'Opening the gate…');
-  if (!params.get('autostart') && !sessionStorage.getItem('wispwild-begin')) { vista = new Vista(G); G.mapView = { scene: vista.scene, camera: vista.camera }; }
+  if (greet) { vista = new Vista(G, painting); G.mapView = { scene: vista.scene, camera: vista.camera }; }
   G.mode = 'title'; G.ready = true; REPORT.done = Math.round(performance.now()); report(); ui.titleReady(); drawTitle(); localStorage.removeItem(BOOT_KEY);
   if (crashed) ui.hint('The last visit did not finish loading, so picture quality is now Low. You can raise it in the pause menu.', 10);
   initInput(canvas, () => { if (G.mode === 'play') initAudio(); });
