@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   p.on('pageerror', (e) => logs.push(e.message));
   const K = (n) => 'wispwild-save-v1' + (n > 1 ? '-' + n : ''), ready = () => p.waitForFunction('window.__G && __G.ready && window.__sim', null, { timeout: 60000 });
   const sv = (n) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), K(n)), check = (name, ok, x) => console.log(ok ? 'PASS' : 'FAIL', name, JSON.stringify(x ?? ''));
-  const st = () => p.evaluate(() => ({ mode: __G.mode, over: document.querySelector('.title-over').textContent, items: [...document.querySelectorAll('.tm-item')].map((e) => e.innerText.replace(/\s+/g, ' ')), sel: document.querySelector('.tm-item.sel')?.innerText.split('\n')[0], motes: __G.state.motes, wisps: __G.state.wisps.length }));
+  const st = () => p.evaluate(() => ({ mode: __G.mode, over: document.querySelector('.title-over').textContent, items: [...document.querySelectorAll('.tm-item')].map((e) => e.innerText.replace(/\s+/g, ' ')), sel: document.querySelector('.tm-item.sel')?.firstChild.textContent, motes: __G.state.motes, wisps: __G.state.wisps.length }));
   const press = (k) => p.evaluate((a) => __sim(1, { press: [a] }), k), pick = async (name) => { for (let i = 0; i < 9 && !(await st()).sel.startsWith(name); i++) await press('down'); };
   const load = async (f) => { await p.evaluate(() => { window.__old = 1; }); await f(); await p.waitForFunction('!window.__old', null, { timeout: 30000 }); await ready(); };
   const shot = async (n) => { if (process.env.SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: `${process.env.SHOTS}/${n}.png` }); } };
