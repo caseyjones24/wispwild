@@ -27,7 +27,7 @@ public static double LANTERN_R_22;
 public static double STEP_23;
 public static double MOON_GRAV_24;
 public static readonly Cls Moon_25 = new Cls("Moon");
-static Arr kept188;
+static Arr kept189;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_20 = default(Val); LIGHT_R_21 = default(double); LANTERN_R_22 = default(double); STEP_23 = default(double); MOON_GRAV_24 = default(double); }
@@ -147,7 +147,7 @@ if (J.Eq(k_47, (Val)(0d))) { { Val q_67 = J.M(J.M(J.M(a_50, N.clone, ref S[124])
 _ = J.Set(q_67, N.y, ref S[133], M_world.groundAt_143(J.Xn(q_67, ref S[130]), J.Zn(q_67, ref S[131]), (J.Gn(self, N.cy, ref S[132]) + 10d)));
 _ = J.Set(br_55, N.lamps, ref S[134], J.A(mkLamp_34("n0", q_67, 1d)));
 }
-{ Arr t9 = (kept188 ??= J.It(J.A(0.3d, 0.7d))); for (int it9 = 0; it9 < t9.n; it9++) { Val t_68 = t9.a[it9];
+{ Arr t9 = (kept189 ??= J.It(J.A(0.3d, 0.7d))); for (int it9 = 0; it9 < t9.n; it9++) { Val t_68 = t9.a[it9];
 { Val p_69 = at_54(t_68);
 Val q_70 = J.M(J.M(p_69, N.clone, ref S[135]), N.add, ref S[136], J.M((Val)new Three.Vector3((-J.Zn(dir_49, ref S[137])), 0d, J.X(dir_49, ref S[138])), N.multiplyScalar, ref S[139], 2.6d));
 _ = pad_35(q_70, 1.8d);

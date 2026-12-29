@@ -126,7 +126,7 @@ export class Tee {
   label() { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const ctx = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv);
     const sp = this.lv(new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }))); sp.scale.set(1.6, 0.8, 1); sp.renderOrder = 5; sp.visible = false; let cur = null;
     return { sp, set: (t) => { if (t === cur) return; cur = t; ctx.clearRect(0, 0, 128, 64); ctx.fillStyle = 'rgba(20,16,10,0.72)'; ctx.beginPath(); ctx.roundRect(14, 6, 100, 52, 14); ctx.fill();
-      ctx.fillStyle = '#f6e6b8'; ctx.font = '600 40px Alegreya, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, 64, 34); tex.needsUpdate = true; } }; }
+      ctx.fillStyle = '#f6e6b8'; ctx.font = '600 40px Marcellus, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, 64, 34); tex.needsUpdate = true; } }; }
   throwV(diff) { return 14 + 6 * Math.min(diff, 3); }
   lights() { return this.lamps; }
   restore() { const S = this.G.state.tee; this.lamps.forEach((l, i) => { if (S.lamps[i]) l.light(this.G, true); }); this.heart.setProgress(S.lamps.filter(Boolean).length); }

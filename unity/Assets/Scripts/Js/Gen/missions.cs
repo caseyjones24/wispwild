@@ -36,10 +36,10 @@ public static double RING_R_20;
 public static readonly Cls Chief_21 = new Cls("Chief");
 public static readonly Cls Thief_22 = new Cls("Thief");
 public static readonly Cls Missions_24 = new Cls("Missions");
-static Arr kept184;
 static Arr kept185;
 static Arr kept186;
 static Arr kept187;
+static Arr kept188;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; MISSIONS_14 = default(Val); ISLES_15 = default(Val); v3_16 = default(Val); CHIEF_HP_17 = default(double); CHIEF_ROUND_18 = default(double); RING_V_19 = default(double); RING_R_20 = default(double); }
@@ -170,7 +170,7 @@ _ = J.Set(self, N.leap, ref S[97], true);
 _ = J.Set(self, N.air, ref S[98], true);
 _ = J.M(J.Get(self, N.vel, ref S[99]), N.set, ref S[100], 0d, 13d, 0d);
 _ = M_audio.sfx_20((Val)("growl"), 1d);
-if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self, N.helpers, ref S[102]))))) { { Arr t5 = (kept184 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val s_37 = t5.a[it5];
+if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self, N.helpers, ref S[102]))))) { { Arr t5 = (kept185 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val s_37 = t5.a[it5];
 { Val at_38 = J.M(J.Get(self, N.pos, ref S[103]), N.clone, ref S[104]);
 _ = J.Set(at_38, N.x, ref S[106], (J.Xn(at_38, ref S[105]) + (J.N(s_37) * 5d)));
 _ = J.Set(at_38, N.y, ref S[110], M_world.groundAt_143(J.Xn(at_38, ref S[107]), J.Zn(at_38, ref S[108]), (J.Yn(at_38, ref S[109]) + 6d)));
@@ -301,7 +301,7 @@ Val b_63 = (Val)new Three.Mesh((Val)new Three.ConeGeometry(0.09d, 0.42d, 6d), be
 _ = J.Set(J.Get(b_63, N.rotation, ref S[310]), N.x, ref S[311], (Math.PI / 2d));
 _ = J.M(J.Get(b_63, N.position, ref S[312]), N.set, ref S[313], 0d, 0.9d, 0.86d);
 _ = J.M(g_57, N.add, ref S[314], b_63);
-{ Arr t16 = (kept185 ??= J.It(J.A((-1d), 1d))); for (int it16 = 0; it16 < t16.n; it16++) { Val sx_66 = t16.a[it16];
+{ Arr t16 = (kept186 ??= J.It(J.A((-1d), 1d))); for (int it16 = 0; it16 < t16.n; it16++) { Val sx_66 = t16.a[it16];
 { Val e_67 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(0.06d, 6d, 4d), (Val)new Three.MeshBasicMaterial(J.O(L7, 1052688d)));
 _ = J.M(J.Get(e_67, N.position, ref S[315]), N.set, ref S[316], (J.N(sx_66) * 0.17d), 1.02d, 0.68d);
 _ = J.M(g_57, N.add, ref S[317], e_67);
@@ -420,7 +420,7 @@ Val s_106 = J.Get(G_105, N.scene, ref S[528]);
 Val st_107 = J.Get(G_105, N.state, ref S[529]);
 _ = J.Set(st_107, N.missions, ref S[531], (J.T(out Val t31, J.Get(st_107, N.missions, ref S[530])) ? t31 : (Val)J.O0()));
 Val M_108 = J.Get(st_107, N.missions, ref S[532]);
-{ Arr t32 = (kept186 ??= J.It(J.A("tokens", "chief", "stones", "seen"))); for (int it32 = 0; it32 < t32.n; it32++) { Val k_109 = t32.a[it32];
+{ Arr t32 = (kept187 ??= J.It(J.A("tokens", "chief", "stones", "seen"))); for (int it32 = 0; it32 < t32.n; it32++) { Val k_109 = t32.a[it32];
 { _ = J.SetK(M_108, k_109, (J.T(out Val t33, J.GetK(M_108, k_109)) ? t33 : (Val)J.O0()));
 } } }
 _ = J.Set(self, N.tokens, ref S[533], (Val)J.O0());
@@ -529,7 +529,7 @@ return g_160;
 public static Val Missions_24_shard(Val self, Val id_164, Val k_165) { Val g_166 = (Val)new Three.Group();
 Val gold_167 = (Val)new Three.MeshBasicMaterial(J.O(L7, 16765530d));
 Val dark_168 = (Val)new Three.MeshBasicMaterial(J.O(L14, 5913096d, Three.BackSide));
-{ Arr t59 = (kept187 ??= J.It(J.A(J.A(1d, 1.6d), J.A(1.6d, 1d)))); for (int it59 = 0; it59 < t59.n; it59++) { Val sx_170 = J.At(t59.a[it59], 0d);
+{ Arr t59 = (kept188 ??= J.It(J.A(J.A(1d, 1.6d), J.A(1.6d, 1d)))); for (int it59 = 0; it59 < t59.n; it59++) { Val sx_170 = J.At(t59.a[it59], 0d);
 Val sy_171 = J.At(t59.a[it59], 1d);
 { Val m_172 = (Val)new Three.Mesh((Val)new Three.OctahedronGeometry(0.55d), gold_167);
 _ = J.M(J.Get(m_172, N.scale, ref S[703]), N.set, ref S[704], (J.N(sx_170) * 0.55d), (J.N(sy_171) * 0.95d), 0.35d);

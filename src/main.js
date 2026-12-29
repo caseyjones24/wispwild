@@ -29,6 +29,8 @@ import { Guardians } from './guardians.js';
 import { Keepsakes } from './keepsakes.js';
 import { Bond } from './bond.js';
 import { Cheer } from './cheer.js';
+import { Vista } from './vista.js';
+import { drawLogo } from './logo.js';
 import { Atlas, worldOfLevel } from './atlas.js';
 import { SkyRay } from './skyray.js';
 import { Charms } from './charms.js';
@@ -653,7 +655,7 @@ function update(dt) {
   G.time += dt; U.uTime.value = G.time; if (G.mode === 'play' && !ui.pause.open) G.state.playSecs = (G.state.playSecs || 0) + dt;
   const pl = G.player, s = G.state;
   if (G.mode === 'title') {
-    G.dtLast = dt; cam.yaw += dt * 0.07; pl.update(dt, { moveX: 0, moveY: 0, pressed: {}, held: {} }, cam.yaw, G); G.camView = titleView(G.time);
+    G.dtLast = dt; cam.yaw += dt * 0.07; pl.update(dt, { moveX: 0, moveY: 0, pressed: {}, held: {} }, cam.yaw, G); G.camView = titleView(G.time); if (vista) vista.update(dt);
     if (G.ready) updateTitle(input);
   } else if (G.voyage.map) {
     G.voyage.updateMap(dt); ui.prompt(null); updateAudio(); return;
@@ -780,6 +782,7 @@ function openPause(sel = 0) {
   ui.pause.sel = sel; ui.drawPause();
 }
 // ---------- the start screen ----------
+let vista = null; drawLogo(document.getElementById('logo'));
 const TITLE = { sel: 0, sure: false, controls: false, items: [], list: null };
 function openSlot(n, play) { localStorage.setItem(SLOT_KEY, n); if (play) sessionStorage.setItem('wispwild-begin', '1'); location.reload(); } // the world is built from the save, so another save means loading again
 function titleView(t) { // close by, drifting to and fro in front of you, with you off to the right so the title has the left of the screen
@@ -837,7 +840,7 @@ function updateTitle(inp) {
 }
 
 function startPlay() {
-  G.camView = null; G.titleBlend = TITLE.view ? 1 : 0; ui.titleControls(false);
+  if (vista) { vista.drop(); vista = null; G.mapView = null; } G.camView = null; G.titleBlend = TITLE.view ? 1 : 0; ui.titleControls(false);
   initAudio(); G.mode = 'play'; ui.hideTitle(); ui.showHud(true); cam.idle = 0; sfx('wisp');
   const s = G.state;
   if (s.checkpoint === 'cinder') ui.objective(s.heart6 ? 'The Glass Heart is awake. Roads of hot air lead west, east and north.' : `Seal the three ash vents of Cinderglass &nbsp; ${sum(s.cinder.vents)} / 3`, 10);
@@ -978,6 +981,7 @@ async function boot() {
     for (let i = 0; i < steps.length; i++) { steps[i](); if (performance.now() - t > 60) { await step(0.78 + 0.11 * (i + 1) / steps.length, 'Growing the grass…'); t = performance.now(); } }
     built.add(w); showLevel(G, lv); }
   updateCamera(0, true); await step(0.89, 'Painting the world…'); await prepareShaders((k, n, all) => ui.loadProgress(0.89 + 0.1 * k, `Painting the world… ${n} of ${all}`)); await step(1, 'Opening the gate…');
+  if (!params.get('autostart') && !sessionStorage.getItem('wispwild-begin')) { vista = new Vista(G); G.mapView = { scene: vista.scene, camera: vista.camera }; }
   G.mode = 'title'; G.ready = true; REPORT.done = Math.round(performance.now()); report(); ui.titleReady(); drawTitle(); localStorage.removeItem(BOOT_KEY);
   if (crashed) ui.hint('The last visit did not finish loading, so picture quality is now Low. You can raise it in the pause menu.', 10);
   initInput(canvas, () => { if (G.mode === 'play') initAudio(); });

@@ -96,6 +96,14 @@ The owner asked why other AI-made games look better. The answer we agreed on: st
 - Keep eyes relaxed with lids a little down: the owner dislikes staring faces. Turned down before this: ten cartoon concepts (`docs/hero-concepts/`), a realistic hero, a painted one, and an anime-headed one (`docs/style-test/`); their files are in git history (0771b69).
 - The hero is up to 50,000 triangles in full and about 13,000 in lite; a villager 21,000 and 7,000.
 
+## The logo and the start screen
+
+The owner's words: "It needs to have sophistication. This is an adult game, that kids can play as well, like Zelda. But it has class". Dark ground, bright blue as the accent, a few stars are fine, nothing that looks like a flame, nothing round and bouncy.
+
+- `src/logo.js`: the name as hand-drawn shapes (ivory, the first W's curl lit blue), drawn on the `#logo` canvas so the browser and Unity show the same. `tools/logo.cjs` makes the Xbox tiles (`unity/tiles`) and `docs/logo.png` from it.
+- `src/vista.js` (`Vista`): the view behind the start screen, a scene of its own shown through `G.mapView` like the star map, dropped in `startPlay()`. It shows progress: the dark slides off the sun with sun shards, an isle has colour and a light once its heart is awake, and it is morning after the ending. All `MeshBasicMaterial` with colours worked out once. Skipped with `autostart=1`.
+- Fonts: Marcellus and Marcellus SC (one weight; OFL) for titles and menus, Alegreya Italic for italics, the plain sans for small text. In Unity the files keep their old slot names (`Regular`, `CapsBold`, ...).
+
 ## The owner's brief
 
 - Wants an original world (no existing franchises), an RPG-flavoured adventure with magic, "really fun, with lots of things I wouldn't know to think of".

@@ -31,8 +31,8 @@ public static double TOP_R_16;
 public static double STEP_T_17;
 public static Val v3_18;
 public static readonly Cls Rimelight_19 = new Cls("Rimelight");
-static Arr kept200;
 static Arr kept201;
+static Arr kept202;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; LIFT_V_11 = default(double); STEPS_12 = default(double); STEP_R_13 = default(double); STAIR_R_14 = default(double); SPIRE_R_15 = default(double); TOP_R_16 = default(double); STEP_T_17 = default(double); v3_18 = default(Val); }
@@ -193,7 +193,7 @@ Val rg_94 = (Val)new Three.Mesh((Val)new Three.TorusGeometry(1.5d, 0.08d, 4d, 20
 _ = J.Set(J.Get(rg_94, N.rotation, ref S[138]), N.x, ref S[139], (Math.PI / 2d));
 _ = J.Set(J.Get(rg_94, N.position, ref S[141]), N.y, ref S[142], 0.04d);
 _ = J.M(g_92, N.add, ref S[143], rg_94);
-{ Arr t8 = (kept200 ??= J.It(J.A((-1d), 1d))); for (int it8 = 0; it8 < t8.n; it8++) { Val e_95 = t8.a[it8];
+{ Arr t8 = (kept201 ??= J.It(J.A((-1d), 1d))); for (int it8 = 0; it8 < t8.n; it8++) { Val e_95 = t8.a[it8];
 { Val post_96 = J.C(lv_24, (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.16d, 0.2d, ((F1_35 - y0_23) + 3d), 6d), iceM_29));
 _ = J.M(J.M(J.M(J.Get(post_96, N.position, ref S[144]), N.copy, ref S[145], lp_91), N.add, ref S[146], J.M(v3_18, N.set, ref S[147], (J.N(e_95) * 2.2d), 0d, 0d)), N.setY, ref S[148], (y0_23 + (((F1_35 - y0_23) + 3d) / 2d)));
 _ = J.M(M_world.colliders_153, N.push, ref S[149], J.O(L5, (J.Xn(lp_91, ref S[150]) + (J.N(e_95) * 2.2d)), J.Z(lp_91, ref S[151]), 0.25d, (F1_35 + 2.5d)));
@@ -203,7 +203,7 @@ _ = J.M(M_world.colliders_153, N.push, ref S[149], J.O(L5, (J.Xn(lp_91, ref S[15
 double z1_98 = (lz_41(R2_27) - 3d);
 _ = J.M(M_world.ramps_154, N.push, ref S[152], J.O(L3, J.C(w_33, 0d, z0_97, F2_36), J.C(w_33, 0d, z1_98, F2_36), 1.5d));
 _ = box_34(3d, 0.6d, (z1_98 - z0_97), iceM_29, J.C(w_33, 0d, ((z0_97 + z1_98) / 2d), (F2_36 - 0.3d)), 0d);
-{ Arr t9 = (kept201 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val e_99 = t9.a[it9];
+{ Arr t9 = (kept202 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val e_99 = t9.a[it9];
 { _ = box_34(0.18d, 0.7d, (z1_98 - z0_97), frostM_32, J.C(w_33, (J.N(e_99) * 1.45d), ((z0_97 + z1_98) / 2d), (F2_36 + 0.35d)), 0d);
 } } }
 { double k_100 = 0d;

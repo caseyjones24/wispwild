@@ -40,8 +40,8 @@ public static double SUN_GATE_15;
 public static Val WORLDS_16;
 public static Val SUN_W_17;
 public static readonly Cls Voyage_21 = new Cls("Voyage");
-static Arr kept266;
 static Arr kept267;
+static Arr kept268;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_14 = default(Val); SUN_GATE_15 = default(double); WORLDS_16 = default(Val); SUN_W_17 = default(Val); }
@@ -199,7 +199,7 @@ _ = J.M(geo_129, N.setAttribute, ref S[210], "position", (Val)new Three.BufferAt
 _ = J.M(geo_129, N.setAttribute, ref S[211], "color", (Val)new Three.BufferAttribute(col_128, 3d));
 _ = J.M(sc_118, N.add, ref S[212], (Val)new Three.Points(geo_129, (Val)new Three.PointsMaterial(J.O(L10, 2d, false, true))));
 }
-{ Arr t13 = (kept266 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
+{ Arr t13 = (kept267 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
 Val y_137 = J.At(t13.a[it13], 1d);
 Val z_138 = J.At(t13.a[it13], 2d);
 Val c_139 = J.At(t13.a[it13], 3d);
@@ -236,10 +236,10 @@ _ = J.Set(J.Get(shipMark_123, N.rotation, ref S[246]), N.x, ref S[247], (Math.PI
 _ = J.M(sc_118, N.add, ref S[248], shipMark_123);
 _ = J.M(shipMark_123, N.add, ref S[249], M_fx.glowSprite_24((Val)(16767120d), 3d, 0.8d));
 Val panel_124 = J.M(Lib.g_document, N.createElement, ref S[250], "div");
-_ = J.Set(J.Get(panel_124, N.style, ref S[252]), N.cssText, ref S[253], "position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);text-align:center;color:#eef2ff;text-shadow:0 .2vh .8vh #000;pointer-events:none;font-family:Alegreya,Georgia,serif;display:none;z-index:30;min-width:60vw");
+_ = J.Set(J.Get(panel_124, N.style, ref S[252]), N.cssText, ref S[253], "position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);text-align:center;color:#eef2ff;text-shadow:0 .2vh .8vh #000;pointer-events:none;font-family:Marcellus,Georgia,serif;display:none;z-index:30;min-width:60vw");
 _ = J.M(J.Get(Lib.g_document, N.body, ref S[254]), N.appendChild, ref S[255], panel_124);
 Val top_125 = J.M(Lib.g_document, N.createElement, ref S[256], "div");
-_ = J.Set(J.Get(top_125, N.style, ref S[258]), N.cssText, ref S[259], "position:fixed;left:50%;top:6vh;transform:translateX(-50%);color:#f1e4c2;font:700 3vh \"Alegreya SC\",Georgia,serif;display:none;z-index:30;pointer-events:none");
+_ = J.Set(J.Get(top_125, N.style, ref S[258]), N.cssText, ref S[259], "position:fixed;left:50%;top:6vh;transform:translateX(-50%);color:#f1e4c2;font:700 3vh \"Marcellus SC\",Georgia,serif;display:none;z-index:30;pointer-events:none");
 _ = J.Set(top_125, N.textContent, ref S[260], "The star map");
 _ = J.M(J.Get(Lib.g_document, N.body, ref S[261]), N.appendChild, ref S[262], top_125);
 return J.O(L17, sc_118, cam_119, planets_121, sel_122, shipMark_123, panel_124, top_125, (Val)new Three.Vector3(), (Val)new Three.Vector3(0d, 80d, 110d));
@@ -657,7 +657,7 @@ _ = J.Set(t_72, N.colorSpace, ref S[1098], Three.SRGBColorSpace);
 Val bal_73 = add_51((Val)new Three.SphereGeometry(1d, 24d, 14d), M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L13, t_72))), 0d, 10.6d, 0d);
 _ = J.M(J.Get(bal_73, N.scale, ref S[1099]), N.set, ref S[1100], 3.8d, 3d, 7.6d);
 }
-{ Arr t75 = (kept267 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
+{ Arr t75 = (kept268 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
 Val z_76 = J.At(t75.a[it75], 1d);
 { Val r_77 = add_51((Val)new Three.CylinderGeometry(0.035d, 0.035d, 8.4d, 4d), dark_50, (J.N(x_75) * 0.75d), 4.6d, (J.N(z_76) * 0.8d));
 _ = J.M(J.Get(r_77, N.rotation, ref S[1101]), N.set, ref S[1102], ((-J.N(z_76)) * 0.03d), 0d, (J.N(x_75) * 0.05d));

@@ -76,7 +76,7 @@ export const ui = {
     const m = $('title-menu'); m.innerHTML = items.map((it, i) => `<div class="tm-item${i === sel ? ' sel' : ''}${it.dim ? ' dim' : ''}" data-i="${i}">${it.label}${it.sub ? `<span class="tm-sub">${it.sub}</span>` : ''}</div>`).join('');
     m.querySelectorAll('.tm-item').forEach((e) => { e.onmouseenter = () => onPick(+e.dataset.i, false); e.onclick = () => onPick(+e.dataset.i, true); });
   },
-  titleControls(on) { const c = $('title-controls'); if (on) c.innerHTML = '<h3>Controls</h3>' + $('pause-controls').innerHTML; c.classList.toggle('hidden', !on); $('title-menu').classList.toggle('hidden', on); },
+  titleControls(on) { const c = $('title-controls'); if (on) c.innerHTML = '<h3>Controls</h3>' + $('pause-controls').innerHTML; c.classList.toggle('hidden', !on); $('title-menu').classList.toggle('hidden', on); $('title').classList.toggle('quiet', on); },
   hideTitle() { $('title').classList.add('out'); },
   // ----- pause -----
   pause: { open: false, sel: 0, items: [] },

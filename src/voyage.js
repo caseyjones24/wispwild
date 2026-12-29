@@ -59,7 +59,7 @@ function planetTexture(col, seed, kind) {
 }
 
 // ---------- the ship ----------
-function buildShip() {
+export function buildShip() {
   const g = new THREE.Group(), wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5236, flatShading: true })), dark = patchLit(new THREE.MeshLambertMaterial({ color: 0x4a3222, flatShading: true }));
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
   const hull = add(new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), wood, 0, 0, 0); hull.scale.set(3.2, 2.2, 7.4);
@@ -139,9 +139,9 @@ export class Voyage {
     });
     const sel = new THREE.Mesh(new THREE.TorusGeometry(1, 0.09, 6, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 2, 2.2) })); sel.rotation.x = Math.PI / 2; sc.add(sel);
     const shipMark = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.2, 0.8) })); shipMark.rotation.x = Math.PI / 2; sc.add(shipMark); shipMark.add(glowSprite(0xffd890, 3, 0.8));
-    const panel = document.createElement('div'); panel.style.cssText = 'position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);text-align:center;color:#eef2ff;text-shadow:0 .2vh .8vh #000;pointer-events:none;font-family:Alegreya,Georgia,serif;display:none;z-index:30;min-width:60vw';
+    const panel = document.createElement('div'); panel.style.cssText = 'position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);text-align:center;color:#eef2ff;text-shadow:0 .2vh .8vh #000;pointer-events:none;font-family:Marcellus,Georgia,serif;display:none;z-index:30;min-width:60vw';
     document.body.appendChild(panel);
-    const top = document.createElement('div'); top.style.cssText = 'position:fixed;left:50%;top:6vh;transform:translateX(-50%);color:#f1e4c2;font:700 3vh "Alegreya SC",Georgia,serif;display:none;z-index:30;pointer-events:none'; top.textContent = 'The star map'; document.body.appendChild(top);
+    const top = document.createElement('div'); top.style.cssText = 'position:fixed;left:50%;top:6vh;transform:translateX(-50%);color:#f1e4c2;font:700 3vh "Marcellus SC",Georgia,serif;display:none;z-index:30;pointer-events:none'; top.textContent = 'The star map'; document.body.appendChild(top);
     return { sc, cam, planets, sel, shipMark, panel, top, look: new THREE.Vector3(), camPos: new THREE.Vector3(0, 80, 110) };
   }
   known(w) { return !w.locked && (w.id === 'wisp' || !!this.G.state.wonders?.[w.id]); }

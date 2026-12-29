@@ -41,8 +41,8 @@ public static Val q4_31;
 public static Val ax_32;
 public static Val WAYS_33;
 public static readonly Cls Slip_35 = new Cls("Slip");
-static Arr kept217;
 static Arr kept218;
+static Arr kept219;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; STEP_20 = default(double); LEAN_V_21 = default(double); WALK_22 = default(double); SLUMP_T_23 = default(double); RISE_T_24 = default(double); COL_R_25 = default(double); MOUND_26 = default(double); SOFT_27 = default(double); BAKED_28 = default(double); v3_29 = default(Val); v4_30 = default(Val); q4_31 = default(Val); ax_32 = default(Val); WAYS_33 = default(Val); }
@@ -256,12 +256,12 @@ double kind_128 = (k_124 % 4d);
 if ((kind_128 == 0d)) { Val g_129 = J.C(lv_51, (Val)new Three.Group());
 _ = J.M(J.Get(g_129, N.position, ref S[195]), N.copy, ref S[196], p_127);
 _ = J.Set(J.Get(g_129, N.rotation, ref S[198]), N.y, ref S[199], (J.N(J.C(R_123)) * 6d));
-{ Arr t9 = (kept217 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val sx_130 = t9.a[it9];
+{ Arr t9 = (kept218 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val sx_130 = t9.a[it9];
 { Val post_131 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.16d, 1.6d, 0.16d), J.Get(self, N.woodM, ref S[200]));
 _ = J.M(J.Get(post_131, N.position, ref S[201]), N.set, ref S[202], (J.N(sx_130) * 1.2d), 0.8d, 0d);
 _ = J.M(g_129, N.add, ref S[203], post_131);
 } } }
-{ Arr t10 = (kept218 ??= J.It(J.A(0.7d, 1.3d))); for (int it10 = 0; it10 < t10.n; it10++) { Val y_132 = t10.a[it10];
+{ Arr t10 = (kept219 ??= J.It(J.A(0.7d, 1.3d))); for (int it10 = 0; it10 < t10.n; it10++) { Val y_132 = t10.a[it10];
 { Val sh_133 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(2.6d, 0.08d, 0.6d), J.Get(self, N.woodM, ref S[204]));
 _ = J.Set(J.Get(sh_133, N.position, ref S[206]), N.y, ref S[207], y_132);
 _ = J.M(g_129, N.add, ref S[208], sh_133);

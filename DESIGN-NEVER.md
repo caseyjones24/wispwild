@@ -3,18 +3,18 @@
 The owner asked for this list after the first start screen looked AI-made. These are the tells that make a game look and play like a generic, machine-made product. Read it before touching UI, art, copy or level design. If a change does one of these things, do something else.
 
 ## Look: UI and graphic design
-- No gradient text, and no glow or bloom on text. Titles are solid colour in a real typeface.
-- No letter-spaced uppercase taglines. Small caps (Alegreya SC) with normal spacing, or italic, instead.
+- No gradient text, and no glow or bloom on text. Titles are solid colour in a real typeface. The one exception is the blue curl of the W in the logo, which the owner chose. No flames on the lettering: the owner is tired of everything looking like a flame.
+- No letter-spaced uppercase taglines. Small caps (Marcellus SC) with normal spacing, or italic, instead.
 - No glassmorphism: no frosted, rounded cards with thin glowing borders.
 - No pill-shaped boxes with large, uniform corner radii. Panels are flat, near-square, with a left accent bar when something needs marking.
 - No gradient fills on bars (health, strength, boss). One flat colour; change colour to mean something.
 - No floating bokeh, sparkles or drifting dots as decoration. Particles only where something in the world makes them.
-- No glowing dots or orbs as bullets or selection markers. Selection is a plain amber bar and brighter text.
+- No glowing dots or orbs as bullets or selection markers. Selection is a plain light blue bar and brighter text.
 - No thin gold rules that fade out at one end.
 - No "night sky and gold", purple-to-blue or teal-and-orange palettes by default. Colours come from the place.
 - No centring everything. Lists and pages are left-aligned; centre only a title card or a banner.
 - No emoji as icons, no rows of three cards with an icon each.
-- No Georgia or Cinzel as "the fantasy font". Display is Alegreya / Alegreya SC (`assets/fonts`), body text is the system sans.
+- No Georgia or Cinzel as "the fantasy font". Display is Marcellus / Marcellus SC, italics are Alegreya Italic (`assets/fonts`), body text is the system sans.
 - No everything-the-same-weight layouts: one thing on a screen is clearly most important.
 
 ## Words

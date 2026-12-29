@@ -841,7 +841,7 @@ if (!J.T(name_381)) { continue;
 }
 bool big_382 = ((J.N(J.Get(i_379, N.R, ref S[1279])) * J.N((J.T(out Val t134, J.Get(i_379, N.S, ref S[1280])) ? t134 : (Val)(1d)))) > 30d);
 double y_383 = Z_310((J.Gn(i_379, N.cz, ref S[1281]) - ((J.N(J.Get(i_379, N.R, ref S[1282])) * J.N((J.T(out Val t135, J.Get(i_379, N.S, ref S[1283])) ? t135 : (Val)(1d)))) * 0.55d)));
-_ = J.Set(ctx_305, N.font, ref S[1284], string.Concat(J.S(((big_382 ? 2.6d : 2d) * u_311)), "px Alegreya, Georgia, serif"));
+_ = J.Set(ctx_305, N.font, ref S[1284], string.Concat(J.S(((big_382 ? 2.6d : 2d) * u_311)), "px Marcellus, Georgia, serif"));
 _ = J.Set(ctx_305, N.lineWidth, ref S[1285], (u_311 * 0.6d));
 _ = J.Set(ctx_305, N.strokeStyle, ref S[1286], "rgba(8,10,22,.85)");
 _ = J.M(ctx_305, N.strokeText, ref S[1287], name_381, X_309(J.Gn(i_379, N.cx, ref S[1288])), y_383);

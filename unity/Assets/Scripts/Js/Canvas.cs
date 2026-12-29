@@ -335,13 +335,13 @@ namespace Wisp.Js {
     }
     sealed class Line { public int[] glyph; public double[] at; public int n; public double width; } // in parts of the font's size
 
-    // A font as asked for in CSS: which file, and what size. The files are the game's own (Alegreya); for a plain "sans-serif" there is none,
-    // so the two signs the map writes in it are drawn here, and anything else takes Alegreya.
+    // A font as asked for in CSS: which file, and what size. The files are the game's own (Marcellus); for a plain "sans-serif" there is none,
+    // so the two signs the map writes in it are drawn here, and anything else takes Marcellus.
     sealed class Font {
       public double size; Face face; bool sans; readonly Dictionary<string, Line> lines = new Dictionary<string, Line>(); static readonly Dictionary<string, Font> known = new Dictionary<string, Font>();
       public static Font Of(string css) {
         if (known.TryGetValue(css, out var f)) return f; int weight = 400; bool slant = false; double size = -1; int i = 0; while (i < css.Length && size < 0) { int e = css.IndexOf(' ', i); if (e < 0) e = css.Length; string w = css.Substring(i, e - i); i = e + 1; if (w.EndsWith("px", StringComparison.Ordinal)) { if (!double.TryParse(w.Substring(0, w.Length - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out size)) size = -1; } else if (w == "bold") weight = 700; else if (w == "italic") slant = true; else if (int.TryParse(w, NumberStyles.None, CultureInfo.InvariantCulture, out int n)) weight = n; }
-        if (size < 0 || i >= css.Length) { J.Missing("canvas font " + css); return null; } string family = css.Substring(i).Split(',')[0].Trim('"', '\'', ' '); bool caps = family == "Alegreya SC", ours = caps || family == "Alegreya";
+        if (size < 0 || i >= css.Length) { J.Missing("canvas font " + css); return null; } string family = css.Substring(i).Split(',')[0].Trim('"', '\'', ' '); bool caps = family == "Marcellus SC", ours = caps || family == "Marcellus";
         size = Math.Floor(Math.Floor(size * 100 + 1e-6) * 0.64 + 1e-6) / 64; // browsers cut sizes down to hundredths and then to 64ths
         f = new Font { size = size, sans = !ours, face = Face.Of(caps ? weight > 500 ? "CapsBold" : "CapsMedium" : slant ? "Italic" : weight > 500 ? "Bold" : weight == 500 ? "Medium" : "Regular") }; if (known.Count > 100) known.Clear(); known[css] = f; return f;
       }
