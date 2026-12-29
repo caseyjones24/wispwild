@@ -37,7 +37,7 @@ The owner wants updates sent for them, not a list of steps. With their yes, and 
 1. `powershell -ExecutionPolicy Bypass -File unity\tools\xbox\send.ps1 -Check` says whether the Xbox would take a package (sends nothing).
 2. The same with `-Package "<the msix>"` sends it, waits for the install and lists the version that is on the Xbox.
 
-Why it used to fail: the Xbox's page hands out a token and wants it back with every upload; plain curl did not send it, so the answer was 403. The check with the token passed on 29 December 2026. A whole game has not been sent this way yet.
+Why it used to fail: the Xbox's page hands out a token and wants it back with every upload; plain curl did not send it, so the answer was 403. Proven on 29 December 2026: 1.362.204.0 was sent and installed this way ("Success"). Afterwards the list also still named 1.361.290.0; why is not known, nothing was removed.
 
 If that ever fails, in this order:
 
