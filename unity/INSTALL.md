@@ -32,11 +32,14 @@ The game keeps its speed, memory and faults in `report.txt`, in its LocalState f
 
 ## Sending an update: do this first
 
-The owner wants updates sent for them, not a list of steps. Use Microsoft's own tool on the PC (the web page's upload refuses a script with a 403):
+The owner wants updates sent for them, not a list of steps. With their yes, and the game closed, on GaragePC:
 
-1. Look whether the PC is paired: `"C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\WinAppDeployCmd.exe" list -ip 192.168.0.18 -connecttimeout 20`. A list of packages means yes.
-2. Paired: the same tool with `update -file "<the msix>" -ip 192.168.0.18` (`install` if the game is not there yet). Ask first that the game is closed. Then `list` again and check the version. Not yet tried for Wispwild.
-3. "Access denied" means the PC needs pairing once: the owner opens Dev Home, "Show Visual Studio pin", and types the code into `C:\SkyWorldsGame\tools\pc\connect-xbox.cmd` on the PC. The code never goes into a chat or a file. Ask for this while the update is still being packed, not at the end, and only when the owner is at the PC.
-4. Owner away from the PC but at home: with their yes, copy the msix into the PC's OneDrive folder. They save it to the phone and add it at https://192.168.0.18:11443 in the phone's browser. This worked for 1.362.204.0.
+1. `powershell -ExecutionPolicy Bypass -File unity\tools\xbox\send.ps1 -Check` says whether the Xbox would take a package (sends nothing).
+2. The same with `-Package "<the msix>"` sends it, waits for the install and lists the version that is on the Xbox.
 
-On 29 December 2026 the PC was not paired (access denied).
+Why it used to fail: the Xbox's page hands out a token and wants it back with every upload; plain curl did not send it, so the answer was 403. The check with the token passed on 29 December 2026. A whole game has not been sent this way yet.
+
+If that ever fails, in this order:
+
+- The owner's phone: with their yes, copy the msix into the PC's OneDrive folder; they save it to the phone and add it at https://192.168.0.18:11443 on their Wi-Fi. Worked for 1.362.204.0.
+- Microsoft's `WinAppDeployCmd` (what SkyWorlds uses): needs the PC paired with a code from the TV (Dev Home, "Show Visual Studio pin"), typed by the owner into `C:\SkyWorldsGame\tools\pc\connect-xbox.cmd`. The code never goes into a chat or a file. Not paired on 29 December 2026.
