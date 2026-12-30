@@ -30,6 +30,15 @@ Send them the same way as the website app (`Wispwild_1.0.3.0_x64.msix`). **Not**
 
 The game keeps its speed, memory and faults in `report.txt`, in its LocalState folder on the Xbox (Device Portal, File explorer). If you can, copy it to `C:\Users\lafur\Wispwild\Install on Xbox\report.txt`. That saves the owner taking photos. A crash report, if the Device Portal lists one for `Wispwild.Unity`, helps as much.
 
+## Before packing: does it start on an Xbox?
+
+1.362.204 stopped at the end of the loading bar on every start, while every check on the PC passed: the console's page lacks a line the PC's has, and the checks ran with the PC's page. So, every time, before packing:
+
+1. `dotnet run -c Release --project unity/tools/start -- - - 0` from the repository's root: about 20 seconds, PASS or FAIL. Give it a saves.json and a slot to start from a real save.
+2. The self-test of the Windows build (`-tour`) now runs with the console's page by itself; `-pc` turns that off.
+
+A frozen Xbox writes down what it did in `report.txt` (LocalState of the package). From 1.363 on, errors while loading are in it too; before, it said "no faults" whatever happened.
+
 ## Sending an update: do this first
 
 The owner wants updates sent for them, not a list of steps. With their yes, and the game closed, on GaragePC:
