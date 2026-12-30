@@ -23,7 +23,7 @@ namespace Wisp {
 
     void Awake() {
       files = Application.streamingAssetsPath + "/"; saves = Path.Combine(Application.persistentDataPath, Trial.On ? "test-saves.json" : "saves.json"); Load();
-      Lib.ReadFile = Three.ReadFile = p => File.ReadAllBytes(files + p.TrimStart('.', '/')); J.Say = s => Debug.Log("game: " + s); Lib.Breathe = Breath; Lib.Live = Lately; Page.Reload = () => again = true; Lib.Saves.Changed = () => dirty = true; Lib.Search = Search; Lib.Version = Application.version; if (Lib.GroundMark == "") { var gr = Resources.Load<TextAsset>("ground"); if (gr != null) Lib.Grounds = gr.bytes; } Ctx2D.FontFile = n => File.ReadAllBytes(files + "fonts/" + n + ".ttf");
+      Lib.ReadFile = Three.ReadFile = p => File.ReadAllBytes(files + p.TrimStart('.', '/')); J.Say = s => Debug.Log("game: " + s); Lib.Breathe = Breath; Lib.Broke = Fault; Lib.Live = Lately; Page.Reload = () => again = true; Lib.Saves.Changed = () => dirty = true; Lib.Search = Search; Lib.Version = Application.version; if (Lib.GroundMark == "") { var gr = Resources.Load<TextAsset>("ground"); if (gr != null) Lib.Grounds = gr.bytes; } Ctx2D.FontFile = n => File.ReadAllBytes(files + "fonts/" + n + ".ttf");
       Three.OnRender = (s, c) => { scene = s; shown = s.children; camera = c; asked = true; }; Three.Disposed = x => { lock (gone) gone.Add(x); };
       thread = new Thread(Run, 32 << 20) { IsBackground = true, Name = "game" }; thread.Start(); go.Release(); waiting = true; }
     static bool asked;

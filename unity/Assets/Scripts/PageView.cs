@@ -14,7 +14,7 @@ namespace Wisp {
     public static int Redrawn, Quads, Parts; public static double Ms; // for the report: how often the page was drawn, how much is on it, how long it took last
 
     // The game asks for its elements the moment it starts, so the page has to be there before anything else is.
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] public static void Load() { if (Page.Loaded) return; Page.NoKeys = Application.platform == RuntimePlatform.WSAPlayerX64 || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-console") > 0; var f = Resources.Load<TextAsset>("page"); if (f == null) { Debug.LogError("page.bytes is missing: node unity/tools/page.cjs"); return; } Web.Clock = () => time; Page.Load(f.bytes); Resources.UnloadAsset(f); }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] public static void Load() { if (Page.Loaded) return; Page.NoKeys = Application.platform == RuntimePlatform.WSAPlayerX64 || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-console") > 0 || Trial.On && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-pc") < 0; var f = Resources.Load<TextAsset>("page"); if (f == null) { Debug.LogError("page.bytes is missing: node unity/tools/page.cjs"); return; } Web.Clock = () => time; Page.Load(f.bytes); Resources.UnloadAsset(f); }
 
     static void Begin() {
       var o = new GameObject("page"); DontDestroyOnLoad(o); me = o.AddComponent<PageView>(); mat = new Material(Resources.Load<Shader>("Shaders/Page")); mesh = new Mesh { name = "page" }; mesh.MarkDynamic(); list = new CommandBuffer { name = "page" }; one = new MaterialPropertyBlock();

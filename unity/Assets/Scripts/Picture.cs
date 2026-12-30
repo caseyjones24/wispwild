@@ -44,7 +44,7 @@ namespace Wisp {
     // Before Unity draws: when the game asked for nothing this time, the last picture stays.
     public static void Hold() { eye.enabled = asked && target; if (!asked) sun.enabled = false; }
 
-    public static void Bring() { if (!target) return; if (!still || still.width != Screen.width || still.height != Screen.height) { if (still) { still.Release(); Object.Destroy(still); } still = new RenderTexture(Screen.width, Screen.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { filterMode = FilterMode.Bilinear }; still.Create(); asked = true; }
+    public static void Bring() { if (!target) { PageView.Bring(null); return; } if (!still || still.width != Screen.width || still.height != Screen.height) { if (still) { still.Release(); Object.Destroy(still); } still = new RenderTexture(Screen.width, Screen.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { filterMode = FilterMode.Bilinear }; still.Create(); asked = true; }
       if (asked) { asked = false; Finish(still); } PageView.Bring(still); }
 
     static void Finish(RenderTexture to) { int W = wide, H = lines; const RenderTextureFormat F = RenderTextureFormat.RGB111110Float; float tan = Mathf.Tan(eye.fieldOfView * Mathf.Deg2Rad / 2); RenderTexture T(int a, int b, RenderTextureFormat f) { var t = RenderTexture.GetTemporary(Mathf.Max(1, a), Mathf.Max(1, b), 0, f, RenderTextureReadWrite.Linear); t.filterMode = FilterMode.Bilinear; t.wrapMode = TextureWrapMode.Clamp; return t; }
