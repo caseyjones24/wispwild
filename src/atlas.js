@@ -45,7 +45,7 @@ export class Atlas {
     }
     { const q = G.lands?.goals(level); if (q) return q; }
     if (level === 'spire') { const sp = s.spire || {}; row('torches', 'Light the three torches', sp.f1 ? 3 : G.spire.torches.filter((c) => c.lit).length, 3); row('climb', 'Climb the saplings', sp.f3 || G.player.pos.y > G.spire.y0 + 26 ? 1 : 0); row('wheels', 'Turn the three pinwheels', sp.f3 ? 3 : G.spire.wheels.filter((c) => c.lit).length, 3); row('top', 'Clear the crown and open the chest', sp.done ? 1 : 0); return { title: 'The Windward Spire', rows }; }
-    const title = LABEL[level] || I[level]?.name || (level === 'sun' ? 'The Sun' : level);
+    const title = LABEL[level] || I[level]?.name || (level === 'sun' || level === 'shell' ? 'The Sun' : level);
     for (const k of WISP_ON[level] || []) row('wisp:' + k, `Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) ? 1 : 0);
     if (TASK[level]) G.showpiece[level] ? row('lamps', TASK[level], G.showpiece[level].taken ? 1 : 0) : row('lamps', TASK[level], this.lampsDone(level), 3);
     if (level === 'hush') { row('climb', 'Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('hush', 'Defeat the Hush', s.heart3 ? 1 : 0); }
@@ -118,6 +118,7 @@ export class Atlas {
     if (SOLO.includes(lv) && !s[I[lv].flag]) return isle(lv, '', null);
     for (const id of ['rime', 'clock', 'tide']) if (!s[I[id].flag]) return sail(I[id].name);
     { const q = G.story.next(); if (q) return q; }
+    if (lv === 'shell') return G.giant.next();
     if (lv === 'sun') return s.sun?.done ? { t: 'Give the light back', at: G.sun.heart.pos } : null;
     { const q = G.road.next(); if (q && G.story.S.told < 3) return { t: `There's a piece of the sun on ${q.name}`.replace('on The', 'in the').replace('on Morrow', 'at Morrow').replace('on Hollin', 'at Hollin').replace('on Highwick', 'in Highwick'), at: null }; }
     if (G.story.gateOpen()) return { t: 'Sail into the sun', at: G.voyage.ship.visible ? G.voyage.ship.position : null };

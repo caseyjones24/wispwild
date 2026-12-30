@@ -70,7 +70,7 @@ _ = J.Set(J.Get(J.Get(self, N.props, ref S[20]), N.userData, ref S[21]), N.level
 _ = J.M(J.Get(G_7, N.scene, ref S[23]), N.add, ref S[24], J.Get(self, N.props, ref S[25]));
 _ = J.Set(self, N.wood, ref S[26], M_beasts.skin_7(J.O(L0, 0d, 1.6d)));
 _ = J.Set(self, N.clay, ref S[27], M_beasts.skin_7(J.O(L0, 1d, 1.3d)));
-_ = J.Set(self, N.heart, ref S[34], J.O(L1, J.CSN(M_world.P_146_v, default(Val), J.A0().Add(id_8).AddAll(J.Get(o_9, N.heart, ref S[28]))), (J.T(J.Get(J.Get(self, N.S, ref S[29]), N.open, ref S[30])) ? J.Get(o_9, N.R, ref S[31]) : (Val)(0d)), !!J.T(J.Get(J.Get(self, N.S, ref S[32]), N.open, ref S[33]))));
+_ = J.Set(self, N.heart, ref S[34], J.O(L1, J.CSN(M_world.P_147_v, default(Val), J.A0().Add(id_8).AddAll(J.Get(o_9, N.heart, ref S[28]))), (J.T(J.Get(J.Get(self, N.S, ref S[29]), N.open, ref S[30])) ? J.Get(o_9, N.R, ref S[31]) : (Val)(0d)), !!J.T(J.Get(J.Get(self, N.S, ref S[32]), N.open, ref S[33]))));
 return default(Val);
 }
 public static Val Land_6_shards(Val self, Val list_10) { Val M_11 = J.Get(J.Get(self, N.G, ref S[35]), N.missions, ref S[36]);

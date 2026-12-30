@@ -57,9 +57,9 @@ _ = J.Set(self, N.mat, ref S[13], M_shaders.patchLit_16((Val)new Three.MeshLambe
 return default(Val);
 }
 public static Val Cheer_15_won(Val self, Val lv_19, Val at_20) { Val L_21 = J.SetK(J.Get(J.Get(self, N.S, ref S[20]), N.spots, ref S[21]), lv_19, (J.T(out Val t5, J.GetK(J.Get(J.Get(self, N.S, ref S[18]), N.spots, ref S[19]), lv_19)) ? t5 : J.A()));
-Val q_22 = M_world.surfaceAt_136(J.X(at_20, ref S[22]), J.Z(at_20, ref S[23]));
+Val q_22 = M_world.surfaceAt_137(J.X(at_20, ref S[22]), J.Z(at_20, ref S[23]));
 _ = J.M(self, N.show, ref S[24], at_20, 5d);
-if (((((J.T(q_22) && (Math.Abs((J.Yn(q_22, ref S[27]) - J.Yn(at_20, ref S[28]))) < 5d)) && J.Eq(M_world.LEVEL_OF_131(J.Get(q_22, N.id, ref S[29])), lv_19)) && !J.T(M_world.lakeAt_144(J.Xn(at_20, ref S[30]), J.Zn(at_20, ref S[31]), true))) && (J.Len(L_21) < MOST_13))) { _ = J.M(L_21, N.push, ref S[32], J.A(J.N(J.M(J.X(at_20, ref S[33]), N.toFixed, ref S[34], 1d)), J.N(J.M(J.Y(q_22, ref S[35]), N.toFixed, ref S[36], 1d)), J.N(J.M(J.Z(at_20, ref S[37]), N.toFixed, ref S[38], 1d))));
+if (((((J.T(q_22) && (Math.Abs((J.Yn(q_22, ref S[27]) - J.Yn(at_20, ref S[28]))) < 5d)) && J.Eq(M_world.LEVEL_OF_132(J.Get(q_22, N.id, ref S[29])), lv_19)) && !J.T(M_world.lakeAt_145(J.Xn(at_20, ref S[30]), J.Zn(at_20, ref S[31]), true))) && (J.Len(L_21) < MOST_13))) { _ = J.M(L_21, N.push, ref S[32], J.A(J.N(J.M(J.X(at_20, ref S[33]), N.toFixed, ref S[34], 1d)), J.N(J.M(J.Y(q_22, ref S[35]), N.toFixed, ref S[36], 1d)), J.N(J.M(J.Z(at_20, ref S[37]), N.toFixed, ref S[38], 1d))));
 _ = J.M(self, N.bed, ref S[39], lv_19);
 _ = M_fx.burst_22(J.M(v_14, N.set, ref S[40], J.X(at_20, ref S[41]), (J.Yn(q_22, ref S[42]) + 0.5d), J.Z(at_20, ref S[43])), J.O(L1, 40d, 16761056d, 5d, 1.2d, 0.4d, 3d));
 }
@@ -107,7 +107,7 @@ for (; (j_45 < EACH_12); j_45++) { { double a_46 = (r_44() * 6.283d);
 double d_47 = (0.7d + (Math.Sqrt(r_44()) * 3.6d));
 Val fx_48 = J.Add(x_39, (Val)((Lib.Cos(a_46) * d_47)));
 Val fz_49 = J.Add(z_41, (Val)((Lib.Sin(a_46) * d_47)));
-Val s_50 = M_world.surfaceAt_136(fx_48, fz_49);
+Val s_50 = M_world.surfaceAt_137(fx_48, fz_49);
 double sc_51 = (0.75d + (r_44() * 0.6d));
 double tint_52 = Math.Floor((r_44() * 3d));
 double turn_53 = (r_44() * 6.283d);

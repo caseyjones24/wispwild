@@ -9,7 +9,7 @@ public static class M_ui {
 static readonly Site[] S = new Site[309];
 static readonly Lit L0 = new Lit(N.ember, N.gale, N.terra, N.tide);
 static readonly Lit L1 = new Lit(N.name, N.color, N.css);
-static readonly Lit L2 = new Lit(N.s3304_, N.s3305_, N.s3306_, N.s3307_, N.s3308_, N.s3309_);
+static readonly Lit L2 = new Lit(N.s3335_, N.s3336_, N.s3337_, N.s3338_, N.s3339_, N.s3340_);
 static readonly Lit L3 = new Lit(N.name, N.css);
 static readonly Lit L4 = new Lit(N.lines, N.i, N.shown, N.name, N.onDone, N.active, N.t, N.hold);
 static readonly Lit L5 = new Lit(N.dialogueActive, N.skipping, N.calling, N.skipHint, N.endHint, N.endCall, N.skip, N.showHud, N.hearts, N.motes, N.refreshSlots, N.slots, N.sparks, N.dark, N.boss, N.objective, N.call, N.hint, N.prompt, N.banner, N.fadeTo, N.sail, N.sailProgress, N.flash, N.say, N.update, N.loadProgress, N.titleReady, N.titleMenu, N.titleControls, N.hideTitle, N.pause, N.openPause, N.closePause, N.drawPause, N.updatePause, N.error);

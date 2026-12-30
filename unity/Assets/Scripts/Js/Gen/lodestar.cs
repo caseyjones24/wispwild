@@ -103,7 +103,7 @@ double z_49 = (J.Zn(f1_35, ref S[28]) + (Lib.Sin(a_47) * 5.2d));
 Val c_50 = J.C(lv_26, (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.7d, 0.9d, (F1_10 + 1d), 7d), slateM_28));
 _ = J.M(J.Get(c_50, N.position, ref S[29]), N.set, ref S[30], x_48, (y0_25 + ((F1_10 - 1d) / 2d)), z_49);
 _ = J.Set(c_50, N.castShadow, ref S[31], true);
-_ = J.M(M_world.colliders_153, N.push, ref S[32], J.O(L3, x_48, z_49, 0.85d, ((y0_25 + F1_10) - 1.2d)));
+_ = J.M(M_world.colliders_154, N.push, ref S[32], J.O(L3, x_48, z_49, 0.85d, ((y0_25 + F1_10) - 1.2d)));
 } } }
 { Val B_52 = default(Val);
 Val A_53 = default(Val);
@@ -121,7 +121,7 @@ _ = deck_34(n_36, (y0_25 + F2_11), R2_14);
 Val nd_56 = J.C(lv_26, (Val)new Three.Mesh((Val)new Three.CylinderGeometry((NEEDLE_R_16 * 0.7d), NEEDLE_R_16, h_55, 8d), slateM_28));
 _ = J.M(J.Get(nd_56, N.position, ref S[51]), N.set, ref S[52], J.X(n_36, ref S[53]), (y0_25 + (h_55 / 2d)), J.Z(n_36, ref S[54]));
 _ = J.Set(nd_56, N.castShadow, ref S[56], J.Set(nd_56, N.receiveShadow, ref S[55], true));
-_ = J.M(M_world.colliders_153, N.push, ref S[57], J.O(L7, J.X(n_36, ref S[58]), J.Z(n_36, ref S[59]), (NEEDLE_R_16 + 0.1d), (y0_25 + h_55), (y0_25 - 2d)));
+_ = J.M(M_world.colliders_154, N.push, ref S[57], J.O(L7, J.X(n_36, ref S[58]), J.Z(n_36, ref S[59]), (NEEDLE_R_16 + 0.1d), (y0_25 + h_55), (y0_25 - 2d)));
 { Arr t3 = J.It(J.A((F2_11 - 0.6d), (TOP_12 - 0.6d))); for (int it3 = 0; it3 < t3.n; it3++) { Val y_60 = t3.a[it3];
 { Val b_61 = J.C(lv_26, (Val)new Three.Mesh((Val)new Three.CylinderGeometry((NEEDLE_R_16 + 0.15d), (NEEDLE_R_16 + 0.15d), 0.5d, 8d), ironM_30));
 _ = J.M(J.Get(b_61, N.position, ref S[60]), N.set, ref S[61], J.X(n_36, ref S[62]), J.Add((Val)(y0_25), y_60), J.Z(n_36, ref S[63]));

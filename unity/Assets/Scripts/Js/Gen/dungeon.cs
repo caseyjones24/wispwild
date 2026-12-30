@@ -58,16 +58,16 @@ _ = J.Set(self, N.o, ref S[1], o_18);
 _ = J.Set(self, N.key, ref S[3], J.Get(o_18, N.key, ref S[2]));
 _ = J.SetK(J.Get(G_17, N.state, ref S[8]), J.Get(o_18, N.key, ref S[5]), (J.T(out Val t2, J.GetK(J.Get(G_17, N.state, ref S[6]), J.Get(o_18, N.key, ref S[7]))) ? t2 : (Val)J.O0()));
 s_19 = J.Get(G_17, N.scene, ref S[9]);
-Val I_20 = J.M(M_world.ISLANDS_127, N.find, ref S[10], J.F1((_2, i_23) => (Val)(J.Eq(J.Get(i_23, N.id, ref S[11]), J.Get(o_18, N.isle, ref S[12])))));
+Val I_20 = J.M(M_world.ISLANDS_128, N.find, ref S[10], J.F1((_2, i_23) => (Val)(J.Eq(J.Get(i_23, N.id, ref S[11]), J.Get(o_18, N.isle, ref S[12])))));
 Val C_21 = J.Set(self, N.C, ref S[15], (Val)new Three.Vector3(J.Get(I_20, N.cx, ref S[13]), 0d, J.Get(I_20, N.cz, ref S[14])));
-_ = J.Set(C_21, N.y, ref S[19], M_world.groundAt_143(J.Xn(C_21, ref S[16]), J.Zn(C_21, ref S[17]), (J.Gn(I_20, N.cy, ref S[18]) + 10d)));
+_ = J.Set(C_21, N.y, ref S[19], M_world.groundAt_144(J.Xn(C_21, ref S[16]), J.Zn(C_21, ref S[17]), (J.Gn(I_20, N.cy, ref S[18]) + 10d)));
 _ = J.Set(self, N.y0, ref S[21], J.Y(C_21, ref S[20]));
 _ = J.Set(self, N.lv, ref S[27], J.F1((_3, x_24) => { _ = J.Set(J.Get(x_24, N.userData, ref S[24]), N.level, ref S[25], J.Get(o_18, N.level, ref S[23]));
 _ = J.M(s_19, N.add, ref S[26], x_24);
 return x_24;
 }));
 _ = J.Set(self, N.stoneM, ref S[29], M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L0, (J.NN(out Val t4, J.Get(o_18, N.stone, ref S[28])) ? t4 : (Val)(8026762d)), true))));
-Val r_22 = M_grotto.steppingStones_22(G_17, J.M(M_world.ISLANDS_127, N.find, ref S[30], J.F1((_4, i_25) => (Val)(J.Eq(J.Get(i_25, N.id, ref S[31]), J.Get(o_18, N.home, ref S[32]))))), C_21, J.Get(I_20, N.R, ref S[33]), J.Gn(self, N.y0, ref S[34]), J.Get(self, N.lv, ref S[35]), J.Get(self, N.stoneM, ref S[36]));
+Val r_22 = M_grotto.steppingStones_22(G_17, J.M(M_world.ISLANDS_128, N.find, ref S[30], J.F1((_4, i_25) => (Val)(J.Eq(J.Get(i_25, N.id, ref S[31]), J.Get(o_18, N.home, ref S[32]))))), C_21, J.Get(I_20, N.R, ref S[33]), J.Gn(self, N.y0, ref S[34]), J.Get(self, N.lv, ref S[35]), J.Get(self, N.stoneM, ref S[36]));
 _ = J.Set(self, N.from, ref S[38], J.Get(r_22, N.from, ref S[37]));
 _ = J.Set(self, N.dir, ref S[40], J.Get(r_22, N.dir, ref S[39]));
 _ = J.Set(self, N.side, ref S[45], (Val)new Three.Vector3((-J.Zn(J.Get(r_22, N.dir, ref S[41]), ref S[42])), 0d, J.X(J.Get(r_22, N.dir, ref S[43]), ref S[44])));
@@ -102,7 +102,7 @@ double x_41 = (J.Xn(at_34, ref S[85]) + (Lib.Cos(J.N(an_40)) * J.N(r_36)));
 double z_42 = (J.Zn(at_34, ref S[86]) + (Lib.Sin(J.N(an_40)) * J.N(r_36)));
 Val c_43 = J.M(self, N.lv, ref S[87], (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.8d, 1d, J.Add(h_37, (Val)(2d)), 6d), J.Get(self, N.stoneM, ref S[88])));
 _ = J.M(J.Get(c_43, N.position, ref S[89]), N.set, ref S[90], x_41, (J.Gn(self, N.y0, ref S[91]) + (J.N(h_37) / 2d)), z_42);
-_ = J.M(M_world.colliders_153, N.push, ref S[92], J.O(L3, x_41, z_42, 1d, J.Add(J.Add(J.Get(self, N.y0, ref S[93]), h_37), (Val)(1d))));
+_ = J.M(M_world.colliders_154, N.push, ref S[92], J.O(L3, x_41, z_42, 1d, J.Add(J.Add(J.Get(self, N.y0, ref S[93]), h_37), (Val)(1d))));
 } } }
 return default(Val);
 }
@@ -132,7 +132,7 @@ _ = J.M(J.Get(self, N.lid, ref S[127]), N.add, ref S[128], bd_55);
 _ = J.Set(self, N.glow, ref S[129], M_fx.glowSprite_24(band_49, 0.01d, 0.8d));
 _ = J.Set(J.Get(J.Get(self, N.glow, ref S[132]), N.position, ref S[133]), N.y, ref S[134], 1.4d);
 _ = J.M(c_50, N.add, ref S[135], J.Get(self, N.glow, ref S[136]));
-_ = J.M(M_world.colliders_153, N.push, ref S[137], J.O(L5, J.X(at_47, ref S[138]), J.Z(at_47, ref S[139]), 1.1d, (J.Yn(at_47, ref S[140]) + 1.2d), (J.Yn(at_47, ref S[141]) - 1d)));
+_ = J.M(M_world.colliders_154, N.push, ref S[137], J.O(L5, J.X(at_47, ref S[138]), J.Z(at_47, ref S[139]), 1.1d, (J.Yn(at_47, ref S[140]) + 1.2d), (J.Yn(at_47, ref S[141]) - 1d)));
 return default(Val);
 }
 public static Val Dungeon_16_restore(Val self) { if (J.T(J.Get(J.Get(self, N.S, ref S[142]), N.done, ref S[143]))) { _ = J.M(self, N.openChest, ref S[144], true);

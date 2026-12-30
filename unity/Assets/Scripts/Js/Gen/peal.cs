@@ -88,7 +88,7 @@ _ = J.Set(self, N.S, ref S[8], (J.T(out Val t1, J.Get(J.Get(G_39, N.state, ref S
 _ = J.Set(self, N.chain, ref S[9], J.A());
 _ = J.Set(self, N.zip, ref S[10], Val.Null);
 _ = J.Set(self, N.aim, ref S[11], Val.Null);
-c_40 = J.Set(self, N.c, ref S[12], M_world.P_146((Val)("gale"), 0d, 0d, 0d));
+c_40 = J.Set(self, N.c, ref S[12], M_world.P_147((Val)("gale"), 0d, 0d, 0d));
 _ = J.Set(c_40, N.y, ref S[13], 8d);
 _ = J.Set(self, N.bells, ref S[14], J.A());
 mat_41 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L1, true, Three.DoubleSide)));
@@ -193,7 +193,7 @@ _ = M_fx.burst_22(J.Get(b_68, N.pos, ref S[145]), J.O(L4, 40d, 12160255d, 7d, 0.
 _ = J.M(J.Get(self, N.G, ref S[146]), N.save, ref S[147]);
 return default(Val);
 }
-public static Val Peal_24_blocked(Val self, Val a_69, Val q_70) { { Arr t15 = J.It(M_world.CRESTS_80); for (int it15 = 0; it15 < t15.n; it15++) { Val c_71 = t15.a[it15];
+public static Val Peal_24_blocked(Val self, Val a_69, Val q_70) { { Arr t15 = J.It(M_world.CRESTS_81); for (int it15 = 0; it15 < t15.n; it15++) { Val c_71 = t15.a[it15];
 { double x_72 = (J.Xn(J.Get(self, N.c, ref S[148]), ref S[149]) + J.Gn(c_71, N.lx, ref S[150]));
 double z_73 = (J.Zn(J.Get(self, N.c, ref S[151]), ref S[152]) + J.Gn(c_71, N.lz, ref S[153]));
 double top_74 = (J.Yn(J.Get(self, N.c, ref S[154]), ref S[155]) + J.Yn(c_71, ref S[156]));
