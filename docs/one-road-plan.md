@@ -2,6 +2,8 @@
 
 Nothing here is built yet. Change anything you like.
 
+The story itself is in `the-story.md`. Where the two differ, the story is right.
+
 ## The goal, in one line
 
 **The sun broke. Find the 14 big pieces and put it back in the sky.**
@@ -23,7 +25,7 @@ We see that it broke, but not who broke it. That stays the big mystery.
 
 ## So you never lose track
 
-- **Look up.** The broken sun is always in the sky. Each piece you bring back goes into it, and you can see the gap that's left.
+- **Look up.** The broken sun is always in the sky. The pieces you find go into the lighthouse at home, which gets brighter every time. You can see it from anywhere.
 - **One counter:** "Pieces of the sun: 3 of 14."
 - **Every arrival says why you came**, in one sentence.
 - **Somebody always sends you on.** You finish a place knowing where the next piece is and who needs help there.
@@ -77,7 +79,7 @@ You only get one for finishing the big job in a place, and it should be the best
 - You see it long before you reach it: a burning chunk of the sun, as big as you are.
 - When you free it, everything stops. Light rushes out over the land and the colour comes back.
 - The people come out to see it.
-- Then you watch it fly up and lock into the broken sun, and the whole sky gets brighter. It stays that way.
+- Then you carry it home and set it in the lighthouse, and home gets brighter. It stays that way. The pieces only go back into the sun at the very end.
 - No two happen the same way. One you ride out on a flood, one you ring loose, one you win in a storm.
 
 ## The tasks
