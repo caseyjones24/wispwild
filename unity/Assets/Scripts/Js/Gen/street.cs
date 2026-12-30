@@ -30,7 +30,7 @@ public static Val QUAY_21;
 public static Val END_22;
 public static double BACK_23;
 public static readonly Cls Street_24 = new Cls("Street");
-static Arr kept249;
+static Arr kept252;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_15 = default(Val); X_16 = default(double); Z_17 = default(double); UP_18 = default(double); DOWN_19 = default(double); ROOFS_20 = default(Val); QUAY_21 = default(Val); END_22 = default(Val); BACK_23 = default(double); }
@@ -108,7 +108,7 @@ _ = J.Set(q_43, N.z, ref S[40], (J.Zn(q_43, ref S[39]) * n_46));
 return default(Val);
 }), 28d), B_39);
 _ = J.M(s_38, N.add, ref S[41], M_beasts.lathe_11(J.A(J.A((J.N(r_35) * 0.96d), (-0.75d)), J.A((J.N(r_35) * 1.05d), (-0.6d)), J.A((J.N(r_35) * 1.05d), (-0.1d)), J.A((J.N(r_35) * 1d), 0d), J.A(0.02d, 0d)), Val.Null, 28d), K_41);
-{ Arr t6 = (kept249 ??= J.It(J.A((-2.6d), (-5.4d), (-8.6d)))); for (int it6 = 0; it6 < t6.n; it6++) { Val y_47 = t6.a[it6];
+{ Arr t6 = (kept252 ??= J.It(J.A((-2.6d), (-5.4d), (-8.6d)))); for (int it6 = 0; it6 < t6.n; it6++) { Val y_47 = t6.a[it6];
 { if ((J.N(y_47) > (-J.N(h_36)))) { _ = J.M(s_38, N.add, ref S[42], M_beasts.lathe_11(J.A(J.A((J.N(r_35) * (1d + ((-J.N(y_47)) * 0.024d))), (J.N(y_47) - 0.16d)), J.A((J.N(r_35) * (1.04d + ((-J.N(y_47)) * 0.024d))), y_47), J.A((J.N(r_35) * (1d + ((-J.N(y_47)) * 0.024d))), J.Add(y_47, (Val)(0.16d)))), Val.Null, 28d), 3945536d);
 }
 } } }
@@ -244,7 +244,7 @@ public static Val Street_24_next(Val self) { return (J.T(J.Get(self, N.on, ref S
 public static Val Street_24_begin(Val self) { Val G_79 = J.Get(self, N.G, ref S[264]);
 _ = J.Set(self, N.run, ref S[265], 1d);
 _ = J.Set(self, N.front, ref S[267], (J.Zn(QUAY_21, ref S[266]) + 34d));
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
 _ = J.M(G_79, N.shake, ref S[268], 0.8d);
 _ = M_input.rumble_8(1d, 0.8d, 900d);
 _ = J.M(J.Get(G_79, N.ui, ref S[269]), N.call, ref S[270], "Juniper", "The street's sinking! Take the roofs! I'll bring the ship round!", 5d);
@@ -274,8 +274,8 @@ _ = J.Set(pl_82, N.airT, ref S[308], 0.1d);
 _ = J.Set(pl_82, N.cannonT, ref S[309], (T_89 + 0.3d));
 _ = J.Set(pl_82, N.yaw, ref S[314], Lib.Atan2(J.Xn(J.Get(pl_82, N.vel, ref S[310]), ref S[311]), J.Zn(J.Get(pl_82, N.vel, ref S[312]), ref S[313])));
 _ = J.M(pl_82, N.play, ref S[315], "Jump_Start", 0.05d, true, 1.5d);
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 _ = M_input.rumble_8(1d, 0.7d, 350d);
 _ = J.M(G_81, N.shake, ref S[316], 0.5d);
 _ = M_fx.burst_22(J.Get(q_80, N.at, ref S[317]), J.O(L7, 90d, 16752704d, 14d, 1d, 0.9d, 12d));
@@ -294,8 +294,8 @@ bool hit_92 = false;
 { Arr t37 = J.It(J.Get(self, N.roofs, ref S[329])); for (int it37 = 0; it37 < t37.n; it37++) { Val q_93 = t37.a[it37];
 { if (((((J.T(J.Get(q_93, N.at, ref S[330])) && !J.T(J.Get(q_93, N.lit, ref S[331]))) && !J.T(J.Get(q_93, N.sink, ref S[332]))) && (Lib.Hypot((J.Xn(q_93, ref S[337]) - J.Xn(pos_90, ref S[338])), (J.Zn(q_93, ref S[339]) - J.Zn(pos_90, ref S[340]))) < J.N(J.Add(r_91, (Val)(1.7d))))) && (Math.Abs((J.Yn(J.Get(q_93, N.at, ref S[344]), ref S[345]) - J.Yn(pos_90, ref S[346]))) < J.N(J.Add(r_91, (Val)(1.6d)))))) { _ = J.Set(q_93, N.lit, ref S[347], 9d);
 _ = (hit_92 = true);
-_ = M_audio.sfx_20((Val)("burn"), 1d);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(q_93, N.at, ref S[348]), J.O(L7, 50d, 16752704d, 9d, 0.8d, 0.7d, 9d));
 if (!J.T(J.Get(J.Get(self, N.said, ref S[349]), N.lit, ref S[350]))) { _ = J.Set(J.Get(self, N.said, ref S[352]), N.lit, ref S[353], 1d);
 _ = J.M(J.Get(J.Get(self, N.G, ref S[354]), N.ui, ref S[355]), N.call, ref S[356], "Ember", "It's lit! Jump in!", 3d);
@@ -400,7 +400,7 @@ if (J.Eq(J.Get(q_111, N.i, ref S[632]), (Val)(14d))) { _ = J.M(J.Get(G_102, N.ui
 }
 }
 if ((J.Eq(J.Get(q_111, N.kind, ref S[635]), (Val)("c")) && !J.T(J.Get(q_111, N.crack, ref S[636])))) { _ = J.Set(q_111, N.crack, ref S[637], 1.7d);
-_ = M_audio.sfx_20((Val)("clang"), 1d);
+_ = M_audio.sfx_20((Val)("clang"), default(Val));
 _ = J.M(G_102, N.hintOnce, ref S[638], "street-crack", "That roof is going! Keep moving!", 3d);
 }
 }
@@ -458,7 +458,7 @@ public static Val Street_24_drop(Val self, Val q_115) { if (J.T(J.Get(q_115, N.s
 }
 _ = J.Set(q_115, N.sink, ref S[814], 0.001d);
 _ = J.Set(q_115, N.crack, ref S[815], 0d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 if ((Math.Abs((J.Zn(q_115, ref S[821]) - J.Zn(J.Get(J.Get(J.Get(self, N.G, ref S[822]), N.player, ref S[823]), N.pos, ref S[824]), ref S[825]))) < 30d)) { _ = J.M(J.Get(self, N.G, ref S[826]), N.shake, ref S[827], 0.3d);
 _ = M_input.rumble_8(0.6d, 0.3d, 200d);
 }
@@ -470,7 +470,7 @@ Val pl_117 = J.Get(G_116, N.player, ref S[833]);
 Val i_118 = J.Get(self, N.last, ref S[834]);
 _ = J.Set(pl_117, N.iframes, ref S[835], 0d);
 _ = J.M(pl_117, N.hurt, ref S[836], J.M(v_15, N.set, ref S[837], J.X(J.Get(pl_117, N.pos, ref S[838]), ref S[839]), J.Y(self, ref S[840]), J.Z(J.Get(pl_117, N.pos, ref S[841]), ref S[842])), G_116);
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = J.M(J.Get(G_116, N.ui, ref S[843]), N.flash, ref S[844], 0.45d, "#ff7a30");
 _ = M_fx.burst_22(J.Get(pl_117, N.pos, ref S[845]), J.O(L7, 60d, 16747056d, 10d, 0.9d, 0.8d, 8d));
 if ((J.Gn(pl_117, N.hp, ref S[847]) <= 0d)) { return default(Val);
@@ -531,7 +531,7 @@ _ = J.Set(self, N.run, ref S[943], 0d);
 _ = J.M(self, N.clear, ref S[944]);
 _ = J.M(J.Get(G_126, N.voyage, ref S[945]), N.moorAt, ref S[946], "cinder");
 _ = J.Set(J.Get(G_126, N.state, ref S[948]), N.checkpoint, ref S[949], "cinder");
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = J.M(G_126, N.shake, ref S[950], 0.4d);
 _ = J.M(J.Get(G_126, N.ui, ref S[951]), N.banner, ref S[952], "Cinderglass", "The town that couldn't stop", "");
 _ = J.M(J.Get(G_126, N.ui, ref S[953]), N.objective, ref S[954], "Talk to the old woman on the step", 10d);

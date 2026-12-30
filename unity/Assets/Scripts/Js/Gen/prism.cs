@@ -249,7 +249,7 @@ _ = J.M(J.Get(J.Get(c_103, N.arrow, ref S[273]), N.quaternion, ref S[274]), N.se
 }
 if (J.T(quiet_106)) { return default(Val);
 }
-_ = M_audio.sfx_20((J.T(out Val t24, J.GetK(J.O(L1, "brazier", "gust", "splash", "terra"), kind_104)) ? t24 : (Val)("chime")), 1d);
+_ = M_audio.sfx_20((J.T(out Val t24, J.GetK(J.O(L1, "brazier", "gust", "splash", "terra"), kind_104)) ? t24 : (Val)("chime")), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(c_103, N.g, ref S[277]), N.position, ref S[278]), N.clone, ref S[279]), N.setY, ref S[280], (J.Yn(J.Get(J.Get(c_103, N.g, ref S[281]), N.position, ref S[282]), ref S[283]) + 1.6d)), J.O(L15, 40d, col_108, 6d, 0.8d, 0.5d, 3d));
 _ = J.M(J.Get(self, N.G, ref S[284]), N.hintOnce, ref S[285], ("prism-" + J.S(kind_104)), J.GetK(J.O(L1, "An ember crystal: its hot air carries you up.", "A gale crystal blows the way you gusted it. Glide on its wind.", "A tide crystal: ride its spout.", "A stone crystal grows a column and rides up on it."), kind_104), 7d);
 _ = J.M(J.Get(self, N.G, ref S[286]), N.save, ref S[287]);
@@ -266,7 +266,7 @@ if (J.T(quiet_110)) { return default(Val);
 }
 double n_113 = J.Len(J.M(J.Get(S_112, N.lamps, ref S[302]), N.filter, ref S[303], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[304]), N.setProgress, ref S[305], n_113);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.7d, 300d);
 _ = M_fx.burst_22(J.Get(l_109, N.top, ref S[306]), J.O(L15, 70d, 14731519d, 8d, 1d, 0.5d, 3d));
 if ((n_113 < 3d)) { _ = J.M(J.Get(G_111, N.ui, ref S[307]), N.banner, ref S[308], "a prism lamp shines", string.Concat(J.S(n_113), " of 3"), "Its light finds the heart");

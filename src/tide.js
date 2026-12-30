@@ -101,7 +101,7 @@ export class Tide {
     (document.getElementById('hud') || document.body).appendChild(bar); this.bar = bar; this.fill = bar.querySelector('.tfill'); this.lab = bar.querySelector('.tlab');
   }
 
-  restore() { const T = this.G.state.tide; this.shrines.forEach((c, i) => { if (T.shrines[i]) this.sound(c, true); }); this.heart.setProgress(T.shrines.filter(Boolean).length); }
+  restore() { const T = this.G.state.tide; this.shrines.forEach((c, i) => { if (T.shrines[i]) this.sound(c, true); }); this.heart.setProgress(Math.min(this.G.deep?.due ? 2 : 3, T.shrines.filter(Boolean).length)); }
 
   interact(pl) {
     if (this.G.level !== 'tide') return null;
@@ -109,9 +109,10 @@ export class Tide {
     return null;
   }
   sound(c, quiet) {
-    const G = this.G; c.set = true; c.glow.material.opacity = 0.7; c.beacon.visible = false; G.state.tide.shrines[c.i] = 1; const n = G.state.tide.shrines.filter(Boolean).length; this.heart.setProgress(n);
+    const G = this.G; c.set = true; c.glow.material.opacity = 0.7; c.beacon.visible = false; G.state.tide.shrines[c.i] = 1; const n = G.state.tide.shrines.filter(Boolean).length; const ours = !quiet && this.G.deep?.story; this.heart.setProgress(ours ? Math.min(2, n) : n);
     if (quiet) return;
     c.t = 2.5; sfx('horn'); sfx('wisp'); rumble(0.6, 0.5, 400); burst(c.pos.clone().setY(c.pos.y + 1.8), { n: 70, color: 0x9ae8ff, speed: 7, life: 1.3, size: 0.5 });
+    if (ours && G.deep.sounded(n)) return;
     if (n < 3) { G.ui.banner('the conch sounds', `${n} of 3`, 'The sea answers'); G.ui.objective(`Sound the three conch shrines of Tidewell &nbsp; ${n} / 3`, 9); }
     else { G.ui.banner('all three sound', 'The Tide Heart stirs', 'Go to the heart on the dune'); G.ui.objective('Wake the Tide Heart', 14); }
     G.save();
@@ -135,7 +136,7 @@ export class Tide {
     const G = this.G, pl = G.player, here = G.level === 'tide'; this.heart.update(dt, G);
     if (!here) { this.bar.style.display = 'none'; return; }
     // the tide
-    const u = G.time % PERIOD, T = TIDE_T, k = this.tideK(G.time), was = this.phase;
+    const out = !!G.deep?.low, u = out ? 0 : G.time % PERIOD, T = TIDE_T, k = out ? 0 : this.tideK(G.time), was = this.phase;
     this.phase = u < T.low ? 'low' : u < T.low + T.rise ? 'rising' : u < T.low + T.rise + T.high ? 'high' : 'falling';
     this.level = TSEA.low + (TSEA.high - TSEA.low) * k; const sy = this.seaY;
     this.sea.position.y = sy + Math.sin(G.time * 0.9) * 0.04;

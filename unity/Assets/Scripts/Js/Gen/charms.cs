@@ -67,7 +67,7 @@ if (J.T(J.M(w_16, N.includes, ref S[31], k_15))) { _ = J.M(w_16, N.splice, ref S
 }
 _ = J.M(w_16, N.push, ref S[35], k_15);
 }
-_ = M_audio.sfx_20((Val)("ui"), 1d);
+_ = M_audio.sfx_20((Val)("ui"), default(Val));
 _ = J.M(J.Get(self, N.G, ref S[36]), N.applyUpgrades, ref S[37]);
 _ = J.M(self, N.hud, ref S[38]);
 _ = J.M(J.Get(self, N.G, ref S[39]), N.save, ref S[40]);
@@ -114,7 +114,7 @@ return default(Val);
 }
 if ((J.N(J.Set(self, N.grow, ref S[120], J.Add((J.T(out Val t17, J.Get(self, N.grow, ref S[119])) ? t17 : (Val)(0d)), dt_24))) > 40d)) { _ = J.Set(self, N.grow, ref S[121], 0d);
 _ = J.Set(pl_26, N.hp, ref S[123], (J.Gn(pl_26, N.hp, ref S[122]) + 1d));
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(J.Get(self, N.G, ref S[124]), N.ui, ref S[125]), N.hint, ref S[126], "The Seed Charm grows a heart back.", 3d);
 }
 return default(Val);

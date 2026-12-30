@@ -327,7 +327,7 @@ _ = J.Set(J.Get(self, N.gateCol, ref S[364]), N.top, ref S[365], (-1000000000d))
 if (J.T(quiet_155)) { return default(Val);
 }
 _ = M_fx.burst_22(J.M(J.M(J.Get(self, N.gateAt, ref S[366]), N.clone, ref S[367]), N.setY, ref S[368], (J.Yn(J.Get(self, N.gateAt, ref S[369]), ref S[370]) + 1d)), J.O(L11, 40d, 16752704d, 5d, 0.8d, 0.5d, 3d));
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = J.M(J.Get(self, N.W, ref S[371]), N.scare, ref S[372], J.Get(self, N.gateAt, ref S[373]), 6d, 1d);
 _ = J.M(G_156, N.hintOnce, ref S[374], "barn-gate", "Bell is out. Call her to the flagstone under the loft with water, then land on her.", 8d);
 _ = J.M(G_156, N.save, ref S[375]);
@@ -344,7 +344,7 @@ if (J.T(quiet_157)) { _ = J.Set(s_159, N.t, ref S[385], 1d);
 if (!J.T(J.M(M_world.ramps_155, N.includes, ref S[386], J.Get(s_159, N.ramp, ref S[387])))) { _ = J.M(M_world.ramps_155, N.push, ref S[388], J.Get(s_159, N.ramp, ref S[389]));
 }
 } } }
-if (!J.T(quiet_157)) { _ = M_audio.sfx_20((Val)("heart"), 1d);
+if (!J.T(quiet_157)) { _ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.6d, 400d);
 _ = J.M(J.Get(G_158, N.ui, ref S[390]), N.banner, ref S[391], "the Bellwether Barn", "The stair comes down", "Up round the hay tower");
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(self, N.fold, ref S[392]), N.c, ref S[393]), N.clone, ref S[394]), N.setY, ref S[395], (J.Yn(J.Get(J.Get(self, N.fold, ref S[396]), N.c, ref S[397]), ref S[398]) + 1.5d)), J.O(L11, 60d, 16773312d, 7d, 1d, 0.5d, 3d));

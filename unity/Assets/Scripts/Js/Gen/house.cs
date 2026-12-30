@@ -29,11 +29,11 @@ public static double STAND_22;
 public static Val KINDS_23;
 public static readonly Cls House_26 = new Cls("House");
 public static Val v2c_27;
-static Arr kept146;
-static Arr kept147;
-static Arr kept148;
 static Arr kept149;
 static Arr kept150;
+static Arr kept151;
+static Arr kept152;
+static Arr kept153;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_15 = default(Val); a_16 = default(Val); b_17 = default(Val); c_18 = default(Val); UP_19 = default(Val); STAND_22 = default(double); KINDS_23 = default(Val); v2c_27 = default(Val); }
@@ -121,8 +121,8 @@ _ = J.Set(G_115, N.hang, ref S[86], self);
 _ = J.Set(self, N.seat, ref S[87], Val.Null);
 _ = J.M(J.Get(pl_116, N.vel, ref S[88]), N.set, ref S[89], 0d, 0d, 0d);
 _ = J.Set(pl_116, N.pound, ref S[90], 0d);
-_ = M_audio.sfx_20((Val)("pop"), 1d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("pop"), default(Val));
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 if (J.Is1(out Val t2, J.Get(self, N.land, ref S[91])) && J.NN(out Val t3, J.Get(t2, N.onBoard, ref S[92]))) { _ = J.CS(t3, t2, self); }
 if (!J.T(J.Get(J.Get(J.Get(G_115, N.state, ref S[93]), N.seen, ref S[94]), N.house, ref S[95]))) { _ = J.Set(J.Get(J.Get(G_115, N.state, ref S[98]), N.seen, ref S[99]), N.house, ref S[100], 1d);
 _ = J.M(J.Get(G_115, N.ui, ref S[101]), N.hint, ref S[102], "<span class=\"btn a\">A</span> jumps. <span class=\"btn\">B</span> gets off. It has a chimney, too.", 9d);
@@ -139,7 +139,7 @@ if (J.Eq(J.Get(G_118, N.hang, ref S[107]), self)) { _ = J.Set(G_118, N.hang, ref
 _ = J.Set(G_118, N.camOut, ref S[109], 0d);
 if (J.T(hop_117)) { _ = J.M((Val)M_land.Land_6, N.fling, ref S[110], pl_119, (Lib.Sin(J.Gn(self, N.yaw, ref S[111])) * 7d), 8d, (Lib.Cos(J.Gn(self, N.yaw, ref S[112])) * 7d));
 _ = J.Set(pl_119, N.iframes, ref S[114], Lib.Max(J.Gn(pl_119, N.iframes, ref S[113]), 1d));
-_ = M_audio.sfx_20((Val)("jump"), 1d);
+_ = M_audio.sfx_20((Val)("jump"), default(Val));
 }
 return default(Val);
 }
@@ -147,7 +147,7 @@ public static Val House_26_cast(Val self, Val kind_120) { if (!J.T(J.Get(self, N
 }
 Val G_121 = J.Get(self, N.G, ref S[116]);
 if (J.Eq(kind_120, (Val)("gale"))) { _ = J.Set(self, N.run, ref S[117], 3d);
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 return (Val)(true);
 }
 if (J.Eq(kind_120, (Val)("ember"))) { Val p_122 = J.M(self, N.chimney, ref S[118], (Val)new Three.Vector3());
@@ -165,8 +165,8 @@ _ = J.Set(J.Get(s_125, N.userData, ref S[132]), N.global, ref S[133], true);
 _ = J.M(J.Get(G_121, N.scene, ref S[134]), N.add, ref S[135], s_125);
 _ = J.M(J.Get(self, N.balls, ref S[136]), N.push, ref S[137], J.O(L3, p_122, d_124, s_125, 0d));
 _ = J.Set(self, N.dip, ref S[138], 0.7d);
-_ = M_audio.sfx_20((Val)("ember"), 1d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("ember"), default(Val));
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = M_input.rumble_8(0.5d, 0.3d, 120d);
 _ = M_fx.burst_22(p_122, J.O(L4, 26d, 9079444d, 5d, 0.9d, 0.8d, 4d));
 return (Val)(true);
@@ -175,7 +175,7 @@ return (Val)(false);
 }
 public static Val House_26_boom(Val self, Val p_129) { Val G_130 = J.Get(self, N.G, ref S[139]);
 _ = M_fx.burst_22(p_129, J.O(L4, 60d, 16747050d, 12d, 0.7d, 0.8d, 4d));
-_ = M_audio.sfx_20((Val)("terra"), 1d);
+_ = M_audio.sfx_20((Val)("terra"), default(Val));
 _ = J.M(G_130, N.shake, ref S[140], 0.25d);
 _ = J.M(J.Get(G_130, N.spells, ref S[141]), N.fireAt, ref S[142], p_129, 3.6d, 2d, true);
 if (J.Is1(out Val t8, J.Get(self, N.land, ref S[143])) && J.NN(out Val t9, J.Get(t8, N.hitAt, ref S[144]))) { _ = J.CS(t9, t8, p_129, 4.5d, 1d); }
@@ -185,7 +185,7 @@ public static Val House_26_hop(Val self) { if ((J.T(J.Get(self, N.air, ref S[145
 }
 if ((J.N(J.Get(self, N.held, ref S[149])) > 0d)) { _ = J.Set(self, N.held, ref S[151], Lib.Max(0d, (J.N(J.Get(self, N.held, ref S[150])) - 1d)));
 _ = J.Set(self, N.dip, ref S[152], 1.4d);
-_ = M_audio.sfx_20((Val)("hit"), 1d);
+_ = M_audio.sfx_20((Val)("hit"), default(Val));
 _ = M_input.rumble_8(0.6d, 0.4d, 100d);
 if (J.Is1(out Val t10, J.Get(self, N.land, ref S[153])) && J.NN(out Val t11, J.Get(t10, N.freed, ref S[154]))) { _ = J.CS(t11, t10, self); }
 if ((J.N(J.Get(self, N.held, ref S[156])) > 0d)) { return default(Val);
@@ -194,15 +194,15 @@ if ((J.N(J.Get(self, N.held, ref S[156])) > 0d)) { return default(Val);
 _ = J.Set(self, N.air, ref S[157], true);
 _ = J.Set(self, N.vy, ref S[158], 17d);
 _ = J.Set(self, N.dip, ref S[159], 1.2d);
-_ = M_audio.sfx_20((Val)("jump"), 1d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("jump"), default(Val));
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 return default(Val);
 }
 public static Val House_26_stomp(Val self) { Val G_131 = J.Get(self, N.G, ref S[160]);
 Val p_132 = J.Get(self, N.pos, ref S[161]);
 _ = J.Set(self, N.dip, ref S[162], 2.2d);
-_ = M_audio.sfx_20((Val)("land"), 1d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("land"), default(Val));
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 if ((J.T(J.Get(self, N.on, ref S[163])) || (J.N(J.M(p_132, N.distanceTo, ref S[167], J.Get(J.Get(G_131, N.player, ref S[168]), N.pos, ref S[169]))) < 30d))) { _ = J.M(G_131, N.shake, ref S[170], 0.5d);
 _ = M_input.rumble_8(1d, 0.6d, 180d);
 }
@@ -371,7 +371,7 @@ if (!J.T(J.Get(self, N.on, ref S[466]))) { if (((J.T(J.Get(self, N.air, ref S[46
 if (!J.T(J.Get(self, N.air, ref S[474]))) { _ = J.Set(self, N.f, ref S[477], J.Add(J.Get(self, N.f, ref S[475]), (Val)(((J.N(J.Get(self, N.sp, ref S[476])) * J.N(dt_192)) * 0.62d))));
 }
 if (((J.N(J.Get(self, N.sp, ref S[479])) > 1d) && (Math.Floor((J.N(was_195) / Math.PI)) != Math.Floor((J.N(J.Get(self, N.f, ref S[480])) / Math.PI))))) { double near_199 = (J.T(J.Get(self, N.on, ref S[481])) ? 1d : (1d - (J.N(J.M(J.Get(pl_194, N.pos, ref S[482]), N.distanceTo, ref S[483], J.Get(self, N.pos, ref S[484]))) / 40d)));
-if ((near_199 > 0d)) { _ = M_audio.sfx_20((Val)("land"), 1d);
+if ((near_199 > 0d)) { _ = M_audio.sfx_20((Val)("land"), default(Val));
 if (J.T(J.Get(self, N.on, ref S[485]))) { _ = M_input.rumble_8(0.25d, 0.1d, 50d);
 }
 }
@@ -442,12 +442,12 @@ Val box_41(Val x_61, Val y_62, Val z_63, double sx_64, Val sy_65, double sz_66, 
 beam_42 = 5913638d;
 _ = J.M(s_38, N.add, ref S[608], (Val)new Three.BoxGeometry((J.N(w_34) * 2d), h_36, (J.N(d_35) * 2d), 6d, 6d, 6d), J.F1((_20, q_69) => J.M(J.M(o_40, N.set, ref S[609], J.Get(K_33, N.wall, ref S[610])), N.multiplyScalar, ref S[611], (0.86d + ((0.14d * Lib.Sin(((J.Xn(q_69, ref S[612]) * 4d) + (J.Yn(q_69, ref S[613]) * 3d)))) * Lib.Sin((J.Zn(q_69, ref S[614]) * 4d)))))), J.A(0d, (J.N(h_36) / 2d), 0d));
 _ = box_41((Val)(0d), (Val)((-0.12d)), (Val)(0d), ((J.N(w_34) * 2d) + 0.5d), (Val)(0.36d), ((J.N(d_35) * 2d) + 0.5d), (Val)(6965808d), default(Val));
-{ Arr t44 = (kept146 ??= J.It(J.A((-1d), 1d))); for (int it44 = 0; it44 < t44.n; it44++) { Val e_70 = t44.a[it44];
-{ { Arr t45 = (kept147 ??= J.It(J.A((-1d), 1d))); for (int it45 = 0; it45 < t45.n; it45++) { Val f_71 = t45.a[it45];
+{ Arr t44 = (kept149 ??= J.It(J.A((-1d), 1d))); for (int it44 = 0; it44 < t44.n; it44++) { Val e_70 = t44.a[it44];
+{ { Arr t45 = (kept150 ??= J.It(J.A((-1d), 1d))); for (int it45 = 0; it45 < t45.n; it45++) { Val f_71 = t45.a[it45];
 { _ = box_41((Val)((J.N(e_70) * J.N(w_34))), (Val)((J.N(h_36) / 2d)), (Val)((J.N(f_71) * J.N(d_35))), 0.34d, J.Add(h_36, (Val)(0.1d)), 0.34d, (Val)(beam_42), default(Val));
 } } }
 } } }
-{ Arr t46 = (kept148 ??= J.It(J.A((-1d), 1d))); for (int it46 = 0; it46 < t46.n; it46++) { Val f_72 = t46.a[it46];
+{ Arr t46 = (kept151 ??= J.It(J.A((-1d), 1d))); for (int it46 = 0; it46 < t46.n; it46++) { Val f_72 = t46.a[it46];
 { _ = box_41((Val)(0d), h_36, (Val)((J.N(f_72) * J.N(d_35))), ((J.N(w_34) * 2d) + 0.3d), (Val)(0.3d), 0.3d, (Val)(beam_42), default(Val));
 _ = box_41((Val)((J.N(f_72) * J.N(w_34))), h_36, (Val)(0d), 0.3d, (Val)(0.3d), ((J.N(d_35) * 2d) + 0.3d), (Val)(beam_42), default(Val));
 _ = box_41((Val)((J.N(f_72) * J.N(J.Add(w_34, (Val)(0.02d))))), (Val)((J.N(h_36) / 2d)), (Val)(0d), 0.12d, (Val)((J.N(h_36) * 1.05d)), 0.2d, (Val)(beam_42), J.A((0.6d * J.N(f_72)), 0d, 0d));
@@ -461,7 +461,7 @@ _ = J.M(s_38, N.add, ref S[618], gg_44, J.M((Val)new Three.Color(J.Get(K_33, N.w
 double L_45 = (Lib.Hypot(J.N(w_34), J.N(roof_37)) + 0.75d);
 double an_46 = Lib.Atan2(J.N(roof_37), J.N(w_34));
 double rows_47 = Lib.Round((L_45 / 0.42d));
-{ Arr t47 = (kept149 ??= J.It(J.A((-1d), 1d))); for (int it47 = 0; it47 < t47.n; it47++) { Val e_73 = t47.a[it47];
+{ Arr t47 = (kept152 ??= J.It(J.A((-1d), 1d))); for (int it47 = 0; it47 < t47.n; it47++) { Val e_73 = t47.a[it47];
 { { double i_74 = 0d;
 for (; (i_74 < rows_47); i_74++) { { double q_75 = ((i_74 + 0.5d) / rows_47);
 double x_76 = ((J.N(e_73) * J.N(J.Add(w_34, (Val)(0.62d)))) * (1d - q_75));
@@ -486,7 +486,7 @@ _ = box_41((Val)(cx_48), J.Add(cy_50, (Val)(0.25d)), (Val)(cz_49), 1.15d, (Val)(
 _ = J.M(s_38, N.add, ref S[631], (Val)new Three.CylinderGeometry(0.24d, 0.3d, 0.6d, 12d), 12084282d, J.A(cx_48, J.Add(cy_50, (Val)(0.6d)), cz_49));
 _ = box_41((Val)(0d), (Val)(1.1d), J.Add(d_35, (Val)(0.06d)), 1.25d, (Val)(2.2d), 0.16d, J.Get(K_33, N.door, ref S[632]), default(Val));
 _ = box_41((Val)(0d), (Val)(2.3d), J.Add(d_35, (Val)(0.1d)), 1.6d, (Val)(0.2d), 0.26d, (Val)(beam_42), default(Val));
-{ Arr t48 = (kept150 ??= J.It(J.A((-1d), 1d))); for (int it48 = 0; it48 < t48.n; it48++) { Val e_82 = t48.a[it48];
+{ Arr t48 = (kept153 ??= J.It(J.A((-1d), 1d))); for (int it48 = 0; it48 < t48.n; it48++) { Val e_82 = t48.a[it48];
 { _ = box_41((Val)((J.N(e_82) * 0.75d)), (Val)(1.1d), J.Add(d_35, (Val)(0.1d)), 0.2d, (Val)(2.3d), 0.24d, (Val)(beam_42), default(Val));
 } } }
 _ = J.M(s_38, N.add, ref S[633], M_beasts.egg_8(0.09d, 0.09d, 0.09d, Val.Null, 10d, default(Val)), 15253584d, J.A(0.42d, 1.1d, J.Add(d_35, (Val)(0.2d))));

@@ -129,13 +129,13 @@ public static Val Cheer_15_update(Val self, Val dt_54) { { double i_55 = (J.Len(
 for (; (i_55 >= 0d); i_55--) { { Val q_56 = J.At(J.Get(self, N.shells, ref S[84]), i_55);
 if ((J.Set(q_56, N.t, ref S[88], (J.N(J.Get(q_56, N.t, ref S[87])) - J.N(dt_54))) > 0d)) { continue;
 }
-if (J.Eq(J.Get(q_56, N.up, ref S[89]), (Val)(0d))) { _ = M_audio.sfx_20((Val)("jump"), 1d);
+if (J.Eq(J.Get(q_56, N.up, ref S[89]), (Val)(0d))) { _ = M_audio.sfx_20((Val)("jump"), default(Val));
 }
 _ = J.Set(q_56, N.up, ref S[91], J.Add(J.Get(q_56, N.up, ref S[90]), dt_54));
 double y_57 = (J.Yn(q_56, ref S[92]) + ((J.N(J.Get(q_56, N.top, ref S[93])) - J.Yn(q_56, ref S[94])) * Lib.Min(1d, (J.N(J.Get(q_56, N.up, ref S[95])) / 0.8d))));
 _ = M_fx.spawn_19(J.M(v_14, N.set, ref S[96], J.X(q_56, ref S[97]), y_57, J.Z(q_56, ref S[98])), J.O(L3, 0d, (-2d), 0d), J.O(L4, 16771248d, 0.5d, 0.7d));
 if ((J.N(J.Get(q_56, N.up, ref S[100])) >= 0.8d)) { _ = J.M(J.Get(self, N.shells, ref S[101]), N.splice, ref S[102], i_55, 1d);
-_ = M_audio.sfx_20((Val)("pop"), 1d);
+_ = M_audio.sfx_20((Val)("pop"), default(Val));
 _ = M_fx.burst_22(J.M(v_14, N.set, ref S[103], J.X(q_56, ref S[104]), J.Get(q_56, N.top, ref S[105]), J.Z(q_56, ref S[106])), J.O(L5, 60d, J.Get(q_56, N.c, ref S[107]), 11d, 1.5d, 0.9d));
 _ = M_fx.burst_22(v_14, J.O(L5, 16d, 16777215d, 4d, 0.8d, 0.7d));
 }
@@ -152,7 +152,7 @@ if ((((!J.T(g_60) || J.T(J.GetK(J.Get(J.Get(self, N.S, ref S[123]), N.all, ref S
 _ = J.SetK(J.Get(J.Get(self, N.S, ref S[135]), N.all, ref S[136]), lv_59, 1d);
 _ = J.M(self, N.show, ref S[137], J.Get(J.Get(G_58, N.player, ref S[138]), N.pos, ref S[139]), 16d, 18d);
 _ = J.M(J.Get(G_58, N.ui, ref S[140]), N.banner, ref S[141], "everything done", J.Get(g_60, N.title, ref S[142]), "There's nothing left on your list here");
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = J.M(G_58, N.addMotes, ref S[143], 50d);
 _ = J.M(G_58, N.save, ref S[144]);
 return default(Val);

@@ -148,7 +148,7 @@ if ((i_40 >= 0d)) { _ = J.M(M_world.colliders_154, N.splice, ref S[153], i_40, 1
 }
 if (J.T(quiet_39)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.At(J.Get(self, N.buds, ref S[154]), 0d), N.p, ref S[155]), N.clone, ref S[156]), N.setY, ref S[157], (J.Yn(J.Get(J.At(J.Get(self, N.buds, ref S[158]), 0d), N.p, ref S[159]), ref S[160]) + 1d)), J.O(L10, 50d, 16744496d, 5d, 0.9d, 0.5d, 3d));
 _ = J.M(J.Get(self, N.G, ref S[161]), N.hintOnce, ref S[162], "keep-bud", "The bud is free. Water it.", 6d);
 _ = J.M(J.Get(self, N.G, ref S[163]), N.save, ref S[164]);
@@ -158,8 +158,8 @@ public static Val Thornkeep_13_grow(Val self, Val b_41) { if (!J.Eq(J.Get(b_41, 
 }
 _ = J.Set(b_41, N.state, ref S[166], "growing");
 _ = J.Set(b_41, N.grow, ref S[167], 0d);
-_ = M_audio.sfx_20((Val)("tide"), 1d);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("tide"), default(Val));
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 return default(Val);
 }
 public static Val Thornkeep_13_burnVine(Val self, Val b_42) { if ((!J.Eq(J.Get(b_42, N.state, ref S[168]), (Val)("growing")) && !J.Eq(J.Get(b_42, N.state, ref S[169]), (Val)("grown")))) { return default(Val);
@@ -178,7 +178,7 @@ _ = J.Set(b_42, N.leaves, ref S[186], J.A());
 _ = J.Set(b_42, N.plats, ref S[187], J.A());
 _ = J.Set(b_42, N.vine, ref S[188], Val.Null);
 _ = J.Set(b_42, N.state, ref S[189], "bud");
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(b_42, N.p, ref S[190]), N.clone, ref S[191]), N.setY, ref S[192], (J.Yn(J.Get(b_42, N.p, ref S[193]), ref S[194]) + 4d)), J.O(L10, 40d, 16744496d, 5d, 0.8d, 0.5d, 3d));
 return default(Val);
 }
@@ -206,7 +206,7 @@ bool hit_57 = false;
 Val b0_58 = J.At(J.Get(self, N.buds, ref S[237]), 0d);
 if (((!J.T(J.Get(J.Get(self, N.S, ref S[238]), N.thorns, ref S[239])) && (Lib.Hypot((J.Xn(pos_55, ref S[246]) - J.Xn(J.Get(b0_58, N.p, ref S[247]), ref S[248])), (J.Zn(pos_55, ref S[249]) - J.Zn(J.Get(b0_58, N.p, ref S[250]), ref S[251]))) < J.N(J.Add(r_56, (Val)(1.9d))))) && (Math.Abs(((J.Yn(pos_55, ref S[255]) - J.Yn(J.Get(b0_58, N.p, ref S[256]), ref S[257])) - 1d)) < 2.5d))) { _ = (hit_57 = true);
 if ((J.N(J.Set(self, N.thornHp, ref S[261], J.Gn(self, N.thornHp, ref S[260]) - 1d)) <= 0d)) { _ = J.M(self, N.burnThorns, ref S[262]);
-} else { _ = M_audio.sfx_20((Val)("burn"), 1d);
+} else { _ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(pos_55, J.O(L11, 16d, 16744496d, 4d, 0.6d, 0.4d));
 }
 }
@@ -241,7 +241,7 @@ Val pf_68 = J.Get(self, N.puff, ref S[314]);
 double d_69 = Lib.Hypot((J.Xn(J.Get(pf_68, N.p, ref S[315]), ref S[316]) - J.Xn(J.Get(pl_66, N.pos, ref S[317]), ref S[318])), (J.Zn(J.Get(pf_68, N.p, ref S[319]), ref S[320]) - J.Zn(J.Get(pl_66, N.pos, ref S[321]), ref S[322])));
 if ((((d_69 > 9d) || (Math.Abs((J.Yn(J.Get(pf_68, N.p, ref S[327]), ref S[328]) - J.Yn(J.Get(pl_66, N.pos, ref S[329]), ref S[330]))) > 3.5d)) || (J.N(J.Get(pf_68, N.t, ref S[332])) > 0d))) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 _ = J.Set(pf_68, N.t, ref S[333], 3d);
 double fx_70 = J.Xn(f_67, ref S[334]);
 double fz_71 = J.Zn(f_67, ref S[335]);
@@ -308,7 +308,7 @@ _ = J.M(J.Get(J.Get(sd_90, N.o, ref S[472]), N.position, ref S[473]), N.copy, re
 if (((J.Eq(J.Get(b2_87, N.state, ref S[476]), (Val)("soil")) && (Lib.Hypot((J.Xn(J.Get(sd_90, N.p, ref S[485]), ref S[486]) - J.Xn(J.Get(b2_87, N.p, ref S[487]), ref S[488])), (J.Zn(J.Get(sd_90, N.p, ref S[489]), ref S[490]) - J.Zn(J.Get(b2_87, N.p, ref S[491]), ref S[492]))) < 2.2d)) && (Math.Abs((J.Yn(J.Get(sd_90, N.p, ref S[497]), ref S[498]) - J.Yn(J.Get(b2_87, N.p, ref S[499]), ref S[500]))) < 3d))) { _ = J.Set(b2_87, N.state, ref S[501], "bud");
 _ = J.Set(J.Get(self, N.S, ref S[503]), N.planted, ref S[504], 1d);
 _ = J.Set(sd_90, N.life, ref S[505], 0d);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = M_fx.burst_22(J.Get(b2_87, N.p, ref S[506]), J.O(L10, 24d, 10157930d, 3d, 0.7d, 0.4d, 2d));
 _ = J.M(J.Get(G_85, N.ui, ref S[507]), N.hint, ref S[508], "A seed takes root in the pot. Water it.", 5d);
 _ = J.M(G_85, N.save, ref S[509]);

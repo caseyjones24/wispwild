@@ -177,7 +177,7 @@ _ = J.Set(self, N.placing, ref S[226], J.O(L3, 0d, n_108, done_105, !J.T(J.Get(J
 _ = J.Set(J.Get(self, N.piece, ref S[228]), N.visible, ref S[229], true);
 _ = J.M(J.Get(G_106, N.ui, ref S[230]), N.showHud, ref S[231], false);
 _ = J.M(J.Get(G_106, N.ui, ref S[232]), N.prompt, ref S[233], Val.Null);
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = J.M(pl_107, N.oneShot, ref S[234], "Spellcast_Raise", 1.4d);
 double f_109 = Lib.Atan2((J.Xn(J.Get(self, N.at, ref S[235]), ref S[236]) - J.Xn(J.Get(pl_107, N.pos, ref S[237]), ref S[238])), (J.Zn(J.Get(self, N.at, ref S[239]), ref S[240]) - J.Zn(J.Get(pl_107, N.pos, ref S[241]), ref S[242])));
 _ = J.Set(pl_107, N.yaw, ref S[243], f_109);
@@ -203,8 +203,8 @@ if ((Lib.Random() < (J.N(dt_110) * 50d))) { _ = M_fx.spawn_19(J.Get(J.Get(self, 
 if ((k_116 == 1d)) { _ = J.Set(Q_111, N.lit, ref S[284], 1d);
 _ = J.Set(J.Get(self, N.piece, ref S[286]), N.visible, ref S[287], false);
 _ = J.Set(J.Tmp(out Val t52, J.Get(self, N.S, ref S[288])), N.placed, ref S[291], J.Add(J.Get(t52, N.placed, ref S[289]), J.Get(Q_111, N.n, ref S[290])));
-_ = M_audio.sfx_20((Val)("heart"), 1d);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_input.rumble_8(0.9d, 0.7d, 500d);
 _ = J.M(G_112, N.shake, ref S[292], 0.4d);
 _ = M_fx.burst_22(J.Get(self, N.top, ref S[293]), J.O(L7, 130d, 16767370d, 14d, 1.6d, 0.8d));
@@ -279,13 +279,13 @@ if ((((Lib.Hypot((J.Xn(J.Get(pl_135, N.pos, ref S[391]), ref S[392]) - J.Xn(J.Ge
 return default(Val);
 }
 if (!J.T(J.GetK(J.Get(J.Get(self, N.S, ref S[409]), N.rest, ref S[410]), J.Get(L_136, N.isle, ref S[411])))) { _ = J.SetK(J.Get(J.Get(self, N.S, ref S[415]), N.rest, ref S[416]), J.Get(L_136, N.isle, ref S[414]), 1d);
-_ = M_audio.sfx_20((Val)("spark"), 1d);
+_ = M_audio.sfx_20((Val)("spark"), default(Val));
 _ = J.M(G_134, N.hintOnce, ref S[417], "lamp", "Rest by a lamp to get your hearts back. If you faint, you'll wake up here.", 8d);
 _ = J.M(G_134, N.save, ref S[418]);
 }
 if (((J.Gn(pl_135, N.hp, ref S[421]) < J.Gn(pl_135, N.maxHp, ref S[422])) && (J.N(J.Set(L_136, N.heal, ref S[426], J.Add(J.Get(L_136, N.heal, ref S[425]), dt_133))) > 1.3d))) { _ = J.Set(L_136, N.heal, ref S[427], 0d);
 _ = J.Set(pl_135, N.hp, ref S[429], (J.Gn(pl_135, N.hp, ref S[428]) + 1d));
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(pl_135, N.pos, ref S[430]), N.clone, ref S[431]), N.setY, ref S[432], (J.Yn(J.Get(pl_135, N.pos, ref S[433]), ref S[434]) + 1d)), J.O(L12, 14d, 16767370d, 2d, 0.9d, 0.3d, 2d));
 }
 return default(Val);
@@ -341,7 +341,7 @@ Val D_152 = J.Get(S_151, N.said, ref S[490]);
 Val say_153(Val list_156, Val done_157) => J.M(J.Get(G_150, N.story, ref S[491]), N.scene, ref S[492], list_156, done_157);
 Val n_154 = J.Set(D_152, N.lark, ref S[494], J.Add((J.T(out Val t68, J.Get(D_152, N.lark, ref S[493])) ? t68 : (Val)(0d)), (Val)(1d)));
 if ((J.Eq(J.Get(self, N.larkAt, ref S[495]), (Val)("wick")) && !J.T(J.Get(S_151, N.lantern, ref S[496])))) { return say_153(J.A(J.A("lark", "There you are. You held off the whole dark with one bonfire. I'd have paid to see that."), J.A("ember", "We're keeping the pieces in the lighthouse! All of them!"), J.A("lark", "Are you? Then you'll want a good lantern up there. I've got a spare.", "It's an old one, but it's never gone out on me.")), J.F0((_39) => { _ = J.Set(S_151, N.lantern, ref S[497], 1d);
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = J.M(J.Get(G_150, N.ui, ref S[498]), N.objective, ref S[499], "Hang Lark's lantern in the lighthouse at home", 9d);
 _ = J.M(G_150, N.save, ref S[500]);
 return default(Val);
@@ -371,7 +371,7 @@ bool e_164(string k_170, Val on_171, string text_172, string who_173) { if ((J.T
 _ = J.SetK(D_161, k_170, 1d);
 _ = J.Set(self, N.callT, ref S[528], 7d);
 _ = J.M(J.Get(G_159, N.ui, ref S[529]), N.call, ref S[530], who_173, text_172);
-_ = M_audio.sfx_20((Val)("talk"), 1d);
+_ = M_audio.sfx_20((Val)("talk"), default(Val));
 _ = J.M(G_159, N.save, ref S[531]);
 return true;
 }
@@ -422,7 +422,7 @@ if ((J.N(J.M(self, N.waiting, ref S[677])) > 0d)) { return J.O(L13, string.Conca
 }
 if (J.Eq(J.Get(J.Get(self, N.S, ref S[682]), N.lantern, ref S[683]), (Val)(1d))) { return J.O(L13, "<span class=\"btn x\">X</span> Hang up Lark's lantern", J.F0((_56) => { _ = J.Set(J.Get(self, N.S, ref S[685]), N.lantern, ref S[686], 2d);
 _ = J.Set(J.Get(self, N.spare, ref S[688]), N.visible, ref S[689], true);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(J.Get(self, N.spare, ref S[690]), N.position, ref S[691]), J.O(L7, 40d, 14674687d, 4d, 1d, 0.4d));
 _ = J.M(G_180, N.save, ref S[692]);
 _ = J.M(J.Get(G_180, N.ui, ref S[693]), N.call, ref S[694], "Sable", "That's a nice one. It looks right up there.", 5d);

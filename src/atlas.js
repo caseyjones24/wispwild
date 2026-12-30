@@ -1,6 +1,6 @@
 // The map (View button or d-pad up, M or Tab) and the on-screen checklist of the current isle's goals.
 // It only reads game state; nothing here changes the game.
-import { PAGES } from './story.js';
+import { LETTERS } from './letters.js';
 import { clueFor } from './clues.js';
 import { ISLANDS, ROADS, LEVEL_OF, CINDER_ISLES, SOLO, worldKey, surfaceAt } from './world.js';
 import { sfx } from './audio.js';
@@ -50,7 +50,7 @@ export class Atlas {
     if (TASK[level]) G.showpiece[level] ? row('lamps', TASK[level], G.showpiece[level].taken ? 1 : 0) : row('lamps', TASK[level], this.lampsDone(level), 3);
     if (level === 'hush') { row('climb', 'Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('hush', 'Defeat the Hush', s.heart3 ? 1 : 0); }
     else if (I[level]?.flag) row('heart', 'Wake the heartstone', s[I[level].flag] ? 1 : 0);
-    const gd = G.guardians?.all.find((g) => g.isle === level); if (gd) row('guard', s[I[level].flag] || gd.dead ? `Defeat ${gd.name}` : `Or call out ${gd.name}`, gd.dead ? 1 : 0); if (G.story && s[I[level]?.flag] && PAGES[level]) row('page', 'Read the page by the heartstone', G.story.S.pages[level] ? 1 : 0);
+    const gd = G.guardians?.all.find((g) => g.isle === level); if (gd && !G.cold?.tells(level)) row('guard', s[I[level].flag] || gd.dead ? `Defeat ${gd.name}` : `Or call out ${gd.name}`, gd.dead ? 1 : 0); if (G.story && LETTERS[level] && (G.story.pageAt(level) || G.story.S.pages[level])) row('page', 'Read the letter by the heartstone', G.story.S.pages[level] ? 1 : 0);
     if (level === 'dusk' && !G.glim.taken) row('lights', 'Lights with you', Math.min(G.kin.a.dusk?.with ? 100 : 89, G.glim.n), G.kin.a.dusk?.with ? 100 : 89);
     if (level === 'mist' && s.heart2) row('go:reed', 'Find where the fish came from', s.reed?.met ? 1 : 0);
     if (level === 'gale' && s.heart4) row('go:down', 'Find out who\'s calling from the hills', s.down?.met ? 1 : 0);

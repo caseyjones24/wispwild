@@ -32,10 +32,10 @@ public static double EASE_17;
 public static Val v3_18;
 public static Val v4_19;
 public static readonly Cls Waterstair_20 = new Cls("Waterstair");
-static Arr kept281;
-static Arr kept282;
-static Arr kept283;
-static Arr kept284;
+static Arr kept285;
+static Arr kept286;
+static Arr kept287;
+static Arr kept288;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; F1_11 = default(double); F2_12 = default(double); TOP_13 = default(double); LOCK_H_14 = default(double); STEAM_T_15 = default(double); LIFT_Q_16 = default(double); EASE_17 = default(double); v3_18 = default(Val); v4_19 = default(Val); }
@@ -101,7 +101,7 @@ double h_54 = (J.Yn(p_52, ref S[14]) - y0_23);
 Val col_55 = J.M(self, N.lv, ref S[15], (Val)new Three.Mesh((Val)new Three.CylinderGeometry(1.1d, 1.5d, h_54, 8d), stoneM_29));
 _ = J.M(J.M(J.Get(col_55, N.position, ref S[16]), N.copy, ref S[17], p_52), N.setY, ref S[18], ((J.Yn(p_52, ref S[19]) - (h_54 / 2d)) - 0.6d));
 _ = J.Set(col_55, N.castShadow, ref S[20], true);
-{ Arr t1 = (kept281 ??= J.It(J.A(0.12d, 0.5d))); for (int it1 = 0; it1 < t1.n; it1++) { Val t_56 = t1.a[it1];
+{ Arr t1 = (kept285 ??= J.It(J.A(0.12d, 0.5d))); for (int it1 = 0; it1 < t1.n; it1++) { Val t_56 = t1.a[it1];
 { Val band_57 = J.M(self, N.lv, ref S[21], (Val)new Three.Mesh((Val)new Three.CylinderGeometry(((1.5d - (J.N(t_56) * 0.4d)) + 0.06d), ((1.5d - (J.N(t_56) * 0.4d)) + 0.1d), 1.2d, 8d), mossM_31));
 _ = J.M(J.M(J.Get(band_57, N.position, ref S[22]), N.copy, ref S[23], p_52), N.setY, ref S[24], (y0_23 + (h_54 * J.N(t_56))));
 } } }
@@ -146,7 +146,7 @@ Val B_76 = J.At(ps_68, (k_74 + 1d));
 double len_77 = Lib.Hypot((J.Xn(B_76, ref S[74]) - J.Xn(A_75, ref S[75])), (J.Zn(B_76, ref S[76]) - J.Zn(A_75, ref S[77])));
 double yaw_78 = Lib.Atan2((J.Xn(B_76, ref S[78]) - J.Xn(A_75, ref S[79])), (J.Zn(B_76, ref S[80]) - J.Zn(A_75, ref S[81])));
 Val mid_79 = J.M(J.M(A_75, N.clone, ref S[82]), N.lerp, ref S[83], B_76, 0.5d);
-{ Arr t6 = (kept282 ??= J.It(J.A(J.A(2d, 0.3d, (-0.1d)), J.A(0.3d, 0.62d, 0.25d)))); for (int it6 = 0; it6 < t6.n; it6++) { Val sx_81 = J.At(t6.a[it6], 0d);
+{ Arr t6 = (kept286 ??= J.It(J.A(J.A(2d, 0.3d, (-0.1d)), J.A(0.3d, 0.62d, 0.25d)))); for (int it6 = 0; it6 < t6.n; it6++) { Val sx_81 = J.At(t6.a[it6], 0d);
 Val h_82 = J.At(t6.a[it6], 1d);
 Val y_83 = J.At(t6.a[it6], 2d);
 { { Arr t7 = J.It(((J.N(sx_81) < 1d) ? J.A((-0.84d), 0.84d) : J.A(0d))); for (int it7 = 0; it7 < t7.n; it7++) { Val off_84 = t7.a[it7];
@@ -247,7 +247,7 @@ Val g_111 = J.M(self, N.lv, ref S[257], (Val)new Three.Group());
 _ = J.M(J.Get(g_111, N.position, ref S[258]), N.copy, ref S[259], p_109);
 _ = J.Set(J.Get(g_111, N.rotation, ref S[261]), N.y, ref S[262], yaw_110);
 _ = J.Set(self, N.gateAt, ref S[263], p_109);
-{ Arr t19 = (kept283 ??= J.It(J.A((-1d), 1d))); for (int it19 = 0; it19 < t19.n; it19++) { Val sd_114 = t19.a[it19];
+{ Arr t19 = (kept287 ??= J.It(J.A((-1d), 1d))); for (int it19 = 0; it19 < t19.n; it19++) { Val sd_114 = t19.a[it19];
 { Val post_115 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.35d, 2.2d, 0.35d), woodM_28);
 _ = J.M(J.Get(post_115, N.position, ref S[264]), N.set, ref S[265], (J.N(sd_114) * 1.1d), 1.1d, 0d);
 _ = J.M(g_111, N.add, ref S[266], post_115);
@@ -292,7 +292,7 @@ _ = J.M(J.Get(pad_121, N.position, ref S[336]), N.set, ref S[337], (Lib.Cos(a_12
 _ = J.Set(J.Get(pad_121, N.rotation, ref S[339]), N.z, ref S[340], a_120);
 _ = J.M(J.Get(self, N.wheel, ref S[341]), N.add, ref S[342], pad_121);
 } } }
-{ Arr t24 = (kept284 ??= J.It(J.A((-1d), 1d))); for (int it24 = 0; it24 < t24.n; it24++) { Val sd_122 = t24.a[it24];
+{ Arr t24 = (kept288 ??= J.It(J.A((-1d), 1d))); for (int it24 = 0; it24 < t24.n; it24++) { Val sd_122 = t24.a[it24];
 { Val post_123 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.3d, 2.2d, 0.3d), darkM_30);
 _ = J.M(J.Get(post_123, N.position, ref S[343]), N.set, ref S[344], 0d, 1.1d, (J.N(sd_122) * 0.7d));
 _ = J.M(g_118, N.add, ref S[345], post_123);
@@ -391,7 +391,7 @@ public static Val Waterstair_20_fireAt(Val self, Val pos_156, Val r_157) { if (!
 Val c_158 = J.Get(self, N.poolC, ref S[548]);
 if (((((J.Gn(self, N.poolLevel, ref S[550]) > 0.6d) && (J.Gn(self, N.steamT, ref S[552]) <= 0d)) && (Lib.Hypot((J.Xn(pos_156, ref S[557]) - J.Xn(c_158, ref S[558])), (J.Zn(pos_156, ref S[559]) - J.Zn(c_158, ref S[560]))) < J.N(J.Add((Val)(2.2d), r_157)))) && (Math.Abs((J.Yn(pos_156, ref S[563]) - J.Yn(c_158, ref S[564]))) < 2.5d))) { _ = J.Set(self, N.steamT, ref S[565], STEAM_T_15);
 _ = J.Set(self, N.poolLevel, ref S[566], 0.4d);
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_audio.sfx_20((Val)("splash"), 0.5d);
 _ = M_fx.burst_22(J.M(J.M(c_158, N.clone, ref S[567]), N.setY, ref S[568], (J.Yn(c_158, ref S[569]) + 1d)), J.O(L12, 60d, 15791352d, 6d, 1.4d, 0.9d, 6d));
 _ = J.M(J.Get(self, N.G, ref S[570]), N.hintOnce, ref S[571], "wstair-steam", "Steam! Ride it up.", 5d);
@@ -406,7 +406,7 @@ double dx_162 = (J.Xn(g_161, ref S[574]) - J.Xn(J.Get(pl_159, N.pos, ref S[575])
 double dz_163 = (J.Zn(g_161, ref S[577]) - J.Zn(J.Get(pl_159, N.pos, ref S[578]), ref S[579]));
 double d_164 = Lib.Hypot(dx_162, dz_163);
 if ((((d_164 < 8d) && (Math.Abs((J.Yn(g_161, ref S[583]) - J.Yn(J.Get(pl_159, N.pos, ref S[584]), ref S[585]))) < 4d)) && ((((dx_162 * J.Xn(f_160, ref S[588])) + (dz_163 * J.Zn(f_160, ref S[589]))) / (J.T(out double t38, d_164) ? t38 : 1d)) > 0.5d))) { _ = J.Set(J.Get(self, N.S, ref S[593]), N.gate, ref S[594], (J.T(J.Get(J.Get(self, N.S, ref S[591]), N.gate, ref S[592])) ? 0d : 1d));
-_ = M_audio.sfx_20((Val)("clang"), 1d);
+_ = M_audio.sfx_20((Val)("clang"), default(Val));
 _ = J.M(J.Get(J.Get(self, N.G, ref S[595]), N.ui, ref S[596]), N.hint, ref S[597], (J.T(J.Get(J.Get(self, N.S, ref S[598]), N.gate, ref S[599])) ? "The sluice gate swings open" : "The sluice gate swings shut"), 2.5d);
 _ = J.M(J.Get(self, N.G, ref S[600]), N.save, ref S[601]);
 }

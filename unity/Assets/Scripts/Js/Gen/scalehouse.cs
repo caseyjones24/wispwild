@@ -97,7 +97,7 @@ _ = J.M(J.Get(J.Get(self, N.dropM, ref S[133]), N.position, ref S[134]), N.set, 
 if ((J.N(J.Get(self, N.fall, ref S[139])) >= 1d)) { _ = J.Set(self, N.fall, ref S[140], (-1d));
 _ = J.Set(J.Get(self, N.dropM, ref S[142]), N.visible, ref S[143], false);
 if ((J.N(J.At(J.Get(D_32, N.water, ref S[145]), 0d)) < 3d)) { _ = (J.N(J.SetK(J.Tmp(out Val t6, J.Get(D_32, N.water, ref S[146])), J.Tmp(out double t7, 0d), J.N(J.GetK(t6, t7)) + 1d)) - 1d);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(q_33, N.clone, ref S[147]), N.setY, ref S[148], (J.Yn(q_33, ref S[149]) + 0.3d)), J.O(L8, 12d, 9097471d, 3d, 0.4d, 0.3d));
 }
 }

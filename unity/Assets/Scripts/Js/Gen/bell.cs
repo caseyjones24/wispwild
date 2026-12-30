@@ -96,12 +96,12 @@ Val B_38 = J.Get(G_37, N.bub, ref S[74]);
 if (!J.T(B_38)) { return default(Val);
 }
 if ((J.T(J.Get(self, N.held, ref S[75])) && !J.T(J.M(J.Get(B_38, N.bubbles, ref S[76]), N.includes, ref S[77], J.Get(self, N.held, ref S[78]))))) { _ = J.Set(self, N.held, ref S[79], Val.Null);
-_ = M_audio.sfx_20((Val)("pop"), 1d);
+_ = M_audio.sfx_20((Val)("pop"), default(Val));
 }
 if (!J.T(J.Get(self, N.held, ref S[80]))) { { Arr t2 = J.It(J.Get(B_38, N.bubbles, ref S[81])); for (int it2 = 0; it2 < t2.n; it2++) { Val b_40 = t2.a[it2];
 { if ((J.N(J.M(J.Get(b_40, N.pos, ref S[85]), N.distanceTo, ref S[86], J.Get(self, N.cradle, ref S[87]))) < 1.6d)) { _ = J.Set(self, N.held, ref S[88], b_40);
 _ = J.Set(b_40, N.held, ref S[91], J.M(J.Get(self, N.cradle, ref S[89]), N.clone, ref S[90]));
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = M_fx.burst_22(J.Get(self, N.cradle, ref S[92]), J.O(L7, 30d, 16754880d, 4d, 0.6d, 0.4d));
 _ = J.M(G_37, N.hintOnce, ref S[93], "bell-cradle", "The cradle holds the bubble: the coral stair stands.", 6d);
 break;

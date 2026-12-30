@@ -209,14 +209,14 @@ return default(Val);
 public static Val Oak_20_douse(Val self) { Val G_98 = J.Get(self, N.G, ref S[167]);
 _ = J.M(J.Get(self, N.braz, ref S[168]), N.snuff, ref S[169]);
 _ = J.Set(self, N.douseT, ref S[170], DOUSE_T_18);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(J.Get(J.Get(self, N.braz, ref S[171]), N.top, ref S[172]), N.clone, ref S[173]), J.O(L9, 30d, 14215408d, 4d, 0.8d, 0.6d, 2d));
 _ = J.M(G_98, N.hintOnce, ref S[174], "oak-doused", "The brazier is out, for a while. Its heat no longer withers the liana.", 7d);
 return default(Val);
 }
 public static Val Oak_20_relight(Val self) { _ = J.Set(self, N.douseT, ref S[175], 0d);
 _ = J.M(J.Get(self, N.braz, ref S[176]), N.light, ref S[177], J.Get(self, N.G, ref S[178]), true);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.M(J.Get(J.Get(self, N.braz, ref S[179]), N.top, ref S[180]), N.clone, ref S[181]), J.O(L9, 30d, 16751184d, 5d, 0.8d, 0.5d, 2d));
 return default(Val);
 }

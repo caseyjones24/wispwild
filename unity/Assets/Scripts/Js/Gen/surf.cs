@@ -452,7 +452,7 @@ Val on_190 = (J.T(out Val t43, (J.T(out Val t44, w_189) ? (Val)((J.N(s_187) > (J
 _ = J.Set(ch_186, N.wet, ref S[439], J.O(L14, (J.T(on_190) ? Lib.Max(J.N(J.Get(w_189, N.a, ref S[436])), (J.N(s_187) - 40d)) : (J.N(s_187) - 3d)), Lib.Min((J.Gn(ch_186, N.len, ref S[437]) + 1d), J.N(J.Add(s_187, (Val)(REACH_21)))), Lib.Max(J.N((J.T(on_190) ? J.Get(w_189, N.head, ref S[438]) : (Val)(0d))), J.N((J.T(now_188) ? J.Add(s_187, (Val)(26d)) : J.Add(s_187, (Val)(3d))))), WET_T_22));
 if (J.Gt(J.Get(J.Get(ch_186, N.wet, ref S[444]), N.head, ref S[445]), J.Get(J.Get(ch_186, N.wet, ref S[446]), N.b, ref S[447]))) { _ = J.Set(J.Get(ch_186, N.wet, ref S[451]), N.b, ref S[452], J.Get(J.Get(ch_186, N.wet, ref S[449]), N.head, ref S[450]));
 }
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 return default(Val);
 }
 public static Val Surf_35_waterAt(Val self, Val pos_191, Val r_192) { Val G_193 = J.Get(self, N.G, ref S[453]);
@@ -521,7 +521,7 @@ _ = J.Set(self, N.cur, ref S[565], J.O(L16, ch_208, s_209, lat_210, sp_211));
 _ = J.Set(self, N.hop, ref S[566], Val.Null);
 _ = J.Set(G_212, N.hang, ref S[567], self);
 _ = J.Set(self, N.last, ref S[568], Val.Null);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_input.rumble_8(0.3d, 0.3d, 120d);
 return default(Val);
 }
@@ -542,7 +542,7 @@ _ = J.M(self, N.off, ref S[584]);
 _ = J.M(J.Get(pl_217, N.vel, ref S[585]), N.set, ref S[586], ((J.Xn(d_219, ref S[587]) * J.N(J.Get(r_218, N.v, ref S[588]))) * J.N(k_215)), Lib.Max(J.N(vy_214), J.N(J.Add(vy_214, (Val)(((J.Yn(d_219, ref S[589]) * J.N(J.Get(r_218, N.v, ref S[590]))) * 0.6d))))), ((J.Zn(d_219, ref S[591]) * J.N(J.Get(r_218, N.v, ref S[592]))) * J.N(k_215)));
 _ = J.Set(self, N.hop, ref S[595], J.O(L17, J.Get(r_218, N.ch, ref S[593]), (J.N(J.Get(r_218, N.v, ref S[594])) * J.N(k_215))));
 _ = Lib.Object_assign(pl_217, J.O(L18, false, Val.Null, true, 0d, false, 0d, false, false, 0.05d, 0d, 0d, false, (J.N(J.Get(r_218, N.v, ref S[596])) * J.N(k_215))));
-_ = M_audio.sfx_20((Val)("jump"), 1d);
+_ = M_audio.sfx_20((Val)("jump"), default(Val));
 return default(Val);
 }
 public static Val Surf_35_swing(Val self, Val dt_220, Val input_221, Val cam_222) { Val G_223 = J.Get(self, N.G, ref S[597]);
@@ -603,7 +603,7 @@ if (big_229) { _ = J.Set(r_225, N.v, ref S[711], Lib.Max(26d, J.N(J.Get(r_225, N
 _ = J.M(self, N.fly, ref S[712], 17d, 0.72d);
 _ = J.Set(pl_224, N.flingV, ref S[713], 0d);
 _ = J.Set(self, N.hop, ref S[714], Val.Null);
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.8d, 300d);
 _ = J.M(G_223, N.shake, ref S[715], 0.3d);
 if (J.Eq(J.Get(self, N.stage, ref S[716]), (Val)(1d))) { _ = J.M(self, N.wake, ref S[717]);
@@ -650,14 +650,14 @@ _ = J.Set(self, N.stage, ref S[816], 1d);
 _ = J.Set(self, N.burstT, ref S[817], 0d);
 _ = J.Set(J.Get(self, N.glow, ref S[819]), N.visible, ref S[820], false);
 _ = J.Set(J.Get(self, N.down, ref S[824]), N.wet, ref S[825], J.O(L14, (-5d), (J.Gn(J.Get(self, N.down, ref S[822]), N.len, ref S[823]) + 2d), 2d, 99d));
-_ = M_audio.sfx_20((Val)("heart"), 1d);
-_ = M_audio.sfx_20((Val)("tide"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
+_ = M_audio.sfx_20((Val)("tide"), default(Val));
 _ = M_input.rumble_8(1d, 1d, 600d);
 _ = J.M(G_246, N.shake, ref S[826], 0.6d);
 _ = M_fx.burst_22(J.M(J.M(v_17, N.copy, ref S[827], J.Get(self, N.cis, ref S[828])), N.setY, ref S[829], (J.Yn(J.Get(self, N.cis, ref S[830]), ref S[831]) + 1d)), J.O(L21, 140d, 10476799d, 14d, 1.4d, 0.8d, 8d, 16d));
 _ = J.M(J.Get(G_246, N.ui, ref S[832]), N.banner, ref S[833], "there goes the cork", "Hold on!", "Ride it down", true);
 _ = J.M(J.Get(G_246, N.ui, ref S[834]), N.objective, ref S[835], "Ride the water down with the piece", 12d);
-_ = M_audio.sfx_20((Val)("pop"), 1d);
+_ = M_audio.sfx_20((Val)("pop"), default(Val));
 return default(Val);
 }
 public static Val Surf_35_wake(Val self) { Val G_247 = J.Get(self, N.G, ref S[836]);
@@ -678,7 +678,7 @@ _ = J.Set(J.Get(self, N.up, ref S[852]), N.ever, ref S[853], J.Set(J.Get(self, N
 } } }
 _ = J.Set(self, N.glide, ref S[858], J.A(J.Get(G_247, N.glideMul, ref S[856]), J.Get(G_247, N.glideSpeedMul, ref S[857])));
 _ = J.Set(G_247, N.glideMul, ref S[860], Lib.Min(0.6d, J.N((J.T(out Val t65, J.Get(G_247, N.glideMul, ref S[859])) ? t65 : (Val)(1d)))));
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = J.M(J.Get(G_247, N.ui, ref S[861]), N.flash, ref S[862], 0.6d, "#dff6ff");
 _ = M_fx.burst_22(J.M(J.M(v_17, N.copy, ref S[863], J.Get(h_248, N.pos, ref S[864])), N.setY, ref S[865], (J.Yn(J.Get(h_248, N.pos, ref S[866]), ref S[867]) + 5d)), J.O(L22, 140d, 10476799d, 16d, 1.8d, 0.8d));
 _ = J.M(G_247, N.save, ref S[868]);
@@ -691,7 +691,7 @@ _ = J.M(J.Get(l_251, N.spring, ref S[871]), N.wake, ref S[872], J.Get(self, N.G,
 _ = J.SetK(J.Get(J.Get(self, N.S, ref S[877]), N.l, ref S[878]), J.Get(l_251, N.i, ref S[876]), 1d);
 if (J.T(quiet_252)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_input.rumble_8(0.5d, 0.5d, 200d);
 _ = M_fx.burst_22(J.Get(J.Get(l_251, N.spring, ref S[879]), N.top, ref S[880]), J.O(L21, 60d, 9425151d, 9d, 1.2d, 0.5d, 5d, 14d));
 _ = J.M(J.Get(J.Get(self, N.G, ref S[881]), N.ui, ref S[882]), N.hint, ref S[883], "A geyser breaks out below. It will bring you back up here.", 5d);
@@ -776,7 +776,7 @@ if (J.T(J.Get(pl_255, N.grounded, ref S[1114]))) { _ = J.Set(J.Get(pl_255, N.vel
 _ = J.Set(pl_255, N.grounded, ref S[1118], false);
 _ = J.Set(pl_255, N.standingOn, ref S[1119], Val.Null);
 _ = J.Set(pl_255, N.airT, ref S[1120], 0.13d);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 }
 _ = J.Set(pl_255, N.launched, ref S[1121], true);
 _ = J.Set(pl_255, N.airDodged, ref S[1122], false);
@@ -824,7 +824,7 @@ J.Set(G_254, N.glideMul, ref S[1250], J.At(t91, 0d));
 J.Set(G_254, N.glideSpeedMul, ref S[1251], J.At(t91, 1d));
 }
 _ = J.M(pl_255, N.oneShot, ref S[1252], "Cheer", 1.6d);
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = J.M(G_254, N.onMistmereAwake, ref S[1253]);
 }
 

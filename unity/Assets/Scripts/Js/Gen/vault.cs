@@ -193,7 +193,7 @@ _ = J.Set(J.Get(B_74, N.m, ref S[238]), N.visible, ref S[239], false);
 double i_75 = J.N(J.M(M_world.colliders_154, N.indexOf, ref S[240], J.Get(B_74, N.col, ref S[241])));
 if ((i_75 >= 0d)) { _ = J.M(M_world.colliders_154, N.splice, ref S[242], i_75, 1d);
 }
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = M_fx.burst_22(J.Get(J.Get(B_74, N.m, ref S[243]), N.position, ref S[244]), J.O(L10, 40d, 12577023d, 6d, 0.9d, 0.5d, 2d));
 return default(Val);
 }
@@ -215,7 +215,7 @@ if (first_79) { _ = J.Set(J.Tmp(out Val t16, J.Get(G_77, N.state, ref S[265])), 
 _ = J.Set(J.Get(G_77, N.player, ref S[271]), N.maxHp, ref S[272], J.Get(J.Get(G_77, N.state, ref S[269]), N.maxHp, ref S[270]));
 _ = J.Set(J.Get(G_77, N.player, ref S[276]), N.hp, ref S[277], J.Get(J.Get(G_77, N.player, ref S[274]), N.maxHp, ref S[275]));
 }
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = M_input.rumble_8(1d, 1d, 600d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(self, N.chest, ref S[278]), N.position, ref S[279]), N.clone, ref S[280]), N.setY, ref S[281], (J.Yn(J.Get(J.Get(self, N.chest, ref S[282]), N.position, ref S[283]), ref S[284]) + 1.5d)), J.O(L10, 120d, 12577023d, 9d, 1.4d, 0.6d, 4d));
 if (J.NN(out Val t19, J.Get(G_77, N.celebrate, ref S[285]))) { _ = J.CS(t19, G_77, "from the vault chest", "The Hearth Amulet", "One more heart, warm against the cold"); }
@@ -241,7 +241,7 @@ return g_89;
 }
 _ = J.Set(self, N.guards, ref S[310], J.A(mk_83((Val)M_entities.Gloomshell_78, 0.4d, 6d, 0d), mk_83((Val)M_entities.Gloomshell_78, 3.3d, 6d, 0d), mk_83((Val)M_entities.Gloomling_69, 1.8d, 7d, 0d), mk_83((Val)M_entities.Gloomling_69, 4.9d, 6.5d, 0d), mk_83((Val)M_entities.Gloomwing_81, 1d, 7d, 3d), mk_83((Val)M_entities.Gloomwing_81, 4.2d, 7d, 3d)));
 _ = J.M(J.Get(G_80, N.ui, ref S[311]), N.banner, ref S[312], "the top of the vault", "The frozen garrison", "Clear them all");
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);
 }
 public static Val Vault_17_fireAt(Val self, Val pos_90, Val r_91) { Val B_92 = J.Get(self, N.block, ref S[313]);
@@ -252,7 +252,7 @@ if ((J.N(J.M(pos_90, N.distanceTo, ref S[321], J.Get(J.Get(B_92, N.m, ref S[322]
 if ((J.N(J.Set(B_92, N.hp, ref S[327], J.Gn(B_92, N.hp, ref S[326]) - 1d)) <= 0d)) { _ = J.M(self, N.melt, ref S[328]);
 _ = J.Set(J.Get(J.Get(J.Get(self, N.G, ref S[332]), N.state, ref S[333]), N.vault, ref S[334]), N.ice, ref S[335], 1d);
 _ = J.M(J.Get(self, N.G, ref S[336]), N.save, ref S[337]);
-} else { _ = M_audio.sfx_20((Val)("burn"), 1d);
+} else { _ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(pos_90, J.O(L11, 16d, 13626111d, 4d, 0.6d, 0.4d));
 _ = J.M(J.Get(self, N.G, ref S[338]), N.hintOnce, ref S[339], "vault-ice", "The ice is thick. Keep the fire coming.", 5d);
 }
@@ -299,7 +299,7 @@ _ = J.M(G_104, N.save, ref S[419]);
 }
 if (((!J.T(J.Get(V_106, N.done, ref S[420])) && near_108) && (J.Yn(p_105, ref S[422]) > (J.N(J.Add((Val)(y0_107), J.At(FLOOR_16, 2d))) - 1d)))) { _ = J.M(self, N.spawnGuards, ref S[423]);
 if (((J.T(J.Len(J.Get(self, N.guards, ref S[424]))) && J.T(J.M(J.Get(self, N.guards, ref S[425]), N.every, ref S[426], J.F1((_25, g_109) => J.Get(g_109, N.dead, ref S[427]))))) && !J.T(J.Get(self, N.cleared, ref S[428])))) { _ = J.Set(self, N.cleared, ref S[429], true);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(G_104, N.ui, ref S[430]), N.banner, ref S[431], "the garrison falls", "The chest thaws", "");
 }
 }

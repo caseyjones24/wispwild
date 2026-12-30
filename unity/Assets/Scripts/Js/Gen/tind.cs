@@ -48,9 +48,9 @@ public static Val s3_36;
 public static Val col_37;
 public static Val COL_38;
 public static readonly Cls Tind_40 = new Cls("Tind");
-static Arr kept267;
-static Arr kept268;
-static Arr kept269;
+static Arr kept270;
+static Arr kept271;
+static Arr kept272;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; CS_19 = default(double); TICK_20 = default(double); WET_T_21 = default(double); REGROW_22 = default(double); WINDV_23 = default(double); SURF_T_24 = default(double); DRY_25 = default(double); BURN_26 = default(double); ASH_27 = default(double); WET_28 = default(double); KIND_29 = default(Val); SPARE_30 = default(double); WIND_NAME_31 = default(Val); v3_33 = default(Val); m4_34 = default(Val); q4_35 = default(Val); s3_36 = default(Val); col_37 = default(Val); COL_38 = default(Val); }
@@ -272,7 +272,7 @@ _ = J.Set(J.Get(mesh_125, N.rotation, ref S[217]), N.y, ref S[218], ((J.N(J.C(R_
 _ = J.C(lv_53, mesh_125);
 _ = J.Set(c_124, N.mesh, ref S[219], mesh_125);
 _ = J.Set(J.Get(mesh_125, N.userData, ref S[221]), N.m0, ref S[222], bm_112);
-{ Arr t11 = (kept267 ??= J.It(J.A((-1d), 1d))); for (int it11 = 0; it11 < t11.n; it11++) { Val e_126 = t11.a[it11];
+{ Arr t11 = (kept270 ??= J.It(J.A((-1d), 1d))); for (int it11 = 0; it11 < t11.n; it11++) { Val e_126 = t11.a[it11];
 { Val post_127 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.08d, 0.1d, 1.1d, 4d), rope_113);
 _ = J.M(J.Get(post_127, N.position, ref S[223]), N.set, ref S[224], 0d, 0.6d, (J.N(e_126) * 1.5d));
 _ = J.M(mesh_125, N.add, ref S[225], post_127);
@@ -284,7 +284,7 @@ _ = J.M(J.Get(self, N.bridge, ref S[230]), N.push, ref S[231], c_124);
 _ = J.Set(self, N.bridgeA, ref S[232], (Val)new Three.Vector3(ax_106, ay_107, z_105));
 _ = J.Set(self, N.bridgeB, ref S[233], (Val)new Three.Vector3(bx_108, by_109, z_105));
 _ = J.Set(self, N.thorns, ref S[234], J.A());
-{ Arr t12 = (kept268 ??= J.It(J.A((-4.8d), (-2.4d), 0d, 2.4d, 4.8d))); for (int it12 = 0; it12 < t12.n; it12++) { Val dz_128 = t12.a[it12];
+{ Arr t12 = (kept271 ??= J.It(J.A((-4.8d), (-2.4d), 0d, 2.4d, 4.8d))); for (int it12 = 0; it12 < t12.n; it12++) { Val dz_128 = t12.a[it12];
 { double x_129 = (edgeX_110 + 2d);
 Val c_130 = J.M(self, N.cell, ref S[235], "thorn", x_129, M_world.groundAt_144(x_129, J.N(J.Add((Val)(z_105), dz_128)), (ay_107 + 4d)), J.Add((Val)(z_105), dz_128), J.C(R_63));
 Val g_131 = J.C(lv_53, (Val)new Three.Group());
@@ -300,7 +300,7 @@ _ = J.Set(c_130, N.col, ref S[251], J.O(L5, J.X(c_130, ref S[248]), J.Z(c_130, r
 _ = J.M(M_world.colliders_154, N.push, ref S[252], J.Get(c_130, N.col, ref S[253]));
 _ = J.M(J.Get(self, N.thorns, ref S[254]), N.push, ref S[255], c_130);
 } } }
-{ Arr t13 = (kept269 ??= J.It(J.A((-1d), 1d))); for (int it13 = 0; it13 < t13.n; it13++) { Val e_134 = t13.a[it13];
+{ Arr t13 = (kept272 ??= J.It(J.A((-1d), 1d))); for (int it13 = 0; it13 < t13.n; it13++) { Val e_134 = t13.a[it13];
 { { double k_135 = 0d;
 for (; (k_135 < 4d); k_135++) { { double zz_136 = (z_105 + (J.N(e_134) * (8d + (k_135 * 2.6d))));
 double x_137 = (edgeX_110 + 4d);
@@ -686,7 +686,7 @@ return default(Val);
 _ = J.Set(S_262, N.wind, ref S[823], k_259);
 if (J.T(quiet_260)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("windmill"), 1d);
+_ = M_audio.sfx_20((Val)("windmill"), default(Val));
 _ = J.M(J.Get(G_261, N.ui, ref S[824]), N.hint, ref S[825], string.Concat("The wind turns: it blows ", J.S(J.GetK(WIND_NAME_31, k_259)), " now"), 2.5d);
 _ = J.M(G_261, N.hintOnce, ref S[826], "tind-wind", "A gust turns the wind on Tinderfell to the way you face. Fire runs fast with the wind, slowly across it, and never against it. The weathervanes show it.", 9d);
 _ = J.M(G_261, N.save, ref S[827]);
@@ -699,11 +699,11 @@ if ((!J.T(l_266) || J.T(J.GetK(J.Get(S_265, N.lamps, ref S[832]), i_263)))) { re
 }
 _ = J.SetK(J.Get(S_265, N.lamps, ref S[834]), i_263, 1d);
 _ = J.M(J.Get(l_266, N.lamp, ref S[835]), N.light, ref S[836], G_264, true);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(J.Get(l_266, N.lamp, ref S[837]), N.top, ref S[838]), J.O(L17, 60d, 16756832d, 8d, 1.1d, 0.5d, 3d));
 double n_267 = J.Len(J.M(J.Get(S_265, N.lamps, ref S[839]), N.filter, ref S[840], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[841]), N.setProgress, ref S[842], n_267);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.6d, 300d);
 if ((n_267 < 3d)) { _ = J.M(J.Get(G_264, N.ui, ref S[843]), N.banner, ref S[844], "a beacon burns", string.Concat(J.S(n_267), " of 3"), "Its light finds the heart");
 _ = J.M(J.Get(G_264, N.ui, ref S[845]), N.objective, ref S[846], string.Concat("Light the three beacons of Tinderfell &nbsp; ", J.S(n_267), " / 3"), 9d);

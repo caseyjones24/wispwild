@@ -164,7 +164,7 @@ if (J.T(quiet_61)) { return default(Val);
 _ = J.M(J.Get(J.Get(self, N.G, ref S[154]), N.storm, ref S[155]), N.zap, ref S[156], J.Get(J.At(J.Get(self, N.clouds, ref S[157]), 1d), N.pos, ref S[158]), J.Get(r_60, N.top, ref S[159]));
 _ = M_input.rumble_8(0.8d, 0.6d, 300d);
 _ = M_fx.burst_22(J.Get(r_60, N.top, ref S[160]), J.O(L9, 50d, 14674687d, 7d, 0.8d, 0.5d, 3d));
-if (J.T(both_63)) { _ = M_audio.sfx_20((Val)("chime"), 1d);
+if (J.T(both_63)) { _ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(J.Get(self, N.G, ref S[161]), N.ui, ref S[162]), N.banner, ref S[163], "both rods sing", "The seal breaks", "Ride a cloud up to the top");
 } else { _ = J.M(J.Get(J.Get(self, N.G, ref S[164]), N.ui, ref S[165]), N.hint, ref S[166], "One rod struck. One more.", 4d);
 }

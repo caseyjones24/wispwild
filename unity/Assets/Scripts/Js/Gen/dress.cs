@@ -36,9 +36,9 @@ public static Val GROVES_43;
 public static Val geos_44;
 public static Val mats_45;
 public static Val stuff_46;
-static Arr kept66;
-static Arr kept67;
-static Arr kept68;
+static Arr kept69;
+static Arr kept70;
+static Arr kept71;
 static Val join_30_c; public static Val join_30_v { get { if (!J.NN(join_30_c)) join_30_c = J.FN((_, v_) => join_30(v_)); return join_30_c; } }
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
@@ -165,7 +165,7 @@ double y_86 = ((rise_72 * l_80) * (t_84 - ((droop_73 * t_84) * t_84)));
 double ww_87 = (w_71 * (leafy_75 ? (Lib.Sin((Math.PI * Lib.Min(0.96d, (0.12d + (t_84 * 0.88d))))) * (J.T((k_83 % 2d)) ? 1d : 0.55d)) : (1d - (t_84 * 0.92d))));
 double q_88 = (0.45d + (0.65d * t_84));
 double b_89 = (J.Len(J.Get(o_77, N.pos, ref S[47])) / 3d);
-{ Arr t2 = (kept66 ??= J.It(J.A((-1d), 1d))); for (int it2 = 0; it2 < t2.n; it2++) { Val sd_90 = t2.a[it2];
+{ Arr t2 = (kept69 ??= J.It(J.A((-1d), 1d))); for (int it2 = 0; it2 < t2.n; it2++) { Val sd_90 = t2.a[it2];
 { _ = put_28(o_77, J.A(((c_81 * r_85) - ((s_82 * ww_87) * J.N(sd_90))), (y_86 + 0.02d), ((s_82 * r_85) + ((c_81 * ww_87) * J.N(sd_90)))), J.A((c_81 * 0.25d), 0.95d, (s_82 * 0.25d)), (Val)(q_88));
 } } }
 if (J.T(k_83)) { _ = J.M(J.Get(o_77, N.idx, ref S[48]), N.push, ref S[49], (b_89 - 2d), (b_89 - 1d), b_89, (b_89 - 1d), (b_89 + 1d), b_89);
@@ -357,7 +357,7 @@ _ = mark_24((x_261 - 0.5d), (x_261 + 0.5d), (z_262 - 0.5d), (z_262 + 0.5d));
 k_252++;
 } } }
 } } }
-{ Arr t20 = (kept67 ??= J.It(J.A(0d, 1d))); for (int it20 = 0; it20 < t20.n; it20++) { Val w_266 = t20.a[it20];
+{ Arr t20 = (kept70 ??= J.It(J.A(0d, 1d))); for (int it20 = 0; it20 < t20.n; it20++) { Val w_266 = t20.a[it20];
 { if (J.T(J.Len(J.GetK(sets_247, w_266)))) { { Arr t21 = J.It(M_flora.plant_22(scene_180, (J.T(w_266) ? "pine" : "broad"), J.GetK(sets_247, w_266), J.GetK(g_244, w_266), R_246, quality_181, false)); for (int it21 = 0; it21 < t21.n; it21++) { Val o_267 = t21.a[it21];
 { _ = J.Set(J.Get(o_267, N.userData, ref S[232]), N.level, ref S[233], M_world.LEVEL_OF_132(J.Get(isl_243, N.id, ref S[231])));
 } } }
@@ -412,7 +412,7 @@ if ((J.T(J.M(M_world.colliders_154, N.some, ref S[250], J.F1((_52, c_297) => (Va
 _ = J.M((J.NN(out Val t30, J.GetK(lots_272, kind_280)) ? t30 : (Val)J.SetK(lots_272, kind_280, J.A())), N.push, ref S[269], J.A(x_292, ((J.Gn(isl_268, N.cy, ref S[270]) + h_294) - (0.06d * J.N(z0_284))), z_293, z0_284, ry_289, col_290, tone_291));
 k_276++;
 double top_296 = ((J.Gn(isl_268, N.cy, ref S[271]) + h_294) + (J.N(z0_284) * (J.Eq(kind_280, (Val)("log")) ? 0.42d : 0.9d)));
-if (J.Eq(kind_280, (Val)("log"))) { { Arr t31 = (kept68 ??= J.It(J.A((-0.55d), 0d, 0.55d))); for (int it31 = 0; it31 < t31.n; it31++) { Val e1_299 = t31.a[it31];
+if (J.Eq(kind_280, (Val)("log"))) { { Arr t31 = (kept71 ??= J.It(J.A((-0.55d), 0d, 0.55d))); for (int it31 = 0; it31 < t31.n; it31++) { Val e1_299 = t31.a[it31];
 { _ = J.M(M_world.colliders_154, N.push, ref S[272], J.O(L12, (x_292 + ((Lib.Cos(ry_289) * J.N(e1_299)) * J.N(z0_284))), (z_293 - ((Lib.Sin(ry_289) * J.N(e1_299)) * J.N(z0_284))), (J.N(z0_284) * 0.26d), top_296));
 } } }
 } else { _ = J.M(M_world.colliders_154, N.push, ref S[273], J.O(L12, x_292, z_293, (J.N(z0_284) * J.N((J.T(out Val t32, J.GetK(J.O(L13, 0.12d, 0.2d, 0.2d, 0.62d), kind_280)) ? t32 : (Val)(0.42d)))), (J.Eq(kind_280, (Val)("bank")) ? ((J.Gn(isl_268, N.cy, ref S[274]) + h_294) + (J.N(z0_284) * 0.45d)) : top_296)));

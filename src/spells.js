@@ -64,7 +64,7 @@ export class Spells {
       G.quests.gust(pl, f); G.wonders.gust(pl, f); G.cisles.gust(pl, f); for (const m of G.extras) m.gust?.(pl, f); G.home.gust(pl, f); G.missions?.gust(pl, f); // spins pinwheels, blows torches out
       if (!pl.grounded && (+pl.gustJumped || 0) < (evo ? 2 : 1)) { pl.gustJumped = (+pl.gustJumped || 0) + 1; /* Tempest hops twice */ pl.vel.y = Math.max(pl.vel.y, G.hopV || 10.5); pl.launched = true; burst(pl.pos, { n: 14, color: 0xcff6ff, speed: 5, life: 0.4, size: 0.4, flat: true }); } // gust-hop
     } else if (kind === 'terra') {
-      const t = this.aim(G.level === 'tee' ? 13 : 8, false); let x = pl.pos.x, z = pl.pos.z, under = true; // Teeterfall's pans are further apart than Terra's usual reach
+      const t = this.aim(G.level === 'tee' || G.level === 'clock' && G.toll?.caged ? 13 : 8, false); let x = pl.pos.x, z = pl.pos.z, under = true; // Teeterfall's pans are further apart than Terra's usual reach
       if (t) { this.faceTo(t); x = t.x; z = t.z; under = false; }
       if (t && G.extras.some((m) => m.terraAt?.(t))) { pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(1); return true; } // a stone into a pan
       if (!t && G.extras.some((m) => m.terraHere?.(pl.pos))) { pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(0.4); return true; } // Glissmere: a stud under you

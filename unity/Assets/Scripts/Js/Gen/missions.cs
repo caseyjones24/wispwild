@@ -29,8 +29,8 @@ public static double RING_R_21;
 public static readonly Cls Chief_22 = new Cls("Chief");
 public static readonly Cls Thief_23 = new Cls("Thief");
 public static readonly Cls Missions_24 = new Cls("Missions");
-static Arr kept198;
-static Arr kept199;
+static Arr kept201;
+static Arr kept202;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; MISSIONS_15 = default(Val); ISLES_16 = default(Val); v3_17 = default(Val); CHIEF_HP_18 = default(double); CHIEF_ROUND_19 = default(double); RING_V_20 = default(double); RING_R_21 = default(double); }
@@ -121,7 +121,7 @@ _ = J.M(self, N.tumble, ref S[54], G_31, false);
 return (Val)(true);
 }
 _ = J.Set(self, N.hitT, ref S[55], 0.12d);
-_ = M_audio.sfx_20((Val)("clang"), 1d);
+_ = M_audio.sfx_20((Val)("clang"), default(Val));
 _ = M_fx.burst_22(J.M(v3_17, N.set, ref S[56], J.X(J.Get(self, N.pos, ref S[57]), ref S[58]), (J.Yn(J.Get(self, N.pos, ref S[59]), ref S[60]) + 2d), J.Z(J.Get(self, N.pos, ref S[61]), ref S[62])), J.O(L4, 8d, 14673663d, 5d, 0.3d, 0.3d));
 _ = J.M(G_31, N.hintOnce, ref S[63], "chief-hide", "Its thick hide blocks your attacks. Dodge when it charges, or get it to crash into something hard, and it'll fall on its back.", 9d);
 return (Val)(false);
@@ -133,7 +133,7 @@ if ((J.N(n_29) <= 0d)) { return (Val)(false);
 _ = J.Set(self, N.took, ref S[70], J.Add(J.Get(self, N.took, ref S[69]), n_29));
 _ = J.Set(self, N.hp, ref S[72], (J.Gn(self, N.hp, ref S[71]) - J.N(n_29)));
 _ = J.Set(self, N.hitT, ref S[73], 0.25d);
-_ = M_audio.sfx_20((Val)("hit"), 1d);
+_ = M_audio.sfx_20((Val)("hit"), default(Val));
 _ = J.M(G_31, N.hitStop, ref S[74], ((J.Gn(self, N.hp, ref S[76]) <= 0d) ? 0.14d : 0.06d));
 _ = J.M(G_31, N.shake, ref S[77], 0.25d);
 _ = M_fx.burst_22(J.M(v3_17, N.set, ref S[78], J.X(J.Get(self, N.pos, ref S[79]), ref S[80]), (J.Yn(J.Get(self, N.pos, ref S[81]), ref S[82]) + 1.4d), J.Z(J.Get(self, N.pos, ref S[83]), ref S[84])), J.O(L4, 14d, 12165887d, 5d, 0.5d, 0.5d));
@@ -145,7 +145,7 @@ return (Val)(true);
 }
 public static Val Chief_22_freeze(Val self) { _ = J.Set(self, N.soak, ref S[91], 0d);
 _ = J.Set(self, N.stun, ref S[93], Lib.Max(J.Gn(self, N.stun, ref S[92]), 0.8d));
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 return default(Val);
 }
 public static Val Chief_22_rise(Val self, Val G_36) { _ = J.Set(self, N.open, ref S[94], 0d);
@@ -154,8 +154,8 @@ _ = J.Set(self, N.atkCd, ref S[96], 1.6d);
 _ = J.Set(self, N.leap, ref S[97], true);
 _ = J.Set(self, N.air, ref S[98], true);
 _ = J.M(J.Get(self, N.vel, ref S[99]), N.set, ref S[100], 0d, 13d, 0d);
-_ = M_audio.sfx_20((Val)("growl"), 1d);
-if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self, N.helpers, ref S[102]))))) { { Arr t5 = (kept198 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val s_37 = t5.a[it5];
+_ = M_audio.sfx_20((Val)("growl"), default(Val));
+if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self, N.helpers, ref S[102]))))) { { Arr t5 = (kept201 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val s_37 = t5.a[it5];
 { Val at_38 = J.M(J.Get(self, N.pos, ref S[103]), N.clone, ref S[104]);
 _ = J.Set(at_38, N.x, ref S[106], (J.Xn(at_38, ref S[105]) + (J.N(s_37) * 5d)));
 _ = J.Set(at_38, N.y, ref S[110], M_world.groundAt_144(J.Xn(at_38, ref S[107]), J.Zn(at_38, ref S[108]), (J.Yn(at_38, ref S[109]) + 6d)));
@@ -191,7 +191,7 @@ _ = J.Set(self, N.mode, ref S[134], "tell");
 _ = J.Set(self, N.mt, ref S[135], 0.46d);
 _ = J.Set(self, N.beaten, ref S[136], false);
 _ = J.M(J.Get(self, N.lunge, ref S[137]), N.setLength, ref S[138], 1d);
-_ = M_audio.sfx_20((Val)("growl"), 1d);
+_ = M_audio.sfx_20((Val)("growl"), default(Val));
 return default(Val);
 }
 public static Val Chief_22_fight(Val self, Val dt_42, Val G_43) { Val was_44 = J.Get(self, N.mode, ref S[139]);
@@ -231,7 +231,7 @@ _ = J.Set(self, N.ringR, ref S[183], 1.5d);
 _ = J.Set(J.Get(self, N.ring, ref S[185]), N.visible, ref S[186], true);
 _ = J.M(J.Get(J.Get(self, N.ring, ref S[187]), N.position, ref S[188]), N.set, ref S[189], J.X(p_48, ref S[190]), (J.Yn(p_48, ref S[191]) + 0.25d), J.Z(p_48, ref S[192]));
 _ = J.Set(self, N.struck, ref S[193], false);
-_ = M_audio.sfx_20((Val)("land"), 1d);
+_ = M_audio.sfx_20((Val)("land"), default(Val));
 _ = J.M(G_47, N.shake, ref S[194], 0.5d);
 _ = M_fx.burst_22(J.M(v3_17, N.set, ref S[195], J.X(p_48, ref S[196]), (J.Yn(p_48, ref S[197]) + 0.2d), J.Z(p_48, ref S[198])), J.O(L5, 30d, 16756832d, 8d, 0.5d, 0.5d, true));
 _ = J.M(G_47, N.hintOnce, ref S[199], "chief-ring", "Jump over the ring!", 4d);
@@ -286,7 +286,7 @@ Val b_63 = (Val)new Three.Mesh((Val)new Three.ConeGeometry(0.09d, 0.42d, 6d), be
 _ = J.Set(J.Get(b_63, N.rotation, ref S[310]), N.x, ref S[311], (Math.PI / 2d));
 _ = J.M(J.Get(b_63, N.position, ref S[312]), N.set, ref S[313], 0d, 0.9d, 0.86d);
 _ = J.M(g_57, N.add, ref S[314], b_63);
-{ Arr t16 = (kept199 ??= J.It(J.A((-1d), 1d))); for (int it16 = 0; it16 < t16.n; it16++) { Val sx_66 = t16.a[it16];
+{ Arr t16 = (kept202 ??= J.It(J.A((-1d), 1d))); for (int it16 = 0; it16 < t16.n; it16++) { Val sx_66 = t16.a[it16];
 { Val e_67 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(0.06d, 6d, 4d), (Val)new Three.MeshBasicMaterial(J.O(L6, 1052688d)));
 _ = J.M(J.Get(e_67, N.position, ref S[315]), N.set, ref S[316], (J.N(sx_66) * 0.17d), 1.02d, 0.68d);
 _ = J.M(g_57, N.add, ref S[317], e_67);
@@ -345,7 +345,7 @@ _ = J.Set(self, N.t, ref S[392], 0d);
 _ = J.M(J.Get(self, N.from, ref S[393]), N.copy, ref S[394], J.Get(self, N.pos, ref S[395]));
 _ = J.M(J.M(J.Get(self, N.to, ref S[396]), N.copy, ref S[397], J.Get(self, N.pos, ref S[398])), N.addScaledVector, ref S[399], f_78, 2.5d);
 _ = J.Set(J.Get(self, N.to, ref S[409]), N.y, ref S[410], J.M(J.Get(self, N.G, ref S[401]), N.groundAt, ref S[402], J.X(J.Get(self, N.to, ref S[403]), ref S[404]), J.Z(J.Get(self, N.to, ref S[405]), ref S[406]), (J.Yn(J.Get(self, N.pos, ref S[407]), ref S[408]) + 1d)));
-_ = M_audio.sfx_20((Val)("hit"), 1d);
+_ = M_audio.sfx_20((Val)("hit"), default(Val));
 return (Val)(true);
 }
 public static Val Thief_23_update(Val self, Val dt_82) { Val G_83 = J.Get(self, N.G, ref S[411]);
@@ -354,7 +354,7 @@ Val o_85 = J.Get(self, N.o, ref S[414]);
 _ = J.Set(self, N.t, ref S[416], J.Add(J.Get(self, N.t, ref S[415]), dt_82));
 double d_86 = Lib.Hypot((J.Xn(pl_84, ref S[417]) - J.Xn(J.Get(self, N.pos, ref S[418]), ref S[419])), (J.Zn(pl_84, ref S[420]) - J.Zn(J.Get(self, N.pos, ref S[421]), ref S[422])));
 if ((!J.T(J.Get(self, N.seen, ref S[423])) && (d_86 < 18d))) { _ = J.Set(self, N.seen, ref S[424], true);
-_ = M_audio.sfx_20((Val)("horn"), 1d);
+_ = M_audio.sfx_20((Val)("horn"), default(Val));
 _ = J.M(J.Get(G_83, N.ui, ref S[425]), N.banner, ref S[426], "a thief!", "Nab the gull", "Whatever that is, it isn't his");
 }
 if (J.Eq(J.Get(self, N.state, ref S[427]), (Val)("perch"))) { if (((d_86 < 8.5d) && J.T(J.Get(self, N.seen, ref S[428])))) { _ = J.M(self, N.hop, ref S[429]);
@@ -477,7 +477,7 @@ if (J.T(J.GetK(J.Get(J.Get(G_138, N.state, ref S[631]), N.solved, ref S[632]), (
 }
 _ = J.SetK(J.Get(J.Get(G_138, N.state, ref S[635]), N.solved, ref S[636]), ("m-" + key_139), 1d);
 double n_141 = (J.Eq(k_136, (Val)("chief")) ? 60d : 30d);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(self, N.v, ref S[637]), N.copy, ref S[638], at_137), N.setY, ref S[639], (J.Yn(at_137, ref S[640]) + 1.2d)), J.O(L10, 50d, 16767370d, 6d, 1d, 0.45d, 3d));
 _ = J.M(G_138, N.addMotes, ref S[641], n_141);
 _ = J.M(J.Get(G_138, N.ui, ref S[642]), N.hint, ref S[643], string.Concat(J.S(J.Get(q_140, N.name, ref S[644])), " &nbsp;&middot;&nbsp; done &nbsp;&middot;&nbsp; ", J.S(n_141), " motes"), 5d);
@@ -510,7 +510,7 @@ _ = J.Set(c_154, N.onDie, ref S[686], J.F0((_43) => J.M(self, N.win, ref S[684],
 }
 Val c_153 = J.GetK(J.Get(self, N.chiefs, ref S[687]), id_150);
 if (((((J.T(c_153) && !J.T(J.Get(c_153, N.dead, ref S[688]))) && !J.T(J.Get(c_153, N.awake, ref S[689]))) && !J.T(J.Get(G_149, N.celeb, ref S[690]))) && (Lib.Hypot((J.Xn(pl_152, ref S[697]) - J.Xn(J.Get(c_153, N.pos, ref S[698]), ref S[699])), (J.Zn(pl_152, ref S[700]) - J.Zn(J.Get(c_153, N.pos, ref S[701]), ref S[702]))) < 14d))) { _ = J.Set(c_153, N.awake, ref S[703], true);
-_ = M_audio.sfx_20((Val)("horn"), 1d);
+_ = M_audio.sfx_20((Val)("horn"), default(Val));
 _ = J.M(J.Get(G_149, N.ui, ref S[704]), N.banner, ref S[705], "a chief stands its ground", J.Get(c_153, N.name, ref S[706]), "Dodge its charge as it arrives");
 }
 if ((J.T(c_153) && !J.T(J.Get(c_153, N.awake, ref S[707])))) { _ = J.Set(c_153, N.stun, ref S[708], 1d);
@@ -519,7 +519,7 @@ if (((J.T(c_153) && J.T(J.Get(c_153, N.dead, ref S[709]))) && !J.T(J.M(self, N.d
 }
 if ((J.T(J.Get(J.GetK(MISSIONS_15, id_150), N.thief, ref S[713])) && !J.T(J.M(self, N.done, ref S[714], id_150, "thief")))) { if (!J.T(J.Get(self, N.thief, ref S[715]))) { _ = J.Set(self, N.thief, ref S[717], J.New((Val)Thief_23, G_149, J.Get(self, N.perches, ref S[716])));
 }
-if (J.Eq(J.M(J.Get(self, N.thief, ref S[718]), N.update, ref S[719], dt_148), (Val)("caught"))) { _ = M_audio.sfx_20((Val)("pop"), 1d);
+if (J.Eq(J.M(J.Get(self, N.thief, ref S[718]), N.update, ref S[719], dt_148), (Val)("caught"))) { _ = M_audio.sfx_20((Val)("pop"), default(Val));
 _ = J.M(self, N.win, ref S[720], id_150, "thief", J.Get(J.Get(self, N.thief, ref S[721]), N.pos, ref S[722]));
 }
 }

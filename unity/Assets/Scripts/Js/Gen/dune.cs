@@ -27,7 +27,7 @@ public static double WET_SECS_24;
 public static double SINK_SECS_25;
 public static double MAX_GLASS_26;
 public static readonly Cls Dune_27 = new Cls("Dune");
-static Arr kept69;
+static Arr kept72;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_22 = default(Val); PATCH_R_23 = default(double); WET_SECS_24 = default(double); SINK_SECS_25 = default(double); MAX_GLASS_26 = default(double); }
@@ -170,7 +170,7 @@ if (J.T((i_66 % 3d))) { double h_76 = (1.6d + (J.N(J.C(R_38)) * 1.4d));
 Val c_77 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.35d, 0.4d, h_76, 7d), cactus_39);
 _ = J.Set(J.Get(c_77, N.position, ref S[145]), N.y, ref S[146], (h_76 / 2d));
 _ = J.M(g_72, N.add, ref S[147], c_77);
-{ Arr t17 = (kept69 ??= J.It(J.A((-1d), 1d))); for (int it17 = 0; it17 < t17.n; it17++) { Val sd_78 = t17.a[it17];
+{ Arr t17 = (kept72 ??= J.It(J.A((-1d), 1d))); for (int it17 = 0; it17 < t17.n; it17++) { Val sd_78 = t17.a[it17];
 { if ((J.N(J.C(R_38)) < 0.7d)) { Val arm_79 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.2d, 0.22d, 0.9d, 6d), cactus_39);
 _ = J.M(J.Get(arm_79, N.position, ref S[148]), N.set, ref S[149], (J.N(sd_78) * 0.55d), (h_76 * 0.6d), 0d);
 _ = J.M(g_72, N.add, ref S[150], arm_79);
@@ -245,7 +245,7 @@ if ((k_101 <= 0d)) { double i_102 = J.N(J.M(J.Get(J.Get(self, N.G, ref S[250]), 
 if ((i_102 >= 0d)) { _ = J.M(J.Get(J.Get(self, N.G, ref S[254]), N.platforms, ref S[255]), N.splice, ref S[256], i_102, 1d);
 }
 if (!J.T(quiet_99)) { _ = J.M(J.Get(J.Get(self, N.G, ref S[257]), N.ui, ref S[258]), N.hint, ref S[259], "The dune is gone. A sundial was asleep under it.", 6d);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 }
 }
 return default(Val);
@@ -283,8 +283,8 @@ if (J.T(quiet_118)) { return default(Val);
 }
 double n_121 = J.Len(J.M(J.Get(D_120, N.dials, ref S[318]), N.filter, ref S[319], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[320]), N.setProgress, ref S[321], n_121);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.7d, 0.6d, 300d);
 _ = M_fx.burst_22(J.Get(d_117, N.top, ref S[322]), J.O(L10, 60d, 16760928d, 7d, 1d, 0.5d, 3d));
 if ((n_121 < 3d)) { _ = J.M(J.Get(G_119, N.ui, ref S[323]), N.banner, ref S[324], "a sundial wakes", string.Concat(J.S(n_121), " of 3"), "Its shadow points to the heart");
@@ -301,7 +301,7 @@ Val pit_124 = J.M(self, N.pitAt, ref S[334], J.X(pos_122, ref S[335]), J.Z(pos_1
 if ((!J.T(pit_124) || (J.Yn(pos_122, ref S[340]) > (J.Yn(J.Get(pit_124, N.c, ref S[341]), ref S[342]) + 2.5d)))) { return (Val)(false);
 }
 Val q_125 = J.M(self, N.addPatch, ref S[343], J.X(pos_122, ref S[344]), J.Z(pos_122, ref S[345]), false);
-if (J.T(q_125)) { _ = M_audio.sfx_20((Val)("splash"), 1d);
+if (J.T(q_125)) { _ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(v3_22, N.set, ref S[346], J.X(pos_122, ref S[347]), (J.Yn(J.Get(pit_124, N.c, ref S[348]), ref S[349]) + 0.3d), J.Z(pos_122, ref S[350])), J.O(L10, 20d, 10518624d, 3d, 0.6d, 0.4d, 1d));
 _ = J.M(J.Get(self, N.G, ref S[351]), N.hintOnce, ref S[352], "dune-wet", "Wet sand holds your weight, for a while. Fire bakes it into glass.", 6d);
 }
@@ -319,7 +319,7 @@ _ = (hit_129 = true);
 { Arr t35 = J.It(J.Get(self, N.patches, ref S[369])); for (int it35 = 0; it35 < t35.n; it35++) { Val q_131 = t35.a[it35];
 { if (((!J.T(J.Get(q_131, N.glass, ref S[370])) && (Lib.Hypot((J.Xn(pos_126, ref S[375]) - J.Xn(q_131, ref S[376])), (J.Zn(pos_126, ref S[377]) - J.Zn(q_131, ref S[378]))) < (PATCH_R_23 + (J.N(r_127) * 0.5d)))) && (J.Yn(pos_126, ref S[381]) < (J.Gn(self, N.cy, ref S[382]) + 6d)))) { _ = J.Set(q_131, N.glass, ref S[383], true);
 _ = J.Set(J.Get(q_131, N.m, ref S[386]), N.material, ref S[387], J.Get(self, N.glassM, ref S[385]));
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = M_fx.burst_22(J.M(v3_22, N.set, ref S[388], J.X(q_131, ref S[389]), (J.Yn(J.Get(J.Get(q_131, N.m, ref S[390]), N.position, ref S[391]), ref S[392]) + 0.2d), J.Z(q_131, ref S[393])), J.O(L10, 30d, 16760944d, 4d, 0.7d, 0.45d, 2d));
 Val D_132 = J.Get(J.Get(G_128, N.state, ref S[394]), N.dune, ref S[395]);
 if ((J.Len(J.Get(D_132, N.glass, ref S[397])) < MAX_GLASS_26)) { _ = J.M(J.Get(D_132, N.glass, ref S[398]), N.push, ref S[399], J.A(J.N(J.M(J.X(q_131, ref S[400]), N.toFixed, ref S[401], 2d)), J.N(J.M(J.Z(q_131, ref S[402]), N.toFixed, ref S[403], 2d))));
@@ -344,7 +344,7 @@ double dz_140 = (J.Zn(c_138, ref S[418]) - J.Zn(J.Get(pl_133, N.pos, ref S[419])
 double d_141 = (J.T(out double t37, Lib.Hypot(dx_139, dz_140)) ? t37 : 1d);
 if (((d_141 < 14d) && ((((dx_139 * J.Xn(f_134, ref S[423])) + (dz_140 * J.Zn(f_134, ref S[424]))) / d_141) > 0.5d))) { _ = (J.N(J.Set(D_136, N.mound, ref S[426], J.N(J.Get(D_136, N.mound, ref S[425])) + 1d)) - 1d);
 _ = J.M(self, N.setMound, ref S[427], J.Get(D_136, N.mound, ref S[428]));
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(v3_22, N.copy, ref S[429], c_138), N.setY, ref S[430], (J.Yn(c_138, ref S[431]) + 2d)), J.O(L10, 60d, 14729344d, 8d, 1.2d, 0.6d, 2d));
 _ = J.M(G_135, N.save, ref S[432]);
 }
@@ -402,7 +402,7 @@ _ = J.M(pl_149, N.teleport, ref S[515], J.M(J.M(dest_157, N.clone, ref S[516]), 
 _ = J.M(J.Get(pl_149, N.vel, ref S[519]), N.set, ref S[520], 0d, 0d, 0d);
 _ = J.M(J.Get(G_148, N.ui, ref S[521]), N.flash, ref S[522], 0.4d, "#e0c080");
 if (J.NN(out Val t48, J.Get(G_148, N.snapCamera, ref S[523]))) { _ = J.CS(t48, G_148); }
-_ = M_audio.sfx_20((Val)("fall"), 1d);
+_ = M_audio.sfx_20((Val)("fall"), default(Val));
 }
 } else { _ = J.Set(G_148, N.sandMul, ref S[524], 1d);
 _ = J.Set(self, N.sink, ref S[526], Lib.Max(0d, (J.N(J.Get(self, N.sink, ref S[525])) - (J.N(dt_147) * 2d))));

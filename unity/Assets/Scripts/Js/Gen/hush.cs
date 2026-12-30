@@ -37,8 +37,8 @@ public static Val TUNES_28;
 public static double LIGHTS_29;
 public static Val SENT_30;
 public static readonly Cls Hush_31 = new Cls("Hush");
-static Arr kept151;
-static Arr kept152;
+static Arr kept154;
+static Arr kept155;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_24 = default(Val); orbGeo_25 = default(Val); ringGeo_26 = default(Val); NEEDS_27 = default(Val); TUNES_28 = default(Val); LIGHTS_29 = default(double); SENT_30 = default(Val); }
@@ -184,8 +184,8 @@ if ((Lib.Random() < (J.N(dt_57) * 50d))) { _ = M_fx.spawn_19(J.M(v_24, N.set, re
 if ((J.N(J.Get(h_60, N.t, ref S[181])) <= 0d)) { _ = J.Set(h_60, N.m, ref S[182], "bite");
 _ = J.Set(h_60, N.t, ref S[183], 0.85d);
 _ = J.Set(h_60, N.hit, ref S[184], false);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
-_ = M_audio.sfx_20((Val)("terra"), 1d);
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
+_ = M_audio.sfx_20((Val)("terra"), default(Val));
 _ = J.M(G_59, N.shake, ref S[185], 0.6d);
 _ = M_input.rumble_8(1d, 0.5d, 300d);
 _ = M_fx.burst_22(J.Get(h_60, N.at, ref S[186]), J.O(L11, 60d, 9075360d, 11d, 0.8d, 0.7d, 5d));
@@ -287,7 +287,7 @@ _ = J.Set(self, N.coreGlow, ref S[365], M_fx.glowSprite_24((Val)(16760928d), 6d,
 _ = J.M(J.Get(self, N.core, ref S[366]), N.add, ref S[367], J.Get(self, N.coreGlow, ref S[368]));
 Val em_87 = (Val)new Three.MeshBasicMaterial(J.O(L14, 15920383d));
 _ = J.Set(self, N.eyes, ref S[369], J.A());
-{ Arr t31 = (kept151 ??= J.It(J.A((-1d), 1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val s_88 = t31.a[it31];
+{ Arr t31 = (kept154 ??= J.It(J.A((-1d), 1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val s_88 = t31.a[it31];
 { Val e_89 = (Val)new Three.Mesh(M_entities.sulkEye_60(0.44d, s_88, 0.2d, 0.5d), em_87);
 _ = J.M(J.Get(e_89, N.position, ref S[370]), N.set, ref S[371], (J.N(s_88) * 0.95d), 0.55d, 2.3d);
 _ = J.M(g_86, N.add, ref S[372], e_89);
@@ -309,7 +309,7 @@ public static Val Hush_31_freeze(Val self, Val G_90) { if (((((J.Gn(self, N.wary
 _ = J.Set(self, N.frozen, ref S[388], 5d);
 _ = J.Set(self, N.soak, ref S[389], 0d);
 _ = J.Set(J.Get(self, N.ice, ref S[391]), N.visible, ref S[392], true);
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = J.M(G_90, N.shake, ref S[393], 0.3d);
 _ = M_fx.burst_22(J.Get(self, N.pos, ref S[394]), J.O(L16, 60d, 14677759d, 9d, 0.8d, 0.6d));
 return default(Val);
@@ -319,12 +319,12 @@ public static Val Hush_31_damage(Val self, Val n_91, Val from_92, Val G_93) { if
 if ((J.Eq(J.Get(self, N.phase, ref S[397]), (Val)(1d)) && (J.N(J.Get(self, N.frozen, ref S[399])) > 0d))) { _ = J.Set(self, N.frozen, ref S[400], 0d);
 _ = J.Set(J.Get(self, N.ice, ref S[402]), N.visible, ref S[403], false);
 _ = M_fx.burst_22(J.Get(self, N.pos, ref S[404]), J.O(L16, 90d, 14677759d, 14d, 1d, 0.7d));
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = J.M(self, N.hurtIt, ref S[405]);
 return (Val)(true);
 }
 if ((J.Gn(self, N.hitT, ref S[407]) <= 0d)) { _ = J.Set(self, N.hitT, ref S[408], 0.12d);
-_ = M_audio.sfx_20((Val)("clang"), 1d);
+_ = M_audio.sfx_20((Val)("clang"), default(Val));
 _ = M_fx.burst_22(J.M(v_24, N.copy, ref S[409], J.Get(self, N.pos, ref S[410])), J.O(L16, 8d, 10127056d, 5d, 0.3d, 0.35d));
 if (J.Eq(J.Get(self, N.phase, ref S[411]), (Val)(0d))) { _ = J.M(G_93, N.hintOnce, ref S[412], "hush-up", "It isn't paying you any attention. You'll need to get above it.", 5d);
 }
@@ -335,8 +335,8 @@ public static Val Hush_31_hurtIt(Val self) { Val G_94 = J.Get(self, N.G, ref S[4
 _ = (J.N(J.Set(self, N.hits, ref S[415], J.Gn(self, N.hits, ref S[414]) + 1d)) - 1d);
 _ = (J.N(J.Set(self, N.hp, ref S[417], J.Gn(self, N.hp, ref S[416]) - 1d)) + 1d);
 _ = J.Set(self, N.hitT, ref S[418], 0.5d);
-_ = M_audio.sfx_20((Val)("hit"), 1d);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("hit"), default(Val));
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = J.M(G_94, N.hitStop, ref S[419], 0.12d);
 _ = J.M(G_94, N.slowMo, ref S[420], 0.25d);
 _ = J.M(G_94, N.shake, ref S[421], 0.6d);
@@ -368,10 +368,10 @@ _ = J.M(self, N.clear, ref S[450]);
 { _ = J.Set(J.Get(b_96, N.obj, ref S[455]), N.visible, ref S[456], J.Eq(J.Get(self, N.phase, ref S[454]), (Val)(2d)));
 } } }
 _ = J.Set(J.Get(J.Get(self, N.sky, ref S[459]), N.great, ref S[460]), N.ring, ref S[461], 0d);
-if (J.Eq(J.Get(self, N.phase, ref S[462]), (Val)(1d))) { _ = M_audio.sfx_20((Val)("thud"), 1d);
+if (J.Eq(J.Get(self, N.phase, ref S[462]), (Val)(1d))) { _ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = J.M(G_95, N.shake, ref S[463], 0.7d);
 }
-if (J.Eq(J.Get(self, N.phase, ref S[464]), (Val)(2d))) { _ = M_audio.sfx_20((Val)("gust"), 1d);
+if (J.Eq(J.Get(self, N.phase, ref S[464]), (Val)(2d))) { _ = M_audio.sfx_20((Val)("gust"), default(Val));
 { Arr t38 = J.It(J.Get(J.Get(self, N.sky, ref S[465]), N.bells, ref S[466])); for (int it38 = 0; it38 < t38.n; it38++) { Val b_97 = t38.a[it38];
 { _ = M_fx.burst_22(J.Get(b_97, N.pos, ref S[467]), J.O(L16, 14d, 16769696d, 5d, 0.7d, 0.4d));
 } } }
@@ -391,7 +391,7 @@ _ = J.M(J.Get(self, N.last, ref S[479]), N.start, ref S[480], 3.2d);
 { if (J.T(J.Get(q_99, N.on, ref S[482]))) { _ = J.M(J.Get(G_98, N.hot, ref S[483]), N.@out, ref S[484], q_99);
 }
 } } }
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
 _ = J.M(J.Get(G_98, N.ui, ref S[485]), N.flash, ref S[486], 1.2d, "#05030c");
 _ = J.M(G_98, N.shake, ref S[487], 0.8d);
 _ = J.M(J.Get(G_98, N.ui, ref S[488]), N.banner, ref S[489], "", "It puts out every light", "");
@@ -421,7 +421,7 @@ _ = J.M(J.Get(G_104, N.peal, ref S[519]), N.drop, ref S[520], 12d, 1d);
 _ = J.Set(J.Get(J.Get(G_104, N.peal, ref S[523]), N.chain, ref S[524]), N.length, ref S[525], 0d);
 if (J.Ge(n_103, J.At(TUNES_28, Lib.Min(1d, J.Gn(self, N.hits, ref S[527]))))) { _ = J.M(self, N.hurtIt, ref S[528]);
 } else { _ = J.Set(self, N.hitT, ref S[529], 0.2d);
-_ = M_audio.sfx_20((Val)("clang"), 1d);
+_ = M_audio.sfx_20((Val)("clang"), default(Val));
 _ = J.M(J.Get(G_104, N.ui, ref S[530]), N.hint, ref S[531], "It barely felt that. A longer tune would hit it harder.", 4d);
 }
 return default(Val);
@@ -457,7 +457,7 @@ _ = J.Set(J.Get(m_112, N.rotation, ref S[567]), N.x, ref S[568], (Math.PI / 2d))
 _ = J.M(J.Get(m_112, N.position, ref S[569]), N.set, ref S[570], J.X(J.Get(self, N.pos, ref S[571]), ref S[572]), (J.Yn(J.Get(self, N.@base, ref S[573]), ref S[574]) + 0.35d), J.Z(J.Get(self, N.pos, ref S[575]), ref S[576]));
 _ = J.M(J.Get(self, N.scene, ref S[577]), N.add, ref S[578], m_112);
 _ = J.M(J.Get(self, N.rings, ref S[579]), N.push, ref S[580], J.O(L18, m_112, J.X(J.Get(self, N.pos, ref S[581]), ref S[582]), J.Z(J.Get(self, N.pos, ref S[583]), ref S[584]), 1.5d, false));
-_ = M_audio.sfx_20((Val)("terra"), 1d);
+_ = M_audio.sfx_20((Val)("terra"), default(Val));
 return default(Val);
 }
 public static Val Hush_31_orb(Val self, Val sp_113) { Val pl_114 = J.Get(J.Get(self, N.G, ref S[585]), N.player, ref S[586]);
@@ -530,7 +530,7 @@ if ((J.N(J.Get(self, N.frozen, ref S[730])) > 0d)) { _ = J.Set(p_121, N.y, ref S
 if ((J.Set(self, N.frozen, ref S[737], (J.N(J.Get(self, N.frozen, ref S[736])) - J.N(dt_118))) <= 0d)) { _ = J.Set(J.Get(self, N.ice, ref S[739]), N.visible, ref S[740], false);
 _ = J.Set(self, N.mode, ref S[741], "stalk");
 _ = J.Set(self, N.mt, ref S[742], 1.2d);
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 }
 _ = (spin_131 = J.Yn(J.Get(J.Get(self, N.obj, ref S[743]), N.rotation, ref S[744]), ref S[745]));
 } else { if ((J.Gn(self, N.wary, ref S[747]) > 0d)) { _ = J.Set(self, N.soak, ref S[748], 0d);
@@ -549,7 +549,7 @@ if ((J.Gn(self, N.mt, ref S[762]) > 0.18d)) { _ = J.Set(self, N.dir, ref S[763],
 }
 if ((J.Gn(self, N.mt, ref S[765]) <= 0d)) { _ = J.Set(self, N.mode, ref S[766], "charge");
 _ = J.Set(self, N.mt, ref S[767], 1.5d);
-_ = M_audio.sfx_20((Val)("dodge"), 1d);
+_ = M_audio.sfx_20((Val)("dodge"), default(Val));
 _ = J.M(G_119, N.shake, ref S[768], 0.2d);
 }
 } else if (J.Eq(J.Get(self, N.mode, ref S[769]), (Val)("charge"))) { _ = (sp_141 = 25d);
@@ -559,7 +559,7 @@ Val c_144 = J.M(J.Get(G_119, N.arenaCover, ref S[774]), N.find, ref S[775], J.F1
 if ((J.T(c_144) || (J.Gn(self, N.mt, ref S[795]) <= 0d))) { _ = J.Set(self, N.wary, ref S[797], Lib.Max(0d, ((J.T(out double t53, J.Gn(self, N.wary, ref S[796])) ? t53 : 0d) - 1d)));
 _ = J.Set(self, N.mode, ref S[798], "rest");
 _ = J.Set(self, N.mt, ref S[800], (J.T(J.Get(self, N.wary, ref S[799])) ? 0.25d : (J.T(c_144) ? 2.6d : 1d)));
-if (J.T(c_144)) { _ = M_audio.sfx_20((Val)("thud"), 1d);
+if (J.T(c_144)) { _ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = J.M(G_119, N.shake, ref S[801], 0.5d);
 _ = J.Set(self, N.hitT, ref S[802], 0.2d);
 }
@@ -629,7 +629,7 @@ _ = J.Set(pl_120, N.iframes, ref S[923], 0d);
 _ = J.M(pl_120, N.hurt, ref S[924], p_121, G_119);
 _ = J.M(J.Get(pl_120, N.vel, ref S[925]), N.set, ref S[926], 0d, 6d, 0d);
 _ = J.M(J.Get(G_119, N.ui, ref S[927]), N.hint, ref S[928], "The wisps catch you.", 3d);
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
 }
 _ = J.Set(self, N.size, ref S[931], J.Add(J.Get(self, N.size, ref S[929]), (Val)(((size_132 - J.N(J.Get(self, N.size, ref S[930]))) * Lib.Min(1d, (J.N(dt_118) * 6d))))));
 _ = J.M(J.Get(J.Get(self, N.obj, ref S[932]), N.scale, ref S[933]), N.setScalar, ref S[934], J.Get(self, N.size, ref S[935]));
@@ -651,7 +651,7 @@ public static Val Hush_31_adds(Val self) { Val G_154 = J.Get(self, N.G, ref S[99
 double n_155 = J.Len(J.M(J.Get(G_154, N.gloomlings, ref S[994]), N.filter, ref S[995], J.F1((_36, g_156) => (J.T(out Val t68, J.Get(g_156, N.add, ref S[996])) ? (Val)(!J.T(J.Get(g_156, N.dead, ref S[997]))) : t68))));
 if ((n_155 > 3d)) { return default(Val);
 }
-{ Arr t69 = (kept152 ??= J.It(J.A((-1d), 1d))); for (int it69 = 0; it69 < t69.n; it69++) { Val s_157 = t69.a[it69];
+{ Arr t69 = (kept155 ??= J.It(J.A((-1d), 1d))); for (int it69 = 0; it69 < t69.n; it69++) { Val s_157 = t69.a[it69];
 { Val q_158 = M_world.P_147((Val)("arena"), (J.N(s_157) * 9d), (7d * J.N(s_157)), 0d);
 Val a_159 = ((Lib.Random() < 0.25d) ? J.New((Val)M_entities.Gloomwing_81, q_158, J.Get(self, N.scene, ref S[998]), "hush") : J.New((Val)M_entities.Gloomling_69, q_158, J.Get(self, N.scene, ref S[999]), "hush"));
 _ = J.Set(a_159, N.add, ref S[1000], true);

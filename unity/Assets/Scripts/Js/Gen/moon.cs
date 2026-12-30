@@ -27,7 +27,7 @@ public static double LANTERN_R_22;
 public static double STEP_23;
 public static double MOON_GRAV_24;
 public static readonly Cls Moon_25 = new Cls("Moon");
-static Arr kept200;
+static Arr kept203;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_20 = default(Val); LIGHT_R_21 = default(double); LANTERN_R_22 = default(double); STEP_23 = default(double); MOON_GRAV_24 = default(double); }
@@ -147,7 +147,7 @@ if (J.Eq(k_47, (Val)(0d))) { { Val q_67 = J.M(J.M(J.M(a_50, N.clone, ref S[124])
 _ = J.Set(q_67, N.y, ref S[133], M_world.groundAt_144(J.Xn(q_67, ref S[130]), J.Zn(q_67, ref S[131]), (J.Gn(self, N.cy, ref S[132]) + 10d)));
 _ = J.Set(br_55, N.lamps, ref S[134], J.A(mkLamp_34("n0", q_67, 1d)));
 }
-{ Arr t9 = (kept200 ??= J.It(J.A(0.3d, 0.7d))); for (int it9 = 0; it9 < t9.n; it9++) { Val t_68 = t9.a[it9];
+{ Arr t9 = (kept203 ??= J.It(J.A(0.3d, 0.7d))); for (int it9 = 0; it9 < t9.n; it9++) { Val t_68 = t9.a[it9];
 { Val p_69 = at_54(t_68);
 Val q_70 = J.M(J.M(p_69, N.clone, ref S[135]), N.add, ref S[136], J.M((Val)new Three.Vector3((-J.Zn(dir_49, ref S[137])), 0d, J.X(dir_49, ref S[138])), N.multiplyScalar, ref S[139], 2.6d));
 _ = pad_35(q_70, 1.8d);
@@ -278,14 +278,14 @@ return default(Val);
 public static Val Moon_25_kindle(Val self, Val l_115) { Val G_116 = J.Get(self, N.G, ref S[319]);
 _ = J.M(l_115, N.light, ref S[320], G_116, true);
 _ = J.Set(l_115, N.grow, ref S[321], 0d);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(l_115, N.top, ref S[322]), J.O(L11, 40d, 16756832d, 7d, 1d, 0.5d, 3d));
 _ = J.SetK(J.Get(J.Get(J.Get(G_116, N.state, ref S[327]), N.moon, ref S[328]), N.lamps, ref S[329]), J.Get(l_115, N.mid, ref S[326]), 1d);
 if (!J.Eq(J.Get(l_115, N.beaconOf, ref S[330]), default(Val))) { Val M_117 = J.Get(J.Get(G_116, N.state, ref S[331]), N.moon, ref S[332]);
 _ = J.SetK(J.Get(M_117, N.beacons, ref S[335]), J.Get(l_115, N.beaconOf, ref S[334]), 1d);
 double n_118 = J.Len(J.M(J.Get(M_117, N.beacons, ref S[336]), N.filter, ref S[337], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[338]), N.setProgress, ref S[339], n_118);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.7d, 0.6d, 300d);
 if ((n_118 < 3d)) { _ = J.M(J.Get(G_116, N.ui, ref S[340]), N.banner, ref S[341], "a moon beacon burns", string.Concat(J.S(n_118), " of 3"), "The night draws back a little");
 _ = J.M(J.Get(G_116, N.ui, ref S[342]), N.objective, ref S[343], string.Concat("Light the three moon beacons &nbsp; ", J.S(n_118), " / 3"), 9d);
@@ -337,7 +337,7 @@ if ((((d_135 > 12d) || (Math.Abs(((J.Yn(q_132, ref S[435]) - 4d) - J.Yn(J.Get(pl
 }
 double sign_136 = (J.T(out double t28, Lib.Sign(((J.Xn(f_129, ref S[442]) * J.Xn(J.Get(b_130, N.dir, ref S[443]), ref S[444])) + (J.Zn(f_129, ref S[445]) * J.Zn(J.Get(b_130, N.dir, ref S[446]), ref S[447]))))) ? t28 : 1d);
 _ = J.Set(L_131, N.want, ref S[450], Lib.Max(0.02d, Lib.Min(0.98d, J.N(J.Add(J.Get(L_131, N.want, ref S[448]), (Val)(((sign_136 * 6d) / J.Gn(b_130, N.len, ref S[449]))))))));
-_ = M_audio.sfx_20((Val)("windmill"), 1d);
+_ = M_audio.sfx_20((Val)("windmill"), default(Val));
 } } }
 return default(Val);
 }

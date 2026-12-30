@@ -204,7 +204,7 @@ _ = J.Set(J.Get(J.Get(self, N.lid, ref S[210]), N.rotation, ref S[211]), N.x, re
 if (J.NN(out Val t19, J.Get(G_94, N.applyUpgrades, ref S[213]))) { _ = J.CS(t19, G_94); }
 if (J.T(quiet_93)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = M_input.rumble_8(1d, 1d, 600d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(self, N.chest, ref S[214]), N.position, ref S[215]), N.clone, ref S[216]), N.setY, ref S[217], (J.Yn(J.Get(J.Get(self, N.chest, ref S[218]), N.position, ref S[219]), ref S[220]) + 1.5d)), J.O(L7, 120d, 16049407d, 9d, 1.4d, 0.6d, 4d));
 if (J.NN(out Val t20, J.Get(G_94, N.celebrate, ref S[221]))) { _ = J.CS(t20, G_94, "from the grotto chest", "The Lodestone Pearl", "Motes come to you from much farther away"); }
@@ -230,12 +230,12 @@ return g_104;
 }
 _ = J.Set(self, N.guards, ref S[245], J.A(mk_98((Val)M_entities.Gloomshell_78, 0.4d, 3.5d, 0d), mk_98((Val)M_entities.Gloomshell_78, 3.3d, 3.5d, 0d), mk_98((Val)M_entities.Gloomling_69, 1.8d, 4d, 0d), mk_98((Val)M_entities.Gloomling_69, 4.9d, 4d, 0d), mk_98((Val)M_entities.Gloomwing_81, 1d, 5d, 3d), mk_98((Val)M_entities.Gloomwing_81, 4.2d, 5d, 3d)));
 _ = J.M(J.Get(G_95, N.ui, ref S[246]), N.banner, ref S[247], "the top of the grotto", "The drowned garrison", "Clear them all");
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);
 }
 public static Val Grotto_23_blow(Val self, Val h_105) { Val G_106 = J.Get(self, N.G, ref S[248]);
 _ = J.Set(h_105, N.t, ref S[250], J.Get(self, N.t, ref S[249]));
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(h_105, N.p, ref S[251]), N.clone, ref S[252]), N.setY, ref S[253], (J.Yn(J.Get(h_105, N.p, ref S[254]), ref S[255]) + 1.5d)), J.O(L7, 30d, 9105663d, 4d, 0.8d, 0.5d, 2d));
 _ = M_input.rumble_8(0.4d, 0.3d, 200d);
 if (J.Eq(h_105, J.Get(self, N.conch, ref S[256]))) { _ = J.Set(self, N.call, ref S[264], (CALL_SECS_17 + ((J.T(J.Get(G_106, N.tide, ref S[257])) && (J.N(J.M(J.Get(G_106, N.tide, ref S[261]), N.tideK, ref S[262], J.Get(G_106, N.time, ref S[263]))) > 0.5d)) ? 10d : 0d)));
@@ -251,8 +251,8 @@ _ = J.Set(self, N.surge, ref S[275], SURGE_SECS_18);
 { Arr t22 = J.It(J.Get(self, N.horns, ref S[276])); for (int it22 = 0; it22 < t22.n; it22++) { Val q_109 = t22.a[it22];
 { _ = J.Set(q_109, N.t, ref S[277], (-99d));
 } } }
-_ = M_audio.sfx_20((Val)("splash"), 1d);
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
 _ = J.M(J.Get(G_106, N.ui, ref S[278]), N.banner, ref S[279], "the horns answer", "The great tide", "The shaft floods to the top");
 return default(Val);
 }
@@ -311,7 +311,7 @@ if ((J.N(J.Get(self, N.call, ref S[379])) > 0d)) { _ = J.Set(self, N.call, ref S
 _ = J.Set(self, N.callT, ref S[383], J.Add(J.Get(self, N.callT, ref S[382]), dt_126));
 }
 if ((J.Gn(self, N.surge, ref S[385]) > 0d)) { _ = J.Set(self, N.surge, ref S[387], (J.Gn(self, N.surge, ref S[386]) - J.N(dt_126)));
-if ((J.Gn(self, N.surge, ref S[389]) <= 0d)) { _ = M_audio.sfx_20((Val)("splash"), 1d);
+if ((J.Gn(self, N.surge, ref S[389]) <= 0d)) { _ = M_audio.sfx_20((Val)("splash"), default(Val));
 }
 }
 Val want_132 = ((J.Gn(self, N.surge, ref S[391]) > 0d) ? (Val)((J.N(J.Add((Val)(y0_130), J.At(FLOOR_16, 2d))) - 0.1d)) : (((J.N(J.Get(self, N.call, ref S[393])) > 0d) && (J.N(J.Get(self, N.callT, ref S[395])) > 3d)) ? J.Add(J.Add((Val)(y0_130), J.At(FLOOR_16, 1d)), (Val)(0.4d)) : (Val)((y0_130 - 0.6d))));
@@ -327,7 +327,7 @@ _ = J.Set(J.Get(self, N.raftP, ref S[424]), N.vy, ref S[425], (step_133 / Lib.Ma
 } } }
 if (((!J.T(J.Get(S_129, N.done, ref S[440])) && (Lib.Hypot((J.Xn(p_128, ref S[447]) - J.Xn(J.Get(self, N.topAt, ref S[448]), ref S[449])), (J.Zn(p_128, ref S[450]) - J.Zn(J.Get(self, N.topAt, ref S[451]), ref S[452]))) < 6.5d)) && (J.Yn(p_128, ref S[456]) > (J.Yn(J.Get(self, N.topAt, ref S[457]), ref S[458]) - 1d)))) { _ = J.M(self, N.spawnGuards, ref S[459]);
 if (((J.T(J.Len(J.Get(self, N.guards, ref S[460]))) && J.T(J.M(J.Get(self, N.guards, ref S[461]), N.every, ref S[462], J.F1((_25, g_135) => J.Get(g_135, N.dead, ref S[463]))))) && !J.T(J.Get(self, N.cleared, ref S[464])))) { _ = J.Set(self, N.cleared, ref S[465], true);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(G_127, N.ui, ref S[466]), N.banner, ref S[467], "the garrison falls", "The chest opens to you", "");
 }
 }

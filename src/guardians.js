@@ -36,7 +36,7 @@ export class Guardian {
     if (this.since === undefined) { this.since = G.time; G.hintOnce('guard-near-' + this.id, `Something old sleeps near the heart of this isle. It will wake when you come close again.`, 9); }
     return G.time - this.since > 20 && Math.hypot(p.x - this.home.x, p.z - this.home.z) < 13; }
   // the other way to wake a sleeping heart: stand on its ground and call it out
-  near() { const G = this.G, p = G.player.pos; return !this.dead && this.state === 'sleep' && G.level === this.isle && !G.state[this.heartKey] && !G.heartOf[this.isle]?.ready && Math.hypot(p.x - this.home.x, p.z - this.home.z) < 9 && Math.abs(p.y - this.home.y) < 8; }
+  near() { const G = this.G, p = G.player.pos; return !G.cold?.tells(this.isle) && !this.dead && this.state === 'sleep' && G.level === this.isle && !G.state[this.heartKey] && !G.heartOf[this.isle]?.ready && Math.hypot(p.x - this.home.x, p.z - this.home.z) < 9 && Math.abs(p.y - this.home.y) < 8; }
   wake() { const G = this.G; this.state = 'fight'; this.hp = this.maxHp; this.took = 0; G.ui.banner('a guardian stirs', this.name, this.intro); G.ui.objective(`Defeat ${this.name}`, 10); sfx('thunder'); G.shake(0.6); rumble(1, 0.8, 500); }
   reset() { this.state = 'sleep'; this.hp = this.maxHp; this.clear(); this.sleepPose(); }
   clear() { for (const o of this.orbs) this.G.scene.remove(o.mesh); for (const r of this.rings) this.G.scene.remove(r.mesh); this.orbs = []; this.rings = []; }

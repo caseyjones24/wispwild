@@ -121,7 +121,7 @@ export class Clock {
     G.motes.add(new THREE.Vector3(this.lift.p.x, this.lift.high - 4, this.lift.p.z));
   }
 
-  restore() { const C = this.G.state.clock; this.clocks.forEach((c, i) => { if (C.clocks[i]) this.setClock(c, true); }); this.heart.setProgress(C.clocks.filter(Boolean).length); }
+  restore() { const C = this.G.state.clock; this.clocks.forEach((c, i) => { if (C.clocks[i]) this.setClock(c, true); }); this.heart.setProgress(Math.min(this.G.toll?.due ? 2 : 3, C.clocks.filter(Boolean).length)); }
 
   interact(pl) {
     if (this.G.level !== 'clock') return null;
@@ -129,9 +129,10 @@ export class Clock {
     return null;
   }
   setClock(c, quiet) {
-    const G = this.G; c.set = true; c.spinT = quiet ? 0 : 2; c.glow.material.opacity = 0.7; G.state.clock.clocks[c.i] = 1; const n = G.state.clock.clocks.filter(Boolean).length; this.heart.setProgress(n);
+    const G = this.G; c.set = true; c.spinT = quiet ? 0 : 2; c.glow.material.opacity = 0.7; G.state.clock.clocks[c.i] = 1; const n = G.state.clock.clocks.filter(Boolean).length; const ours = !quiet && this.G.toll?.story; this.heart.setProgress(ours ? Math.min(2, n) : n);
     if (quiet) { c.hr.rotation.z = 0; c.mn.rotation.z = 0; return; }
     sfx('chime'); sfx('wisp'); rumble(0.6, 0.5, 300); burst(c.pos.clone().setY(c.pos.y + 2.6), { n: 60, color: 0xffd890, speed: 7, life: 1.2, size: 0.5 });
+    if (ours && G.toll.wound(n)) { G.save(); return; }
     if (n < 3) { G.ui.banner('a clock strikes', `${n} of 3`, 'The roots remember the hour'); G.ui.objective(`Wind the three clocks of Clockroot &nbsp; ${n} / 3`, 9); }
     else { G.ui.banner('all three strike', 'The Root Heart stirs', 'Go to the heart in the middle of the isle'); G.ui.objective('Wake the Root Heart', 14); }
     G.save();

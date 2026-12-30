@@ -1,0 +1,51 @@
+// Forty-one letters from the sun, and what nobody wrote back (docs/the-story.md). Read on the way to a world (cold.js), found by its heartstone if
+// you had been there before (story.js), or read out of the box by Juniper. The pause menu's Story page keeps the ones you have heard.
+// Lark's letters to Sable, in the order they were sent: [number, what it says]. The ones that carry the story come on the four voyages; the rest,
+// one for every other world you sail to.
+export const LETTERS = {
+  cinder: [1, "Dear Sable, I've burned the oatmeal. At the SUN. You'd think it would be good at breakfast. There's a window, and I waved at everybody this morning. They can't see me, but it seemed rude not to. When are you coming? It's only that the year's nearly up. No rush. I'm just asking."],
+  rime: [19, "Dear Sable, Orrin brought the mail! Orrin says you had a bad winter, and you're definitely coming in the spring. I've aired the other room. I've knitted you a blanket. It's a bit wide. It's about four beds wide, I lost count."],
+  clock: [26, "I slept in. I've done this every single day for ten years, and one morning I slept in, by one hour. There was a girl on Rimehollow who went skating at the usual time. Isa. Her name was Isa. Isa. Isa. Isa. Isa. Isa. Isa. Isa. Isa. Isa. Isa."],
+  tide: [33, "I've had an idea, and it's a good one. I'm going to keep a little back. Only a little, every day, just in case. Then if I'm ever late again, there'll be some spare. Nobody will notice. And nobody will ever go short."],
+  sun: [41, "Orrin says you're coming in the spring. Orrin always says that."],
+  bloom: [2, "Dear Sable, do you know how many flowers open at the same second I do? I counted a hillside. Then I lost my place, so I did it again tomorrow."],
+  moon: [3, "Dear Sable, the moon isn't lit at all, did you know that? It's just borrowing. I've decided not to mind."],
+  dune: [4, "Dear Sable, there's a man who gets up before I do. Every day! He sits on a sand hill and waits for me. I feel I ought to do something special, but it's just the sun again."],
+  storm: [5, "Dear Sable, cloudy all week. Do you know how annoying it is to do your best work behind a curtain?"],
+  prism: [6, "Dear Sable, I found out what makes rainbows, and it's me. I had to sit down."],
+  echo: [7, "Dear Sable, I've started talking to myself. I'm quite good company. I do go on, though."],
+  cap: [8, "Dear Sable, thank you for the socks. I'm wearing all of them. It's boiling in here, but they're from you."],
+  bub: [9, "Dear Sable, Orrin came by with the mail and stayed for supper. Told me the one about the goat. I laughed so hard that Tuesday was a bit wobbly. Sorry about Tuesday."],
+  tee: [10, "Dear Sable, it's a year today! I made a cake and put it in your place."],
+  roll: [11, "Dear Sable, a boy waved at the sunrise this morning. At me! He was only shading his eyes, I think. I'm counting it."],
+  ring: [12, "Dear Sable, never mind about the year. I know the roof needs doing. I can do another one, I've got the hang of it now."],
+  year: [13, "Dear Sable, I made the evenings longer for you this month, because you said you never get anything finished. Did you get anything finished?"],
+  tind: [14, "Dear Sable, I've grown out of all my clothes. I'm wearing the curtains. They suit me."],
+  weir: [15, "Dear Sable, I can see the lighthouse from here if I lean right out. I always do it last. Did you know I always do it last? That's so I can stay a minute."],
+  wool: [16, "Dear Sable, I saw you! You were out in the yard with the washing. You looked right up. Then you put your hand over your eyes and went in."],
+  trun: [17, "Dear Sable, happy birthday. I sent you a good one. Did you see? I put some pink in it."],
+  lode: [18, "Dear Sable, I don't think I sound like myself when I talk out loud any more. Do I still sound like myself when I write?"],
+  slip: [20, "Dear Sable, it's all right about the spring."],
+  sway: [21, "Dear Sable, there are children on Swaybough who sleep in the trees. Four of them, in a row, like birds. I do their tree very slowly."],
+  span: [22, "Dear Sable, I had a cold, and I still went. I think that was a brave thing to do, and I haven't got anybody to tell. So. I had a cold, and I still went."],
+  mum: [23, "Dear Sable, they put on a play about me! I was played by a man with a bucket on his head. He was very good."],
+  gliss: [24, "Dear Sable, it's ten years. I've never missed a day. Not one. I just wanted to write that down where somebody would see it."],
+};
+
+// The rest of the box: nobody carried these ones anywhere. Juniper reads them out when you stop to talk to her, in order.
+export const BOX = [
+  [25, "Dear Sable, I'm a bit tired. I'm going to have a lie-down after this one. Only a little one."],
+  [27, "Dear Sable, I wrote to them on Rimehollow to say I was sorry. I didn't know how to sign it, so I didn't send it."],
+  [28, "Dear Sable, I've stopped sleeping. It's better. You can't sleep in if you don't sleep."],
+  [29, "Dear Sable, I say everybody's name in the morning now, so I don't miss anyone. It takes an hour and a bit."],
+  [30, "Dear Sable, I counted the light today. I wish I hadn't."],
+  [31, "Dear Sable, there's less than there was. Not much less. I measured it with a cup, and then I measured the cup."],
+  [32, "Dear Sable, what happens when it runs out? It isn't in the book. I've read the whole book."],
+  [34, "Dear Sable, it works! I kept a cupful back and nobody said a word."],
+  [35, "Dear Sable, somebody on Duskmoor lit a candle at noon. I expect they were just being cozy."],
+  [36, "Dear Sable, Orrin says it's cold out there. I showed Orrin how much I've got saved up. Orrin went very quiet."],
+  [37, "Dear Sable, everybody keeps asking for it back. They don't know what it's like when there isn't enough. I do."],
+  [38, "Dear Sable, I can hold all of it now, if I use both arms."],
+  [39, "Dear Sable, it's got quite dark out. It's all right, though. It's all in here with me, and it's safe."],
+  [40, "Dear Sable, I can't remember what I was saving it for."],
+];

@@ -119,7 +119,7 @@ _ = J.M(J.Get(pl_69, N.vel, ref S[90]), N.set, ref S[91], 0d, 0d, 0d);
 _ = J.Set(J.Tmp(out Val t8, J.M(J.Get(pl_69, N.pos, ref S[92]), N.copy, ref S[93], J.Get(self, N.pos, ref S[94]))), N.y, ref S[96], (J.Yn(t8, ref S[95]) + 0.16d));
 _ = J.Set(self, N.seat, ref S[99], J.M(J.Get(pl_69, N.pos, ref S[97]), N.clone, ref S[98]));
 _ = J.Set(G_68, N.camOut, ref S[100], 8d);
-_ = M_audio.sfx_20((Val)("land"), 1d);
+_ = M_audio.sfx_20((Val)("land"), default(Val));
 if (!J.T(J.Get(J.Get(J.Get(G_68, N.state, ref S[101]), N.seen, ref S[102]), N.balloon, ref S[103]))) { _ = J.Set(J.Get(J.Get(G_68, N.state, ref S[106]), N.seen, ref S[107]), N.balloon, ref S[108], 1d);
 _ = J.M(J.Get(G_68, N.ui, ref S[109]), N.hint, ref S[110], "Ember <b>burns</b>: up. A gust <b>shoves</b>. Tide <b>cools</b>: down. <span class=\"btn a\">A</span> jumps out. The air blows north low down, and south higher up.", 14d);
 }
@@ -143,7 +143,7 @@ _ = J.Set(pl_72, N.airDodges, ref S[129], 0d);
 _ = J.Set(pl_72, N.gustJumped, ref S[130], false);
 _ = J.M(pl_72, N.play, ref S[131], "Jump_Start", 0.05d, true, 1.6d);
 _ = J.Set(pl_72, N.lockT, ref S[132], 0.16d);
-_ = M_audio.sfx_20((Val)("jump"), 1d);
+_ = M_audio.sfx_20((Val)("jump"), default(Val));
 }
 return default(Val);
 }
@@ -154,14 +154,14 @@ Val f_75 = J.M(J.Get(G_74, N.player, ref S[135]), N.facing, ref S[136]);
 if (J.Eq(kind_73, (Val)("ember"))) { _ = J.Set(self, N.heat, ref S[138], Lib.Min(1.25d, J.N(J.Add(J.Get(self, N.heat, ref S[137]), (Val)(0.24d)))));
 _ = J.Set(self, N.kick, ref S[139], 1d);
 _ = J.Set(J.Tmp(out Val t10, J.Get(self, N.vel, ref S[140])), N.y, ref S[142], (J.Yn(t10, ref S[141]) + 2.2d));
-_ = M_audio.sfx_20((Val)("burn"), 1d);
-_ = M_audio.sfx_20((Val)("ember"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
+_ = M_audio.sfx_20((Val)("ember"), default(Val));
 _ = M_input.rumble_8(0.3d, 0.5d, 120d);
 _ = M_fx.burst_22(J.M(J.M(v_18, N.copy, ref S[143], J.Get(self, N.pos, ref S[144])), N.setY, ref S[145], (J.Yn(J.Get(self, N.pos, ref S[146]), ref S[147]) + 3.6d)), J.O(L4, 22d, 16752704d, 3d, 0.6d, 0.6d, 6d));
 return (Val)(true);
 }
 if (J.Eq(kind_73, (Val)("tide"))) { _ = J.Set(self, N.heat, ref S[149], Lib.Max(0d, (J.N(J.Get(self, N.heat, ref S[148])) - 0.3d)));
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(v_18, N.copy, ref S[150], J.Get(self, N.pos, ref S[151])), N.setY, ref S[152], (J.Yn(J.Get(self, N.pos, ref S[153]), ref S[154]) + 3.6d)), J.O(L4, 26d, 15266040d, 3d, 0.9d, 0.7d, 3d));
 return (Val)(true);
 }
@@ -169,7 +169,7 @@ if (J.Eq(kind_73, (Val)("gale"))) { _ = J.Set(J.Tmp(out Val t11, J.Get(self, N.p
 _ = J.Set(J.Tmp(out Val t12, J.Get(self, N.push, ref S[159])), N.z, ref S[162], (J.Zn(t12, ref S[160]) + (J.Zn(f_75, ref S[161]) * 15d)));
 if ((J.N(J.M(J.Get(self, N.push, ref S[165]), N.length, ref S[166])) > 26d)) { _ = J.M(J.Get(self, N.push, ref S[167]), N.setLength, ref S[168], 26d);
 }
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 _ = M_input.rumble_8(0.4d, 0.2d, 120d);
 { double i_76 = 0d;
 for (; (i_76 < 30d); i_76++) { { _ = M_fx.spawn_19(J.M(v_18, N.set, ref S[169], ((J.Xn(J.Get(self, N.pos, ref S[170]), ref S[171]) - (J.Xn(f_75, ref S[172]) * 4d)) + ((Lib.Random() - 0.5d) * 6d)), (J.Yn(J.Get(self, N.pos, ref S[173]), ref S[174]) + (Lib.Random() * 10d)), ((J.Zn(J.Get(self, N.pos, ref S[175]), ref S[176]) - (J.Zn(f_75, ref S[177]) * 4d)) + ((Lib.Random() - 0.5d) * 6d))), J.O(L5, (J.Xn(f_75, ref S[178]) * 24d), 0d, (J.Zn(f_75, ref S[179]) * 24d)), J.O(L6, 13168895d, 0.6d, 0.5d, 1.5d));
@@ -233,7 +233,7 @@ if ((J.Zn(p_85, ref S[305]) > (-120d))) { _ = J.Set(u_86, N.z, ref S[307], (J.Zn
 }
 _ = J.M(p_85, N.addScaledVector, ref S[308], u_86, dt_82);
 Val f2_93 = J.M(self, N.floor, ref S[309], J.X(p_85, ref S[310]), J.Z(p_85, ref S[311]), J.Y(p_85, ref S[312]));
-if ((J.Yn(p_85, ref S[314]) < J.N(f2_93))) { if (((J.Yn(u_86, ref S[316]) < (-3.5d)) && J.T(J.Get(self, N.on, ref S[317])))) { _ = M_audio.sfx_20((Val)("thud"), 1d);
+if ((J.Yn(p_85, ref S[314]) < J.N(f2_93))) { if (((J.Yn(u_86, ref S[316]) < (-3.5d)) && J.T(J.Get(self, N.on, ref S[317])))) { _ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = M_input.rumble_8(0.4d, 0.2d, 90d);
 _ = M_fx.burst_22(p_85, J.O(L8, 14d, 14207136d, 4d, 0.5d, 0.4d, true));
 }
@@ -325,7 +325,7 @@ _ = J.Set(self, N.last, ref S[492], J.Get(self, N.going, ref S[491]));
 _ = J.Set(self, N.going, ref S[493], Val.Null);
 _ = J.Set(self, N.heat, ref S[494], 0d);
 _ = J.M(J.Get(self, N.vel, ref S[495]), N.set, ref S[496], 0d, 0d, 0d);
-_ = M_audio.sfx_20((Val)("land"), 1d);
+_ = M_audio.sfx_20((Val)("land"), default(Val));
 }
 } else if ((!J.T(J.Get(self, N.on, ref S[497])) && J.T(J.Get(self, N.ready, ref S[498])))) { _ = J.M(self, N.move, ref S[499], dt_110, 0d, 0d);
 if (((J.Yn(p_113, ref S[501]) <= (LOW_20 + 0.5d)) && (J.N(J.M(self, N.floor, ref S[506], J.X(p_113, ref S[507]), J.Z(p_113, ref S[508]), J.Y(p_113, ref S[509]))) < (-100000000d)))) { Val best_128 = J.At(J.Get(self, N.moor, ref S[510]), 0d);

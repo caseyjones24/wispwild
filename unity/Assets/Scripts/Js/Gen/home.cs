@@ -12,7 +12,7 @@ static readonly Lit L1 = new Lit(N.name, N.home, N.found);
 static readonly Lit L2 = new Lit(N.pup, N.puff, N.hop, N.moth, N.skit);
 static readonly Lit L3 = new Lit(N.name, N.isle, N.at, N.col, N.ear, N.need, N.perk, N.wild, N.tip);
 static readonly Lit L4 = new Lit(N.id, N.name, N.desc, N.cost);
-static readonly Lit L5 = new Lit(N.s2168_, N.s2169_, N.s2170_, N.s2171_, N.s2172_, N.s2173_, N.s2174_, N.s2175_, N.s2176_, N.s2177_, N.s2178_, N.s2179_, N.s2180_, N.s2181_, N.s2182_, N.s2183_, N.s2184_, N.s2185_, N.s2186_, N.s2187_, N.s2188_, N.s2189_, N.s2190_, N.s2191_, N.s2192_, N.s2193_, N.s2194_);
+static readonly Lit L5 = new Lit(N.s2195_, N.s2196_, N.s2197_, N.s2198_, N.s2199_, N.s2200_, N.s2201_, N.s2202_, N.s2203_, N.s2204_, N.s2205_, N.s2206_, N.s2207_, N.s2208_, N.s2209_, N.s2210_, N.s2211_, N.s2212_, N.s2213_, N.s2214_, N.s2215_, N.s2216_, N.s2217_, N.s2218_, N.s2219_, N.s2220_, N.s2221_);
 static readonly Lit L6 = new Lit(N.n, N.color, N.speed, N.life, N.size);
 static readonly Lit L7 = new Lit(N.x, N.y, N.z);
 static readonly Lit L8 = new Lit(N.color, N.life, N.size);
@@ -33,8 +33,8 @@ public static Val TRIAL_NAMES_20;
 public static readonly Cls Critter_21 = new Cls("Critter");
 public static readonly Cls Plot_22 = new Cls("Plot");
 public static readonly Cls Home_23 = new Cls("Home");
-static Arr kept144;
-static Arr kept145;
+static Arr kept147;
+static Arr kept148;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_16 = default(Val); VILLAGERS_17 = default(Val); CRITTERS_18 = default(Val); SHOP_19 = default(Val); TRIAL_NAMES_20 = default(Val); }
@@ -104,7 +104,7 @@ _ = J.Set(self, N.obj, ref S[34], g_27);
 return default(Val);
 }
 public static Val Critter_21_touch(Val self, Val kind_28, Val G_29) { if (((J.Eq(J.Get(self, N.state, ref S[35]), (Val)("wild")) && !J.T(J.Get(self, N.ready, ref S[36]))) && J.Eq(kind_28, J.Get(J.Get(self, N.def, ref S[37]), N.need, ref S[38])))) { _ = J.Set(self, N.ready, ref S[39], true);
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(self, N.pos, ref S[40]), N.clone, ref S[41]), N.setY, ref S[42], (J.Yn(J.Get(self, N.pos, ref S[43]), ref S[44]) + 0.6d)), J.O(L6, 30d, J.Get(J.Get(self, N.def, ref S[45]), N.col, ref S[46]), 4d, 0.8d, 0.4d));
 _ = J.M(G_29, N.hintOnce, ref S[47], ("critter-" + J.S(J.Get(self, N.id, ref S[48]))), string.Concat("The ", J.S(J.Get(J.Get(self, N.def, ref S[49]), N.name, ref S[50])), " perks up. Go and say hello."), 6d);
 }
@@ -281,7 +281,7 @@ _ = M_world.placeProp_168(J.Get(G_74, N.scene, ref S[350]), J.Get(J.Get(G_74, N.
 }
 if (J.Eq(id_70, (Val)("moss"))) { Val post_81 = (Val)new Three.Group();
 Val wood_82 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L9, 9068348d)));
-{ Arr t26 = (kept144 ??= J.It(J.A((-0.9d), 0.9d))); for (int it26 = 0; it26 < t26.n; it26++) { Val sx_84 = t26.a[it26];
+{ Arr t26 = (kept147 ??= J.It(J.A((-0.9d), 0.9d))); for (int it26 = 0; it26 < t26.n; it26++) { Val sx_84 = t26.a[it26];
 { Val m_85 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.1d, 0.12d, 2.4d, 6d), wood_82);
 _ = J.M(J.Get(m_85, N.position, ref S[353]), N.set, ref S[354], sx_84, 1.2d, 0d);
 _ = J.M(post_81, N.add, ref S[355], m_85);
@@ -312,7 +312,7 @@ wood_88 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L9, 80174
 brass_89 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L12, 13672512d, Three.DoubleSide)));
 _ = J.M(J.Get(g_87, N.position, ref S[386]), N.copy, ref S[387], M_world.P_147((Val)("home"), 7.6d, (-12.4d), 0d));
 _ = J.Set(J.Get(g_87, N.rotation, ref S[389]), N.y, ref S[390], (-0.5d));
-{ Arr t31 = (kept145 ??= J.It(J.A((-2.1d), 2.1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val x_91 = t31.a[it31];
+{ Arr t31 = (kept148 ??= J.It(J.A((-2.1d), 2.1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val x_91 = t31.a[it31];
 { Val m_92 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.11d, 0.15d, 3.2d, 8d), wood_88);
 _ = J.M(J.Get(m_92, N.position, ref S[391]), N.set, ref S[392], x_91, 1.6d, 0d);
 _ = J.Set(m_92, N.castShadow, ref S[393], true);
@@ -355,8 +355,8 @@ return default(Val);
 }
 public static Val Home_23_befriend(Val self, Val c_103) { Val G_104 = J.Get(self, N.G, ref S[449]);
 _ = J.SetK(J.Get(J.Get(G_104, N.state, ref S[453]), N.critters, ref S[454]), J.Get(c_103, N.id, ref S[452]), 1d);
-_ = M_audio.sfx_20((Val)("spark"), 1d);
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = M_audio.sfx_20((Val)("spark"), default(Val));
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(c_103, N.pos, ref S[455]), N.clone, ref S[456]), N.setY, ref S[457], (J.Yn(J.Get(c_103, N.pos, ref S[458]), ref S[459]) + 0.6d)), J.O(L6, 50d, J.Get(J.Get(c_103, N.def, ref S[460]), N.col, ref S[461]), 6d, 1d, 0.45d));
 _ = J.M(J.Get(G_104, N.ui, ref S[462]), N.banner, ref S[463], "a new friend", J.Get(J.Get(c_103, N.def, ref S[464]), N.name, ref S[465]), string.Concat("It ", J.S(J.Get(J.Get(c_103, N.def, ref S[466]), N.perk, ref S[467]))));
 _ = J.M(J.Get(G_104, N.ui, ref S[468]), N.hint, ref S[469], string.Concat("The ", J.S(J.Get(J.Get(c_103, N.def, ref S[470]), N.name, ref S[471])), " heads off to Lantern Rest."), 5d);
@@ -382,7 +382,7 @@ _ = (hit_110 = true);
 { Arr t39 = J.It(J.Get(self, N.plots, ref S[507])); for (int it39 = 0; it39 < t39.n; it39++) { Val p_112 = t39.a[it39];
 { if (((((J.N(J.Get(p_112, N.g, ref S[509])) >= 0d) && (J.N(J.Get(p_112, N.g, ref S[511])) < 1d)) && (Lib.Hypot((J.Xn(J.Get(p_112, N.pos, ref S[518]), ref S[519]) - J.Xn(pos_108, ref S[520])), (J.Zn(J.Get(p_112, N.pos, ref S[521]), ref S[522]) - J.Zn(pos_108, ref S[523]))) < J.N(J.Add(r_109, (Val)(1.4d))))) && (Math.Abs((J.Yn(J.Get(p_112, N.pos, ref S[527]), ref S[528]) - J.Yn(pos_108, ref S[529]))) < 3d))) { _ = J.Set(p_112, N.g, ref S[530], (-1d));
 _ = (hit_110 = true);
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(p_112, N.pos, ref S[531]), N.clone, ref S[532]), N.setY, ref S[533], (J.Yn(J.Get(p_112, N.pos, ref S[534]), ref S[535]) + 0.5d)), J.O(L6, 20d, 16742954d, 3d, 0.6d, 0.4d));
 _ = J.M(J.Get(self, N.G, ref S[536]), N.hintOnce, ref S[537], "plot-burn", "Oops! Fire and seedlings don't mix.", 5d);
 }
@@ -432,7 +432,7 @@ Val st_134 = J.Get(G_133, N.state, ref S[612]);
 bool near_135(Val q_136, double r_137) => ((Lib.Hypot((J.Xn(q_136, ref S[617]) - J.Xn(pl_132, ref S[618])), (J.Zn(q_136, ref S[619]) - J.Zn(pl_132, ref S[620]))) < r_137) && (Math.Abs((J.Yn(q_136, ref S[623]) - J.Yn(pl_132, ref S[624]))) < 3d));
 { Arr t45 = J.It(J.Get(self, N.plots, ref S[625])); for (int it45 = 0; it45 < t45.n; it45++) { Val p_138 = t45.a[it45];
 { if (near_135(J.Get(p_138, N.pos, ref S[626]), 2.2d)) { if ((J.N(J.Get(p_138, N.g, ref S[628])) < 0d)) { return J.O(L15, "<span class=\"btn x\">X</span> Plant a glowseed", J.F0((_24) => { _ = J.Set(p_138, N.g, ref S[629], 0d);
-_ = M_audio.sfx_20((Val)("pop"), 1d);
+_ = M_audio.sfx_20((Val)("pop"), default(Val));
 _ = J.M(G_133, N.hintOnce, ref S[630], "plant", "Planted. It grows only while the soil is wet: water it with Tide.", 6d);
 _ = J.M(self, N.saveGarden, ref S[631]);
 return default(Val);
@@ -476,14 +476,14 @@ G_143 = J.Get(self, N.G, ref S[684]);
 s_144 = J.Get(G_143, N.state, ref S[685]);
 _ = J.M(J.Get(G_143, N.ui, ref S[686]), N.openPause, ref S[687], J.M(J.M(SHOP_19, N.map, ref S[688], J.F1((_34, u_145) => J.O(L17, J.F0((_35) => (Val)((J.T(J.GetK(J.Get(s_144, N.up, ref S[689]), J.Get(u_145, N.id, ref S[690]))) ? string.Concat(J.S(J.Get(u_145, N.name, ref S[691])), " &nbsp;&middot;&nbsp; yours") : string.Concat(new string[] { J.S(J.Get(u_145, N.name, ref S[692])), ": ", J.S(J.Get(u_145, N.desc, ref S[693])), " &nbsp;&middot;&nbsp; ", J.S(J.Get(u_145, N.cost, ref S[694])), " motes" })))), J.F0((_36) => { if (J.T(J.GetK(J.Get(s_144, N.up, ref S[695]), J.Get(u_145, N.id, ref S[696])))) { return default(Val);
 }
-if ((J.N(J.Get(s_144, N.motes, ref S[699])) < J.Gn(u_145, N.cost, ref S[700]))) { _ = M_audio.sfx_20((Val)("clang"), 1d);
+if ((J.N(J.Get(s_144, N.motes, ref S[699])) < J.Gn(u_145, N.cost, ref S[700]))) { _ = M_audio.sfx_20((Val)("clang"), default(Val));
 _ = J.M(J.Get(G_143, N.ui, ref S[701]), N.hint, ref S[702], string.Concat("You need ", J.S((J.Gn(u_145, N.cost, ref S[703]) - J.N(J.Get(s_144, N.motes, ref S[704])))), " more motes for that."), 4d);
 return default(Val);
 }
 _ = J.Set(s_144, N.motes, ref S[707], (J.N(J.Get(s_144, N.motes, ref S[705])) - J.Gn(u_145, N.cost, ref S[706])));
 _ = J.SetK(J.Get(s_144, N.up, ref S[710]), J.Get(u_145, N.id, ref S[709]), 1d);
 _ = J.M(J.Get(G_143, N.ui, ref S[711]), N.motes, ref S[712], J.Get(s_144, N.motes, ref S[713]));
-_ = M_audio.sfx_20((Val)("buy"), 1d);
+_ = M_audio.sfx_20((Val)("buy"), default(Val));
 _ = J.M(G_143, N.applyUpgrades, ref S[714]);
 _ = J.M(G_143, N.save, ref S[715]);
 return default(Val);

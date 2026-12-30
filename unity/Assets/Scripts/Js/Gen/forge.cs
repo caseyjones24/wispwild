@@ -230,7 +230,7 @@ public static Val Forge_22_light(Val self, Val quiet_82) { _ = J.Set(J.Get(J.Get
 _ = J.Set(J.Get(self, N.coal, ref S[280]), N.material, ref S[281], (Val)new Three.MeshBasicMaterial(J.O(L2, 16752704d)));
 if (J.T(quiet_82)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(self, N.top, ref S[282]), J.O(L9, 60d, 16752704d, 8d, 1d, 0.5d, 3d));
 _ = J.M(J.Get(self, N.G, ref S[283]), N.hintOnce, ref S[284], "forge-lit", "The forge burns. Now a good gust into the bellows.", 8d);
 _ = J.M(J.Get(self, N.G, ref S[285]), N.save, ref S[286]);
@@ -243,7 +243,7 @@ _ = J.Set(J.Get(J.Get(self, N.lid, ref S[295]), N.rotation, ref S[296]), N.x, re
 if (J.NN(out Val t20, J.Get(G_84, N.applyUpgrades, ref S[298]))) { _ = J.CS(t20, G_84); }
 if (J.T(quiet_83)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = M_input.rumble_8(1d, 1d, 600d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(self, N.chest, ref S[299]), N.position, ref S[300]), N.clone, ref S[301]), N.setY, ref S[302], (J.Yn(J.Get(J.Get(self, N.chest, ref S[303]), N.position, ref S[304]), ref S[305]) + 1.5d)), J.O(L9, 120d, 16756832d, 9d, 1.4d, 0.6d, 4d));
 if (J.NN(out Val t21, J.Get(G_84, N.celebrate, ref S[306]))) { _ = J.CS(t21, G_84, "from the forge chest", "The Forge Gauntlet", "Every spell recharges a quarter faster"); }
@@ -269,7 +269,7 @@ return g_94;
 }
 _ = J.Set(self, N.guards, ref S[331], J.A(mk_88((Val)M_entities.Gloomshell_78, 0.4d, 6d, 0d), mk_88((Val)M_entities.Gloomshell_78, 3.3d, 6d, 0d), mk_88((Val)M_entities.Gloomling_69, 1.8d, 7d, 0d), mk_88((Val)M_entities.Gloomling_69, 4.9d, 6.5d, 0d), mk_88((Val)M_entities.Gloomwing_81, 1d, 7d, 3d), mk_88((Val)M_entities.Gloomwing_81, 4.2d, 7d, 3d)));
 _ = J.M(J.Get(G_85, N.ui, ref S[332]), N.banner, ref S[333], "the top of the forge", "The forge garrison", "Clear them all");
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);
 }
 public static Val Forge_22_cellAt(Val self, Val x_95, Val z_96) { return (J.T(out Val t23, J.M(J.Get(self, N.cells, ref S[334]), N.find, ref S[335], J.F1((_15, c_97) => (Val)((Lib.Hypot((J.N(x_95) - J.Xn(J.Get(c_97, N.p, ref S[340]), ref S[341])), (J.N(z_96) - J.Zn(J.Get(c_97, N.p, ref S[342]), ref S[343]))) < CELL_R_20))))) ? t23 : Val.Null);
@@ -305,7 +305,7 @@ _ = (hit_107 = true);
 }
 } } }
 { Arr t27 = J.It(J.Get(self, N.falls, ref S[427])); for (int it27 = 0; it27 < t27.n; it27++) { Val f_109 = t27.a[it27];
-{ if ((((Lib.Hypot((J.Xn(pos_104, ref S[434]) - J.Xn(J.Get(f_109, N.p, ref S[435]), ref S[436])), (J.Zn(pos_104, ref S[437]) - J.Zn(J.Get(f_109, N.p, ref S[438]), ref S[439]))) < J.N(J.Add(r_105, (Val)(1.6d)))) && (J.Yn(pos_104, ref S[443]) > (J.Yn(J.Get(f_109, N.p, ref S[444]), ref S[445]) - 1d))) && (J.Yn(pos_104, ref S[448]) < J.N(J.Add(J.Get(self, N.y0, ref S[449]), J.At(FLOOR_16, 2d)))))) { if ((J.N(J.Get(f_109, N.frozen, ref S[451])) <= 0d)) { _ = M_audio.sfx_20((Val)("splash"), 1d);
+{ if ((((Lib.Hypot((J.Xn(pos_104, ref S[434]) - J.Xn(J.Get(f_109, N.p, ref S[435]), ref S[436])), (J.Zn(pos_104, ref S[437]) - J.Zn(J.Get(f_109, N.p, ref S[438]), ref S[439]))) < J.N(J.Add(r_105, (Val)(1.6d)))) && (J.Yn(pos_104, ref S[443]) > (J.Yn(J.Get(f_109, N.p, ref S[444]), ref S[445]) - 1d))) && (J.Yn(pos_104, ref S[448]) < J.N(J.Add(J.Get(self, N.y0, ref S[449]), J.At(FLOOR_16, 2d)))))) { if ((J.N(J.Get(f_109, N.frozen, ref S[451])) <= 0d)) { _ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(f_109, N.p, ref S[452]), N.clone, ref S[453]), N.setY, ref S[454], J.Add(J.Y(J.Get(f_109, N.p, ref S[455]), ref S[456]), J.Get(f_109, N.h, ref S[457]))), J.O(L9, 30d, 14540253d, 4d, 1d, 0.6d, 3d));
 _ = J.M(G_106, N.hintOnce, ref S[458], "forge-fall", "Water sets a lavafall into a stone column for a while. Climb!", 8d);
 }
@@ -313,7 +313,7 @@ _ = J.Set(f_109, N.frozen, ref S[459], FREEZE_SECS_18);
 _ = (hit_107 = true);
 }
 } } }
-if (hit_107) { _ = M_audio.sfx_20((Val)("splash"), 1d);
+if (hit_107) { _ = M_audio.sfx_20((Val)("splash"), default(Val));
 }
 return (Val)(hit_107);
 }
@@ -325,9 +325,9 @@ double dx_114 = (J.Xn(B_113, ref S[463]) - J.Xn(J.Get(pl_110, N.pos, ref S[464])
 double dz_115 = (J.Zn(B_113, ref S[466]) - J.Zn(J.Get(pl_110, N.pos, ref S[467]), ref S[468]));
 double d_116 = Lib.Hypot(dx_114, dz_115);
 if ((((d_116 < 10d) && (Math.Abs((J.Yn(B_113, ref S[472]) - J.Yn(J.Get(pl_110, N.pos, ref S[473]), ref S[474]))) < 4d)) && ((d_116 < 2.5d) || ((((dx_114 * J.Xn(f_111, ref S[477])) + (dz_115 * J.Zn(f_111, ref S[478]))) / d_116) > 0.5d)))) { _ = J.Set(J.Get(J.Get(self, N.bag, ref S[481]), N.scale, ref S[482]), N.y, ref S[483], 0.4d);
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 if (J.T(J.Get(J.Get(J.Get(G_112, N.state, ref S[484]), N.forge, ref S[485]), N.lit, ref S[486]))) { _ = J.Set(self, N.blast, ref S[487], BLAST_SECS_19);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_input.rumble_8(0.6d, 0.5d, 300d);
 _ = J.M(G_112, N.hintOnce, ref S[488], "forge-blast", "The forge roars! Stand in its hot air.", 6d);
 } else { _ = J.M(G_112, N.hintOnce, ref S[489], "forge-cold", "The bellows wheeze into a cold forge. Light it first.", 6d);
@@ -384,7 +384,7 @@ _ = J.M(G_129, N.save, ref S[601]);
 }
 { Arr t31 = J.It(J.Get(self, N.cells, ref S[602])); for (int it31 = 0; it31 < t31.n; it31++) { Val c_137 = t31.a[it31];
 { if ((J.Gn(c_137, N.cool, ref S[604]) > 0d)) { _ = J.Set(c_137, N.cool, ref S[606], (J.Gn(c_137, N.cool, ref S[605]) - J.N(dt_128)));
-if ((J.Gn(c_137, N.cool, ref S[608]) <= 0d)) { _ = M_audio.sfx_20((Val)("burn"), 1d);
+if ((J.Gn(c_137, N.cool, ref S[608]) <= 0d)) { _ = M_audio.sfx_20((Val)("burn"), default(Val));
 }
 }
 bool hot_138 = (J.Gn(c_137, N.cool, ref S[610]) <= 0d);
@@ -415,7 +415,7 @@ if ((((Lib.Hypot((J.Xn(p_131, ref S[692]) - J.Xn(J.Get(self, N.forgeAt, ref S[69
 }
 { Arr t37 = J.It(J.Get(self, N.falls, ref S[704])); for (int it37 = 0; it37 < t37.n; it37++) { Val f_140 = t37.a[it37];
 { if ((J.N(J.Get(f_140, N.frozen, ref S[706])) > 0d)) { _ = J.Set(f_140, N.frozen, ref S[708], (J.N(J.Get(f_140, N.frozen, ref S[707])) - J.N(dt_128)));
-if ((J.N(J.Get(f_140, N.frozen, ref S[710])) <= 0d)) { _ = M_audio.sfx_20((Val)("burn"), 1d);
+if ((J.N(J.Get(f_140, N.frozen, ref S[710])) <= 0d)) { _ = M_audio.sfx_20((Val)("burn"), default(Val));
 bool on_143 = J.Eq(J.Get(pl_130, N.standingOn, ref S[711]), J.Get(f_140, N.plat, ref S[712]));
 if (on_143) { _ = J.Set(J.Get(pl_130, N.vel, ref S[714]), N.y, ref S[715], 6d);
 }
@@ -443,7 +443,7 @@ _ = J.Set(J.Get(pl_130, N.vel, ref S[779]), N.z, ref S[780], ((dz_145 / d_146) *
 } } }
 if (((!J.T(J.Get(F_132, N.done, ref S[781])) && near_134) && (J.Yn(p_131, ref S[783]) > (J.N(J.Add((Val)(y0_133), J.At(FLOOR_16, 2d))) - 1d)))) { _ = J.M(self, N.spawnGuards, ref S[784]);
 if (((J.T(J.Len(J.Get(self, N.guards, ref S[785]))) && J.T(J.M(J.Get(self, N.guards, ref S[786]), N.every, ref S[787], J.F1((_26, g_147) => J.Get(g_147, N.dead, ref S[788]))))) && !J.T(J.Get(self, N.cleared, ref S[789])))) { _ = J.Set(self, N.cleared, ref S[790], true);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(G_129, N.ui, ref S[791]), N.banner, ref S[792], "the garrison falls", "The chest unseals", "");
 }
 }

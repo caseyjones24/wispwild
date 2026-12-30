@@ -67,7 +67,7 @@ _ = J.Set(J.Get(a_19, N.model, ref S[58]), N.visible, ref S[59], J.Set(J.Get(J.G
 } } }
 _ = J.M(J.Get(J.Get(a_19, N.model, ref S[66]), N.position, ref S[67]), N.copy, ref S[68], J.Get(a_19, N.pos, ref S[69]));
 _ = J.Set(J.Get(self, N.dark, ref S[74]), N.visible, ref S[75], J.Set(J.Get(self, N.lamp, ref S[72]), N.visible, ref S[73], true));
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
 _ = J.Set(self, N.beat, ref S[76], 0d);
 return default(Val);
 }

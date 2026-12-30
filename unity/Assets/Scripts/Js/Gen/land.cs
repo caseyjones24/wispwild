@@ -141,7 +141,7 @@ public static Val Land_6_goals(Val self, Val level_45) { return (J.Eq(level_45, 
 }
 public static Val Land_6_wake(Val self) { _ = J.Set(J.Get(self, N.S, ref S[123]), N.open, ref S[124], 1d);
 _ = J.Set(J.Get(self, N.heart, ref S[126]), N.awake, ref S[127], true);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = J.M(J.Get(self, N.G, ref S[128]), N.shake, ref S[129], 0.3d);
 _ = J.M(J.Get(self, N.G, ref S[130]), N.save, ref S[131]);
 return default(Val);

@@ -26,7 +26,7 @@ public static Val UNIT_16;
 public static Val WHITE_17;
 public static readonly Cls Flame_20 = new Cls("Flame");
 public static readonly Cls HeroLook_21 = new Cls("HeroLook");
-static Arr kept135;
+static Arr kept138;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; HERO_SCALE_9 = default(double); q1_10 = default(Val); q2_11 = default(Val); q3_12 = default(Val); e1_13 = default(Val); v1_14 = default(Val); v2_15 = default(Val); UNIT_16 = default(Val); WHITE_17 = default(Val); }
@@ -143,8 +143,8 @@ _ = J.Set(self, N.growT, ref S[126], 0d);
 _ = J.Set(s_92, N.stage, ref S[127], want_93);
 _ = J.M(self, N.dress, ref S[128], want_93);
 Val L_95 = J.At(M_cast.HERO_STAGES_43, want_93);
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
-_ = M_audio.sfx_20((Val)("spark"), 1d);
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
+_ = M_audio.sfx_20((Val)("spark"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(v1_14, N.copy, ref S[129], J.Get(J.Get(self, N.pl, ref S[130]), N.pos, ref S[131])), N.setY, ref S[132], (J.Yn(J.Get(J.Get(self, N.pl, ref S[133]), N.pos, ref S[134]), ref S[135]) + 1d)), J.O(L4, 60d, J.M(J.Get(self, N.col, ref S[136]), N.getHex, ref S[137]), 5d, 0.9d, 0.4d));
 if (((Lib.Hypot(J.Xn(J.Get(J.Get(self, N.pl, ref S[144]), N.vel, ref S[145]), ref S[146]), J.Zn(J.Get(J.Get(self, N.pl, ref S[147]), N.vel, ref S[148]), ref S[149])) < 1d) && (J.Gn(J.Get(self, N.pl, ref S[152]), N.lockT, ref S[153]) <= 0d))) { _ = J.M(J.Get(self, N.pl, ref S[154]), N.oneShot, ref S[155], "Cheer", 1.4d);
 }
@@ -173,7 +173,7 @@ if ((t_106 < 0.01d)) { return default(Val);
 _ = J.Set(self, N.stroke, ref S[187], ((J.T(out double t15, J.Gn(self, N.stroke, ref S[186])) ? t15 : 0d) + (J.N(dt_102) * (1.6d + (5.2d * k_105)))));
 double a_107 = J.Gn(self, N.stroke, ref S[188]);
 _ = J.M(J.Get(pl_104, N.model, ref S[189]), N.updateWorldMatrix, ref S[190], true, true);
-{ Arr t16 = (kept135 ??= J.It(J.A(1d, (-1d)))); for (int it16 = 0; it16 < t16.n; it16++) { Val s_108 = t16.a[it16];
+{ Arr t16 = (kept138 ??= J.It(J.A(1d, (-1d)))); for (int it16 = 0; it16 < t16.n; it16++) { Val s_108 = t16.a[it16];
 { string side_109 = ((J.N(s_108) > 0d) ? ".l" : ".r");
 double p_110 = (a_107 + ((J.N(s_108) > 0d) ? 0d : Math.PI));
 double c_111 = (Lib.Sin((a_107 * 1.3d)) * 0.25d);

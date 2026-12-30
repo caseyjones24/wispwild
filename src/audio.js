@@ -64,6 +64,7 @@ export function sfx(name, a = 1) {
     case 'brazier': [0, 7, 12, 16].forEach((n, i) => tone(hz(n), t + i * 0.09, 1.4, 'sine', 0.2, sfxGain, null, 0.8)); noise(t, 0.5, 600, 2400, 0.2); break;
     case 'wisp': [12, 16, 19, 24, 28].forEach((n, i) => tone(hz(n), t + i * 0.11, 1.2, 'sine', 0.18, sfxGain, null, 0.9)); break;
     case 'windmill': [7, 9, 12].forEach((n, i) => tone(hz(n), t + i * 0.08, 0.6, 'triangle', 0.15, sfxGain, null, 0.5)); break;
+    case 'morning': [0, 4, 7, 12, 16, 19, 24].slice(0, Math.max(1, Math.round(7 * a))).forEach((n, i) => { tone(hz(n), t + i * 0.09, 0.8 + 1.8 * a, 'sine', 0.05 + 0.12 * a, sfxGain, null, 1); if (a > 0.5) tone(hz(n - 12), t + i * 0.09, 2.4 * a, 'triangle', 0.08 * a, sfxGain, null, 1); }); break; // one of Lark's: full when she was happy, a single note at the end
     case 'heart': [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => { tone(hz(n - 12), t + i * 0.16, 5, 'sine', 0.16, sfxGain, null, 1); tone(hz(n), t + i * 0.16 + 0.02, 4, 'triangle', 0.09, sfxGain, null, 1); }); noise(t, 3.5, 200, 5000, 0.2, 0.5); break;
     case 'tide': tone(280, t, 0.2, 'sine', 0.2, sfxGain, 720, 0.2); noise(t, 0.18, 500, 1400, 0.1, 2); break;
     case 'splash': noise(t, 0.35, 1600, 300, 0.28, 0.8); tone(420, t, 0.15, 'sine', 0.1, sfxGain, 180, 0.2); break;

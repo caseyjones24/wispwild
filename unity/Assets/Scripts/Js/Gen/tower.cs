@@ -207,7 +207,7 @@ _ = J.Set(J.Get(J.Get(G_79, N.state, ref S[246]), N.tower, ref S[247]), N.done, 
 _ = J.Set(J.Get(J.Get(self, N.lid, ref S[251]), N.rotation, ref S[252]), N.x, ref S[253], (-1.8d));
 if (J.T(quiet_78)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = M_input.rumble_8(1d, 1d, 600d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(self, N.chest, ref S[254]), N.position, ref S[255]), N.clone, ref S[256]), N.setY, ref S[257], (J.Yn(J.Get(J.Get(self, N.chest, ref S[258]), N.position, ref S[259]), ref S[260]) + 1.5d)), J.O(L13, 120d, 16769162d, 9d, 1.4d, 0.6d, 4d));
 if (J.NN(out Val t17, J.Get(G_79, N.celebrate, ref S[261]))) { _ = J.CS(t17, G_79, "from the chest", "The Wayfarer's Compass", "Your map now marks every chief, and everybody who could use a hand"); }
@@ -233,7 +233,7 @@ return g_89;
 }
 _ = J.Set(self, N.guards, ref S[286], J.A(mk_83((Val)M_entities.Gloomshell_78, 0.5d, 6d, 0d), mk_83((Val)M_entities.Gloomshell_78, 3.4d, 6d, 0d), mk_83((Val)M_entities.Gloomling_69, 2d, 7d, 0d), mk_83((Val)M_entities.Gloomling_69, 5d, 6.5d, 0d), mk_83((Val)M_entities.Gloomwing_81, 1.2d, 7d, 3d), mk_83((Val)M_entities.Gloomwing_81, 4.4d, 7d, 3d)));
 _ = J.M(J.Get(G_80, N.ui, ref S[287]), N.banner, ref S[288], "the top of the tower", "The clockwork garrison", "Clear them all");
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);
 }
 public static Val Tower_21_fireAt(Val self) { return (Val)(false);
@@ -251,7 +251,7 @@ double d_95 = Lib.Hypot(dx_93, dz_94);
 if ((((d_95 < 12d) && (Math.Abs((J.Yn(J.Get(g_92, N.pos, ref S[304]), ref S[305]) - J.Yn(J.Get(pl_90, N.pos, ref S[306]), ref S[307]))) < 6d)) && ((d_95 < 2.5d) || ((((dx_93 * J.Xn(f_91, ref S[310])) + (dz_94 * J.Zn(f_91, ref S[311]))) / d_95) > 0.45d)))) { if ((J.N(J.Get(g_92, N.spin, ref S[313])) < 0.2d)) { _ = M_fx.burst_22(J.M(J.M(J.Get(g_92, N.pos, ref S[314]), N.clone, ref S[315]), N.setY, ref S[316], (J.Yn(J.Get(g_92, N.pos, ref S[317]), ref S[318]) + 2.7d)), J.O(L14, 20d, 16767120d, 4d, 0.6d, 0.4d));
 }
 _ = J.Set(g_92, N.spin, ref S[320], J.GetK(SPIN_19, J.Get(g_92, N.i, ref S[319])));
-_ = M_audio.sfx_20((Val)("windmill"), 1d);
+_ = M_audio.sfx_20((Val)("windmill"), default(Val));
 _ = J.M(J.Get(self, N.G, ref S[321]), N.hintOnce, ref S[322], ("tower-gear" + J.S(J.Get(g_92, N.i, ref S[323]))), J.GetK(J.A("The bridge folds out while its gear turns. Run!", "The lift rises a moment after its gear starts.", "The pistons pump while their gear turns. Ride the wave up.", "The cog steps fold out of the wall while their gear turns, and fold away from the bottom when it stops."), J.Get(g_92, N.i, ref S[324])), 8d);
 }
 } } }
@@ -352,7 +352,7 @@ _ = J.M(G_110, N.save, ref S[538]);
 }
 if (((!J.T(J.Get(T_113, N.done, ref S[539])) && near_115) && (J.Yn(p_112, ref S[541]) > (J.N(J.Add((Val)(y0_114), J.At(FLOOR_18, 3d))) - 1d)))) { _ = J.M(self, N.spawnGuards, ref S[542]);
 if (((J.T(J.Len(J.Get(self, N.guards, ref S[543]))) && J.T(J.M(J.Get(self, N.guards, ref S[544]), N.every, ref S[545], J.F1((_27, g_136) => J.Get(g_136, N.dead, ref S[546]))))) && !J.T(J.Get(self, N.cleared, ref S[547])))) { _ = J.Set(self, N.cleared, ref S[548], true);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(G_110, N.ui, ref S[549]), N.banner, ref S[550], "the garrison falls", "The chest unlocks", "");
 }
 }

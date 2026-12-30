@@ -180,7 +180,7 @@ public static Val Spire_23_open(Val self, Val k_79, Val quiet_80) { Val G_81 = J
 Val S_82 = J.Get(J.Get(G_81, N.state, ref S[191]), N.spire, ref S[192]);
 _ = J.SetK(S_82, ("f" + J.S(k_79)), 1d);
 if (J.Eq(k_79, (Val)(1d))) { _ = J.M(J.Get(J.Get(self, N.flame, ref S[193]), N.scale, ref S[194]), N.set, ref S[195], 4d, 6d, 1d);
-if (!J.T(quiet_80)) { _ = M_audio.sfx_20((Val)("brazier"), 1d);
+if (!J.T(quiet_80)) { _ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_input.rumble_8(0.6d, 0.5d, 300d);
 _ = J.M(J.Get(G_81, N.ui, ref S[196]), N.banner, ref S[197], "the great brazier", "burns again", "Ride its hot air up");
 }
@@ -190,7 +190,7 @@ if (J.Eq(k_79, (Val)(3d))) { { Arr t15 = J.It(J.Get(self, N.steps, ref S[198]));
 if (!J.T(J.M(J.Get(G_81, N.platforms, ref S[202]), N.includes, ref S[203], J.Get(st_83, N.plat, ref S[204])))) { _ = J.M(J.Get(G_81, N.platforms, ref S[205]), N.push, ref S[206], J.Get(st_83, N.plat, ref S[207]));
 }
 } } }
-if (!J.T(quiet_80)) { _ = M_audio.sfx_20((Val)("terra"), 1d);
+if (!J.T(quiet_80)) { _ = M_audio.sfx_20((Val)("terra"), default(Val));
 _ = J.M(G_81, N.shake, ref S[208], 0.4d);
 _ = J.M(J.Get(G_81, N.ui, ref S[209]), N.banner, ref S[210], "a stair of stones", "rises", "Up to the crown");
 }
@@ -217,7 +217,7 @@ return g_93;
 }
 _ = J.Set(self, N.guards, ref S[229], J.A(mk_87((Val)M_entities.Gloomshell_78, 0.3d, 6d, 0d), mk_87((Val)M_entities.Gloomshell_78, 2.4d, 6d, 0d), mk_87((Val)M_entities.Gloomling_69, 4.2d, 7d, 0d), mk_87((Val)M_entities.Gloomling_69, 5.3d, 6d, 0d), mk_87((Val)M_entities.Gloomwing_81, 1.4d, 7d, 3d), mk_87((Val)M_entities.Gloomwing_81, 3.6d, 7d, 3d)));
 _ = J.M(J.Get(G_84, N.ui, ref S[230]), N.banner, ref S[231], "the crown of the spire", "The last garrison", "Clear them all");
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);
 }
 public static Val Spire_23_openChest(Val self, Val quiet_94) { Val G_95 = default(Val);
@@ -230,7 +230,7 @@ _ = J.Set(G_95, N.glideMul, ref S[244], 0.6d);
 _ = J.Set(G_95, N.glideSpeedMul, ref S[245], 1.2d);
 if (J.T(quiet_94)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = M_input.rumble_8(1d, 1d, 600d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(self, N.chest, ref S[246]), N.position, ref S[247]), N.clone, ref S[248]), N.setY, ref S[249], (J.Yn(J.Get(J.Get(self, N.chest, ref S[250]), N.position, ref S[251]), ref S[252]) + 1.5d)), J.O(L8, 120d, 16769162d, 9d, 1.4d, 0.6d, 4d));
 if (J.NN(out Val t19, J.Get(G_95, N.celebrate, ref S[253]))) { _ = J.CS(t19, G_95, "from the chest", "The Wayfarer's Cloak", "You sink slower and glide faster, everywhere"); }
@@ -327,7 +327,7 @@ if ((((Lib.Hypot((J.Xn(p_123, ref S[382]) - J.Xn(J.Get(self, N.C, ref S[383]), r
 }
 if (((!J.T(J.Get(S_124, N.done, ref S[402])) && (J.Yn(p_123, ref S[405]) > (J.N(J.Add(J.Get(self, N.y0, ref S[406]), J.At(FLOOR_22, 3d))) - 1d))) && (Lib.Hypot((J.Xn(p_123, ref S[413]) - J.Xn(J.Get(self, N.C, ref S[414]), ref S[415])), (J.Zn(p_123, ref S[416]) - J.Zn(J.Get(self, N.C, ref S[417]), ref S[418]))) < 12d))) { _ = J.M(self, N.spawnGuards, ref S[419]);
 if (((J.T(J.Len(J.Get(self, N.guards, ref S[420]))) && J.T(J.M(J.Get(self, N.guards, ref S[421]), N.every, ref S[422], J.F1((_29, g_128) => J.Get(g_128, N.dead, ref S[423]))))) && !J.T(J.Get(self, N.cleared, ref S[424])))) { _ = J.Set(self, N.cleared, ref S[425], true);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(G_121, N.ui, ref S[426]), N.banner, ref S[427], "the garrison falls", "The chest unseals", "");
 }
 }

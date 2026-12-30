@@ -54,8 +54,8 @@ public static Val ps_43;
 public static string ROCK_44;
 public static string WATER_45;
 public static readonly Cls Gliss_46 = new Cls("Gliss");
-static Arr kept110;
-static Arr kept111;
+static Arr kept113;
+static Arr kept114;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; CS_20 = default(double); BW_21 = default(double); BH_22 = default(double); SLIDE_V_23 = default(double); NH_24 = default(double); LH_25 = default(double); FLOE_H_26 = default(double); STUD_H_27 = default(double); STUD_T_28 = default(double); MAX_STUD_29 = default(double); STUD_V_30 = default(double); FREEZE_T_31 = default(double); MELT_T_32 = default(double); SINK_T_33 = default(double); BACK_T_34 = default(double); GUST_R_35 = default(double); SLIP_36 = default(double); CAGE_V_37 = default(double); v3_38 = default(Val); cf_39 = default(Val); m4_40 = default(Val); q0_41 = default(Val); sc_42 = default(Val); ps_43 = default(Val); ROCK_44 = default(string); WATER_45 = default(string); }
@@ -322,7 +322,7 @@ double xb_129 = ((J.Xn(M_world.GLISS_54, ref S[261]) + J.Gn(J.Get(M_world.GL_104
 _ = J.M(M_world.ramps_155, N.push, ref S[264], J.O(L6, (Val)new Three.Vector3(xa_128, y_127, zc_126), (Val)new Three.Vector3(xb_129, y_127, zc_126), ((CS_20 / 2d) + 0.05d)));
 _ = J.CSN(box_58, default(Val), J.L((xb_129 - xa_128), 1.4d, (CS_20 + 1.6d), J.Get(self, N.rockM, ref S[265]), ((xa_128 + xb_129) / 2d), (y_127 - 0.72d), zc_126));
 _ = J.CSN(box_58, default(Val), J.L((xb_129 - xa_128), 0.04d, CS_20, J.Get(self, N.iceM, ref S[266]), ((xa_128 + xb_129) / 2d), (y_127 + 0.01d), zc_126));
-{ Arr t11 = (kept110 ??= J.It(J.A((-1d), 1d))); for (int it11 = 0; it11 < t11.n; it11++) { Val e_130 = t11.a[it11];
+{ Arr t11 = (kept113 ??= J.It(J.A((-1d), 1d))); for (int it11 = 0; it11 < t11.n; it11++) { Val e_130 = t11.a[it11];
 { _ = J.CSN(box_58, default(Val), J.L((xb_129 - xa_128), 0.8d, 0.5d, J.Get(self, N.darkM, ref S[267]), ((xa_128 + xb_129) / 2d), (y_127 + 0.4d), (zc_126 + (J.N(e_130) * ((CS_20 / 2d) + 0.4d)))));
 { double x_131 = xa_128;
 for (; (x_131 <= xb_129); _ = (x_131 += 1.6d)) { { _ = J.M(M_world.colliders_154, N.push, ref S[268], J.O(L4, x_131, (zc_126 + (J.N(e_130) * ((CS_20 / 2d) + 0.4d))), 0.5d, (y_127 + 0.8d), (y_127 - 1.5d)));
@@ -461,7 +461,7 @@ _ = J.M(g_189, N.add, ref S[443], body_190);
 Val top_191 = (Val)new Three.Mesh((Val)new Three.BoxGeometry((BW_21 - 0.5d), 0.08d, (BW_21 - 0.5d)), J.Get(self, N.frostM, ref S[444]));
 _ = J.Set(J.Get(top_191, N.position, ref S[446]), N.y, ref S[447], (BH_22 + 0.02d));
 _ = J.M(g_189, N.add, ref S[448], top_191);
-{ Arr t27 = (kept111 ??= J.It(J.A((-1d), 1d))); for (int it27 = 0; it27 < t27.n; it27++) { Val e_193 = t27.a[it27];
+{ Arr t27 = (kept114 ??= J.It(J.A((-1d), 1d))); for (int it27 = 0; it27 < t27.n; it27++) { Val e_193 = t27.a[it27];
 { Val st_194 = (Val)new Three.Mesh((Val)new Three.BoxGeometry((BW_21 + 0.02d), 0.1d, 0.12d), J.Get(self, N.frostM, ref S[449]));
 _ = J.M(J.Get(st_194, N.position, ref S[450]), N.set, ref S[451], 0d, (BH_22 * (0.35d + (J.N(e_193) * 0.12d))), ((BW_21 / 2d) - 0.02d));
 _ = J.M(g_189, N.add, ref S[452], st_194);
@@ -550,7 +550,7 @@ public static Val Gliss_46_push(Val self, Val b_236, Val d_237) { if (((J.T(J.Ge
 Val t45 = d_237;
 Val di_238 = J.At(t45, 0d);
 Val dj_239 = J.At(t45, 1d);
-if (J.T(J.M(self, N.blocked, ref S[586], J.Get(b_236, N.R, ref S[587]), J.Add(J.Get(b_236, N.i, ref S[588]), di_238), J.Add(J.Get(b_236, N.j, ref S[589]), dj_239), b_236))) { _ = M_audio.sfx_20((Val)("thud"), 1d);
+if (J.T(J.M(self, N.blocked, ref S[586], J.Get(b_236, N.R, ref S[587]), J.Add(J.Get(b_236, N.i, ref S[588]), di_238), J.Add(J.Get(b_236, N.j, ref S[589]), dj_239), b_236))) { _ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.M(self, N.bpos, ref S[590], b_236), N.clone, ref S[591]), N.setY, ref S[592], (J.Yn(b_236, ref S[593]) + 1.2d)), J.O(L15, 10d, 14677247d, 3d, 0.4d, 0.4d));
 _ = J.M(J.Get(self, N.G, ref S[594]), N.hintOnce, ref S[595], "gliss-stuck", "Something stops it that way. A block slides until it meets rock, another block or a stud.", 8d);
 return (Val)(false);
@@ -558,8 +558,8 @@ return (Val)(false);
 _ = J.Set(b_236, N.dir, ref S[596], d_237);
 _ = J.Set(b_236, N.t, ref S[597], 0d);
 _ = J.Set(b_236, N.pushT, ref S[599], J.Get(self, N.t, ref S[598]));
-_ = M_audio.sfx_20((Val)("ice"), 1d);
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 _ = J.M(J.Get(self, N.G, ref S[600]), N.hintOnce, ref S[601], "gliss-slide", "It slides until something stops it. It stops on snow and on a plate, and it sinks in open water.", 9d);
 return (Val)(true);
 }
@@ -583,7 +583,7 @@ Val dj_244 = J.At(t46, 1d);
 if (((J.N(J.Get(b_240, N.t, ref S[629])) > 0d) && J.T(J.M(self, N.blocked, ref S[630], R_242, J.Add(J.Get(b_240, N.i, ref S[631]), di_243), J.Add(J.Get(b_240, N.j, ref S[632]), dj_244), b_240)))) { _ = J.M(self, N.caught, ref S[633], b_240);
 _ = J.Set(b_240, N.dir, ref S[634], Val.Null);
 _ = J.Set(b_240, N.t, ref S[635], 0d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 return default(Val);
 }
 _ = J.Set(b_240, N.t, ref S[637], J.Add(J.Get(b_240, N.t, ref S[636]), (Val)(((SLIDE_V_23 * J.N(dt_241)) / CS_20))));
@@ -596,14 +596,14 @@ return default(Val);
 }
 if ((J.Eq(k_245, (Val)("s")) || J.Eq(k_245, (Val)("P")))) { _ = J.Set(b_240, N.dir, ref S[651], Val.Null);
 _ = J.Set(b_240, N.t, ref S[652], 0d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.M(self, N.bpos, ref S[653], b_240), N.clone, ref S[654]), N.setY, ref S[655], (J.Yn(b_240, ref S[656]) + 0.4d)), J.O(L16, 12d, 16054527d, 3d, 0.5d, 0.45d, true));
 return default(Val);
 }
 if (J.T(J.M(self, N.blocked, ref S[657], R_242, J.Add(J.Get(b_240, N.i, ref S[658]), di_243), J.Add(J.Get(b_240, N.j, ref S[659]), dj_244), b_240))) { _ = J.M(self, N.caught, ref S[660], b_240);
 _ = J.Set(b_240, N.dir, ref S[661], Val.Null);
 _ = J.Set(b_240, N.t, ref S[662], 0d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = M_input.rumble_8(0.3d, 0.2d, 80d);
 return default(Val);
 }
@@ -622,7 +622,7 @@ _ = J.Set(b_248, N.t, ref S[679], 0d);
 _ = J.Set(b_248, N.sinkT, ref S[680], SINK_T_33);
 _ = J.SetK(J.Get(R_249, N.plug, ref S[682]), n_250, 1d);
 _ = J.Set(self, N.dirty, ref S[683], true);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(self, N.cellPos, ref S[684], R_249, J.Get(b_248, N.i, ref S[685]), J.Get(b_248, N.j, ref S[686])), N.setY, ref S[687], (J.Yn(R_249, ref S[688]) + 0.3d)), J.O(L17, 40d, 13627391d, 6d, 0.8d, 0.55d, 3d));
 _ = J.M(J.Get(self, N.G, ref S[689]), N.hintOnce, ref S[690], "gliss-plug", "It sank and plugged the hole with ice. A new block forms where it started.", 9d);
 return default(Val);
@@ -634,13 +634,13 @@ _ = J.Set(b_251, N.t, ref S[694], 0d);
 _ = J.Set(b_251, N.i, ref S[696], J.At(J.Get(b_251, N.home, ref S[695]), 0d));
 _ = J.Set(b_251, N.j, ref S[698], J.At(J.Get(b_251, N.home, ref S[697]), 1d));
 _ = J.Set(b_251, N.y, ref S[701], J.Y(J.Get(b_251, N.R, ref S[699]), ref S[700]));
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.M(self, N.bpos, ref S[702], b_251), N.clone, ref S[703]), N.setY, ref S[704], (J.Yn(b_251, ref S[705]) + 1.2d)), J.O(L15, 24d, 14677247d, 4d, 0.6d, 0.45d));
 return default(Val);
 }
 public static Val Gliss_46_melt(Val self, Val b_252) { if ((J.T(J.Get(b_252, N.gone, ref S[706])) || (J.Gn(b_252, N.sinkT, ref S[708]) > 0d))) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.M(self, N.bpos, ref S[709], b_252), N.clone, ref S[710]), N.setY, ref S[711], (J.Yn(b_252, ref S[712]) + 1.2d)), J.O(L17, 30d, 13627391d, 5d, 0.7d, 0.5d, 2d));
 _ = J.Set(b_252, N.gone, ref S[713], true);
 _ = J.Set(b_252, N.dir, ref S[714], Val.Null);
@@ -655,7 +655,7 @@ Val z_259 = default(Val);
 Val y_260 = default(Val);
 if (J.T(R_253)) { Val k_263 = J.M(self, N.kind, ref S[720], R_253, i_254, j_255);
 if ((J.Eq(k_263, (Val)("~")) || J.Eq(k_263, (Val)("o")))) { _ = J.M(G_257, N.hintOnce, ref S[721], "gliss-deep", "Open water: a stud cannot rise through it. Freeze it first.", 8d);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 return (Val)(true);
 }
 if ((J.Eq(k_263, (Val)("#")) || J.T(J.M(self, N.blockAt, ref S[722], R_253, i_254, j_255)))) { _ = M_fx.burst_22(J.M(J.M(self, N.cellPos, ref S[723], R_253, i_254, j_255), N.setY, ref S[724], (J.Yn(R_253, ref S[725]) + 0.4d)), J.O(L15, 10d, 14674160d, 3d, 0.4d, 0.4d));
@@ -684,7 +684,7 @@ _ = J.M(J.Get(G_257, N.platforms, ref S[751]), N.push, ref S[752], J.Get(u_262, 
 _ = J.Set(u_262, N.cc, ref S[754], J.O(L4, x_258, z_259, 1.25d, y_260, (J.N(y_260) - 1d)));
 _ = J.M(M_world.colliders_154, N.push, ref S[755], J.Get(u_262, N.cc, ref S[756]));
 _ = J.M(J.Get(self, N.studs, ref S[757]), N.push, ref S[758], u_262);
-_ = M_audio.sfx_20((Val)("terra"), 1d);
+_ = M_audio.sfx_20((Val)("terra"), default(Val));
 _ = J.M(G_257, N.shake, ref S[759], 0.2d);
 _ = M_fx.burst_22(J.M(v3_38, N.set, ref S[760], x_258, J.Add(y_260, (Val)(0.3d)), z_259), J.O(L16, 26d, 14674160d, 5d, 0.6d, 0.5d, true));
 _ = J.M(G_257, N.hintOnce, ref S[761], "gliss-stud", "On the ice, Terra raises only a stud from the lake bed: short, but a block stops against it.", 9d);
@@ -705,7 +705,7 @@ n_272++;
 } } }
 } } }
 if (J.T(n_272)) { _ = J.Set(self, N.dirty, ref S[771], true);
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(self, N.cellPos, ref S[772], R_269, i_270, j_271), N.setY, ref S[773], (J.Yn(R_269, ref S[774]) + 0.3d)), J.O(L16, 30d, 15268095d, 5d, 0.6d, 0.5d, true));
 _ = J.M(J.Get(self, N.G, ref S[775]), N.hintOnce, ref S[776], "gliss-freeze", "The water froze where the splash landed, but new ice does not last. Hurry across.", 9d);
 }
@@ -764,20 +764,20 @@ Val k_303 = J.M(self, N.kind, ref S[891], R_295, i_300, j_301);
 Val n_304 = J.M(self, N.idx, ref S[892], R_295, i_300, j_301);
 if (J.Eq(k_303, (Val)("s"))) { _ = J.SetK(J.Get(R_295, N.t, ref S[894]), n_304, MELT_T_32);
 _ = J.Set(self, N.dirty, ref S[895], true);
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(J.M(q_302, N.setY, ref S[896], (J.Yn(R_295, ref S[897]) + 0.6d)), J.O(L17, 30d, 16767136d, 4d, 0.6d, 0.5d, 2d));
 _ = J.M(J.Get(self, N.G, ref S[898]), N.hintOnce, ref S[899], "gliss-drift", "The drift melted to ice: a block slides on over it now. The snow drifts back after a while.", 9d);
 return (Val)(true);
 }
 if (J.Eq(k_303, (Val)("c"))) { _ = J.SetK(J.Get(R_295, N.t, ref S[901]), n_304, MELT_T_32);
 _ = J.Set(self, N.dirty, ref S[902], true);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(q_302, N.setY, ref S[903], (J.Yn(R_295, ref S[904]) + 0.3d)), J.O(L17, 30d, 13627391d, 4d, 0.6d, 0.5d, 2d));
 return (Val)(true);
 }
 if (J.Eq(k_303, (Val)("f"))) { _ = J.SetK(J.Get(R_295, N.t, ref S[906]), n_304, 0.001d);
 _ = J.Set(self, N.dirty, ref S[907], true);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 return (Val)(true);
 }
 } } }
@@ -951,11 +951,11 @@ if ((!J.T(l_380) || J.T(J.GetK(J.Get(S_379, N.lamps, ref S[1175]), i_377)))) { r
 }
 _ = J.SetK(J.Get(S_379, N.lamps, ref S[1177]), i_377, 1d);
 _ = J.M(J.Get(l_380, N.lamp, ref S[1178]), N.light, ref S[1179], G_378, true);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(J.Get(l_380, N.lamp, ref S[1180]), N.top, ref S[1181]), J.O(L17, 60d, 12577023d, 8d, 1.1d, 0.5d, 3d));
 double n_381 = J.Len(J.M(J.Get(S_379, N.lamps, ref S[1182]), N.filter, ref S[1183], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[1184]), N.setProgress, ref S[1185], n_381);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.6d, 300d);
 if (J.Eq(i_377, (Val)(2d))) { _ = J.Set(self, N.dirty, ref S[1186], true);
 _ = J.M(J.Get(G_378, N.ui, ref S[1187]), N.hint, ref S[1188], "The causeway froze from end to end: you can walk home.", 9d);
@@ -1119,7 +1119,7 @@ if (J.T(J.Get(b_445, N.dir, ref S[1378]))) { sliding_430++;
 if (!J.T(J.Get(S_427, N.ivo, ref S[1379]))) { Val R_446 = default(Val);
 R_446 = J.Get(J.Get(self, N.rinks, ref S[1380]), N.ivo, ref S[1381]);
 if (J.T(J.M(J.A(2d, 4d, 6d), N.every, ref S[1382], J.F1((_72, i_447) => J.M(J.Get(self, N.blocks, ref S[1383]), N.some, ref S[1384], J.F1((_73, b_448) => (Val)((((((J.Eq(J.Get(b_448, N.R, ref S[1385]), R_446) && !J.T(J.Get(b_448, N.dir, ref S[1386]))) && !J.T(J.Get(b_448, N.gone, ref S[1387]))) && (J.Gn(b_448, N.sinkT, ref S[1389]) <= 0d)) && J.Eq(J.Get(b_448, N.i, ref S[1390]), i_447)) && J.Eq(J.Get(b_448, N.j, ref S[1391]), (Val)(0d)))))))))) { _ = J.Set(S_427, N.ivo, ref S[1392], 1d);
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = J.M(J.Get(G_426, N.ui, ref S[1393]), N.banner, ref S[1394], "all three in their bays", "Square and true", "Tell Ivo");
 _ = J.M(G_426, N.save, ref S[1395]);
 }
@@ -1153,7 +1153,7 @@ return (Val)(true);
 { Arr t92 = J.It(J.Get(self, N.plates, ref S[1457])); for (int it92 = 0; it92 < t92.n; it92++) { Val q_456 = t92.a[it92];
 { Val was_457 = J.Get(q_456, N.pressed, ref S[1458]);
 _ = J.Set(q_456, N.pressed, ref S[1471], J.M(J.Get(self, N.blocks, ref S[1459]), N.some, ref S[1460], J.F1((_75, b_458) => (Val)((((((!J.T(J.Get(b_458, N.gone, ref S[1461])) && (J.Gn(b_458, N.sinkT, ref S[1463]) <= 0d)) && !J.T(J.Get(b_458, N.dir, ref S[1464]))) && J.Eq(J.Get(b_458, N.R, ref S[1465]), J.Get(q_456, N.R, ref S[1466]))) && J.Eq(J.Get(b_458, N.i, ref S[1467]), J.Get(q_456, N.i, ref S[1468]))) && J.Eq(J.Get(b_458, N.j, ref S[1469]), J.Get(q_456, N.j, ref S[1470])))))));
-if (!J.Eq(J.Get(q_456, N.pressed, ref S[1472]), was_457)) { _ = M_audio.sfx_20((Val)((J.T(J.Get(q_456, N.pressed, ref S[1473])) ? "chime" : "clang")), 1d);
+if (!J.Eq(J.Get(q_456, N.pressed, ref S[1472]), was_457)) { _ = M_audio.sfx_20((Val)((J.T(J.Get(q_456, N.pressed, ref S[1473])) ? "chime" : "clang")), default(Val));
 _ = J.M(J.Get(J.Get(J.Get(J.Get(J.Get(q_456, N.g, ref S[1474]), N.userData, ref S[1475]), N.ring, ref S[1476]), N.material, ref S[1477]), N.color, ref S[1478]), N.setHex, ref S[1479], (J.T(J.Get(q_456, N.pressed, ref S[1480])) ? 12577023d : 6982304d));
 _ = J.Set(J.Get(J.Get(q_456, N.g, ref S[1486]), N.position, ref S[1487]), N.y, ref S[1488], (J.Yn(J.Get(q_456, N.pos, ref S[1483]), ref S[1484]) - (J.T(J.Get(q_456, N.pressed, ref S[1485])) ? 0.1d : 0d)));
 }
@@ -1202,7 +1202,7 @@ return default(Val);
 }
 public static Val Gliss_46_sweep(Val self) { Val G_471 = J.Get(self, N.G, ref S[1615]);
 Val pl_472 = J.Get(G_471, N.player, ref S[1616]);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(v3_38, N.set, ref S[1617], J.X(J.Get(pl_472, N.pos, ref S[1618]), ref S[1619]), (J.Yn(J.Get(pl_472, N.pos, ref S[1620]), ref S[1621]) + 0.3d), J.Z(J.Get(pl_472, N.pos, ref S[1622]), ref S[1623])), J.O(L17, 36d, 14677247d, 6d, 0.9d, 0.55d, 3d));
 Val dest_473 = (J.T(out Val t109, J.Get(self, N.safe, ref S[1624])) ? t109 : J.M(self, N.W, ref S[1625], 0d, 64d));
 _ = J.M(pl_472, N.teleport, ref S[1626], J.M(J.M(dest_473, N.clone, ref S[1627]), N.setY, ref S[1628], (J.Yn(dest_473, ref S[1629]) + 0.3d)));

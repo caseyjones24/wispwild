@@ -209,7 +209,7 @@ _ = J.M(J.Get(G_103, N.platforms, ref S[163]), N.push, ref S[164], J.Get(b_107, 
 _ = J.M(J.Get(self, N.bubbles, ref S[166]), N.push, ref S[167], b_107);
 _ = J.Set(w_102, N.bubble, ref S[168], b_107);
 _ = J.Set(w_102, N.puff, ref S[169], 0.4d);
-_ = M_audio.sfx_20((Val)("pop"), 1d);
+_ = M_audio.sfx_20((Val)("pop"), default(Val));
 _ = M_fx.burst_22(pos_104, J.O(L9, 16d, 13169919d, 3d, 0.5d, 0.35d));
 _ = J.M(G_103, N.hintOnce, ref S[170], "bub-ride", "A bubble! Stand on it and it carries you up. A gust pushes it, even from on top.", 7d);
 return b_107;
@@ -225,7 +225,7 @@ _ = J.M(J.Get(J.Get(b_108, N.mesh, ref S[182]), N.geometry, ref S[183]), N.dispo
 double k_112 = J.N(J.M(J.Get(G_110, N.platforms, ref S[185]), N.indexOf, ref S[186], J.Get(b_108, N.plat, ref S[187])));
 if ((k_112 >= 0d)) { _ = J.M(J.Get(G_110, N.platforms, ref S[188]), N.splice, ref S[189], k_112, 1d);
 }
-if (!J.T(quiet_109)) { _ = M_audio.sfx_20((Val)("pop"), 1d);
+if (!J.T(quiet_109)) { _ = M_audio.sfx_20((Val)("pop"), default(Val));
 _ = M_fx.burst_22(J.Get(b_108, N.pos, ref S[190]), J.O(L9, 30d, 13169919d, 5d, 0.5d, 0.4d));
 }
 return default(Val);
@@ -249,7 +249,7 @@ if (J.T(J.GetK(J.Get(S_118, N.lamps, ref S[209]), i_119))) { return default(Val)
 _ = J.SetK(J.Get(S_118, N.lamps, ref S[211]), i_119, 1d);
 double n_120 = J.Len(J.M(J.Get(S_118, N.lamps, ref S[212]), N.filter, ref S[213], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[214]), N.setProgress, ref S[215], n_120);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.7d, 300d);
 if ((n_120 < 3d)) { _ = J.M(J.Get(G_117, N.ui, ref S[216]), N.banner, ref S[217], "a pearl lamp shines", string.Concat(J.S(n_120), " of 3"), "Its light finds the heart");
 _ = J.M(J.Get(G_117, N.ui, ref S[218]), N.objective, ref S[219], string.Concat("Light the three pearl lamps of Bubblemere &nbsp; ", J.S(n_120), " / 3"), 9d);
@@ -270,7 +270,7 @@ _ = (hit_123 = true);
 if (((!J.T(J.Get(J.Get(self, N.kelp, ref S[233]), N.burnt, ref S[234])) && (Lib.Hypot((J.Xn(pos_121, ref S[243]) - J.Xn(J.Get(J.Get(self, N.kelp, ref S[244]), N.pos, ref S[245]), ref S[246])), (J.Zn(pos_121, ref S[247]) - J.Zn(J.Get(J.Get(self, N.kelp, ref S[248]), N.pos, ref S[249]), ref S[250]))) < J.N(J.Add((Val)(3.4d), r_122)))) && (Math.Abs((J.Yn(pos_121, ref S[255]) - J.Yn(J.Get(J.Get(self, N.kelp, ref S[256]), N.pos, ref S[257]), ref S[258]))) < J.N(J.Add((Val)(3d), r_122))))) { _ = J.Set(J.Get(self, N.kelp, ref S[260]), N.burnt, ref S[261], true);
 _ = J.Set(J.Get(J.Get(self, N.kelp, ref S[264]), N.g, ref S[265]), N.visible, ref S[266], false);
 _ = J.Set(J.Get(J.Get(J.Get(self, N.G, ref S[270]), N.state, ref S[271]), N.bub, ref S[272]), N.kelp, ref S[273], 1d);
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(J.Get(J.Get(self, N.kelp, ref S[274]), N.pos, ref S[275]), J.O(L10, 60d, 16747072d, 6d, 0.8d, 0.5d, 2d));
 _ = J.M(J.Get(self, N.G, ref S[276]), N.save, ref S[277]);
 _ = (hit_123 = true);
@@ -278,7 +278,7 @@ _ = (hit_123 = true);
 { Arr t15 = J.It(J.Get(self, N.lamps, ref S[278])); for (int it15 = 0; it15 < t15.n; it15++) { Val l_125 = t15.a[it15];
 { if ((!J.T(J.Get(l_125, N.lit, ref S[279])) && (J.N(J.M(J.Get(l_125, N.top, ref S[282]), N.distanceTo, ref S[283], pos_121)) < J.N(J.Add(r_122, (Val)(1.6d)))))) { _ = J.M(l_125, N.light, ref S[284], J.Get(self, N.G, ref S[285]), true);
 _ = J.Set(l_125, N.grow, ref S[286], 0d);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(l_125, N.top, ref S[287]), J.O(L10, 50d, 16756832d, 8d, 1.2d, 0.5d, 3d));
 _ = J.M(self, N.lit, ref S[288], l_125);
 _ = (hit_123 = true);

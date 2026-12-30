@@ -83,7 +83,7 @@ _ = J.Set(pl_66, N.pound, ref S[53], 0d);
 _ = J.M(J.Get(pl_66, N.pos, ref S[54]), N.set, ref S[55], J.X(J.Get(self, N.pos, ref S[56]), ref S[57]), (J.Yn(J.Get(self, N.pos, ref S[58]), ref S[59]) + 1.6d), J.Z(J.Get(self, N.pos, ref S[60]), ref S[61]));
 _ = J.Set(self, N.seat, ref S[64], J.M(J.Get(pl_66, N.pos, ref S[62]), N.clone, ref S[63]));
 _ = J.Set(G_65, N.camOut, ref S[65], 3d);
-_ = M_audio.sfx_20((Val)("pop"), 1d);
+_ = M_audio.sfx_20((Val)("pop"), default(Val));
 _ = J.M(self, N.squeal, ref S[66]);
 _ = M_input.rumble_8(0.5d, 0.5d, 200d);
 if (!J.T(tame_64)) { _ = J.Set(self, N.state, ref S[67], "rodeo");
@@ -94,8 +94,8 @@ _ = J.M(J.Get(G_65, N.ui, ref S[78]), N.hint, ref S[79], "<span class=\"btn a\">
 
 return default(Val);
 }
-public static Val Pig_20_squeal(Val self) { _ = M_audio.sfx_20((Val)("slip"), 1d);
-_ = M_audio.sfx_20((Val)("pop"), 1d);
+public static Val Pig_20_squeal(Val self) { _ = M_audio.sfx_20((Val)("slip"), default(Val));
+_ = M_audio.sfx_20((Val)("pop"), default(Val));
 return default(Val);
 }
 public static Val Pig_20_leave(Val self, Val p4_0, Val p4_1) { Val up_67 = J.Def(p4_0) ? p4_0 : (Val)(9d);
@@ -148,7 +148,7 @@ if (J.T(J.Get(self, N.air, ref S[132]))) { _ = J.Set(self, N.vy, ref S[134], (J.
 _ = J.Set(p_74, N.y, ref S[137], (J.Yn(p_74, ref S[135]) + (J.N(J.Get(self, N.vy, ref S[136])) * J.N(dt_71))));
 if ((J.Yn(p_74, ref S[139]) <= g_81)) { _ = J.Set(p_74, N.y, ref S[140], g_81);
 _ = J.Set(self, N.air, ref S[141], false);
-if ((J.N(J.Get(self, N.vy, ref S[143])) < (-12d))) { _ = M_audio.sfx_20((Val)("land"), 1d);
+if ((J.N(J.Get(self, N.vy, ref S[143])) < (-12d))) { _ = M_audio.sfx_20((Val)("land"), default(Val));
 _ = M_input.rumble_8(0.4d, 0.3d, 90d);
 _ = M_fx.burst_22(p_74, J.O(L0, 14d, 14731408d, 4d, 0.4d, 0.4d, true));
 }
@@ -173,7 +173,7 @@ if (J.T(J.Get(self, N.air, ref S[160]))) { return default(Val);
 _ = J.Set(self, N.air, ref S[161], true);
 _ = J.Set(self, N.vy, ref S[163], J.Add(k_89, (Val)(Lib.Max(0d, ((J.T(out double t11, J.Gn(self, N.rise, ref S[162])) ? t11 : 0d) * 0.35d)))));
 _ = J.Set(J.Tmp(out Val t12, J.Get(self, N.pos, ref S[164])), N.y, ref S[166], (J.Yn(t12, ref S[165]) + 0.05d));
-_ = M_audio.sfx_20((Val)("jump"), 1d);
+_ = M_audio.sfx_20((Val)("jump"), default(Val));
 return default(Val);
 }
 public static Val Pig_20_smash(Val self) { Val G_90 = J.Get(self, N.G, ref S[167]);

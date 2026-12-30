@@ -206,7 +206,7 @@ if ((J.Lt(J.Get(self, N.t, ref S[197]), t_84) || J.T(J.GetK(J.Get(self, N.said, 
 }
 _ = J.SetK(J.Get(self, N.said, ref S[200]), k_83, 1d);
 _ = J.M(J.Get(J.Get(self, N.G, ref S[201]), N.ui, ref S[202]), N.call, ref S[203], who_85, text_86, secs_87);
-_ = M_audio.sfx_20((Val)("talk"), 1d);
+_ = M_audio.sfx_20((Val)("talk"), default(Val));
 return default(Val);
 }
 public static Val Opening_18_once(Val self, Val k_88, Val t_89, Val f_90) { if ((J.Ge(J.Get(self, N.t, ref S[205]), t_89) && !J.T(J.GetK(J.Get(self, N.said, ref S[206]), k_88)))) { _ = J.SetK(J.Get(self, N.said, ref S[208]), k_88, 1d);
@@ -322,13 +322,13 @@ if ((Lib.Random() < (J.N(dt_98) * 60d))) { double a_131 = (Lib.Random() * 6.28d)
 _ = M_fx.spawn_19((Val)new Three.Vector3((J.Xn(J.Get(pl_101, N.pos, ref S[413]), ref S[414]) + (Lib.Cos(a_131) * 0.5d)), ((J.Yn(J.Get(pl_101, N.pos, ref S[415]), ref S[416]) + 0.4d) + (Lib.Random() * 1.1d)), (J.Zn(J.Get(pl_101, N.pos, ref S[417]), ref S[418]) + (Lib.Sin(a_131) * 0.5d))), J.O(L6, ((J.Xn(L_122, ref S[419]) - J.Xn(J.Get(pl_101, N.pos, ref S[420]), ref S[421])) * 1.4d), ((((J.Yn(L_122, ref S[422]) + 0.2d) - J.Yn(J.Get(pl_101, N.pos, ref S[423]), ref S[424])) - 0.9d) * 1.2d), ((J.Zn(L_122, ref S[425]) - J.Zn(J.Get(pl_101, N.pos, ref S[426]), ref S[427])) * 1.4d)), J.O(L7, 16767370d, 0.8d, 0.22d, 0d));
 }
 }
-_ = J.M(self, N.once, ref S[428], "lit", 42.6d, J.F0((_18) => { _ = M_audio.sfx_20((Val)("brazier"), 1d);
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = J.M(self, N.once, ref S[428], "lit", 42.6d, J.F0((_18) => { _ = M_audio.sfx_20((Val)("brazier"), default(Val));
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = M_input.rumble_8(0.6d, 0.6d, 500d);
 _ = M_fx.burst_22(J.M(J.M(L_122, N.clone, ref S[429]), N.setY, ref S[430], (J.Yn(L_122, ref S[431]) + 0.3d)), J.O(L5, 60d, 16767370d, 5d, 1.1d, 0.35d));
 return default(Val);
 }));
-_ = J.M(self, N.once, ref S[432], "fall", 43.9d, J.F0((_19) => M_audio.sfx_20((Val)("thud"), 1d)));
+_ = J.M(self, N.once, ref S[432], "fall", 43.9d, J.F0((_19) => M_audio.sfx_20((Val)("thud"), default(Val))));
 _ = J.M(self, N.say, ref S[433], "f", 44.3d, "Sable", "You did it! It's... Hey. Hey! Oh, no.", 2.8d);
 _ = J.M(self, N.once, ref S[434], "black", 45.4d, J.F0((_20) => J.M(J.Get(G_99, N.ui, ref S[435]), N.fadeTo, ref S[436], 1d, 1.4d)));
 }
@@ -372,7 +372,7 @@ _ = J.M(J.Get(J.Get(self, N.crackMat, ref S[485]), N.color, ref S[486]), N.setRG
 if ((k_137 < 0.5d)) { _ = J.Set(J.Get(self, N.crack, ref S[489]), N.visible, ref S[490], false);
 }
 }
-_ = J.M(self, N.once, ref S[491], "crack", CRACK_14, J.F0((_22) => { _ = M_audio.sfx_20((Val)("thunder"), 1d);
+_ = J.M(self, N.once, ref S[491], "crack", CRACK_14, J.F0((_22) => { _ = M_audio.sfx_20((Val)("thunder"), default(Val));
 _ = J.M(G_133, N.shake, ref S[492], 0.5d);
 _ = M_input.rumble_8(0.7d, 0.5d, 700d);
 return default(Val);
@@ -386,9 +386,9 @@ _ = J.M(self, N.once, ref S[495], "up", (CRACK_14 + 1.4d), J.F0((_24) => { _ = M
 _ = J.M(G_133, N.shake, ref S[496], 0.3d);
 return default(Val);
 }));
-_ = J.M(self, N.once, ref S[497], "break", BREAK_15, J.F0((_25) => { _ = M_audio.sfx_20((Val)("heart"), 1d);
-_ = M_audio.sfx_20((Val)("thunder"), 1d);
-_ = M_audio.sfx_20((Val)("terra"), 1d);
+_ = J.M(self, N.once, ref S[497], "break", BREAK_15, J.F0((_25) => { _ = M_audio.sfx_20((Val)("heart"), default(Val));
+_ = M_audio.sfx_20((Val)("thunder"), default(Val));
+_ = M_audio.sfx_20((Val)("terra"), default(Val));
 _ = J.M(G_133, N.shake, ref S[498], 1d);
 _ = M_input.rumble_8(1d, 1d, 1200d);
 _ = J.M(J.Get(G_133, N.ui, ref S[499]), N.flash, ref S[500], 0.9d, "#fff3d0");
@@ -422,7 +422,7 @@ _ = J.Set(J.Get(self, N.egg, ref S[543]), N.visible, ref S[544], true);
 _ = J.M(J.Get(J.Get(self, N.egg, ref S[545]), N.position, ref S[546]), N.set, ref S[547], (J.Xn(to_144, ref S[548]) - ((1d - k_143) * 34d)), (J.Yn(to_144, ref S[549]) + ((1d - (k_143 * k_143)) * 48d)), (J.Zn(to_144, ref S[550]) + ((1d - k_143) * 30d)));
 if ((k_143 < 1d)) { _ = J.M(J.Get(J.Get(self, N.egg, ref S[551]), N.scale, ref S[552]), N.setScalar, ref S[553], (4d - (3d * k_143)));
 _ = M_fx.spawn_19(J.Get(J.Get(self, N.egg, ref S[554]), N.position, ref S[555]), J.O(L6, 0d, 1d, 0d), J.O(L7, 16756816d, 1.2d, 1.2d, 0d));
-} else { _ = J.M(self, N.once, ref S[556], "egg", LAND_16, J.F0((_26) => { _ = M_audio.sfx_20((Val)("pop"), 1d);
+} else { _ = J.M(self, N.once, ref S[556], "egg", LAND_16, J.F0((_26) => { _ = M_audio.sfx_20((Val)("pop"), default(Val));
 _ = M_fx.burst_22(to_144, J.O(L5, 30d, 16762976d, 4d, 0.8d, 0.3d));
 _ = J.M(J.Get(J.Get(self, N.egg, ref S[557]), N.scale, ref S[558]), N.setScalar, ref S[559], 1d);
 return default(Val);
@@ -480,7 +480,7 @@ _ = J.M(self, N.say, ref S[641], "b", 6.2d, "Sable", "You said that on Monday.",
 _ = J.M(self, N.say, ref S[642], "c", 8.7d, "Ember", "That was a beetle. This is really him.", 2.8d);
 if ((J.N(t_152) > 11.2d)) { _ = J.Set(self, N.anim, ref S[643], "Lie_StandUp");
 }
-_ = J.M(self, N.once, ref S[644], "bowl", 11.7d, J.F0((_30) => { _ = M_audio.sfx_20((Val)("clang"), 1d);
+_ = J.M(self, N.once, ref S[644], "bowl", 11.7d, J.F0((_30) => { _ = M_audio.sfx_20((Val)("clang"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(G_150, N.keeper, ref S[645]), N.pos, ref S[646]), N.clone, ref S[647]), N.setY, ref S[648], (J.Yn(J.Get(J.Get(G_150, N.keeper, ref S[649]), N.pos, ref S[650]), ref S[651]) + 0.8d)), J.O(L5, 14d, 14198880d, 2.5d, 0.5d, 0.2d));
 return default(Val);
 }));
@@ -493,7 +493,7 @@ G_157 = J.Get(self, N.G, ref S[654]);
 _ = J.M(self, N.stop, ref S[655]);
 _ = J.M(J.Get(G_157, N.player, ref S[656]), N.play, ref S[657], "Idle", 0.3d);
 _ = J.M(J.Get(J.Get(G_157, N.player, ref S[658]), N.lastSafe, ref S[659]), N.copy, ref S[660], J.Get(J.Get(G_157, N.player, ref S[661]), N.pos, ref S[662]));
-_ = J.M(J.Get(G_157, N.story, ref S[663]), N.scene, ref S[664], J.A(J.A("sable", "Oh. Hello. Don't get up. No, do. Can you?", "This is Ember. Ember's small, but..."), J.A("ember", "Medium.", "Tell him how long he's been asleep."), J.A("sable", "I was getting to that."), J.A("ember", "Three years!"), J.A("sable", "Ember! ...Yes. It's three years. I put a blanket on you when it snowed.", "You remember the sun breaking? We haven't had a morning since. Nothing grows.", "The pieces came down all over the islands. If we got them back, I think we could mend it.", "There's one up that tower on Emberfall. It was a lot brighter last week."), J.A("ember", "So are we going? We're going."), J.A("sable", "He's been awake for one minute.", "At least have some soup. Where did I put the soup?")), J.F0((_33) => { _ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = J.M(J.Get(G_157, N.story, ref S[663]), N.scene, ref S[664], J.A(J.A("sable", "Oh. Hello. Don't get up. No, do. Can you?", "This is Ember. Ember's small, but..."), J.A("ember", "Medium.", "Tell him how long he's been asleep."), J.A("sable", "I was getting to that."), J.A("ember", "Three years!"), J.A("sable", "Ember! ...Yes. It's three years. I put a blanket on you when it snowed.", "You remember the sun breaking? We haven't had a morning since. Nothing grows.", "The pieces came down all over the islands. If we got them back, I think we could mend it.", "There's one up that tower on Emberfall. It was a lot brighter last week."), J.A("ember", "So are we going? We're going."), J.A("sable", "He's been awake for one minute.", "At least have some soup. Where did I put the soup?")), J.F0((_33) => { _ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = J.M(J.Get(G_157, N.ui, ref S[665]), N.banner, ref S[666], "three years later", "The Long Night", "Fourteen pieces of the sun");
 _ = J.M(G_157, N.save, ref S[667]);
 if (J.NN(out Val t47, J.Get(self, N.after, ref S[668]))) { _ = J.CS(t47, self); }

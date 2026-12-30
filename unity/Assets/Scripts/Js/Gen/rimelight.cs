@@ -31,8 +31,8 @@ public static double TOP_R_16;
 public static double STEP_T_17;
 public static Val v3_18;
 public static readonly Cls Rimelight_19 = new Cls("Rimelight");
-static Arr kept212;
-static Arr kept213;
+static Arr kept215;
+static Arr kept216;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; LIFT_V_11 = default(double); STEPS_12 = default(double); STEP_R_13 = default(double); STAIR_R_14 = default(double); SPIRE_R_15 = default(double); TOP_R_16 = default(double); STEP_T_17 = default(double); v3_18 = default(Val); }
@@ -193,7 +193,7 @@ Val rg_94 = (Val)new Three.Mesh((Val)new Three.TorusGeometry(1.5d, 0.08d, 4d, 20
 _ = J.Set(J.Get(rg_94, N.rotation, ref S[138]), N.x, ref S[139], (Math.PI / 2d));
 _ = J.Set(J.Get(rg_94, N.position, ref S[141]), N.y, ref S[142], 0.04d);
 _ = J.M(g_92, N.add, ref S[143], rg_94);
-{ Arr t8 = (kept212 ??= J.It(J.A((-1d), 1d))); for (int it8 = 0; it8 < t8.n; it8++) { Val e_95 = t8.a[it8];
+{ Arr t8 = (kept215 ??= J.It(J.A((-1d), 1d))); for (int it8 = 0; it8 < t8.n; it8++) { Val e_95 = t8.a[it8];
 { Val post_96 = J.C(lv_24, (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.16d, 0.2d, ((F1_35 - y0_23) + 3d), 6d), iceM_29));
 _ = J.M(J.M(J.M(J.Get(post_96, N.position, ref S[144]), N.copy, ref S[145], lp_91), N.add, ref S[146], J.M(v3_18, N.set, ref S[147], (J.N(e_95) * 2.2d), 0d, 0d)), N.setY, ref S[148], (y0_23 + (((F1_35 - y0_23) + 3d) / 2d)));
 _ = J.M(M_world.colliders_154, N.push, ref S[149], J.O(L5, (J.Xn(lp_91, ref S[150]) + (J.N(e_95) * 2.2d)), J.Z(lp_91, ref S[151]), 0.25d, (F1_35 + 2.5d)));
@@ -203,7 +203,7 @@ _ = J.M(M_world.colliders_154, N.push, ref S[149], J.O(L5, (J.Xn(lp_91, ref S[15
 double z1_98 = (lz_41(R2_27) - 3d);
 _ = J.M(M_world.ramps_155, N.push, ref S[152], J.O(L3, J.C(w_33, 0d, z0_97, F2_36), J.C(w_33, 0d, z1_98, F2_36), 1.5d));
 _ = box_34(3d, 0.6d, (z1_98 - z0_97), iceM_29, J.C(w_33, 0d, ((z0_97 + z1_98) / 2d), (F2_36 - 0.3d)), 0d);
-{ Arr t9 = (kept213 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val e_99 = t9.a[it9];
+{ Arr t9 = (kept216 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val e_99 = t9.a[it9];
 { _ = box_34(0.18d, 0.7d, (z1_98 - z0_97), frostM_32, J.C(w_33, (J.N(e_99) * 1.45d), ((z0_97 + z1_98) / 2d), (F2_36 + 0.35d)), 0d);
 } } }
 { double k_100 = 0d;
@@ -284,7 +284,7 @@ Val go_132 = (J.T(out Val t19, J.Get(S_121, N.lift, ref S[266])) ? t19 : (J.NN(o
 _ = J.Set(self, N.offT, ref S[270], (on_131 ? (Val)(0d) : J.Add((Val)((J.T(out double t21, J.Gn(self, N.offT, ref S[269])) ? t21 : 0d)), dt_119)));
 if (((J.T(go_132) && !J.T(J.Get(S_121, N.lift, ref S[271]))) && on_131)) { _ = J.Set(S_121, N.lift, ref S[272], 1d);
 _ = J.M(G_120, N.save, ref S[273]);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 }
 Val want_133 = ((J.T(go_132) && on_131) ? J.Get(self, N.F1, ref S[274]) : ((J.Gn(self, N.offT, ref S[276]) > 1.5d) ? (Val)((J.Gn(self, N.y0, ref S[277]) + 0.3d)) : J.Get(L_130, N.top, ref S[278])));
 double d_134 = (J.N(want_133) - J.N(J.Get(L_130, N.top, ref S[279])));
@@ -297,13 +297,13 @@ _ = J.Set(J.Get(J.Get(self, N.liftM, ref S[288]), N.position, ref S[289]), N.y, 
 if (((!J.T(J.Get(S_121, N.f2, ref S[291])) && J.T(J.Get(pl_122, N.grounded, ref S[292]))) && J.Eq((J.NN(out Val t23, J.M(self, N.onDeck, ref S[293], p_123, 0.6d)) ? J.Y(t23, ref S[294]) : default(Val)), J.Get(self, N.F2, ref S[295])))) { _ = J.Set(S_121, N.f2, ref S[296], 1d);
 _ = J.M(self, N.showIcicles, ref S[297]);
 _ = J.M(G_120, N.save, ref S[298]);
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = J.M(J.Get(G_120, N.ui, ref S[299]), N.banner, ref S[300], "the Rimelight", "The second floor", "Icicles grow down from the gangway");
 }
 if (((!J.T(J.Get(S_121, N.stair, ref S[301])) && J.T(J.Len(J.Get(self, N.plates2, ref S[302])))) && J.T(J.M(J.Get(self, N.plates2, ref S[303]), N.every, ref S[304], J.F1((_22, q_136) => J.Get(q_136, N.pressed, ref S[305])))))) { _ = J.Set(S_121, N.stair, ref S[306], 1d);
 _ = J.Set(self, N.stairT, ref S[307], 0d);
 _ = J.M(G_120, N.save, ref S[308]);
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = M_input.rumble_8(0.6d, 0.5d, 500d);
 _ = J.M(J.Get(G_120, N.ui, ref S[309]), N.banner, ref S[310], "both plates held", "The stair grows", "Round the spire, to the top");
 }
@@ -316,7 +316,7 @@ _ = J.Set(J.Get(s_138, N.m, ref S[322]), N.visible, ref S[323], true);
 _ = J.Set(J.Get(s_138, N.pf, ref S[325]), N.solid, ref S[326], true);
 _ = J.Set(J.Get(s_138, N.pf, ref S[329]), N.top, ref S[330], J.Y(s_138, ref S[328]));
 _ = J.Set(J.Get(s_138, N.pf, ref S[333]), N.bottom, ref S[334], (J.Yn(s_138, ref S[332]) - 0.4d));
-if ((J.N(J.Get(self, N.stairT, ref S[336])) < 30d)) { _ = M_audio.sfx_20((Val)("ice"), 1d);
+if ((J.N(J.Get(self, N.stairT, ref S[336])) < 30d)) { _ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = M_fx.burst_22(J.Get(s_138, N.p, ref S[337]), J.O(L12, 12d, 15268095d, 3d, 0.5d, 0.4d));
 }
 }

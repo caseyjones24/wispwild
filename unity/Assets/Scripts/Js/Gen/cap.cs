@@ -262,7 +262,7 @@ if (J.T(J.Get(J.Get(J.Get(self, N.G, ref S[279]), N.state, ref S[280]), N.sporew
 }
 _ = J.M(self, N.shape, ref S[289], m_112);
 Val at_115 = J.M(J.M(J.Get(m_112, N.@base, ref S[290]), N.clone, ref S[291]), N.setY, ref S[292], J.Add(J.Y(J.Get(m_112, N.@base, ref S[293]), ref S[294]), J.GetK(H_20, J.Get(m_112, N.size, ref S[295]))));
-_ = M_audio.sfx_20((Val)(((J.N(d_113) > 0d) ? "tide" : "burn")), 1d);
+_ = M_audio.sfx_20((Val)(((J.N(d_113) > 0d) ? "tide" : "burn")), default(Val));
 _ = M_fx.burst_22(at_115, J.O(L16, 26d, ((J.N(d_113) > 0d) ? 10146047d : 16747072d), 4d, 0.6d, 0.45d, 2d));
 _ = J.M(J.Get(self, N.G, ref S[296]), N.hintOnce, ref S[297], ((J.N(d_113) > 0d) ? "cap-grow" : "cap-shrink"), ((J.N(d_113) > 0d) ? "Water makes a cap grow: the bigger it is, the higher it throws you." : "Fire shrinks a cap."), 6d);
 _ = J.M(J.Get(self, N.G, ref S[298]), N.save, ref S[299]);
@@ -295,7 +295,7 @@ if (J.T(quiet_121)) { return default(Val);
 }
 double n_124 = J.Len(J.M(J.Get(S_123, N.lamps, ref S[336]), N.filter, ref S[337], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[338]), N.setProgress, ref S[339], n_124);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.7d, 300d);
 _ = M_fx.burst_22(J.Get(l_120, N.top, ref S[340]), J.O(L16, 70d, 10158032d, 8d, 1d, 0.5d, 3d));
 if ((n_124 < 3d)) { _ = J.M(J.Get(G_122, N.ui, ref S[341]), N.banner, ref S[342], "a glowcap shines", string.Concat(J.S(n_124), " of 3"), "Its light finds the heart");
@@ -342,7 +342,7 @@ double dz_139 = (J.Zn(q_137, ref S[387]) - J.Zn(J.Get(pl_134, N.pos, ref S[388])
 double d_140 = Lib.Hypot(dx_138, dz_139);
 if ((((d_140 < 9d) && (Math.Abs(((J.Yn(q_137, ref S[393]) - J.Yn(J.Get(pl_134, N.pos, ref S[394]), ref S[395])) - 1d)) < 4d)) && ((d_140 < 2.5d) || ((((dx_138 * J.Xn(f_135, ref S[398])) + (dz_139 * J.Zn(f_135, ref S[399]))) / d_140) > 0.6d)))) { _ = J.Set(m_136, N.dir, ref S[403], J.M((Val)new Three.Vector3(J.X(f_135, ref S[400]), 0d, J.Z(f_135, ref S[401])), N.normalize, ref S[402]));
 _ = J.M(self, N.shape, ref S[404], m_136);
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 _ = M_fx.burst_22(q_137, J.O(L17, 20d, 10152191d, 5d, 0.5d, 0.4d));
 _ = J.M(J.Get(self, N.G, ref S[405]), N.hintOnce, ref S[406], "cap-tilt", "The gust tilted the cap: now it throws you that way. The bigger the cap, the further it throws.", 6d);
 _ = J.M(J.Get(self, N.G, ref S[407]), N.save, ref S[408]);
@@ -391,7 +391,7 @@ if (!J.T(J.Get(g_153, N.dead, ref S[483]))) { _ = J.Set(g_153, N.stun, ref S[485
 _ = J.Set(J.Get(pl_151, N.vel, ref S[487]), N.y, ref S[488], 15d);
 _ = J.Set(pl_151, N.launched, ref S[489], true);
 _ = J.Set(pl_151, N.airDodged, ref S[490], false);
-_ = M_audio.sfx_20((Val)("pop"), 1d);
+_ = M_audio.sfx_20((Val)("pop"), default(Val));
 _ = M_fx.burst_22(p_152, J.O(L18, 16d, 14196991d, 4d, 0.4d, 0.4d, true));
 break;
 }

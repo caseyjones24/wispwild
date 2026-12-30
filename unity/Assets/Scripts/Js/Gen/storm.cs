@@ -34,7 +34,7 @@ public static Val RODS_29;
 public static Val BOWLS_30;
 public static Val CLOUDS_31;
 public static readonly Cls Storm_32 = new Cls("Storm");
-static Arr kept248;
+static Arr kept251;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_22 = default(Val); THUNDER_SECS_23 = default(double); RISE_24 = default(double); SINK_25 = default(double); LIFT_H_26 = default(double); BOUND_27 = default(double); STRIKE_EVERY_28 = default(double); RODS_29 = default(Val); BOWLS_30 = default(Val); CLOUDS_31 = default(Val); }
@@ -121,7 +121,7 @@ _ = J.M(g_56, N.add, ref S[52], pole_57);
 Val ball_58 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(0.42d, 12d, 8d), copper_42);
 _ = J.Set(J.Get(ball_58, N.position, ref S[54]), N.y, ref S[55], 4.3d);
 _ = J.M(g_56, N.add, ref S[56], ball_58);
-{ Arr t9 = (kept248 ??= J.It(J.A(0d, 1d, 2d))); for (int it9 = 0; it9 < t9.n; it9++) { Val k_63 = t9.a[it9];
+{ Arr t9 = (kept251 ??= J.It(J.A(0d, 1d, 2d))); for (int it9 = 0; it9 < t9.n; it9++) { Val k_63 = t9.a[it9];
 { Val fin_64 = (Val)new Three.Mesh((Val)new Three.BoxGeometry((1.2d - (J.N(k_63) * 0.3d)), 0.08d, 0.08d), copper_42);
 _ = J.Set(J.Get(fin_64, N.position, ref S[58]), N.y, ref S[59], (1.4d + (J.N(k_63) * 0.9d)));
 _ = J.Set(J.Get(fin_64, N.rotation, ref S[61]), N.y, ref S[62], k_63);
@@ -259,7 +259,7 @@ if (J.T(quiet_114)) { return default(Val);
 }
 double n_117 = J.Len(J.M(J.Get(S_116, N.rods, ref S[238]), N.filter, ref S[239], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[240]), N.setProgress, ref S[241], n_117);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(1d, 0.8d, 400d);
 _ = M_fx.burst_22(J.Get(r_113, N.top, ref S[242]), J.O(L10, 70d, 12572927d, 8d, 1d, 0.5d, 3d));
 if ((n_117 < 3d)) { _ = J.M(J.Get(G_115, N.ui, ref S[243]), N.banner, ref S[244], "a lightning rod wakes", string.Concat(J.S(n_117), " of 3"), "The storm listens");
@@ -296,7 +296,7 @@ bool hit_126 = false;
 _ = J.Set(b_128, N.grow, ref S[281], 0d);
 _ = M_fx.burst_22(J.Get(b_128, N.top, ref S[282]), J.O(L10, 50d, 16756832d, 8d, 1.2d, 0.5d, 3d));
 _ = J.SetK(J.Get(J.Get(J.Get(G_125, N.state, ref S[287]), N.storm, ref S[288]), N.fires, ref S[289]), J.Get(b_128, N.si, ref S[286]), 1d);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = J.M(G_125, N.save, ref S[290]);
 _ = J.M(G_125, N.hintOnce, ref S[291], "storm-hot", "Hot air rises off the bowl. A cloud pushed over it will rise too.", 8d);
 _ = (hit_126 = true);
@@ -305,7 +305,7 @@ _ = (hit_126 = true);
 Val c_127 = J.M(self, N.cloudAt, ref S[292], pos_123, (J.N(r_124) * 0.5d));
 if (J.T(c_127)) { if ((J.Gn(c_127, N.thunder, ref S[294]) > 0d)) { _ = J.Set(c_127, N.thunder, ref S[295], 0d);
 _ = J.Set(c_127, N.wet, ref S[296], 0d);
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 }
 _ = M_fx.burst_22(pos_123, J.O(L10, 24d, 16777215d, 4d, 0.8d, 0.6d, 2d));
 _ = (hit_126 = true);

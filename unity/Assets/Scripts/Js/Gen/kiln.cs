@@ -29,7 +29,7 @@ public static double HEAT_R_18;
 public static double DOUSE_T_19;
 public static Val BAKE_C_20;
 public static readonly Cls Kiln_21 = new Cls("Kiln");
-static Arr kept158;
+static Arr kept161;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; F1_11 = default(double); F2_12 = default(double); TOP_13 = default(double); R1_14 = default(double); R2_15 = default(double); RT_16 = default(double); HEAT_T_17 = default(double); HEAT_R_18 = default(double); DOUSE_T_19 = default(double); BAKE_C_20 = default(Val); }
@@ -88,7 +88,7 @@ _ = J.M(J.Get(self, N.decks, ref S[23]), N.push, ref S[24], d_46);
 _ = J.M(J.Get(Sl_23, N.decks, ref S[25]), N.push, ref S[26], d_46);
 return d_46;
 }
-Val posts_35(Val c_47, double top_48, double rr_49) { { Arr t1 = (kept158 ??= J.It(J.A(0.25d, 0.75d, 1.25d, 1.75d))); for (int it1 = 0; it1 < t1.n; it1++) { Val k_50 = t1.a[it1];
+Val posts_35(Val c_47, double top_48, double rr_49) { { Arr t1 = (kept161 ??= J.It(J.A(0.25d, 0.75d, 1.25d, 1.75d))); for (int it1 = 0; it1 < t1.n; it1++) { Val k_50 = t1.a[it1];
 { double an_51 = (J.N(k_50) * Math.PI);
 double x_52 = (J.Xn(c_47, ref S[27]) + (Lib.Cos(an_51) * rr_49));
 double z_53 = (J.Zn(c_47, ref S[28]) + (Lib.Sin(an_51) * rr_49));
@@ -202,7 +202,7 @@ return default(Val);
 public static Val Kiln_21_douse(Val self) { Val G_85 = J.Get(self, N.G, ref S[186]);
 _ = J.M(J.Get(self, N.hearth, ref S[187]), N.snuff, ref S[188]);
 _ = J.Set(self, N.douseT, ref S[189], DOUSE_T_19);
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(J.Get(J.Get(self, N.hearth, ref S[190]), N.top, ref S[191]), N.clone, ref S[192]), J.O(L8, 30d, 14215408d, 4d, 0.8d, 0.6d, 2d));
 _ = J.M(G_85, N.hintOnce, ref S[193], "skiln-doused", "The hearth is out, for now. Take your time.", 6d);
 return default(Val);
@@ -210,7 +210,7 @@ return default(Val);
 public static Val Kiln_21_relight(Val self) { Val G_86 = J.Get(self, N.G, ref S[194]);
 _ = J.Set(self, N.douseT, ref S[195], 0d);
 _ = J.M(J.Get(self, N.hearth, ref S[196]), N.light, ref S[197], G_86, true);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.M(J.Get(J.Get(self, N.hearth, ref S[198]), N.top, ref S[199]), N.clone, ref S[200]), J.O(L8, 30d, 16751184d, 5d, 0.8d, 0.5d, 2d));
 return default(Val);
 }

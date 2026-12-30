@@ -31,9 +31,9 @@ public static double FALL_T_17;
 public static double LIFT_18;
 public static Val v3_19;
 public static readonly Cls Gyre_21 = new Cls("Gyre");
-static Arr kept132;
-static Arr kept133;
-static Arr kept134;
+static Arr kept135;
+static Arr kept136;
+static Arr kept137;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; F1_12 = default(double); F2_13 = default(double); TOP_14 = default(double); RUN_15 = default(double); PLANK_16 = default(double); FALL_T_17 = default(double); LIFT_18 = default(double); v3_19 = default(Val); }
@@ -119,12 +119,12 @@ for (; (k_54 < 6d); k_54++) { { Val band_55 = (Val)new Three.Mesh((Val)new Three
 _ = J.M(J.Get(band_55, N.position, ref S[58]), N.set, ref S[59], 0d, ((PLANK_16 * k_54) / 6d), 0.2d);
 _ = J.M(p_52, N.add, ref S[60], band_55);
 } } }
-{ Arr t2 = (kept132 ??= J.It(J.A((-1d), 1d))); for (int it2 = 0; it2 < t2.n; it2++) { Val e_56 = t2.a[it2];
+{ Arr t2 = (kept135 ??= J.It(J.A((-1d), 1d))); for (int it2 = 0; it2 < t2.n; it2++) { Val e_56 = t2.a[it2];
 { Val rail_57 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.2d, PLANK_16, 0.55d), iron_31);
 _ = J.M(J.Get(rail_57, N.position, ref S[61]), N.set, ref S[62], (J.N(e_56) * 2.05d), (PLANK_16 / 2d), 0.2d);
 _ = J.M(p_52, N.add, ref S[63], rail_57);
 } } }
-{ Arr t3 = (kept133 ??= J.It(J.A((-1d), 1d))); for (int it3 = 0; it3 < t3.n; it3++) { Val e_58 = t3.a[it3];
+{ Arr t3 = (kept136 ??= J.It(J.A((-1d), 1d))); for (int it3 = 0; it3 < t3.n; it3++) { Val e_58 = t3.a[it3];
 { Val hp_59 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.3d, 0.3d, 0.6d, 8d), iron_31);
 _ = J.Set(J.Get(hp_59, N.rotation, ref S[65]), N.z, ref S[66], (Math.PI / 2d));
 _ = J.M(J.Get(hp_59, N.position, ref S[67]), N.set, ref S[68], (J.N(e_58) * 1.6d), 0d, 0.2d);
@@ -160,7 +160,7 @@ _ = J.M(R_24, N.link, ref S[152], J.Get(self, N.r1, ref S[153]), J.Get(self, N.r
 { Val hub_67 = J.M(self, N.lv, ref S[155], (Val)new Three.Mesh((Val)new Three.CylinderGeometry(1d, 1.1d, 0.3d, 14d), iron_31));
 _ = J.M(J.M(J.M(J.Get(hub_67, N.position, ref S[156]), N.copy, ref S[157], J.Get(self, N.f2, ref S[158])), N.addScaledVector, ref S[159], q_36, 4.5d), N.setY, ref S[160], (J.Yn(J.Get(self, N.f2, ref S[161]), ref S[162]) + 0.05d));
 _ = J.M(J.Get(G_23, N.platforms, ref S[163]), N.push, ref S[164], J.O(L7, J.X(J.Get(hub_67, N.position, ref S[165]), ref S[166]), J.Z(J.Get(hub_67, N.position, ref S[167]), ref S[168]), 0.95d, J.Y(J.Get(self, N.f2, ref S[169]), ref S[170]), (J.Yn(J.Get(self, N.f2, ref S[171]), ref S[172]) - 0.4d), true));
-{ Arr t5 = (kept134 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val e_68 = t5.a[it5];
+{ Arr t5 = (kept137 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val e_68 = t5.a[it5];
 { Val a_69 = J.M(J.M(J.M(J.Get(self, N.f2, ref S[173]), N.clone, ref S[174]), N.addScaledVector, ref S[175], q_36, 3.2d), N.addScaledVector, ref S[176], qp_37, (J.N(e_68) * 1.6d));
 Val b_70 = J.M(J.M(J.M(J.Get(self, N.f2, ref S[177]), N.clone, ref S[178]), N.addScaledVector, ref S[179], q_36, 5.6d), N.addScaledVector, ref S[180], qp_37, (J.N(e_68) * 2.5d));
 double L_71 = J.N(J.M(a_69, N.distanceTo, ref S[181], b_70));
@@ -229,8 +229,8 @@ _ = J.M(self, N.layRamp, ref S[337]);
 return default(Val);
 }
 _ = M_fx.burst_22(J.Get(self, N.ropeP, ref S[338]), J.O(L9, 40d, 16751178d, 5d, 0.7d, 0.45d, 2d));
-_ = M_audio.sfx_20((Val)("burn"), 1d);
-_ = M_audio.sfx_20((Val)("ember"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
+_ = M_audio.sfx_20((Val)("ember"), default(Val));
 _ = J.Set(self, N.fallT, ref S[339], 0d);
 _ = J.M(J.Get(G_82, N.ui, ref S[340]), N.banner, ref S[341], "the rope burns through", "The drawbridge falls", "Up to the first floor");
 _ = J.M(G_82, N.save, ref S[342]);
@@ -261,7 +261,7 @@ return (Val)(true);
 }
 if ((!J.T(J.Get(J.Get(self, N.S, ref S[383]), N.bowl, ref S[384])) && (J.N(J.M(pos_87, N.distanceTo, ref S[390], J.M(J.M(v3_19, N.copy, ref S[391], J.Get(self, N.chim, ref S[392])), N.setY, ref S[393], J.Get(self, N.bowlTop, ref S[394])))) < J.N(J.Add(r_88, (Val)(1.4d)))))) { _ = J.Set(J.Get(self, N.S, ref S[396]), N.bowl, ref S[397], 1d);
 _ = J.M(J.Get(self, N.bowl, ref S[398]), N.light, ref S[399], G_89, true);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_input.rumble_8(0.5d, 0.4d, 200d);
 _ = J.M(G_89, N.hintOnce, ref S[400], "gyre-bowl", "Hot air rises from the chimney. Ride it up and drift into the ring.", 8d);
 _ = J.M(G_89, N.save, ref S[401]);
@@ -290,7 +290,7 @@ double e_99 = (k_98 * k_98);
 _ = J.Set(J.Get(J.Get(self, N.plank, ref S[424]), N.rotation, ref S[425]), N.x, ref S[426], (e_99 * ((Math.PI / 2d) + Lib.Atan2(F1_12, RUN_15))));
 if ((k_98 >= 1d)) { _ = J.Set(self, N.fallT, ref S[427], (-1d));
 _ = J.M(self, N.layRamp, ref S[428]);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = J.M(G_95, N.shake, ref S[429], 0.5d);
 _ = M_input.rumble_8(0.9d, 0.7d, 400d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(self, N.foot, ref S[430]), N.clone, ref S[431]), N.setY, ref S[432], (J.Yn(J.Get(self, N.foot, ref S[433]), ref S[434]) + 0.3d)), J.O(L12, 40d, 13154464d, 6d, 0.7d, 0.5d, true));

@@ -99,7 +99,7 @@ _ = J.Set(pl_26, N.pound, ref S[69], 0d);
 _ = J.M(J.Get(G_25, N.ui, ref S[70]), N.showHud, ref S[71], true);
 _ = J.M(J.Get(G_25, N.ui, ref S[72]), N.prompt, ref S[73], Val.Null);
 _ = J.M(J.Get(G_25, N.ui, ref S[74]), N.objective, ref S[75], "Hold <span class=\"btn a\">A</span> to dive after it", 6d);
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 _ = J.M(self, N.view, ref S[76], 1d);
 return default(Val);
 }
@@ -174,15 +174,15 @@ if (J.Eq(J.Get(q_54, N.kind, ref S[226]), (Val)("lump"))) { _ = J.Set(J.Tmp(out 
 }
 if ((((was_55 < 1d) && (J.Yn(q_54, ref S[232]) >= 1d)) || (Math.Abs(J.Yn(q_54, ref S[234])) < 1d))) { double d_56 = Lib.Hypot((J.Xn(q_54, ref S[235]) - J.Xn(self, ref S[236])), (J.Zn(q_54, ref S[237]) - J.Zn(self, ref S[238])));
 if ((J.Eq(J.Get(q_54, N.kind, ref S[239]), (Val)("ring")) && (d_56 < 3.2d))) { _ = J.Set(self, N.boost, ref S[240], 0.75d);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = M_audio.sfx_20((Val)("gust"), 0.6d);
 _ = M_input.rumble_8(0.4d, 0.4d, 150d);
 _ = M_fx.burst_22(J.M(v_7, N.set, ref S[241], (J.Xn(J.Get(self, N.at, ref S[242]), ref S[243]) + J.Xn(q_54, ref S[244])), J.Y(J.Get(self, N.at, ref S[245]), ref S[246]), (J.Zn(J.Get(self, N.at, ref S[247]), ref S[248]) + J.Zn(q_54, ref S[249]))), J.O(L4, 40d, 16765024d, 9d, 0.6d, 0.5d));
 _ = J.Set(q_54, N.y, ref S[250], 99d);
 } else if ((((J.Eq(J.Get(q_54, N.kind, ref S[251]), (Val)("lump")) && (d_56 < 2.1d)) && (J.Gn(self, N.stunT, ref S[253]) <= (-0.8d))) && !J.T(J.Get(G_39, N.peace, ref S[254])))) { _ = J.Set(self, N.stunT, ref S[255], 0.75d);
 _ = J.Set(self, N.boost, ref S[256], 0d);
-_ = M_audio.sfx_20((Val)("hurt"), 1d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("hurt"), default(Val));
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = M_input.rumble_8(0.9d, 0.6d, 300d);
 _ = J.M(J.Get(G_39, N.ui, ref S[257]), N.flash, ref S[258], 0.3d, "#2a1238");
 _ = M_fx.burst_22(J.M(v_7, N.set, ref S[259], (J.Xn(J.Get(self, N.at, ref S[260]), ref S[261]) + J.Xn(q_54, ref S[262])), J.Y(J.Get(self, N.at, ref S[263]), ref S[264]), (J.Zn(J.Get(self, N.at, ref S[265]), ref S[266]) + J.Zn(q_54, ref S[267]))), J.O(L4, 40d, 9067760d, 9d, 0.7d, 0.6d));
@@ -210,8 +210,8 @@ if ((J.N(J.Get(self, N.gap, ref S[306])) < 1.6d)) { double d_59 = Lib.Hypot((J.G
 if ((d_59 < 4.4d)) { _ = (J.N(J.Set(self, N.n, ref S[312], J.N(J.Get(self, N.n, ref S[311])) + 1d)) - 1d);
 _ = J.Set(self, N.gap, ref S[313], 40d);
 _ = J.Set(self, N.boost, ref S[314], 0d);
-_ = M_audio.sfx_20((Val)("hit"), 1d);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("hit"), default(Val));
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = J.M(G_39, N.hitStop, ref S[315], 0.14d);
 _ = J.M(G_39, N.slowMo, ref S[316], 0.3d);
 _ = J.M(G_39, N.shake, ref S[317], 0.6d);

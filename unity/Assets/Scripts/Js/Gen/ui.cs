@@ -9,7 +9,7 @@ public static class M_ui {
 static readonly Site[] S = new Site[321];
 static readonly Lit L0 = new Lit(N.ember, N.gale, N.terra, N.tide);
 static readonly Lit L1 = new Lit(N.name, N.color, N.css);
-static readonly Lit L2 = new Lit(N.s3416_, N.s3417_, N.s3418_, N.s3419_, N.s3420_, N.s3421_);
+static readonly Lit L2 = new Lit(N.s3441_, N.s3442_, N.s3443_, N.s3444_, N.s3445_, N.s3446_);
 static readonly Lit L3 = new Lit(N.name, N.css);
 static readonly Lit L4 = new Lit(N.lines, N.i, N.shown, N.name, N.onDone, N.active, N.t, N.hold);
 static readonly Lit L5 = new Lit(N.dialogueActive, N.skipping, N.calling, N.skipHint, N.endHint, N.endCall, N.skip, N.showHud, N.hearts, N.motes, N.refreshSlots, N.slots, N.sparks, N.dark, N.boss, N.objective, N.call, N.hint, N.prompt, N.banner, N.fadeTo, N.sail, N.letter, N.letterDone, N.sailProgress, N.flash, N.say, N.update, N.loadProgress, N.titleReady, N.titleMenu, N.titleControls, N.hideTitle, N.pause, N.openPause, N.closePause, N.drawPause, N.updatePause, N.error);
@@ -218,7 +218,7 @@ return default(Val);
 
 if ((J.N(J.Get(dlg_16, N.shown, ref S[159])) < J.Len(line_91))) { double before_92 = Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[160])));
 _ = J.Set(dlg_16, N.shown, ref S[162], Lib.Min(J.Len(line_91), J.N(J.Add(J.Get(dlg_16, N.shown, ref S[161]), (Val)((J.N(dt_89) * 55d))))));
-if (((Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[163]))) != before_92) && ((before_92 % 3d) == 0d))) { _ = M_audio.sfx_20((Val)("talk"), 1d);
+if (((Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[163]))) != before_92) && ((before_92 % 3d) == 0d))) { _ = M_audio.sfx_20((Val)("talk"), default(Val));
 }
 _ = J.Set(__2("dlg-text"), N.textContent, ref S[166], J.M(line_91, N.slice, ref S[164], 0d, Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[165])))));
 }
@@ -311,14 +311,14 @@ Val pg_133 = __2("pause-page");
 if ((Math.Abs((J.T(out double t41, J.Gn(input_131, N.lookY, ref S[288])) ? t41 : 0d)) > 0.05d)) { _ = J.Set(pg_133, N.scrollTop, ref S[291], (J.Gn(pg_133, N.scrollTop, ref S[289]) + (J.Gn(input_131, N.lookY, ref S[290]) * 22d)));
 }
 if (J.T(J.Get(J.Get(input_131, N.pressed, ref S[292]), N.down, ref S[293]))) { _ = J.Set(p_132, N.sel, ref S[296], (J.N(J.Add(J.Get(p_132, N.sel, ref S[294]), (Val)(1d))) % J.Len(J.Get(p_132, N.items, ref S[295]))));
-_ = M_audio.sfx_20((Val)("ui"), 1d);
+_ = M_audio.sfx_20((Val)("ui"), default(Val));
 _ = J.M(self50, N.drawPause, ref S[297]);
 }
 if (J.T(J.Get(J.Get(input_131, N.pressed, ref S[298]), N.up, ref S[299]))) { _ = J.Set(p_132, N.sel, ref S[303], ((J.N(J.Add(J.Get(p_132, N.sel, ref S[300]), (Val)(J.Len(J.Get(p_132, N.items, ref S[301]))))) - 1d) % J.Len(J.Get(p_132, N.items, ref S[302]))));
-_ = M_audio.sfx_20((Val)("ui"), 1d);
+_ = M_audio.sfx_20((Val)("ui"), default(Val));
 _ = J.M(self50, N.drawPause, ref S[304]);
 }
-if (J.T(J.Get(J.Get(input_131, N.pressed, ref S[305]), N.confirm, ref S[306]))) { _ = M_audio.sfx_20((Val)("ui"), 1d);
+if (J.T(J.Get(J.Get(input_131, N.pressed, ref S[305]), N.confirm, ref S[306]))) { _ = M_audio.sfx_20((Val)("ui"), default(Val));
 if (J.Is1(out Val t42, J.GetK(J.Get(p_132, N.items, ref S[307]), J.Get(p_132, N.sel, ref S[308]))) && J.NN(out Val t43, J.Get(t42, N.act, ref S[309]))) { _ = J.CS(t43, t42); }
 if (J.T(J.Get(p_132, N.open, ref S[310]))) { _ = J.M(self50, N.drawPause, ref S[311]);
 }

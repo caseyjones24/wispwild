@@ -157,7 +157,7 @@ _ = J.Set(J.Get(self, N.chest, ref S[171]), N.visible, ref S[172], true);
 _ = J.Set(J.Get(J.Get(self, N.lid, ref S[175]), N.rotation, ref S[176]), N.x, ref S[177], (-1.8d));
 if (J.T(quiet_55)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("fanfare"), 1d);
+_ = M_audio.sfx_20((Val)("fanfare"), default(Val));
 _ = M_input.rumble_8(1d, 1d, 600d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(self, N.chest, ref S[178]), N.position, ref S[179]), N.clone, ref S[180]), N.setY, ref S[181], (J.Yn(J.Get(J.Get(self, N.chest, ref S[182]), N.position, ref S[183]), ref S[184]) + 1.5d)), J.O(L6, 120d, 13162751d, 9d, 1.4d, 0.6d, 4d));
 if (J.NN(out Val t12, J.Get(G_56, N.celebrate, ref S[185]))) { _ = J.CS(t12, G_56, "from the deep chest", "The Moonlight Lantern", "You carry your own light now: ghost stairs hold wherever you stand"); }
@@ -205,7 +205,7 @@ _ = J.M(J.Get(G_67, N.ui, ref S[257]), N.banner, ref S[258], "under the moon", "
 _ = J.M(G_67, N.save, ref S[259]);
 }
 if (((!J.T(J.Get(W_69, N.done, ref S[260])) && J.T(J.M(J.Get(self, N.lamps3, ref S[261]), N.every, ref S[262], J.F1((_20, l_70) => J.Get(l_70, N.lit, ref S[263]))))) && !J.T(J.Get(J.Get(self, N.chest, ref S[264]), N.visible, ref S[265])))) { _ = J.Set(J.Get(self, N.chest, ref S[267]), N.visible, ref S[268], true);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(G_67, N.ui, ref S[269]), N.hint, ref S[270], "A chest has risen out of the dark.", 5d);
 _ = J.Set(self, N.guards, ref S[284], J.M(J.A(0d, 1d, 2d), N.map, ref S[271], J.F1((_21, i_71) => { double a_72 = (J.N(i_71) * 2.1d);
 Val g_73 = J.New((Val)M_entities.Gloomwing_81, J.M(J.M(J.Get(self, N.L3, ref S[272]), N.clone, ref S[273]), N.add, ref S[274], (Val)new Three.Vector3((Lib.Cos(a_72) * 5d), 3d, (Lib.Sin(a_72) * 5d))), J.Get(G_67, N.scene, ref S[275]), "moon");

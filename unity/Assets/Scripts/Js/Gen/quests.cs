@@ -167,7 +167,7 @@ public static Val Blossom_17_show(Val self, Val quiet_42) { if ((J.T(J.Get(self,
 }
 _ = J.Set(self, N.shown, ref S[35], true);
 _ = J.Set(J.Get(self, N.obj, ref S[37]), N.visible, ref S[38], true);
-if (!J.T(quiet_42)) { _ = M_audio.sfx_20((Val)("wisp"), 1d);
+if (!J.T(quiet_42)) { _ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = M_fx.burst_22(J.Get(self, N.pos, ref S[39]), J.O(L1, 60d, 16752324d, 7d, 1.2d, 0.55d));
 }
 return default(Val);
@@ -252,7 +252,7 @@ public static Val Charge_19_fill(Val self, Val G_60) { if (J.T(J.Get(J.Get(self,
 Val was_61 = J.Get(self, N.lit, ref S[171]);
 _ = J.Set(self, N.lit, ref S[172], true);
 _ = J.Set(self, N.life, ref S[174], J.Get(self, N.hold, ref S[173]));
-if (!J.T(was_61)) { _ = M_audio.sfx_20((Val)(((J.Eq(J.Get(self, N.kind, ref S[175]), (Val)("fire")) || J.Eq(J.Get(self, N.kind, ref S[176]), (Val)("bowl"))) ? "ember" : (J.Eq(J.Get(self, N.kind, ref S[177]), (Val)("wind")) ? "windmill" : "splash"))), 1d);
+if (!J.T(was_61)) { _ = M_audio.sfx_20((Val)(((J.Eq(J.Get(self, N.kind, ref S[175]), (Val)("fire")) || J.Eq(J.Get(self, N.kind, ref S[176]), (Val)("bowl"))) ? "ember" : (J.Eq(J.Get(self, N.kind, ref S[177]), (Val)("wind")) ? "windmill" : "splash"))), default(Val));
 _ = M_fx.burst_22(J.Get(self, N.top, ref S[178]), J.O(L1, 18d, J.Get(J.GetK(KIND_18, J.Get(self, N.kind, ref S[179])), N.col, ref S[180]), 4d, 0.6d, 0.4d));
 }
 _ = J.M(J.Get(self, N.group, ref S[181]), N.check, ref S[182], G_60);
@@ -350,7 +350,7 @@ return (Val)(false);
 }
 public static Val Plate_21_update(Val self, Val dt_90, Val G_91, Val solved_92) { Val was_93 = J.Get(self, N.down, ref S[348]);
 _ = J.Set(self, N.down, ref S[350], (J.T(out Val t26, solved_92) ? t26 : J.M(self, N.pressed, ref S[349], G_91)));
-if ((!J.Eq(J.Get(self, N.down, ref S[351]), was_93) && !J.T(solved_92))) { _ = M_audio.sfx_20((Val)((J.T(J.Get(self, N.down, ref S[352])) ? "clang" : "ui")), 1d);
+if ((!J.Eq(J.Get(self, N.down, ref S[351]), was_93) && !J.T(solved_92))) { _ = M_audio.sfx_20((Val)((J.T(J.Get(self, N.down, ref S[352])) ? "clang" : "ui")), default(Val));
 }
 _ = J.Set(self, N.k, ref S[356], J.Add(J.Get(self, N.k, ref S[353]), (Val)((((J.T(J.Get(self, N.down, ref S[354])) ? 1d : 0d) - J.N(J.Get(self, N.k, ref S[355]))) * Lib.Min(1d, (J.N(dt_90) * 10d))))));
 _ = J.Set(J.Get(J.Get(self, N.top, ref S[362]), N.position, ref S[363]), N.y, ref S[364], ((J.Yn(J.Get(self, N.pos, ref S[359]), ref S[360]) + 0.35d) - (J.N(J.Get(self, N.k, ref S[361])) * 0.22d)));
@@ -391,7 +391,7 @@ double i_108 = J.N(J.M(M_world.colliders_154, N.indexOf, ref S[399], J.Get(self,
 if ((i_108 >= 0d)) { _ = J.M(M_world.colliders_154, N.splice, ref S[401], i_108, 1d);
 }
 if (J.T(quiet_107)) { _ = J.Set(J.Get(self, N.cage, ref S[403]), N.visible, ref S[404], false);
-} else { _ = M_audio.sfx_20((Val)("terra"), 1d);
+} else { _ = M_audio.sfx_20((Val)("terra"), default(Val));
 _ = J.M(G_106, N.shake, ref S[405], 0.3d);
 }
 _ = J.M(self, N.onSolve, ref S[406], G_106, quiet_107);
@@ -458,7 +458,7 @@ if ((J.Gn(self, N.soak, ref S[502]) > 0d)) { _ = (n_124 = J.Add(n_124, (Val)(1d)
 }
 _ = J.Set(self, N.hp, ref S[504], (J.Gn(self, N.hp, ref S[503]) - J.N(n_124)));
 _ = J.Set(self, N.hitT, ref S[505], 0.25d);
-_ = M_audio.sfx_20((Val)("hit"), 1d);
+_ = M_audio.sfx_20((Val)("hit"), default(Val));
 _ = M_fx.burst_22(J.Get(self, N.top, ref S[506]), J.O(L1, 16d, 12165887d, 5d, 0.5d, 0.5d));
 _ = J.M(G_125, N.hintOnce, ref S[507], "nest", "This is a gloom nest. Burn it before it fills the island with gloomlings. Soak it with water first and the fire does more damage.", 9d);
 if ((J.Gn(self, N.hp, ref S[509]) <= 0d)) { _ = J.M(self, N.kill, ref S[510], G_125, false);
@@ -474,8 +474,8 @@ if ((i_128 >= 0d)) { _ = J.M(M_world.colliders_154, N.splice, ref S[517], i_128,
 { if (!J.T(J.Get(k_129, N.dead, ref S[519]))) { _ = J.M(k_129, N.die, ref S[520], G_126, !J.T(quiet_127));
 }
 } } }
-if (!J.T(quiet_127)) { _ = M_audio.sfx_20((Val)("pop"), 1d);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+if (!J.T(quiet_127)) { _ = M_audio.sfx_20((Val)("pop"), default(Val));
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = J.M(G_126, N.shake, ref S[521], 0.4d);
 _ = M_fx.burst_22(J.Get(self, N.top, ref S[522]), J.O(L1, 80d, 6967216d, 9d, 1d, 0.7d));
 _ = M_fx.burst_22(J.Get(self, N.top, ref S[523]), J.O(L9, 40d, 16773288d, 5d, 1.2d, 0.5d, 3d));
@@ -539,7 +539,7 @@ return default(Val);
 public static Val RingRun_25_begin(Val self, Val G_149) { _ = J.Set(self, N.on, ref S[653], true);
 _ = J.Set(self, N.i, ref S[654], 0d);
 _ = J.Set(self, N.t, ref S[655], 0d);
-_ = M_audio.sfx_20((Val)("combo"), 1d);
+_ = M_audio.sfx_20((Val)("combo"), default(Val));
 _ = J.M(self, N.show, ref S[656]);
 _ = J.M(J.Get(G_149, N.ui, ref S[657]), N.objective, ref S[658], string.Concat(new string[] { "Ring run &nbsp; 0 / ", J.S(J.Len(J.Get(self, N.rings, ref S[659]))), " &nbsp; ", J.S(J.M(J.Get(self, N.limit, ref S[660]), N.toFixed, ref S[661], 0d)), " s" }), 3d);
 return default(Val);
@@ -558,7 +558,7 @@ if ((!J.T(best_154) || J.Lt(J.Get(self, N.t, ref S[681]), best_154))) { _ = J.Se
 }
 _ = J.M(J.Get(G_152, N.ui, ref S[689]), N.objective, ref S[690], (string.Concat("Ring run done in ", J.S(J.M(J.Get(self, N.t, ref S[691]), N.toFixed, ref S[692], 1d)), " s") + (J.T(best_154) ? string.Concat(" &nbsp; best ", J.S(J.M((Val)(Lib.Min(J.N(best_154), J.N(J.Get(self, N.t, ref S[693])))), N.toFixed, ref S[694], 1d)), " s") : "")), 6d);
 _ = J.M(J.Get(G_152, N.quests, ref S[695]), N.solve, ref S[696], J.Get(self, N.id, ref S[697]), false);
-} else { _ = M_audio.sfx_20((Val)("fall"), 1d);
+} else { _ = M_audio.sfx_20((Val)("fall"), default(Val));
 _ = J.M(J.Get(G_152, N.ui, ref S[698]), N.objective, ref S[699], "Out of time. Touch the start stone to try again.", 5d);
 }
 return default(Val);
@@ -571,8 +571,8 @@ _ = J.Set(self, N.t, ref S[714], J.Add(J.Get(self, N.t, ref S[713]), dt_155));
 Val r_157 = J.GetK(J.Get(self, N.rings, ref S[715]), J.Get(self, N.i, ref S[716]));
 Val pl_158 = J.Get(J.Get(G_156, N.player, ref S[717]), N.pos, ref S[718]);
 _ = J.Set(J.Tmp(out Val t49, J.Get(r_157, N.rotation, ref S[719])), N.z, ref S[721], J.Add(J.Z(t49, ref S[720]), dt_155));
-if ((Lib.Hypot((J.Xn(pl_158, ref S[731]) - J.Xn(J.Get(r_157, N.position, ref S[732]), ref S[733])), ((J.Yn(pl_158, ref S[734]) + 0.9d) - J.Yn(J.Get(r_157, N.position, ref S[735]), ref S[736])), (J.Zn(pl_158, ref S[737]) - J.Zn(J.Get(r_157, N.position, ref S[738]), ref S[739]))) < 2.6d)) { _ = M_audio.sfx_20((Val)("mote"), 1d);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+if ((Lib.Hypot((J.Xn(pl_158, ref S[731]) - J.Xn(J.Get(r_157, N.position, ref S[732]), ref S[733])), ((J.Yn(pl_158, ref S[734]) + 0.9d) - J.Yn(J.Get(r_157, N.position, ref S[735]), ref S[736])), (J.Zn(pl_158, ref S[737]) - J.Zn(J.Get(r_157, N.position, ref S[738]), ref S[739]))) < 2.6d)) { _ = M_audio.sfx_20((Val)("mote"), default(Val));
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = M_fx.burst_22(J.Get(r_157, N.position, ref S[740]), J.O(L1, 30d, 16765562d, 6d, 0.7d, 0.4d));
 _ = (J.N(J.Set(self, N.i, ref S[742], J.N(J.Get(self, N.i, ref S[741])) + 1d)) - 1d);
 _ = J.M(self, N.show, ref S[743]);
@@ -634,7 +634,7 @@ public static Val Kindling_27_get_radius(Val self) { return (Val)(((J.N(J.Get(se
 }
 public static Val Kindling_27_ignite(Val self, Val G_175) { bool was_176 = (J.N(J.Get(self, N.burn, ref S[839])) > 0d);
 _ = J.Set(self, N.burn, ref S[840], 9d);
-if (!was_176) { _ = M_audio.sfx_20((Val)("burn"), 1d);
+if (!was_176) { _ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(J.Get(self, N.top, ref S[841]), J.O(L9, 26d, 16752704d, 5d, 0.7d, 0.5d, 3d));
 _ = J.M(G_175, N.hintOnce, ref S[842], "kindling", "Hot air rises. Jump into the column above the fire and ride it up.", 8d);
 }
@@ -704,7 +704,7 @@ return default(Val);
 }
 public static Val Sapling_28_water(Val self, Val G_192) { bool was_193 = (J.Gn(self, N.life, ref S[980]) > 0d);
 _ = J.Set(self, N.life, ref S[981], 30d);
-if (!was_193) { _ = M_audio.sfx_20((Val)("pop"), 1d);
+if (!was_193) { _ = M_audio.sfx_20((Val)("pop"), default(Val));
 _ = M_fx.burst_22(J.Get(self, N.top, ref S[982]), J.O(L9, 22d, 10217594d, 4d, 0.6d, 0.4d, 2d));
 _ = J.M(G_192, N.hintOnce, ref S[983], "sapling", "Thirsty saplings shoot up when watered, but only for a while. Fire withers them.", 8d);
 }
@@ -746,7 +746,7 @@ _ = J.M(self, N.place, ref S[1041]);
 return default(Val);
 }
 public static Val Boulder_29_push(Val self, Val fx_203, Val fz_204) { _ = J.M(J.Get(self, N.vel, ref S[1042]), N.set, ref S[1043], (J.N(fx_203) * 9d), 0d, (J.N(fz_204) * 9d));
-_ = M_audio.sfx_20((Val)("terra"), 1d);
+_ = M_audio.sfx_20((Val)("terra"), default(Val));
 return default(Val);
 }
 public static Val Boulder_29_place(Val self) { double gy_205 = M_world.groundAt_144(J.Xn(J.Get(self, N.pos, ref S[1044]), ref S[1045]), J.Zn(J.Get(self, N.pos, ref S[1046]), ref S[1047]), (J.Yn(J.Get(self, N.pos, ref S[1048]), ref S[1049]) + 2d));
@@ -777,7 +777,7 @@ _ = J.Set(J.Tmp(out Val t69, J.Get(J.Get(self, N.mesh, ref S[1140]), N.rotation,
 { Arr t70 = J.It(J.Get(J.Get(G_207, N.quests, ref S[1147]), N.plates, ref S[1148])); for (int it70 = 0; it70 < t70.n; it70++) { Val ps_214 = t70.a[it70];
 { { Arr t71 = J.It(J.Get(ps_214, N.plates, ref S[1149])); for (int it71 = 0; it71 < t71.n; it71++) { Val pl_215 = t71.a[it71];
 { if (((Lib.Hypot((J.Xn(J.Get(pl_215, N.pos, ref S[1158]), ref S[1159]) - J.Xn(J.Get(self, N.pos, ref S[1160]), ref S[1161])), (J.Zn(J.Get(pl_215, N.pos, ref S[1162]), ref S[1163]) - J.Zn(J.Get(self, N.pos, ref S[1164]), ref S[1165]))) < 1.2d) && (sp_208 < 8d))) { _ = J.M(J.Get(self, N.vel, ref S[1166]), N.multiplyScalar, ref S[1167], 0.2d);
-_ = M_audio.sfx_20((Val)("clang"), 1d);
+_ = M_audio.sfx_20((Val)("clang"), default(Val));
 }
 } } }
 } } }
@@ -1004,8 +1004,8 @@ if (J.T(J.Get(b_331, N.taken, ref S[1392]))) { return default(Val);
 _ = J.M(b_331, N.take, ref S[1393]);
 _ = J.SetK(J.Get(st_333, N.blossoms, ref S[1396]), J.Get(b_331, N.id, ref S[1395]), 1d);
 Val n_334 = J.M(self, N.count, ref S[1397]);
-_ = M_audio.sfx_20((Val)("spark"), 1d);
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = M_audio.sfx_20((Val)("spark"), default(Val));
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = M_fx.burst_22(J.Get(b_331, N.pos, ref S[1398]), J.O(L1, 70d, 16752324d, 8d, 1.2d, 0.6d));
 _ = J.M(G_332, N.addMotes, ref S[1399], 10d);
 if (((J.N(n_334) % BLOSSOMS_PER_HEART_16) == 0d)) { _ = J.Set(st_333, N.maxHp, ref S[1401], (J.Gn(st_333, N.maxHp, ref S[1400]) + 1d));

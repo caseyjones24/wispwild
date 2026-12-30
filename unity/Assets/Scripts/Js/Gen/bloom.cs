@@ -263,8 +263,8 @@ if (!J.Eq(J.Get(b_107, N.state, ref S[264]), (Val)("bud"))) { return default(Val
 }
 _ = J.Set(b_107, N.state, ref S[265], "growing");
 _ = J.Set(b_107, N.grow, ref S[266], 0d);
-_ = M_audio.sfx_20((Val)("tide"), 1d);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("tide"), default(Val));
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(self, N.G, ref S[267]), N.hintOnce, ref S[268], "bloom-vine", "The vine climbs. Its leaves hold your weight.", 5d);
 return default(Val);
 }
@@ -286,7 +286,7 @@ _ = J.Set(b_109, N.plats, ref S[289], J.A());
 _ = J.Set(b_109, N.vine, ref S[290], Val.Null);
 _ = J.Set(b_109, N.state, ref S[291], "bud");
 _ = M_fx.burst_22(J.M(J.M(J.Get(b_109, N.p, ref S[292]), N.clone, ref S[293]), N.setY, ref S[294], (J.Yn(J.Get(b_109, N.p, ref S[295]), ref S[296]) + 4d)), J.O(L10, 40d, 16744496d, 5d, 0.8d, 0.5d, 3d));
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 return default(Val);
 }
 public static Val Bloom_24_addLeaf(Val self, Val m_113, Val i_114) { Val b_115 = J.Get(m_113, N.bud, ref S[297]);
@@ -319,8 +319,8 @@ if (J.T(quiet_125)) { return default(Val);
 }
 double n_128 = J.Len(J.M(J.Get(B_127, N.flowers, ref S[352]), N.filter, ref S[353], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[354]), N.setProgress, ref S[355], n_128);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = M_input.rumble_8(0.7d, 0.6d, 300d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(m_124, N.head, ref S[356]), N.getWorldPosition, ref S[357], v3_19), N.clone, ref S[358]), J.O(L11, 70d, 16764992d, 7d, 1.1d, 0.55d));
 if ((n_128 < 3d)) { _ = J.M(J.Get(G_126, N.ui, ref S[359]), N.banner, ref S[360], "a sunflower opens", string.Concat(J.S(n_128), " of 3"), "The jungle stirs");
@@ -347,7 +347,7 @@ if (!J.Eq(J.Get(G_136, N.level, ref S[386]), (Val)("bloom"))) { return (Val)(fal
 bool hit_137 = false;
 if ((!J.T(J.Get(J.Get(J.Get(G_136, N.state, ref S[387]), N.bloom, ref S[388]), N.thorns, ref S[389])) && (J.N(J.M(J.Get(J.Get(self, N.thorns, ref S[393]), N.position, ref S[394]), N.distanceTo, ref S[395], pos_134)) < J.N(J.Add(r_135, (Val)(2d)))))) { _ = J.Set(J.Get(J.Get(G_136, N.state, ref S[398]), N.bloom, ref S[399]), N.thorns, ref S[400], 1d);
 _ = J.Set(J.Get(self, N.thorns, ref S[402]), N.visible, ref S[403], false);
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(self, N.thorns, ref S[404]), N.position, ref S[405]), N.clone, ref S[406]), N.setY, ref S[407], (J.Yn(J.Get(J.Get(self, N.thorns, ref S[408]), N.position, ref S[409]), ref S[410]) + 1d)), J.O(L10, 50d, 16740384d, 5d, 0.9d, 0.5d, 3d));
 _ = J.M(G_136, N.save, ref S[411]);
 _ = (hit_137 = true);
@@ -369,7 +369,7 @@ if (!J.Eq(J.Get(G_143, N.level, ref S[428]), (Val)("bloom"))) { return default(V
 Val pf_144 = J.Get(self, N.puff, ref S[429]);
 double d_145 = Lib.Hypot((J.Xn(J.Get(pf_144, N.p, ref S[430]), ref S[431]) - J.Xn(J.Get(pl_141, N.pos, ref S[432]), ref S[433])), (J.Zn(J.Get(pf_144, N.p, ref S[434]), ref S[435]) - J.Zn(J.Get(pl_141, N.pos, ref S[436]), ref S[437])));
 if (((d_145 < 10d) && (J.N(J.Get(pf_144, N.t, ref S[439])) <= 0d))) { _ = J.Set(pf_144, N.t, ref S[440], 3d);
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 { double i_146 = 0d;
 for (; (i_146 < 5d); i_146++) { { Val o_147 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(0.12d, 5d, 4d), (Val)new Three.MeshBasicMaterial(J.O(L4, 16777215d)));
 _ = J.M(o_147, N.add, ref S[441], M_fx.glowSprite_24((Val)(16777200d), 0.8d, 0.5d));
@@ -441,7 +441,7 @@ Val m_164 = J.At(J.Get(self, N.mesas, ref S[593]), 2d);
 if ((J.Eq(J.Get(J.Get(m_164, N.bud, ref S[594]), N.state, ref S[595]), (Val)("soil")) && (Lib.Hypot((J.Xn(J.Get(sd_163, N.p, ref S[606]), ref S[607]) - J.Xn(J.Get(J.Get(m_164, N.bud, ref S[608]), N.p, ref S[609]), ref S[610])), (J.Zn(J.Get(sd_163, N.p, ref S[611]), ref S[612]) - J.Zn(J.Get(J.Get(m_164, N.bud, ref S[613]), N.p, ref S[614]), ref S[615]))) < 2.6d))) { _ = J.Set(J.Get(m_164, N.bud, ref S[617]), N.state, ref S[618], "bud");
 _ = J.Set(J.Get(J.Get(G_155, N.state, ref S[621]), N.bloom, ref S[622]), N.planted, ref S[623], 1d);
 _ = J.Set(sd_163, N.life, ref S[624], 0d);
-_ = M_audio.sfx_20((Val)("chime"), 1d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = M_fx.burst_22(J.Get(J.Get(m_164, N.bud, ref S[625]), N.p, ref S[626]), J.O(L10, 24d, 10157930d, 3d, 0.7d, 0.4d, 2d));
 _ = J.M(J.Get(G_155, N.ui, ref S[627]), N.hint, ref S[628], "A seed takes root in the soil.", 4d);
 _ = J.M(G_155, N.save, ref S[629]);

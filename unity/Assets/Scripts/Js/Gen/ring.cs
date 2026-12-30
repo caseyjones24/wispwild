@@ -41,8 +41,8 @@ public static Val v3_24;
 public static Val vA_25;
 public static Val vP_26;
 public static readonly Cls Ring_28 = new Cls("Ring");
-static Arr kept214;
-static Arr kept215;
+static Arr kept217;
+static Arr kept218;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; BIG_18 = default(Val); EYE_19 = default(Val); SINK_20 = default(double); TURN_T_21 = default(double); RAISE_T_22 = default(double); LANE_T_23 = default(double); v3_24 = default(Val); vA_25 = default(Val); vP_26 = default(Val); }
@@ -269,7 +269,7 @@ _ = J.M(J.Get(m_114, N.position, ref S[213]), N.set, ref S[214], (Lib.Cos(a_113)
 _ = J.Set(J.Get(m_114, N.rotation, ref S[219]), N.z, ref S[220], a_113);
 _ = J.M(lift_104, N.add, ref S[221], m_114);
 } } }
-if (big_100) { { Arr t18 = (kept214 ??= J.It(J.A((-1d), 1d))); for (int it18 = 0; it18 < t18.n; it18++) { Val e_115 = t18.a[it18];
+if (big_100) { { Arr t18 = (kept217 ??= J.It(J.A((-1d), 1d))); for (int it18 = 0; it18 < t18.n; it18++) { Val e_115 = t18.a[it18];
 { Val f_116 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(1d, 0.9d, 1.1d), J.Get(self, N.stoneM, ref S[222]));
 _ = J.M(J.Get(f_116, N.position, ref S[223]), N.set, ref S[224], ((J.N(e_115) * J.N(J.Get(D_101, N.R, ref S[225]))) * 0.72d), 0.42d, 0d);
 _ = J.M(lift_104, N.add, ref S[226], f_116);
@@ -361,7 +361,7 @@ _ = J.M(g_144, N.add, ref S[401], wall_146);
 for (; (k_147 <= 22d); k_147++) { { double th_148 = ((((-Math.PI) / 2d) + gap_145) + ((k_147 / 22d) * ((Math.PI * 2d) - (gap_145 * 2d))));
 _ = J.M(M_world.colliders_154, N.push, ref S[402], J.O(L8, (J.Xn(c_141, ref S[403]) + (Lib.Sin(th_148) * J.N(r_142))), (J.Zn(c_141, ref S[404]) + (Lib.Cos(th_148) * J.N(r_142))), 0.45d, (J.N(J.Add(J.Y(c_141, ref S[405]), h_143)) - 0.3d)));
 } } }
-{ Arr t31 = (kept215 ??= J.It(J.A((-1d), 1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val e_149 = t31.a[it31];
+{ Arr t31 = (kept218 ??= J.It(J.A((-1d), 1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val e_149 = t31.a[it31];
 { double th_150 = (((-Math.PI) / 2d) + (J.N(e_149) * gap_145));
 Val p_151 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.7d, J.Add(h_143, (Val)(0.6d)), 0.7d), J.Get(self, N.darkM, ref S[406]));
 _ = J.M(J.Get(p_151, N.position, ref S[407]), N.set, ref S[408], (Lib.Sin(th_150) * J.N(r_142)), (J.N(h_143) / 2d), (Lib.Cos(th_150) * J.N(r_142)));
@@ -430,7 +430,7 @@ return default(Val);
 }
 public static Val Ring_28_spinWheel(Val self, Val w_181) { Val G_182 = J.Get(self, N.G, ref S[488]);
 _ = J.Set(w_181, N.spin, ref S[489], 6d);
-_ = M_audio.sfx_20((Val)("windmill"), 1d);
+_ = M_audio.sfx_20((Val)("windmill"), default(Val));
 if (!J.T(J.Get(w_181, N.spun, ref S[490]))) { _ = J.Set(w_181, N.spun, ref S[491], true);
 _ = J.M(self, N.lightLamp, ref S[492], J.Get(w_181, N.li, ref S[493]));
 }
@@ -441,8 +441,8 @@ Val S_185 = J.Get(J.Get(G_184, N.state, ref S[495]), N.ring, ref S[496]);
 _ = J.Set(r_183, N.from, ref S[498], J.Get(r_183, N.yaw, ref S[497]));
 _ = J.Set(r_183, N.to, ref S[500], (J.Gn(r_183, N.yaw, ref S[499]) + (Math.PI / 2d)));
 _ = J.Set(r_183, N.turnT, ref S[501], TURN_T_21);
-_ = M_audio.sfx_20((Val)("windmill"), 1d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("windmill"), default(Val));
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = M_input.rumble_8(0.4d, 0.3d, 120d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(r_183, N.@base, ref S[502]), N.clone, ref S[503]), N.setY, ref S[504], (J.Yn(J.Get(r_183, N.@base, ref S[505]), ref S[506]) + 0.4d)), J.O(L18, 24d, 14209248d, 4d, 0.5d, 0.4d, true));
 _ = J.SetK(J.Get(S_185, N.turns, ref S[511]), J.Get(r_183, N.i, ref S[508]), (J.N(J.Add((J.T(out Val t45, J.GetK(J.Get(S_185, N.turns, ref S[509]), J.Get(r_183, N.i, ref S[510]))) ? t45 : (Val)(0d)), (Val)(1d))) % 4d));
@@ -457,7 +457,7 @@ return default(Val);
 }
 _ = J.Set(r_186, N.raiseT, ref S[517], RAISE_T_22);
 _ = J.Set(J.Get(J.Get(G_188, N.state, ref S[520]), N.ring, ref S[521]), N.raised, ref S[522], 1d);
-_ = M_audio.sfx_20((Val)("thud"), 1d);
+_ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.6d, 600d);
 _ = J.M(G_188, N.shake, ref S[523], 0.4d);
 _ = J.M(G_188, N.hintOnce, ref S[524], "ring-raise", "The ring rises out of the heath.", 5d);
@@ -471,11 +471,11 @@ if ((!J.T(l_192) || J.T(J.GetK(J.Get(S_191, N.lamps, ref S[530]), i_189)))) { re
 }
 _ = J.SetK(J.Get(S_191, N.lamps, ref S[532]), i_189, 1d);
 _ = J.M(J.Get(l_192, N.lamp, ref S[533]), N.light, ref S[534], G_190, true);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(J.Get(l_192, N.lamp, ref S[535]), N.top, ref S[536]), J.O(L19, 60d, 14207231d, 8d, 1.1d, 0.5d, 3d));
 double n_193 = J.Len(J.M(J.Get(S_191, N.lamps, ref S[537]), N.filter, ref S[538], Lib.g_Boolean));
 _ = J.M(J.Get(self, N.heart, ref S[539]), N.setProgress, ref S[540], n_193);
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.6d, 300d);
 if ((n_193 < 3d)) { _ = J.M(J.Get(G_190, N.ui, ref S[541]), N.banner, ref S[542], "a beacon burns", string.Concat(J.S(n_193), " of 3"), "Its light finds the heart");
 _ = J.M(J.Get(G_190, N.ui, ref S[543]), N.objective, ref S[544], string.Concat("Light the three beacons of Ringwold &nbsp; ", J.S(n_193), " / 3"), 9d);
@@ -546,7 +546,7 @@ _ = J.Set(pl_229, N.standingOn, ref S[708], Val.Null);
 _ = J.Set(pl_229, N.grounded, ref S[709], false);
 if (J.NN(out Val t57, J.Get(G_228, N.snapCamera, ref S[710]))) { _ = J.CS(t57, G_228); }
 _ = M_fx.burst_22(J.Get(B_230, N.c, ref S[711]), J.O(L21, 30d, J.Get(A_227, N.col, ref S[712]), 5d, 0.5d, 0.45d));
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = M_input.rumble_8(0.3d, 0.2d, 80d);
 if (J.Eq(J.Get(A_227, N.tag, ref S[713]), (Val)("lane"))) { _ = J.M(J.Get(self, N.lane, ref S[714]), N.push, ref S[715], J.Get(G_228, N.time, ref S[716]));
 _ = J.Set(self, N.lane, ref S[721], J.M(J.Get(self, N.lane, ref S[717]), N.filter, ref S[718], J.F1((_30, t_233) => (Val)(((J.N(J.Get(G_228, N.time, ref S[720])) - J.N(t_233)) < LANE_T_23)))));

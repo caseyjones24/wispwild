@@ -99,7 +99,7 @@ export class Voyage {
     return { id, shore, c, yaw: Math.atan2(dx, dz) + Math.PI / 2, dir: new THREE.Vector3(dx, 0, dz) };
   }
   moorAt(id) {
-    const m = this.moors[id], s = this.ship; s.position.copy(m.c); s.rotation.y = m.yaw; s.userData.level = levelFor(id === 'cstreet' ? 'cinder' : id); s.updateMatrixWorld(true);
+    const m = this.moors[id], s = this.ship; s.position.copy(m.c); s.rotation.y = m.yaw; s.userData.level = levelFor(id === 'cstreet' ? 'cinder' : id === 'cbow' ? 'tide' : id); s.updateMatrixWorld(true);
     this.deck.forEach((d, k) => { v3.set(0, 0, [-4.5, -1.5, 1.5, 4.5][k]).applyQuaternion(s.quaternion).add(s.position); Object.assign(d, { x: v3.x, z: v3.z, top: m.c.y, bottom: m.c.y - 1 }); });
     // gangplank: a row of small platforms from the shore to the deck
     for (const p of this.plank) { const i = this.G.platforms.indexOf(p); if (i >= 0) this.G.platforms.splice(i, 1); } this.plank = []; this.planks.clear();
@@ -118,7 +118,7 @@ export class Voyage {
 
   interact(pl) {
     if (!this.ship.visible || this.travel || this.map) return null;
-    if (this.helmPos().distanceTo(pl) < 2.6) return { html: '<span class="btn x">X</span> Take the helm', act: () => this.openMap() };
+    if (this.helmPos().distanceTo(pl) < 2.6) return { html: '<span class="btn x">X</span> Take the helm', act: () => { if (!G.deep?.wheel()) this.openMap(); } };
     return null;
   }
 

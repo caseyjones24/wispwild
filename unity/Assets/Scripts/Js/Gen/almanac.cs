@@ -221,8 +221,8 @@ if (J.T(quiet_79)) { _ = J.Set(J.Get(self, N.thicket, ref S[293]), N.visible, re
 return default(Val);
 }
 _ = J.Set(self, N.burnT, ref S[295], 0d);
-_ = M_audio.sfx_20((Val)("burn"), 1d);
-_ = M_audio.sfx_20((Val)("ember"), 1d);
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
+_ = M_audio.sfx_20((Val)("ember"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.At(J.Get(self, N.flowers, ref S[296]), 0d), N.pos, ref S[297]), N.clone, ref S[298]), N.setY, ref S[299], (J.Yn(J.Get(J.At(J.Get(self, N.flowers, ref S[300]), 0d), N.pos, ref S[301]), ref S[302]) + 1.5d)), J.O(L9, 60d, 16747066d, 6d, 0.9d, 0.5d, 3d));
 _ = J.M(G_80, N.hintOnce, ref S[303], "alm-thorns", (J.Eq(J.Get(J.Get(self, N.Y, ref S[304]), N.season, ref S[305]), (Val)("summer")) ? "The thicket burns away. The sunflower under it can grow." : "The thicket burns away. In summer the sunflower under it will grow."), 7d);
 _ = J.M(G_80, N.save, ref S[306]);

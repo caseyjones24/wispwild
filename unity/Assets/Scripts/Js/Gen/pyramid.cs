@@ -185,7 +185,7 @@ if (!J.T(J.M(J.Get(J.Get(self, N.G, ref S[159]), N.platforms, ref S[160]), N.inc
 } } }
 if (J.T(quiet_68)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("gust"), 1d);
+_ = M_audio.sfx_20((Val)("gust"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(d_67, N.at, ref S[167]), N.clone, ref S[168]), N.setY, ref S[169], (J.Yn(J.Get(d_67, N.at, ref S[170]), ref S[171]) + 1.5d)), J.O(L13, 60d, 14729344d, 8d, 1.2d, 0.6d, 2d));
 double n_70 = J.Len(J.M(J.Get(J.Get(self, N.S, ref S[172]), N.drifts, ref S[173]), N.filter, ref S[174], Lib.g_Boolean));
 _ = J.M(J.Get(J.Get(self, N.G, ref S[175]), N.ui, ref S[176]), N.hint, ref S[177], ((n_70 < 3d) ? string.Concat("The drift blows away. ", J.S(n_70), " of 3.") : "The stair is clear."), 3d);
@@ -206,7 +206,7 @@ if (!J.T(J.M(J.Get(J.Get(self, N.S, ref S[197]), N.glass, ref S[198]), N.include
 }
 if (J.T(quiet_76)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = M_fx.burst_22(J.Get(s_75, N.at, ref S[205]), J.O(L13, 30d, 16760944d, 4d, 0.7d, 0.45d, 2d));
 _ = J.M(J.Get(self, N.G, ref S[206]), N.hintOnce, ref S[207], "pyr-glass", "Glass! This shelf will hold for good.", 5d);
 _ = J.M(J.Get(self, N.G, ref S[208]), N.save, ref S[209]);
@@ -216,7 +216,7 @@ public static Val Pyramid_14_waterAt(Val self, Val pos_77, Val r_78) { if (!J.T(
 }
 bool hit_79 = false;
 { Arr t17 = J.It(J.Get(self, N.shelves, ref S[211])); for (int it17 = 0; it17 < t17.n; it17++) { Val s_80 = t17.a[it17];
-{ if ((!J.T(J.Get(s_80, N.glass, ref S[212])) && (J.N(J.M(pos_77, N.distanceTo, ref S[215], J.Get(s_80, N.at, ref S[216]))) < J.N(J.Add(r_78, (Val)(1.8d)))))) { if ((J.N(J.Get(s_80, N.t, ref S[218])) <= 0d)) { _ = M_audio.sfx_20((Val)("splash"), 1d);
+{ if ((!J.T(J.Get(s_80, N.glass, ref S[212])) && (J.N(J.M(pos_77, N.distanceTo, ref S[215], J.Get(s_80, N.at, ref S[216]))) < J.N(J.Add(r_78, (Val)(1.8d)))))) { if ((J.N(J.Get(s_80, N.t, ref S[218])) <= 0d)) { _ = M_audio.sfx_20((Val)("splash"), default(Val));
 }
 _ = J.Set(s_80, N.t, ref S[219], WET_SECS_11);
 _ = J.Set(J.Get(s_80, N.m, ref S[222]), N.material, ref S[223], J.Get(self, N.wetM, ref S[221]));

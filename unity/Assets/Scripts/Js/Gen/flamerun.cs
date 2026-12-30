@@ -106,7 +106,7 @@ _ = J.Set(self, N.on, ref S[83], true);
 _ = J.Set(self, N.k, ref S[84], 1d);
 _ = J.Set(self, N.t, ref S[85], 0d);
 _ = J.Set(J.Get(self, N.g, ref S[87]), N.visible, ref S[88], true);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(f_22, N.top, ref S[89]), J.O(L1, 40d, 16756832d, 6d, 1d, 0.5d));
 Val p_23 = J.M(v_10, N.copy, ref S[90], J.Get(f_22, N.pos, ref S[91]));
 _ = J.Set(p_23, N.z, ref S[93], (J.Zn(p_23, ref S[92]) - 9d));
@@ -131,7 +131,7 @@ public static Val FlameRun_14_lost(Val self, Val caught_24) { Val G_25 = J.Get(s
 Val pl_26 = J.Get(G_25, N.player, ref S[122]);
 _ = J.M(self, N.end, ref S[123]);
 _ = M_fx.burst_22(J.Get(J.Get(self, N.g, ref S[124]), N.position, ref S[125]), J.O(L1, 30d, 9082040d, 4d, 0.8d, 0.5d));
-_ = M_audio.sfx_20((Val)((J.T(caught_24) ? "gust" : "burn")), 1d);
+_ = M_audio.sfx_20((Val)((J.T(caught_24) ? "gust" : "burn")), default(Val));
 _ = J.M(J.Get(G_25, N.ui, ref S[126]), N.flash, ref S[127], 0.6d, "#0b0f1a");
 Val f_27 = J.Get(J.Get(self, N.fire, ref S[128]), N.pos, ref S[129]);
 _ = J.M(pl_26, N.teleport, ref S[130], (Val)new Three.Vector3(J.X(f_27, ref S[131]), (M_world.groundAt_144(J.Xn(f_27, ref S[132]), (J.Zn(f_27, ref S[133]) + 3.5d), (J.Yn(f_27, ref S[134]) + 4d)) + 0.2d), (J.Zn(f_27, ref S[135]) + 3.5d)), 0d);
@@ -149,7 +149,7 @@ _ = J.M(self, N.end, ref S[148]);
 _ = J.Set(J.Get(self, N.S, ref S[150]), N.done, ref S[151], 1d);
 _ = J.M(J.Get(J.Get(G_28, N.heartOf, ref S[152]), N.rime, ref S[153]), N.setProgress, ref S[154], 3d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(J.Get(G_28, N.heartOf, ref S[155]), N.rime, ref S[156]), N.pos, ref S[157]), N.clone, ref S[158]), N.setY, ref S[159], (J.Yn(J.Get(J.Get(J.Get(G_28, N.heartOf, ref S[160]), N.rime, ref S[161]), N.pos, ref S[162]), ref S[163]) + 3d)), J.O(L2, 120d, 16756832d, 13d, 1.4d, 0.8d, 6d));
-_ = M_audio.sfx_20((Val)("heart"), 1d);
+_ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = J.M(G_28, N.save, ref S[164]);
 _ = J.M(G_28, N.startHeart, ref S[165], "rime");
 return default(Val);
@@ -185,7 +185,7 @@ return ((J.T(J.Get(self, N.on, ref S[206])) && (J.N(J.M(p_36, N.distanceTo, ref 
 }
 public static Val FlameRun_14_dig(Val self) { Val G_38 = J.Get(self, N.G, ref S[216]);
 _ = J.Set(J.Get(self, N.S, ref S[218]), N.terra, ref S[219], 1d);
-_ = M_audio.sfx_20((Val)("terra"), 1d);
+_ = M_audio.sfx_20((Val)("terra"), default(Val));
 _ = M_fx.burst_22(J.Get(self, N.drift, ref S[220]), J.O(L2, 70d, 16054527d, 8d, 1d, 0.7d, 6d));
 _ = J.M(J.Get(J.Get(J.Get(J.Get(G_38, N.wisps, ref S[221]), N.terra, ref S[222]), N.obj, ref S[223]), N.position, ref S[224]), N.copy, ref S[225], J.Get(self, N.drift, ref S[226]));
 _ = J.M(J.Get(G_38, N.loss, ref S[227]), N.back, ref S[228], "terra");
@@ -243,7 +243,7 @@ bool cover_47(Val q_53, double r_54) => (((J.Zn(q_53, ref S[334]) > J.Zn(p_43, r
 Val calm_48 = (J.T(out Val t27, J.M(J.Get(R_45, N.stones, ref S[344]), N.some, ref S[345], J.F1((_26, s_55) => (Val)(cover_47(s_55, 2.4d))))) ? t27 : J.M(J.Get(J.Get(G_41, N.spells, ref S[346]), N.pillars, ref S[347]), N.some, ref S[348], J.F1((_27, s_56) => (Val)(((J.Yn(p_43, ref S[351]) < (J.N(J.Get(s_56, N.top, ref S[352])) - 0.5d)) && cover_47(s_56, J.Gn(s_56, N.r, ref S[353])))))));
 bool wind_49 = (blow_46 && !J.T(calm_48));
 if (!J.Eq((Val)(blow_46), J.Get(self, N.was, ref S[354]))) { _ = J.Set(self, N.was, ref S[355], blow_46);
-if (blow_46) { _ = M_audio.sfx_20((Val)("glide"), 1d);
+if (blow_46) { _ = M_audio.sfx_20((Val)("glide"), default(Val));
 _ = M_input.rumble_8(0.3d, 0.2d, 300d);
 _ = J.M(G_41, N.hintOnce, ref S[356], "flame-wind", "The wind is eating the flame. Get behind a stone, or raise one with Terra. A lit fire bowl feeds it.", 8d);
 }

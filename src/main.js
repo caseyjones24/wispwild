@@ -370,7 +370,7 @@ function keeperLines() {
   if (s.sunEnd) return [['Good morning.', 'I say that to everyone now. I even say it to the lantern.', 'The roof\'s still leaking, by the way. Whenever you get a minute.']];
   if (G.story.gateOpen()) return [['The gate to the sun\'s open. It\'s the big bright one in the middle of the star map.', 'Take your time. Eat something first.']];
   if (s.heart3 && G.story.S.told >= 1) { const q = G.road.next(); return [{
-    1: s.wonders?.cinder ? ['Orrin always kept a diary on the road. If there are any pages out there, look near the heartstones. That\'s where I\'d stop to get warm.', 'I\'m not worried about you. I\'m only standing out here because I like the fresh air.'] : ['Orrin used to say that old telescope on Duskmoor could see right past our sky. You have to light the five star stones around it first.', 'I never believed it. But then, I never thought the sun would fall in my yard.'],
+    1: s.wonders?.cinder ? ['Orrin used to stop by the heartstones, to get warm. If anything got left behind out there, that\'s where I\'d look.', 'I\'m not worried about you. I\'m only standing out here because I like the fresh air.'] : ['Orrin used to say that old telescope on Duskmoor could see right past our sky. You have to light the five star stones around it first.', 'I never believed it. But then, I never thought the sun would fall in my yard.'],
     2: ['I can\'t stop thinking about that voice. "Thank you for collecting them for me." As if you\'d been out doing its shopping!', q ? `There's still a piece out by ${q.name}, if I've counted right. And I've counted a lot.` : 'I like them up in the lighthouse. I can see them from bed.'],
   }[Math.min(2, G.story.S.told)] || ['Go on. I\'ll be here.']]; }
   if (s.heart5) return [['That\'s Duskmoor lit up! I never thought I\'d see that. I could see the lights go up from here.', 'There\'s a piece on Hushpeak, right at the top. Something\'s sitting on it, and it\'s the same something that\'s been putting out all the lights.', 'The ferry stone will take you there. Bring everybody. And stop by Pip\'s workshop first.']];
@@ -425,7 +425,7 @@ function solarFinale() {
   if (first) { s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; G.addMotes(100); }
   ui.banner('every heart you\'ve found', 'Five worlds awake', first ? 'One more heart, and 100 motes' : ''); sfx('heart'); sfx('chime'); rumble(1, 1, 900); G.shake(0.6);
   burst(G.player.pos.clone().setY(G.player.pos.y + 2), { n: 160, color: 0xffe8a0, speed: 12, life: 2.2, size: 0.8, up: 6 });
-  ui.objective('Sail home and talk to Sable', 14); save();
+  ui.objective(G.loss.gone() ? 'Get Orrin aboard, and sail home' : 'Sail home and talk to Sable', 14); save();
 }
 // What the Hush says as it goes: the end of the first chapter
 function hushGoes() {
@@ -460,7 +460,7 @@ function updateCutscene(dt) {
     }
     else if (c.isle === 'rime') { G.addMotes(50); G.state.wonders.clock = 1; ui.objective('Rimehollow is awake. A new world shines on the star map: Clockroot', 14); ui.hint('The Rime Heart gives you 50 motes, and its light finds a small world close to the sun. Take the Wayfarer\'s helm.', 12); }
     else if (c.isle === 'clock') { G.addMotes(50); G.state.wonders.tide = 1; ui.objective('Clockroot is awake. A new world shines on the star map: Tidewell', 14); ui.hint('The Root Heart gives you 50 motes. Its clocks all point the same way: to a blue world far from the sun.', 12); }
-    else if (c.isle === 'tide') { G.addMotes(50); if (!solarDone()) { ui.objective('Tidewell is awake. The road goes on to the sun', 14); ui.hint('One of Orrin\'s pages has appeared by the heartstone. But the Hush is still up on Hushpeak back home, and Sable is there alone with it.', 12); } }
+    else if (c.isle === 'tide') { G.addMotes(50); if (!solarDone()) { ui.objective('Get Orrin aboard, and sail home', 14); } }
     else if (G.story.woke(c.isle)) { /* chapters three to five: story.js says what comes next */ }
     else if (!main && !dawn) { ui.objective(`${ISLE[c.isle].name} is awake. The dark is not gone yet.`, 14); ui.hint('Talk to Sable at Lantern Rest.', 12); }
     if (dawn) { U.uGlobal.value = 1; ui.objective('Every isle is awake', 14); if (solarDone()) solarFinale(); hushGoes(); }

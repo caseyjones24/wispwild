@@ -444,7 +444,7 @@ _ = J.M(J.Get(J.Get(f_211, N.flame, ref S[407]), N.scale, ref S[408]), N.set, re
 _ = J.Set(J.Get(f_211, N.beacon, ref S[411]), N.visible, ref S[412], false);
 if (J.T(quiet_212)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_input.rumble_8(0.6d, 0.6d, 300d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(f_211, N.pos, ref S[413]), N.clone, ref S[414]), N.setY, ref S[415], (J.Yn(J.Get(f_211, N.pos, ref S[416]), ref S[417]) + 1.2d)), J.O(L4, 50d, 16756816d, 7d, 1d, 0.6d, 3d));
 _ = J.M(self, N.announce, ref S[418], "forge", J.Get(f_211, N.i, ref S[419]), "a forge burns", "Light the three forges of Spoutfield", "Go to the heartstone in the middle of Spoutfield");
@@ -456,7 +456,7 @@ _ = J.Set(J.Get(J.Get(sp_213, N.rock, ref S[427]), N.scale, ref S[428]), N.y, re
 _ = J.Set(J.Get(J.Get(sp_213, N.lava, ref S[432]), N.scale, ref S[433]), N.y, ref S[434], 0.01d);
 _ = J.Set(J.Get(sp_213, N.plat, ref S[439]), N.top, ref S[440], J.Add(J.Y(J.Get(sp_213, N.pos, ref S[436]), ref S[437]), J.Get(sp_213, N.h, ref S[438])));
 _ = J.Set(J.Get(sp_213, N.plat, ref S[444]), N.bottom, ref S[445], (J.Yn(J.Get(sp_213, N.pos, ref S[442]), ref S[443]) - 2d));
-_ = M_audio.sfx_20((Val)("terra"), 1d);
+_ = M_audio.sfx_20((Val)("terra"), default(Val));
 _ = M_fx.burst_22(J.M(J.M(J.Get(sp_213, N.pos, ref S[446]), N.clone, ref S[447]), N.setY, ref S[448], J.Add(J.Y(J.Get(sp_213, N.pos, ref S[449]), ref S[450]), J.Get(sp_213, N.h, ref S[451]))), J.O(L4, 30d, 14211296d, 5d, 1d, 0.7d, 3d));
 _ = J.M(J.Get(self, N.G, ref S[452]), N.hintOnce, ref S[453], "spout", "Water froze the fountain mid-leap. The stone holds for a while; fire melts it. Freeze the whole run and climb it.", 10d);
 return default(Val);
@@ -486,8 +486,8 @@ _ = J.M(J.Get(J.Get(b_222, N.shine, ref S[493]), N.scale, ref S[494]), N.setScal
 _ = J.Set(b_222, N.swing, ref S[496], 1d);
 if (J.T(quiet_223)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("chime"), 1d);
-_ = Lib.setTimeout(J.F0((_28) => M_audio.sfx_20((Val)("chime"), 1d)), 180d);
+_ = M_audio.sfx_20((Val)("chime"), default(Val));
+_ = Lib.setTimeout(J.F0((_28) => M_audio.sfx_20((Val)("chime"), default(Val))), 180d);
 _ = M_input.rumble_8(0.4d, 0.6d, 200d);
 _ = M_fx.burst_22(J.Get(b_222, N.pos, ref S[497]), J.O(L23, 40d, 14205183d, 6d, 1d, 0.5d));
 _ = J.M(self, N.announce, ref S[498], "bells", J.Get(b_222, N.i, ref S[499]), "a glass bell rings", "Ring the three glass bells of Pumice Drift", "Go to the heartstone on the north shore");
@@ -502,8 +502,8 @@ _ = J.Set(J.Get(n_224, N.glow, ref S[506]), N.visible, ref S[507], false);
 } } }
 if (J.T(quiet_225)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("splash"), 1d);
-_ = M_audio.sfx_20((Val)("burn"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
+_ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = M_input.rumble_8(0.6d, 0.5d, 300d);
 _ = M_fx.burst_22(J.Get(n_224, N.top, ref S[512]), J.O(L4, 60d, 14211296d, 6d, 1.4d, 0.9d, 4d));
 _ = J.M(self, N.announce, ref S[513], "nests", J.Get(n_224, N.i, ref S[514]), "an ember nest goes out", "Douse the three ember nests of Cinder Hollow", "Go to the heartstone in the middle of the Hollow");
@@ -622,7 +622,7 @@ if (((J.N(k_269) > 0d) && (Lib.Random() < (J.N(dt_260) * 20d)))) { _ = M_fx.spaw
 }
 if ((((J.N(k_269) <= 0d) && ((J.N(J.Add(t_263, J.Get(sp_268, N.phase, ref S[811]))) % CYCLE_30) > (CYCLE_30 - 1d))) && (Lib.Random() < (J.N(dt_260) * 10d)))) { _ = M_fx.spawn_19(J.M(v3_20, N.set, ref S[812], J.X(J.Get(sp_268, N.pos, ref S[813]), ref S[814]), (J.Yn(J.Get(sp_268, N.pos, ref S[815]), ref S[816]) + 0.3d), J.Z(J.Get(sp_268, N.pos, ref S[817]), ref S[818])), J.O(L5, 0d, 1.5d, 0d), J.O(L6, 16738848d, 0.5d, 0.4d));
 }
-if ((((((J.N(k_269) > 0.2d) && (J.Gn(pl_262, N.iframes, ref S[820]) <= 0d)) && (Lib.Hypot((J.Xn(J.Get(pl_262, N.pos, ref S[829]), ref S[830]) - J.Xn(J.Get(sp_268, N.pos, ref S[831]), ref S[832])), (J.Zn(J.Get(pl_262, N.pos, ref S[833]), ref S[834]) - J.Zn(J.Get(sp_268, N.pos, ref S[835]), ref S[836]))) < (COL_R_27 + 0.3d))) && (J.Yn(J.Get(pl_262, N.pos, ref S[841]), ref S[842]) > (J.Yn(J.Get(sp_268, N.pos, ref S[843]), ref S[844]) - 1d))) && (J.Yn(J.Get(pl_262, N.pos, ref S[850]), ref S[851]) < ((J.Yn(J.Get(sp_268, N.pos, ref S[852]), ref S[853]) + (J.N(k_269) * J.N(J.Get(sp_268, N.h, ref S[854])))) + 0.5d)))) { if (J.T(J.M(pl_262, N.hurt, ref S[855], J.Get(sp_268, N.pos, ref S[856]), G_261))) { _ = M_audio.sfx_20((Val)("burn"), 1d);
+if ((((((J.N(k_269) > 0.2d) && (J.Gn(pl_262, N.iframes, ref S[820]) <= 0d)) && (Lib.Hypot((J.Xn(J.Get(pl_262, N.pos, ref S[829]), ref S[830]) - J.Xn(J.Get(sp_268, N.pos, ref S[831]), ref S[832])), (J.Zn(J.Get(pl_262, N.pos, ref S[833]), ref S[834]) - J.Zn(J.Get(sp_268, N.pos, ref S[835]), ref S[836]))) < (COL_R_27 + 0.3d))) && (J.Yn(J.Get(pl_262, N.pos, ref S[841]), ref S[842]) > (J.Yn(J.Get(sp_268, N.pos, ref S[843]), ref S[844]) - 1d))) && (J.Yn(J.Get(pl_262, N.pos, ref S[850]), ref S[851]) < ((J.Yn(J.Get(sp_268, N.pos, ref S[852]), ref S[853]) + (J.N(k_269) * J.N(J.Get(sp_268, N.h, ref S[854])))) + 0.5d)))) { if (J.T(J.M(pl_262, N.hurt, ref S[855], J.Get(sp_268, N.pos, ref S[856]), G_261))) { _ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = J.Set(J.Get(pl_262, N.vel, ref S[858]), N.y, ref S[859], 12d);
 }
 }

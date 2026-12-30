@@ -280,7 +280,7 @@ _ = J.M(J.Get(self, N.G, ref S[242]), N.hintOnce, ref S[243], "lava", "Water coo
 }
 { Arr t24 = J.It(J.Get(self, N.vents, ref S[244])); for (int it24 = 0; it24 < t24.n; it24++) { Val v_146 = t24.a[it24];
 { if (((!J.T(J.Get(v_146, N.capped, ref S[245])) && (Lib.Hypot((J.Xn(J.Get(v_146, N.pos, ref S[252]), ref S[253]) - J.Xn(pos_139, ref S[254])), (J.Zn(J.Get(v_146, N.pos, ref S[255]), ref S[256]) - J.Zn(pos_139, ref S[257]))) < J.N(J.Add(r_140, (Val)(3.2d))))) && (Math.Abs((J.Yn(J.Get(v_146, N.top, ref S[261]), ref S[262]) - J.Yn(pos_139, ref S[263]))) < 6d))) { if ((J.N(J.Get(v_146, N.quench, ref S[265])) <= 0d)) { _ = M_fx.burst_22(J.Get(v_146, N.top, ref S[266]), J.O(L11, 40d, 14211296d, 5d, 1.2d, 0.7d, 4d));
-_ = M_audio.sfx_20((Val)("splash"), 1d);
+_ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = J.M(J.Get(self, N.G, ref S[267]), N.hintOnce, ref S[268], "vent", "The vent is cool for a moment. Hit it with water again before it heats up, and it will set hard.", 9d);
 }
 if (((J.N(J.Get(v_146, N.quench, ref S[270])) > 0d) && (J.N(J.Get(v_146, N.quench, ref S[272])) < 6.6d))) { _ = J.M(self, N.cap, ref S[273], v_146, false);
@@ -333,8 +333,8 @@ double n_163 = J.Len(J.M(J.Get(J.Get(J.Get(G_162, N.state, ref S[360]), N.cinder
 _ = J.M(J.Get(self, N.heart, ref S[364]), N.setProgress, ref S[365], n_163);
 if (J.T(quiet_161)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("terra"), 1d);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("terra"), default(Val));
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.6d, 400d);
 _ = J.M(G_162, N.shake, ref S[366], 0.5d);
 _ = M_fx.burst_22(J.Get(v_160, N.top, ref S[367]), J.O(L11, 50d, 16756848d, 7d, 1d, 0.6d, 3d));
@@ -375,7 +375,7 @@ Val shield_170 = (J.T(out Val t41, J.Get(pl_167, N.standingOn, ref S[423])) ? t4
 Val under_171 = (J.T(shield_170) ? J.A() : J.M(near_169, N.filter, ref S[449], J.F1((_31, c_174) => (Val)(((((J.Gn(c_174, N.cool, ref S[451]) <= 0d) && (Lib.Hypot((J.Xn(c_174, ref S[458]) - J.Xn(J.Get(pl_167, N.pos, ref S[459]), ref S[460])), (J.Zn(c_174, ref S[461]) - J.Zn(J.Get(pl_167, N.pos, ref S[462]), ref S[463]))) < 0.7d)) && ((J.Yn(J.Get(pl_167, N.pos, ref S[467]), ref S[468]) - J.Yn(c_174, ref S[469])) < SCORCH_27)) && ((J.Yn(J.Get(pl_167, N.pos, ref S[473]), ref S[474]) - J.Yn(c_174, ref S[475])) > (-1d)))))));
 if (((J.T(J.Get(pl_167, N.grounded, ref S[476])) && !J.T(J.Get(pl_167, N.standingOn, ref S[477]))) && !J.T(J.Len(near_169)))) { _ = J.M((J.NN(out Val t46, J.Get(self, N.safe, ref S[478])) ? t46 : (Val)J.Set(self, N.safe, ref S[481], J.M(J.Get(pl_167, N.pos, ref S[479]), N.clone, ref S[480]))), N.copy, ref S[482], J.Get(pl_167, N.pos, ref S[483]));
 }
-if (((J.T(J.Len(under_171)) && (J.Gn(pl_167, N.iframes, ref S[485]) <= 0d)) && !J.T(J.Get(pl_167, N.frozen, ref S[486])))) { if (J.T(J.M(pl_167, N.hurt, ref S[487], J.M(v3_18, N.set, ref S[488], J.X(J.At(under_171, 0d), ref S[489]), J.Y(J.Get(pl_167, N.pos, ref S[490]), ref S[491]), J.Z(J.At(under_171, 0d), ref S[492])), G_166))) { _ = M_audio.sfx_20((Val)("burn"), 1d);
+if (((J.T(J.Len(under_171)) && (J.Gn(pl_167, N.iframes, ref S[485]) <= 0d)) && !J.T(J.Get(pl_167, N.frozen, ref S[486])))) { if (J.T(J.M(pl_167, N.hurt, ref S[487], J.M(v3_18, N.set, ref S[488], J.X(J.At(under_171, 0d), ref S[489]), J.Y(J.Get(pl_167, N.pos, ref S[490]), ref S[491]), J.Z(J.At(under_171, 0d), ref S[492])), G_166))) { _ = M_audio.sfx_20((Val)("burn"), default(Val));
 _ = J.M(G_166, N.hintOnce, ref S[493], "lava-burn", "Lava burns, even a little above it. Cool a way across with water, or find a way over.", 9d);
 if ((J.T(J.Get(self, N.safe, ref S[494])) && (J.Gn(pl_167, N.hp, ref S[496]) > 0d))) { _ = J.M(pl_167, N.teleport, ref S[497], J.M(J.Get(self, N.safe, ref S[498]), N.clone, ref S[499]));
 _ = J.Set(pl_167, N.iframes, ref S[500], 1.2d);

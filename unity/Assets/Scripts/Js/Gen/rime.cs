@@ -41,8 +41,8 @@ public static Val FIRES_30;
 public static Val SPRING_31;
 public static Val GUST_32;
 public static readonly Cls Rime_35 = new Cls("Rime");
-static Arr kept210;
-static Arr kept211;
+static Arr kept213;
+static Arr kept214;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_21 = default(Val); WARM_SECS_22 = default(double); GUST_DRAIN_23 = default(double); BOWL_SECS_24 = default(double); LEDGE_SECS_25 = default(double); FLOE_SECS_26 = default(double); MAX_ICE_27 = default(double); STONES_28 = default(Val); BOWLS_29 = default(Val); FIRES_30 = default(Val); SPRING_31 = default(Val); GUST_32 = default(Val); }
@@ -298,7 +298,7 @@ _ = J.Set(rocks_109, N.castShadow, ref S[303], J.Set(crys_110, N.castShadow, ref
 _ = J.M(s_46, N.add, ref S[308], im_148);
 } } }
 }
-{ Arr t27 = (kept210 ??= J.It(J.A(J.A(0d, (-13d), 1.2d), J.A((-1d), (-20d), 1.2d), J.A(1d, (-27d), 1.2d), J.A(0d, (-33d), 1.2d), J.A((-12d), 8d, 1.2d), J.A((-20d), 12d, 1.2d), J.A(16d, (-6d), 1.2d), J.A(18d, 12d, 1.2d), J.A(8d, 26d, 1.2d), J.A((-8d), 30d, 1.2d)))); for (int it27 = 0; it27 < t27.n; it27++) { Val lx_149 = J.At(t27.a[it27], 0d);
+{ Arr t27 = (kept213 ??= J.It(J.A(J.A(0d, (-13d), 1.2d), J.A((-1d), (-20d), 1.2d), J.A(1d, (-27d), 1.2d), J.A(0d, (-33d), 1.2d), J.A((-12d), 8d, 1.2d), J.A((-20d), 12d, 1.2d), J.A(16d, (-6d), 1.2d), J.A(18d, 12d, 1.2d), J.A(8d, 26d, 1.2d), J.A((-8d), 30d, 1.2d)))); for (int it27 = 0; it27 < t27.n; it27++) { Val lx_149 = J.At(t27.a[it27], 0d);
 Val lz_150 = J.At(t27.a[it27], 1d);
 Val up_151 = J.At(t27.a[it27], 2d);
 { _ = J.M(J.Get(G_45, N.motes, ref S[309]), N.add, ref S[310], M_world.P_147((Val)("rime"), J.N(lx_149), J.N(lz_150), J.N(up_151)));
@@ -358,8 +358,8 @@ Val run_169 = (J.NN(out Val t36, J.Get(J.Get(self, N.G, ref S[408]), N.flame, re
 _ = J.M(J.Get(self, N.heart, ref S[411]), N.setProgress, ref S[412], (J.T(run_169) ? 2d : n_168));
 if (J.T(quiet_166)) { return default(Val);
 }
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
-_ = M_audio.sfx_20((Val)("wisp"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
+_ = M_audio.sfx_20((Val)("wisp"), default(Val));
 _ = M_input.rumble_8(0.7d, 0.6d, 400d);
 _ = M_fx.burst_22(J.Get(f_165, N.top, ref S[413]), J.O(L13, 70d, 16756832d, 9d, 1.4d, 0.6d, 4d));
 _ = J.Set(self, N.warmth, ref S[414], 1d);
@@ -442,7 +442,7 @@ _ = J.M(mesh_192, N.add, ref S[544], ic_196);
 } } }
 _ = J.Set(J.Get(mesh_192, N.userData, ref S[546]), N.level, ref S[547], "rime");
 _ = J.M(self, N.addIce, ref S[548], J.O(L15, cx_189, cz_190, 1.35d, y_187, (y_187 - 0.5d), true, mesh_192, LEDGE_SECS_25, true));
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = M_fx.burst_22(J.M(v3_21, N.set, ref S[549], cx_189, y_187, cz_190), J.O(L14, 24d, 14677759d, 4d, 0.7d, 0.45d));
 _ = J.M(G_180, N.hintOnce, ref S[550], "rime-ledge", "Water freezes on the frost wall. Throw it a little above you and climb.", 9d);
 return (Val)(true);
@@ -457,7 +457,7 @@ _ = J.Set(J.Get(mesh_198, N.rotation, ref S[580]), N.y, ref S[581], (Lib.Random(
 _ = J.Set(mesh_198, N.receiveShadow, ref S[582], true);
 _ = J.Set(J.Get(mesh_198, N.userData, ref S[584]), N.level, ref S[585], "rime");
 _ = J.M(self, N.addIce, ref S[586], J.O(L16, J.X(pos_177, ref S[587]), J.Z(pos_177, ref S[588]), 1.95d, (J.Yn(J.Get(self, N.lake, ref S[589]), ref S[590]) + 0.3d), (J.Yn(J.Get(self, N.lake, ref S[591]), ref S[592]) - 0.6d), true, mesh_198, FLOE_SECS_26, true));
-_ = M_audio.sfx_20((Val)("ice"), 1d);
+_ = M_audio.sfx_20((Val)("ice"), default(Val));
 _ = M_fx.burst_22(J.M(v3_21, N.set, ref S[593], J.X(pos_177, ref S[594]), (J.Yn(J.Get(self, N.lake, ref S[595]), ref S[596]) + 0.3d), J.Z(pos_177, ref S[597])), J.O(L17, 24d, 14677759d, 4d, 0.7d, 0.45d, true));
 _ = J.M(G_180, N.hintOnce, ref S[598], "rime-floe", "The lake freezes where the water lands. A floe holds for a while.", 9d);
 return (Val)(true);
@@ -471,7 +471,7 @@ bool hit_202 = false;
 { if ((!J.T(J.Get(b_203, N.lit, ref S[602])) && (J.N(J.M(J.Get(b_203, N.top, ref S[605]), N.distanceTo, ref S[606], pos_200)) < J.N(J.Add(r_201, (Val)(1.4d)))))) { _ = J.M(b_203, N.light, ref S[607], J.Get(self, N.G, ref S[608]), true);
 _ = J.Set(b_203, N.grow, ref S[609], 0d);
 _ = J.Set(b_203, N.life, ref S[610], BOWL_SECS_24);
-_ = M_audio.sfx_20((Val)("brazier"), 1d);
+_ = M_audio.sfx_20((Val)("brazier"), default(Val));
 _ = M_fx.burst_22(J.Get(b_203, N.top, ref S[611]), J.O(L13, 40d, 16756832d, 7d, 1d, 0.5d, 3d));
 _ = (hit_202 = true);
 _ = J.M(J.Get(self, N.G, ref S[612]), N.hintOnce, ref S[613], "rime-bowl", "A fire bowl. Stand close to warm up. It burns out after a while; light it again.", 9d);
@@ -522,7 +522,7 @@ _ = J.C(consider_206, (Val)new Three.Vector3((J.Xn(w_212, ref S[681]) + (Lib.Cos
 } } }
 if ((Lib.Hypot((J.Xn(J.Get(pl_210, N.pos, ref S[695]), ref S[696]) - J.Xn(J.Get(self, N.lake, ref S[697]), ref S[698])), (J.Zn(J.Get(pl_210, N.pos, ref S[699]), ref S[700]) - J.Zn(J.Get(self, N.lake, ref S[701]), ref S[702]))) < (J.Gn(J.Get(self, N.lake, ref S[703]), N.r, ref S[704]) + 6d))) { double fx_221 = Lib.Sin(J.Gn(pl_210, N.yaw, ref S[705]));
 double fz_222 = Lib.Cos(J.Gn(pl_210, N.yaw, ref S[706]));
-{ Arr t55 = (kept211 ??= J.It(J.A(3.4d, 4.6d, 5.8d))); for (int it55 = 0; it55 < t55.n; it55++) { Val k_223 = t55.a[it55];
+{ Arr t55 = (kept214 ??= J.It(J.A(3.4d, 4.6d, 5.8d))); for (int it55 = 0; it55 < t55.n; it55++) { Val k_223 = t55.a[it55];
 { double x_224 = default(double);
 double z_225 = default(double);
 x_224 = (J.Xn(J.Get(pl_210, N.pos, ref S[707]), ref S[708]) + (fx_221 * J.N(k_223)));
@@ -590,7 +590,7 @@ p_240 = J.Get(pl_235, N.pos, ref S[884]);
 bool inField_241 = ((((((J.Xn(p_240, ref S[887]) > J.Gn(F_239, N.x0, ref S[888])) && (J.Xn(p_240, ref S[891]) < J.Gn(F_239, N.x1, ref S[892]))) && (J.Zn(p_240, ref S[895]) > J.Gn(F_239, N.z0, ref S[896]))) && (J.Zn(p_240, ref S[899]) < J.Gn(F_239, N.z1, ref S[900]))) && !awake_237) && !J.T((J.NN(out Val t79, J.Get(G_234, N.flame, ref S[901])) ? J.Get(t79, N.due, ref S[902]) : default(Val))));
 Val wasGust_242 = J.Get(self, N.gusting, ref S[903]);
 _ = J.Set(self, N.gusting, ref S[906], (inField_241 && (t_238 < J.N(J.Get(GUST_32, N.on, ref S[905])))));
-if ((J.T(J.Get(self, N.gusting, ref S[907])) && !J.T(wasGust_242))) { _ = M_audio.sfx_20((Val)("glide"), 1d);
+if ((J.T(J.Get(self, N.gusting, ref S[907])) && !J.T(wasGust_242))) { _ = M_audio.sfx_20((Val)("glide"), default(Val));
 _ = J.M(G_234, N.hintOnce, ref S[908], "rime-blizzard", "The blizzard comes in gusts. Shelter behind the stones until it passes.", 9d);
 }
 Val sheltered_243 = J.M(J.Get(self, N.stones, ref S[909]), N.some, ref S[910], J.F1((_37, s_253) => (Val)((((Math.Abs((J.Xn(s_253, ref S[914]) - J.Xn(p_240, ref S[915]))) < J.N(J.Get(s_253, N.w, ref S[916]))) && ((J.Zn(p_240, ref S[919]) - J.Zn(s_253, ref S[920])) > 0.5d)) && ((J.Zn(p_240, ref S[923]) - J.Zn(s_253, ref S[924])) < 5.5d)))));
@@ -612,7 +612,7 @@ if ((J.Gn(self, N.warmth, ref S[956]) <= 0d)) { _ = J.M(self, N.chill, ref S[957
 
 if ((((J.T(J.Get(pl_235, N.grounded, ref S[958])) && !J.T(J.Get(pl_235, N.standingOn, ref S[959]))) && !J.T(J.M(self, N.inLake, ref S[960], J.X(p_240, ref S[961]), J.Z(p_240, ref S[962])))) && (J.Yn(p_240, ref S[966]) > (J.Yn(J.Get(self, N.lake, ref S[967]), ref S[968]) + 0.4d)))) { _ = J.M((J.NN(out Val t89, J.Get(self, N.safe, ref S[969])) ? t89 : (Val)J.Set(self, N.safe, ref S[971], J.M(p_240, N.clone, ref S[970]))), N.copy, ref S[972], p_240);
 }
-if ((((!J.T(busy_244) && J.T(J.M(self, N.inLake, ref S[973], J.X(p_240, ref S[974]), J.Z(p_240, ref S[975])))) && !J.T(J.Get(pl_235, N.standingOn, ref S[976]))) && (J.Yn(p_240, ref S[980]) < (J.Yn(J.Get(self, N.lake, ref S[981]), ref S[982]) + 0.2d)))) { _ = M_audio.sfx_20((Val)("splash"), 1d);
+if ((((!J.T(busy_244) && J.T(J.M(self, N.inLake, ref S[973], J.X(p_240, ref S[974]), J.Z(p_240, ref S[975])))) && !J.T(J.Get(pl_235, N.standingOn, ref S[976]))) && (J.Yn(p_240, ref S[980]) < (J.Yn(J.Get(self, N.lake, ref S[981]), ref S[982]) + 0.2d)))) { _ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(v3_21, N.set, ref S[983], J.X(p_240, ref S[984]), J.Y(J.Get(self, N.lake, ref S[985]), ref S[986]), J.Z(p_240, ref S[987])), J.O(L13, 30d, 13626111d, 5d, 0.8d, 0.5d, 3d));
 _ = J.M(self, N.chill, ref S[988], "The water is ice-cold. Freeze a way across with Tide.", J.Get(self, N.safe, ref S[989]));
 }
