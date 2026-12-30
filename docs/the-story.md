@@ -50,7 +50,7 @@ So you go, with a flame that's nine days old and wants, more than anything, to s
 
 The Lamplighter's pleased for you. She's got a spare lantern, if you'd like it, for home. It's a nice lantern. So you hang it in the lighthouse, next to the pieces.
 
-**Mistmere** has no water. Wren shut the last of it up behind a gate to save it, with the piece at the bottom. When the gate opens, you surf the flood all the way down the mountain with the piece in your arms, and a wisp called Tide comes out of the water laughing and won't go home. On the way you pass over a handprint in the bed of the lake, as long as a house. It's a left hand.
+**Mistmere** has no water. The piece of the sun landed in the spring at the top of the mountain and jammed there, like a cork. Wren, who ran the ferry, has spent three years trying to get it out: ropes, winches, a very large spoon. Wren has also put wheels on the ferry, and it doesn't work, and tickets are still for sale. You can shift it, because a wisp called Tide is stuck behind it and wants to come out. Then the whole mountain lets go at once. You surf it down with the piece in your arms, with Wren next to you on a tea tray, screaming with joy. On the way you pass over a handprint in the bed of the lake, as long as a house. It's a left hand.
 
 **The Lantern Sea.** The lighthouse here went out with nineteen boats on the water. Juniper gave it the last of her coal, every bit, and it burned for nine nights and brought fifteen of them in. You go out for the other four. You bring them home through the dark in a line behind your one lamp, with something enormous following the last one. You drag the thing into the beam of the lighthouse and sink it. Hesper, the harbormaster, counts all four boats in, twice, and then has to go and look at something behind a shed for a while. When she comes back she climbs up and unscrews the piece from the lamp herself. She's got a good ordinary flame to put in there now.
 
@@ -58,7 +58,9 @@ The Lamplighter's pleased for you. She's got a spare lantern, if you'd like it, 
 
 **The Long Downs.** It's Juniper's voice. You can hear anybody from these hills, usually. She stood on the top and shouted, "Is anybody there?" for a day and a night. But a mole the size of a cottage had dragged the piece of sun down its hole to keep its feet warm, and without it the hills don't carry sound. Nobody heard her. She thought there was no one left, so she went south to look, into the darkest place there is. You chase her voice across the hills on the back of a hare the size of a barn, and settle things with the mole.
 
-**Duskmoor.** The piece here burst into a hundred little lights when it landed. Moss has eleven of them in a jar, and a notebook with one page crossed out. It's the night that Juniper walked past without a light and asked if there were any to spare. Moss counted them for her and said no. You catch enough of the others that Moss finally opens the jar, and they all run together into one piece again. A stubborn little wisp called Terra comes up out of the ground to see what the noise was.
+**Duskmoor.** The piece here burst into a hundred little lights when it landed. Moss is collecting them, the way other people collect stamps, and has eleven, in a jar, with labels. Moss thinks you're the competition. So it's a race across the moor in the dark, and Moss knows all the shortcuts, and cheats. You win, just. You've got eighty-nine. Moss has eleven. Moss does the sum three times, goes very quiet, and opens the jar. They all run together into one piece again.
+
+It's while Moss is writing this down that you see one page of the notebook is crossed out. It's the night Juniper came past with no light, and asked if there was one to spare. Moss didn't want to break up the set. A stubborn little wisp called Terra comes up out of the ground to see what the noise was.
 
 **Hollin End.** The village walks. The houses got up and wandered off into the fog, and the biggest one has the piece up in its attic and won't share. You ride the others home, one by one. Then you take the best of them and have a fistfight, house against house, right down the main street, until the piece falls out of the big one's chimney. By then the fog's thin enough to see the well at the bottom of the road.
 
@@ -95,8 +97,7 @@ It falls open on the rock. It's a hand. A left one. In the morning it's gone.
 **That night, at home,** there are nine pieces in the lighthouse, and it's nearly bright enough to read outside. You're lying in the dent where you slept. Ember thinks it's very funny that you've left a dent.
 
 > SABLE: That roof still leaks, you know. You only did half.
-> EMBER: He fell asleep!
-> SABLE: Yes. He... Does anyone want more soup?
+> SABLE: Does anyone want more soup?
 > EMBER: You always do that.
 > SABLE: Do what?
 > EMBER: Soup.
@@ -106,7 +107,7 @@ Sable puts the ladle down.
 > SABLE: I couldn't get my lantern to light that night. I'd found a hot little stone in the yard, so I put that in. Still nothing.
 > SABLE: And you came down off my roof and lit it for me. I could see it was taking everything you had.
 > SABLE: I could have stopped you. I held the lantern still.
-> SABLE: That's why you slept so long, and I never told you. I'm so sorry.
+> SABLE: That's why you slept so long. I'm so sorry.
 
 You hold out your bowl for more. Sable misses it.
 
@@ -128,7 +129,7 @@ And every lamp on every road goes out.
 
 You run. You get there too late.
 
-She's standing among the pieces, let in by the lantern you hung up yourself. She takes them, all nine, and the tenth out of your hands. She takes three of your four wisps off your shoulder like picking up laundry: Gale, Terra, Tide. She isn't angry. She looks tired. Then she reaches for Ember, and snatches her hand back, burned.
+She's standing among the pieces, let in by the lantern you hung up yourself. She takes them, all nine, and the tenth out of your hands. She takes three of your four wisps off your shoulder like picking up laundry: Gale, Terra, Tide. (They bite her. It's no use, but they do.) She isn't angry. She looks tired. Then she reaches for Ember, and snatches her hand back, burned.
 
 > EMBER: You can't just *grab* me! You have to ask!
 > LARK: You've been so good at this. I couldn't wake a single one. They just go cold on me.
@@ -145,7 +146,9 @@ When it's quiet, Juniper finds the back bedroom. There's a narrow bed with a kni
 
 ## Part two: the cold road
 
-Here's what you've got left: Ember, half a roof, and Juniper. The islands you woke are still lit. Lark can't figure out why, and it bothers her.
+Here's what you've got left: Ember, half a roof, and Juniper. Loft comes and lands on the lawn and won't leave.
+
+And Ember is *furious*. Ember has never been this angry, and goes off like a firework at everything: three bolts at a time, fires twice the size, and hot air that throws you right over the lighthouse. You've lost three wisps, and you've never hit so hard. The islands you woke are still lit. Lark can't figure out why, and it bothers her.
 
 And there's a ship. It saw the rocket. It comes in out of the dark by itself and bumps against the dock with nobody aboard. It belonged to Orrin, Sable's best friend, who sailed to the sun three years ago and never came back.
 
@@ -158,11 +161,11 @@ The first ones are funny. Lark is twenty-four, and has just burned the oatmeal a
 
 **Lark is hunting you now.** You'll be in the middle of something and the fires will start to go out along the street, one at a time, and there she is at the far end of it. She never hurries. All you can do is run.
 
-**Cinderglass.** The glassmakers put their piece of the sun in the furnace, and made the most beautiful glass there has ever been, and couldn't stop. Now the ground's melting. Ferro will show you his vases while the street behind him sinks. You do this one with nothing but fire, in a place made of fire, until you're cornered on a cooling rock, and you find Tide, who got loose from Lark, sitting with an old woman who had nobody. Tide has never been so glad to see anyone.
+**Cinderglass.** The glassmakers put their piece of the sun in the furnace, and made the most beautiful glass there has ever been, and couldn't stop. Now the ground's melting. Ferro will show you his vases while the street behind him sinks. You've hardly got off the ship when the street goes out from under you, and you ride Ember's hot air from roof to roof with the lava coming up behind. At the end of the street an old woman is sitting on her step, quite dry, with Tide on her knee. Tide got away from Lark, and got big doing it. You've had about five minutes without water, and now you've got twice as much of it, in a town that's on fire.
 
 > *Letter nineteen. "Orrin brought the mail! Orrin says you had a bad winter, and you're definitely coming in the spring."*
 
-**Rimehollow.** You carry a flame through a blizzard with something behind you that wants it. Brannoch, the smith, takes you in, and won't say much. There's a pair of child's skates by his door. His daughter Isa went through the ice, years ago. She went out skating at the usual time. The morning was an hour late that day, so it was still dark, and she couldn't see the thin place. Terra's here, holding up the corner of Brannoch's roof, and pretends not to be thrilled to see you.
+**Rimehollow.** Terra's waiting at the dock, up to the neck in snow, twice the size and pretending not to be thrilled. You carry a flame through a blizzard with something behind you that wants it. Brannoch, the smith, takes you in, and won't say much. There's a pair of child's skates by his door. His daughter Isa went through the ice, years ago. She went out skating at the usual time. The morning was an hour late that day, so it was still dark, and she couldn't see the thin place.
 
 > BRANNOCH: Nobody up there ever said why.
 > JUNIPER: *(very quietly)* She did. It's in letter twenty-six.
@@ -178,7 +181,7 @@ There's one more thing that Brannoch hasn't told anybody.
 
 **Orrin broke the sun.** The friend with the empty ship. Orrin did it on purpose, with Lark still inside.
 
-**Clockroot.** The great clock stopped the minute the sun did. Gale's been in here for weeks, trying to turn it alone. Together you get it going from the inside, wheel by wheel, with the clock's iron guard after you the whole way, and when it finally strikes, it plays back every morning Lark ever sent. There are sixteen years of them. You hear how good they were. Then you hear them start to shrink.
+**Clockroot.** The great clock stopped the minute the sun did. You can hear Gale from the ship, howling around inside it, trying to turn the whole thing alone. That's all four of you back together, every one of them stronger than when she took them. Together you get it going from the inside, wheel by wheel, with the clock's iron guard after you the whole way, and when it finally strikes, it plays back every morning Lark ever sent. There are sixteen years of them. You hear how good they were. Then you hear them start to shrink.
 
 Pinned up inside the clock is a letter from Orrin, to whoever comes next. *Don't fight her. She's been alone too long. Give it back to her, all of it, and she'll let go.*
 
@@ -201,7 +204,7 @@ Orrin went into the sea when the sun broke, along with this piece, and has been 
 > ORRIN: It slants left. That's Lark. She always smudged.
 > JUNIPER: I knew that writing. I've been reading it for weeks. I told myself I didn't.
 
-She goes and sits at the other end of the boat.
+She goes and sits at the other end of the boat. The rest comes out later, while you're at the wheel and there's nowhere for Orrin to hide.
 
 > EMBER: Why did you break it, though?
 > ORRIN: She was keeping all of it. Every day a little more. I begged her.
@@ -388,7 +391,7 @@ You go back up the ladder. There's still half a roof to do. Lark stands at the b
 
 - She keeps her left hand in her pocket. There's a left handprint in the lake. The Hush is a left hand.
 - She never eats anything, and never comes through Sable's gate until you've hung her lantern up.
-- In every place that went dark, somebody had just had a visitor. Nobody thinks to mention the lamp until you ask.
+- Highwick put its fires out because "somebody passing through" said to. Nobody thinks to mention the lamp until you ask.
 - There are three bowls, three coat hooks, and a hat that's too small for Orrin.
 - Fifteen pieces fall in the opening. You can count them.
 - Sable says "a hot little stone in the yard". Orrin says "like an egg". Ember keeps saying "medium".

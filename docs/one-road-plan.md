@@ -1,106 +1,88 @@
-# Wispwild: the plan for one connected game
+# Wispwild: the plan for building the story
 
-Nothing here is built yet. Change anything you like.
+The story is in `the-story.md`. This is how we build it. Nothing here is built yet.
 
-The story itself is in `the-story.md`. Where the two differ, the story is right. The story has changed a lot since this plan was written (a villain on the road, losing the pieces after the fair, a new final battle), so this plan has to be redone from the story once Lance approves it.
+**The goal, in one line:** the sun broke. Find the 14 big pieces and put it back.
 
-## The goal, in one line
+## 1. Keeping the size under control
 
-**The sun broke. Find the 14 big pieces and put it back in the sky.**
+- **The ten home places are the main game.** They already exist, with something to ride or fight in each. There the work is new scenes, Lark, the pieces and a few new jobs.
+- **The four sailing worlds don't grow to the size of the big lands.** This changes what I said before. Each one gets one great chase, one main job and one person you care about. They should feel like the story speeding up.
+- **The last battle is built from things you've already played.** That keeps it possible to build, and it means the whole game has been training you for it.
 
-Every main place has one piece. Every main job is about getting that piece. When you have all 14, you sail to the sun.
+| In the battle | You learned it in |
+| --- | --- |
+| Sailing between her hands | the Lantern Sea |
+| Hot air out of a closed fist | Emberfall |
+| Freezing and shattering an arm | Hushpeak |
+| Ringing your way across the sky | Galecrest |
+| Riding the hare up an arm | the Long Downs |
+| The house that stamps on a hand | Hollin End |
+| The balloons | Highwick |
+| Flying on Loft for the last dive | Galecrest |
+| The duel in the yard | new |
+| The giant herself | new. One arm gets built and made fun before anything else |
 
-## The opening: we see it happen
+- **The other 22 worlds stay** as places to explore. No new work goes into them now, and none is needed to finish.
 
-About a minute, and you can skip it.
+## 2. Losing your wisps has to feel good
 
-1. A normal bright morning at home. Kids playing, washing on the line. You're up a ladder, mending Sable's roof.
-2. The light flickers. Everyone looks up.
-3. **The sun cracks and shatters.** Burning pieces fly across the whole sky and land on faraway islands. You see where the nearest ones come down.
-4. The colour drains out of the world, house by house. You run to help Sable light one lantern. Everything goes black.
-5. You wake up years later. It's grey, and a small flame is sitting next to you.
-6. Sable tells you straight: "The sun broke, and the pieces came down all over. People have found some of them. If we can get them all back, we can fix it."
+- Everything else you've earned stays: moves, health, charms, outfits, Loft, and home with its shops.
+- The moment they're gone, **Ember gets much stronger**. Three bolts at once, bigger fires, higher hot air. You go from four tools to one very big one.
+- **Tide comes back at the start of Cinderglass**, after one chase that's built for fire. **Terra** is waiting on the dock at Rimehollow, and **Gale** at Clockroot. You're never in a new world for long without something new in your hands.
+- **Each one comes back in its stronger form.** Those forms are already in the game (Blaze, Torrent, Crag, Tempest). At the moment you just get them by using a wisp a lot. Now they're part of the story. If a save already has them, it keeps them, and the wisp comes back with a bigger health boost for you instead.
+- Nothing you need is ever locked behind a wisp you don't have. Every job in those worlds gets checked with the wisps you'd really have at that point.
 
-We see that it broke, but not who broke it. That stays the big mystery.
+## 3. Less talking, more playing
 
-## So you never lose track
+- **You can skip anything**, always, with one button. Skipping gives you the one line you need.
+- **One stop-and-listen scene in each place**, and it's under a minute. Most are under 30 seconds. The goodbye to Ember is the only exception, because you decide how long it lasts.
+- **Everything else is said while you're moving**: riding, sailing, climbing. It never stops your hands.
+- **Lark's letters get read out while you sail.** The rest of the 41 are there if you want to find them. You never need them.
+- Nobody tells you something you've just seen for yourself.
+- If the next job isn't clear, whoever's nearest says it again in a different way.
+- Every line gets read out loud before it goes in.
 
-- **Look up.** The broken sun is always in the sky. The pieces you find go into the lighthouse at home, which gets brighter every time. You can see it from anywhere.
-- **One counter:** "Pieces of the sun: 3 of 14."
-- **Every arrival says why you came**, in one sentence.
-- **Somebody always sends you on.** You finish a place knowing where the next piece is and who needs help there.
+## 4. No two places feel the same
 
-## The road
+| | Place | Who | What they're like | What you do | How it feels |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Emberfall | Bram | can't look away | ride hot air up, leap off | wonder |
+| 2 | Highwick | Agnes | scared, and hiding what she did | hold the green all night | a siege |
+| 3 | Mistmere | Wren | a hopeless inventor, having a great time | pull the plug, surf the mountain | a comedy, then a thrill ride |
+| 4 | Lantern Sea | Hesper | in charge, and guilty | lead four boats home with a monster behind | dread |
+| 5 | Galecrest | Nell | can't wait to make noise | ring your way up the sky | joy |
+| 6 | Long Downs | nobody, only a voice | gone | chase a voice on a giant hare | speed, and lonely |
+| 7 | Duskmoor | Moss | a collector who cheats | race for the lights | a contest |
+| 8 | Hollin End | Juniper | nothing left to give | houses in a fistfight, then the well | silly, then it breaks your heart |
+| 9 | Hushpeak | the Hush | hunting you | alone, in the dark | fear |
+| 10 | Morrow Fair | everybody | happy | ride the rocket | a party, until it isn't |
+| 11 | Cinderglass | Ferro | too proud to stop | outrun the lava | panic |
+| 12 | Rimehollow | Brannoch | grieving | carry a flame through a blizzard | quiet |
+| 13 | Clockroot | nobody, only the clock | | bring a giant clock back to life | wonder, then sorrow |
+| 14 | Tidewell | Orrin | funny when scared | beat the sea to the bottom and back | relief |
 
-### Part one: home (10 places)
+Before a place goes in, I check it against this table. If it plays or feels like the one before it, it changes.
 
-These are the big ones, and most of the game happens here. The islands and the big lands take turns, and one story runs through all of them: **Juniper**, a girl from Highwick who has been carrying a piece of the sun around, giving it away to anyone who needed it. You're always one step behind her.
+## 5. The pieces and the other jobs
 
-| | Place | Where the piece is | What you do | Why you go on |
-| --- | --- | --- | --- | --- |
-| 1 | **Emberfall** | The last flame on the tower, which Bram won't leave | Ride the hot air up and take it | Bram got half his flame from a girl from Highwick, and Highwick has gone dark |
-| 2 | **Highwick** | Hidden by the villagers, who put out every fire because they're scared | Light their hearths, open their doors, hold the green through the night | Agnes asks you to find her daughter, Juniper, who went east to look for a boat |
-| 3 | **Mistmere** | Shut in the cistern with the last of the water | Surf up to it and let the water go | The lake is full, so boats can reach the sea |
-| 4 | **The Lantern Sea** | In the Far Lamp, where Juniper left it | Bring the lost boats in and beat the eel that circles the lamp | Juniper walked west with no light, to a hill where anyone can hear you |
-| 5 | **Galecrest** | Inside the great bell, which Nell tied up to keep it quiet | Ring your way up and set it loose | Something on the Downs rings back |
-| 6 | **The Long Downs** | Under the hill, where the giant mole is sitting on it | Ride the hare, catch Juniper's voice, beat the mole | Nobody answered Juniper, so she went south, into the dark |
-| 7 | **Duskmoor** | Broken into a hundred small lights | Gather them until they shine as one | Moss saw Juniper go by, with no light left |
-| 8 | **Hollin End** | Locked away by the Landlord | Walk the houses home, find Juniper, beat the Landlord | Everyone she helped comes for her. Now they all want to help you |
-| 9 | **Hushpeak** | The Hush has been hunting for pieces too, and has one | The big fight, with everyone sending you their light | It says it was only a hand. Something bigger is up there |
-| 10 | **Morrow Fair** | Juniper has been saving it for the big rocket | Win the fair and light the rocket | The whole sky sees it, and **an empty ship comes home: Orrin's** |
+- 14 pieces, all needed. You get one only for the big job in a place, and it's the best moment there.
+- The small shards go. The ones you've collected turn into motes.
+- The copied jobs on every island go (eight tokens, three stones, the same ring race). Jobs with a person and a story stay. They give you something you can use or see, never a piece.
 
-### Part two: Orrin's trail (4 worlds)
+## 6. Your save
 
-Orrin sailed to the sun and never came back. You take the ship and follow. Each world has a piece, and each answers one question.
+Kept. Islands you've woken count as pieces found. The opening plays once for you.
 
-| | World | What you find out |
-| --- | --- | --- |
-| 11 | **Cinderglass**, fire and glass | Orrin came through here, and was scared of something at the sun |
-| 12 | **Rimehollow**, ice | **Who broke the sun** |
-| 13 | **Clockroot**, old machines | What was up there, and why it wanted all the light |
-| 14 | **Tidewell**, the sea | What Orrin wants you to do when you get there |
+## 7. The order
 
-### Part three: the sun
+Each step is something you can play. We only go on when you like it.
 
-You sail in with all 14 pieces. The ending we have is good, so it stays: the last fight, Orrin, and the choice at the end. What's new is that everyone you helped is there in some way.
+1. **The opening, Emberfall and Highwick**, with Ember, Lark and the new talk.
+2. **One arm of the giant**, as a rough test on its own, so we know the big fight is fun before we count on it.
+3. **Mistmere to Hollin End.**
+4. **Hushpeak, Morrow Fair and the lighthouse**, up to the moment you lose everything. That's a whole first film.
+5. **The four sailing worlds.**
+6. **The battle, the ending and the morning.**
 
-## What happens to the other worlds
-
-The other 22 stay in the game as places to explore, and none of them is needed to finish. The best ones can be built up later.
-
-I said about six sailing worlds before. I cut it to four because you want the big worlds to be the focus, and I'd rather have four great ones than six decent ones. They need the most new work: each has to grow to the size of the big lands, with its own people, something to ride and a proper story.
-
-## The pieces of the sun
-
-**There are 14, and you need all 14.** One in each main place. There are no small shards any more, and no spares.
-
-You only get one for finishing the big job in a place, and it should be the best moment there:
-
-- You see it long before you reach it: a burning chunk of the sun, as big as you are.
-- When you free it, everything stops. Light rushes out over the land and the colour comes back.
-- The people come out to see it.
-- Then you carry it home and set it in the lighthouse, and home gets brighter. It stays that way. The pieces only go back into the sun at the very end.
-- No two happen the same way. One you ride out on a flood, one you ring loose, one you win in a storm.
-
-## The tasks
-
-- **Main tasks:** each one gets you closer to the piece, and somebody tells you how. If I can't say why it helps the sun in one sentence, it stops being a main task.
-- **Side tasks:** far fewer. The copied ones that show up on every island (eight tokens, three stones, the same ring races) go. The ones with a person and a story stay.
-- **Side tasks never give a piece of the sun.** They give something you can use or see: a new move or charm, more health, something to ride, a hat, or a new neighbour at home.
-
-## People carry over
-
-- People you help move home and have something new to say as the story moves.
-- The ones with a skill use it. Cobb looks after your ship, and Bram keeps a light on for you.
-- Two or three of them turn up in later places when you need a hand.
-
-## Your save
-
-Kept. Any island you've already woken counts as a piece found. The small shards you've collected turn into motes, so they aren't wasted. The opening will play once for you, so you get to see it.
-
-## The order I'd build it
-
-1. **The opening, the broken sun in the sky, the 14 pieces and their big moments, fewer side tasks, and the first ten places joined into one story.** This fixes what you feel now. It goes on your Xbox as soon as it works.
-2. **Polish those ten**: play them through, fix what's confusing or too easy, shorten the loading.
-3. **Build up the four sailing worlds**, one at a time, each sent to you when it's done.
-4. **The ending**, with the people you helped in it.
+If we stopped after any step, you'd still have a game that works from start to finish: the ending that's there now stays in until the new one is ready.
