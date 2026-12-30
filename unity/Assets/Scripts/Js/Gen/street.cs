@@ -30,7 +30,7 @@ public static Val QUAY_21;
 public static Val END_22;
 public static double BACK_23;
 public static readonly Cls Street_24 = new Cls("Street");
-static Arr kept263;
+static Arr kept264;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_15 = default(Val); X_16 = default(double); Z_17 = default(double); UP_18 = default(double); DOWN_19 = default(double); ROOFS_20 = default(Val); QUAY_21 = default(Val); END_22 = default(Val); BACK_23 = default(double); }
@@ -108,7 +108,7 @@ _ = J.Set(q_43, N.z, ref S[40], (J.Zn(q_43, ref S[39]) * n_46));
 return default(Val);
 }), 28d), B_39);
 _ = J.M(s_38, N.add, ref S[41], M_beasts.lathe_11(J.A(J.A((J.N(r_35) * 0.96d), (-0.75d)), J.A((J.N(r_35) * 1.05d), (-0.6d)), J.A((J.N(r_35) * 1.05d), (-0.1d)), J.A((J.N(r_35) * 1d), 0d), J.A(0.02d, 0d)), Val.Null, 28d), K_41);
-{ Arr t6 = (kept263 ??= J.It(J.A((-2.6d), (-5.4d), (-8.6d)))); for (int it6 = 0; it6 < t6.n; it6++) { Val y_47 = t6.a[it6];
+{ Arr t6 = (kept264 ??= J.It(J.A((-2.6d), (-5.4d), (-8.6d)))); for (int it6 = 0; it6 < t6.n; it6++) { Val y_47 = t6.a[it6];
 { if ((J.N(y_47) > (-J.N(h_36)))) { _ = J.M(s_38, N.add, ref S[42], M_beasts.lathe_11(J.A(J.A((J.N(r_35) * (1d + ((-J.N(y_47)) * 0.024d))), (J.N(y_47) - 0.16d)), J.A((J.N(r_35) * (1.04d + ((-J.N(y_47)) * 0.024d))), y_47), J.A((J.N(r_35) * (1d + ((-J.N(y_47)) * 0.024d))), J.Add(y_47, (Val)(0.16d)))), Val.Null, 28d), 3945536d);
 }
 } } }

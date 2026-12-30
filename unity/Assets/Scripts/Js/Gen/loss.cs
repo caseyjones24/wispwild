@@ -23,7 +23,7 @@ public static Val FIRST_18;
 public static Val HOME_19;
 public static Val LET_20;
 public static readonly Cls Loss_21 = new Cls("Loss");
-static Arr kept188;
+static Arr kept189;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_17 = default(Val); FIRST_18 = default(Val); HOME_19 = default(Val); LET_20 = default(Val); }
@@ -365,7 +365,7 @@ public static Val Loss_21_crowd(Val self, Val at_97, Val p_98) { Val F_99 = J.Ge
 Val f_100 = J.M(J.M(v_17, N.set, ref S[483], (J.Xn(at_97, ref S[484]) - J.Xn(p_98, ref S[485])), 0d, (J.Zn(at_97, ref S[486]) - J.Zn(p_98, ref S[487]))), N.normalize, ref S[488]);
 Val S_101 = J.A(J.A(1.3d, (-1.6d)), J.A(1.5d, 1.6d), J.A(2.8d, (-0.5d)), J.A(2.9d, 0.9d), J.A(3.2d, (-2.6d)), J.A(3d, 2.8d), J.A(4.6d, 0.2d), J.A(4.6d, (-1.7d)), J.A(4.5d, 2d));
 double i_102 = 0d;
-{ Arr t44 = (kept188 ??= J.It(J.A("moss", "nell", "bram", "wren", "tully", "hesper", "dot", "marl", "cobb"))); for (int it44 = 0; it44 < t44.n; it44++) { Val id_103 = t44.a[it44];
+{ Arr t44 = (kept189 ??= J.It(J.A("moss", "nell", "bram", "wren", "tully", "hesper", "dot", "marl", "cobb"))); for (int it44 = 0; it44 < t44.n; it44++) { Val id_103 = t44.a[it44];
 { Val a_104 = J.GetK(J.Get(F_99, N.a, ref S[489]), id_103);
 Val q_105 = J.At(S_101, i_102++);
 if (!J.T(a_104)) { continue;

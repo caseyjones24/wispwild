@@ -52,8 +52,8 @@ public static Val SPELL_SEA_30;
 public static Val ORDER_31;
 public static readonly Cls Year_33 = new Cls("Year");
 public static Val v3c_34;
-static Arr kept351;
 static Arr kept352;
+static Arr kept353;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; WAVE_V_23 = default(double); WIND_24 = default(double); FEAT_T_25 = default(double); BOUNCE_26 = default(double); v3_27 = default(Val); v4_28 = default(Val); SEA_29 = default(Val); SPELL_SEA_30 = default(Val); ORDER_31 = default(Val); v3c_34 = default(Val); }
@@ -275,8 +275,8 @@ Val r_104 = J.At(p9_0, 1d);
 Val h_105 = J.At(p9_0, 2d);
 return J.M(self, N.flower, ref S[271], J.C(snap_43, M_world.P_147((Val)("year"), (wx_101 + (Lib.Cos(J.N(a_103)) * J.N(r_104))), (wz_102 + (Lib.Sin(J.N(a_103)) * J.N(r_104))), 0d)), h_105); }));
 }
-{ Arr t8 = (kept351 ??= J.It(J.A((-14d), 8d))); for (int it8 = 0; it8 < t8.n; it8++) { Val x_106 = t8.a[it8];
-{ { Arr t9 = (kept352 ??= J.It(J.A((-2.4d), 0d, 2.4d))); for (int it9 = 0; it9 < t9.n; it9++) { Val dz_107 = t9.a[it9];
+{ Arr t8 = (kept352 ??= J.It(J.A((-14d), 8d))); for (int it8 = 0; it8 < t8.n; it8++) { Val x_106 = t8.a[it8];
+{ { Arr t9 = (kept353 ??= J.It(J.A((-2.4d), 0d, 2.4d))); for (int it9 = 0; it9 < t9.n; it9++) { Val dz_107 = t9.a[it9];
 { _ = J.M(self, N.lily, ref S[272], W_45(J.Add(x_106, (Val)((J.N(dz_107) * 0.3d))), J.Add(J.Z(M_world.YR_88, ref S[273]), dz_107), J.Add(J.Get(M_world.YR_88, N.water, ref S[274]), (Val)(0.12d))));
 } } }
 } } }

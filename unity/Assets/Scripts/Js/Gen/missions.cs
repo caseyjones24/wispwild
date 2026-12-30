@@ -29,8 +29,8 @@ public static double RING_R_21;
 public static readonly Cls Chief_22 = new Cls("Chief");
 public static readonly Cls Thief_23 = new Cls("Thief");
 public static readonly Cls Missions_24 = new Cls("Missions");
-static Arr kept211;
 static Arr kept212;
+static Arr kept213;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; MISSIONS_15 = default(Val); ISLES_16 = default(Val); v3_17 = default(Val); CHIEF_HP_18 = default(double); CHIEF_ROUND_19 = default(double); RING_V_20 = default(double); RING_R_21 = default(double); }
@@ -155,7 +155,7 @@ _ = J.Set(self, N.leap, ref S[97], true);
 _ = J.Set(self, N.air, ref S[98], true);
 _ = J.M(J.Get(self, N.vel, ref S[99]), N.set, ref S[100], 0d, 13d, 0d);
 _ = M_audio.sfx_20((Val)("growl"), default(Val));
-if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self, N.helpers, ref S[102]))))) { { Arr t5 = (kept211 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val s_37 = t5.a[it5];
+if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self, N.helpers, ref S[102]))))) { { Arr t5 = (kept212 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val s_37 = t5.a[it5];
 { Val at_38 = J.M(J.Get(self, N.pos, ref S[103]), N.clone, ref S[104]);
 _ = J.Set(at_38, N.x, ref S[106], (J.Xn(at_38, ref S[105]) + (J.N(s_37) * 5d)));
 _ = J.Set(at_38, N.y, ref S[110], M_world.groundAt_144(J.Xn(at_38, ref S[107]), J.Zn(at_38, ref S[108]), (J.Yn(at_38, ref S[109]) + 6d)));
@@ -286,7 +286,7 @@ Val b_63 = (Val)new Three.Mesh((Val)new Three.ConeGeometry(0.09d, 0.42d, 6d), be
 _ = J.Set(J.Get(b_63, N.rotation, ref S[310]), N.x, ref S[311], (Math.PI / 2d));
 _ = J.M(J.Get(b_63, N.position, ref S[312]), N.set, ref S[313], 0d, 0.9d, 0.86d);
 _ = J.M(g_57, N.add, ref S[314], b_63);
-{ Arr t16 = (kept212 ??= J.It(J.A((-1d), 1d))); for (int it16 = 0; it16 < t16.n; it16++) { Val sx_66 = t16.a[it16];
+{ Arr t16 = (kept213 ??= J.It(J.A((-1d), 1d))); for (int it16 = 0; it16 < t16.n; it16++) { Val sx_66 = t16.a[it16];
 { Val e_67 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(0.06d, 6d, 4d), (Val)new Three.MeshBasicMaterial(J.O(L6, 1052688d)));
 _ = J.M(J.Get(e_67, N.position, ref S[315]), N.set, ref S[316], (J.N(sx_66) * 0.17d), 1.02d, 0.68d);
 _ = J.M(g_57, N.add, ref S[317], e_67);

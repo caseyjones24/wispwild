@@ -33,8 +33,8 @@ public static Val TRIAL_NAMES_20;
 public static readonly Cls Critter_21 = new Cls("Critter");
 public static readonly Cls Plot_22 = new Cls("Plot");
 public static readonly Cls Home_23 = new Cls("Home");
-static Arr kept157;
 static Arr kept158;
+static Arr kept159;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_16 = default(Val); VILLAGERS_17 = default(Val); CRITTERS_18 = default(Val); SHOP_19 = default(Val); TRIAL_NAMES_20 = default(Val); }
@@ -281,7 +281,7 @@ _ = M_world.placeProp_168(J.Get(G_74, N.scene, ref S[350]), J.Get(J.Get(G_74, N.
 }
 if (J.Eq(id_70, (Val)("moss"))) { Val post_81 = (Val)new Three.Group();
 Val wood_82 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L9, 9068348d)));
-{ Arr t26 = (kept157 ??= J.It(J.A((-0.9d), 0.9d))); for (int it26 = 0; it26 < t26.n; it26++) { Val sx_84 = t26.a[it26];
+{ Arr t26 = (kept158 ??= J.It(J.A((-0.9d), 0.9d))); for (int it26 = 0; it26 < t26.n; it26++) { Val sx_84 = t26.a[it26];
 { Val m_85 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.1d, 0.12d, 2.4d, 6d), wood_82);
 _ = J.M(J.Get(m_85, N.position, ref S[353]), N.set, ref S[354], sx_84, 1.2d, 0d);
 _ = J.M(post_81, N.add, ref S[355], m_85);
@@ -312,7 +312,7 @@ wood_88 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L9, 80174
 brass_89 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L12, 13672512d, Three.DoubleSide)));
 _ = J.M(J.Get(g_87, N.position, ref S[386]), N.copy, ref S[387], M_world.P_147((Val)("home"), 7.6d, (-12.4d), 0d));
 _ = J.Set(J.Get(g_87, N.rotation, ref S[389]), N.y, ref S[390], (-0.5d));
-{ Arr t31 = (kept158 ??= J.It(J.A((-2.1d), 2.1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val x_91 = t31.a[it31];
+{ Arr t31 = (kept159 ??= J.It(J.A((-2.1d), 2.1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val x_91 = t31.a[it31];
 { Val m_92 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.11d, 0.15d, 3.2d, 8d), wood_88);
 _ = J.M(J.Get(m_92, N.position, ref S[391]), N.set, ref S[392], x_91, 1.6d, 0d);
 _ = J.Set(m_92, N.castShadow, ref S[393], true);

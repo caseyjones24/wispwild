@@ -29,8 +29,8 @@ public static double DOCK_R_18;
 public static double RUNG_H_19;
 public static Val v3_20;
 public static readonly Cls Lodestar_21 = new Cls("Lodestar");
-static Arr kept185;
 static Arr kept186;
+static Arr kept187;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; F1_10 = default(double); F2_11 = default(double); TOP_12 = default(double); R1_13 = default(double); R2_14 = default(double); RT_15 = default(double); NEEDLE_R_16 = default(double); ARM_R_17 = default(double); DOCK_R_18 = default(double); RUNG_H_19 = default(double); v3_20 = default(Val); }
@@ -96,7 +96,7 @@ return d_45;
 Val f1_35 = J.Set(self, N.f1, ref S[25], J.C(at_32, (-6d), 0d, (y0_25 + F1_10)));
 _ = J.M(self, N.floor, ref S[26], f1_35, (y0_25 + F1_10), R1_13, 10143999d);
 _ = deck_34(f1_35, (y0_25 + F1_10), R1_13);
-{ Arr t1 = (kept185 ??= J.It(J.A(0.25d, 0.75d, 1.25d, 1.75d))); for (int it1 = 0; it1 < t1.n; it1++) { Val k_46 = t1.a[it1];
+{ Arr t1 = (kept186 ??= J.It(J.A(0.25d, 0.75d, 1.25d, 1.75d))); for (int it1 = 0; it1 < t1.n; it1++) { Val k_46 = t1.a[it1];
 { double a_47 = (J.N(k_46) * Math.PI);
 double x_48 = (J.Xn(f1_35, ref S[27]) + (Lib.Cos(a_47) * 5.2d));
 double z_49 = (J.Zn(f1_35, ref S[28]) + (Lib.Sin(a_47) * 5.2d));
@@ -127,7 +127,7 @@ _ = J.M(M_world.colliders_154, N.push, ref S[57], J.O(L7, J.X(n_36, ref S[58]), 
 _ = J.M(J.Get(b_61, N.position, ref S[60]), N.set, ref S[61], J.X(n_36, ref S[62]), J.Add((Val)(y0_25), y_60), J.Z(n_36, ref S[63]));
 } } }
 Val vm_57 = (Val)new Three.MeshBasicMaterial(J.O(L8, 8041727d));
-{ Arr t4 = (kept186 ??= J.It(J.A(0d, 2.1d, 4.2d))); for (int it4 = 0; it4 < t4.n; it4++) { Val a_62 = t4.a[it4];
+{ Arr t4 = (kept187 ??= J.It(J.A(0d, 2.1d, 4.2d))); for (int it4 = 0; it4 < t4.n; it4++) { Val a_62 = t4.a[it4];
 { Val v_63 = J.C(lv_26, (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.12d, (h_55 * 0.9d), 0.12d), vm_57));
 _ = J.M(J.Get(v_63, N.position, ref S[64]), N.set, ref S[65], (J.Xn(n_36, ref S[66]) + ((Lib.Cos(J.N(a_62)) * NEEDLE_R_16) * 0.86d)), (y0_25 + (h_55 * 0.47d)), (J.Zn(n_36, ref S[67]) + ((Lib.Sin(J.N(a_62)) * NEEDLE_R_16) * 0.86d)));
 } } }

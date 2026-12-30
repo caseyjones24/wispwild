@@ -55,9 +55,9 @@ public static Val FOLK_17;
 public static Val IRIS_COL_18;
 public static readonly Cls Moth_19 = new Cls("Moth");
 public static readonly Cls Folk_20 = new Cls("Folk");
-static Arr kept119;
 static Arr kept120;
 static Arr kept121;
+static Arr kept122;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_15 = default(Val); v3f_16 = default(Val); FOLK_17 = default(Val); IRIS_COL_18 = default(Val); }
@@ -231,7 +231,7 @@ return m_62;
 })));
 { Val lea_63 = (Val)new Three.MeshLambertMaterial(J.O(L3, 11553338d));
 Val st_64 = M_shaders.shiny_9(J.O(L13, 13688040d, 0.3d));
-{ Arr t22 = (kept119 ??= J.It(J.A((-1d), 1d))); for (int it22 = 0; it22 < t22.n; it22++) { Val s_65 = t22.a[it22];
+{ Arr t22 = (kept120 ??= J.It(J.A((-1d), 1d))); for (int it22 = 0; it22 < t22.n; it22++) { Val s_65 = t22.a[it22];
 { Val b_66 = (Val)new Three.Group();
 Val f_67 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.13d, 0.1d, 0.3d), lea_63);
 Val l_68 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.07d, 0.075d, 0.2d, 10d), lea_63);
@@ -598,7 +598,7 @@ bronze_220 = (Val)new Three.MeshLambertMaterial(J.O(L30, 11569738d, 1708038d, tr
 Val bell_221(Val p_223) { _ = J.Set(p_223, N.y, ref S[751], M_world.groundAt_144(J.Xn(p_223, ref S[748]), J.Zn(p_223, ref S[749]), (J.Yn(p_223, ref S[750]) + 6d)));
 Val g_224 = lv_42((Val)new Three.Group(), "echo");
 _ = J.M(J.Get(g_224, N.position, ref S[752]), N.copy, ref S[753], p_223);
-{ Arr t66 = (kept120 ??= J.It(J.A((-1d), 1d))); for (int it66 = 0; it66 < t66.n; it66++) { Val sd_227 = t66.a[it66];
+{ Arr t66 = (kept121 ??= J.It(J.A((-1d), 1d))); for (int it66 = 0; it66 < t66.n; it66++) { Val sd_227 = t66.a[it66];
 { Val post_228 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.3d, 3.2d, 0.3d), wood_41);
 _ = J.M(J.Get(post_228, N.position, ref S[754]), N.set, ref S[755], (J.N(sd_227) * 1.1d), 1.6d, 0d);
 _ = J.M(g_224, N.add, ref S[756], post_228);
@@ -684,7 +684,7 @@ double len_257 = Lib.Hypot((J.Xn(B_254, ref S[898]) - J.Xn(A_253, ref S[899])), 
 _ = J.Set(A_253, N.y, ref S[905], M_world.groundAt_144(J.Xn(A_253, ref S[902]), J.Zn(A_253, ref S[903]), (J.Yn(A_253, ref S[904]) + 6d)));
 _ = J.Set(B_254, N.y, ref S[909], M_world.groundAt_144(J.Xn(B_254, ref S[906]), J.Zn(B_254, ref S[907]), (J.Yn(B_254, ref S[908]) + 6d)));
 L_258 = J.Set(self, N.lane, ref S[911], J.O(L36, J.M(Rl_252, N.addBoulder, ref S[910], A_253, J.O(L37, true)), J.A(), dir_255, 0d, B_254));
-{ Arr t74 = (kept121 ??= J.It(J.A((-1d), 1d))); for (int it74 = 0; it74 < t74.n; it74++) { Val e_261 = t74.a[it74];
+{ Arr t74 = (kept122 ??= J.It(J.A((-1d), 1d))); for (int it74 = 0; it74 < t74.n; it74++) { Val e_261 = t74.a[it74];
 { { double k_262 = 0d;
 for (; (k_262 < 8d); k_262++) { { Val q_263 = J.M(J.M(J.M(A_253, N.clone, ref S[912]), N.addScaledVector, ref S[913], dir_255, (((k_262 + 0.5d) * len_257) / 8d)), N.addScaledVector, ref S[914], sd_256, (J.N(e_261) * 2.4d));
 _ = J.Set(q_263, N.y, ref S[918], M_world.groundAt_144(J.Xn(q_263, ref S[915]), J.Zn(q_263, ref S[916]), (J.Yn(q_263, ref S[917]) + 4d)));

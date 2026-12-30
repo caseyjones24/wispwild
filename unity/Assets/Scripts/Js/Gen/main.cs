@@ -142,12 +142,12 @@ public static Val built_301;
 public static Val begun_302;
 public static Val things_303;
 public static Val REPORT_306;
-static Arr kept204;
 static Arr kept205;
 static Arr kept206;
 static Arr kept207;
 static Arr kept208;
 static Arr kept209;
+static Arr kept210;
 static Val readSlot_174_c; public static Val readSlot_174_v { get { if (!J.NN(readSlot_174_c)) readSlot_174_c = J.F1((_, a0) => readSlot_174(a0)); return readSlot_174_c; } }
 static Val resize_202_c; public static Val resize_202_v { get { if (!J.NN(resize_202_c)) resize_202_c = J.F0((_) => resize_202()); return resize_202_c; } }
 static Val openShop_227_c; public static Val openShop_227_v { get { if (!J.NN(openShop_227_c)) openShop_227_c = J.F0((_) => openShop_227()); return openShop_227_c; } }
@@ -500,7 +500,7 @@ ORDER_205 = (Val)J.A0().Add("main").Add("mist").Add("gale").Add("dusk").Add("hus
 _ = J.Set(Lib.g_window, N.__sim, ref S[273], J.F2((_30, n_375, p30_1) => { Val inp_376 = J.Def(p30_1) ? p30_1 : (Val)J.O0();
 { double i_377 = 0d;
 for (; (i_377 < J.N(n_375)); i_377++) { { _ = Lib.Object_assign(M_input.input_9, J.O(L11, 0d, 0d, 0d, 0d), (J.T(out Val t35, J.Get(inp_376, N.axes, ref S[262])) ? t35 : (Val)J.O0()));
-{ Arr t36 = (kept204 ??= J.It(J.A("jump", "dodge", "spell1", "spell2", "combo", "swap1", "swap2", "pause", "interact", "up", "down", "confirm", "back", "map", "call", "run"))); for (int it36 = 0; it36 < t36.n; it36++) { Val a_378 = t36.a[it36];
+{ Arr t36 = (kept205 ??= J.It(J.A("jump", "dodge", "spell1", "spell2", "combo", "swap1", "swap2", "pause", "interact", "up", "down", "confirm", "back", "map", "call", "run"))); for (int it36 = 0; it36 < t36.n; it36++) { Val a_378 = t36.a[it36];
 { _ = J.SetK(J.Get(M_input.input_9, N.held, ref S[267]), a_378, !!(J.T(J.Get(inp_376, N.held, ref S[264])) && J.T(J.M(J.Get(inp_376, N.held, ref S[265]), N.includes, ref S[266], a_378))));
 _ = J.SetK(J.Get(M_input.input_9, N.pressed, ref S[272]), a_378, ((i_377 == 0d) && !!(J.T(J.Get(inp_376, N.press, ref S[269])) && J.T(J.M(J.Get(inp_376, N.press, ref S[270]), N.includes, ref S[271], a_378)))));
 } } }
@@ -1154,7 +1154,7 @@ public static Val findInteract_243() { Val pl_493 = default(Val);
 Val s_494 = default(Val);
 pl_493 = J.Get(J.Get(G_203, N.player, ref S[1207]), N.pos, ref S[1208]);
 s_494 = J.Get(G_203, N.state, ref S[1209]);
-{ Arr t157 = (kept205 ??= J.It(J.A("ember", "gale", "terra", "tide"))); for (int it157 = 0; it157 < t157.n; it157++) { Val k_496 = t157.a[it157];
+{ Arr t157 = (kept206 ??= J.It(J.A("ember", "gale", "terra", "tide"))); for (int it157 = 0; it157 < t157.n; it157++) { Val k_496 = t157.a[it157];
 { Val w_497 = J.GetK(J.Get(G_203, N.wisps, ref S[1210]), k_496);
 if (((!J.T(J.Get(w_497, N.friend, ref S[1211])) && !J.T((J.NN(out Val t158, J.Get(J.Get(G_203, N.state, ref S[1212]), N.loss, ref S[1213])) ? J.M(J.Get(t158, N.wisps, ref S[1214]), N.includes, ref S[1215], k_496) : default(Val)))) && (J.N(J.M(J.Get(J.Get(w_497, N.obj, ref S[1219]), N.position, ref S[1220]), N.distanceTo, ref S[1221], pl_493)) < 4d))) { return J.O(L30, "<span class=\"btn x\">X</span> Reach out to the little light", J.F0((_155) => befriend_223(k_496)));
 }
@@ -1941,7 +1941,7 @@ pl_678 = J.Get(G_203, N.player, ref S[2692]);
 double y0_679 = J.Gn(pl_678, N.yaw, ref S[2693]);
 double high_680(Val y_683) { _ = J.Set(pl_678, N.yaw, ref S[2694], y_683);
 double m_684 = 0d;
-{ Arr t297 = (kept206 ??= J.It(J.A(0d, 12d, 36d))); for (int it297 = 0; it297 < t297.n; it297++) { Val t_685 = t297.a[it297];
+{ Arr t297 = (kept207 ??= J.It(J.A(0d, 12d, 36d))); for (int it297 = 0; it297 < t297.n; it297++) { Val t_685 = t297.a[it297];
 { _ = J.Set(TITLE_284, N.h, ref S[2695], Val.Null);
 _ = titleView_287(t_685);
 _ = (m_684 = Lib.Max(m_684, J.N(J.Get(TITLE_284, N.h, ref S[2696]))));
@@ -1950,7 +1950,7 @@ return m_684;
 }
 Val best_681 = (Val)(y0_679);
 double b_682 = high_680((Val)(y0_679));
-if ((b_682 > 6d)) { { Arr t298 = (kept207 ??= J.It(J.A(0.7d, (-0.7d), 1.4d, (-1.4d), 2.1d, (-2.1d), 2.8d))); for (int it298 = 0; it298 < t298.n; it298++) { Val d_686 = t298.a[it298];
+if ((b_682 > 6d)) { { Arr t298 = (kept208 ??= J.It(J.A(0.7d, (-0.7d), 1.4d, (-1.4d), 2.1d, (-2.1d), 2.8d))); for (int it298 = 0; it298 < t298.n; it298++) { Val d_686 = t298.a[it298];
 { double h_687 = high_680(J.Add((Val)(y0_679), d_686));
 if ((h_687 < (b_682 - 0.3d))) { _ = (b_682 = h_687);
 _ = (best_681 = J.Add((Val)(y0_679), d_686));
@@ -2392,7 +2392,7 @@ _ = J.Set(G_203, N.motes, ref S[3215], J.New((Val)M_entities.Motes_48, scene_184
 _ = J.Set(G_203, N.spells, ref S[3216], J.New((Val)M_spells.Spells_25, G_203));
 _ = M_entities.populate_95(G_203, assets_806, M_world.rng_19(99d));
 _ = Lib.Await(step_798(0.72d, "Lighting the lamps…"));
-{ Arr t343 = (kept208 ??= J.It(J.A("blossoms", "solved", "runBest"))); for (int it343 = 0; it343 < t343.n; it343++) { Val k_836 = t343.a[it343];
+{ Arr t343 = (kept209 ??= J.It(J.A("blossoms", "solved", "runBest"))); for (int it343 = 0; it343 < t343.n; it343++) { Val k_836 = t343.a[it343];
 { _ = J.SetK(J.Get(G_203, N.state, ref S[3219]), k_836, (J.T(out Val t345, J.GetK(J.Get(G_203, N.state, ref S[3218]), k_836)) ? t345 : (Val)J.O0()));
 } } }
 _ = J.Set(G_203, N.quests, ref S[3220], J.New((Val)M_quests.Quests_30, G_203));
@@ -2651,7 +2651,7 @@ _ = J.MN(J.Get(G_203, N.allLamps, ref S[3790]), N.push, ref S[3791], J.A0().AddA
 if (J.T(J.Get(s_807, N.heart3, ref S[3792]))) { _ = J.Set(J.Get(G_203, N.hush, ref S[3794]), N.dead, ref S[3795], true);
 _ = J.Set(J.Get(J.Get(G_203, N.hush, ref S[3798]), N.obj, ref S[3799]), N.visible, ref S[3800], false);
 }
-{ Arr t374 = (kept209 ??= J.It(J.A("wick", "reed", "down", "holl", "fair"))); for (int it374 = 0; it374 < t374.n; it374++) { Val to_852 = t374.a[it374];
+{ Arr t374 = (kept210 ??= J.It(J.A("wick", "reed", "down", "holl", "fair"))); for (int it374 = 0; it374 < t374.n; it374++) { Val to_852 = t374.a[it374];
 { _ = J.M(G_203, N.roadMotes, ref S[3801], J.M(M_world.ROADS_129, N.find, ref S[3802], J.F1((_307, r_853) => (Val)(J.Eq(J.Get(r_853, N.to, ref S[3803]), to_852)))));
 } } }
 { Arr t375 = J.Walk(J.Get(s_807, N.motesTaken, ref S[3804])); for (int it375 = 0; it375 < t375.n; it375++) { string i_854 = J.S(t375.a[it375]);

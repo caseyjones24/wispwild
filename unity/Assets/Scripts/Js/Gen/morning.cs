@@ -20,7 +20,7 @@ public static Val BACK_22;
 public static Val LARK_23;
 public static Val SABLE_24;
 public static readonly Cls Morning_25 = new Cls("Morning");
-static Arr kept214;
+static Arr kept215;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_18 = default(Val); APRON_21 = default(Val); BACK_22 = default(Val); LARK_23 = default(Val); SABLE_24 = default(Val); }
@@ -179,7 +179,7 @@ _ = J.Set(self, N.bran, ref S[161], J.New((Val)M_kin.Actor_24, "brannoch", J.M(J
 Val g_54 = (Val)new Three.Group();
 _ = J.M(s_53, N.add, ref S[162], M_cottage.box_17(0.75d, 0.5d, 0.32d), 8014388d, J.A(0d, 0.25d, 0d));
 _ = J.M(s_53, N.add, ref S[163], M_beasts.tube_10(J.A(J.A((-0.18d), 0.5d, 0d), J.A(0d, 0.66d, 0d), J.A(0.18d, 0.5d, 0d)), J.A(0.03d, 0.03d, 0.03d), 6d, 8d, default(Val)), 3811876d);
-{ Arr t14 = (kept214 ??= J.It(J.A((-0.22d), 0.22d))); for (int it14 = 0; it14 < t14.n; it14++) { Val x_55 = t14.a[it14];
+{ Arr t14 = (kept215 ??= J.It(J.A((-0.22d), 0.22d))); for (int it14 = 0; it14 < t14.n; it14++) { Val x_55 = t14.a[it14];
 { _ = J.M(s_53, N.add, ref S[164], M_cottage.box_17(0.07d, 0.53d, 0.35d), 13674592d, J.A(x_55, 0.25d, 0d));
 } } }
 _ = J.M(s_53, N.mesh, ref S[165], clay_48, g_54);

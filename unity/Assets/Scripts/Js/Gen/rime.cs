@@ -41,8 +41,8 @@ public static Val FIRES_30;
 public static Val SPRING_31;
 public static Val GUST_32;
 public static readonly Cls Rime_35 = new Cls("Rime");
-static Arr kept224;
 static Arr kept225;
+static Arr kept226;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_21 = default(Val); WARM_SECS_22 = default(double); GUST_DRAIN_23 = default(double); BOWL_SECS_24 = default(double); LEDGE_SECS_25 = default(double); FLOE_SECS_26 = default(double); MAX_ICE_27 = default(double); STONES_28 = default(Val); BOWLS_29 = default(Val); FIRES_30 = default(Val); SPRING_31 = default(Val); GUST_32 = default(Val); }
@@ -298,7 +298,7 @@ _ = J.Set(rocks_109, N.castShadow, ref S[303], J.Set(crys_110, N.castShadow, ref
 _ = J.M(s_46, N.add, ref S[308], im_148);
 } } }
 }
-{ Arr t27 = (kept224 ??= J.It(J.A(J.A(0d, (-13d), 1.2d), J.A((-1d), (-20d), 1.2d), J.A(1d, (-27d), 1.2d), J.A(0d, (-33d), 1.2d), J.A((-12d), 8d, 1.2d), J.A((-20d), 12d, 1.2d), J.A(16d, (-6d), 1.2d), J.A(18d, 12d, 1.2d), J.A(8d, 26d, 1.2d), J.A((-8d), 30d, 1.2d)))); for (int it27 = 0; it27 < t27.n; it27++) { Val lx_149 = J.At(t27.a[it27], 0d);
+{ Arr t27 = (kept225 ??= J.It(J.A(J.A(0d, (-13d), 1.2d), J.A((-1d), (-20d), 1.2d), J.A(1d, (-27d), 1.2d), J.A(0d, (-33d), 1.2d), J.A((-12d), 8d, 1.2d), J.A((-20d), 12d, 1.2d), J.A(16d, (-6d), 1.2d), J.A(18d, 12d, 1.2d), J.A(8d, 26d, 1.2d), J.A((-8d), 30d, 1.2d)))); for (int it27 = 0; it27 < t27.n; it27++) { Val lx_149 = J.At(t27.a[it27], 0d);
 Val lz_150 = J.At(t27.a[it27], 1d);
 Val up_151 = J.At(t27.a[it27], 2d);
 { _ = J.M(J.Get(G_45, N.motes, ref S[309]), N.add, ref S[310], M_world.P_147((Val)("rime"), J.N(lx_149), J.N(lz_150), J.N(up_151)));
@@ -522,7 +522,7 @@ _ = J.C(consider_206, (Val)new Three.Vector3((J.Xn(w_212, ref S[681]) + (Lib.Cos
 } } }
 if ((Lib.Hypot((J.Xn(J.Get(pl_210, N.pos, ref S[695]), ref S[696]) - J.Xn(J.Get(self, N.lake, ref S[697]), ref S[698])), (J.Zn(J.Get(pl_210, N.pos, ref S[699]), ref S[700]) - J.Zn(J.Get(self, N.lake, ref S[701]), ref S[702]))) < (J.Gn(J.Get(self, N.lake, ref S[703]), N.r, ref S[704]) + 6d))) { double fx_221 = Lib.Sin(J.Gn(pl_210, N.yaw, ref S[705]));
 double fz_222 = Lib.Cos(J.Gn(pl_210, N.yaw, ref S[706]));
-{ Arr t55 = (kept225 ??= J.It(J.A(3.4d, 4.6d, 5.8d))); for (int it55 = 0; it55 < t55.n; it55++) { Val k_223 = t55.a[it55];
+{ Arr t55 = (kept226 ??= J.It(J.A(3.4d, 4.6d, 5.8d))); for (int it55 = 0; it55 < t55.n; it55++) { Val k_223 = t55.a[it55];
 { double x_224 = default(double);
 double z_225 = default(double);
 x_224 = (J.Xn(J.Get(pl_210, N.pos, ref S[707]), ref S[708]) + (fx_221 * J.N(k_223)));

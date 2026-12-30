@@ -26,7 +26,7 @@ public static Val SPEED_17;
 public static Val VOICE_18;
 public static Val LETTER_19;
 public static readonly Cls Toll_20 = new Cls("Toll");
-static Arr kept284;
+static Arr kept285;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_14 = default(Val); YEARS_15 = default(double); K_16 = default(double); SPEED_17 = default(Val); VOICE_18 = default(Val); LETTER_19 = default(Val); }
@@ -89,7 +89,7 @@ Val d_25 = J.Set(self, N.drum, ref S[25], (Val)new Three.Group());
 Val stand_26 = lv_22((Val)new Three.Group());
 _ = J.M(J.Get(stand_26, N.position, ref S[26]), N.copy, ref S[27], c_24);
 _ = J.Set(J.Get(d_25, N.position, ref S[29]), N.y, ref S[30], 2.7d);
-{ Arr t7 = (kept284 ??= J.It(J.A((-1d), 1d))); for (int it7 = 0; it7 < t7.n; it7++) { Val s_31 = t7.a[it7];
+{ Arr t7 = (kept285 ??= J.It(J.A((-1d), 1d))); for (int it7 = 0; it7 < t7.n; it7++) { Val s_31 = t7.a[it7];
 { Val w_32 = M_clock.gearMesh_24(2d, 14d, 0.3d, brass_23);
 _ = J.Set(J.Get(w_32, N.position, ref S[32]), N.z, ref S[33], (J.N(s_31) * 1.1d));
 _ = J.M(d_25, N.add, ref S[34], w_32);

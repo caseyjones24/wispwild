@@ -44,7 +44,7 @@ public static Val turfM_19;
 public static Val colGeos_22;
 public static Val turfGeo_24;
 public static readonly Cls Spells_25 = new Cls("Spells");
-static Arr kept260;
+static Arr kept261;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_13 = default(Val); v3b_14 = default(Val); COOLDOWN_15 = default(Val); comboKeys_16 = default(Val); rockM_18 = default(Val); turfM_19 = default(Val); colGeos_22 = default(Val); turfGeo_24 = default(Val); }
@@ -232,7 +232,7 @@ Val dir_96 = (J.T(t_93) ? J.M(J.M(J.M(t_93, N.clone, ref S[194]), N.sub, ref S[1
 Val spr_97 = M_fx.spellOrb_26((evo_90 ? 16765024d : 16752704d), (evo_90 ? 2.4d : 1.8d));
 _ = J.M(J.Get(G_88, N.scene, ref S[200]), N.add, ref S[201], spr_97);
 _ = J.M(J.Get(self, N.bolts, ref S[202]), N.push, ref S[203], J.O(L4, from_95, J.M(J.M(dir_96, N.clone, ref S[204]), N.multiplyScalar, ref S[205], 34d), 1.4d, spr_97));
-if (evo_90) { { Arr t32 = (kept260 ??= J.It(J.A((-0.16d), 0.16d))); for (int it32 = 0; it32 < t32.n; it32++) { Val a_98 = t32.a[it32];
+if (evo_90) { { Arr t32 = (kept261 ??= J.It(J.A((-0.16d), 0.16d))); for (int it32 = 0; it32 < t32.n; it32++) { Val a_98 = t32.a[it32];
 { double c_99 = Lib.Cos(J.N(a_98));
 double sn_100 = Lib.Sin(J.N(a_98));
 Val d_101 = J.M((Val)new Three.Vector3(((J.Xn(dir_96, ref S[206]) * c_99) - (J.Zn(dir_96, ref S[207]) * sn_100)), J.Y(dir_96, ref S[208]), ((J.Xn(dir_96, ref S[209]) * sn_100) + (J.Zn(dir_96, ref S[210]) * c_99))), N.normalize, ref S[211]);

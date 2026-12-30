@@ -20,9 +20,9 @@ public static double N_14;
 public static double LIGHTS_15;
 public static Val COLS_18;
 public static readonly Cls Fleet_19 = new Cls("Fleet");
-static Arr kept110;
 static Arr kept111;
 static Arr kept112;
+static Arr kept113;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_13 = default(Val); N_14 = default(double); LIGHTS_15 = default(double); COLS_18 = default(Val); }
@@ -78,11 +78,11 @@ _ = J.M(s_25, N.add, ref S[24], M_beasts.egg_8(1.25d, 0.95d, 3d, J.F1((_5, q_39)
 }
 return default(Val);
 }), 18d, default(Val)), 9067064d, J.A(0d, 0.2d, 0d));
-{ Arr t2 = (kept110 ??= J.It(J.A(J.A((-0.8d), (-1d)), J.A(0.8d, (-1d)), J.A((-0.8d), 1d), J.A(0.8d, 1d)))); for (int it2 = 0; it2 < t2.n; it2++) { Val x_40 = J.At(t2.a[it2], 0d);
+{ Arr t2 = (kept111 ??= J.It(J.A(J.A((-0.8d), (-1d)), J.A(0.8d, (-1d)), J.A((-0.8d), 1d), J.A(0.8d, 1d)))); for (int it2 = 0; it2 < t2.n; it2++) { Val x_40 = J.At(t2.a[it2], 0d);
 Val z_41 = J.At(t2.a[it2], 1d);
 { _ = J.M(s_25, N.add, ref S[28], M_beasts.tube_10(J.A(J.A(x_40, 0.2d, (J.N(z_41) * 1.4d)), J.A((J.N(x_40) * 0.9d), 1.9d, (J.N(z_41) * 0.9d)), J.A((J.N(x_40) * 0.8d), 3.6d, (J.N(z_41) * 0.5d))), J.A(0.05d, 0.04d, 0.04d), 5d, 0d, default(Val)), 12099696d);
 } } }
-{ Arr t3 = (kept111 ??= J.It(J.A((-1.2d), 0d, 1.2d))); for (int it3 = 0; it3 < t3.n; it3++) { Val z_42 = t3.a[it3];
+{ Arr t3 = (kept112 ??= J.It(J.A((-1.2d), 0d, 1.2d))); for (int it3 = 0; it3 < t3.n; it3++) { Val z_42 = t3.a[it3];
 { _ = J.M(s_25, N.add, ref S[29], M_beasts.egg_8(0.32d, 0.5d, 0.3d, Val.Null, 8d, default(Val)), 4864576d, J.A((J.N(z_42) * 0.2d), 0.65d, z_42));
 } } }
 Val geo_28 = J.Get(J.M(s_25, N.mesh, ref S[30], (Val)new Three.MeshBasicMaterial(), (Val)new Three.Group()), N.geometry, ref S[31]);
@@ -123,7 +123,7 @@ _ = J.M(J.Get(J.Get(e_31, N.g, ref S[84]), N.scale, ref S[85]), N.setScalar, ref
 _ = J.Set(J.Get(J.Get(e_31, N.g, ref S[89]), N.position, ref S[90]), N.y, ref S[91], 3d);
 _ = J.M(L_29, N.add, ref S[92], J.Get(e_31, N.g, ref S[93]));
 Val ro_32 = J.New((Val)M_beasts.Sculpt_13);
-{ Arr t11 = (kept112 ??= J.It(J.A(J.A((-1.9d), 3d), J.A(1.9d, 3d), J.A((-1.9d), (-3d)), J.A(1.9d, (-3d))))); for (int it11 = 0; it11 < t11.n; it11++) { Val x_48 = J.At(t11.a[it11], 0d);
+{ Arr t11 = (kept113 ??= J.It(J.A(J.A((-1.9d), 3d), J.A(1.9d, 3d), J.A((-1.9d), (-3d)), J.A(1.9d, (-3d))))); for (int it11 = 0; it11 < t11.n; it11++) { Val x_48 = J.At(t11.a[it11], 0d);
 Val z_49 = J.At(t11.a[it11], 1d);
 { _ = J.M(ro_32, N.add, ref S[94], M_beasts.tube_10(J.A(J.A(x_48, 0.8d, z_49), J.A((J.N(x_48) * 0.8d), 5d, (J.N(z_49) * 0.6d)), J.A((J.N(x_48) * 0.68d), 9.2d, (J.N(z_49) * 0.4d))), J.A(0.07d, 0.06d, 0.06d), 6d, 0d, default(Val)), 14205072d);
 } } }
