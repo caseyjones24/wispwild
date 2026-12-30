@@ -54,7 +54,7 @@ Triangles, main view, standing at the start of each isle: Low 137-357k, Medium 2
 
 ## The one road (read `docs/the-story.md` and `docs/one-road-plan.md` first)
 
-The owner said the end goal was not obvious, that 200 sun shards of which you needed 40 made no sense, and that getting one should be a big deal. The story was rewritten with them and approved. Step 1 of the plan is built: the opening, Emberfall and Highwick. The later places still have their old story text until their own step. Where the notes above speak of shards, `SUN_GATE`, "a prize and a shard" or missions that pay shards, they are history.
+The owner said the end goal was not obvious, that 200 sun shards of which you needed 40 made no sense, and that getting one should be a big deal. The story was rewritten with them and approved. All six steps of the plan are built: the story runs from the opening to the last morning. Where the notes above speak of shards, `SUN_GATE`, "a prize and a shard" or missions that pay shards, they are history.
 
 - **Fourteen pieces, all needed**, one per main place (`PIECES` in `src/road.js`, `G.road`, state key `road`). A place gives its piece in its big moment, through a flag its own module sets (`has(s)`). Jobs, favours, dungeons and feats still exist and still go through `G.missions.win`, but they never give a piece. A save from before keeps the pieces its hearts stand for (`road.had`) and its shards became motes.
 - `Road.gain()` is the moment (the piece over the hero, the title below, "n of 14"); you carry it home and it goes up into the lighthouse (`place`, `placing`, `waiting()`), whose light grows. `sunIcon(n)` draws the count. The broken sun in the sky (`backdrop.js`) has the same number of pieces. URL `shards=N` adds N test pieces; `awake=1&gain=1` plays the moment you get Emberfall's.
@@ -62,7 +62,13 @@ The owner said the end goal was not obvious, that 200 sun shards of which you ne
 - `src/opening.js` (`G.opening`): the opening. It plays for a new journey, and once for an older save (`road.said.dawn`), which then goes back to where it was. Holding B skips. `intro=1` plays it even with `autostart=1`. `src/cottage.js` is the shape of the cottages, Sable's (`SableHouse`) and Highwick's.
 - One scene that stops play per place, under a minute, skippable; everything else is said while you move (`ui.call`).
 - `node tools/opentest.js` (`ONLY=a|b|c|d`, `SHOTS=<dir>`, `FROM=<seconds>` for pictures from later in the opening).
-- Next steps are in the plan: one arm of the giant as a rough test for the owner, then Mistmere to Hollin End. Do not start a step before the owner likes the one before.
+- **The order of the road**: Emberfall, Highwick, Mistmere, the Lantern Sea, Galecrest, the Long Downs, Duskmoor, Hollin End, Hushpeak (the Hush runs, then falls, and you jump after it: `src/fall.js`), then home. Nine pieces in the lighthouse and Sable makes supper.
+- **The night she came** (`src/loss.js`, `G.loss`, state `loss`): supper, the rocket, the party at Morrow Fair (the tenth piece), the run home while the lamps go out. Lark takes every piece, three wisps and Sable. `loss.gone()` is true from then until the end; `G.loss.gloom` darkens the sky.
+- **The Cold Road** (`src/cold.js`, `G.cold`): Cinderglass (`street.js`), Rimehollow (`flamerun.js`, Brannoch and Isa), Clockroot (`toll.js`), Tidewell (`deep.js`, Orrin). Each gives a piece and a wisp back, stronger; `stalker.js` is Lark hunting you. `letters.js` has all forty-one letters; the ones for other worlds lie by their heartstones. Test: `tools/coldtest.js` a to i. URL `cold=N`: 1 only Ember, 2 to 5 as if that many of the four worlds were done.
+- **The end** (`src/dawn.js`, `G.dawn`, state `dawn` { at, no, m, done }): twelve checkpoints (listed at the top of the file), each part a module of its own: `reach.js` the crossing, `giant.js`, `drop.js`, `allhands.js` with `fleet.js`, `dive.js`, `yard.js` the duel and Ember's goodbye, `morning.js`. The ship at home takes you back to the checkpoint you reached. A part may define `still` (nobody moves), `next`, `again` (after a faint), `gloom`, `cast(kind)` (return true to swallow a spell). Test: `tools/dawntest.js` a to k; `T.at(k, m)` in it starts checkpoint k. Ember's goodbye waits for a button for as long as the player likes: never make it skippable or timed.
+- After the end Sable lives at the sun (breakfast heals you), Lark by the cottage, Orrin at home. The old ending (the Gloam in `src/sun.js`, `sunEnding()`) is only for saves that had already lost no wisps to Lark (`loss.S.old`); keep it working (`tools/storytest.js` c).
+- **Lark's lamps** stand on seven isles (`LAMPS` in `road.js`), and there is one Lark who moves to the next place with a piece (`where()`), says something there once (`BESIDE`), and is off the road once the supper has begun. Test: `tools/larktest.js`.
+- Triangles for the end, main view: 144-279k Low, 202-359k Medium.
 
 ## The story (read `STORY.md` before touching any text)
 
@@ -171,6 +177,8 @@ URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the ti
 | `shaders.js` | The asleep/awake colour effect (`patchLit`, shared uniforms `U`), sky, cloud sea, grass and water shaders |
 | `player.js` | Movement feel: constants at the top, jump, glide, dodge, platform riding, animation choice |
 | `hero.js` | The hero's look on the mage's bones (`HeroLook`): his stage and outfit, the staff and how it is held, the flame |
+| `dawn.js` and its parts | The end of the story, from the offer to the morning after (see "The one road") |
+| `loss.js`, `cold.js`, `letters.js` | The night Lark came, the four worlds after it, and her letters |
 | `road.js` | The fourteen pieces of the sun, the lighthouse that keeps them, Lark and the path lamps |
 | `opening.js`, `cottage.js` | The opening, and the cottages of Sable and Highwick |
 | `story.js` | The story: chapters, scenes, pages, what folk say later |

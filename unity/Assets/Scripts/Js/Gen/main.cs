@@ -2506,7 +2506,7 @@ _ = applyUpgrades_226();
 _ = growHome_228(false);
 if (J.T(J.M(params_169, N.get, ref S[3512], "shards"))) { _ = J.Set(s_807, N.road, ref S[3515], (Val)J.O0().Spread((J.T(out Val t364, J.Get(s_807, N.road, ref S[3513])) ? t364 : (Val)J.O0())).Put(N.test, J.N(J.M(params_169, N.get, ref S[3514], "shards"))));
 }
-_ = J.Set(G_203, N.road, ref S[3516], J.New((Val)M_road.Road_29, G_203));
+_ = J.Set(G_203, N.road, ref S[3516], J.New((Val)M_road.Road_31, G_203));
 if (J.T(J.M(params_169, N.get, ref S[3517], "gain"))) { _ = J.Delete(J.Get(J.Get(s_807, N.road, ref S[3518]), N.got, ref S[3519]), "main");
 _ = J.Set(J.Get(s_807, N.road, ref S[3521]), N.placed, ref S[3522], 0d);
 }

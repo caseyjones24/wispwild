@@ -50,7 +50,16 @@ export function chunk(r = 0.5, seed = 1) {
 }
 
 // where the path lamps stand: [isle, x, z] in the isle's own layout, and where Lark stands beside it
-const LAMPS = { main: () => P('main', 4.5, 41), wick: () => new THREE.Vector3(WICK.x + 7, 0, WICK.z + 70) };
+const by = (id, x, z, dx, dz) => { const p = P(id, x, z); p.x += dx; p.z += dz; return p; };
+const LAMPS = { main: () => P('main', 4.5, 41), wick: () => new THREE.Vector3(WICK.x + 7, 0, WICK.z + 70), mist: () => by('mist', -38, 0, 3.8, 3.9), reed: () => by('reed', -112, 5, 3.8, 3.9), gale: () => by('gale', 34, 0, -4.1, 3.7), down: () => by('down', 126, 6, -4.1, 3.7), dusk: () => by('dusk', 0, -35, 3.8, 3.9) };
+// what she says beside each lamp, the first time you talk to her there
+const BESIDE = {
+  mist: [['lark', 'The lake used to come right up to where you\'re standing. I had wet boots for years.', 'You look worn out. Sit down a minute. It\'s been gone this long, it can wait.']],
+  reed: [['lark', 'There are four boats still out there. I leave this one burning a little brighter than the others. Just in case.'], ['ember', 'Just in case what?'], ['lark', 'Just in case somebody\'s looking.']],
+  gale: [['lark', 'You hear that?'], ['ember', 'No.'], ['lark', 'Me neither. You used to have to shout up here. I never thought I\'d miss it.']],
+  down: [['lark', 'I\'ve put this lamp up four times. I come back in the morning and it\'s flat on the ground.', 'I think one of those hills has ears.'], ['ember', 'Hills don\'t have ears!'], ['lark', 'That\'s what I said.']],
+  dusk: [['lark', 'I don\'t like doing this one. You light it, and then you can see how much dark there is.', 'Are you sleeping all right? You don\'t look like you\'re sleeping.'], ['ember', 'I sleep in a pocket!'], ['lark', 'I was asking your friend.']],
+};
 const DOOR = 0.9; // which way the lighthouse door looks
 
 export class Road {
@@ -64,7 +73,7 @@ export class Road {
     this.piece = chunk(0.55, 3); this.piece.visible = false; G.scene.add(this.piece);
     this.beam = lightBeam(0xffd98a, 16, 0.8); this.beam.position.copy(this.door); this.beam.visible = false; this.beam.userData.level = 'home'; G.scene.add(this.beam);
     const iron = skin({ tex: 4 }); for (const id in LAMPS) this.lamps[id] = this.post(id, LAMPS[id](), iron); this.spare = this.lantern(iron); this.spare.visible = S.lantern === 2;
-    this.lark = {}; for (const id in LAMPS) { const L = this.lamps[id], pos = L.pos.clone().add(new THREE.Vector3(1.9, 0, 0.9)); pos.y = groundAt(pos.x, pos.z, pos.y + 4); const k = this.lark[id] = new Keeper('v-lark', pos, G.scene); k.col = colliders[colliders.length - 1]; k.model.userData.level = id; k.flame.g.userData.level = id; }
+    this.beside = {}; for (const id in LAMPS) { const L = this.lamps[id], pos = this.beside[id] = L.pos.clone().add(new THREE.Vector3(1.9, 0, 0.9)); pos.y = groundAt(pos.x, pos.z, pos.y + 4); } const lark = this.lark = new Keeper('v-lark', this.beside.main, G.scene); lark.col = colliders[colliders.length - 1];
     this.where();
   }
   // ----- the pieces -----
@@ -98,11 +107,11 @@ export class Road {
     s.add(lathe([[0.02, 0.34], [0.1, 0.26], [0.3, 0.1], [0.3, 0.06], [0.2, 0.05]], null, 8), D, [0.85, 2.92, 0]); s.add(lathe([[0.2, -0.5], [0.24, -0.46], [0.22, -0.4], [0.02, -0.4]], null, 8), D, [0.85, 2.92, 0]); for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785; s.add(tube([[0.85 + Math.cos(a) * 0.2, 2.5, Math.sin(a) * 0.2], [0.85 + Math.cos(a) * 0.25, 3, Math.sin(a) * 0.25]], [0.02, 0.02], 5), D); }
     const g = new THREE.Group(); s.mesh(iron, g); const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff0c0 })); lamp.scale.y = 1.35; lamp.position.set(0.85, 2.72, 0); g.add(lamp); const gl = glowSprite(0xffc46a, 3.4, 0.7); gl.position.copy(lamp.position); g.add(gl);
     g.position.copy(p); g.userData.level = id; this.G.scene.add(g); colliders.push({ x: p.x, z: p.z, r: 0.35, top: p.y + 3 });
-    const L = { pos: p, isle: id, lit: true, radius: 9, gl, heal: 0, kindle() {}, update() {}, beacon: { visible: false } }; this.G.allLamps.push(L); return L;
+    const L = { pos: p, isle: id, lit: true, radius: 9, gl, heal: 0, kindle() {}, update() {}, beacon: { visible: false }, lamp }; this.G.allLamps.push(L); return L;
   }
   spawnAt(id) { const L = this.lamps[id]; return L && this.S.rest[id] ? L.pos.clone().add(new THREE.Vector3(0.6, 0, 2.2)) : null; } // where you come round on this isle
   restStep(dt) {
-    const G = this.G, pl = G.player, L = this.lamps[G.level]; if (!L) return; L.gl.scale.setScalar(3.4 + Math.sin(this.t * 7) * 0.12); if (Math.hypot(pl.pos.x - L.pos.x, pl.pos.z - L.pos.z) > 3.6 || Math.abs(pl.pos.y - L.pos.y) > 3 || !pl.grounded) { L.heal = 0; return; }
+    const G = this.G, pl = G.player, L = this.lamps[G.level]; if (!L || !L.lit) return; L.gl.scale.setScalar(3.4 + Math.sin(this.t * 7) * 0.12); if (Math.hypot(pl.pos.x - L.pos.x, pl.pos.z - L.pos.z) > 3.6 || Math.abs(pl.pos.y - L.pos.y) > 3 || !pl.grounded) { L.heal = 0; return; }
     if (!this.S.rest[L.isle]) { this.S.rest[L.isle] = 1; sfx('spark'); G.hintOnce('lamp', 'Rest by a lamp to get your hearts back. If you faint, you\'ll wake up here.', 8); G.save(); }
     if (pl.hp < pl.maxHp && (L.heal += dt) > 1.3) { L.heal = 0; pl.hp += 1; sfx('chime'); burst(pl.pos.clone().setY(pl.pos.y + 1), { n: 14, color: 0xffd98a, speed: 2, life: 0.9, size: 0.3, up: 2 }); }
   }
@@ -112,16 +121,19 @@ export class Road {
   }
 
   // ----- Lark -----
-  where() { // on Emberfall until Highwick's long night is over, then there
-    const at = this.G.state.wick?.night ? 'wick' : 'main'; if (at === this.larkAt) return; this.larkAt = at; for (const id in this.lark) { const k = this.lark[id], on = id === at, i = colliders.indexOf(k.col); k.model.visible = on; k.flame.g.visible = on; if (on && i < 0) colliders.push(k.col); if (!on && i >= 0) colliders.splice(i, 1); }
+  where() { // always a few lamps ahead of you: on Emberfall until Highwick's long night is over, then at the next place with a piece in it; once the supper has begun she is off the road
+    const s = this.G.state, dark = !!this.G.loss?.gone(); if (dark !== this.dark) { this.dark = dark; for (const id in this.lamps) { const L = this.lamps[id]; L.lit = !dark; L.gl.visible = !dark; L.lamp.visible = !dark; } }
+    const at = s.sunEnd || s.loss?.party || s.loss?.done ? '' : !s.wick?.night ? 'main' : !this.S.lantern && !s.heart2 ? 'wick' : ['mist', 'reed', 'gale', 'down'].find((id) => !hasPiece(s, PIECES.find((q) => q.id === id))) || 'dusk'; if (at === this.larkAt) return; this.larkAt = at;
+    const k = this.lark, i = colliders.indexOf(k.col); if (i >= 0) colliders.splice(i, 1); k.model.visible = k.flame.g.visible = !!at; if (!at) return; const p = this.beside[at]; k.pos.copy(p); k.model.position.copy(p); k.met = false; k.col.x = p.x; k.col.z = p.z; k.col.top = p.y + 2; colliders.push(k.col); for (const o of [k.model, k.flame.g]) { o.userData.level = at; placeNew(o); }
   }
-  larkPos() { return this.lark[this.larkAt].pos; }
+  larkPos() { return this.lark.pos; }
   talk() {
     const G = this.G, S = this.S, D = S.said, say = (list, done) => G.story.scene(list, done), n = D.lark = (D.lark || 0) + 1;
-    if (this.larkAt === 'wick' && !S.lantern) return say([['lark', 'There you are. You held off the whole dark with one bonfire. I\'d have paid to see that.'], ['ember', 'We\'re keeping the pieces in the lighthouse! All of them!'], ['lark', 'Are you? Then you\'ll want a good lantern up there. I\'ve got a spare.', 'It\'s an old one, but it\'s never gone out on me.']], () => { S.lantern = 1; sfx('wisp'); G.ui.objective('Hang Lark\'s lantern in the lighthouse at home', 9); G.save(); });
+    if (this.larkAt !== 'main' && !S.lantern && G.state.wick?.night) return say([['lark', 'There you are. You held off the whole dark with one bonfire. I\'d have paid to see that.'], ['ember', 'We\'re keeping the pieces in the lighthouse! All of them!'], ['lark', 'Are you? Then you\'ll want a good lantern up there. I\'ve got a spare.', 'It\'s an old one, but it\'s never gone out on me.']], () => { S.lantern = 1; sfx('wisp'); G.ui.objective('Hang Lark\'s lantern in the lighthouse at home', 9); G.save(); });
     if (n === 1) return say([['lark', 'You\'re new. I know everybody on this road.', 'I\'m Lark. I do the lamps. Somebody has to.', 'Sit by one when you\'re tired. It\'ll put you right.', 'How are you, though?'], ['ember', 'We\'re great!'], ['lark', 'I was asking your friend.']]);
     if (n === 2) return say([['ember', 'What happened to your hand?'], ['lark', 'This? Old burn. I\'m terrible with stoves.']]);
-    const more = this.larkAt === 'wick' ? ['Agnes tried to give me a pie. I said I\'d just eaten.', 'I\'ll be a few lamps ahead of you, most likely. I walk faster than I look.', 'How\'s Bram? Did he ever turn around?'] : ['This one was out for a year before anybody told me. Imagine that. A whole year, and everybody just walked past it in the dark.', 'If you see a lamp that\'s lit, that was me. If you see one that isn\'t, I\'m getting to it.', 'You\'ve got straw in your hair. No, other side.'];
+    const b = BESIDE[this.larkAt]; if (b && !D['lk' + this.larkAt]) { D['lk' + this.larkAt] = 1; G.save(); return say(b); }
+    const more = this.larkAt !== 'main' ? ['Agnes tried to give me a pie. I said I\'d just eaten.', 'I\'ll be a few lamps ahead of you, most likely. I walk faster than I look.', 'How\'s Bram? Did he ever turn around?'] : ['This one was out for a year before anybody told me. Imagine that. A whole year, and everybody just walked past it in the dark.', 'If you see a lamp that\'s lit, that was me. If you see one that isn\'t, I\'m getting to it.', 'You\'ve got straw in your hair. No, other side.'];
     G.ui.say('Lark, the lamplighter', [more[n % 3]]);
   }
 
@@ -158,7 +170,7 @@ export class Road {
   }
   after() { const q = this.G.atlas.next(); if (q) this.G.ui.objective(q.t, 12); }
   update(dt) {
-    this.t += dt; const G = this.G, s = G.state, p = G.player.pos; this.where(); this.lark[this.larkAt].update(dt, G);
+    this.t += dt; const G = this.G, s = G.state, p = G.player.pos; this.where(); if (this.larkAt === G.level) this.lark.update(dt, G);
     if (this.placing) { this.piece.userData.rock.rotation.y += dt * 2.4; this.placeStep(dt); return; }
     if (this.show > 0) { this.show -= dt; const k = Math.min(1, (4.2 - this.show) * 2); this.piece.position.set(p.x, p.y + 2.2 + k * 0.75 + Math.sin(this.t * 2) * 0.06, p.z); this.piece.scale.setScalar(k * 1.15); this.piece.userData.rock.rotation.y += dt * 1.5; if (Math.random() < dt * 24) spawn(this.piece.position, { x: (Math.random() - 0.5) * 2, y: 1, z: (Math.random() - 0.5) * 2 }, { color: 0xffd98a, life: 0.9, size: 0.3 });
       if (this.show <= 0) { this.piece.visible = false; for (const k in G.wisps) if (G.wisps[k].friend) G.wisps[k].obj.visible = true; G.ui.objective(this.first ? 'Take it home to Sable' : 'Take it home to the lighthouse', 10); this.first = false; } return; }
