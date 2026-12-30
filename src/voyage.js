@@ -118,7 +118,7 @@ export class Voyage {
 
   interact(pl) {
     if (!this.ship.visible || this.travel || this.map) return null;
-    if (this.helmPos().distanceTo(pl) < 2.6) return { html: '<span class="btn x">X</span> Take the helm', act: () => { if (!G.deep?.wheel()) this.openMap(); } };
+    if (this.helmPos().distanceTo(pl) < 2.6) return { html: '<span class="btn x">X</span> Take the helm', act: () => { if (!this.G.deep?.wheel()) this.openMap(); } };
     return null;
   }
 
