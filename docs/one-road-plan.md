@@ -68,10 +68,23 @@ The other 22 stay in the game as places to explore, and none of them is needed t
 
 I said about six sailing worlds before. I cut it to four because you want the big worlds to be the focus, and I'd rather have four great ones than six decent ones. They need the most new work: each has to grow to the size of the big lands, with its own people, something to ride and a proper story.
 
+## The pieces of the sun
+
+**There are 14, and you need all 14.** One in each main place. There are no small shards any more, and no spares.
+
+You only get one for finishing the big job in a place, and it should be the best moment there:
+
+- You see it long before you reach it: a burning chunk of the sun, as big as you are.
+- When you free it, everything stops. Light rushes out over the land and the colour comes back.
+- The people come out to see it.
+- Then you watch it fly up and lock into the broken sun, and the whole sky gets brighter. It stays that way.
+- No two happen the same way. One you ride out on a flood, one you ring loose, one you win in a storm.
+
 ## The tasks
 
-- **Main tasks:** each one has to get you closer to the piece, and somebody tells you how. If I can't say why it helps the sun in one sentence, it stops being a main task.
-- **Side tasks:** these help people. They still give small shards, which make the sun a little brighter, but you never need them to finish.
+- **Main tasks:** each one gets you closer to the piece, and somebody tells you how. If I can't say why it helps the sun in one sentence, it stops being a main task.
+- **Side tasks:** far fewer. The copied ones that show up on every island (eight tokens, three stones, the same ring races) go. The ones with a person and a story stay.
+- **Side tasks never give a piece of the sun.** They give something you can use or see: a new move or charm, more health, something to ride, a hat, or a new neighbour at home.
 
 ## People carry over
 
@@ -81,11 +94,11 @@ I said about six sailing worlds before. I cut it to four because you want the bi
 
 ## Your save
 
-Kept. Any island you've already woken counts as a piece found. The opening will play once for you, so you get to see it.
+Kept. Any island you've already woken counts as a piece found. The small shards you've collected turn into motes, so they aren't wasted. The opening will play once for you, so you get to see it.
 
 ## The order I'd build it
 
-1. **The opening, the broken sun in the sky, the counter, and the first ten places joined into one story.** This fixes what you feel now. It goes on your Xbox as soon as it works.
+1. **The opening, the broken sun in the sky, the 14 pieces and their big moments, fewer side tasks, and the first ten places joined into one story.** This fixes what you feel now. It goes on your Xbox as soon as it works.
 2. **Polish those ten**: play them through, fix what's confusing or too easy, shorten the loading.
 3. **Build up the four sailing worlds**, one at a time, each sent to you when it's done.
 4. **The ending**, with the people you helped in it.
