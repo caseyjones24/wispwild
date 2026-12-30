@@ -152,7 +152,7 @@ export class Voyage {
   }
   closeMap() { const M = this.mapData; M.panel.style.display = 'none'; M.top.style.display = 'none'; this.G.mapView = null; this.G.ui.showHud(true); this.map = null; }
   drawPanel() {
-    if (this.map.sel < 0) { const n = this.G.missions?.count() || 0; // the sun itself: always on the map, the end of the road
+    if (this.map.sel < 0) { const n = this.G.missions?.found() || 0; // the sun itself: always on the map, the end of the road
       const here = worldOf(this.G.region) === 'sun', sent = this.G.story.gateOpen(), open = n >= SUN_GATE && sent, done = this.G.state.sunEnd, act = here ? 'You are here &nbsp;&nbsp; ' : open ? '<span class="btn a">A</span> Sail into the sun &nbsp;&nbsp; ' : '';
       this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">The Sun</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 1vh">${done ? 'Burning brightly. Somebody\'s up there looking after the lamps.' : this.G.story.S.told >= 2 ? 'What\'s left of it. Something is still up there, holding on.' : 'It broke three years ago. Orrin sailed there just before, and the ship came home empty.'}</div><div style="font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh">${open ? 'The gate is open' : n >= SUN_GATE ? 'That\'s all fourteen pieces. Talk to Sable before you go' : `Its gate opens when you have all ${SUN_GATE} pieces &nbsp;&middot;&nbsp; you have ${n}`}</div><div style="font:2.4vh sans-serif">${act}<span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`; return; }
     const w = WORLDS[this.map.sel], here = w.id === worldOf(this.G.region), k = this.known(w);
@@ -171,7 +171,7 @@ export class Voyage {
     const want = cur.g.position.clone().multiplyScalar(0.85), wantCam = want.clone().add(v3.set(0, 26, 44)).lerp(new THREE.Vector3(0, 90, 120), 0.35);
     const k = Math.min(1, dt * 3); M.look.lerp(want, k); M.camPos.lerp(wantCam, k); M.cam.position.copy(M.camPos); M.cam.lookAt(M.look);
     if (input.pressed.back || input.pressed.pause) { this.closeMap(); sfx('ui'); return; }
-    if ((input.pressed.jump || input.pressed.confirm || input.pressed.interact) && m.sel < 0 && (this.G.missions?.count() || 0) >= SUN_GATE && this.G.story.gateOpen() && worldOf(this.G.region) !== 'sun') { this.closeMap(); this.sail(SUN_W); return; }
+    if ((input.pressed.jump || input.pressed.confirm || input.pressed.interact) && m.sel < 0 && (this.G.missions?.found() || 0) >= SUN_GATE && this.G.story.gateOpen() && worldOf(this.G.region) !== 'sun') { this.closeMap(); this.sail(SUN_W); return; }
     if ((input.pressed.jump || input.pressed.confirm || input.pressed.interact) && m.sel >= 0 && this.known(cur.w) && cur.w.id !== worldOf(this.G.region)) { this.closeMap(); this.sail(cur.w); }
   }
 

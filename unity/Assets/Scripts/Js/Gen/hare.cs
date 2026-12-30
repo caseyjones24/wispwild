@@ -283,7 +283,7 @@ _ = J.Set(pl_112, N.airT, ref S[352], 0d);
 _ = J.Set(self, N.seat, ref S[355], J.M(J.Get(pl_112, N.pos, ref S[353]), N.clone, ref S[354]));
 if (!J.Eq(J.Get(pl_112, N.yaw, ref S[356]), default(Val))) { _ = J.Set(pl_112, N.yaw, ref S[358], J.Get(self, N.yaw, ref S[357]));
 }
-_ = J.M(pl_112, N.ridePose, ref S[359], dt_108, G_111, (J.N(J.Get(self, N.roll, ref S[360])) * 0.6d), ((-J.Gn(self, N.pitch, ref S[361])) * 0.5d));
+_ = J.M(pl_112, N.ridePose, ref S[359], dt_108, G_111, (J.N(J.Get(self, N.roll, ref S[360])) * 0.6d), ((-J.N(J.Get(self, N.pitch, ref S[361]))) * 0.5d));
 _ = J.Set(pl_112, N.grounded, ref S[362], false);
 _ = J.Set(pl_112, N.standingOn, ref S[363], Val.Null);
 return default(Val);
@@ -324,7 +324,7 @@ run_124 = Lib.Min(1d, (J.N(J.Get(self, N.sp, ref S[432])) / 14d));
 _ = J.Set(self, N.f, ref S[435], J.Add(J.Get(self, N.f, ref S[433]), (Val)((J.N(dt_117) * (4d + (J.N(J.Get(self, N.sp, ref S[434])) * 0.42d))))));
 double beat_125 = Lib.Sin(J.N(J.Get(self, N.f, ref S[436])));
 double sl_126 = (J.T(J.Get(self, N.air, ref S[437])) ? Lib.Atan2(J.N(J.Get(self, N.vy, ref S[438])), Lib.Max(8d, J.N(J.Get(self, N.sp, ref S[439])))) : Math.Atan(J.N(J.M(self, N.slope, ref S[440]))));
-_ = J.Set(self, N.pitch, ref S[444], (J.Gn(self, N.pitch, ref S[441]) + (((-sl_126) - J.Gn(self, N.pitch, ref S[442])) * Lib.Min(1d, (J.N(dt_117) * (J.T(J.Get(self, N.air, ref S[443])) ? 5d : 11d))))));
+_ = J.Set(self, N.pitch, ref S[444], J.Add(J.Get(self, N.pitch, ref S[441]), (Val)((((-sl_126) - J.N(J.Get(self, N.pitch, ref S[442]))) * Lib.Min(1d, (J.N(dt_117) * (J.T(J.Get(self, N.air, ref S[443])) ? 5d : 11d)))))));
 _ = J.Set(self, N.bob, ref S[445], (gal_123 ? ((Lib.Max(0d, beat_125) * 0.35d) * run_124) : 0d));
 double low_127 = (J.T(J.Get(self, N.asleep, ref S[446])) ? 0.62d : (J.N(J.Get(self, N.hold, ref S[447])) * 0.3d));
 _ = J.M(J.Get(J.Get(S_121, N.g, ref S[448]), N.position, ref S[449]), N.copy, ref S[450], p_120);
@@ -340,7 +340,7 @@ back_128 = (J.T(J.Get(self, N.asleep, ref S[484])) ? 1.45d : Lib.Min(1.35d, ((0.
 _ = J.M(J.Get(S_121, N.ears, ref S[487]), N.forEach, ref S[488], J.F2((_11, e_134, i_135) => { _ = J.Set(J.Tmp(out Val t22, J.Get(e_134, N.rotation, ref S[489])), N.x, ref S[496], (J.Xn(t22, ref S[490]) + ((((-back_128) + (Lib.Sin(((J.N(J.Get(self, N.t, ref S[491])) * (3d + (J.N(J.Get(self, N.sp, ref S[492])) * 0.3d))) + (J.N(i_135) * 1.7d))) * (0.05d + (J.N(J.Get(self, N.sp, ref S[493])) * 0.004d)))) - J.Xn(J.Get(e_134, N.rotation, ref S[494]), ref S[495])) * Lib.Min(1d, (J.N(dt_117) * 6d)))));
 return default(Val);
 }));
-_ = J.Set(J.Get(J.Get(S_121, N.head, ref S[502]), N.rotation, ref S[503]), N.x, ref S[504], (((-J.Gn(self, N.pitch, ref S[499])) * 0.45d) + (J.T(J.Get(self, N.asleep, ref S[500])) ? 0.45d : (Lib.Sin((J.N(J.Get(self, N.t, ref S[501])) * 1.3d)) * 0.05d))));
+_ = J.Set(J.Get(J.Get(S_121, N.head, ref S[502]), N.rotation, ref S[503]), N.x, ref S[504], (((-J.N(J.Get(self, N.pitch, ref S[499]))) * 0.45d) + (J.T(J.Get(self, N.asleep, ref S[500])) ? 0.45d : (Lib.Sin((J.N(J.Get(self, N.t, ref S[501])) * 1.3d)) * 0.05d))));
 _ = J.Set(J.Get(J.Get(S_121, N.head, ref S[516]), N.rotation, ref S[517]), N.y, ref S[518], (((!J.T(J.Get(self, N.on, ref S[507])) && !J.T(J.Get(self, N.asleep, ref S[508]))) && (d_122 < 14d)) ? Lib.Max((-0.8d), Lib.Min(0.8d, wrap_18((Lib.Atan2((J.Xn(J.Get(pl_119, N.pos, ref S[509]), ref S[510]) - J.Xn(p_120, ref S[511])), (J.Zn(J.Get(pl_119, N.pos, ref S[512]), ref S[513]) - J.Zn(p_120, ref S[514]))) - J.Gn(self, N.yaw, ref S[515]))))) : 0d));
 if ((((J.T(J.Get(self, N.on, ref S[519])) && !J.T(J.Get(self, N.air, ref S[520]))) && (J.N(J.Get(self, N.sp, ref S[522])) > 20d)) && (Lib.Random() < (J.N(dt_117) * J.N(J.Get(self, N.sp, ref S[524])))))) { _ = M_fx.spawn_19(J.M(v_17, N.set, ref S[525], J.X(p_120, ref S[526]), (J.Yn(p_120, ref S[527]) + 0.2d), J.Z(p_120, ref S[528])), J.O(L0, ((Lib.Random() - 0.5d) * 5d), 2.5d, ((Lib.Random() - 0.5d) * 5d)), J.O(L1, 14215328d, 0.5d, 0.4d));
 }

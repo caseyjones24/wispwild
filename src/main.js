@@ -102,6 +102,7 @@ import { Peal } from './peal.js';
 import { Glim } from './glim.js';
 import { Hush } from './hush.js';
 import { Lands } from './lands.js';
+import { Loss } from './loss.js';
 import { Kin } from './kin.js';
 import { showLevel, levelFor, lookOf, LOOK, placeNew } from './levels.js';
 
@@ -274,6 +275,7 @@ function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.state));
 function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.wisps) Object.assign(G.state, s); } catch (e) { /* fresh start */ } }
 
 // ---------- camera ----------
+G.turnCamera = (yaw, pitch = 0.2) => { cam.yaw = yaw; cam.pitch = pitch; }; // which way it looks; call snapCamera after
 G.snapCamera = () => updateCamera(0, true);
 const cam = window.__cam = { yaw: 0, pitch: 0.29, dist: 8.0, target: new THREE.Vector3(), idle: 0, distNow: 8.0 };
 const camPos = new THREE.Vector3(), CAM_MIN = 5, THIN = 1.9;
@@ -331,7 +333,7 @@ function respawn(full) {
   pl.iframes = 1.5; updateCamera(0, true);
 }
 G.join = (kind) => { if (!G.state.wisps.includes(kind)) G.state.wisps.push(kind); slotWisps(); }; // a wisp comes along, with no fuss made
-G.levelOf = (id) => levelFor(id); G.lightUp = () => applyLighthouse(false);
+G.slotWisps = () => slotWisps(); G.levelOf = (id) => levelFor(id); G.lightUp = () => applyLighthouse(false);
 function slotWisps() {
   const s = G.state; if (s.slot1 && !s.wisps.includes(s.slot1)) s.slot1 = null; if (s.slot2 && !s.wisps.includes(s.slot2)) s.slot2 = null;
   if (!s.slot1) s.slot1 = s.wisps.find((w) => w !== s.slot2) || null; if (!s.slot2) s.slot2 = s.wisps.find((w) => w !== s.slot1) || null;
@@ -358,6 +360,9 @@ function keeperLines() {
   if (!s.wisps.length) return [['You\'re awake! Oh, thank goodness. That\'s three years, you know. I put a blanket on you when it snowed.', 'We haven\'t had a morning since the sun broke. The pieces came down all over the islands. If we got them back, I think we could mend it.', 'There\'s one up that tower on Emberfall. Take Ember with you. That\'s Ember, over there. It\'s been wanting to meet you for nine days.']];
   if (G.road.waiting() > 0) { const first = !s.lighthouse, n = G.road.count(), last = n >= G.missions.gate; return [first ? ['Is that it? Can I hold it? No, better not. My hands are shaking.', 'I know where it goes. Come on.'] : last ? ['That\'s the last one. That\'s all of them.', 'Go on, then. You do it.'] : [[`That's ${n}! Come on, let's get it up there with the rest.`, 'Another one! Careful, careful. Up it goes.', 'Look at you. You\'ve got straw on you. Come on, let\'s put it with the others.'][n % 3]], () => G.road.place(() => { if (first) ui.say('Sable, keeper of the lantern', ['You can see it from everywhere, now. Anybody who looks up will know somebody\'s home.', 'Thirteen more. That\'s not so many. That\'s fewer than fourteen.'], () => G.road.after()); else G.road.after(); })]; }
   if (s.sparkTier < SPARK_REWARDS.length && Object.keys(s.sparks).length >= SPARK_REWARDS[s.sparkTier][0]) { const r = SPARK_REWARDS[s.sparkTier]; return [[r[1], `They brought you something. ${r[2]}.`], () => { s.sparkTier++; r[3](s); applyUpgrades(); sfx('wisp'); ui.banner('the sparklings thank you', r[2].split(':')[0], r[2].split(':')[1] || ''); save(); }]; }
+  if (G.loss.canSup()) return [['There you are. That\'s nine of them up there now. Come and sit down before you fall down.', 'I\'ve made soup.'], () => G.loss.supper()];
+  if (s.heart3 && G.loss.due()) return [['You go on ahead. I\'ll be along when I\'ve found my good hat.']];
+  if (s.heart3 && !G.loss.S.done) { const q = G.road.next(); return [['Half the sky lit up last night. I was so proud I burned the toast.', q ? `There\'s still a piece at ${q.name}. Come home when you\'ve got it, and I\'ll make us a real supper.` : 'Go and get cleaned up. Supper\'s nearly ready.']]; }
   if (s.wonders?.cinder && !s.ship) return [['So you saw it through the telescope? A whole world made of fire, just hanging there? Orrin always swore it was real, and I never believed a word of it.', 'Then it\'s time I showed you something. There\'s a ship under that big sheet off the west cliff. It\'s Orrin\'s ship, the Wayfarer.', 'It sailed home on its own, the same day the sun broke. There was nobody on board, and the kettle was still warm.', 'The ship remembers the way Orrin went. I\'ve always been too scared to follow. But I think you could.'], () => { s.ship = 1; G.voyage.reveal(false); save(); }];
   if (G.story.ready()) return null; // a chapter ends: the scene is in story.js
   if (s.sunEnd) return [['Good morning.', 'I say that to everyone now. I even say it to the lantern.', 'The roof\'s still leaking, by the way. Whenever you get a minute.']];
@@ -421,7 +426,10 @@ function solarFinale() {
   ui.objective('Sail home and talk to Sable', 14); save();
 }
 // What the Hush says as it goes: the end of the first chapter
-function hushGoes() { ui.say('What is left of the Hush', ['I was only told to keep it safe.', 'Now you\'ve let it all out. It\'ll get used up, and there won\'t be any left.', 'I\'m only a hand. Somebody is going to want to know what happened to their hand.'], () => ui.objective('Ride the ferry stone home and tell Sable', 14)); }
+function hushGoes() {
+  const q = G.hush.hand?.position; if (q) { const pl = G.player.pos, d = new THREE.Vector3(pl.x - q.x, 0, pl.z - q.z); if (d.lengthSq() < 1) d.set(0, 0, 1); d.normalize(); G.camView = { pos: q.clone().addScaledVector(d, 5).add(new THREE.Vector3(-d.z * 2, 3, d.x * 2)), at: q.clone().setY(q.y + 0.3), fov: 40 }; }
+  ui.say('What\'s left of the Hush', ['I\'m just the hand.', 'She said, "Fetch."'], () => { G.camView = null; ui.call('Ember', 'She? Who\'s she?', 4); ui.objective('Take the piece home to Sable', 14); });
+}
 
 // What Sable gives when enough sparklings are home: [count needed, what Sable says, reward text, what it does]
 const SPARK_REWARDS = [
@@ -460,7 +468,7 @@ function updateCutscene(dt) {
 
 // ---------- wind roads ----------
 // A road wakes once the ferry serves the isles at both of its ends and you can glide.
-const isleOpen = (id) => { const s = G.state; return CINDER_ISLES.includes(id) || SOLO.includes(id) || id === 'home' || id === 'main' || (id === 'wick' && s.heart) || (id === 'reed' && s.heart2) || (id === 'down' && s.heart4) || (id === 'holl' && s.heart5) || (id === 'fair' && s.heart3) || (id === 'mist' && s.heart && s.lighthouse) || (id === 'gale' && s.heart2) || (id === 'dusk' && s.heart4) || (id === 'hush' && (s.heart5 || s.heart3)); };
+const isleOpen = (id) => { const s = G.state; return CINDER_ISLES.includes(id) || SOLO.includes(id) || id === 'home' || id === 'main' || (id === 'wick' && s.heart) || (id === 'reed' && s.heart2) || (id === 'down' && s.heart4) || (id === 'holl' && s.heart5) || (id === 'fair' && s.heart3 && (G.loss?.S.supper || s.fair?.met)) || (id === 'mist' && s.heart && s.lighthouse) || (id === 'gale' && s.heart2) || (id === 'dusk' && s.heart4) || (id === 'hush' && (s.heart5 || s.heart3)); };
 const roadOpen = (r) => G.player.canGlide && isleOpen(r.from) && isleOpen(r.to);
 const CACHE_NOTES = {
   down: ['It\'s completely silent here. I dropped a pin to check. I couldn\'t hear it.', 'There\'s something huge asleep on the hill, and it\'s got ears. I didn\'t wake it up to see what it was, and I\'ve regretted that ever since.'],
@@ -494,7 +502,7 @@ function findInteract() {
   for (const k of ['ember', 'gale', 'terra', 'tide']) { const w = G.wisps[k]; if (!w.friend && w.obj.position.distanceTo(pl) < 4) return { html: `<span class="btn x">X</span> Reach out to the little light`, act: () => befriend(k) }; }
   if (G.pip && G.pip.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Visit Pip's workshop`, act: () => { if (s.seen.pip) return openShop(); s.seen.pip = 1; ui.say('Pip, the tinker', ['Oh, my first customer! I came over as soon as I saw the colors come back on Emberfall.', 'I\'m Pip, and I make things out of light. Bring me some of those little floating motes and I\'ll build you something useful. Have a look!'], openShop); } };
   { const q = G.road.S.lantern === 1 && G.road.waiting() === 0 && G.road.interact(pl); if (q) return q; } // the door is close to where Sable stands
-  if (G.keeper.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Talk to Sable`, act: () => { const said = keeperLines(); if (!said) return G.story.tell(); const [lines, done] = said; ui.say('Sable, keeper of the lantern', lines, done); } };
+  if (!G.loss.gone() && G.keeper.pos.distanceTo(pl) < 3.6) return { html: `<span class="btn x">X</span> Talk to Sable`, act: () => { const said = keeperLines(); if (!said) return G.story.tell(); const [lines, done] = said; ui.say('Sable, keeper of the lantern', lines, done); } };
   if (G.orrin && G.orrin.pos.distanceTo(pl) < 3) return { html: `<span class="btn x">X</span> Talk to Orrin`, act: () => ui.say('Orrin, the wayfarer', HOME_ORRIN[G.orrinSaid = ((G.orrinSaid ?? -1) + 1) % HOME_ORRIN.length]) };
   for (const id of ORDER) { const h = G.heartOf[id]; if (id !== 'hush' && h.ready && !s[ISLE[id].flag] && h.pos.distanceTo(pl) < (id === 'main' ? 8 : 6)) return { html: `<span class="btn x">X</span> Wake the heartstone`, act: () => wakeHeart(id) }; }
   { const q = G.quests.interact(pl) || G.wonders.interact(pl) || G.cisles.interact(pl) || G.extras.reduce((q, m) => q || m.interact(pl), null) || G.voyage.interact(pl) || G.ray.interact(pl) || G.home.interact(pl) || G.guardians.callOut(); if (q) return q; }
@@ -638,7 +646,7 @@ function updateLook(dt) {
   if (s.springs[0] && s.springs[1] && s.springs[2] && LAKE.level < LAKE.full) LAKE.level = Math.min(LAKE.full, LAKE.level + dt * 1.3);
   world.beamLock = s.heart && s.lighthouse && !s.heart2;
   // Duskmoor's deep dark: thick black fog and dim light until its heartstone wakes
-  G.dark += (((G.region === 'dusk' && !s.heart5) || G.hush.night ? 1 : 0) - G.dark) * Math.min(1, dt * 0.9); const dk = G.dark; skyDim.value = 1 - 0.82 * dk;
+  G.dark += (((G.region === 'dusk' && !s.heart5) || G.hush.night ? 1 : G.loss.gloom) - G.dark) * Math.min(1, dt * 0.9); const dk = G.dark; skyDim.value = 1 - 0.82 * dk;
   scene.fog.color.copy(PAL.fog[0]).lerp(PAL.fog[1], k); scene.fog.color.lerp(cB.set(0x0b0d16), dk); scene.fog.near = (60 + k * 50) * fogK * (1 - dk) + 7 * dk; scene.fog.far = (430 + k * 170) * Math.min(1.2, fogK) * (1 - dk) + 52 * dk;
   hemi.color.copy(PAL.hemi[0]).lerp(PAL.hemi[1], k); hemi.groundColor.set(0x3a3f55).lerp(cB.set(0x8a6a48), k); hemi.intensity = (2.6 - k * 0.5) * (1 - 0.7 * dk); U.uLight.value = (0.86 + k * 0.04) * (1 - 0.6 * dk);
   sun.color.copy(PAL.sun[0]).lerp(PAL.sun[1], k); sun.intensity = (3.0 + k * 1.3) * (1 - 0.8 * dk);
@@ -667,7 +675,7 @@ function update(dt) {
     if (input.pressed.pause && !G.cut && !G.opening.playing) { openPause(); return; }
     if (input.pressed.map && !G.cut && !G.opening.playing && !G.ferry && !G.voyage.travel && !ui.dialogueActive()) { G.atlas.show(); return; }
     if (input.pressed.call && !pl.frozen) G.ray.call();
-    const talking = ui.dialogueActive(); pl.frozen = talking || !!G.cut || !!G.ferry || !!G.voyage.travel || !!G.celeb || G.sun.giveT > 0 || !!G.road.placing || G.opening.playing;
+    const talking = ui.dialogueActive(); pl.frozen = talking || !!G.cut || !!G.ferry || !!G.voyage.travel || !!G.celeb || G.sun.giveT > 0 || !!G.road.placing || G.opening.playing || G.loss.still;
     let it = null; if (G.opening.playing) ui.prompt(null); else
     if (!talking && !G.cut && !G.ferry && !G.camView && !G.voyage.travel) { it = pl.grounded ? findInteract() : null; ui.prompt(it ? it.html : null); if (it && (input.pressed.interact)) { it.act(); input.pressed.spell1 = false; input.pressed.confirm = false; input.pressed.jump = false; } }
     else ui.prompt(null);
@@ -973,7 +981,7 @@ async function boot() {
   s.up = s.up || {}; if (params.get('up')) for (const u of UPGRADES) s.up[u.id] = 1;
   G.home.restore(); applyUpgrades(); growHome(false); if (params.get('shards')) s.road = { ...(s.road || {}), test: +params.get('shards') }; G.road = new Road(G); if (params.get('gain')) { delete s.road.got.main; s.road.placed = 0; } G.extras.push(G.road); G.house = new SableHouse(G, skin({ tex: 1, grain: 1.3 })); G.opening = new Opening(G); G.missions = new Missions(G); G.folk = new Folk(G); G.folk.restore(); G.extras.push(G.folk); G.feats = new Feats(G); G.extras.push(G.feats); G.cheer = new Cheer(G); G.story = new Story(G, ISLE, G.missions.gate); G.extras.push(G.story); if (params.get('told')) G.story.S.told = +params.get('told'); goHome(); G.spire = new Spire(G); G.spire.restore(); G.extras.push(G.spire); G.well = new Well(G); G.well.restore(); G.extras.push(G.well); G.tower = new Tower(G); G.tower.restore(); G.extras.push(G.tower); G.forge = new Forge(G); G.forge.restore(); G.extras.push(G.forge); G.vault = new Vault(G); G.vault.restore(); G.extras.push(G.vault); G.grotto = new Grotto(G); G.grotto.restore(); G.extras.push(G.grotto); G.thornkeep = new Thornkeep(G); G.thornkeep.restore(); G.extras.push(G.thornkeep); G.pyramid = new Pyramid(G); G.pyramid.restore(); G.extras.push(G.pyramid); G.stormtower = new StormTower(G); G.stormtower.restore(); G.extras.push(G.stormtower); G.kaleido = new Kaleido(G); G.kaleido.restore(); G.extras.push(G.kaleido); G.sporeway = new Sporeway(G); G.sporeway.restore(); G.extras.push(G.sporeway); G.bell = new Bell(G); G.bell.restore(); G.extras.push(G.bell); G.scalehouse = new Scalehouse(G); G.scalehouse.restore(); G.extras.push(G.scalehouse); G.mill = new Mill(G); G.mill.restore(); G.extras.push(G.mill); G.gyre = new Gyre(G); G.gyre.restore(); G.extras.push(G.gyre); G.alm = new Almanac(G); G.alm.restore(); G.extras.push(G.alm); G.gran = new Granary(G); G.gran.restore(); G.extras.push(G.gran); G.wstair = new Waterstair(G); G.wstair.restore(); G.extras.push(G.wstair); G.barn = new Barn(G); G.barn.restore(); G.extras.push(G.barn); G.round = new Roundhouse(G); G.round.restore(); G.extras.push(G.round); G.lstar = new Lodestar(G); G.lstar.restore(); G.extras.push(G.lstar); G.skiln = new Kiln(G); G.skiln.restore(); G.extras.push(G.skiln); G.oak = new Oak(G); G.oak.restore(); G.extras.push(G.oak); G.spin = new Spin(G); G.spin.restore(); G.extras.push(G.spin); G.play = new Playhouse(G); G.play.restore(); G.extras.push(G.play); G.rlight = new Rimelight(G); G.rlight.restore(); G.extras.push(G.rlight); G.isleName = (id) => ISLE[id]?.name || id; G.celebrate = celebrate; G.onSunRekindled = sunEnding; if (params.get('shards')) for (let k = 0; k < +params.get('shards'); k++) s.shards['test-' + k] = 1;
   G.bond = new Bond(G); G.bond.restore(); G.atlas = new Atlas(G, ISLE); G.ray = new SkyRay(G); G.charms = new Charms(G); applyUpgrades(); if (params.get('ray')) G.state.ray = 1; G.roadOpen = roadOpen; if (params.get('evo')) for (const k of G.state.wisps) G.bond.evolve(k, true);
-  G.hot = new HotAir(G); G.extras.push(G.hot); G.surf = new Surf(G); G.extras.push(G.surf); G.peal = new Peal(G); G.extras.push(G.peal); G.glim = new Glim(G); G.extras.push(G.glim); G.showpiece = { main: G.hot, mist: G.surf, gale: G.peal, dusk: G.glim }; G.hush = new Hush(G); G.gloomlings.push(G.hush); G.kin = new Kin(G); G.extras.push(G.kin); G.lands = new Lands(G); G.extras.push(...G.lands.list); G.giant = new Giant(G); G.extras.push(G.giant); G.allLamps.push(...G.giant.lights()); G.allLamps.push(...G.lands.lights()); if (s.heart3) { G.hush.dead = true; G.hush.obj.visible = false; } // isles with one goal instead of three lamps: `taken`, `busy`, `T` (where)
+  G.hot = new HotAir(G); G.extras.push(G.hot); G.surf = new Surf(G); G.extras.push(G.surf); G.peal = new Peal(G); G.extras.push(G.peal); G.glim = new Glim(G); G.extras.push(G.glim); G.showpiece = { main: G.hot, mist: G.surf, gale: G.peal, dusk: G.glim }; G.hush = new Hush(G); G.gloomlings.push(G.hush); G.kin = new Kin(G); G.extras.push(G.kin); G.lands = new Lands(G); G.extras.push(...G.lands.list); G.giant = new Giant(G); G.extras.push(G.giant); G.loss = new Loss(G); G.extras.push(G.loss); G.allLamps.push(...G.giant.lights()); G.allLamps.push(...G.lands.lights()); if (s.heart3) { G.hush.dead = true; G.hush.obj.visible = false; } // isles with one goal instead of three lamps: `taken`, `busy`, `T` (where)
   for (const to of ['wick', 'reed', 'down', 'holl', 'fair']) G.roadMotes(ROADS.find((r) => r.to === to)); for (const i in s.motesTaken) G.motes.kill(+i); // after everything that places sparklings
   if (s.lighthouse) applyLighthouse(true);
   if (!s.crown) { const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xff9ec4 })); b.position.copy(P('crown', 0, 0, 1.6)); b.add(glowSprite(0xff7ab0, 5, 0.8)); scene.add(b); G.blossom = b; G.blossomY = b.position.y; }

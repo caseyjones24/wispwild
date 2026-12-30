@@ -46,7 +46,7 @@ export class Atlas {
     { const q = G.lands?.goals(level); if (q) return q; }
     if (level === 'spire') { const sp = s.spire || {}; row('torches', 'Light the three torches', sp.f1 ? 3 : G.spire.torches.filter((c) => c.lit).length, 3); row('climb', 'Climb the saplings', sp.f3 || G.player.pos.y > G.spire.y0 + 26 ? 1 : 0); row('wheels', 'Turn the three pinwheels', sp.f3 ? 3 : G.spire.wheels.filter((c) => c.lit).length, 3); row('top', 'Clear the crown and open the chest', sp.done ? 1 : 0); return { title: 'The Windward Spire', rows }; }
     const title = LABEL[level] || I[level]?.name || (level === 'sun' || level === 'shell' ? 'The Sun' : level);
-    for (const k of WISP_ON[level] || []) row('wisp:' + k, `Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) ? 1 : 0);
+    for (const k of WISP_ON[level] || []) row('wisp:' + k, `Befriend the ${k[0].toUpperCase() + k.slice(1)} wisp`, s.wisps.includes(k) || s.loss?.wisps.includes(k) ? 1 : 0);
     if (TASK[level]) G.showpiece[level] ? row('lamps', TASK[level], G.showpiece[level].taken ? 1 : 0) : row('lamps', TASK[level], this.lampsDone(level), 3);
     if (level === 'hush') { row('climb', 'Climb to the top', s.heart3 || G.hush.state !== 'sleep' ? 1 : 0); row('hush', 'Defeat the Hush', s.heart3 ? 1 : 0); }
     else if (I[level]?.flag) row('heart', 'Wake the heartstone', s[I[level].flag] ? 1 : 0);
@@ -102,15 +102,15 @@ export class Atlas {
     if (G.road.S.lantern === 1 && lv === 'home') return { t: 'Hang Lark\'s lantern in the lighthouse', at: G.road.door };
     if (!s.lighthouse) return { t: 'Talk to Sable', at: G.keeper.pos };
     if (!s.wick?.night && !s.heart2 && lv !== 'mist') return { t: 'Fly the balloon to Highwick', at: G.lands.wick.balloon.pos, lv: 'main' };
-    if (!s.wisps.includes('tide')) return lv === 'mist' ? { t: 'A Tide wisp is waiting on Mistmere', at: G.wisps.tide.obj.position } : { t: 'Ride the ferry stone to Mistmere', at: ferry };
-    if (lv === 'gale' && !s.wisps.includes('terra')) return { t: 'A Terra wisp is hiding on Galecrest', at: G.wisps.terra.obj.position };
+    if (!s.wisps.includes('tide') && !G.loss.gone()) return lv === 'mist' ? { t: 'A Tide wisp is waiting on Mistmere', at: G.wisps.tide.obj.position } : { t: 'Ride the ferry stone to Mistmere', at: ferry };
+    if (lv === 'gale' && !s.wisps.includes('terra') && !G.loss.gone()) return { t: 'A Terra wisp is hiding on Galecrest', at: G.wisps.terra.obj.position };
     for (const id of ['mist', 'gale', 'dusk']) if (!s[I[id].flag]) return isle(id, `Ride the ferry stone to ${I[id].name}`, ferry);
     if (!s.heart3) return lv === 'hush' ? { t: 'Climb Hushpeak and face the Hush', at: G.heart3.pos } : { t: 'Ride the ferry stone to Hushpeak', at: ferry };
-    if (s.sunEnd) return tail(); if (G.story.S.told === 0) return G.story.next();
+    if (s.sunEnd) return tail(); if (!G.loss.S.done) { if (G.loss.S.supper) { const q = lv === 'fair' && G.lands.fair.next(); if (q) return q; } return G.loss.next(); }
     if (!W.cinder) { const st = G.wonders.stones, n = st.filter((q) => q.lit).length;
       if (n < 5) return { t: `Duskmoor's star stones are dark &nbsp;${n} / 5`, at: near(st.map((q) => ({ pos: q.pos, done: q.lit }))) };
       return { t: 'Look through the old telescope on Duskmoor', at: G.wonders.door }; }
-    if (!s.ship) return { t: 'Tell Sable what the telescope showed', at: G.keeper.pos };
+    
     const sail = (w) => ({ t: `Sail the sky-ship to ${w}`, at: G.voyage.ship.visible ? G.voyage.ship.position : null });
     if (worldOfLevel(lv) !== 'cinder' && !s.heart6) return sail('Cinderglass');
     if (!s.heart6) return isle('cinder', 'Return to the Cinderglass hub', G.heartOf.cinder.pos);
@@ -163,8 +163,8 @@ export class Atlas {
     const left = this.order(level, g.rows.filter((r) => r.n < r.of));
     return { title: g.title, done: g.rows.length - left.length, items: left.map((r) => ({ label: () => `${r.t}${r.of > 1 ? ` &nbsp;<small>${r.n} / ${r.of}</small>` : ''}`, live: true, act: () => this.ask(level, r.k),
       page: () => { const n = this.asked(level, r.k), c = clueFor(level, r.k, G, this), at = n > 1 && this.where(level, r.k);
-        return `<div class="pg-h">${r.t}</div>` + (n ? `<div class="clue"><b>Sable</b>${c[0]}</div>` : '') + (n > 1 ? `<div class="clue">${c[1]}</div>` : '')
-          + (n > 1 ? (at ? `<div class="pg-foot">There's a circle on your map where you should look.</div>` : '') : `<div class="clue-ask"><span class="btn a">A</span> ${n ? 'Ask her to be a bit clearer' : 'Ask Sable for a clue'}</div>`); } })) };
+        return `<div class="pg-h">${r.t}</div>` + (n ? `<div class="clue"><b>${G.loss.gone() ? 'Juniper' : 'Sable'}</b>${c[0]}</div>` : '') + (n > 1 ? `<div class="clue">${c[1]}</div>` : '')
+          + (n > 1 ? (at ? `<div class="pg-foot">There's a circle on your map where you should look.</div>` : '') : `<div class="clue-ask"><span class="btn a">A</span> ${n ? 'Ask her to be a bit clearer' : `Ask ${G.loss.gone() ? 'Juniper' : 'Sable'} for a clue`}</div>`); } })) };
   }
   order(level, rows) { // the main job first, then whatever is closest
     const p = this.G.player.pos, d = new Map(); rows.forEach((r, i) => { const w = this.where(level, r.k); d.set(r, (w ? Math.hypot(w.x - p.x, w.z - p.z) : 400) + i * 0.01); });

@@ -30,7 +30,8 @@ export const PIECES = [
 ];
 const LANDS = ['wick', 'reed', 'down', 'holl', 'fair'];
 export const hasPiece = (s, q) => q.has(s) || !!s.road?.had?.[q.id];
-export const piecesOf = (s) => Math.min(PIECES.length, PIECES.filter((q) => hasPiece(s, q)).length + (s.road?.test || 0));
+export const piecesOf = (s) => Math.min(PIECES.length, PIECES.filter((q) => hasPiece(s, q)).length - (s.sunEnd ? 0 : s.loss?.taken.length || 0) + (s.road?.test || 0)); // the ones you still have
+export const foundOf = (s) => Math.min(PIECES.length, PIECES.filter((q) => hasPiece(s, q)).length + (s.road?.test || 0)); // every one you ever found, whoever has it now
 // The sun as it stands: a wedge for each piece, bright for the ones you have.
 export function sunIcon(n, size = '7vh') {
   let h = ''; const N = PIECES.length, at = (r, k) => { const a = k / N * 6.28318 - 1.5708; return `${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`; };
@@ -69,7 +70,7 @@ export class Road {
   // ----- the pieces -----
   count() { return piecesOf(this.G.state); }
   got() { return Object.keys(this.S.got).length; }
-  waiting() { return this.placing ? 0 : this.got() - this.S.placed; } // pieces you are carrying
+  waiting() { return this.placing || this.G.loss?.S.party && !this.G.state.sunEnd ? 0 : this.got() - this.S.placed; } // pieces you are carrying
   next() { return PIECES.find((q) => !hasPiece(this.G.state, q)) || null; }
   quiet() {
     const G = this.G, pl = G.player; return G.mode === 'play' && !G.cut && !G.celeb && !G.camView && !G.hang && !G.ferry && !G.voyage.travel && !G.ray.riding && !G.balloon?.on && pl.grounded && !pl.standingOn?.vy && !G.ui.dialogueActive() && !G.ui.pause.open && !G.waking() && !G.guardians.active && !G.lands.boss && !this.placing && !this.playing; }

@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const open = async (extra, save) => { const c = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await c.newPage(); p.on('pageerror', (e) => logs.push('PAGEERROR: ' + e.message + '\n' + e.stack)); p.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
     if (save) await p.addInitScript((s) => { if (!localStorage.getItem('wispwild-save-v1')) localStorage.setItem('wispwild-save-v1', s); }, JSON.stringify(save));
     await p.goto(url + extra); await p.waitForFunction(() => window.__G && window.__G.ready, null, { timeout: 90000 });
-    await p.evaluate(() => { __G.peace = true; const V = __G.player.pos.constructor; window.T = {
+    await p.evaluate(() => { __G.peace = true; if (!__G.loss.S.done) Object.assign(__G.loss.S, { supper: 1, done: 1, old: 1 }); /* these checks are about Sable at home; that night has losstest.js */ const V = __G.player.pos.constructor; window.T = {
       tp: (x, y, z) => { __G.player.teleport(new V(x, y, z)); __sim(30); }, name: () => document.getElementById('dlg-name').textContent, text: () => document.getElementById('dlg-text').textContent, prompt: () => document.getElementById('prompt').textContent,
       see: () => { const out = []; for (let i = 0; i < 80 && __G.ui.dialogueActive(); i++) { __sim(1, { press: ['confirm'] }); __sim(12); if (__G.ui.dialogueActive()) out.push(T.name() + ': ' + T.text()); } return [...new Set(out)]; },
       sable: () => { const k = __G.keeper.pos; T.tp(k.x + 1.6, k.y + 0.5, k.z + 1.6); __sim(5); __sim(1, { press: ['interact'] }); __sim(3); },
@@ -17,9 +17,9 @@ const { chromium } = require('playwright');
   const shot = async (p, n) => { if (process.env.SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: process.env.SHOTS + '/' + n + '.png' }); } };
   const only = process.env.ONLY || 'abcd';
   if (only.includes('a')) { // the turns, one after another, with the hearts handed out
-    const p = await open('&fresh=1&give=2&awake=5&ship=1&told=0'); let r;
+    const p = await open('&fresh=1&give=2&awake=5&ship=1&told=1'); let r;
     const C = [['clock', 'rime', 'tide'], ['prism', 'bloom', 'bub'], ['wool', 'tee', 'ring'], ['gliss', 'trun', 'mum']], flags = { rime: 'heart10', clock: 'heart11', tide: 'heart12', bloom: 'heart13', prism: 'heart17', bub: 'heart20', tee: 'heart21', ring: 'heart23', wool: 'heart27', trun: 'heart28', mum: 'heart33', gliss: 'heart34' };
-    for (let k = 0; k < 3; k++) {
+    for (let k = 1; k < 3; k++) {
       r = await p.evaluate(({ k, w, flags }) => { const G = __G, s = G.state, o = {}; if (k === 1) for (const f of ['heart6', 'heart7', 'heart8', 'heart9']) s[f] = true; if (k === 1) for (const f of ['heart10', 'heart11', 'heart12']) s[f] = true; if (k === 2) { o.early = G.story.ready(); s.wick.gift = 1; s.reed.eel = s.down.mole = s.holl.land = 1; o.carrying = G.story.ready(); s.fair.big = 1; for (let i = 0; i < 6000 && G.road.got() < 14; i++) __sim(1); __sim(400); o.carrying = G.story.ready(); T.sable(); T.see(); for (let i = 0; i < 700 && (G.road.placing || G.ui.dialogueActive()); i++) __sim(1, { press: i % 20 ? [] : ['confirm'] }); o.home = G.road.S.placed; } o.ready = G.story.ready(); o.next = G.atlas.next()?.t; T.sable(); o.who = T.name(); return o; }, { k, w: C[k - 1] || [], flags });
       await shot(p, `turn${k}-sable`);
       for (let i = 0; i < 40; i++) { const at = await p.evaluate(() => { __sim(1, { press: ['confirm'] }); __sim(40); return __G.ui.dialogueActive() ? T.name() + '|' + (__G.camView ? 1 : 0) + '|' + T.text().slice(0, 20) : ''; }); if (!at) break; if (/^Something/.test(at) && !r.dark) { r.dark = true; await shot(p, `turn${k}-dark`); } if (/yours all along/.test(at)) { r.ember = true; await shot(p, `turn${k}-ember`); } }

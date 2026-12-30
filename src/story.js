@@ -15,7 +15,7 @@ const WHO = { sable: 'Sable, keeper of the lantern', ember: 'Ember', lark: 'Lark
 // `worlds`: what the chapter puts on the star map; `need`: how many of their hearts end it (0: the pieces of the sun do, see ready()). `so`: the story so far, once it is told.
 export const CHAPTERS = [
   { name: 'The Long Night', sub: 'Where did the sun go?', worlds: [], need: 0, goal: 'Find the pieces of the sun on the home islands', so: "One morning the sun cracked and fell out of the sky in pieces. You put out your hand to keep one lantern lit, and slept for three years. Then you went out and started bringing the pieces home, and up on Hushpeak you beat the thing that had been putting out every light. At the end it told you it was only a hand. So whose hand was it?" },
-  { name: 'The Empty Ship', sub: 'What happened to Orrin?', worlds: ['cinder', 'rime', 'clock', 'tide'], need: 4, goal: 'Follow Orrin\'s road: Cinderglass, Rimehollow, Clockroot, Tidewell', so: "Orrin sailed to the sun to find out why it was fading, and the ship came home empty. You followed the same road and read the pages left along it. Something was holding on to the sun and wouldn't let go, so Orrin broke it, on purpose. Now you're putting it back together, and that something has noticed." },
+  { name: 'The Cold Road', sub: 'Four pieces she hasn\'t got', worlds: ['cinder', 'rime', 'clock', 'tide'], need: 4, goal: 'Follow Orrin\'s road: Cinderglass, Rimehollow, Clockroot, Tidewell', so: "Orrin sailed to the sun to find out why it was fading, and the ship came home empty. You followed the same road and read the pages left along it. Something was holding on to the sun and wouldn't let go, so Orrin broke it, on purpose. Now you're putting it back together, and that something has noticed." },
   { name: 'The Broken Sun', sub: 'Every last piece of it', worlds: ['bloom', 'moon', 'dune', 'storm', 'prism', 'echo', 'cap', 'bub', 'tee', 'roll', 'ring', 'year', 'tind', 'weir', 'wool', 'trun', 'lode', 'slip', 'sway', 'span', 'mum', 'gliss'], need: 0, goal: 'Bring all fourteen pieces of the sun home', so: "Fourteen pieces fell where people could find them. The smallest one came down in Sable's yard, no bigger than an egg. You gave it everything you had, and it woke up. It's been sitting on your shoulder ever since, talking." },
   { name: 'Morning', sub: 'The light goes home', worlds: [], need: 0, goal: 'Sail into the sun', so: "You carried the sun back to the one who was too scared to share it, and you gave it away." },
 ];
@@ -96,14 +96,14 @@ export class Story {
   get ch() { return Math.min(CHAPTERS.length - 1, this.S.told); } // the chapter you are in
   awake(w) { const s = this.G.state; return w === 'cinder' ? CINDER_ISLES.every((id) => s[this.ISLE[id].flag]) : !!s[this.ISLE[w].flag]; }
   count(k = this.ch) { return CHAPTERS[k].worlds.filter((w) => this.awake(w)).length; }
-  ready() { const s = this.G.state, k = this.S.told; if (k >= TURNS.length) return false; return k === 0 ? !!s.heart3 : !!s.heart3 && this.count(k) >= CHAPTERS[k].need && (k < 2 || this.G.missions.count() >= this.gate && !this.G.road.waiting()); } // Sable has something to say
+  ready() { const s = this.G.state, k = this.S.told; if (k >= TURNS.length || !this.G.loss?.S.done) return false; return k === 0 ? false : !!s.heart3 && this.count(k) >= CHAPTERS[k].need && (k < 2 || this.G.missions.found() >= this.gate && !this.G.road.waiting()); } // Sable has something to say
   gateOpen() { return this.S.told >= TURNS.length || !!this.G.state.sunOpen; }
   pageAt(id) { const s = this.G.state; return !!PAGES[id] && !this.S.pages[id] && !!s[this.ISLE[id].flag]; }
 
   // ----- scenes -----
   scene(list, done) {
     const G = this.G, s = G.state, n = G.missions?.count() || 0, q = list.map(([who, ...l]) => who === 'do' ? [who, l] : [who, l.map((x) => typeof x === 'function' ? x(s, n, this.gate) : x).filter(Boolean)]).filter(([, l]) => l.length);
-    this.playing = true; this.other = (list[0][0] === 'ember' && list[1] ? { sable: G.keeper.pos, bram: G.kin?.a.main?.pos, lark: G.road.larkPos() }[list[1][0]] : null) || null; G.ui.showHud(false); G.ui.endCall(); const step = (i) => { if (i >= q.length) { this.playing = false; this.shot = null; G.camView = null; this.only = null; this.wisps(true); G.ui.showHud(true); G.snapCamera?.(); done && done(); return; } const [who, l] = q[i]; if (who === 'do') { l[0](); step(i + 1); return; } this.look(who); G.ui.say(WHO[{ sun: 'sable', spark: 'sable' }[who] || who] || G.lands?.named(who), l, () => step(i + 1)); };
+    this.playing = true; this.other = (list[0][0] === 'ember' && list[1] ? { sable: G.keeper.pos, bram: G.kin?.a.main?.pos, lark: G.loss?.at('lark') || G.road.larkPos() }[list[1][0]] : null) || null; G.ui.showHud(false); G.ui.endCall(); const step = (i) => { if (i >= q.length) { this.playing = false; this.shot = null; G.camView = null; this.only = null; this.wisps(true); G.ui.showHud(true); G.snapCamera?.(); done && done(); return; } const [who, l] = q[i]; if (who === 'do') { l[0](); step(i + 1); return; } this.look(who); G.ui.say(WHO[{ sun: 'sable', spark: 'sable' }[who] || who] || G.lands?.named(who), l, () => step(i + 1)); };
     step(0);
   }
   wisps(on) { for (const k in this.G.wisps) if (this.G.state.wisps.includes(k)) this.G.wisps[k].obj.visible = on || k === this.only; } // they would hang in front of the lens
@@ -112,7 +112,7 @@ export class Story {
     if (who === 'dark' || who === 'sun') { if (who === 'dark') { sfx('thunder'); G.shake(0.5); rumble(0.6, 0.3, 500); } const d = G.backdrop?.dir; if (d) this.shot = () => { const pos = new THREE.Vector3(pl.x, pl.y + 9, pl.z), at = pos.clone().addScaledVector(d, 50); at.y -= 4; return { pos, at, fov: who === 'dark' ? 30 : 42 }; }; return; }
     if (who === 'ember') { const w = G.wisps.ember; w.pulse = 0.5; sfx('wisp'); burst(w.obj.position, { n: 40, color: w.color, speed: 4, life: 1.4, size: 0.4 }); const c = this.other || G.keeper.pos, m = pl.clone().lerp(c, 0.5), d = new THREE.Vector3(c.x - pl.x, 0, c.z - pl.z).normalize(), far = (q) => Math.min(9, ...colliders.filter((o) => o.top > c.y + 1).map((o) => Math.hypot(o.x - q.x, o.z - q.z) - o.r)), at = (k) => m.clone().add(new THREE.Vector3(-d.z * k, 0, d.x * k)), pos = far(at(4.4)) > far(at(-4.4)) ? at(4.4) : at(-4.4); pos.y = Math.max(pl.y + 1.3, groundAt(pos.x, pos.z, pl.y + 3) + 0.9);
       this.shot = () => { w.obj.position.copy(pl).lerp(c, 0.42).setY(pl.y + 1.75 + Math.sin(this.t * 1.5) * 0.08); return { pos, at: m.clone().setY(pl.y + 0.95), fov: 44 }; };  return; }
-    const o = { sable: () => G.keeper.pos, orrin: () => G.sun.orrin.pos, keeper: () => G.sun.keeper.pos, lark: () => G.road.larkPos(), bram: () => G.kin.a.main?.pos }[who]?.() || G.lands?.at(who); if (!o) return; this.other = o;
+    const o = G.loss?.at(who) || { sable: () => G.keeper.pos, orrin: () => G.sun.orrin.pos, keeper: () => G.sun.keeper.pos, lark: () => G.road.larkPos(), bram: () => G.kin.a.main?.pos }[who]?.() || G.lands?.at(who); if (!o) return; this.other = o;
     const a = o.clone(), dir = pl.clone().sub(a).setY(0); G.player.yaw = Math.atan2(-dir.x, -dir.z); if (dir.lengthSq() < 0.1) dir.set(0, 0, 1); dir.normalize(); // over his shoulder, on the side with fewer things in the way
     const at = (sd) => a.clone().addScaledVector(dir, 3.6).add(new THREE.Vector3(-dir.z * sd, 0, dir.x * sd)), clear = (p) => Math.min(9, ...colliders.filter((c) => c.top > a.y + 1).map((c) => Math.hypot(c.x - p.x, c.z - p.z) - c.r)), L = at(2.1), R = at(-2.1), pos = clear(L) >= clear(R) ? L : R; pos.y = Math.max(a.y + 1.75, groundAt(pos.x, pos.z, a.y + 3) + 1);
     this.shot = () => ({ pos, at: a.clone().setY(a.y + 1.15) });
@@ -144,9 +144,9 @@ export class Story {
   }
   update(dt) {
     this.t += dt; const G = this.G, lv = G.level;
-    if (this.playing) { G.camView = this.shot ? this.shot() : null; this.wisps(false); }
+    if (this.playing) { G.camView = G.loss?.frame ? G.loss.frame() : this.shot ? this.shot() : null; this.wisps(false); }
     this.mark.visible = false; for (const p of this.pages) { p.g.visible = p.id === lv && this.pageAt(p.id); if (p.g.visible) { this.mark.visible = true; this.mark.position.copy(p.at); p.m.rotation.y += dt * 0.8; p.m.position.y = 1.3 + Math.sin(this.t * 1.6) * 0.1; } }
-    this.beam.visible = lv === 'home' && !this.playing && this.ready();
+    if (G.loss?.gone() && !this.playing && this.ready()) this.tell(true); this.beam.visible = lv === 'home' && !this.playing && (this.ready() || !!G.loss?.canSup());
   }
   next() { // where the story points, for the map and the checklist
     const G = this.G; if (this.ready()) return G.level === 'home' || worldOfLevel(G.level) === 'wisp' ? { t: 'Talk to Sable', at: G.keeper.pos } : { t: 'Sail home and talk to Sable', at: G.voyage.ship.position };

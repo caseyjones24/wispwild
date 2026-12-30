@@ -40,8 +40,8 @@ public static double SUN_GATE_15;
 public static Val WORLDS_16;
 public static Val SUN_W_17;
 public static readonly Cls Voyage_21 = new Cls("Voyage");
-static Arr kept276;
 static Arr kept277;
+static Arr kept278;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_14 = default(Val); SUN_GATE_15 = default(double); WORLDS_16 = default(Val); SUN_W_17 = default(Val); }
@@ -199,7 +199,7 @@ _ = J.M(geo_129, N.setAttribute, ref S[210], "position", (Val)new Three.BufferAt
 _ = J.M(geo_129, N.setAttribute, ref S[211], "color", (Val)new Three.BufferAttribute(col_128, 3d));
 _ = J.M(sc_118, N.add, ref S[212], (Val)new Three.Points(geo_129, (Val)new Three.PointsMaterial(J.O(L10, 2d, false, true))));
 }
-{ Arr t13 = (kept276 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
+{ Arr t13 = (kept277 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
 Val y_137 = J.At(t13.a[it13], 1d);
 Val z_138 = J.At(t13.a[it13], 2d);
 Val c_139 = J.At(t13.a[it13], 3d);
@@ -272,7 +272,7 @@ _ = J.M(J.Get(J.Get(self, N.G, ref S[317]), N.ui, ref S[318]), N.showHud, ref S[
 _ = J.Set(self, N.map, ref S[320], Val.Null);
 return default(Val);
 }
-public static Val Voyage_21_drawPanel(Val self) { if ((J.N(J.Get(J.Get(self, N.map, ref S[323]), N.sel, ref S[324])) < 0d)) { Val n_163 = (J.T(out Val t27, (J.NN(out Val t28, J.Get(J.Get(self, N.G, ref S[325]), N.missions, ref S[326])) ? J.M(t28, N.count, ref S[327]) : default(Val))) ? t27 : (Val)(0d));
+public static Val Voyage_21_drawPanel(Val self) { if ((J.N(J.Get(J.Get(self, N.map, ref S[323]), N.sel, ref S[324])) < 0d)) { Val n_163 = (J.T(out Val t27, (J.NN(out Val t28, J.Get(J.Get(self, N.G, ref S[325]), N.missions, ref S[326])) ? J.M(t28, N.found, ref S[327]) : default(Val))) ? t27 : (Val)(0d));
 bool here_164 = J.Eq(worldOf_18(J.Get(J.Get(self, N.G, ref S[328]), N.region, ref S[329])), (Val)("sun"));
 Val sent_165 = J.M(J.Get(J.Get(self, N.G, ref S[330]), N.story, ref S[331]), N.gateOpen, ref S[332]);
 Val open_166 = (J.T(out Val t29, (Val)((J.N(n_163) >= SUN_GATE_15))) ? sent_165 : t29);
@@ -328,7 +328,7 @@ if ((J.T(J.Get(J.Get(M_input.input_9, N.pressed, ref S[467]), N.back, ref S[468]
 _ = M_audio.sfx_20((Val)("ui"), 1d);
 return default(Val);
 }
-if (((((((J.T(J.Get(J.Get(M_input.input_9, N.pressed, ref S[472]), N.jump, ref S[473])) || J.T(J.Get(J.Get(M_input.input_9, N.pressed, ref S[474]), N.confirm, ref S[475]))) || J.T(J.Get(J.Get(M_input.input_9, N.pressed, ref S[476]), N.interact, ref S[477]))) && (J.N(J.Get(m_171, N.sel, ref S[479])) < 0d)) && (J.N((J.T(out Val t39, (J.NN(out Val t40, J.Get(J.Get(self, N.G, ref S[483]), N.missions, ref S[484])) ? J.M(t40, N.count, ref S[485]) : default(Val))) ? t39 : (Val)(0d))) >= SUN_GATE_15)) && J.T(J.M(J.Get(J.Get(self, N.G, ref S[486]), N.story, ref S[487]), N.gateOpen, ref S[488]))) && !J.Eq(worldOf_18(J.Get(J.Get(self, N.G, ref S[489]), N.region, ref S[490])), (Val)("sun")))) { _ = J.M(self, N.closeMap, ref S[491]);
+if (((((((J.T(J.Get(J.Get(M_input.input_9, N.pressed, ref S[472]), N.jump, ref S[473])) || J.T(J.Get(J.Get(M_input.input_9, N.pressed, ref S[474]), N.confirm, ref S[475]))) || J.T(J.Get(J.Get(M_input.input_9, N.pressed, ref S[476]), N.interact, ref S[477]))) && (J.N(J.Get(m_171, N.sel, ref S[479])) < 0d)) && (J.N((J.T(out Val t39, (J.NN(out Val t40, J.Get(J.Get(self, N.G, ref S[483]), N.missions, ref S[484])) ? J.M(t40, N.found, ref S[485]) : default(Val))) ? t39 : (Val)(0d))) >= SUN_GATE_15)) && J.T(J.M(J.Get(J.Get(self, N.G, ref S[486]), N.story, ref S[487]), N.gateOpen, ref S[488]))) && !J.Eq(worldOf_18(J.Get(J.Get(self, N.G, ref S[489]), N.region, ref S[490])), (Val)("sun")))) { _ = J.M(self, N.closeMap, ref S[491]);
 _ = J.M(self, N.sail, ref S[492], SUN_W_17);
 return default(Val);
 }
@@ -657,7 +657,7 @@ _ = J.Set(t_72, N.colorSpace, ref S[1098], Three.SRGBColorSpace);
 Val bal_73 = add_51((Val)new Three.SphereGeometry(1d, 24d, 14d), M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L13, t_72))), 0d, 10.6d, 0d);
 _ = J.M(J.Get(bal_73, N.scale, ref S[1099]), N.set, ref S[1100], 3.8d, 3d, 7.6d);
 }
-{ Arr t75 = (kept277 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
+{ Arr t75 = (kept278 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
 Val z_76 = J.At(t75.a[it75], 1d);
 { Val r_77 = add_51((Val)new Three.CylinderGeometry(0.035d, 0.035d, 8.4d, 4d), dark_50, (J.N(x_75) * 0.75d), 4.6d, (J.N(z_76) * 0.8d));
 _ = J.M(J.Get(r_77, N.rotation, ref S[1101]), N.set, ref S[1102], ((-J.N(z_76)) * 0.03d), 0d, (J.N(x_75) * 0.05d));

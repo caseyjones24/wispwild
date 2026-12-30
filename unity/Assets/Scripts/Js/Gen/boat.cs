@@ -337,7 +337,7 @@ _ = J.M(J.Get(pl_195, N.vel, ref S[402]), N.set, ref S[403], (Lib.Sin(J.Gn(self,
 _ = J.Set(pl_195, N.yaw, ref S[410], J.Get(self, N.yaw, ref S[409]));
 _ = J.Set(pl_195, N.lift, ref S[411], 0d);
 _ = J.Set(self, N.seat, ref S[414], J.M(J.Get(pl_195, N.pos, ref S[412]), N.clone, ref S[413]));
-_ = J.M(pl_195, N.hangPose, ref S[415], dt_191, G_194, (J.T(out double t17, J.Gn(J.Get(self, N.shape, ref S[416]), N.pitch, ref S[417])) ? t17 : 0d), (J.T(out Val t18, J.Get(J.Get(self, N.shape, ref S[418]), N.roll, ref S[419])) ? t18 : (Val)(0d)), ((J.T(J.Get(self, N.air, ref S[420])) && (J.N(J.Get(self, N.airT, ref S[422])) > 0.2d)) ? "Jump_Idle" : "Idle"));
+_ = J.M(pl_195, N.hangPose, ref S[415], dt_191, G_194, (J.T(out Val t17, J.Get(J.Get(self, N.shape, ref S[416]), N.pitch, ref S[417])) ? t17 : (Val)(0d)), (J.T(out Val t18, J.Get(J.Get(self, N.shape, ref S[418]), N.roll, ref S[419])) ? t18 : (Val)(0d)), ((J.T(J.Get(self, N.air, ref S[420])) && (J.N(J.Get(self, N.airT, ref S[422])) > 0.2d)) ? "Jump_Idle" : "Idle"));
 _ = J.Set(pl_195, N.airT, ref S[423], 0d);
 return default(Val);
 }
@@ -555,7 +555,7 @@ Val b_143 = J.M(sea_133, N.surf, ref S[663], (J.Xn(p_135, ref S[664]) - (s_140 *
 Val l_144 = J.M(sea_133, N.surf, ref S[666], (J.Xn(p_135, ref S[667]) + c_141), (J.Zn(p_135, ref S[668]) - s_140));
 Val r_145 = J.M(sea_133, N.surf, ref S[669], (J.Xn(p_135, ref S[670]) - c_141), (J.Zn(p_135, ref S[671]) + s_140));
 double k_146 = Lib.Min(1d, (J.N(dt_137) * 7d));
-_ = J.Set(sh_134, N.pitch, ref S[674], ((J.T(out double t35, J.Gn(sh_134, N.pitch, ref S[672])) ? t35 : 0d) + (((J.T(air_139) ? (-air_139) : (-Lib.Atan2((J.N(f_142) - J.N(b_143)), 4.4d))) - (J.T(out double t36, J.Gn(sh_134, N.pitch, ref S[673])) ? t36 : 0d)) * k_146)));
+_ = J.Set(sh_134, N.pitch, ref S[674], J.Add((J.T(out Val t35, J.Get(sh_134, N.pitch, ref S[672])) ? t35 : (Val)(0d)), (Val)((((J.T(air_139) ? (-air_139) : (-Lib.Atan2((J.N(f_142) - J.N(b_143)), 4.4d))) - J.N((J.T(out Val t36, J.Get(sh_134, N.pitch, ref S[673])) ? t36 : (Val)(0d)))) * k_146))));
 _ = J.Set(sh_134, N.roll, ref S[677], J.Add((J.T(out Val t37, J.Get(sh_134, N.roll, ref S[675])) ? t37 : (Val)(0d)), (Val)(((J.N(J.Add((Val)(((J.T(air_139) ? 0d : Lib.Atan2((J.N(l_144) - J.N(r_145)), 2d)) * 0.7d)), lean_138)) - J.N((J.T(out Val t38, J.Get(sh_134, N.roll, ref S[676])) ? t38 : (Val)(0d)))) * k_146))));
 _ = J.M(J.Get(J.Get(sh_134, N.g, ref S[678]), N.position, ref S[679]), N.copy, ref S[680], p_135);
 _ = J.M(J.Get(J.Get(sh_134, N.g, ref S[681]), N.rotation, ref S[682]), N.set, ref S[683], J.Get(sh_134, N.pitch, ref S[684]), yaw_136, J.Get(sh_134, N.roll, ref S[685]), "YXZ");

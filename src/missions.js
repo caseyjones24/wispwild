@@ -8,7 +8,7 @@ import { Gloomling } from './entities.js';
 import { burst } from './fx.js';
 import { sfx } from './audio.js';
 import { placeNew } from './levels.js';
-import { PIECES, piecesOf } from './road.js';
+import { PIECES, piecesOf, foundOf } from './road.js';
 
 export const MISSIONS = {
   main: { chief: 'The Ash Chief by the old mill', flag: 'heart' },
@@ -150,6 +150,7 @@ export class Missions {
   extra(id, k, name, open = () => true) { const q = this.shards[`${id}-${k}`] = { id: `${id}-${k}`, isle: id, k, name }; (this.extras[id] = this.extras[id] || []).push({ k, name, open }); return q; }
   kinds(id) { return MISSIONS[id].thief ? ['chief', 'thief'] : ['chief']; }
   gust(pl, f) { if (this.thief && this.G.level === 'tide' && this.open('tide')) this.thief.gust(pl, f); }
+  found() { return foundOf(this.G.state); }
   count() { return piecesOf(this.G.state); } // pieces of the sun
   total() { return PIECES.length; }
   open(id) { return !!this.G.state[MISSIONS[id].flag] && !this.G.showpiece?.[id]?.busy; }

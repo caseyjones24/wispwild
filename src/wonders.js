@@ -191,7 +191,7 @@ export class Wonders {
   telescope() {
     const G = this.G, W = G.state.wonders, O = this.obs, d = this.scopeDir; this.planet.visible = true; this.view = 6; G.player.frozen = true; G.ui.fadeTo(1, 0.3); this.fadeIn = 0.4;
     const eye = new THREE.Vector3(O.x, O.y + 9, O.z); this.pendingView = { pos: eye, at: eye.clone().addScaledVector(d, 100) };
-    sfx('heart'); if (!W.cinder) { W.cinder = 1; G.quests.solve('dusk-stars', false); G.ui.banner('far across the dark', 'Cinderglass', 'There\'s a whole other world out there! Sable needs to hear about this.'); G.save(); }
+    sfx('heart'); if (!W.cinder) { W.cinder = 1; G.quests.solve('dusk-stars', false); G.ui.banner('far across the dark', 'Cinderglass', 'There\'s a whole other world out there!'); G.save(); }
     else G.ui.hint('You can see Cinderglass, burning far away in the dark.', 5);
   }
 
