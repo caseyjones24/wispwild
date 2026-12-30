@@ -53,7 +53,7 @@ html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; col
 
 #banner { position: fixed; left: 0; right: 0; top: 24vh; text-align: center; pointer-events: none; animation: bannerIn 4.6s ease both;
   text-shadow: 0 .3vh 1.2vh rgba(0,0,0,.75); color: var(--paper); }
-#banner.low { top: 63vh; }
+#banner.low { top: 58vh; }
 #banner-small { font-family: var(--disp); font-style: italic; font-size: 3vh; opacity: .9; }
 #banner-big { font-family: var(--disp); font-weight: 700; font-size: 10vh; margin: 0 0 .4vh; line-height: 1.05; }
 #banner-sub { font-size: 2.8vh; opacity: .95; }

@@ -33,8 +33,8 @@ export const hasPiece = (s, q) => q.has(s) || !!s.road?.had?.[q.id];
 export const piecesOf = (s) => Math.min(PIECES.length, PIECES.filter((q) => hasPiece(s, q)).length + (s.road?.test || 0));
 // The sun as it stands: a wedge for each piece, bright for the ones you have.
 export function sunIcon(n, size = '7vh') {
-  let h = ''; const N = PIECES.length, at = (r, k) => { const a = k / N * 6.28318 - 1.5708; return `${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`; };
-  for (let i = 0; i < N; i++) h += `<path d="M${at(3.2, i + 0.14)} L${at(11, i + 0.09)} L${at(11.4, i + 0.5)} L${at(11, i + 0.91)} L${at(3.2, i + 0.86)} z" fill="${i < n ? '#ffc94d' : 'rgba(160,170,200,.22)'}"/>`;
+  let h = '<circle cx="12" cy="12" r="11.9" fill="rgba(18,16,34,.72)"/>'; const N = PIECES.length, at = (r, k) => { const a = k / N * 6.28318 - 1.5708; return `${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`; };
+  for (let i = 0; i < N; i++) h += `<path d="M${at(3.2, i + 0.14)} L${at(11, i + 0.09)} L${at(11.4, i + 0.5)} L${at(11, i + 0.91)} L${at(3.2, i + 0.86)} z" fill="${i < n ? '#ffc94d' : 'rgba(150,160,195,.4)'}"/>`;
   return `<svg viewBox="0 0 24 24" style="width:${size};height:${size}">${h}</svg>`;
 }
 // A lump of the sun: broken like glass, lit from inside.
@@ -73,7 +73,7 @@ export class Road {
   quiet() {
     const G = this.G, pl = G.player; return G.mode === 'play' && !G.cut && !G.celeb && !G.camView && !G.hang && !G.ferry && !G.voyage.travel && !G.ray.riding && !G.balloon?.on && pl.grounded && !pl.standingOn?.vy && !G.ui.dialogueActive() && !G.ui.pause.open && !G.waking() && !G.guardians.active && !G.lands.boss && !this.placing && !this.playing; }
   gain(q) { // the moment of getting one
-    const G = this.G, S = this.S; S.got[q.id] = 1; G.ui.endCall(); this.callT = 6; const n = this.count(); G.celebrate('a piece of the sun', q.name, `${sunIcon(n)}<br>${n} of ${PIECES.length}`); G.celeb.piece = true; this.show = 4.2; this.piece.visible = true; for (const k in G.wisps) if (G.wisps[k].friend) G.wisps[k].obj.visible = false; this.first = n === 1; G.save();
+    const G = this.G, S = this.S; S.got[q.id] = 1; G.ui.endCall(); this.callT = 6; const n = this.count(); G.celebrate('a piece of the sun', q.name, `${sunIcon(n, '10vh')}<br>${n} of ${PIECES.length}`); G.celeb.piece = true; this.show = 4.2; this.piece.visible = true; for (const k in G.wisps) if (G.wisps[k].friend) G.wisps[k].obj.visible = false; this.first = n === 1; G.save();
   }
   place(done) { // up into the lighthouse with it
     const G = this.G, pl = G.player, n = this.waiting(); if (n <= 0) return; this.placing = { t: 0, n, done, first: !G.state.lighthouse, a: pl.pos.clone().setY(pl.pos.y + 2.6), lit: 0 }; this.piece.visible = true; G.ui.showHud(false); G.ui.prompt(null); sfx('wisp'); pl.oneShot('Spellcast_Raise', 1.4);

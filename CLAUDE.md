@@ -50,6 +50,18 @@ Triangles, main view, standing at the start of each isle: Low 137-357k, Medium 2
 - **Finished tasks** (`src/cheer.js`, `G.cheer`, state `cheer`): `Missions.win` sets off five fireworks and leaves a bed of flowers there for good; when everything on an isle's list is done there is a show, a banner and 50 motes. The colour of an isle is never held back for tasks: the owner likes the coloured world.
 - Packing the Xbox version (MSBuild, Master) takes longer than the ten minutes one command may run on the owner's PC, and a stopped run keeps nothing.
 
+## The one road (read `docs/the-story.md` and `docs/one-road-plan.md` first)
+
+The owner said the end goal was not obvious, that 200 sun shards of which you needed 40 made no sense, and that getting one should be a big deal. The story was rewritten with them and approved. Step 1 of the plan is built: the opening, Emberfall and Highwick. The later places still have their old story text until their own step. Where the notes above speak of shards, `SUN_GATE`, "a prize and a shard" or missions that pay shards, they are history.
+
+- **Fourteen pieces, all needed**, one per main place (`PIECES` in `src/road.js`, `G.road`, state key `road`). A place gives its piece in its big moment, through a flag its own module sets (`has(s)`). Jobs, favours, dungeons and feats still exist and still go through `G.missions.win`, but they never give a piece. A save from before keeps the pieces its hearts stand for (`road.had`) and its shards became motes.
+- `Road.gain()` is the moment (the piece over the hero, the title below, "n of 14"); you carry it home and it goes up into the lighthouse (`place`, `placing`, `waiting()`), whose light grows. `sunIcon(n)` draws the count. The broken sun in the sky (`backdrop.js`) has the same number of pieces. URL `shards=N` adds N test pieces.
+- **Lark the Lamplighter** walks ahead of you lighting path lamps; resting by a lamp mends you and is where you wake if you faint. Lark's secret is in `docs/the-story.md`: never hint at it more than the text does now, never bring Lark through Sable's gate before the lantern hangs in the lighthouse, never let Lark eat, and Lark's left hand stays in a pocket.
+- `src/opening.js` (`G.opening`): the opening. It plays for a new journey, and once for an older save (`road.said.dawn`), which then goes back to where it was. Holding B skips. `intro=1` plays it even with `autostart=1`. `src/cottage.js` is the shape of the cottages, Sable's (`SableHouse`) and Highwick's.
+- One scene that stops play per place, under a minute, skippable; everything else is said while you move (`ui.call`).
+- `node tools/opentest.js` (`ONLY=a|b|c|d`, `SHOTS=<dir>`, `FROM=<seconds>` for pictures from later in the opening).
+- Next steps are in the plan: one arm of the giant as a rough test for the owner, then Mistmere to Hollin End. Do not start a step before the owner likes the one before.
+
 ## The story (read `STORY.md` before touching any text)
 
 The owner said the story is the most important thing about the game and asked for a new direction: every world used to open the next in a line of 26, the game thanked you for playing after five of them, and nobody learned anything on the way. Now:
@@ -58,7 +70,7 @@ The owner said the story is the most important thing about the game and asked fo
 - The first five worlds still open one by one (`updateCutscene` in `main.js`); chapters three to five open all their worlds at once, any three hearts end them (`woke()`).
 - The five-world finale (`solarFinale`) is the end of chapter two: the reward stays, the "thank you for playing" panel is gone. The Hush speaks as it goes (`hushGoes`).
 - A guardian can be called out while its heart still sleeps (`Guardian.near`, `Guardians.callOut`, the last thing `findInteract` tries); beating it readies the heart whichever lamps are lit, and `Guardians.restore` does the same after loading.
-- The sun: its gate needs 40 shards and chapter five told (`gateOpen()`; a save with `sunOpen` keeps it). Beating the Gloam sets `sun.done` and leaves an old keeper (`keeper` in `cast.js`) and Orrin; nothing is lit until the player gives the light back at the heart (`give()`, `sun.given`), which relights the sun and makes him Sun Mage; then `sunEnding()` and `sunEnd`. Afterwards Orrin lives at home (`goHome()`).
+- The sun: its gate needs all the pieces, all of them in the lighthouse, and chapter five told (`gateOpen()`; a save with `sunOpen` keeps it). Beating the Gloam sets `sun.done` and leaves an old keeper (`keeper` in `cast.js`) and Orrin; nothing is lit until the player gives the light back at the heart (`give()`, `sun.given`), which relights the sun and makes him Sun Mage; then `sunEnding()` and `sunEnd`. Afterwards Orrin lives at home (`goHome()`).
 - Older saves: `told` starts at 1 (or 5 once the sun was reached). Worlds they had stay open, and Sable tells the turns they have earned one after another.
 - Test it with `node tools/storytest.js` (about two minutes, `ONLY=a|b|c|d` for one part, `SHOTS=<dir>` for pictures). URL `told=N` sets how many turns are told.
 - A new world must join a chapter's `worlds` and get a page and, for its folk, a `LATER` line. The older notes above that say one heart unlocks the next world are history. The owner agreed: no more new worlds for now.
@@ -157,6 +169,8 @@ URL parameters for testing: `fresh=1` ignore the save, `autostart=1` skip the ti
 | `shaders.js` | The asleep/awake colour effect (`patchLit`, shared uniforms `U`), sky, cloud sea, grass and water shaders |
 | `player.js` | Movement feel: constants at the top, jump, glide, dodge, platform riding, animation choice |
 | `hero.js` | The hero's look on the mage's bones (`HeroLook`): his stage and outfit, the staff and how it is held, the flame |
+| `road.js` | The fourteen pieces of the sun, the lighthouse that keeps them, Lark and the path lamps |
+| `opening.js`, `cottage.js` | The opening, and the cottages of Sable and Highwick |
 | `story.js` | The story: chapters, scenes, pages, what folk say later |
 | `cast.js` | Everyone's looks and the `Person` that wears them, built from `assets/cast/cast.bin` |
 | `spells.js` | Ember, Gale, Terra, Tide and the six combos; `fireAt` and `waterAt` are the only places fire and water touch the world |

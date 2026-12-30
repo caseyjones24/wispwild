@@ -155,7 +155,7 @@ _ = J.SetK(J.Get(S_98, N.got, ref S[187]), J.Get(q_96, N.id, ref S[186]), 1d);
 _ = J.M(J.Get(G_97, N.ui, ref S[188]), N.endCall, ref S[189]);
 _ = J.Set(self, N.callT, ref S[190], 6d);
 Val n_99 = J.M(self, N.count, ref S[191]);
-_ = J.M(G_97, N.celebrate, ref S[192], "a piece of the sun", J.Get(q_96, N.name, ref S[193]), string.Concat(new string[] { sunIcon_24(n_99, "7vh"), "<br>", J.S(n_99), " of ", J.S(J.Len(PIECES_20)) }));
+_ = J.M(G_97, N.celebrate, ref S[192], "a piece of the sun", J.Get(q_96, N.name, ref S[193]), string.Concat(new string[] { sunIcon_24(n_99, "10vh"), "<br>", J.S(n_99), " of ", J.S(J.Len(PIECES_20)) }));
 _ = J.Set(J.Get(G_97, N.celeb, ref S[195]), N.piece, ref S[196], true);
 _ = J.Set(self, N.show, ref S[197], 4.2d);
 _ = J.Set(J.Get(self, N.piece, ref S[199]), N.visible, ref S[200], true);
@@ -465,13 +465,13 @@ return default(Val);
 public static Val hasPiece_22(Val s_43, Val q_44) => (J.T(out Val t93, J.M(q_44, N.has, ref S[712], s_43)) ? t93 : (Val)(!!J.T((J.NN(out Val t95, J.Get(s_43, N.road, ref S[713])) && J.NN(out Val t94, J.Get(t95, N.had, ref S[714])) ? J.GetK(t94, J.Get(q_44, N.id, ref S[715])) : default(Val)))));
 public static double piecesOf_23(Val s_45) => Lib.Min(J.Len(PIECES_20), J.N(J.Add((Val)(J.Len(J.M(PIECES_20, N.filter, ref S[716], J.F1((_60, q_46) => hasPiece_22(s_45, q_46))))), (J.T(out Val t96, (J.NN(out Val t97, J.Get(s_45, N.road, ref S[717])) ? J.Get(t97, N.test, ref S[718]) : default(Val))) ? t96 : (Val)(0d)))));
 public static string sunIcon_24(Val n_47, string size_48) { double N_50 = default(double);
-string h_49 = "";
+string h_49 = "<circle cx=\"12\" cy=\"12\" r=\"11.9\" fill=\"rgba(18,16,34,.72)\"/>";
 N_50 = J.Len(PIECES_20);
 string at_51(double r_52, double k_53) { double a_54 = (((k_53 / N_50) * 6.28318d) - 1.5708d);
 return string.Concat(J.S(J.M((Val)((12d + (Lib.Cos(a_54) * r_52))), N.toFixed, ref S[719], 2d)), " ", J.S(J.M((Val)((12d + (Lib.Sin(a_54) * r_52))), N.toFixed, ref S[720], 2d)));
 }
 { double i_55 = 0d;
-for (; (i_55 < N_50); i_55++) { { _ = (h_49 += string.Concat(new string[] { "<path d=\"M", at_51(3.2d, (i_55 + 0.14d)), " L", at_51(11d, (i_55 + 0.09d)), " L", at_51(11.4d, (i_55 + 0.5d)), " L", at_51(11d, (i_55 + 0.91d)), " L", at_51(3.2d, (i_55 + 0.86d)), " z\" fill=\"", ((i_55 < J.N(n_47)) ? "#ffc94d" : "rgba(160,170,200,.22)"), "\"/>" }));
+for (; (i_55 < N_50); i_55++) { { _ = (h_49 += string.Concat(new string[] { "<path d=\"M", at_51(3.2d, (i_55 + 0.14d)), " L", at_51(11d, (i_55 + 0.09d)), " L", at_51(11.4d, (i_55 + 0.5d)), " L", at_51(11d, (i_55 + 0.91d)), " L", at_51(3.2d, (i_55 + 0.86d)), " z\" fill=\"", ((i_55 < J.N(n_47)) ? "#ffc94d" : "rgba(150,160,195,.4)"), "\"/>" }));
 } } }
 return string.Concat(new string[] { "<svg viewBox=\"0 0 24 24\" style=\"width:", size_48, ";height:", size_48, "\">", h_49, "</svg>" });
 }
