@@ -39,6 +39,6 @@ const FEATS = {
 
 export class Feats {
   constructor(G) { this.G = G; for (const [id, f] of Object.entries(FEATS)) G.missions.extra(id, 'feat', f.name, () => !!G.state.seen?.[id] || !!G.state.solved[`m-${id}-feat`]); }
-  update() { const G = this.G, f = FEATS[G.level]; if (!f || G.cut || G.missions.done?.(G.level, 'feat') || G.state.solved[`m-${G.level}-feat`]) return; if (f.test(G)) { G.missions.win(G.level, 'feat', G.player.pos.clone()); G.ui.banner('a feat', f.name, 'A sun shard appears'); } }
+  update() { const G = this.G, f = FEATS[G.level]; if (!f || G.cut || G.missions.done?.(G.level, 'feat') || G.state.solved[`m-${G.level}-feat`]) return; if (f.test(G)) { G.missions.win(G.level, 'feat', G.player.pos.clone()); G.ui.banner('a feat', f.name, 'Nobody has ever done that before'); } }
   restore() {} fireAt() { return false; } waterAt() { return false; } gust() {} targets() {} solidHit() { return false; } interact() { return null; }
 }

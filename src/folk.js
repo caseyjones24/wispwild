@@ -45,7 +45,7 @@ const FOLK = {
     thanks: ['All three, and there isn\'t a single grain of sand inside! Take this. I\'ve sold everything else I ever owned, but I could never bring myself to sell this.'] },
   corra: { world: 'storm', name: 'Corra, the rain-keeper', side: -1, quest: 'Bring rain to Corra\'s three planters',
     hello: ['It hasn\'t rained on my three planters in weeks, and everything\'s dying. The clouds up here just float past and ignore us.', 'Put a little water in a cloud, then push it over a planter, and it\'ll rain. Don\'t put too much in, though, or you\'ll get a thundercloud and burn everything to a crisp.'],
-    thanks: ['Listen to that! Proper rain! Here, this landed on my roof the night the sun went dim. I\'d like you to have it.'] },
+    thanks: ['Listen to that! Real rain! Here, this landed on my roof the night the sun went dim. I\'d like you to have it.'] },
   quill: { world: 'tee', name: 'Quill, the weigher', side: -1, quest: 'Balance Quill\'s market scale',
     hello: ['I need some help with my scale. There\'s a sack of flour on one side that weighs four, and nothing on the other side.', 'Put exactly four on the empty side so it balances. A stone weighs two, and a splash of water weighs one. Don\'t stand on it yourself, or you\'ll throw it off!'],
     thanks: ['Perfectly level! You\'re a natural. Take this. I found it at the bottom of the flour sack, and I\'ve never worked out how it got there.'] },
@@ -80,7 +80,7 @@ const FOLK = {
     hello: ['My goats are so thirsty! There are three troughs at the end of the south channel, but only a tiny trickle ever gets there.', 'The spring shares its water between all the channels. If you block off some of the others, more of it will come south, and that should fill all three.'],
     thanks: ['Listen to them slurping! All three are full! You\'re really good at this. Here, this was at the bottom of one of the troughs.'] },
   hollis: { world: 'tind', name: 'Hollis, the beekeeper', side: 1, quest: 'Calm Hollis\'s bees with smoke',
-    hello: ['My bees have been so grumpy since everything went grey. There are three hives in the grass, west of here, and they won\'t let me anywhere near the honey.', 'Smoke calms them down. Light the grass so that the wind blows the smoke over each hive. You can change the wind if you need to, but please don\'t set fire to the hives!'],
+    hello: ['My bees have been so grumpy since everything went gray. There are three hives in the grass, west of here, and they won\'t let me anywhere near the honey.', 'Smoke calms them down. Light the grass so that the wind blows the smoke over each hive. You can change the wind if you need to, but please don\'t set fire to the hives!'],
     thanks: ['They\'ve gone all sleepy! Listen to that hum. I\'ll have honey by tomorrow! Here, I found this in one of the combs.'] },
   aldo: { world: 'year', name: 'Aldo, the orchard keeper', side: -1, quest: 'Take Aldo\'s apple tree through the seasons',
     hello: ['My apple tree went to sleep when winter came, and winter never ended. I haven\'t had an apple in years.', 'It needs to go through the seasons again. Spring first, so it flowers. Then summer, so the apples grow. Then autumn, so they get ripe. If you mix them up, it\'ll have to start over.'],
@@ -97,8 +97,8 @@ const FOLK = {
   wynn: { world: 'echo', name: 'Wynn, the bell-ringer', side: -1, quest: 'Ring Wynn\'s two bells together',
     hello: ['I\'ve got two bells that are meant to be rung together. The trouble is, one\'s here and the other\'s way out in the valley, so nobody can do both at once.', 'But an echo could! That stone next to my bell copies any spell you cast there, a few seconds later. If you can get both bells to ring at the same moment, I\'ll give you something special.'],
     thanks: ['Did you hear that? They sounded like one bell! I\'ve waited my whole life to hear that. Here, this is for you.'] },
-  iris: { world: 'prism', name: 'Iris, the glazier', side: 1, quest: 'Colour Iris\'s three window crystals',
-    hello: ['I\'m making a stained glass window out of three crystals. Each one takes on the colour of the last spell that hit it.', 'I want three different colours, please. So that\'s one with fire, one with water, and one with wind.'],
+  iris: { world: 'prism', name: 'Iris, the glazier', side: 1, quest: 'Color Iris\'s three window crystals',
+    hello: ['I\'m making a stained glass window out of three crystals. Each one takes on the color of the last spell that hit it.', 'I want three different colors, please. So that\'s one with fire, one with water, and one with wind.'],
     thanks: ['Oh, that\'s gorgeous! Look at the light coming through it! Here, this was right in the middle of the biggest crystal when I cut it open.'] },
 };
 
@@ -259,7 +259,7 @@ export class Folk {
     if (down === L.pins.length) { if (!this.done('tobin')) { G.state.folk.talked.tobin = 1; burst(L.end.clone().setY(L.end.y + 1.5), { n: 70, color: 0xffe8a0, speed: 8, life: 1.2, size: 0.5, up: 3 }); sfx('chime'); G.ui.banner('all six', 'A strike!', 'Tell Tobin'); this.finish('tobin'); } return; }
     if (b.state === 'gone' || sp < 0.1) { if ((this.laneT += dt) > 2.5) { this.laneT = 0; for (const q of L.pins) { q.up = true; q.g.position.copy(q.home); q.g.rotation.set(0, 0, 0); } if (b.state !== 'gone') G.roll.respawn(b); G.hintOnce('tobin-reset', 'The pins stand back up. You need to get all six in one go.', 5); } } else this.laneT = 0; }
   irisSet(c, k) { const G = this.G; if (this.done('iris') || c.kind === k) return; c.kind = k; c.mat.color.setHex(IRIS_COL[k]); c.mat.emissive.setHex(new THREE.Color(IRIS_COL[k]).multiplyScalar(0.35).getHex()); sfx('chime'); burst(c.p, { n: 20, color: IRIS_COL[k], speed: 4, life: 0.5, size: 0.4 });
-    const ks = new Set(this.irises.map((x) => x.kind)); if (!ks.has('none') && ks.size === 3) { G.state.folk.talked.iris = 1; sfx('heart'); this.finish('iris'); } else if (ks.size < this.irises.filter((x) => x.kind !== 'none').length + (ks.has('none') ? 1 : 0)) G.hintOnce('iris-same', 'Two of the crystals are the same colour. Iris wants three different ones.', 5); }
+    const ks = new Set(this.irises.map((x) => x.kind)); if (!ks.has('none') && ks.size === 3) { G.state.folk.talked.iris = 1; sfx('heart'); this.finish('iris'); } else if (ks.size < this.irises.filter((x) => x.kind !== 'none').length + (ks.has('none') ? 1 : 0)) G.hintOnce('iris-same', 'Two of the crystals are the same color. Iris wants three different ones.', 5); }
   // Aldo's tree takes each season in turn: spring, summer, autumn
   orchard(sea) { const O = this.orch, G = this.G; if (!O || this.done('aldo') || O.fall >= 0) return; const want = ['spring', 'summer', 'autumn'][O.n];
     if (sea === want) { O.n++; if (G.player.pos.distanceTo(O.T) < 40) G.ui.hint(['', 'The apple tree blossoms.', 'Little green apples!', 'The apples blush red, and fall.'][O.n], 4); if (O.n === 3) O.fall = 0; }

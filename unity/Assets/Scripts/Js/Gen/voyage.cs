@@ -40,8 +40,8 @@ public static double SUN_GATE_15;
 public static Val WORLDS_16;
 public static Val SUN_W_17;
 public static readonly Cls Voyage_21 = new Cls("Voyage");
-static Arr kept267;
-static Arr kept268;
+static Arr kept276;
+static Arr kept277;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_14 = default(Val); SUN_GATE_15 = default(double); WORLDS_16 = default(Val); SUN_W_17 = default(Val); }
@@ -56,7 +56,7 @@ Main();
 }
 static Val Main() { Val self = default(Val);
 v3_14 = (Val)new Three.Vector3();
-SUN_GATE_15 = 40d;
+SUN_GATE_15 = 14d;
 WORLDS_16 = J.A(J.O(L0, "clock", "Clockroot", "Where the old machines still turn", 20d, 4.6d, 2.1d, 10133594d, "clock"), J.O(L0, "wisp", "Wispwild", "Floating isles of grass and light. Home.", 34d, 0.9d, 3.2d, 7320831d, "home"), J.O(L1, "cinder", "Cinderglass", "Black glass over a sea of fire", 50d, 3.4d, 3.6d, 16742960d, "cinder", true), J.O(L0, "tide", "Tidewell", "The sea that breathes", 66d, 5.6d, 3d, 3836632d, "tide"), J.O(L0, "rime", "Rimehollow", "Snow and silence under the aurora", 82d, 2d, 2.6d, 13166847d, "rime"), J.O(L0, "bloom", "Bloomreach", "The world that grows", 96d, 1.1d, 2.8d, 5951584d, "bloom"), J.O(L0, "moon", "Hollowmoon", "Where light holds you up", 108d, 3.9d, 1.8d, 13160680d, "moon"), J.O(L0, "dune", "Dunereach", "Where the sand moves", 120d, 0.2d, 3d, 14725232d, "dune"), J.O(L1, "storm", "Stormcrest", "Where the clouds carry you", 132d, 2.7d, 2.9d, 9083592d, "storm", true), J.O(L0, "prism", "Prismhold", "Where the crystals remember", 144d, 5d, 2.5d, 12098280d, "prism"), J.O(L0, "echo", "Echovale", "Where every spell is cast twice", 156d, 0.9d, 2.6d, 10154200d, "echo"), J.O(L0, "cap", "Capwood", "Where the mushrooms throw you", 168d, 3.6d, 2.7d, 12614360d, "cap"), J.O(L0, "bub", "Bubblemere", "Where bubbles carry you", 180d, 5.6d, 2.6d, 10152191d, "bub"), J.O(L0, "tee", "Teeterfall", "Where the heavier pan sinks", 192d, 2.2d, 2.8d, 15253600d, "tee"), J.O(L0, "roll", "Tumbledown", "Where the boulders roll", 204d, 4.4d, 2.9d, 14196848d, "roll"), J.O(L0, "ring", "Ringwold", "Where every ring has a twin", 216d, 0.5d, 2.6d, 12101887d, "ring"), J.O(L0, "year", "Yearwood", "Where every spell is a season", 228d, 2.9d, 2.8d, 14721088d, "year"), J.O(L0, "tind", "Tinderfell", "Where fire runs through the grass", 240d, 1.6d, 2.7d, 16742960d, "tind"), J.O(L0, "weir", "Weirholm", "Where the water finds its way down", 252d, 4.1d, 2.6d, 5943528d, "weir"), J.O(L0, "wool", "Woolbright", "Where the flock follows the light", 264d, 5.9d, 2.5d, 15785120d, "wool"), J.O(L0, "trun", "Trundlewick", "Where the old lines still run", 276d, 2.6d, 2.4d, 13666896d, "trun"), J.O(L0, "lode", "Lodemoor", "Where the stones pull iron", 288d, 0.9d, 2.5d, 8035032d, "lode"), J.O(L0, "slip", "Slipdale", "Where the wind bends the clay", 300d, 3.8d, 2.5d, 13662282d, "slip"), J.O(L0, "sway", "Swaybough", "Where the great trees let down their vines", 312d, 5.3d, 2.6d, 8046698d, "sway"), J.O(L0, "span", "Spanfell", "Where the old ropeways still run between the crags", 324d, 1.4d, 2.5d, 14205066d, "span"), J.O(L0, "mum", "Mummerfold", "Where the bronze players copy your every step", 336d, 3.3d, 2.5d, 15253600d, "mum"), J.O(L0, "gliss", "Glissmere", "Where ice blocks slide until something stops them", 348d, 5d, 2.5d, 12575990d, "gliss"));
 SUN_W_17 = J.O(L2, "sun", "The Sun", "sun");
 Voyage_21.Setup(default(Val));
@@ -199,7 +199,7 @@ _ = J.M(geo_129, N.setAttribute, ref S[210], "position", (Val)new Three.BufferAt
 _ = J.M(geo_129, N.setAttribute, ref S[211], "color", (Val)new Three.BufferAttribute(col_128, 3d));
 _ = J.M(sc_118, N.add, ref S[212], (Val)new Three.Points(geo_129, (Val)new Three.PointsMaterial(J.O(L10, 2d, false, true))));
 }
-{ Arr t13 = (kept267 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
+{ Arr t13 = (kept276 ??= J.It(J.A(J.A((-300d), 80d, (-400d), 6961880d, 500d), J.A(350d, (-60d), (-300d), 2779864d, 420d), J.A(0d, 200d, 300d, 14174858d, 380d)))); for (int it13 = 0; it13 < t13.n; it13++) { Val x_136 = J.At(t13.a[it13], 0d);
 Val y_137 = J.At(t13.a[it13], 1d);
 Val z_138 = J.At(t13.a[it13], 2d);
 Val c_139 = J.At(t13.a[it13], 3d);
@@ -278,7 +278,7 @@ Val sent_165 = J.M(J.Get(J.Get(self, N.G, ref S[330]), N.story, ref S[331]), N.g
 Val open_166 = (J.T(out Val t29, (Val)((J.N(n_163) >= SUN_GATE_15))) ? sent_165 : t29);
 double done_167 = J.Gn(J.Get(J.Get(self, N.G, ref S[333]), N.state, ref S[334]), N.sunEnd, ref S[335]);
 string act_168 = (here_164 ? "You are here &nbsp;&nbsp; " : (J.T(open_166) ? "<span class=\"btn a\">A</span> Sail into the sun &nbsp;&nbsp; " : ""));
-_ = J.Set(J.Get(J.Get(self, N.mapData, ref S[346]), N.panel, ref S[347]), N.innerHTML, ref S[348], string.Concat(new string[] { "<div style=\"font-size:6vh;font-weight:700\">The Sun</div><div style=\"font-size:2.6vh;opacity:.85;margin:1vh 0 1vh\">", (J.T(done_167) ? "Burning brightly. Somebody's up there looking after the lamps." : ((J.Gn(J.Get(J.Get(J.Get(self, N.G, ref S[342]), N.story, ref S[343]), N.S, ref S[344]), N.told, ref S[345]) >= 3d) ? "Something is holding on to it and won't let go." : "It's fading. Orrin sailed there to find out why, and the ship came home empty.")), "</div><div style=\"font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh\">", (J.T(open_166) ? "The gate is open" : ((J.N(n_163) >= SUN_GATE_15) ? "You've got enough shards to open the gate, but there's more to find out before you go" : string.Concat("Its gate opens to ", J.S(SUN_GATE_15), " sun shards"))), " &nbsp;&middot;&nbsp; you have ", J.S(n_163), "</div><div style=\"font:2.4vh sans-serif\">", act_168, "<span class=\"btn b\">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>" }));
+_ = J.Set(J.Get(J.Get(self, N.mapData, ref S[346]), N.panel, ref S[347]), N.innerHTML, ref S[348], string.Concat(new string[] { "<div style=\"font-size:6vh;font-weight:700\">The Sun</div><div style=\"font-size:2.6vh;opacity:.85;margin:1vh 0 1vh\">", (J.T(done_167) ? "Burning brightly. Somebody's up there looking after the lamps." : ((J.N(J.Get(J.Get(J.Get(J.Get(self, N.G, ref S[342]), N.story, ref S[343]), N.S, ref S[344]), N.told, ref S[345])) >= 2d) ? "What's left of it. Something is still up there, holding on." : "It broke three years ago. Orrin sailed there just before, and the ship came home empty.")), "</div><div style=\"font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh\">", (J.T(open_166) ? "The gate is open" : ((J.N(n_163) >= SUN_GATE_15) ? "That's all fourteen pieces. Talk to Sable before you go" : string.Concat("Its gate opens when you have all ", J.S(SUN_GATE_15), " pieces &nbsp;&middot;&nbsp; you have ", J.S(n_163)))), "</div><div style=\"font:2.4vh sans-serif\">", act_168, "<span class=\"btn b\">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>" }));
 return default(Val);
 }
 Val w_157 = J.GetK(WORLDS_16, J.Get(J.Get(self, N.map, ref S[349]), N.sel, ref S[350]));
@@ -657,7 +657,7 @@ _ = J.Set(t_72, N.colorSpace, ref S[1098], Three.SRGBColorSpace);
 Val bal_73 = add_51((Val)new Three.SphereGeometry(1d, 24d, 14d), M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L13, t_72))), 0d, 10.6d, 0d);
 _ = J.M(J.Get(bal_73, N.scale, ref S[1099]), N.set, ref S[1100], 3.8d, 3d, 7.6d);
 }
-{ Arr t75 = (kept268 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
+{ Arr t75 = (kept277 ??= J.It(J.A(J.A(2.2d, 4.5d), J.A((-2.2d), 4.5d), J.A(2.2d, (-4.5d)), J.A((-2.2d), (-4.5d))))); for (int it75 = 0; it75 < t75.n; it75++) { Val x_75 = J.At(t75.a[it75], 0d);
 Val z_76 = J.At(t75.a[it75], 1d);
 { Val r_77 = add_51((Val)new Three.CylinderGeometry(0.035d, 0.035d, 8.4d, 4d), dark_50, (J.N(x_75) * 0.75d), 4.6d, (J.N(z_76) * 0.8d));
 _ = J.M(J.Get(r_77, N.rotation, ref S[1101]), N.set, ref S[1102], ((-J.N(z_76)) * 0.03d), 0d, (J.N(x_75) * 0.05d));

@@ -100,7 +100,7 @@ _ = J.M(G_25, N.save, ref S[72]);
 return default(Val);
 }
 public static Val Bond_7_page(Val self) { Val s_29 = J.Get(J.Get(self, N.G, ref S[73]), N.state, ref S[74]);
-if (!J.T(J.Len(J.Get(s_29, N.wisps, ref S[75])))) { return (Val)("<p>No wisps yet. Something is glowing near Sable's tent.</p>");
+if (!J.T(J.Len(J.Get(s_29, N.wisps, ref S[75])))) { return (Val)("<p>No wisps yet. Something is glowing near Sable's cottage.</p>");
 }
 return (Val)(("<div class=\"pg-h\">Bonds</div>" + J.S(J.M(J.M(J.Get(s_29, N.wisps, ref S[76]), N.map, ref S[77], J.F1((_11, k_30) => { Val e_31 = J.M(self, N.evolved, ref S[78], k_30);
 double f_32 = J.N(J.M(self, N.frac, ref S[79], k_30));

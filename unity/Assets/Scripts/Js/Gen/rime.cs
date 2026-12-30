@@ -41,8 +41,8 @@ public static Val FIRES_30;
 public static Val SPRING_31;
 public static Val GUST_32;
 public static readonly Cls Rime_35 = new Cls("Rime");
-static Arr kept199;
-static Arr kept200;
+static Arr kept208;
+static Arr kept209;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_21 = default(Val); WARM_SECS_22 = default(double); GUST_DRAIN_23 = default(double); BOWL_SECS_24 = default(double); LEDGE_SECS_25 = default(double); FLOE_SECS_26 = default(double); MAX_ICE_27 = default(double); STONES_28 = default(Val); BOWLS_29 = default(Val); FIRES_30 = default(Val); SPRING_31 = default(Val); GUST_32 = default(Val); }
@@ -298,7 +298,7 @@ _ = J.Set(rocks_109, N.castShadow, ref S[303], J.Set(crys_110, N.castShadow, ref
 _ = J.M(s_46, N.add, ref S[308], im_148);
 } } }
 }
-{ Arr t27 = (kept199 ??= J.It(J.A(J.A(0d, (-13d), 1.2d), J.A((-1d), (-20d), 1.2d), J.A(1d, (-27d), 1.2d), J.A(0d, (-33d), 1.2d), J.A((-12d), 8d, 1.2d), J.A((-20d), 12d, 1.2d), J.A(16d, (-6d), 1.2d), J.A(18d, 12d, 1.2d), J.A(8d, 26d, 1.2d), J.A((-8d), 30d, 1.2d)))); for (int it27 = 0; it27 < t27.n; it27++) { Val lx_149 = J.At(t27.a[it27], 0d);
+{ Arr t27 = (kept208 ??= J.It(J.A(J.A(0d, (-13d), 1.2d), J.A((-1d), (-20d), 1.2d), J.A(1d, (-27d), 1.2d), J.A(0d, (-33d), 1.2d), J.A((-12d), 8d, 1.2d), J.A((-20d), 12d, 1.2d), J.A(16d, (-6d), 1.2d), J.A(18d, 12d, 1.2d), J.A(8d, 26d, 1.2d), J.A((-8d), 30d, 1.2d)))); for (int it27 = 0; it27 < t27.n; it27++) { Val lx_149 = J.At(t27.a[it27], 0d);
 Val lz_150 = J.At(t27.a[it27], 1d);
 Val up_151 = J.At(t27.a[it27], 2d);
 { _ = J.M(J.Get(G_45, N.motes, ref S[309]), N.add, ref S[310], M_world.P_146((Val)("rime"), J.N(lx_149), J.N(lz_150), J.N(up_151)));
@@ -519,7 +519,7 @@ _ = J.C(consider_205, (Val)new Three.Vector3((J.Xn(w_211, ref S[670]) + (Lib.Cos
 } } }
 if ((Lib.Hypot((J.Xn(J.Get(pl_209, N.pos, ref S[684]), ref S[685]) - J.Xn(J.Get(self, N.lake, ref S[686]), ref S[687])), (J.Zn(J.Get(pl_209, N.pos, ref S[688]), ref S[689]) - J.Zn(J.Get(self, N.lake, ref S[690]), ref S[691]))) < (J.Gn(J.Get(self, N.lake, ref S[692]), N.r, ref S[693]) + 6d))) { double fx_220 = Lib.Sin(J.Gn(pl_209, N.yaw, ref S[694]));
 double fz_221 = Lib.Cos(J.Gn(pl_209, N.yaw, ref S[695]));
-{ Arr t52 = (kept200 ??= J.It(J.A(3.4d, 4.6d, 5.8d))); for (int it52 = 0; it52 < t52.n; it52++) { Val k_222 = t52.a[it52];
+{ Arr t52 = (kept209 ??= J.It(J.A(3.4d, 4.6d, 5.8d))); for (int it52 = 0; it52 < t52.n; it52++) { Val k_222 = t52.a[it52];
 { double x_223 = default(double);
 double z_224 = default(double);
 x_223 = (J.Xn(J.Get(pl_209, N.pos, ref S[696]), ref S[697]) + (fx_220 * J.N(k_222)));
@@ -554,7 +554,7 @@ _ = J.M(J.Get(self, N.heart, ref S[807]), N.update, ref S[808], dt_232, G_233);
 bool awake_236 = !!J.T(J.Get(J.Get(G_233, N.state, ref S[809]), N.heart10, ref S[810]));
 { Arr t62 = J.It(J.Get(J.Get(J.Get(self, N.sky, ref S[811]), N.userData, ref S[812]), N.mats, ref S[813])); for (int it62 = 0; it62 < t62.n; it62++) { Val m_246 = t62.a[it62];
 { _ = J.Set(J.Get(J.Get(m_246, N.uniforms, ref S[817]), N.uT, ref S[818]), N.value, ref S[819], J.Get(G_233, N.time, ref S[816]));
-_ = J.Set(J.Tmp(out Val t64, J.Get(J.Get(m_246, N.uniforms, ref S[820]), N.uK, ref S[821])), N.value, ref S[827], J.Add(J.Get(t64, N.value, ref S[822]), (Val)((((awake_236 ? 1d : (0.15d + (0.85d * J.Gn(G_233, N.warm, ref S[823])))) - J.N(J.Get(J.Get(J.Get(m_246, N.uniforms, ref S[824]), N.uK, ref S[825]), N.value, ref S[826]))) * Lib.Min(1d, J.N(dt_232))))));
+_ = J.Set(J.Tmp(out Val t64, J.Get(J.Get(m_246, N.uniforms, ref S[820]), N.uK, ref S[821])), N.value, ref S[827], J.Add(J.Get(t64, N.value, ref S[822]), (Val)((((awake_236 ? 1d : (0.15d + (0.85d * J.N(J.Get(G_233, N.warm, ref S[823]))))) - J.N(J.Get(J.Get(J.Get(m_246, N.uniforms, ref S[824]), N.uK, ref S[825]), N.value, ref S[826]))) * Lib.Min(1d, J.N(dt_232))))));
 } } }
 if ((here_235 || ((J.Set(self, N.farT, ref S[829], ((J.T(out double t65, J.Gn(self, N.farT, ref S[828])) ? t65 : 0d) + 1d)) % 8d) == 0d))) { { Arr t66 = J.It(J.Get(self, N.bowls, ref S[830])); for (int it66 = 0; it66 < t66.n; it66++) { Val b_247 = t66.a[it66];
 { _ = J.M(b_247, N.update, ref S[831], dt_232, G_233);

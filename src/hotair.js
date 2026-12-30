@@ -10,6 +10,7 @@ import { sfx } from './audio.js';
 import { input, rumble } from './input.js';
 import { placeNew } from './levels.js';
 import { Brazier } from './entities.js';
+import { chunk } from './road.js';
 
 const v = new THREE.Vector3(), SIZE = { s: { r: 1.4, h: 1.7, lift: 3, v: 13, burn: 14 }, m: { r: 2, h: 2.6, lift: 3.7, v: 15, burn: 18 }, l: { r: 2.7, h: 3.8, lift: 4.6, v: 18, burn: 24 } };
 // world offsets from the middle of Emberfall: x east, z south. rise: how high above its foot a stack carries you
@@ -43,8 +44,7 @@ export class HotAir {
     for (const l of LEDGES) { const x = T.x + Math.cos(l.a) * 7.8, z = T.z + Math.sin(l.a) * 7.8, y = T.y + l.y; const m = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 2.6, 1.1, 14), this.stone); m.position.set(x, y - 0.55, z); this.add(m); G.platforms.push({ x, z, r: 3.6, top: y, bottom: y - 0.4, solid: true }); this.stack(new THREE.Vector3(x + Math.cos(l.a) * 1.4, y, z + Math.sin(l.a) * 1.4), 's', 15, false, 0.75); }
     this.flame = new Brazier(90, new THREE.Vector3(T.x, top, T.z), s); this.flame.light(G, true); this.flame.beacon.visible = false; G.allLamps.push(this.flame);
     this.beam = lightBeam(0xffb050, 60, 2.2); this.beam.position.set(T.x, top, T.z); this.beam.material.uniforms.uA.value = 2; s.add(this.beam);
-    this.carry = glowSprite(0xffc060, 0.01, 0.9); this.carry.userData.global = true; this.carry.visible = false; s.add(this.carry);
-    { const r = G.missions?.sky.main?.rings[7]; if (r) { r.p.set(c.x - 4, r.p.y + 3, c.z - 62); r.o.position.copy(r.p); r.o.lookAt(c.x + 19, r.p.y, c.z - 48); } } // Loft's course goes round the tower
+    this.carry = glowSprite(0xffc060, 0.01, 0.9); this.carry.userData.global = true; this.carry.visible = false; s.add(this.carry); this.rock = chunk(0.42, 5); this.rock.position.set(T.x, top + 1.75, T.z); this.rock.visible = !G.state.heart; s.add(this.rock); // the piece of the sun Bram is minding
     if (G.state.heart) this.settle();
   }
   settle() { this.stage = 3; this.w = 1; this.beam.visible = false; for (const q of this.stacks) if (q.lv === 'main') { q.ever = true; q.on = true; q.t = q.burn; } } // the isle is awake: everything burns for good
@@ -72,7 +72,7 @@ export class HotAir {
   targets(consider, wantFire) { if (wantFire) for (const q of this.stacks) if (q.lv === this.G.level && !q.on) consider(q.top, 0.12); }
 
   update(dt) {
-    const G = this.G; if (G.level !== 'main' && G.level !== 'hush') return; const pl = G.player, p = pl.pos; this.t += dt; if (G.level === 'main') this.flame.update(dt, G); if (this.stage === 0 && G.state.heart && !G.cut) this.settle(); // an older save, woken at the heartstone
+    const G = this.G; if (G.level !== 'main' && G.level !== 'hush') return; const pl = G.player, p = pl.pos; this.t += dt; if (G.level === 'main') this.flame.update(dt, G); if (G.state.heart && this.stage !== 2) this.rock.visible = false; this.rock.userData.rock.rotation.y += dt * 0.8; if (this.stage === 0 && G.state.heart && !G.cut) this.settle(); // an older save, woken at the heartstone
     for (const q of this.stacks) { if (q.lv !== G.level) continue; // the arena on Hushpeak has three of its own (hush.js)
       if (q.thorns && !q.on && G.brambles.some((b) => b.state === 1 && !b.group && Math.hypot(b.pos.x - q.pos.x, b.pos.z - q.pos.z) < 6)) this.ignite(q);
       if (!q.on) { if (q.col.visible) { q.col.visible = false; q.flame.scale.setScalar(0.01); q.halo.scale.setScalar(0.01); } continue; }
@@ -107,11 +107,25 @@ export class HotAir {
     if (this.stage === 3) return;
     if (this.stage === 0) {
       if (S.heart || Math.hypot(p.x - T.x, p.z - T.z) > 3.4 || p.y < this.top - 0.6 || p.y > this.top + 4 || !pl.grounded) return;
-      this.stage = 1; this.flame.snuff(); this.beam.visible = false; this.carry.visible = true; sfx('fanfare'); rumble(0.7, 0.7, 400); burst(v.set(T.x, this.top + 2, T.z), { n: 90, color: 0xffc060, speed: 9, life: 1.3, size: 0.6, up: 4 }); pl.oneShot('Cheer', 1.4);
-      G.ui.banner('you hold', 'The last flame', 'Now jump'); G.ui.objective('Take the flame down to the isle', 14); return;
+      const b = G.kin?.a.main; if (b && !b.free && this.told !== 2) { // Bram first: it is his to let go of
+        if (this.told === 1 || G.ui.dialogueActive()) return; this.told = 1; G.ui.endCall(); const blaze = () => { sfx('burn'); rumble(0.5, 0.4, 300); burst(this.rock.position, { n: 70, color: 0xffb040, speed: 8, life: 1, size: 0.6, up: 4 }); G.shake(0.2); }; b.play('Sit_Floor_Idle');
+        G.story.scene([['bram', 'Is somebody there? Sorry, I can\'t turn around. I\'m watching it.'],
+      ['ember', 'All the time?'],
+      ['bram', 'I blink one eye at a time. You get used to it.'],
+      ['do', blaze],
+      ['bram', 'What did you do to it?'],
+      ['ember', 'I only said hello!'],
+      ['bram', 'It hasn\'t been like that since Juniper came and lit it again. She talked to me all night, and I never turned around. I don\'t even know what she looks like.'],
+      ['ember', 'Bram, we need to take it. It\'s part of the sun.'],
+      ['bram', 'Yes. Of course.'],
+      ['ember', 'You\'re still holding it.'],
+      ['bram', 'I know. Give me a minute.', 'There. Is it still lit?'],
+      ['ember', 'Yes.']], () => { this.told = 2; }); return; }
+      this.stage = 1; this.rock.scale.setScalar(1.1); this.flame.snuff(); this.beam.visible = false; this.carry.visible = true; sfx('fanfare'); rumble(0.7, 0.7, 400); burst(v.set(T.x, this.top + 2, T.z), { n: 90, color: 0xffc060, speed: 9, life: 1.3, size: 0.6, up: 4 }); pl.oneShot('Cheer', 1.4);
+      G.ui.banner('you have', 'A piece of the sun', 'Now jump'); G.ui.objective('Jump off the tower', 14); return;
     }
     // the flame rides over your head
-    this.carry.position.set(p.x, p.y + 2.7, p.z); this.carry.scale.setScalar(3.2 * (1 + Math.sin(this.t * 9) * 0.1)); if (Math.random() < dt * 30) spawn(this.carry.position, { x: 0, y: 1.5, z: 0 }, { color: 0xffb050, life: 0.8, size: 0.4 });
+    this.carry.position.set(p.x, p.y + 2.7, p.z); this.rock.visible = true; this.rock.position.copy(this.carry.position); this.carry.scale.setScalar(3.2 * (1 + Math.sin(this.t * 9) * 0.1)); if (Math.random() < dt * 30) spawn(this.carry.position, { x: 0, y: 1.5, z: 0 }, { color: 0xffb050, life: 0.8, size: 0.4 });
     if (this.stage === 1 && !pl.grounded && (p.y < this.top - 1.5 || Math.hypot(p.x - T.x, p.z - T.z) > TOWER.r + 2.5)) { // off you go: the isle wakes while you fly over it
       this.stage = 2; this.w = 0; h.awake = true; S.braziers = [1, 1, 1]; h.setProgress(3); S.heart = true; this.glide = [G.glideMul, G.glideSpeedMul]; G.glideMul = Math.min(0.6, G.glideMul || 1); G.glideSpeedMul = Math.max(1.15, G.glideSpeedMul || 1);
       sfx('heart'); G.ui.flash(0.7, '#fff3d0'); rumble(1, 1, 700); G.shake(0.5); burst(v.copy(h.pos).setY(h.pos.y + 5), { n: 140, color: 0xffd27a, speed: 16, life: 1.8, size: 0.8 }); G.save();
@@ -121,7 +135,7 @@ export class HotAir {
       for (const g of this.foes) if (!g.dead && g.rocket === undefined && g.pos.distanceTo(h.pos) < h.wave) g.die(G, true);
       for (const q of this.stacks) if (q.lv === 'main' && !q.ever && (this.w === 1 || Math.hypot(q.pos.x - h.pos.x, q.pos.z - h.pos.z) < h.wave)) { q.ever = true; if (!q.on) this.ignite(q); } }
     else if (pl.grounded || (this.w += dt) > 7) { // down again (or still up there, having far too good a time), with the isle awake round you
-      this.stage = 3; this.landT = this.t; this.carry.visible = false; [G.glideMul, G.glideSpeedMul] = this.glide; for (const g of this.foes) if (!g.dead) g.die(G, true); burst(this.carry.position, { n: 60, color: 0xffc060, speed: 7, life: 1.2, size: 0.5, up: 3 }); this.flame.light(G, true); pl.oneShot('Cheer', 1.6); sfx('fanfare'); G.onEmberfallAwake();
+      this.stage = 3; this.landT = this.t; this.carry.visible = false; this.rock.visible = false; [G.glideMul, G.glideSpeedMul] = this.glide; for (const g of this.foes) if (!g.dead) g.die(G, true); burst(this.carry.position, { n: 60, color: 0xffc060, speed: 7, life: 1.2, size: 0.5, up: 3 }); this.flame.light(G, true); pl.oneShot('Cheer', 1.6); sfx('fanfare'); G.onEmberfallAwake();
     }
   }
 }

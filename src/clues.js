@@ -4,10 +4,7 @@
 // They are Sable talking to a friend: whole sentences, plain words (see "How people talk" in STORY.md).
 
 export const ANY = {
-  tokens: ['Three of them are always somewhere high, and the rest are closer to the ground. Have a slow wander and look up now and then.', 'They glow, so they\'re easier to spot from high ground. Start with the one closest to you.'],
   chief: ['Hitting it head on won\'t do a thing, its hide\'s too thick. Let it come to you.', 'Wait for it to charge, then dodge at the last second. It falls on its back, and that\'s when you hit it. Do that three times.'],
-  stones: ['You can hear them humming when you\'re close. They need something heavy to land on them, and I think that\'s you.', 'Jump, let go of the stick, then press dodge in mid-air. You\'ll come down hard. Land right on the stone.'],
-  sky: ['Call Loft and look for a ring hanging in the air. Flying through it starts the clock.', 'You\'ve got 45 seconds for all ten rings. Save your strength for the climbs and dive in between.'],
   blossoms: ['There\'s a flower bud somewhere here that needs a little puzzle solved before it opens. Look for anything that seems a bit too neat to be an accident.', 'It\'s inside the circle I\'ve drawn on your map. Try each of your wisps on whatever you find there.'],
   sparks: ['Sparklings are tiny lights that hide where nobody bothers to look. Try behind things, and on top of things.', 'There\'s one inside the circle on your map. It might be higher up than you\'d think.'],
   page: ['Orrin left a page of his diary here. It\'s right by the heartstone.', 'Walk up to the heartstone and look for a page floating beside it, then press X.'],
@@ -17,12 +14,12 @@ export const ANY = {
 
 export const CLUES = {
   home: {
-    'wisp:ember': ['There\'s something warm and bright just past my tent. Go and say hello.', 'Look for a tall beam of light. Walk into it and press X.'],
+    'wisp:ember': ['There\'s something warm and bright right by my front door. Go and say hello.', 'Look for a tall beam of light. Walk into it and press X.'],
     blossoms: ANY.blossoms,
   },
   main: {
     'wisp:gale': ['I saw something spinning on top of the hill. It looked like a little scrap of wind.', 'Follow the pale blue beam up the hill, then press X beside the wisp.'],
-    lamps: ['Fire makes hot air, and hot air goes up. So can you. That tower\'s taller than you can jump, but there\'s an awful lot of hay lying around.', 'Light the haystack at the foot of the tower and glide in its hot air. Land on each ledge, light the next one, and take the flame at the top.'],
+    lamps: ['Fire makes hot air, and hot air goes up. So can you. That tower\'s taller than you can jump, but there\'s an awful lot of hay lying around.', 'Light the haystack at the foot of the tower and glide in its hot air. Land on each ledge, light the next one, and go and see who\'s at the top.'],
     'go:wick': ['There\'s an old hot-air balloon in the stone circle. It works the same way as everything else here: it needs a flame.', 'Climb into the basket and use Ember to go up. Highwick is to the north. Press A to jump out.'],
     chief: ['It lives by the old mill, and it\'s got a very hard head. Let it run at you.', ANY.chief[1]],
   },
@@ -96,7 +93,7 @@ export const CLUES = {
   'b:weir-falls': ['There\'s a little cave behind the waterfall, and the waterfall won\'t let you in.', 'Block the channel that feeds it with a Terra pillar, then walk in.'],
   'b:wool-tor': ['Lumbs are very bouncy. I probably shouldn\'t know that.', 'Splash a puddle at the foot of the tor to bring a lumb over, then jump on its back.'],
   'b:trun-needle': ['One of the tracks ends in a kick, and it points at that tall rock.', 'Go up to the top of the slope, gust the switch, and steam onto the other track.'],
-  'b:lode-arch': ['There\'s a magnet in the top of the arch, and it\'d love a bit of iron.', 'Stand on the iron slab and gust it towards the arch until it gets pulled up.'],
+  'b:lode-arch': ['There\'s a magnet in the top of the arch, and it\'d love a bit of iron.', 'Stand on the iron slab and gust it toward the arch until it gets pulled up.'],
   'b:slip-high': ['One of the columns reaches it, if it leans just the right amount.', 'Gust the column twice, no more, then bake it with Ember and walk up.'],
   'b:sway-nest': ['There\'s a nest right up in the canopy, and a long vine near it.', 'From the high bough, get a full swing on the crown vine and let go at the top.'],
   'b:span-pylon': ['One rope goes all the way out to the tall post in the sea, as long as it doesn\'t sag.', 'Tighten the north rope with Ember and ride it to the very end.'],
@@ -110,10 +107,10 @@ export const CLUES = {
     flour: ['The baker needs flour, and it\'s much too heavy to carry. You\'ve got a balloon, though.', 'Fly the balloon to the mill, use Gale on the sails to grind the flour, then fly it up to the bakery on the bluff.'],
     seek: ['Fitch is hiding, and Fitch cannot sit still or keep quiet.', 'Talk to Fitch to start. Then listen for giggling, and watch for hay that wriggles.'],
     derby: ['It\'s a pig race, and you happen to know a very fast pig.', 'Talk to Gus while you\'re riding Pudding. Cut the corners and don\'t bump the others.'],
-    night: ['The village has to keep its fire going until morning. I\'d stay close to it.', 'Ring the bell when you\'re ready. Feed the fire when it gets low, and stop the gloomlings before they reach it.'],
+    night: ['The village has to keep its fire going until morning. Everybody there fights better on a full stomach.', 'Ring the bell when you\'re ready. Feed the fire when it gets low, and stop the gloomlings before they reach it.'],
   },
   reed: {
-    boats: ['There are four little boats out there with nobody to follow. You\'ve got a light on the back of yours.', 'Sail near each one and it follows you. Lead them back to the harbour, and throw some fire at the eel if it goes for the last one.'],
+    boats: ['There are four little boats out there with nobody to follow. You\'ve got a light on the back of yours.', 'Sail near each one and it follows you. Lead them back to the harbor, and throw some fire at the eel if it goes for the last one.'],
     whale: ['Humble\'s got a hole in the top of her head, and I\'d love to know what happens if you tickle it.', 'Stand on her back and cast Tide down her blowhole. She\'ll throw you up high enough to glide onto the tall rock.'],
     race: ['Cobb\'s boat is good, but Cobb never looks at the wind.', 'Fill your sail with Gale on every straight, and use Terra to turn hard at the buoys.'],
     eel: ['That eel hates bright light, and there\'s a very big lamp out on the rocks.', 'Light the Far Lamp, then sail so that the eel chases you through the beam. When it\'s dazzled, ram it.'],
@@ -127,7 +124,7 @@ export const CLUES = {
   holl: {
     juniper: ['The mist takes your breath away, but there\'s light at Number Nine. That house looks like it could use a stretch.', 'Light the fire in the house and climb up. It\'ll walk you through the mist. Jump when the hands grab hold of it, and go the last stretch from lamp to lamp.'],
     land: ['The Landlord\'s wearing the village hall like a hat. He can\'t do much when he\'s tipped over.', 'Jump over his arm when he sweeps, step away when he stamps, and land on his roof while he\'s down.'],
-    street: ['All the houses wandered off, and they\'ve forgotten where they live.', 'Ride each house back to the street. The doormat matches the colour of its front door.'],
+    street: ['All the houses wandered off, and they\'ve forgotten where they live.', 'Ride each house back to the street. The doormat matches the color of its front door.'],
     privy: ['The outhouse is very quick for a building. It\'s not very fit, though.', 'Keep chasing it and don\'t let it rest. It gets tired after a few seconds, and then you can grab it.'],
   },
   fair: {
@@ -144,14 +141,14 @@ export const CLUES = {
     forge: ['There\'s an old forge south-east of here. It needs a fire, and then it needs a breath.', 'Light the forge, then gust its bellows. The hot air takes you up. Splash the lavafalls to turn them into steps.'],
   },
   cspout: { lamps: ['The lava jumps up in a rhythm. If you caught one at the top, you could stand on it.', 'Splash a fountain with Tide when it\'s in the air and it freezes. Jump across them, then light the forge at the end with Ember.'] },
-  craft: { lamps: ['Those grey rocks float on lava. You\'ve got wind. It\'s basically a boat.', 'Stand on a raft and cast Gale to sail it. Go past each glass bell and gust it.'] },
+  craft: { lamps: ['Those gray rocks float on lava. You\'ve got wind. It\'s basically a boat.', 'Stand on a raft and cast Gale to sail it. Go past each glass bell and gust it.'] },
   chollow: { lamps: ['The little fiery ones love fire, so please don\'t give them any.', 'Three splashes of clean water put out each nest. Stop the cinderlings with water too.'] },
   rime: {
     lamps: ['The cold will have you in about twenty seconds. Plan your walk from fire to fire.', 'Light the bowls with Ember as you go. Tide freezes on the walls into ledges, and on the lake into floes, so you can climb and cross.'],
     guard: ['It\'s frozen solid, and there are four fire bowls sitting right there around it.', 'Light a bowl, then get the Rimewarden to walk past it. When it melts, hit it.'],
     'folk-brannoch': ['It\'s only ice, however thick it is.', 'Use Ember on each of the three slabs until they\'re gone.'],
     vault: ['The vault to the north-west stays cold even now, so take it a fire at a time.', 'Light every bowl you pass, freeze ledges up the walls with Tide, and melt the ice wall with Ember.'],
-    feat: ['The bowls burn for about half a minute each. That\'s longer than it sounds.', 'Light the furthest bowl first and run towards the others. They all need to burn at the same moment.'],
+    feat: ['The bowls burn for about half a minute each. That\'s longer than it sounds.', 'Light the furthest bowl first and run toward the others. They all need to burn at the same moment.'],
   },
   clock: {
     lamps: ['Everything here works, it just needs winding. A bit of wind turns a gear.', 'Gust the gear, then get on the machine it moves. The lift waits a second before it goes, so you\'ve time to step on.'],
@@ -199,7 +196,7 @@ export const CLUES = {
   prism: {
     lamps: ['The crystals remember the last spell that touched them, and they give it back.', 'Ember in a crystal makes hot air, Gale makes a wind you can glide on, and Tide makes a spout you can stand on. Raise Terra beside one to lift it.'],
     guard: ['It gets used to things quickly. Don\'t do the same thing twice.', 'Hit it with one spell, then a different one. Never the same one in a row.'],
-    'folk-iris': ['She wants three different colours, all at the same time.', 'Use Ember on one crystal, Gale on another and Tide on the third.'],
+    'folk-iris': ['She wants three different colors, all at the same time.', 'Use Ember on one crystal, Gale on another and Tide on the third.'],
     feat: ['You\'ve got four spells, and there are plenty of crystals.', 'Leave a different spell in four crystals: fire, wind, water, and a Terra pillar beside the last.'],
   },
   echo: {
@@ -211,7 +208,7 @@ export const CLUES = {
   cap: {
     lamps: ['The mushrooms are bouncy, and they get bigger if you water them. The glowing ones like a good thump.', 'Tide grows a cap, Ember shrinks it, and Gale tips it so it throws you sideways. Ground pound each glowcap.'],
     guard: ['It\'s wearing a very bouncy hat. I\'d take the hat off first.', 'Burn its cap with Ember, then you\'ve got five seconds to hit it before it grows back.'],
-    'folk-fennel': ['They\'re all pointing the wrong way.', 'Stand on the far side of each mushroom from her basket and gust it, so it tips towards the basket.'],
+    'folk-fennel': ['They\'re all pointing the wrong way.', 'Stand on the far side of each mushroom from her basket and gust it, so it tips toward the basket.'],
     feat: ['It\'s only three bounces, as long as you never touch the ground.', 'Grow three caps that are close together, then steer from one to the next.'],
   },
   bub: {
@@ -233,7 +230,7 @@ export const CLUES = {
     feat: ['You can stand on a boulder while it\'s rolling, if you\'re brave.', 'Jump on the boulder at the top of the east slope, burn its chock, and stay on all the way into the gong.'],
   },
   ring: {
-    lamps: ['Whatever goes in the front of a ring comes out of its twin. That goes for you, and for your spells.', 'Rings that match have the same colour. Gust a ring from the side to turn it, use Terra to raise a sunken one, and throw spells through the little ones.'],
+    lamps: ['Whatever goes in the front of a ring comes out of its twin. That goes for you, and for your spells.', 'Rings that match have the same color. Gust a ring from the side to turn it, use Terra to raise a sunken one, and throw spells through the little ones.'],
     guard: ['It always turns to face you, so hitting it from the front is hopeless. But you could be in two places.', 'Stand outside and throw a spell into one of the rings around it, so it comes out behind its back.'],
     'folk-wenna': ['The door\'s shut, but the little ring by the path isn\'t.', 'Cast Tide into the small ring three times. It comes out over the lilies.'],
     feat: ['There are two rings facing each other. If you keep running, you never get to the end.', 'Sprint through them three times in eight seconds without stopping.'],
@@ -245,9 +242,9 @@ export const CLUES = {
     feat: ['Four seasons, four spells, and a stone that listens to all of them.', 'Stand at one season stone and cast all four spells within fifteen seconds.'],
   },
   tind: {
-    lamps: ['Dry grass burns whichever way the wind\'s going, and you\'re the one who decides that. A big fire lifts you much higher than a small one.', 'Gust to turn the wind towards where you want to go, light the grass upwind, then glide over the flames.'],
+    lamps: ['Dry grass burns whichever way the wind\'s going, and you\'re the one who decides that. A big fire lifts you much higher than a small one.', 'Gust to turn the wind toward where you want to go, light the grass upwind, then glide over the flames.'],
     guard: ['It\'s soaking wet, so fire won\'t catch. It\'d burn beautifully if it was dry.', 'Gust it until it\'s dry, then use Ember. Don\'t let it get back to its water trough.'],
-    'folk-hollis': ['You want the smoke to drift over the hives, not the fire.', 'Turn the wind so it blows towards a hive, then light the grass a few steps upwind of it.'],
+    'folk-hollis': ['You want the smoke to drift over the hives, not the fire.', 'Turn the wind so it blows toward a hive, then light the grass a few steps upwind of it.'],
     feat: ['A long fire is better than a big one, if you want to stay up.', 'Light a wide field with the wind behind you, and glide along above the flames for ten seconds.'],
   },
   weir: {

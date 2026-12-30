@@ -19,14 +19,14 @@ const { chromium } = require('playwright');
   if (only.includes('a')) { // the turns, one after another, with the hearts handed out
     const p = await open('&fresh=1&give=2&awake=5&ship=1&told=0'); let r;
     const C = [['clock', 'rime', 'tide'], ['prism', 'bloom', 'bub'], ['wool', 'tee', 'ring'], ['gliss', 'trun', 'mum']], flags = { rime: 'heart10', clock: 'heart11', tide: 'heart12', bloom: 'heart13', prism: 'heart17', bub: 'heart20', tee: 'heart21', ring: 'heart23', wool: 'heart27', trun: 'heart28', mum: 'heart33', gliss: 'heart34' };
-    for (let k = 0; k < 5; k++) {
-      r = await p.evaluate(({ k, w, flags }) => { const G = __G, s = G.state, o = {}; if (k === 1) for (const f of ['heart6', 'heart7', 'heart8', 'heart9']) s[f] = true; if (k) { o.hidden = k === 1 || w.every((x) => s.wonders[x]); for (const x of w.slice(0, k === 1 ? 3 : 2)) s[flags[x]] = true; o.early = k > 1 && G.story.ready(); for (const x of w) s[flags[x]] = true; } o.ready = G.story.ready(); o.next = G.atlas.next()?.t; T.sable(); o.who = T.name(); return o; }, { k, w: C[k - 1] || [], flags });
+    for (let k = 0; k < 3; k++) {
+      r = await p.evaluate(({ k, w, flags }) => { const G = __G, s = G.state, o = {}; if (k === 1) for (const f of ['heart6', 'heart7', 'heart8', 'heart9']) s[f] = true; if (k === 1) for (const f of ['heart10', 'heart11', 'heart12']) s[f] = true; if (k === 2) { o.early = G.story.ready(); s.wick.gift = 1; s.reed.eel = s.down.mole = s.holl.land = 1; o.carrying = G.story.ready(); s.fair.big = 1; for (let i = 0; i < 6000 && G.road.got() < 14; i++) __sim(1); __sim(400); o.carrying = G.story.ready(); T.sable(); T.see(); for (let i = 0; i < 700 && (G.road.placing || G.ui.dialogueActive()); i++) __sim(1, { press: i % 20 ? [] : ['confirm'] }); o.home = G.road.S.placed; } o.ready = G.story.ready(); o.next = G.atlas.next()?.t; T.sable(); o.who = T.name(); return o; }, { k, w: C[k - 1] || [], flags });
       await shot(p, `turn${k}-sable`);
       for (let i = 0; i < 40; i++) { const at = await p.evaluate(() => { __sim(1, { press: ['confirm'] }); __sim(40); return __G.ui.dialogueActive() ? T.name() + '|' + (__G.camView ? 1 : 0) + '|' + T.text().slice(0, 20) : ''; }); if (!at) break; if (/^Something/.test(at) && !r.dark) { r.dark = true; await shot(p, `turn${k}-dark`); } if (/yours all along/.test(at)) { r.ember = true; await shot(p, `turn${k}-ember`); } }
       Object.assign(r, await p.evaluate(() => ({ told: __G.state.story.told, cam: !!__G.camView, obj: document.getElementById('objective').textContent, next2: __G.atlas.next()?.t, again: __G.story.ready(), known: Object.keys(__G.state.wonders).length }))); await p.evaluate(() => __sim(60)); await shot(p, `turn${k}-card`);
-      check(`turn ${k + 1}: Sable tells it, the chapter opens`, r.ready && !r.early && r.told === k + 1 && !r.cam && !r.again && (k < 2 || k === 4 ? true : r.dark), r);
+      check(`turn ${k + 1}: Sable tells it, the chapter opens`, r.ready && !r.early && r.told === k + 1 && !r.cam && !r.again && (k !== 1 || r.dark) && (k < 2 || !r.carrying && r.home === 14), r);
     }
-    r = await p.evaluate(() => { const G = __G, o = { gate: G.story.gateOpen() }; T.sable(); o.idle = T.see(); return o; }); check('Sable after the last turn asks for shards', r.gate && r.idle.length > 0, r);
+    r = await p.evaluate(() => { const G = __G, o = { gate: G.story.gateOpen() }; T.sable(); o.idle = T.see(); return o; }); check('after the last turn the way to the sun is open', r.gate && r.idle.length > 0, r);
     await p.context().close();
   }
   if (only.includes('d')) { // a page, and the pause menu's Story page

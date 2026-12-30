@@ -46,7 +46,7 @@ Val f_44 = J.GetK(FEATS_1, J.Get(G_43, N.level, ref S[224]));
 if ((((!J.T(f_44) || J.T(J.Get(G_43, N.cut, ref S[225]))) || J.T((J.Is1(out Val t21, J.Get(G_43, N.missions, ref S[226])) && J.NN(out Val t22, J.Get(t21, N.done, ref S[227])) ? J.CS(t22, t21, J.Get(G_43, N.level, ref S[228]), "feat") : default(Val)))) || J.T(J.GetK(J.Get(J.Get(G_43, N.state, ref S[229]), N.solved, ref S[230]), string.Concat("m-", J.S(J.Get(G_43, N.level, ref S[231])), "-feat"))))) { return default(Val);
 }
 if (J.T(J.M(f_44, N.test, ref S[232], G_43))) { _ = J.M(J.Get(G_43, N.missions, ref S[233]), N.win, ref S[234], J.Get(G_43, N.level, ref S[235]), "feat", J.M(J.Get(J.Get(G_43, N.player, ref S[236]), N.pos, ref S[237]), N.clone, ref S[238]));
-_ = J.M(J.Get(G_43, N.ui, ref S[239]), N.banner, ref S[240], "a feat", J.Get(f_44, N.name, ref S[241]), "A sun shard appears");
+_ = J.M(J.Get(G_43, N.ui, ref S[239]), N.banner, ref S[240], "a feat", J.Get(f_44, N.name, ref S[241]), "Nobody has ever done that before");
 }
 return default(Val);
 }

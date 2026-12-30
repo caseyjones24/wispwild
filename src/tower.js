@@ -71,7 +71,7 @@ export class Tower {
   restore() { if (this.G.state.tower.done) this.openChest(true); }
   openChest(quiet) { const G = this.G; G.state.tower.done = 1; this.lid.rotation.x = -1.8; if (quiet) return; sfx('fanfare'); rumble(1, 1, 600);
     burst(this.chest.position.clone().setY(this.chest.position.y + 1.5), { n: 120, color: 0xffe08a, speed: 9, life: 1.4, size: 0.6, up: 4 });
-    G.celebrate?.('from the chest', "The Wayfarer's Compass", 'Your map now marks every sun shard still to find');
+    G.celebrate?.('from the chest', "The Wayfarer's Compass", 'Your map now marks every chief, and everybody who could use a hand');
     setTimeout(() => G.missions.win('clock', 'tower', this.chest.position.clone().add(new THREE.Vector3(0, 0, 2.5))), 10); G.save(); }
   spawnGuards() { const G = this.G, yc = this.y0 + FLOOR[3], s = G.scene; if (this.guards.length) return;
     const mk = (Cls, a, r, up = 0) => { const p = new THREE.Vector3(this.C.x + Math.cos(a) * r, yc + up, this.C.z + Math.sin(a) * r); const g = new Cls(p, s, 'clock'); g.obj.userData.level = 'clock'; placeNew(g.obj); g.fearless = true; G.gloomlings.push(g); return g; };

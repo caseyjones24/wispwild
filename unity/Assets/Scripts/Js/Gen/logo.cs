@@ -19,7 +19,7 @@ public static Val WORD_9;
 public static Val SPECKS_10;
 public static double WIDE_11;
 public static string IVORY_12;
-static Arr kept162;
+static Arr kept173;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; stem_1 = default(string); I_2 = default(string); L_3 = default(string); D_4 = default(string); P_5 = default(string); S_6 = default(string); CURL_7 = default(string); W_8 = default(Val); WORD_9 = default(Val); SPECKS_10 = default(Val); WIDE_11 = default(double); IVORY_12 = default(string); }
@@ -95,7 +95,7 @@ return g_39;
 }
 _ = J.Set(x_26, N.lineJoin, ref S[24], "round");
 _ = trace_13(x_26, (Val)(CURL_7));
-{ Arr t3 = (kept162 ??= J.It(J.A(J.A(44d, 0.05d), J.A(30d, 0.07d), J.A(18d, 0.09d), J.A(9d, 0.12d)))); for (int it3 = 0; it3 < t3.n; it3++) { Val wide_40 = J.At(t3.a[it3], 0d);
+{ Arr t3 = (kept173 ??= J.It(J.A(J.A(44d, 0.05d), J.A(30d, 0.07d), J.A(18d, 0.09d), J.A(9d, 0.12d)))); for (int it3 = 0; it3 < t3.n; it3++) { Val wide_40 = J.At(t3.a[it3], 0d);
 Val a_41 = J.At(t3.a[it3], 1d);
 { _ = J.Set(x_26, N.strokeStyle, ref S[25], lit_32(a_41));
 _ = J.Set(x_26, N.lineWidth, ref S[26], wide_40);

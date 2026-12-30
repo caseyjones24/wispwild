@@ -1,6 +1,6 @@
 // The view behind the start screen: the owner's painting, with a little life in it. It is a scene of its own, drawn instead of the game while the
 // start screen is up (`G.mapView`, as the star map does). The boat rocks, stars twinkle, mist drifts by and the light round the sun breathes.
-// The sun tells how far you are: the dark slides off it as you find sun shards, and after the ending it is whole.
+// The sun tells how far you are: the dark slides off it as you find the pieces of the sun, and after the ending it is whole.
 // Places are in the painting's own terms, 2000 wide and 1125 high from its top left. The pieces come from tools/title/build.py.
 import * as THREE from 'three';
 import { radial } from './backdrop.js';
@@ -13,7 +13,7 @@ export class Vista {
   constructor(G, model) {
     this.G = G; this.t = 0; const s = G.state, sc = this.scene = new THREE.Scene(), day = !!s.sunEnd, map = {}; sc.background = new THREE.Color(0x0b0f1a);
     model.scene.traverse((o) => { if (o.material) map[o.material.name] = o.material.map; });
-    this.camera = new THREE.PerspectiveCamera(36, 16 / 9, 1, 400); const lit = this.lit = day ? 1 : Math.min(1, (G.missions?.count?.() || 0) / 60);
+    this.camera = new THREE.PerspectiveCamera(36, 16 / 9, 1, 400); const lit = this.lit = day ? 1 : Math.min(1, (G.missions?.count?.() || 0) / 14);
     const put = (geo, mat, x, y, ro) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ fog: false, depthWrite: false, depthTest: false, transparent: true, ...mat })); m.position.set(X(x), Y(y), 0); m.renderOrder = ro; m.frustumCulled = false; sc.add(m); return m; };
     const part = (name, x0, y0, x1, y1, ro, o = {}) => { const g = new THREE.PlaneGeometry((x1 - x0) * U, (y1 - y0) * U), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); return put(g, { map: map[name], color: new THREE.Color(SCALE, SCALE, SCALE), ...o }, (x0 + x1) / 2, (y0 + y1) / 2, ro); }; // a model's pictures count from the top
     this.back = part('back', 0, 0, 2000, 1125, 0);

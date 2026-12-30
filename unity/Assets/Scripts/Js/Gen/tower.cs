@@ -210,7 +210,7 @@ if (J.T(quiet_78)) { return default(Val);
 _ = M_audio.sfx_20((Val)("fanfare"), 1d);
 _ = M_input.rumble_8(1d, 1d, 600d);
 _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(self, N.chest, ref S[254]), N.position, ref S[255]), N.clone, ref S[256]), N.setY, ref S[257], (J.Yn(J.Get(J.Get(self, N.chest, ref S[258]), N.position, ref S[259]), ref S[260]) + 1.5d)), J.O(L13, 120d, 16769162d, 9d, 1.4d, 0.6d, 4d));
-if (J.NN(out Val t17, J.Get(G_79, N.celebrate, ref S[261]))) { _ = J.CS(t17, G_79, "from the chest", "The Wayfarer's Compass", "Your map now marks every sun shard still to find"); }
+if (J.NN(out Val t17, J.Get(G_79, N.celebrate, ref S[261]))) { _ = J.CS(t17, G_79, "from the chest", "The Wayfarer's Compass", "Your map now marks every chief, and everybody who could use a hand"); }
 _ = Lib.setTimeout(J.F0((_11) => J.M(J.Get(G_79, N.missions, ref S[262]), N.win, ref S[263], "clock", "tower", J.M(J.M(J.Get(J.Get(self, N.chest, ref S[264]), N.position, ref S[265]), N.clone, ref S[266]), N.add, ref S[267], (Val)new Three.Vector3(0d, 0d, 2.5d)))), 10d);
 _ = J.M(G_79, N.save, ref S[268]);
 return default(Val);

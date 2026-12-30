@@ -902,8 +902,8 @@ export function buildWorld(scene, assets, quality) {
       const a = R() * 6.28, r = Math.sqrt(R()) * isl.R * 0.93, lx = Math.cos(a) * r, lz = Math.sin(a) * r;
       if (r > edgeR(isl, a) - 1.5 || distToPaths(isl, lx, lz) < 2 || (id === 'main' && Math.hypot(lx, lz) < 9) || (id === 'mist' && Math.hypot(lx, lz) < 5) || (id === 'hush' && Math.hypot(lx, lz) < 9) || ((id === 'gale' || id === 'dusk') && Math.hypot(lx, lz - (id === 'dusk' ? 4 : 0)) < 7)) continue;
       const big = R() < 0.22, s = big ? 9 + R() * 9 : 3 + R() * 4, p = P(id, lx, lz, -0.1), kind = Math.floor(R() * 5), m = M(p, s, R() * 6.28, big ? 1.6 : 1.2);
-      // Sable's camp at home stays open: the tent and the first wisp must be seen. The roll is still made, so other islands keep their layout.
-      if (id === 'home' && (Math.hypot(lx - 6, lz + 4) < 7.5 || (big && Math.hypot(lx, lz) < 13))) { n++; continue; }
+      // Sable's yard at home stays open: the cottage and the first wisp must be seen. The roll is still made, so other islands keep their layout.
+      if (id === 'home' && (Math.hypot(lx - 6.6, lz + 5.6) < 8.8 || (big && Math.hypot(lx, lz) < 13))) { n++; continue; }
       RS(id)[kind].push(m);
       if (big) colliders.push({ x: p.x, z: p.z, r: s * 0.13, top: p.y + s * 0.11, cr: s * 0.2, ctop: p.y + s * 0.3 }); // cr/ctop: the rock as the camera sees it
       n++;
@@ -1027,7 +1027,7 @@ export function buildWorld(scene, assets, quality) {
 
   // ----- camp & village props -----
   const prop = (name, id, lx, lz, s, ry = 0, cr = 0) => { const p = P(id, lx, lz, -0.05); const o = placeModel(scene, assets[name], p, s, ry); if (cr) colliders.push({ x: p.x, z: p.z, r: cr, top: p.y + 6 }); return o; };
-  prop('tent', 'home', 7, -5, 5, -0.6, 1.8); prop('barrel', 'home', 2.5, -6.5, 5, 0, 0.7); prop('crate_A_big', 'home', 3.6, -7.6, 5, 0.4, 0.9); prop('sack', 'home', 4.6, -6.2, 5, 1); prop('flag_blue', 'home', -1.5, -16, 6, 0);
+  prop('barrel', 'home', 0.9, -8.4, 5, 0, 0.7); prop('crate_A_big', 'home', 2.2, -9.2, 5, 0.4, 0.9); prop('sack', 'home', 1.2, -9.9, 5, 1); prop('flag_blue', 'home', -1.5, -16, 6, 0);
   prop('building_home_A_blue', 'main', 15, 27, 7.5, -2.2, 3.4); prop('building_home_B_blue', 'main', 22, 22, 7.5, 2.6, 3.4); prop('building_well_blue', 'main', 13, 19, 6, 0, 1.6);
   prop('building_destroyed', 'main', 23, 31, 7, 1.1, 3); prop('wheelbarrow', 'main', 10, 24, 5, 2); prop('crate_A_big', 'main', 18, 22, 5, 0.3, 0.9); prop('barrel', 'main', 19.5, 23, 5, 0, 0.7);
   // windmill: body + spinning top (the model has separate nodes for the blades)

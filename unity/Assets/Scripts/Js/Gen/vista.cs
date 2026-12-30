@@ -55,7 +55,7 @@ _ = J.M(J.Get(model_14, N.scene, ref S[6]), N.traverse, ref S[7], J.F1((_2, o_26
 return default(Val);
 }));
 _ = J.Set(self, N.camera, ref S[13], (Val)new Three.PerspectiveCamera(36d, (16d / 9d), 1d, 400d));
-double lit_19 = J.Set(self, N.lit, ref S[16], (day_17 ? 1d : Lib.Min(1d, (J.N((J.T(out Val t1, (J.NN(out Val t2, J.Get(G_13, N.missions, ref S[14])) && J.NN(out Val t3, J.Get(t2, N.count, ref S[15])) ? J.CS(t3, t2) : default(Val))) ? t1 : (Val)(0d))) / 60d))));
+double lit_19 = J.Set(self, N.lit, ref S[16], (day_17 ? 1d : Lib.Min(1d, (J.N((J.T(out Val t1, (J.NN(out Val t2, J.Get(G_13, N.missions, ref S[14])) && J.NN(out Val t3, J.Get(t2, N.count, ref S[15])) ? J.CS(t3, t2) : default(Val))) ? t1 : (Val)(0d))) / 14d))));
 Val put_20(Val geo_27, Val mat_28, Val x_29, Val y_30, double ro_31) { Val m_32 = (Val)new Three.Mesh(geo_27, (Val)new Three.MeshBasicMaterial((Val)J.O0().Put(N.fog, false).Put(N.depthWrite, false).Put(N.depthTest, false).Put(N.transparent, true).Spread(mat_28)));
 _ = J.M(J.Get(m_32, N.position, ref S[17]), N.set, ref S[18], X_8(x_29), Y_9(y_30), 0d);
 _ = J.Set(m_32, N.renderOrder, ref S[19], ro_31);
@@ -121,7 +121,7 @@ _ = J.M(g_57, N.setAttribute, ref S[39], "uv", (Val)new Three.Float32BufferAttri
 _ = J.M(g_57, N.setIndex, ref S[40], idx_55);
 _ = put_20(g_57, J.O(L0, J.Get(map_18, N.sun, ref S[41]), (Val)new Three.Color(SCALE_5, SCALE_5, SCALE_5), Three.DoubleSide), cx_43, cy_44, 1d);
 }
-soft_22 = M_backdrop.radial_15(J.A(J.A(0d, "rgba(255,255,255,1)"), J.A(0.25d, "rgba(255,255,255,0.45)"), J.A(0.6d, "rgba(255,255,255,0.12)"), J.A(1d, "rgba(255,255,255,0)")), 128d);
+soft_22 = M_backdrop.radial_17(J.A(J.A(0d, "rgba(255,255,255,1)"), J.A(0.25d, "rgba(255,255,255,0.45)"), J.A(0.6d, "rgba(255,255,255,0.12)"), J.A(1d, "rgba(255,255,255,0)")), 128d);
 sheet_23 = (Val)new Three.PlaneGeometry(1d, 1d);
 Val glow_24(Val x_70, Val y_71, double size_72, double color_73, double ro_74) { Val m_75 = put_20(sheet_23, J.O(L1, soft_22, color_73, Three.AdditiveBlending), x_70, y_71, ro_74);
 _ = J.M(J.Get(m_75, N.scale, ref S[42]), N.setScalar, ref S[43], (size_72 * U_4));
@@ -133,7 +133,7 @@ _ = J.Set(self, N.stars, ref S[47], J.M(STARS_7, N.map, ref S[46], J.F2((_6, p6_
 Val y_77 = J.At(p6_0, 1d);
 Val k_78 = J.At(p6_0, 2d);
 return J.O(L2, glow_24(x_76, y_77, (26d * J.N(k_78)), 13624575d, 3d), k_78, i_79); })));
-fog_25 = M_backdrop.radial_15(J.A(J.A(0d, "rgba(255,255,255,1)"), J.A(0.3d, "rgba(255,255,255,0.62)"), J.A(0.65d, "rgba(255,255,255,0.2)"), J.A(1d, "rgba(255,255,255,0)")), 128d);
+fog_25 = M_backdrop.radial_17(J.A(J.A(0d, "rgba(255,255,255,1)"), J.A(0.3d, "rgba(255,255,255,0.62)"), J.A(0.65d, "rgba(255,255,255,0.2)"), J.A(1d, "rgba(255,255,255,0)")), 128d);
 _ = J.Set(self, N.mist, ref S[50], Lib.Array_from(J.O(L3, 9d), J.F2((_7, __80, i_81) => { Val m_82 = put_20(sheet_23, J.O(L4, fog_25, (J.T((J.N(i_81) % 3d)) ? 8361396d : 10724528d), (0.13d + (0.03d * (J.N(i_81) % 3d)))), (Val)((((J.N(i_81) * 613d) % 2400d) - 200d)), (Val)((1010d + ((J.N(i_81) * 37d) % 90d))), 5d);
 _ = J.M(J.Get(m_82, N.scale, ref S[48]), N.set, ref S[49], ((620d + ((J.N(i_81) * 211d) % 420d)) * U_4), ((70d + ((J.N(i_81) * 29d) % 50d)) * U_4), 1d);
 return J.O(L5, m_82, (((5d + ((J.N(i_81) * 7d) % 9d)) * U_4) * (J.T((J.N(i_81) % 2d)) ? 1d : (-1d))));

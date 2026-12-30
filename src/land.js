@@ -1,4 +1,4 @@
-// What every far country has (see lands.js): a saved state, people to talk to, four sun shards, a heart whose colour spreads when it opens, and
+// What every far country has (see lands.js): a saved state, people to talk to, four jobs, one of which wins a piece of the sun (road.js), a heart whose colour spreads when it opens, and
 // the hooks the spells and the main loop call. A land sets `shardList` rows { k, name, open, at } and overrides what it needs.
 import * as THREE from 'three';
 import { P } from './world.js';
@@ -11,7 +11,7 @@ export class Land {
     this.G = G; this.lv = id; this.t = 0; this.S = G.state[id] = { ...(G.state[id] || {}) }; this.said = {}; this.a = {}; this.names = o.names; this.title = o.title; this.R = o.R; this.speed = o.speed || 40; this.props = new THREE.Group(); this.props.userData.level = id; G.scene.add(this.props); this.wood = skin({ tex: 0, grain: 1.6 }); this.clay = skin({ tex: 1, grain: 1.3 });
     this.heart = { pos: P(id, ...o.heart), wave: this.S.open ? o.R : 0, awake: !!this.S.open };
   }
-  shards(list) { const M = this.G.missions, st = this.G.state; for (const q of list) { const k = `${this.lv}-${q.k}`; M.extra(this.lv, q.k, q.name, q.open || (() => true)); if (st.solved?.['m-' + k] && !st.shards[k]) M.showShard(M.shards[k], q.at, true); } }
+  shards(list) { const M = this.G.missions; for (const q of list) { M.extra(this.lv, q.k, q.name, q.open || (() => true)); } }
   people(spots) { this.spot = spots; for (const id in spots) { const a = this.a[id] = new Actor(id, spots[id], this.G.scene, this.lv); a.stand(); } }
   done(k) { return !!this.G.state.solved?.[`m-${this.lv}-${k}`]; }
   win(k, p) { if (this.done(k)) return; this.G.missions.win(this.lv, k, p); this.G.save(); }

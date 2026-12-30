@@ -12,7 +12,7 @@ static readonly Lit L1 = new Lit(N.name, N.home, N.found);
 static readonly Lit L2 = new Lit(N.pup, N.puff, N.hop, N.moth, N.skit);
 static readonly Lit L3 = new Lit(N.name, N.isle, N.at, N.col, N.ear, N.need, N.perk, N.wild, N.tip);
 static readonly Lit L4 = new Lit(N.id, N.name, N.desc, N.cost);
-static readonly Lit L5 = new Lit(N.s2060_, N.s2061_, N.s2062_, N.s2063_, N.s2064_, N.s2065_, N.s2066_, N.s2067_, N.s2068_, N.s2069_, N.s2070_, N.s2071_, N.s2072_, N.s2073_, N.s2074_, N.s2075_, N.s2076_, N.s2077_, N.s2078_, N.s2079_, N.s2080_, N.s2081_, N.s2082_, N.s2083_, N.s2084_, N.s2085_, N.s2086_);
+static readonly Lit L5 = new Lit(N.s2068_, N.s2069_, N.s2070_, N.s2071_, N.s2072_, N.s2073_, N.s2074_, N.s2075_, N.s2076_, N.s2077_, N.s2078_, N.s2079_, N.s2080_, N.s2081_, N.s2082_, N.s2083_, N.s2084_, N.s2085_, N.s2086_, N.s2087_, N.s2088_, N.s2089_, N.s2090_, N.s2091_, N.s2092_, N.s2093_, N.s2094_);
 static readonly Lit L6 = new Lit(N.n, N.color, N.speed, N.life, N.size);
 static readonly Lit L7 = new Lit(N.x, N.y, N.z);
 static readonly Lit L8 = new Lit(N.color, N.life, N.size);
@@ -33,8 +33,8 @@ public static Val TRIAL_NAMES_20;
 public static readonly Cls Critter_21 = new Cls("Critter");
 public static readonly Cls Plot_22 = new Cls("Plot");
 public static readonly Cls Home_23 = new Cls("Home");
-static Arr kept133;
-static Arr kept134;
+static Arr kept144;
+static Arr kept145;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_16 = default(Val); VILLAGERS_17 = default(Val); CRITTERS_18 = default(Val); SHOP_19 = default(Val); TRIAL_NAMES_20 = default(Val); }
@@ -50,7 +50,7 @@ Main();
 }
 static Val Main() { Val self = default(Val);
 v3_16 = (Val)new Three.Vector3();
-VILLAGERS_17 = J.O(L0, J.O(L1, "Bram, the gardener", J.A("home", (-11d), 1.5d), J.A("I looked after that flame for years. I was so scared it would go out if I took my eyes off it. Now look, it's everywhere!", "I don't quite know what to do with myself now. I used to have a garden. Do you think Sable would let me plant one at Lantern Rest?", "Come and find me there. I'll teach you how to grow something.")), J.O(L1, "Wren, the trader", J.A("home", 12.5d, (-1.5d)), J.A("That was the best ride of my life, and I'm not even angry about the tray. I kept that gate shut for years because I was scared we'd run out of water. I should've done this ages ago.", "Anyway, I'm a trader. I'm going to set up a stall at Lantern Rest. Bring me some motes and I'll sell you something good.", "And if you find a tea tray in that lake, it's mine!")), J.O(L1, "Nell, the bell-ringer", J.A("home", 4d, (-12.5d)), J.A("I tied up that bell because I thought if we stayed quiet, the dark would leave us alone. It didn't. We just ended up in the dark with no music.", "I'd forgotten how wonderful it sounds. I could feel it in my teeth!", "Is there any room at Lantern Rest? I'd love to come and live there, and I'll bring some bells with me.")), J.O(L1, "Moss, the record keeper", J.A("home", (-4.5d), 7.5d), J.A("I'm Moss, and I write everything down. The night it went dark, I even wrote down which way the light went.", "It didn't go out, you see. It flew away! It all went up and over there, towards Hushpeak, like a flock of birds.", "I'm going to put up a board at Lantern Rest with every trial on these islands. You do the running around, and I'll keep score.")));
+VILLAGERS_17 = J.O(L0, J.O(L1, "Bram, the gardener", J.A("home", (-11d), 1.5d), J.A("I haven't turned around in three years. It's a nice island, isn't it? Somebody could've told me.", "It was Juniper who got that light going again, when it was nearly out. She had a burning coal in a lantern, and she was going from island to island with it. She came from Highwick, up north.", "If you find her, would you tell her I'm sorry I didn't look?", "I used to have a garden. Do you think Sable would let me plant one at Lantern Rest?")), J.O(L1, "Wren, the trader", J.A("home", 12.5d, (-1.5d)), J.A("That was the best ride of my life, and I'm not even angry about the tray. I kept that gate shut for years because I was scared we'd run out of water. I should've done this ages ago.", "Anyway, I'm a trader. I'm going to set up a stall at Lantern Rest. Bring me some motes and I'll sell you something good.", "And if you find a tea tray in that lake, it's mine!")), J.O(L1, "Nell, the bell-ringer", J.A("home", 4d, (-12.5d)), J.A("I tied up that bell because I thought if we stayed quiet, the dark would leave us alone. It didn't. We just ended up in the dark with no music.", "I'd forgotten how wonderful it sounds. I could feel it in my teeth!", "Is there any room at Lantern Rest? I'd love to come and live there, and I'll bring some bells with me.")), J.O(L1, "Moss, the record keeper", J.A("home", (-4.5d), 7.5d), J.A("I'm Moss, and I write everything down. The night it went dark, I even wrote down which way the light went.", "It didn't go out, you see. It flew away! It all went up and over there, toward Hushpeak, like a flock of birds.", "I'm going to put up a board at Lantern Rest with every trial on these islands. You do the running around, and I'll keep score.")));
 CRITTERS_18 = J.O(L2, J.O(L3, "Emberpup", "main", J.A("main", 14d, (-40d)), 16751194d, 16765066d, "fire", "digs up a few motes for you whenever you come home", "A tiny puppy, shivering with cold.", "It's freezing. Try warming it up with some fire."), J.O(L3, "Mudpuff", "mist", J.A("mist", (-30d), (-4d)), 9071178d, 6990079d, "water", "keeps the garden wet twice as long", "A dried-out little puff of mud, too stiff to move.", "It's dried out completely. It needs some water."), J.O(L3, "Thistlehop", "gale", J.A("gale", 24d, (-20d)), 12577023d, 16777215d, "wind", "your gust-hop throws you higher", "A fluffy seed with feet. It looks like it wants to fly.", "It's waiting for a breeze. Try giving it one."), J.O(L3, "Glowmoth", "dusk", J.A("dusk", (-33d), 10d), 16773288d, 16763110d, "light", "the dark of Duskmoor wears you down more slowly", "A moth that glows faintly. It only settles near a lit lantern.", "It'll only come to you when you're standing in lantern light."), J.O(L3, "Skitter", "hush", J.A("hush", 16d, (-12d)), 10128127d, 16765562d, "catch", "motes fly to you from further away", "A quick little thing. It runs if you walk up to it.", "It's too quick to walk up to. Try dodging into it."));
 SHOP_19 = J.A(J.O(L4, "compass", "Trial lanterns", "a beam of light over every trial you have not solved", 35d), J.O(L4, "bell", "Sparkling bell", "lost sparklings show a faint pink beam", 45d), J.O(L4, "boots", "Wind-sole boots", "run a little faster", 60d));
 TRIAL_NAMES_20 = J.O(L5, "Emberfall torches", "Emberfall plates", "Emberfall hill run", "Mistmere pinwheels", "Mistmere gloom nest", "Mistmere basins", "Galecrest sky run", "Galecrest plates", "Duskmoor torches", "Duskmoor gloom nest", "Hushpeak fire, water and wind", "Hushpeak ring run", "Emberfall watchtower", "Mistmere thirsty grove", "Galecrest boulders", "Duskmoor fire bowls", "Emberfall Great Ember Tree", "Mistmere fishing", "Galecrest wind harp", "Duskmoor star stones", "Cinderglass ridge", "Rimehollow ice spire", "Clockroot tower bell", "Tidewell sea stack", "Spoutfield chimney", "Pumice Drift islet", "Cinder Hollow spire");
@@ -281,7 +281,7 @@ _ = M_world.placeProp_167(J.Get(G_74, N.scene, ref S[350]), J.Get(J.Get(G_74, N.
 }
 if (J.Eq(id_70, (Val)("moss"))) { Val post_81 = (Val)new Three.Group();
 Val wood_82 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L9, 9068348d)));
-{ Arr t26 = (kept133 ??= J.It(J.A((-0.9d), 0.9d))); for (int it26 = 0; it26 < t26.n; it26++) { Val sx_84 = t26.a[it26];
+{ Arr t26 = (kept144 ??= J.It(J.A((-0.9d), 0.9d))); for (int it26 = 0; it26 < t26.n; it26++) { Val sx_84 = t26.a[it26];
 { Val m_85 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.1d, 0.12d, 2.4d, 6d), wood_82);
 _ = J.M(J.Get(m_85, N.position, ref S[353]), N.set, ref S[354], sx_84, 1.2d, 0d);
 _ = J.M(post_81, N.add, ref S[355], m_85);
@@ -312,7 +312,7 @@ wood_88 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L9, 80174
 brass_89 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L12, 13672512d, Three.DoubleSide)));
 _ = J.M(J.Get(g_87, N.position, ref S[386]), N.copy, ref S[387], M_world.P_146((Val)("home"), 7.6d, (-12.4d), 0d));
 _ = J.Set(J.Get(g_87, N.rotation, ref S[389]), N.y, ref S[390], (-0.5d));
-{ Arr t31 = (kept134 ??= J.It(J.A((-2.1d), 2.1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val x_91 = t31.a[it31];
+{ Arr t31 = (kept145 ??= J.It(J.A((-2.1d), 2.1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val x_91 = t31.a[it31];
 { Val m_92 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.11d, 0.15d, 3.2d, 8d), wood_88);
 _ = J.M(J.Get(m_92, N.position, ref S[391]), N.set, ref S[392], x_91, 1.6d, 0d);
 _ = J.Set(m_92, N.castShadow, ref S[393], true);

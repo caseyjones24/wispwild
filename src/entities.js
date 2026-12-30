@@ -718,7 +718,7 @@ export function populate(G, assets, rand) {
   // Sparklings: 46 lost baby wisps. Each sits somewhere that takes a spell, a combination or a risk to reach.
   const off = (id, dx, dz, up) => { const q = P(id, 0, 0), k = islandScale(id); return new THREE.Vector3(q.x + dx * k, q.y + up, q.z + dz * k); }; // offsets grow with the isle
   const SP = {
-    home: [off('home', -2.4, -3.4, 15.6), off('home', 0, -28, -2.6), off('home', 41, 10, 2.5), P('home', -10.8, -6.2, 1.2), P('home', 7, -5, 6.7), P('home', 2, 4, 17)],
+    home: [off('home', -2.4, -3.4, 15.6), off('home', 0, -28, -2.6), off('home', 41, 10, 2.5), P('home', -10.8, -6.2, 1.2), P('home', 8.2, -7.6, 7.1), P('home', 2, 4, 17)],
     main: [P('perch', -4, 3, 1.2), P('main', -14, 30, 10.5), P('main', 2.5, -40, 5), P('main', 24, 12, 8.5), P('step2', 0, 0, 1.3), off('perch', -15, 1, 2.5), P('main', -26, -8, 10), P('main', 18.5, 31.5, 1.2)],
     mist: [P('ledge', 3.4, -3, 1.2), P('mist', 0, 0, 7.5), off('mist', 10, -8, 0.7), P('mist', 39, 15, 1.2), G.seeds[2].pos.clone().setY(G.seeds[2].pos.y + 15.5), off('mist', 2, 51, 2), P('mist', -20, 26, 8.5), P('mist', 29, -27, 1.2)],
     gale: [P('gc2', 3.5, -3, 1.2), off('gale', -7, -9, 17), P('gale', 24, 8, 9), off('gale', 2, -19, 21), P('gc3', -3.4, 2, 1.2), off('gale', -49, 4, 2), P('gale', -31, 11, 1.2), P('gale', 0, 0, 8.5)],

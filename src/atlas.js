@@ -16,7 +16,7 @@ const TINT = { down: [168, 206, 96], holl: [122, 128, 188], fair: [226, 150, 140
 const ROAD_TINT = [150, 200, 226];
 const LABEL = { down: 'The Long Downs', holl: 'Hollin End', fair: 'Morrow Fair', reed: 'The Lantern Sea', wick: 'Highwick', home: 'Lantern Rest', keep: 'Hall of Worlds' };
 // what you do with the three lamps of each isle, in a few words
-const TASK = { main: 'Take the flame from the tower', mist: 'Wake the last water', gale: 'Ring the great bell', dusk: 'Break the dark dome', cinder: 'Seal the ash vents', cspout: 'Light the forges',
+const TASK = { main: 'Take the piece of the sun from the tower', mist: 'Wake the last water', gale: 'Ring the great bell', dusk: 'Break the dark dome', cinder: 'Seal the ash vents', cspout: 'Light the forges',
   craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines', bloom: 'Open the sunflowers', moon: 'Light the moon beacons', dune: 'Wake the sundials', storm: 'Strike the lightning rods', prism: 'Light the prism lamps', echo: 'Light the echo lamps', cap: 'Light the glowcaps', bub: 'Light the pearl lamps', tee: 'Light the brass lamps', roll: 'Ring the gongs', ring: 'Light the beacons', year: 'Light the beacons', tind: 'Light the beacons', weir: 'Light the beacons', wool: 'Fill the folds', trun: 'Light the beacons', lode: 'Light the beacons', slip: 'Light the kilns', span: 'Light the beacons', mum: 'Light the stage lanterns', gliss: 'Light the frost lanterns', sway: 'Light the lanterns' };
 const MAIN = ['chim', 'boats', 'voice', 'juniper', 'lamps', 'heart', 'climb', 'hush', 'core', 'give', 'torches', 'wheels', 'top', 'go'];
 const ISLET = { spire: 'spire', forge: 'cforge', vault: 'rvault', tower: 'ctower', grotto: 'tgrotto', thornkeep: 'bkeep', pyramid: 'dpyr', stormtower: 'stower', kaleido: 'pkal', sporeway: 'cspore', bell: 'bbell', scalehouse: 'tscale', mill: 'rmill', gyre: 'rgyre', alm: 'yalm', gran: 'tgran', wstair: 'wstair', barn: 'wbarn', round: 'tround', lstar: 'lstar', skiln: 'skiln', oak: 'shoak', spin: 'sspin', play: 'mplay', rlight: 'glight' };
@@ -87,18 +87,21 @@ export class Atlas {
       return { t: 'Wake the heartstone', at: G.heartOf[id].pos, lv: id };
     };
     const ferry = { x: G.ferryStone.x, z: G.ferryStone.z }, M = G.missions;
-    const tail = () => { // no story left to point at: shards, guardians, blossoms
-      const ids = Object.keys(I).filter((id) => M?.rows(id).some((r) => r.n < r.of)), mi = ids.includes(lv) ? lv : ids[0]; if (mi) return { t: `Sun shards wait on ${I[mi].name} &nbsp;${M.count()} / ${s.sunEnd ? M.total() : M.gate}`, at: null, lv: mi };
+    const tail = () => { // no story left to point at: jobs, guardians, blossoms
+      const ids = Object.keys(I).filter((id) => M?.rows(id).some((r) => r.n < r.of)), mi = ids.includes(lv) ? lv : ids[0]; if (mi) return { t: `There are still jobs to do on ${I[mi].name}`, at: null, lv: mi };
       const gd = G.guardians.all.find((g) => !g.dead); if (gd) return { t: `${gd.name[0].toUpperCase() + gd.name.slice(1)} still waits on ${I[gd.isle].name}`, at: lv === gd.isle ? gd.home : null };
       const left = G.quests.all.length - G.quests.count(); if (left) return { t: `${left} heart blossoms still sleep`, at: null };
       return null;
     };
-    if (!s.wisps.length) return { t: 'Something is glowing near Sable\'s tent', at: G.wisps.ember.obj.position };
+    if (!s.wisps.length) return { t: 'Say hello to the little light by Sable\'s cottage', at: G.wisps.ember.obj.position };
     if (!s.heart) {
       for (const k of WISP_ON.main) if (!s.wisps.includes(k) && lv === 'main') return { t: 'A Gale wisp is hiding on Emberfall\'s hill', at: G.wisps[k].obj.position };
       return isle('main', 'Cross the bridge to Emberfall', G.heartOf.main.pos);
     }
-    if (!s.lighthouse) return { t: s.motes >= 25 ? 'Bring your motes to Sable' : `Gather motes for Sable's lantern &nbsp;${s.motes} / 25`, at: G.keeper.pos };
+    if (G.road.waiting() > 0 && (['home', 'main', 'wick'].includes(lv) || !s.lighthouse)) return lv === 'home' ? { t: 'Put the piece in the lighthouse', at: G.road.door } : { t: 'Take the piece of the sun home to Sable', at: G.keeper.pos };
+    if (G.road.S.lantern === 1 && lv === 'home') return { t: 'Hang Lark\'s lantern in the lighthouse', at: G.road.door };
+    if (!s.lighthouse) return { t: 'Talk to Sable', at: G.keeper.pos };
+    if (!s.wick?.night && !s.heart2 && lv !== 'mist') return { t: 'Fly the balloon to Highwick', at: G.lands.wick.balloon.pos, lv: 'main' };
     if (!s.wisps.includes('tide')) return lv === 'mist' ? { t: 'A Tide wisp is waiting on Mistmere', at: G.wisps.tide.obj.position } : { t: 'Ride the ferry stone to Mistmere', at: ferry };
     if (lv === 'gale' && !s.wisps.includes('terra')) return { t: 'A Terra wisp is hiding on Galecrest', at: G.wisps.terra.obj.position };
     for (const id of ['mist', 'gale', 'dusk']) if (!s[I[id].flag]) return isle(id, `Ride the ferry stone to ${I[id].name}`, ferry);
@@ -113,10 +116,11 @@ export class Atlas {
     if (!s.heart6) return isle('cinder', 'Return to the Cinderglass hub', G.heartOf.cinder.pos);
     for (const id of CINDER_ISLES) if (id !== 'cinder' && !s[I[id].flag]) return worldOfLevel(lv) !== 'cinder' ? sail('Cinderglass') : isle(id, `Follow the heat road to ${I[id].name}`, G.heartOf[id].pos);
     if (SOLO.includes(lv) && !s[I[lv].flag]) return isle(lv, '', null);
-    if (G.story.S.told < 2) for (const id of ['rime', 'clock', 'tide']) if (!s[I[id].flag]) return sail(I[id].name);
+    for (const id of ['rime', 'clock', 'tide']) if (!s[I[id].flag]) return sail(I[id].name);
     { const q = G.story.next(); if (q) return q; }
     if (lv === 'sun') return s.sun?.done ? { t: 'Give the light back', at: G.sun.heart.pos } : null;
-    if (M && M.count() >= M.gate || s.sunOpen) return { t: 'Sail into the sun', at: G.voyage.ship.visible ? G.voyage.ship.position : null };
+    { const q = G.road.next(); if (q && G.story.S.told < 3) return { t: `There's a piece of the sun on ${q.name}`.replace('on The', 'in the').replace('on Morrow', 'at Morrow').replace('on Hollin', 'at Hollin').replace('on Highwick', 'in Highwick'), at: null }; }
+    if (G.story.gateOpen()) return { t: 'Sail into the sun', at: G.voyage.ship.visible ? G.voyage.ship.position : null };
     return tail();
   }
   // ----- where a task is: for the order of the short list, and for the circle on the map once you have asked for the second clue -----
@@ -130,10 +134,7 @@ export class Atlas {
     if (k.startsWith('folk-')) return spot(G.folk.people[k.slice(5)]);
     if (k === 'blossoms') return spot(this.nearest(G.quests.all.filter((q) => q.isle === level && !q.taken)));
     if (k === 'sparks') return spot(this.nearest(G.sparks.filter((q) => q.isle === level && !q.taken)));
-    if (k === 'tokens') return spot(this.nearest((M.tokens[level] || []).filter((q) => !q.got)));
-    if (k === 'stones') return spot(this.nearest((M.stones[level] || []).filter((q) => !q.broken)));
     if (k === 'chief') return M.chiefAt[level] || null;
-    if (k === 'sky') { const r = M.sky[level]?.rings[0]; return r ? r.p || r.pos || null : null; }
     if (k === 'thief') return M.thief ? M.thief.pos : null;
     if (k === 'well') return G.well?.entry || G.moon.C;
     if (k === 'ray') return G.ray.pos || null;
@@ -267,7 +268,7 @@ export class Atlas {
     if (G.voyage?.ship.visible) add(G.voyage.ship.position, 'ship', false);
     if (G.keeper) add(G.keeper.pos, 'sable', false);
     if (G.ray?.mapMark()) add(G.ray.mapMark(), 'ray', false);
-    if (s.tower?.done && G.missions) { const M = G.missions; for (const id in M.tokens) { if (!M.open?.(id)) continue; if (!M.done(id, 'tokens')) M.tokens[id].forEach((t) => !t.got && add(t.p, 'shard', false)); if (!M.done(id, 'stones')) M.stones[id].forEach((t) => !t.broken && add(t.p, 'shard', false)); if (!M.done(id, 'chief') && M.chiefAt[id]) add(M.chiefAt[id], 'shard', false); } } // the Wayfarer's Compass
+    if (s.tower?.done && G.missions) { const M = G.missions; for (const id in M.chiefAt) if (M.open(id) && !M.done(id, 'chief')) add(M.chiefAt[id], 'shard', false); for (const id in G.folk.people) { const q = G.folk.people[id]; if (!M.done(q.d.world, 'folk-' + id)) add(q.pos, 'shard', false); } } // the Wayfarer's Compass
     if (s.spin?.done && G.sparks) for (const sp of G.sparks) if (!sp.taken && !s.sparks?.[sp.id]) add(sp.pos, 'spark', false); // the Spyglass
     if (s.clues) for (const id in s.clues) if (s.clues[id] > 1) { const c = id.indexOf(':'), lv = id.slice(0, c), k = id.slice(c + 1).startsWith('b:') ? 'blossoms' : id.slice(c + 1); if (worldOfLevel(lv) !== this.world || this.clueKey(lv, k) !== id || !this.goals(lv)?.rows.some((r) => r.k === k && r.n < r.of)) continue;
       const w = this.where(lv, k); if (!w) continue; const h = Math.sin(w.x * 12.9 + w.z * 78.2) * 43758.5, a = (h - Math.floor(h)) * 6.283, R = 15; // the circle holds the place, but not at its middle

@@ -55,9 +55,9 @@ class SkyLantern {
 
 // ---------- Mistmere: fish ----------
 const FISH = [
-  { name: 'Mistminnow', desc: 'A little grey fish that loves the shallows.', clue: 'a little grey one, in the shallows.', w: () => 5, col: 0x9aa4b0, s: 0.8 },
+  { name: 'Mistminnow', desc: 'A little gray fish that loves the shallows.', clue: 'a little gray one, in the shallows.', w: () => 5, col: 0x9aa4b0, s: 0.8 },
   { name: 'Glimmerfin', desc: 'Its fins catch what little light there is.', clue: 'something with bright fins.', w: () => 3, col: 0xd8f0ff, s: 0.9 },
-  { name: 'Rainbelly', desc: 'Rises to feed while the rain falls.', clue: 'a blue one that likes grey, rainy days.', w: (G) => G.warm < 0.5 ? 3 : 0.8, col: 0x6a8ac8, s: 1 },
+  { name: 'Rainbelly', desc: 'Rises to feed while the rain falls.', clue: 'a blue one that likes gray, rainy days.', w: (G) => G.warm < 0.5 ? 3 : 0.8, col: 0x6a8ac8, s: 1 },
   { name: 'Lantern Carp', desc: 'Glows like a lamp, but only in waking water.', clue: 'one that glows, now the water is awake.', w: (G) => G.warm > 0.5 ? 3 : 0, col: 0xffb040, s: 1.2 },
   { name: 'Moonwhisker', desc: 'Only leaps when the water is stirred.', clue: 'a pale one that sleeps on the bottom until water is thrown at the lake.', w: (G, f) => f.stirred ? 6 : 0, col: 0xe8e0ff, s: 1.1 },
   { name: 'Old Stormscale', desc: 'An ancient eel. Few have ever seen it.', clue: 'the old eel. Nobody hurries him.', w: () => 0.7, col: 0x3a5a4a, s: 1.9 },

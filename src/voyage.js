@@ -11,7 +11,7 @@ import { showLevel, levelFor, lookOf } from './levels.js';
 
 const v3 = new THREE.Vector3();
 // The worlds of the star map, inner to outer. `home` is the isle the ship moors at.
-export const SUN_GATE = 40; // sun shards that open the sun's gate, where Orrin went
+export const SUN_GATE = 14; // every piece of the sun (road.js): with all of them the sun's gate opens, where Orrin went
 export const WORLDS = [
   { id: 'clock', name: 'Clockroot', sub: 'Where the old machines still turn', r: 20, a: 4.6, size: 2.1, col: 0x9aa05a, home: 'clock' },
   { id: 'wisp', name: 'Wispwild', sub: 'Floating isles of grass and light. Home.', r: 34, a: 0.9, size: 3.2, col: 0x6fb4ff, home: 'home' },
@@ -154,7 +154,7 @@ export class Voyage {
   drawPanel() {
     if (this.map.sel < 0) { const n = this.G.missions?.count() || 0; // the sun itself: always on the map, the end of the road
       const here = worldOf(this.G.region) === 'sun', sent = this.G.story.gateOpen(), open = n >= SUN_GATE && sent, done = this.G.state.sunEnd, act = here ? 'You are here &nbsp;&nbsp; ' : open ? '<span class="btn a">A</span> Sail into the sun &nbsp;&nbsp; ' : '';
-      this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">The Sun</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 1vh">${done ? 'Burning brightly. Somebody\'s up there looking after the lamps.' : this.G.story.S.told >= 3 ? 'Something is holding on to it and won\'t let go.' : 'It\'s fading. Orrin sailed there to find out why, and the ship came home empty.'}</div><div style="font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh">${open ? 'The gate is open' : n >= SUN_GATE ? 'You\'ve got enough shards to open the gate, but there\'s more to find out before you go' : `Its gate opens to ${SUN_GATE} sun shards`} &nbsp;&middot;&nbsp; you have ${n}</div><div style="font:2.4vh sans-serif">${act}<span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`; return; }
+      this.mapData.panel.innerHTML = `<div style="font-size:6vh;font-weight:700">The Sun</div><div style="font-size:2.6vh;opacity:.85;margin:1vh 0 1vh">${done ? 'Burning brightly. Somebody\'s up there looking after the lamps.' : this.G.story.S.told >= 2 ? 'What\'s left of it. Something is still up there, holding on.' : 'It broke three years ago. Orrin sailed there just before, and the ship came home empty.'}</div><div style="font-size:2.8vh;color:#ffd25a;margin-bottom:2.2vh">${open ? 'The gate is open' : n >= SUN_GATE ? 'That\'s all fourteen pieces. Talk to Sable before you go' : `Its gate opens when you have all ${SUN_GATE} pieces &nbsp;&middot;&nbsp; you have ${n}`}</div><div style="font:2.4vh sans-serif">${act}<span class="btn b">B</span> Leave the helm &nbsp;&nbsp; &#9664; &#9654; choose</div>`; return; }
     const w = WORLDS[this.map.sel], here = w.id === worldOf(this.G.region), k = this.known(w);
     const name = k ? w.name : '? ? ?', sub = k ? w.sub + (w.id === 'wisp' ? '' : this.G.story.awake(w.id) ? ' &nbsp;&middot;&nbsp; <span style="color:#ffd25a">awake</span>' : ' &nbsp;&middot;&nbsp; still asleep') : 'It\'s out here somewhere, but nobody\'s found it yet.';
     const act = !k ? '' : here ? 'You are here' : `<span class="btn a">A</span> Sail to ${w.name}`;

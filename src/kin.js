@@ -15,7 +15,7 @@ const AFTER = { main: 'heart', mist: 'heart2', gale: 'heart4', dusk: 'heart5' },
 const SPOT = { main: [5, 6], mist: [-30, 18], gale: [6, 5], dusk: [5, 6] }; // where they end up: world offsets from the heartstone
 const JAR = 5; // lights you need with you before Moss's come out of the jar
 // what they shout from home when the Hush has put out every light: [seconds into the night, who, line]
-const SENT = [[3.4, 'bram', 'I\'ve sent you my flame! Careful, it\'s hot!'], [7, 'wren', 'You can borrow mine! But I want it back!'], [10.6, 'nell', 'Louder!'], [14.2, 'moss', 'I sent seventy lights. I counted them, so I want all seventy back!'], [17.8, 'sable', 'You can do this! And there\'s soup when you get home!']];
+const SENT = [[3.4, 'bram', 'I\'ve sent you my best lamp! I\'m not even looking at it!'], [7, 'wren', 'You can borrow mine! But I want it back!'], [10.6, 'nell', 'Louder!'], [14.2, 'moss', 'I sent seventy lights. I counted them, so I want all seventy back!'], [17.8, 'sable', 'You can do this! And there\'s soup when you get home!']];
 
 export class Actor extends Keeper { // a Keeper who can get up and go
   constructor(id, pos, scene, lv) { super('v-' + id, pos, scene); colliders.pop(); this.id = id; this.lv = lv; this.model.userData.level = lv; this.acts = {}; this.now = this.idle; this.yaw = this.model.rotation.y; this.watch = true; this.move = null; }
@@ -100,8 +100,8 @@ export class Kin {
     a.update(dt, G);
   }
   main(dt, a, p) {
-    const H = this.G.hot; if (!a || a.free) return; if (H.stage === 0) { if (p.y > H.top - 13 && p.y < H.top - 4 && Math.hypot(p.x - H.T.x, p.z - H.T.z) < 14) this.once('bram', 'b0', 'Hello? Is somebody down there? Please don\'t blow my flame out!'); return; }
-    if (!a.up) { a.up = 1; a.rest = null; a.watch = true; a.play('Use_Item', true, 1.3); this.once('bram', 'b1', 'Here, you take it! I\'ve been holding this up for years!'); }
+    const H = this.G.hot; if (!a || a.free) return; if (H.stage === 0) { if (p.y > H.top - 13 && p.y < H.top - 4 && Math.hypot(p.x - H.T.x, p.z - H.T.z) < 14) this.once('bram', 'b0', 'Hello? Is somebody down there? Please don\'t make a breeze!'); return; }
+    if (!a.up) { a.up = 1; a.rest = null; a.watch = true; a.play('Use_Item', true, 1.3); }
     if (H.stage === 2 && a.up === 1) { a.up = 2; a.wait = 1.1; } if (a.up === 2 && (a.wait -= dt) <= 0) { a.up = 3; this.once('bram', 'b2', 'Wait a minute! How am I supposed to get down?'); a.fly(this.spot('main'), 9.5, 3, () => this.land(a)); }
   }
   mist(dt, a, p) {

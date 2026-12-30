@@ -21,10 +21,17 @@ export const COMBO_INFO = {
   'terra+tide': { name: 'Bloom', css: 'conic-gradient(#b6e36a, #6aa8ff, #b6e36a)' },
 };
 let lastHearts = '', lastSlots = '', objTimer = 0, hintTimer = 0, bannerTimer = 0, callTimer = 0;
-const dlg = { lines: [], i: 0, shown: 0, name: '', onDone: null, active: false, t: 0 };
+function shut() { dlg.active = false; $('dialogue').classList.add('hidden'); const f = dlg.onDone; dlg.onDone = null; f && f(); }
+const dlg = { lines: [], i: 0, shown: 0, name: '', onDone: null, active: false, t: 0, hold: 0 };
 
 export const ui = {
   dialogueActive: () => dlg.active,
+  skipping: false, // B is held: every line of this conversation is passed over, and whatever comes after it happens
+  calling: () => callTimer > 0,
+  skipHint(v) { $('skip').classList.toggle('hidden', !v); },
+  endHint() { hintTimer = 0; $('hint').classList.add('hidden'); objTimer = 0; $('objective').classList.remove('show'); },
+  endCall() { callTimer = 0; $('call').classList.remove('show'); },
+  skip() { ui.skipping = true; for (let i = 0; i < 60 && dlg.active; i++) shut(); ui.skipping = false; dlg.hold = -1; },
   showHud(v) { $('hud').classList.toggle('hidden', !v); },
   hearts(hp, max) {
     const key = hp + '/' + max; if (key === lastHearts) return; const dropped = lastHearts && hp < +lastHearts.split('/')[0]; lastHearts = key;
@@ -60,11 +67,11 @@ export const ui = {
     if (hintTimer > 0 && (hintTimer -= dt) <= 0) $('hint').classList.add('hidden');
     if (bannerTimer > 0 && (bannerTimer -= dt) <= 0) $('banner').classList.add('hidden');
     if (dlg.active) {
-      const line = dlg.lines[dlg.i]; dlg.t += dt;
+      const line = dlg.lines[dlg.i]; dlg.t += dt; if (!input.held.back) dlg.hold = 0; else if (dlg.hold >= 0 && (dlg.hold += dt) > 0.45) { ui.skip(); return; }
       if (dlg.shown < line.length) { const before = Math.floor(dlg.shown); dlg.shown = Math.min(line.length, dlg.shown + dt * 55); if (Math.floor(dlg.shown) !== before && before % 3 === 0) sfx('talk'); $('dlg-text').textContent = line.slice(0, Math.floor(dlg.shown)); }
       if (dlg.t > 0.15 && (input.pressed.confirm || input.pressed.interact)) {
         if (dlg.shown < line.length) { dlg.shown = line.length; $('dlg-text').textContent = line; }
-        else if (++dlg.i >= dlg.lines.length) { dlg.active = false; $('dialogue').classList.add('hidden'); const f = dlg.onDone; dlg.onDone = null; f && f(); }
+        else if (++dlg.i >= dlg.lines.length) { shut(); }
         else { dlg.shown = 0; dlg.t = 0; }
       }
     }

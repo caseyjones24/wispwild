@@ -397,7 +397,7 @@ class Thunderhawk extends Guardian {
     if (this.down > 0) { this.down -= dt; flap = 0; const gy = groundAt(p.x, p.z, p.y + 2); p.y = Math.max(gy + 0.9, p.y - 14 * dt); this.bird.rotation.z = 0.9; if (this.down <= 0) { this.mode = 'fly'; sfx('gust'); this.ringOut(p, 0xbfd8ff, 9); } }
     else { this.bird.rotation.z *= 0.9;
       const tc = S?.clouds.filter((c) => c.thunder > 0 && Math.hypot(c.pos.x - this.home.x, c.pos.z - this.home.z) < 40).sort((a, b) => a.pos.distanceTo(p) - b.pos.distanceTo(p))[0];
-      if (tc) { if (this.mode !== 'seek') { this.mode = 'seek'; G.ui.hint('The Thunderhawk turns towards the thundercloud!', 4); } v3.subVectors(tc.pos, p); const d = v3.length(); v3.setLength(Math.min(d, 9 * dt)); p.add(v3); flap = 12;
+      if (tc) { if (this.mode !== 'seek') { this.mode = 'seek'; G.ui.hint('The Thunderhawk turns toward the thundercloud!', 4); } v3.subVectors(tc.pos, p); const d = v3.length(); v3.setLength(Math.min(d, 9 * dt)); p.add(v3); flap = 12;
         if (d < 2.6) { tc.thunder = 0; tc.wet = 0; S.zap(tc.pos, p.clone()); this.down = 6.5; this.took = 0; this.mode = 'down'; sfx('clang'); G.shake(0.5); G.ui.banner('struck by its own storm', 'Now!', 'It is down'); } }
       else { this.mode = 'fly'; this.ang += dt * 0.6; const want = v3.set(pl.pos.x + Math.cos(this.ang) * 9, pl.pos.y + 7, pl.pos.z + Math.sin(this.ang) * 9); const k = Math.min(1, dt * 1.2); p.lerp(want, k);
         if ((this.shotT -= dt) <= 0) { this.shotT = 2; this.shoot(p.clone(), v3b.set(pl.pos.x, pl.pos.y + 1, pl.pos.z).clone(), 13, 0xbfd8ff); } } }

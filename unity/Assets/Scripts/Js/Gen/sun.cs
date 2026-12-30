@@ -42,7 +42,7 @@ public static Val beamGeo_27;
 public static readonly Cls Gloam_30 = new Cls("Gloam");
 public static readonly Cls Sun_32 = new Cls("Sun");
 public static Val KEEPER_AFTER_33;
-static Arr kept238;
+static Arr kept247;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_20 = default(Val); CELL_21 = default(double); BEAM_Y_22 = default(double); SCALE_W_23 = default(double); COURTS_25 = default(Val); beamMat_26 = default(Val); beamGeo_27 = default(Val); KEEPER_AFTER_33 = default(Val); }
@@ -102,7 +102,7 @@ Sun_32.Method(N.rekindle, J.F0(Sun_32_rekindle));
 Sun_32.Method(N.give, J.F0(Sun_32_give));
 Sun_32.Method(N.given, J.F0(Sun_32_given));
 Sun_32.Method(N.freed, J.F1(Sun_32_freed));
-KEEPER_AFTER_33 = J.A(J.A("I've cleaned the lamps twice today. I might do them again. I've missed this."), J.A("I sent the whole morning out today, every last bit of it. Then I sat down, and I realised I wasn't scared.", "And the light came back again the next day. It always did. I'd just forgotten."), J.A("I still can't remember my own name. Orrin's been helping me try out new ones. I quite like Ansel."));
+KEEPER_AFTER_33 = J.A(J.A("I've cleaned the lamps twice today. I might do them again. I've missed this."), J.A("I sent the whole morning out today, every last bit of it. Then I sat down, and I realized I wasn't scared.", "And the light came back again the next day. It always did. I'd just forgotten."), J.A("I still can't remember my own name. Orrin's been helping me try out new ones. I quite like Ansel."));
 return default(Val);
 }
 public static Val Gloam_30_ctor(Val self, Val G_42, Val sun_43) { _ = M_guardians.Guardian_35_ctor(self, G_42, "gloam", "the Gloam", "sun", 12d, 4d);
@@ -427,7 +427,7 @@ double ez_158 = (J.Zn(c_153, ref S[527]) - (uz_156 * 11d));
 double sx_159 = ((-uz_156) * 3.2d);
 double sz_160 = (ux_155 * 3.2d);
 Val g_161 = J.C(lv_138, (Val)new Three.Group());
-{ Arr t49 = (kept238 ??= J.It(J.A((-1d), 1d))); for (int it49 = 0; it49 < t49.n; it49++) { Val s_164 = t49.a[it49];
+{ Arr t49 = (kept247 ??= J.It(J.A((-1d), 1d))); for (int it49 = 0; it49 < t49.n; it49++) { Val s_164 = t49.a[it49];
 { Val p_165 = M_world.P_146((Val)("sun"), (ex_157 + (sx_159 * J.N(s_164))), (ez_158 + (sz_160 * J.N(s_164))), 0d);
 Val m_166 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(1.1d, 5d, 1.1d), stone_140);
 _ = J.M(J.Get(m_166, N.position, ref S[528]), N.set, ref S[529], J.X(p_165, ref S[530]), (J.Yn(p_165, ref S[531]) + 2.5d), J.Z(p_165, ref S[532]));
@@ -714,9 +714,9 @@ _ = J.Set(ks_259, N.visible, ref S[970], !!J.T(J.Get(st_258, N.done, ref S[969])
 _ = J.Set(J.Get(J.Get(self, N.orrin, ref S[975]), N.model, ref S[976]), N.visible, ref S[977], !J.T(J.Get(J.Get(G_257, N.state, ref S[973]), N.sunEnd, ref S[974])));
 if ((((((((J.T(J.Get(st_258, N.done, ref S[978])) && !J.T(J.Get(st_258, N.given, ref S[979]))) && !(J.Gn(self, N.sayT, ref S[981]) > 0d)) && !J.T(J.Get(self, N.said, ref S[982]))) && !(J.Gn(self, N.giveT, ref S[984]) > 0d)) && !J.T(J.Get(G_257, N.camView, ref S[985]))) && !J.T(J.M(J.Get(G_257, N.ui, ref S[986]), N.dialogueActive, ref S[987]))) && (Lib.Hypot((J.Xn(J.Get(J.Get(G_257, N.player, ref S[998]), N.pos, ref S[999]), ref S[1000]) - J.Xn(J.Get(self, N.core, ref S[1001]), ref S[1002])), (J.Zn(J.Get(J.Get(G_257, N.player, ref S[1003]), N.pos, ref S[1004]), ref S[1005]) - J.Zn(J.Get(self, N.core, ref S[1006]), ref S[1007]))) < 14d))) { _ = J.Set(self, N.sayT, ref S[1008], 0.5d);
 }
-if ((((J.Gn(self, N.sayT, ref S[1010]) > 0d) && !J.T(J.M(J.Get(G_257, N.ui, ref S[1011]), N.dialogueActive, ref S[1012]))) && (J.Set(self, N.sayT, ref S[1016], (J.Gn(self, N.sayT, ref S[1015]) - J.N(dt_256))) <= 0d))) { if (J.T(J.Get(st_258, N.given, ref S[1017]))) { _ = J.M(J.Get(G_257, N.story, ref S[1018]), N.scene, ref S[1019], M_story.GIVEN_19, J.F0((_66) => (J.NN(out Val t76, J.Get(G_257, N.onSunRekindled, ref S[1020])) ? J.CS(t76, G_257) : default(Val))));
+if ((((J.Gn(self, N.sayT, ref S[1010]) > 0d) && !J.T(J.M(J.Get(G_257, N.ui, ref S[1011]), N.dialogueActive, ref S[1012]))) && (J.Set(self, N.sayT, ref S[1016], (J.Gn(self, N.sayT, ref S[1015]) - J.N(dt_256))) <= 0d))) { if (J.T(J.Get(st_258, N.given, ref S[1017]))) { _ = J.M(J.Get(G_257, N.story, ref S[1018]), N.scene, ref S[1019], M_story.GIVEN_20, J.F0((_66) => (J.NN(out Val t76, J.Get(G_257, N.onSunRekindled, ref S[1020])) ? J.CS(t76, G_257) : default(Val))));
 } else { _ = J.Set(self, N.said, ref S[1021], true);
-_ = J.M(J.Get(G_257, N.story, ref S[1022]), N.scene, ref S[1023], M_story.FREED_18, J.F0((_67) => { _ = J.M(J.Get(G_257, N.ui, ref S[1024]), N.objective, ref S[1025], "Give the sun its light", 16d);
+_ = J.M(J.Get(G_257, N.story, ref S[1022]), N.scene, ref S[1023], M_story.FREED_19, J.F0((_67) => { _ = J.M(J.Get(G_257, N.ui, ref S[1024]), N.objective, ref S[1025], "Give the sun its light", 16d);
 return default(Val);
 }));
 }

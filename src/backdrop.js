@@ -8,6 +8,7 @@
 //   cloud towers...), in two layers of haze taken from the fog colour, so the horizon has depth and tells you where you are.
 // Sun and planets are drawn just after the sky and write no depth, so anything in the world covers them.
 import * as THREE from 'three';
+import { PIECES, hasPiece } from './road.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ISLANDS, LEVEL_OF } from './world.js';
 import { WORLDS } from './voyage.js';
@@ -36,6 +37,9 @@ export class Backdrop {
     this.corona = early(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radial([[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,255,255,0.45)'], [0.6, 'rgba(255,255,255,0.12)'], [1, 'rgba(255,255,255,0)']]), transparent: false, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })), -9);
     this.disc = early(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radial([[0, 'rgba(255,255,255,1)'], [0.62, 'rgba(235,235,235,1)'], [0.8, 'rgba(200,200,200,1)'], [0.86, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,0)']]), ...blendOver })), -8);
     this.gloam = early(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radial([[0, 'rgba(255,255,255,1)'], [0.7, 'rgba(255,255,255,0.97)'], [0.92, 'rgba(255,255,255,0.5)'], [1, 'rgba(255,255,255,0)']]), color: 0x221630, ...blendOver })), -7.9);
+    // the sun is broken: a wedge of it for each piece you have, over the dark that is left (road.js). In the opening they fly apart.
+    this.wedges = PIECES.map((q, i) => { const N = PIECES.length, a0 = (i + 0.08) / N * 6.28318, a1 = (i + 0.92) / N * 6.28318, r = 0.44, geo = new THREE.BufferGeometry(), pos = [], pt = (a, k) => [Math.cos(a) * k, Math.sin(a) * k, 0], am = (a0 + a1) / 2, rim = r * (0.97 + 0.05 * Math.sin(i * 5.3)); pos.push(...pt(am, 0.05 + 0.03 * Math.sin(i * 7.1)), ...pt(a0, r), ...pt(am, rim), ...pt(am, 0.05 + 0.03 * Math.sin(i * 7.1)), ...pt(am, rim), ...pt(a1, r)); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+      const m = early(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffd98a, side: THREE.DoubleSide, depthWrite: false, fog: false })), -7.8); m.userData.crisp = true; return { q, m, a: am }; });
     // ----- the planets -----
     this.mapPos = (id) => { if (id === 'sun') return new THREE.Vector2(0, 0); const w = WORLDS.find((x) => x.id === id); return new THREE.Vector2(Math.cos(w.a) * w.r, Math.sin(w.a) * w.r); };
     const glowTex = radial([[0, 'rgba(255,255,255,0.8)'], [0.35, 'rgba(255,255,255,0.25)'], [1, 'rgba(255,255,255,0)']]);
@@ -70,11 +74,13 @@ export class Backdrop {
     const fog = G.scene.fog.color; for (const m of this.ring) m.material.color.copy(fog).multiplyScalar(m.userData.k * (wid === 'storm' ? 1.35 : 1));
     // the sun: from your world it sits where the light comes from; it brightens with every shard
     const here = this.mapPos(wid === 'sun' ? 'sun' : WORLDS.some((w) => w.id === wid) ? wid : 'wisp'), bs = Math.atan2(-here.y, -here.x), dSun = Math.max(here.length(), 10);
-    const lit = s.sunEnd || s.sun?.given ? 1 : 0.22 + 0.42 * Math.min(1, (G.missions?.count?.() || 0) / 74), pulse = lit < 1 ? 1 + Math.sin(this.t * 1.1) * 0.06 * (1 - lit) : 1;
-    const onSun = wid === 'sun'; this.disc.visible = this.corona.visible = !onSun; this.gloam.visible = !onSun && lit < 1;
+    const lit = s.sunEnd || s.sun?.given ? 1 : G.opening?.day ? 0.22 + 0.7 * G.opening.day : 0.22 + 0.42 * Math.min(1, (G.missions?.count?.() || 0) / 14), op = G.opening?.playing && G.opening.stage === 'before' ? G.opening : null, whole = lit === 1 || !!op && op.apart === 0, pulse = lit < 1 ? 1 + Math.sin(this.t * 1.1) * 0.06 * (1 - lit) : 1;
+    const onSun = wid === 'sun'; this.disc.visible = this.corona.visible = !onSun; this.gloam.visible = !onSun && lit < 1; if (onSun) for (const w of this.wedges) w.m.visible = false;
     if (!onSun) { const r = Math.min(90, Math.max(30, 2600 / dSun)); this.disc.position.copy(cam.position).addScaledVector(this.dir, D + 20); this.corona.position.copy(this.disc.position);
       this.disc.quaternion.copy(cam.quaternion); this.corona.quaternion.copy(cam.quaternion); this.disc.scale.setScalar(r * 2); this.corona.scale.setScalar(r * (5 + 5 * lit) * pulse); this.gloam.position.copy(cam.position).addScaledVector(this.dir, D + 10); this.gloam.quaternion.copy(cam.quaternion); this.gloam.scale.setScalar(r * 2 * Math.max(0, 0.86 - 0.5 * lit) * (2 - pulse));
       this.disc.material.color.copy(cA.set(0xff7a3a).lerp(cB.set(0xffc870), Math.min(1, lit * 1.3)).lerp(cB.set(0xfff4d8), Math.max(0, lit - 0.6) * 2.5)).multiplyScalar(pulse);
+      if (!whole) this.disc.material.color.multiplyScalar(op ? 0.25 : 0.3); if (whole) this.gloam.visible = false;
+      for (const w of this.wedges) { const on = !whole && (op ? op.apart < 1 : hasPiece(s, w.q)); w.m.visible = on; if (!on) continue; const k = op ? op.apart : 0, sz = r * 2; w.m.position.copy(this.disc.position); w.m.quaternion.copy(cam.quaternion); w.m.scale.setScalar(sz * (1 - k * 0.6)); tmp.set(Math.cos(w.a), Math.sin(w.a), 0).applyQuaternion(cam.quaternion); w.m.position.addScaledVector(tmp, sz * (0.01 + k * 1.5)); w.m.material.color.setRGB(1.05 * pulse, 0.86 * pulse, 0.5 * pulse); }
       this.corona.material.color.copy(cA.set(0x8a3018).lerp(cB.set(0xffb050), lit)).multiplyScalar(0.25 + 0.55 * lit); }
     this.sky.material.uniforms.uSunK && (this.sky.material.uniforms.uSunK.value = onSun ? 0 : lit);
     // the planets

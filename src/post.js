@@ -24,7 +24,7 @@ export class FinishPass extends Pass {
       void main() {
         if (texture2D(tDepth, vUv).x >= 0.99999) { gl_FragColor = vec4(1.0); return; }
         vec3 p = viewPos(vUv);
-        // the surface's facing, from whichever neighbour is on the same surface
+        // the surface's facing, from whichever neighbor is on the same surface
         vec3 r = viewPos(vUv + vec2(uPx.x, 0.0)) - p, l = p - viewPos(vUv - vec2(uPx.x, 0.0)), u = viewPos(vUv + vec2(0.0, uPx.y)) - p, d = p - viewPos(vUv - vec2(0.0, uPx.y));
         vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(d.z) ? u : d));
         float R = 1.3, spread = clamp(R * uScale / -p.z, 0.004, 0.16);

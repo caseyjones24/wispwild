@@ -14,13 +14,13 @@ const v3 = new THREE.Vector3();
 // ---------- villagers ----------
 const VILLAGERS = { // the home isles' people. Where they are until their isle wakes, and what they let go of, is in kin.js
   bram: { name: 'Bram, the gardener', home: ['home', -11, 1.5],
-    found: ['I looked after that flame for years. I was so scared it would go out if I took my eyes off it. Now look, it\'s everywhere!', 'I don\'t quite know what to do with myself now. I used to have a garden. Do you think Sable would let me plant one at Lantern Rest?', 'Come and find me there. I\'ll teach you how to grow something.'] },
+    found: ['I haven\'t turned around in three years. It\'s a nice island, isn\'t it? Somebody could\'ve told me.', 'It was Juniper who got that light going again, when it was nearly out. She had a burning coal in a lantern, and she was going from island to island with it. She came from Highwick, up north.', 'If you find her, would you tell her I\'m sorry I didn\'t look?', 'I used to have a garden. Do you think Sable would let me plant one at Lantern Rest?'] },
   wren: { name: 'Wren, the trader', home: ['home', 12.5, -1.5],
     found: ['That was the best ride of my life, and I\'m not even angry about the tray. I kept that gate shut for years because I was scared we\'d run out of water. I should\'ve done this ages ago.', 'Anyway, I\'m a trader. I\'m going to set up a stall at Lantern Rest. Bring me some motes and I\'ll sell you something good.', 'And if you find a tea tray in that lake, it\'s mine!'] },
   nell: { name: 'Nell, the bell-ringer', home: ['home', 4, -12.5],
     found: ['I tied up that bell because I thought if we stayed quiet, the dark would leave us alone. It didn\'t. We just ended up in the dark with no music.', 'I\'d forgotten how wonderful it sounds. I could feel it in my teeth!', 'Is there any room at Lantern Rest? I\'d love to come and live there, and I\'ll bring some bells with me.'] },
   moss: { name: 'Moss, the record keeper', home: ['home', -4.5, 7.5],
-    found: ['I\'m Moss, and I write everything down. The night it went dark, I even wrote down which way the light went.', 'It didn\'t go out, you see. It flew away! It all went up and over there, towards Hushpeak, like a flock of birds.', 'I\'m going to put up a board at Lantern Rest with every trial on these islands. You do the running around, and I\'ll keep score.'] },
+    found: ['I\'m Moss, and I write everything down. The night it went dark, I even wrote down which way the light went.', 'It didn\'t go out, you see. It flew away! It all went up and over there, toward Hushpeak, like a flock of birds.', 'I\'m going to put up a board at Lantern Rest with every trial on these islands. You do the running around, and I\'ll keep score.'] },
 };
 // ---------- critters ----------
 const CRITTERS = {

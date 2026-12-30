@@ -52,7 +52,7 @@ export class Bond {
   }
   // One pause-menu line: the form of every wisp you have, and how close the others are to changing.
   page() { // the pause menu's Wisps page: each wisp's bond and what it grows into
-    const s = this.G.state; if (!s.wisps.length) return '<p>No wisps yet. Something is glowing near Sable\'s tent.</p>';
+    const s = this.G.state; if (!s.wisps.length) return '<p>No wisps yet. Something is glowing near Sable\'s cottage.</p>';
     return '<div class="pg-h">Bonds</div>' + s.wisps.map((k) => { const e = this.evolved(k), f = this.frac(k);
       return `<div class="pg-wisp"><div class="orb" style="background:${e ? EVO[k].css : BASE[k].css}"></div><b>${e ? EVO[k].name : BASE[k].name}<small>${e ? 'evolved' : `${Math.floor(f * 100)}% to ${EVO[k].name}`}</small></b><div class="pg-bar"><i style="width:${f * 100}%"></i></div><p>${e ? EVO[k].desc : 'Cast it at real things, foes, lamps, puzzles, to deepen the bond.'}</p></div>`; }).join('');
   }

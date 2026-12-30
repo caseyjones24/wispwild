@@ -20,7 +20,7 @@ export const CHARMS = {
   daub: { guard: 'slip', name: 'Daub Charm', from: 'the Daubgiant', desc: 'A dodge leaves a clay double behind you, and gloomlings go for it', color: '#d0784a' },
   lodec: { guard: 'lode', name: 'Lode Charm', from: 'the Iron Ram', desc: 'A ground pound draws nearby gloomlings in before it throws them', color: '#7a9ad8' },
   kettle: { guard: 'trun', name: 'Kettle Charm', from: 'the Old Hauler', desc: 'Tide then Ember within a breath: a puff of steam lifts you, once a jump', color: '#d08a50' },
-  fleece: { guard: 'wool', name: 'Fleece Charm', from: 'the Gloamhound', desc: 'The colour around you reaches 60% further', color: '#f0dca0' },
+  fleece: { guard: 'wool', name: 'Fleece Charm', from: 'the Gloamhound', desc: 'The color around you reaches 60% further', color: '#f0dca0' },
   mill: { guard: 'weir', name: 'Weir Charm', from: 'the Millwheel', desc: 'You can raise one more Terra pillar at a time', color: '#5ab0e8' },
   wild: { guard: 'tind', name: 'Wildfire Charm', from: 'the Haywarden', desc: 'Your dodge leaves a trail of fire', color: '#ff7a30' },
   acorn: { guard: 'year', name: 'Acorn Charm', from: 'the Frostbark', desc: 'Terra pillars stand twice as long', color: '#e0a040' },

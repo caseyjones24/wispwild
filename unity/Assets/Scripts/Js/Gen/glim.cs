@@ -28,7 +28,7 @@ public static Val SC_17;
 public static Val TRAILS_18;
 public static Val CLOTS_19;
 public static readonly Cls Glim_20 = new Cls("Glim");
-static Arr kept98;
+static Arr kept109;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_13 = default(Val); COMET_14 = default(double); WAVE_15 = default(double); DOME_16 = default(double); SC_17 = default(Val); TRAILS_18 = default(Val); CLOTS_19 = default(Val); }
@@ -584,7 +584,7 @@ return default(Val);
 }));
 _ = M_audio.sfx_20((Val)("heart"), 1d);
 _ = M_audio.sfx_20((Val)("thunder"), 1d);
-{ Arr t84 = (kept98 ??= J.It(J.A((-12d), 0d, 7d, 12d, 16d))); for (int it84 = 0; it84 < t84.n; it84++) { Val k_150 = t84.a[it84];
+{ Arr t84 = (kept109 ??= J.It(J.A((-12d), 0d, 7d, 12d, 16d))); for (int it84 = 0; it84 < t84.n; it84++) { Val k_150 = t84.a[it84];
 { _ = M_audio.bell_26(k_150, 1.2d);
 } } }
 _ = J.M(J.Get(G_139, N.ui, ref S[860]), N.flash, ref S[861], 0.8d, "#ffe8c0");

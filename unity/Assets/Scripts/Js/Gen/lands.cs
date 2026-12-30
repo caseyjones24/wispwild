@@ -38,7 +38,7 @@ return default(Val);
 }
 public static Val Lands_6_ctor(Val self, Val G_7) { _ = J.Set(self, N.G, ref S[0], G_7);
 _ = J.Set(G_7, N.lands, ref S[1], self);
-_ = J.Set(self, N.wick, ref S[2], J.New((Val)M_wick.Wick_42, G_7));
+_ = J.Set(self, N.wick, ref S[2], J.New((Val)M_wick.Wick_43, G_7));
 _ = J.Set(self, N.reed, ref S[3], J.New((Val)M_lowsea.LowSea_43, G_7));
 _ = J.Set(self, N.down, ref S[4], J.New((Val)M_downs.Downs_35, G_7));
 _ = J.Set(self, N.holl, ref S[5], J.New((Val)M_hollin.Hollin_34, G_7));

@@ -7,7 +7,7 @@ namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_wonders {
 static readonly Site[] S = new Site[1235];
-static readonly Lit L0 = new Lit(N.s2076_, N.s2077_, N.s2078_, N.s2079_);
+static readonly Lit L0 = new Lit(N.s2084_, N.s2085_, N.s2086_, N.s2087_);
 static readonly Lit L1 = new Lit(N.emissive);
 static readonly Lit L2 = new Lit(N.x, N.z, N.r, N.top, N.bottom, N.solid, N.mesh);
 static readonly Lit L3 = new Lit(N.n, N.color, N.speed, N.life, N.size, N.up);
@@ -39,9 +39,9 @@ public static Val WONDER_NAMES_26;
 public static readonly Cls SkyLantern_27 = new Cls("SkyLantern");
 public static Val FISH_28;
 public static readonly Cls Wonders_29 = new Cls("Wonders");
-static Arr kept306;
-static Arr kept307;
-static Arr kept308;
+static Arr kept311;
+static Arr kept312;
+static Arr kept313;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_22 = default(Val); WONDER_NAMES_26 = default(Val); FISH_28 = default(Val); }
@@ -68,7 +68,7 @@ SkyLantern_27.Method(N.douse, J.F0(SkyLantern_27_douse));
 SkyLantern_27.Method(N.push, J.F2(SkyLantern_27_push));
 SkyLantern_27.Method(N.place, J.F0(SkyLantern_27_place));
 SkyLantern_27.Method(N.update, J.F2(SkyLantern_27_update));
-FISH_28 = J.A(J.O(L7, "Mistminnow", "A little grey fish that loves the shallows.", "a little grey one, in the shallows.", J.F0((_9) => (Val)(5d)), 10134704d, 0.8d), J.O(L7, "Glimmerfin", "Its fins catch what little light there is.", "something with bright fins.", J.F0((_10) => (Val)(3d)), 14217471d, 0.9d), J.O(L7, "Rainbelly", "Rises to feed while the rain falls.", "a blue one that likes grey, rainy days.", J.F1((_11, G_64) => (Val)(((J.Gn(G_64, N.warm, ref S[187]) < 0.5d) ? 3d : 0.8d))), 6982344d, 1d), J.O(L7, "Lantern Carp", "Glows like a lamp, but only in waking water.", "one that glows, now the water is awake.", J.F1((_12, G_65) => (Val)(((J.Gn(G_65, N.warm, ref S[189]) > 0.5d) ? 3d : 0d))), 16756800d, 1.2d), J.O(L7, "Moonwhisker", "Only leaps when the water is stirred.", "a pale one that sleeps on the bottom until water is thrown at the lake.", J.F2((_13, G_66, f_67) => (Val)((J.T(J.Get(f_67, N.stirred, ref S[190])) ? 6d : 0d))), 15261951d, 1.1d), J.O(L7, "Old Stormscale", "An ancient eel. Few have ever seen it.", "the old eel. Nobody hurries him.", J.F0((_14) => (Val)(0.7d)), 3824202d, 1.9d));
+FISH_28 = J.A(J.O(L7, "Mistminnow", "A little gray fish that loves the shallows.", "a little gray one, in the shallows.", J.F0((_9) => (Val)(5d)), 10134704d, 0.8d), J.O(L7, "Glimmerfin", "Its fins catch what little light there is.", "something with bright fins.", J.F0((_10) => (Val)(3d)), 14217471d, 0.9d), J.O(L7, "Rainbelly", "Rises to feed while the rain falls.", "a blue one that likes gray, rainy days.", J.F1((_11, G_64) => (Val)(((J.N(J.Get(G_64, N.warm, ref S[187])) < 0.5d) ? 3d : 0.8d))), 6982344d, 1d), J.O(L7, "Lantern Carp", "Glows like a lamp, but only in waking water.", "one that glows, now the water is awake.", J.F1((_12, G_65) => (Val)(((J.N(J.Get(G_65, N.warm, ref S[189])) > 0.5d) ? 3d : 0d))), 16756800d, 1.2d), J.O(L7, "Moonwhisker", "Only leaps when the water is stirred.", "a pale one that sleeps on the bottom until water is thrown at the lake.", J.F2((_13, G_66, f_67) => (Val)((J.T(J.Get(f_67, N.stirred, ref S[190])) ? 6d : 0d))), 15261951d, 1.1d), J.O(L7, "Old Stormscale", "An ancient eel. Few have ever seen it.", "the old eel. Nobody hurries him.", J.F0((_14) => (Val)(0.7d)), 3824202d, 1.9d));
 Wonders_29.Setup(default(Val));
 Wonders_29.ctor = (Fn)J.F1(Wonders_29_ctor).o;
 Wonders_29.Method(N.restore, J.F0(Wonders_29_restore));
@@ -282,11 +282,11 @@ _ = J.M(s_69, N.add, ref S[296], g_117);
 for (; (i_121 < Math.Floor((len_114 / 0.62d))); i_121++) { { _ = mesh_24((Val)new Three.BoxGeometry(0.52d, 0.16d, 2.6d), (J.T((i_121 % 2d)) ? wood_115 : lit_23(8280636d, default(Val))), g_117, ((((-len_114) / 2d) + 0.31d) + (i_121 * 0.62d)), (-0.08d), 0d);
 } } }
 { double i_122 = 0d;
-for (; (i_122 <= 4d); i_122++) { { { Arr t12 = (kept306 ??= J.It(J.A((-1d), 1d))); for (int it12 = 0; it12 < t12.n; it12++) { Val sd_123 = t12.a[it12];
+for (; (i_122 <= 4d); i_122++) { { { Arr t12 = (kept311 ??= J.It(J.A((-1d), 1d))); for (int it12 = 0; it12 < t12.n; it12++) { Val sd_123 = t12.a[it12];
 { _ = mesh_24((Val)new Three.CylinderGeometry(0.14d, 0.17d, 9d, 6d), dark_116, g_117, (((-len_114) / 2d) + ((i_122 * len_114) / 4d)), (-4.4d), (J.N(sd_123) * 1.25d));
 } } }
 } } }
-{ Arr t13 = (kept307 ??= J.It(J.A((-1d), 1d))); for (int it13 = 0; it13 < t13.n; it13++) { Val sd_124 = t13.a[it13];
+{ Arr t13 = (kept312 ??= J.It(J.A((-1d), 1d))); for (int it13 = 0; it13 < t13.n; it13++) { Val sd_124 = t13.a[it13];
 { _ = mesh_24((Val)new Three.BoxGeometry(len_114, 0.1d, 0.1d), dark_116, g_117, 0d, 0.9d, (J.N(sd_124) * 1.25d));
 } } }
 Val lampPost_118 = mesh_24((Val)new Three.CylinderGeometry(0.1d, 0.12d, 2.4d, 6d), dark_116, g_117, (((-len_114) / 2d) + 0.3d), 1.2d, 1.25d);
@@ -341,7 +341,7 @@ Val g_140 = (Val)new Three.Group();
 _ = J.M(J.Get(g_140, N.position, ref S[369]), N.set, ref S[370], x_136, gy_138, z_137);
 _ = J.Set(J.Get(g_140, N.rotation, ref S[372]), N.y, ref S[373], (-a_135));
 _ = J.M(s_69, N.add, ref S[374], g_140);
-{ Arr t19 = (kept308 ??= J.It(J.A((-0.7d), 0.7d))); for (int it19 = 0; it19 < t19.n; it19++) { Val sd_143 = t19.a[it19];
+{ Arr t19 = (kept313 ??= J.It(J.A((-0.7d), 0.7d))); for (int it19 = 0; it19 < t19.n; it19++) { Val sd_143 = t19.a[it19];
 { _ = mesh_24((Val)new Three.CylinderGeometry(0.12d, 0.15d, 5.6d, 6d), frame_132, g_140, 0d, 2.8d, sd_143);
 } } }
 _ = mesh_24((Val)new Three.BoxGeometry(0.25d, 0.25d, 1.8d), frame_132, g_140, 0d, 5.6d, 0d);

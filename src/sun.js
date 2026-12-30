@@ -1,4 +1,4 @@
-// The Sun: the end of the road (STORY.md: it is won by giving the light back, `sun.given`, not by the fight, `sun.done`). Its gate on the star map opens to SUN_GATE sun shards. Orrin sailed here to find out why
+// The Sun: the end of the road (STORY.md: it is won by giving the light back, `sun.given`, not by the fight, `sun.done`). Its gate on the star map opens to all fourteen pieces of the sun. Orrin sailed here to find out why
 // the sun was fading and never came back: the Gloam, a hunger for light, has curled round the sun's core and holds
 // Orrin there in amber.
 // The rule here is sunlight. Each of the three mirror courts has a sun vent that throws a beam along the ground. Mirrors on
@@ -215,7 +215,7 @@ export class Sun {
     const G = this.G; sfx('chime'); sfx('gust'); G.shake(0.6); rumble(0.8, 0.8, 700); burst(this.core.clone().setY(this.core.y + 4), { n: 120, color: 0x8a6ad0, speed: 9, life: 1.6, size: 0.7, up: 3 }); burst(this.core.clone().setY(this.core.y + 2), { n: 90, color: 0xffb040, speed: 7, life: 1.4, size: 0.6 });
     this.freed(true); G.save(); G.ui.banner('the shroud is gone', 'There was a person inside all along', ''); G.ui.objective('Go and see who it is', 6); this.sayT = 3;
   }
-  give() { // the shards go home, one after another, out of his pockets and into the heart of the sun
+  give() { // the pieces go home, one after another, out of his pockets and into the heart of the sun
     const G = this.G; if (this.giveT > 0 || G.state.sun.given) return; this.giveT = 5; G.player.frozen = true; sfx('combo'); rumble(0.4, 0.8, 900); G.player.oneShot('Cheer', 3);
   }
   given() { const G = this.G, s = G.state; if (s.sun.given) return; s.sun.given = 1; sfx('heart'); sfx('fanfare'); G.shake(0.9); rumble(1, 1, 900); G.ui.flash(1, '#fff3d0'); this.burnT = 12; burst(this.heart.pos.clone().setY(this.core.y + 4), { n: 220, color: 0xffe0a0, speed: 14, life: 2, size: 0.8, up: 6 });
@@ -223,4 +223,4 @@ export class Sun {
   freed(quiet) { this.amber.visible = false; this.dome.visible = false; if (this.G.state.sun.given || this.G.state.sunEnd) { this.heart.awake = true; this.heart.wave = 90; } this.heart.setProgress?.(3); this.crown.forEach((c) => { c.inBeam.visible = false; c.outBeam.visible = false; }); if (!quiet) this.G.player.play?.('Cheer', 0.2, true, 1); }
 }
 
-const KEEPER_AFTER = [['I\'ve cleaned the lamps twice today. I might do them again. I\'ve missed this.'], ['I sent the whole morning out today, every last bit of it. Then I sat down, and I realised I wasn\'t scared.', 'And the light came back again the next day. It always did. I\'d just forgotten.'], ['I still can\'t remember my own name. Orrin\'s been helping me try out new ones. I quite like Ansel.']];
+const KEEPER_AFTER = [['I\'ve cleaned the lamps twice today. I might do them again. I\'ve missed this.'], ['I sent the whole morning out today, every last bit of it. Then I sat down, and I realized I wasn\'t scared.', 'And the light came back again the next day. It always did. I\'d just forgotten.'], ['I still can\'t remember my own name. Orrin\'s been helping me try out new ones. I quite like Ansel.']];
