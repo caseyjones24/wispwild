@@ -2,7 +2,7 @@
 
 Nothing here is built yet. Change anything you like.
 
-The story itself is in `the-story.md`. Where the two differ, the story is right.
+The story itself is in `the-story.md`. Where the two differ, the story is right. The story has changed a lot since this plan was written (a villain on the road, losing the pieces after the fair, a new final battle), so this plan has to be redone from the story once Lance approves it.
 
 ## The goal, in one line
 

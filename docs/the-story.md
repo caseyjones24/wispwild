@@ -1,114 +1,401 @@
-# The story of Wispwild, start to finish
+# Wispwild
 
-This is the whole thing, ending included.
+*The whole story, ending included.*
 
-**What it's about:** light you keep to yourself goes cold. Light you share comes back.
+There were three friends in one house, a long time ago: Sable, Sable's little sister, and Orrin, a friend who was always over. The sun needs somebody to look after it, to send the morning out every day, and it's lonely work. So they agreed to take a year each. The little sister went first, because she was the only one who liked getting up early.
 
-**The rules that make everything work**
-- A piece of the sun slowly goes cold when it's shut away or left alone. Some have gone out already, and some are still a bit warm. Sharing keeps one going.
-- Another flame can wake it up.
-- Lighting something from your flame costs you nothing. Giving the flame itself away leaves you with none, until somebody brings you some.
+At the end of the year, nobody came to swap with her.
 
-## The opening
+## Before
 
-The mornings have been getting short and pale for a while now. People at Lantern Rest joke about it. You're a traveling mage without much magic, up a ladder, fixing Sable's roof for a bowl of soup.
+It's a pale, short morning at Lantern Rest. They've all been pale lately. You're up a ladder mending Sable's roof, for soup. You're a mage, if you're generous about it. You can light a pipe on a still day.
 
-There's a crack like thunder. The sun breaks apart. Big burning pieces fly over the islands and come down far away. One tiny one, no bigger than an egg, drops into Sable's yard. The color drains out of everything.
+Sable shouts up that lunch is ready. There are three bowls on the table, which is odd, because there are two of you. The hole you're mending is over a little back bedroom. "It's only storage," says Sable, and shuts the door.
 
-Sable runs out with a lantern that won't light. You climb down to help. Everything goes black.
+Then the sun breaks.
 
-You wake up in the grass. It's grey and quiet. A small flame is sitting there, waiting for you: Ember. Sable, a little older, nearly drops the soup.
+You feel it before you hear it. Everyone in the yard looks up. A crack runs across the whole sky, and the sun comes apart, and the pieces come down burning over the islands, trailing smoke. If you count them, there are fifteen. The last one is no bigger than an egg, and it lands in Sable's yard.
 
-*"You're awake! You've been asleep for three years. The sun broke, and nobody's seen a morning since. Nothing grows. But the pieces came down all over the place, and if we can find them, I think we can put it back. There's one on Emberfall. You can see it from here, just about. It's nearly out."*
+The color goes out of the grass, then the houses, then people's faces. Sable is on the back step with a lantern, striking match after match, hands shaking. It won't light. You climb down. You put your hand on the glass, and give it everything you've got.
 
-So you know the goal, and you know there's no time to waste: the pieces are going cold.
+It lights. Then everything goes black.
 
-## Part one: home
+## Part one: the kind road
 
-Each time you wake a piece, it lights that island's heartstone, so the island gets its light and color back. Nobody is left in the dark when you take the piece with you. But a heartstone is only a very good night-light. There's still no morning, and nothing grows. For that you need the sun. You carry it home and set it in **the lighthouse at Lantern Rest**. With every piece the lighthouse burns brighter, and you can see it from anywhere.
+> EMBER: He's moving! Sable, he's moving!
+> SABLE: You said that on Monday.
+> EMBER: That was a beetle. This is really him.
 
-**1. Emberfall.** Bram has sat beside the piece at the top of the tower for three years, scared that it'll go out if he looks away. It nearly did, until a girl called Juniper climbed up and shared her flame with it. You ride the hot air up, Ember wakes it, and you jump off the tower with a piece of the sun in your arms while the color spreads below you. *Bram: "She came from Highwick. I can't see a single light on over there now."*
+There's a small flame about an inch from your nose. Behind it is Sable, who sees your eyes are open and drops a bowl of soup.
 
-**2. Highwick.** The village hid its piece in a cellar and put out every fire, so the dark wouldn't notice them. Juniper couldn't stand it. She took a burning coal from it and left, to give to whoever needed it. You light the hearths, the doors open, and that night the dark does come. The whole village stands on the green together and holds it off. In the morning they give you the piece themselves. *Agnes, Juniper's mother: "She went to find a boat. Would you look for her?"*
+> SABLE: This is Ember. Ember's small, but—
+> EMBER: Medium.
+> EMBER: Tell him how long he's been asleep.
+> SABLE: I was getting to that.
+> EMBER: Three years!
 
-**3. Mistmere.** There's no lake for a boat to sit on. Wren shut the last of the water in a cistern, with the piece at the bottom keeping it from freezing. Wren won't risk losing it. You get the old channels running, Wren opens the gate, and you ride the flood out with the piece as the lake fills up again. *Wren: "Your girl came through here looking for a boat. I told her there was no water, and she walked round to the sea on foot. I should have opened that gate for her."*
+There hasn't been a morning since. Nothing grows. People have been living on turnips and whatever light they could hang on to. But the pieces are still out there, and Sable thinks that if somebody brought them all home, the sun could be mended. There's one at the top of the tower on Emberfall. It was a lot brighter last week. Ember came with the lantern, sort of: it only glowed, all that time, and nine days ago it sat up and asked who you were.
 
-**4. The Lantern Sea.** The piece here is in the Far Lamp. It went cold and nineteen boats were lost in the dark. Juniper gave the lamp the last of her coal, all of it, and kept nothing for herself. It burned for nine nights, fifteen boats followed it home, and then the great eel put it out. You bring in the last four boats, beat the eel, and light the lamp for good. *Hesper: "She'd given it all away. She walked off west without a light. There's a hill out there where anyone can hear you."*
+So you go, with a flame that's nine days old and wants, more than anything, to see a morning. Sable talks about mornings a lot.
 
-**5. Galecrest.** To be heard from that hill you need the great bell. Its piece is inside it, humming. Nell tied it up so the dark wouldn't hear. You ring your way up the mountain, she cuts it loose, and the piece comes free on the biggest note in the world. *From the hills, something rings back.*
+**Emberfall.** Bram has sat with his back to the world for three years, watching the piece so it won't go out. He blinks one eye at a time. Ember hops up and says hello to it, and it roars. You leap off the tower with a piece of the sun in your arms, and the color spreads across the island underneath you as you fall.
 
-**6. The Long Downs.** It's Juniper's voice, still running around the hills three weeks later. You could always hear anyone from up here, and when a piece of the sun landed on the hill, you could hear the whole world. Then a giant mole dragged it down its hole for a hot water bottle, and the hill went deaf. Juniper shouted for a day and a night, and **nobody ever heard her**. She thought there was no one left. You get the piece back from the mole and sound the great horn, and this time every island answers. But she's gone south, to look for people where it's darkest.
+> BRAM: It hasn't burned like that since Juniper got it going again. She sat here and talked to me all night, and I never turned around. I don't even know what she looks like.
 
-**7. Duskmoor.** This piece hit so hard that it burst into a hundred little lights. Moss has eleven of them in a jar and won't share. Bring some of your own and Moss opens the jar. Once you have all hundred, they pull together into one piece again. *Moss saw Juniper go by. Moss had eleven lights, and let her walk past with none. So Moss picks up the jar and comes with you.*
+**That's the first you hear of Juniper.** She's from Highwick. She's been going from island to island with a burning coal in a lantern, helping people keep their lights going. You're about three weeks behind her.
 
-**8. Hollin End.** A village lost in the mist. The Landlord has its piece, and charges people for the light until they've got nothing left. At the bottom of the street you find Juniper sitting by the well, cold, with nothing left. Then they come out of the mist, everyone who heard the horn. Moss is first, with the jar. Then Bram, Wren, Hesper and Nell, and last of all her mother. Each one brings her a light. *"I haven't got any left to give you." "That's all right, dear. This time we've brought some for you."* Together they get the piece back from the Landlord.
+**You meet somebody else on the road, too.** She's tall, about forty, in a long grey coat, with a lamp on a pole. She lights the lamps along the paths, and those lamps are where you rest. She's funny. She remembers everybody's name. She's the only person who ever asks how *you* are. Her left hand is always in her pocket. "Old burn," she says. "I'm terrible with stoves."
 
-**9. Hushpeak.** The thing that has been hunting for the pieces lives here: the Hush. It already has one. In the middle of the fight it puts out every light, even yours, and all the islands send you theirs. When it's beaten it says: *"I was only the hand."* Sable goes quiet when you tell them. *"Whose?"*
+**Highwick** has put out every fire and locked every door. Somebody passing through told them it'd be safer. You light the hearths one by one until the doors open, and that night the dark comes, and the whole village stands around one bonfire and keeps it burning until it's over. They give you their piece themselves. Agnes, Juniper's mother, asks if you'd look out for her. She slipped out one night, Agnes says, and doesn't look at you when she says it.
 
-**10. Morrow Fair.** Everybody comes, for the first party in three years. Their piece runs the whole fair. It's the only one that never went cold, because they've been sharing it with everybody. Juniper wants to put it in the biggest rocket ever built, so that anyone still out there in the dark can see it. It goes up. The whole sky lights, the piece comes down in your hands, and far away **something answers**. A ship sails in out of the dark, with nobody on board.
+The Lamplighter's pleased for you. She's got a spare lantern, if you'd like it, for home. It's a nice lantern. So you hang it in the lighthouse, next to the pieces.
 
-It's the Wayfarer, the ship of Sable's best friend, **Orrin**, who sailed to the sun just before it broke and never came back.
+**Mistmere** has no water. Wren shut the last of it up behind a gate to save it, with the piece at the bottom. When the gate opens, you surf the flood all the way down the mountain with the piece in your arms, and a wisp called Tide comes out of the water laughing and won't go home. On the way you pass over a handprint in the bed of the lake, as long as a house. It's a left hand.
 
-You have ten pieces. The lighthouse is so bright now that home nearly has a day again.
+**The Lantern Sea.** The lighthouse here went out with nineteen boats on the water. Juniper gave it the last of her coal, every bit, and it burned for nine nights and brought fifteen of them in. You go out for the other four. You bring them home through the dark in a line behind your one lamp, with something enormous following the last one. You drag the thing into the beam of the lighthouse and sink it. Hesper, the harbormaster, counts all four boats in, twice, and then has to go and look at something behind a shed for a while. When she comes back she climbs up and unscrews the piece from the lamp herself. She's got a good ordinary flame to put in there now.
 
-## Part two: Orrin's trail
+**Galecrest.** Nell isn't scared of anything. The piece of the sun landed inside her bell, and the one time she rang it, it took the roof off the chapel. She's been dying to do it again. She just can't get up there. So you ring your way up the mountain from bell to bell and never touch the ground, with a wisp called Gale throwing you from each one to the next. When the big one goes, the piece shakes loose, and windows rattle on six islands. A giant skyray called Loft catches you on the way down, and decides you're friends. And from the hills in the west, somebody answers.
 
-The ship's log says where Orrin stopped on the way. A piece came down in each of those places, and in each one there's somebody who met Orrin and a letter Orrin left behind, written before the sun broke.
+**The Long Downs.** It's Juniper's voice. You can hear anybody from these hills, usually. She stood on the top and shouted, "Is anybody there?" for a day and a night. But a mole the size of a cottage had dragged the piece of sun down its hole to keep its feet warm, and without it the hills don't carry sound. Nobody heard her. She thought there was no one left, so she went south to look, into the darkest place there is. You chase her voice across the hills on the back of a hare the size of a barn, and settle things with the mole.
 
-**11. Cinderglass: what was Orrin looking for?** The glassmakers found their piece and threw it in the furnace to make the best glass there's ever been. It worked, and they wouldn't stop, and now the ground has melted and the lava has taken half the streets. You cool a way through and lift the piece out before the rest goes. Orrin's letter: *"Every world I pass is getting dimmer, all at the same speed. There's nothing wrong with the worlds. Something's wrong with the sun."* So it was fading **before** it broke.
+**Duskmoor.** The piece here burst into a hundred little lights when it landed. Moss has eleven of them in a jar, and a notebook with one page crossed out. It's the night that Juniper walked past without a light and asked if there were any to spare. Moss counted them for her and said no. You catch enough of the others that Moss finally opens the jar, and they all run together into one piece again. A stubborn little wisp called Terra comes up out of the ground to see what the noise was.
 
-**12. Rimehollow: who broke it?** The piece is frozen at the bottom of a lake. You carry fire through the blizzard, from one watchfire to the next, to melt it out. Brannoch helps, but won't look at you. In the end he shows you why: Orrin stayed here, and Brannoch sharpened Orrin's hammer. The letter says, *"I asked it to stop, and it won't. So I'm going back, and I'm going to break the sun."* **Sable's best friend did this to everybody.** Sable doesn't want to hear any more. You sail on anyway.
+**Hollin End.** The village walks. The houses got up and wandered off into the fog, and the biggest one has the piece up in its attic and won't share. You ride the others home, one by one. Then you take the best of them and have a fistfight, house against house, right down the main street, until the piece falls out of the big one's chimney. By then the fog's thin enough to see the well at the bottom of the road.
 
-**13. Clockroot: why?** The piece is jammed in the great clock, which stopped the moment the sun broke. Pell could have fixed it, and hasn't, and you find out why as you get it going again. The sun had a **keeper**, a mage like you, who sent the morning out every day and loved doing it. Pell's clocks measured the light for them. One evening Pell wrote to say that it was running out. It was: it ran out every evening, and came back every morning. But the keeper got scared. They sent a little less each day, and then they started holding on. Another year and there'd have been nothing left for anybody. *Orrin's letter: "Nobody can hold on to all of it if it's in pieces. Nobody's got that many arms."*
+> JUNIPER: Oh! Hello. I'm just sitting down for a minute.
+> EMBER: Are you Juniper? We've been looking for you everywhere!
+> JUNIPER: Why? What did I do?
 
-That night the keeper speaks to you for the first time, politely, out of the dark where the sun used to be. *"You've been so busy. Thank you for collecting them. Bring them here when you have them all."*
+She's got a very clean, empty lantern. Somebody offered her a nice warm rest here, she says, but she didn't like to. She still had people to find.
 
-**14. Tidewell: what now?** The piece sank here, and it pulls the whole sea out and lets it go again. You have until the water comes back to reach it, and something very big lives down there. Marrow has been keeping one last letter, addressed to whoever comes next. *"Don't fight for it. Grabbing is what it understands. And don't keep it, however good it feels. Give it back."* So all this time you've been collecting something you'll have to let go of.
+Then lights come through the fog. Moss is in front, with the jar.
+
+> JUNIPER: Oh, there's a lot of you. I'm sorry, I'm all out. I did look.
+> MOSS: You walked past my camp. I said I had eleven lights and I couldn't spare one.
+> JUNIPER: I remember. You counted them for me.
+> MOSS: Yes. Well. Hold your lantern still.
+
+Bram has come, outdoors, to find out what she looks like. Wren, Hesper and Nell each add a light to her lantern. One person has stopped, a little way back.
+
+> AGNES: You went without your coat.
+> JUNIPER: I know, Mom.
+> AGNES: I ran after you with it. I got as far as the gate. And then I shut the gate, June. I shut it.
+> JUNIPER: Do you have it with you?
+> AGNES: What?
+> JUNIPER: The coat. I'm really cold, Mom.
+
+She does. She buttons every button.
+
+**Hushpeak.** Something has been hunting for the pieces as well. It climbs the mountain after you, biting the path away under your feet, and at the top it puts out everything, even Ember. You're alone with it in the dark, and you can only hear it breathe. Then one little light comes over the sea from Emberfall. Then the rest. You chase it to the edge and jump after it and bring it down out of the air.
+
+> THE HUSH: I'm just the hand. She said, "Fetch."
+
+It falls open on the rock. It's a hand. A left one. In the morning it's gone.
+
+**That night, at home,** there are nine pieces in the lighthouse, and it's nearly bright enough to read outside. You're lying in the dent where you slept. Ember thinks it's very funny that you've left a dent.
+
+> SABLE: That roof still leaks, you know. You only did half.
+> EMBER: He fell asleep!
+> SABLE: Yes. He... Does anyone want more soup?
+> EMBER: You always do that.
+> SABLE: Do what?
+> EMBER: Soup.
+
+Sable puts the ladle down.
+
+> SABLE: I couldn't get my lantern to light that night. I'd found a hot little stone in the yard, so I put that in. Still nothing.
+> SABLE: And you came down off my roof and lit it for me. I could see it was taking everything you had.
+> SABLE: I could have stopped you. I held the lantern still.
+> SABLE: That's why you slept so long, and I never told you. I'm so sorry.
+
+You hold out your bowl for more. Sable misses it.
+
+> EMBER: Can we watch the morning from here? When there is one? All three of us?
+> SABLE: I'll bring a blanket.
+> SABLE: Listen, there's something else. About the sun. I should've—
+
+And that's when the rocket goes up over the hill, spelling out PARTY with the R backward.
+
+**Morrow Fair.** So the whole world throws a party. There's a roller coaster and a pig race. Everybody you've ever helped is there. The fair's own piece goes into the biggest rocket anybody has ever built, and you ride it up through the fireworks and jump off the top, and for one second the sky is as bright as day.
+
+Everybody cheers. In the middle of the crowd, the Lamplighter takes her left hand out of her pocket, and claps.
+
+Juniper has gone white. "That's her," she says. "She's the one who told me to sit down at the well."
+
+And every lamp on every road goes out.
+
+## The lighthouse
+
+You run. You get there too late.
+
+She's standing among the pieces, let in by the lantern you hung up yourself. She takes them, all nine, and the tenth out of your hands. She takes three of your four wisps off your shoulder like picking up laundry: Gale, Terra, Tide. She isn't angry. She looks tired. Then she reaches for Ember, and snatches her hand back, burned.
+
+> EMBER: You can't just *grab* me! You have to ask!
+> LARK: You've been so good at this. I couldn't wake a single one. They just go cold on me.
+> LARK: I'd have left you one, you know. For a night-light.
+
+Sable is in the doorway.
+
+> SABLE: Lark?
+> LARK: Oh, there you are. You're late.
+
+She holds out her arm. Sable takes it, and goes with her.
+
+When it's quiet, Juniper finds the back bedroom. There's a narrow bed with a knitted blanket, and a coat hook with a hat on it, much too small for Orrin. And there's a box of letters, forty-one of them, all from the sun. None of them have been opened.
+
+## Part two: the cold road
+
+Here's what you've got left: Ember, half a roof, and Juniper. The islands you woke are still lit. Lark can't figure out why, and it bothers her.
+
+And there's a ship. It saw the rocket. It comes in out of the dark by itself and bumps against the dock with nobody aboard. It belonged to Orrin, Sable's best friend, who sailed to the sun three years ago and never came back.
+
+> JUNIPER: Can you sail?
+> JUNIPER: No? Me neither.
+
+Four pieces came down along the way Orrin went. If Lark gets those too, she has them all. So you go after them, and on the long nights between, Juniper opens the letters and reads them out.
+
+The first ones are funny. Lark is twenty-four, and has just burned the oatmeal at the actual sun. She waves at people who can't see her. She's knitting. She wants to know when Sable's coming, because the year's nearly up, and she's only asking.
+
+**Lark is hunting you now.** You'll be in the middle of something and the fires will start to go out along the street, one at a time, and there she is at the far end of it. She never hurries. All you can do is run.
+
+**Cinderglass.** The glassmakers put their piece of the sun in the furnace, and made the most beautiful glass there has ever been, and couldn't stop. Now the ground's melting. Ferro will show you his vases while the street behind him sinks. You do this one with nothing but fire, in a place made of fire, until you're cornered on a cooling rock, and you find Tide, who got loose from Lark, sitting with an old woman who had nobody. Tide has never been so glad to see anyone.
+
+> *Letter nineteen. "Orrin brought the mail! Orrin says you had a bad winter, and you're definitely coming in the spring."*
+
+**Rimehollow.** You carry a flame through a blizzard with something behind you that wants it. Brannoch, the smith, takes you in, and won't say much. There's a pair of child's skates by his door. His daughter Isa went through the ice, years ago. She went out skating at the usual time. The morning was an hour late that day, so it was still dark, and she couldn't see the thin place. Terra's here, holding up the corner of Brannoch's roof, and pretends not to be thrilled to see you.
+
+> BRANNOCH: Nobody up there ever said why.
+> JUNIPER: *(very quietly)* She did. It's in letter twenty-six.
+
+Lark had been doing it on her own for ten years, and one morning she slept in. She wrote Isa's name eleven times. After that, the letters stop being funny. She'd decided that nobody was ever going to go short again. So she started keeping a little light back, just in case, and since less went out, less came back, so she kept a bit more.
+
+There's one more thing that Brannoch hasn't told anybody.
+
+> BRANNOCH: Orrin stopped here, on the way up. Wanted a point put on a hammer.
+> EMBER: What for?
+> BRANNOCH: A stuck door.
+> BRANNOCH: I didn't believe it. I did it anyway.
+
+**Orrin broke the sun.** The friend with the empty ship. Orrin did it on purpose, with Lark still inside.
+
+**Clockroot.** The great clock stopped the minute the sun did. Gale's been in here for weeks, trying to turn it alone. Together you get it going from the inside, wheel by wheel, with the clock's iron guard after you the whole way, and when it finally strikes, it plays back every morning Lark ever sent. There are sixteen years of them. You hear how good they were. Then you hear them start to shrink.
+
+Pinned up inside the clock is a letter from Orrin, to whoever comes next. *Don't fight her. She's been alone too long. Give it back to her, all of it, and she'll let go.*
+
+**On the crossing to Tidewell,** a lamp comes walking over the water, and Juniper goes out on the bow to meet it. She's got your three new pieces in her arms. She's sure. She has never been so sure of anything. She says how sorry she is that nobody came, and holds them out.
+
+Lark starts to cry. She really does. She says that's the kindest thing anyone's done for her in nineteen years.
+
+And she takes them, and goes.
+
+**Tidewell.** The last piece is at the bottom of the sea. When the water goes out, you've got until it comes back. Down there in an old diving bell with a jammed hatch, somebody is telling jokes to a piece of the sun, to keep it awake.
+
+> ORRIN: —so the goat says, "That's not my hat!"
+> ORRIN: Oh. Hello. Please be real. I only have the one goat joke.
+
+Orrin went into the sea when the sun broke, along with this piece, and has been keeping it warm ever since. Or it's been keeping Orrin warm. You break the hatch open, and you all run for it as the water comes back. Then you show Orrin the letter from the clock. Orrin reads it twice.
+
+> ORRIN: I didn't write that.
+> JUNIPER: It's signed.
+> ORRIN: There isn't a single joke in it.
+> ORRIN: It slants left. That's Lark. She always smudged.
+> JUNIPER: I knew that writing. I've been reading it for weeks. I told myself I didn't.
+
+She goes and sits at the other end of the boat.
+
+> EMBER: Why did you break it, though?
+> ORRIN: She was keeping all of it. Every day a little more. I begged her.
+> ORRIN: I thought if I cracked it, some would get out. I didn't know it would do *that*.
+> ORRIN: Nobody's laughing. No. Fair enough.
+
+Then Orrin gets a proper look at Ember, starts to say something, and asks if anyone's hungry instead.
+
+## The offer
+
+Lark has thirteen pieces, and they're all going cold. She has to have the last one, and she has to have Ember. So she comes aboard, at night, with a pot of tea.
+
+> LARK: I could take that last piece off you. I can't take Ember. I tried, and it hurt.
+> LARK: So I'm asking. Isn't that what you wanted, little one?
+> LARK: I can do one island. I've worked it all out. Warm, forever, and everybody you like can come. Sable's there already.
+> LARK: I can't do all of them. I tried. A little girl died.
+> LARK: Just say yes. You must be so tired.
+
+**You can say yes.** Plenty of people will. It's golden evening at Lantern Rest, and it stays golden evening. The roof's fixed. Sable's at the table, smiling, and there's soup. You can stay as long as you want. But everyone's smiling, all the time, and nobody ever finishes a sentence. If you look out over the sea, the islands are going out, one after another. Walk out through the gate and you're back at the table on the ship, with the tea going cold, and she's still waiting for an answer.
 
 ## The night before
 
-All fourteen pieces are in the lighthouse. Home is warm and bright. Children are playing outside. And it turns out you could just stop here. Home would be fine.
+You go home. You've got one piece, a flame, a sailor who won't stop joking, and a friend who won't talk.
 
-But the other worlds wouldn't, and Sable knows it. *"It's a lovely light. It isn't ours."* One by one, the people you've helped agree to let it go. They light their own windows first, small lights they've made themselves, and then the lighthouse goes dark. You load the light onto the ship.
+Lantern Rest is full of people. Nobody told them to come. (The very old and the very small stayed at home, to keep the windows lit.) The lighthouse is empty, so they've brought candles and coals, and somebody's wheeled a stove over on a cart. It's not very bright. It's really, really nice.
 
-Before you leave, Sable finally tells you about the first night. Sable's lantern wouldn't light. You had one spark of magic to your name, and you put it in there without being asked, and fell asleep on your feet. *"You were only here to fix my roof. It cost you three years, and I've been too ashamed to say so."* When the lantern finally went out, a little flame climbed out of it, sat down next to you and waited.
+Juniper isn't coming with you. She finds you on the dock.
 
-## Part three: the sun
+> JUNIPER: I gave it to her. I gave it all to her, and I thought I was being kind.
+> JUNIPER: I've never asked anybody for anything. I just show up and hand things over.
+> JUNIPER: So I'm going to stay here and ask. It's going to be horrible.
 
-The keeper is waiting, and has held on for so long that there's hardly anything left but the holding. They've got Orrin sealed in amber, "to keep them safe." They ask for the pieces, very politely. When you won't hand them over, they reach for them.
+She tucks something inside your coat. It's the first letter.
 
-You can't win by hitting. Every light you throw, the keeper catches and keeps. **So give them more.** You throw them everything you've got, fire, wind, water and stone, and they can't stop themselves catching it, until their arms are so full that it all starts to fall. The amber drops and cracks. Orrin's free, and the keeper is sitting on the floor with empty hands.
+> JUNIPER: Somebody should read it to her. The right somebody.
+> ORRIN: So. We get her pieces and put them back in the shell. That's the whole plan. I had a longer one, but it was mostly screaming.
 
-You put the fourteen pieces back.
+When you sail, she's standing on a crate in front of ten islands' worth of people, bright red, saying, "Um."
 
-**Nothing happens.** It's all there, but it won't light.
+## The battle for the sun
 
-Orrin counts them. *"There were fifteen. I threw the last one home to Sable. It was only a little one."*
+**The crossing.** A black sky, full of wreckage as big as villages. One drum. You're at the wheel. Then one of the mountains ahead of you uncurls its fingers. She's wearing the dark like a coat now, and it's the size of a storm, and both its hands are out. You throw fire one way and cut under its thumb the other. They close behind you. You get through between two fingers with the sail alight, and you put Orrin's ship into the sun at full speed.
 
-You look at Ember, and Ember already knows.
+**The giant.** The sun is a cracked black shell, and she's wrapped right around it, with thirteen pieces burning in her crown. She's too big to hit. But she can't help grabbing, and a hand that's holding something can't hit you. So you make her grab. You raise stone under a falling palm, and run up the arm while it's stuck. You turn her own storm on her, and freeze a sweeping arm solid, and shatter it. You let a fist close around your fire, and ride the hot air up. You tear a piece out of the crown and slam it home into the shell, and the ground catches. Then a second, and a third.
 
-The piece in the yard. The lantern that wouldn't light. Your spark woke it up, and it's been walking around with you ever since. Ember was always half yours and half the sun's.
+You're winning. She looks down at you, properly, for the first time.
 
-*"I think I'm the last bit. It's all right. You've done this before."*
+**She puts everything out.** The pieces. The sky. The ground. She takes your last piece as easily as taking scissors off a child. Your spells don't come. There's no music. And the floor you're standing on turns out to be her hand, and she tips it.
 
-You press the button yourself. You give Ember away. The sun lights.
+**You fall.** It's a long way, and it's yours to play: black air, broken sun tumbling past, and one blue speck getting smaller. You steer for it. You catch Ember. Ember's hardly there at all. There's nothing underneath you.
 
-The keeper covers their eyes. *"It'll run out."* It's quiet for a moment. Then, far below, a light comes back up from Emberfall. Then Highwick. Then all of them, one after another, every place that got its light back and every little window at home. The keeper watches it all come in. *"It comes back?"* Orrin: *"It always came back. You stopped looking."* They remember their name, and they send out the morning.
+Then, a long way down, somebody sounds a horn. And there's a voice.
 
-## The end
+> JUNIPER: Is anybody there?
 
-You sail home with Orrin into the first real sunrise. Everyone's up early to see it. Sable has brought a hat.
+And this time, everybody is.
 
-You sit where you woke up at the start. It's strange without Ember. For a while you walk around home with no fire at all. Then the sun comes over the hill, a bit of light lands in the grass beside you, and it sits up and looks at you.
+**Everyone.** Lights come up out of the dark, hundreds of them. It took asking, and it was horrible, and every one of them said yes. They've hung every fishing boat in the Lantern Sea under every balloon in Highwick, with a fire in each one, and Juniper's at the front, throwing up over the side. You land on her deck. Ember catches from her lantern and goes up like a bonfire. And then you go back up there, and you don't stop. Loft takes you through the smoke. The great hare runs up a falling arm two miles long. Moss leans out of the window of a walking house as it stamps a hand flat.
 
-Then you can keep playing in the daylight.
+They all fight with you. Bram, who doesn't like going outside, lights the hot air. Wren breaks open every barrel she's ever saved, and you freeze a whole arm with one breath. Nell has hung her bells across the sky, and you ring your way along them. Hesper turns the Far Lamp on it, and it can't stop itself from chasing the beam. Brannoch puts a chain on it. The tune is every island's tune, all at once, and people are singing it. Every hand you fill, you break, and every hand you break drops a piece of the sun.
 
-## The questions people will ask
+**Then she closes a hand on the fleet.** She gets a third of it, balloons, boats and all. You can see the lights going out between her fingers, and the singing gets thin, and then you can pick out single voices, and then you can't hear Bram. Nobody's opening the way for you this time. You go straight up the wrist with everything she's got coming down on top of you, and you pry that hand open one finger at a time. The last one is the thumb. The boats come tumbling out, and Loft goes after them. Then there's a very small light, and somebody saying he doesn't like it out here at all.
 
-- **Why didn't somebody just collect them earlier?** Almost everyone was holding on to their own, and too scared to go out. Juniper did go out, and she's the reason there's anything left to save.
-- **Why you?** You're not chosen. You gave your only spark away once, and it came back as Ember.
-- **What is Ember?** The smallest piece of the sun, woken up by your spark. You see it fall in the opening, so anyone paying attention can work it out.
-- **Why did you sleep for three years?** You gave away all the magic you had. It took that long to come back.
-- **Was Orrin right?** Orrin thinks about that every day. The keeper would have ended up with everything. But three years of dark was real, and Orrin says sorry for it.
-- **What are the gloomlings?** Scraps of the keeper's fear, looking for light to grab.
-- **Why won't it just happen again?** The keeper isn't alone up there any more. People take turns, and somebody always comes to visit.
+So she pulls everything in. All of the dark there is folds up into one fist as big as Hushpeak, with the heart of the sun inside it.
+
+**The dive.** Fire throws you up. Bells throw you further, eight of them, with Nell shouting the count. Loft takes you off the last one and climbs until the air's thin and you can see every island in the world. Then you jump.
+
+There's no sound at all. Gale, Terra, Tide and Ember are falling next to you. The knuckles come up at you like hills.
+
+You hit it with everything you've ever learned.
+
+It opens.
+
+**The yard.** You go through the dark, through a roof, and land on a kitchen floor. It's the bit of roof that you never finished.
+
+It's Lantern Rest, every plate of it, and it's inside the sun. Sable's sitting at the table and can't quite wake up. And there's Lark. She's not big any more. She's got a lamp on a pole, and she's furious, and she has been doing this a great deal longer than you have.
+
+It's just the two of you, out through the back door, across the yard, in and out of the laundry on the line. She throws your own spells at you, and she's better at them. You learn how she moves. You beat her fire with water, and her ice with fire, and her wind with stone, faster, and faster again, and you break the pole in half.
+
+The letter has fallen out of your coat, back there on the kitchen floor.
+
+She gets up with half a pole. Juniper has come through the hole in the roof by now, and she stands right in front of her.
+
+> JUNIPER: You sat next to me at that well. You asked me my name. You were going to leave me there.
+> LARK: You'd have been warm.
+> JUNIPER: I'd have been *dead*.
+
+Lark looks away first. But she doesn't put the pole down. You can see that she isn't going to stop. She can't.
+
+Then there's a scrape. Sable has pushed back a chair. Sable comes out past the laundry and walks straight in between you, holding the letter, and starts to read it out loud.
+
+> SABLE: "Dear Sable. I've burned the oatmeal. I'm at the actual sun, and I've burned the oatmeal."
+> LARK: Don't.
+> SABLE: "I waved at your house this morning. I don't suppose you saw."
+> LARK: You didn't open them.
+> SABLE: No.
+> LARK: Not one?
+> SABLE: I knew what they'd say. I knew it was my turn. I kept thinking, I'll go next month.
+> SABLE: I'm so sorry, Lark. I should have come.
+
+She sits down on the back step, all at once, as if someone's cut a string.
+
+## The last piece
+
+You put them back. All fourteen. You carry them in through a hole in the side of the sun, past everybody from ten islands, and nobody says a word.
+
+Nothing happens.
+
+> ORRIN: Twelve, thirteen, fourteen.
+> ORRIN: There were fifteen. I threw one home to Sable. It was just a tiny one.
+> EMBER: How tiny?
+> ORRIN: I don't know. Like an egg?
+> EMBER: An egg isn't tiny. An egg is medium.
+> ORRIN: I should have said. I've been trying to say it since Tidewell.
+
+And you can't do it. The sun only lights for whoever's been keeping it. It has to be Lark, who hasn't let go of anything in years.
+
+> JUNIPER: Don't just give it to her. Please. I did that.
+
+Ember's gone very quiet, in your hand.
+
+> EMBER: I thought it might be me. I didn't say anything. We were having such a good time.
+> EMBER: Can I stay here for a minute?
+
+The game waits for as long as you do.
+
+> EMBER: You go and sit where we said. I'll come up the other side.
+
+You press the button. Your hand opens. And Ember hops across, and sits down in hers.
+
+> EMBER: Hello. Your hands are cold.
+> LARK: You're letting me?
+> EMBER: You asked.
+
+She holds it against her chest. You watch her do it. She holds it for a long time, and it's warm, and it doesn't burn her, and she could keep it. Everyone can see how much she wants to.
+
+> LARK: It won't come back, you know. They don't.
+> EMBER: I've had such a good time.
+
+She opens her hands.
+
+It all goes. All of it, everything she'd kept for all those years, straight out into the dark. And then it's just dark. Nobody breathes. She makes a small noise, as if she knew it.
+
+Then there's a light, down on Emberfall. It's only a window. Then there's one on Highwick. Then the Far Lamp comes on, and Galecrest, and the whole of the Downs, and every little house on every island you ever stopped at sends up its own bit of light, and it comes, and it keeps on coming, and it lands in her lap.
+
+> LARK: Oh.
+> LARK: Oh, it *does*.
+> LARK: That's why they stayed lit.
+
+And the sun comes up.
+
+## Morning
+
+Somebody has to stay and send out the next one. Lark's already getting up, because she always has. Sable gets there first and takes the apron off its hook.
+
+> SABLE: It's my turn.
+> SABLE: It's been my turn for eighteen years.
+> LARK: You hate getting up.
+> SABLE: I know. It's going to be awful.
+
+Then Orrin says something without a joke in it, for once: "I told you Sable was coming, and I knew it wasn't true. And I could have stayed. It was my turn too." Lark doesn't forgive Orrin, not that day. But she hands Orrin the hat to hold while she buttons her coat.
+
+She comes home on what's left of the ship, towed behind a balloon. Not everybody on the dock is kind to her. Brannoch is there. He looks at her for a while. Then he picks up her bag, and they walk up the hill together, and neither of them says anything, and it takes them a long time.
+
+**You go and sit in the dent.** You said you would. There's a blanket on it, and a space in the middle. It's strange how quiet it is. Lark sits down on the other side, and leaves the space alone.
+
+The sun comes over the hill. It's the first one Sable's ever sent, and it's a little crooked. And some of it lands in the grass.
+
+> LARK: Don't move.
+> EMBER: Why's everyone so quiet?
+> LARK: Oh, look at you. You're tiny.
+> EMBER: I'm medium.
+> EMBER: Did I miss it?
+> LARK: No. No, it's still going. And there's another one tomorrow.
+> EMBER: There's *another* one?
+
+You go back up the ladder. There's still half a roof to do. Lark stands at the bottom and holds it steady for you, with both hands.
+
+*After that, you can go anywhere, in the daylight. You can sail up and have breakfast with Sable. And on a clear night, if you look the wrong way, out past the last island, there's a faint light, a long way off, where there shouldn't be one. It showed up the night of the rocket. It's still there.*
+
+---
+
+## What you'll notice the second time
+
+- She keeps her left hand in her pocket. There's a left handprint in the lake. The Hush is a left hand.
+- She never eats anything, and never comes through Sable's gate until you've hung her lantern up.
+- In every place that went dark, somebody had just had a visitor. Nobody thinks to mention the lamp until you ask.
+- There are three bowls, three coat hooks, and a hat that's too small for Orrin.
+- Fifteen pieces fall in the opening. You can count them.
+- Sable says "a hot little stone in the yard". Orrin says "like an egg". Ember keeps saying "medium".
+- The false letter slants to the left, like the label on the lantern.
+- You can find and read all forty-one letters.
+
+## Where it could go next
+
+- **Second story:** that faint light. Out there somewhere is a sun that never sets, and nobody under it has slept for years.
+- **Third story:** there are forty names scratched into the keeper's doorframe. Sable's year is nearly up, and Juniper wants to go next. And the oldest name on there is still warm.
