@@ -1037,7 +1037,7 @@ const { chromium } = require('playwright');
   // the Gloamhound: its gloom turns every blow; three lumbs close round it dazzle it (water at its feet draws them), then ember;
   // its howl scatters them a short way, and a puddle calls them back
   r = await ev(() => { const G = __G, pl = G.player, s = G.state, o = {}, Wl = G.wool, P3 = pl.pos.constructor; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.wool;
-    g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z + 6); for (let i = 0; i < 120 && !g.awake; i++) __sim(1); o.woke = g.awake; G.peace = true; T.face(g.pos.x, g.pos.z); const hp0 = g.hp; cast('ember'); __sim(30); o.shrug = g.hp === hp0; o.cycles = [];
+    g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z + 6); for (let i = 0; i < 120 && !g.awake; i++) __sim(1); o.woke = g.awake; G.peace = true; T.face(g.pos.x, g.pos.z); const hp0 = g.hp; g.dazT = 0; g.coolT = 2; /* lumbs may stand close already */ cast('ember'); __sim(30); o.shrug = g.hp === hp0; o.cycles = [];
     for (let c = 0; c < 6 && !g.dead; c++) { pl.hp = pl.maxHp;
       for (let i = 0; i < 900 && g.dazT <= 0; i++) { if (i % 300 === 0) { const q = g.pos; G.spells.waterAt(new P3(q.x + 1.5, Wl.floorAt(q.x + 1.5, q.z, q.y + 2), q.z), 3); } __sim(1); pl.hp = pl.maxHp; }
       const daz = g.dazT > 0, h0 = g.hp; for (let k = 0; k < 4 && g.dazT > 0 && !g.dead; k++) { const q = g.pos; T.tp(q.x + 7, q.y + 1, q.z + 2); T.face(q.x, q.z); cast('ember'); __sim(25); }
