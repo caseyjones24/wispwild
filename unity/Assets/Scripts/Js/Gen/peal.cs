@@ -29,7 +29,7 @@ public static Val TUNE_21;
 public static Val KITE_22;
 public static Val RUNS_23;
 public static readonly Cls Peal_25 = new Cls("Peal");
-static Arr kept206;
+static Arr kept207;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_15 = default(Val); w_16 = default(Val); REACH_17 = default(double); ZIP_18 = default(double); NEED_19 = default(double); WAVE_20 = default(double); TUNE_21 = default(Val); KITE_22 = default(Val); RUNS_23 = default(Val); }
@@ -412,7 +412,7 @@ _ = J.Set(h_152, N.awake, ref S[487], true);
 _ = J.Set(S_153, N.chimes, ref S[488], J.A(1d, 1d, 1d));
 _ = J.M(h_152, N.setProgress, ref S[489], 3d);
 _ = J.Set(S_153, N.heart4, ref S[490], true);
-{ Arr t44 = (kept206 ??= J.It(J.A((-24d), (-12d), 0d, 4d, 7d, 12d))); for (int it44 = 0; it44 < t44.n; it44++) { Val k_154 = t44.a[it44];
+{ Arr t44 = (kept207 ??= J.It(J.A((-24d), (-12d), 0d, 4d, 7d, 12d))); for (int it44 = 0; it44 < t44.n; it44++) { Val k_154 = t44.a[it44];
 { _ = M_audio.bell_26(k_154, 1.4d);
 } } }
 _ = M_audio.sfx_20((Val)("heart"), 1d);

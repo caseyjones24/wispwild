@@ -25,9 +25,9 @@ const FOLK = {
   ferro: { world: 'cinder', name: 'Ferro, the glassblower', side: 1, quest: 'Help Ferro set her glass',
     hello: ['Watch your step, there\'s lava everywhere! I\'m Ferro, and I make glass. At least, I do when my kiln\'s working.', 'It\'s gone cold, and there\'s a piece still inside. I need fire to melt the glass, and then water to set it while it\'s still glowing.', 'If you can do that for me, I\'ll give you the most beautiful thing I ever found in there.'],
     thanks: ['Look at that, it\'s perfect! Here, this is yours. I found it in the bottom of the kiln the first time I lit it, and it\'s never stopped being warm.'] },
-  brannoch: { world: 'rime', name: 'Brannoch, the trapper', side: -1, quest: 'Thaw Brannoch\'s door',
-    hello: ['I\'ve been locked out of my own house! There are three slabs of ice blocking the door, and my nice warm fire\'s on the other side.', 'You look like you know a bit about fire. Could you melt them for me?'],
-    thanks: ['Ahh, that\'s so much better! Please, take this. I found it on the ice the night the cold came, and it\'s been glowing ever since.'] },
+  brannoch: { world: 'rime', name: 'Brannoch, the smith', side: -1, quest: 'Thaw Brannoch\'s door',
+    hello: ['Don\'t laugh. I\'m a blacksmith, and I\'m locked out of my own forge. Three slabs of ice, right across the door, and the only fire for miles is on the other side.', 'You look like you know a bit about fire. Could you melt them for me?'],
+    thanks: ['Much obliged. Take this. It came down on the ice the night it all went cold, and it\'s never stopped glowing. I don\'t like to look at it.'] },
   pell: { world: 'clock', name: 'Pell, the tinker', side: 1, quest: 'Wind up Pell\'s music box',
     hello: ['Can you hear that? Exactly! Nothing! My music box hasn\'t played a note since the gears stopped turning.', 'You can wind it up with gusts of wind. You\'ll need a few, one right after the other, or the spring slips and you have to start again.'],
     thanks: ['There it is! My grandmother used to play me that tune. This was tucked away inside the box, and I\'d like you to have it.'] },
@@ -145,6 +145,7 @@ export class Folk {
       const roof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.6, 4), new THREE.MeshLambertMaterial({ color: 0xe8f0f8 })); roof.position.y = 3.2; roof.rotation.y = 0.785; g.add(roof);
       const ice = shiny({ color: 0xbfe8ff, transparent: true, opacity: 0.8, roughness: 0.1, flatShading: true });
       this.slabs = [0, 1, 2].map((i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.6, 0.4), ice); m.position.set(0, 0.4 + i * 0.62, 1.6); m.rotation.z = (i - 1) * 0.12; g.add(m); return m; });
+      { const lea = new THREE.MeshLambertMaterial({ color: 0xb04a3a }), st = shiny({ color: 0xd0dce8, roughness: 0.3 }); for (const s of [-1, 1]) { const b = new THREE.Group(), f = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.1, 0.3), lea), l = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.075, 0.2, 10), lea), i = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.09, 0.36), st); f.position.set(0, 0.12, 0.05); l.position.set(0, 0.24, -0.05); i.position.y = 0.035; b.add(f, l, i); b.position.set(1.05 + s * 0.11, 0.02, 1.72 + s * 0.05); b.rotation.y = s * 0.12; g.add(b); } } // Isa's skates, by the door
       colliders.push({ x: P0.x, z: P0.z, r: 1.7, top: P0.y + 2.4 }); this.hut = { pos: P0, door: P0.clone() }; this.hut.door.y += 1; }
     // Pell's music box: a brass box with a crank wheel
     { const P0 = this.people.pell.prop, g = lv(new THREE.Group(), 'clock'); g.position.copy(P0); const box = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 1), new THREE.MeshLambertMaterial({ color: 0xc09040 })); box.position.y = 0.45; g.add(box);
@@ -280,7 +281,7 @@ export class Folk {
     const G = this.G;
     for (const p of Object.values(this.people)) { if (G.level !== p.d.world || p.pos.distanceTo(pl) > 3.2) continue; const F = G.state.folk;
       return { html: `<span class="btn x">X</span> Talk to ${p.d.name.split(',')[0]}`, act: () => {
-        if (this.done(p.id)) return G.ui.say(p.d.name, [G.story.folk(p.id)]);
+        if (G.cold?.talk(p.id)) return; if (this.done(p.id)) return G.ui.say(p.d.name, [G.story.folk(p.id)]);
         if (p.id === 'brannoch' && this.slabs.every((m) => !m.visible)) return this.finish('brannoch');
         if (p.id === 'marrow' && F.bottles.every((b) => b)) return this.finish('marrow');
         F.talked[p.id] = 1; G.save(); G.ui.say(p.d.name, p.d.hello); } }; }

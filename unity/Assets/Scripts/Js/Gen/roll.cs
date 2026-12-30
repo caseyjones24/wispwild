@@ -44,9 +44,9 @@ public static Val v3_29;
 public static Val AX_30;
 public static Val Q_31;
 public static readonly Cls Roll_32 = new Cls("Roll");
-static Arr kept215;
 static Arr kept216;
 static Arr kept217;
+static Arr kept218;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; BR_17 = default(double); GRAV_18 = default(double); SLOPE_19 = default(double); FRIC_20 = default(double); DRAG_21 = default(double); STATIC_22 = default(double); MUD_23 = default(double); PUSH_24 = default(double); VMAX_25 = default(double); RING_26 = default(double); HURT_27 = default(double); MUD_T_28 = default(double); v3_29 = default(Val); AX_30 = default(Val); Q_31 = default(Val); }
@@ -286,7 +286,7 @@ _ = J.M(J.Get(pl_107, N.position, ref S[236]), N.set, ref S[237], ((-2.1d) + (k_
 _ = J.Set(J.Get(pl_107, N.rotation, ref S[239]), N.z, ref S[240], (J.T((k_106 % 2d)) ? 0.04d : (-0.03d)));
 _ = J.M(g_103, N.add, ref S[241], pl_107);
 } } }
-{ Arr t20 = (kept215 ??= J.It(J.A(0.7d, 2d))); for (int it20 = 0; it20 < t20.n; it20++) { Val y_108 = t20.a[it20];
+{ Arr t20 = (kept216 ??= J.It(J.A(0.7d, 2d))); for (int it20 = 0; it20 < t20.n; it20++) { Val y_108 = t20.a[it20];
 { Val r_109 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(5.2d, 0.25d, 0.35d), J.Get(self, N.woodM, ref S[242]));
 _ = J.M(J.Get(r_109, N.position, ref S[243]), N.set, ref S[244], 0d, y_108, 0.12d);
 _ = J.M(g_103, N.add, ref S[245], r_109);
@@ -314,7 +314,7 @@ _ = J.Set(J.Get(l_120, N.rotation, ref S[274]), N.z, ref S[275], (Lib.Cos(a_119)
 _ = J.Set(J.Get(l_120, N.rotation, ref S[277]), N.x, ref S[278], ((-Lib.Sin(a_119)) * 0.4d));
 _ = J.M(g_115, N.add, ref S[279], l_120);
 } } }
-{ Arr t25 = (kept216 ??= J.It(J.A((-1d), 1d))); for (int it25 = 0; it25 < t25.n; it25++) { Val e_121 = t25.a[it25];
+{ Arr t25 = (kept217 ??= J.It(J.A((-1d), 1d))); for (int it25 = 0; it25 < t25.n; it25++) { Val e_121 = t25.a[it25];
 { Val rope_122 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.06d, 0.06d, J.Add(w_113, (Val)(0.4d)), 4d), J.Get(self, N.ropeM, ref S[280]));
 _ = J.Set(J.Get(rope_122, N.rotation, ref S[282]), N.z, ref S[283], (Math.PI / 2d));
 _ = J.M(J.Get(rope_122, N.position, ref S[284]), N.set, ref S[285], 0d, (-0.05d), (J.N(e_121) * 1.6d));
@@ -331,7 +331,7 @@ Val g_128 = J.C(lv_127, (Val)new Three.Group());
 _ = J.M(J.Get(g_128, N.position, ref S[301]), N.copy, ref S[302], p_123);
 _ = J.Set(J.Get(g_128, N.rotation, ref S[306]), N.y, ref S[307], Lib.Atan2(J.Xn(face_124, ref S[304]), J.Zn(face_124, ref S[305])));
 Val side_129 = (Val)new Three.Vector3(J.Z(face_124, ref S[308]), 0d, (-J.Xn(face_124, ref S[309])));
-{ Arr t28 = (kept217 ??= J.It(J.A((-1d), 1d))); for (int it28 = 0; it28 < t28.n; it28++) { Val e_135 = t28.a[it28];
+{ Arr t28 = (kept218 ??= J.It(J.A((-1d), 1d))); for (int it28 = 0; it28 < t28.n; it28++) { Val e_135 = t28.a[it28];
 { Val post_136 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.35d, 4.4d, 0.35d), J.Get(self, N.woodM, ref S[310]));
 _ = J.M(J.Get(post_136, N.position, ref S[311]), N.set, ref S[312], (J.N(e_135) * 1.9d), 2.2d, 0d);
 _ = J.M(g_128, N.add, ref S[313], post_136);

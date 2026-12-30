@@ -31,8 +31,8 @@ public static double DEEP_20;
 public static Val STUMPS_21;
 public static Val RAFTS_22;
 public static readonly Cls Tide_25 = new Cls("Tide");
-static Arr kept263;
-static Arr kept264;
+static Arr kept265;
+static Arr kept266;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_17 = default(Val); TIDE_T_18 = default(Val); PERIOD_19 = default(Val); DEEP_20 = default(double); STUMPS_21 = default(Val); RAFTS_22 = default(Val); }
@@ -202,7 +202,7 @@ _ = J.M(J.Get(J.Get(self, N.gulls, ref S[163]), N.position, ref S[164]), N.set, 
 { Val gm_87 = (Val)new Three.MeshBasicMaterial(J.O(L10, 16054522d, Three.DoubleSide));
 { double k_88 = 0d;
 for (; (k_88 < 7d); k_88++) { { Val b_89 = (Val)new Three.Group();
-{ Arr t23 = (kept263 ??= J.It(J.A((-1d), 1d))); for (int it23 = 0; it23 < t23.n; it23++) { Val sx_90 = t23.a[it23];
+{ Arr t23 = (kept265 ??= J.It(J.A((-1d), 1d))); for (int it23 = 0; it23 < t23.n; it23++) { Val sx_90 = t23.a[it23];
 { Val w_91 = (Val)new Three.Mesh((Val)new Three.PlaneGeometry(1.1d, 0.28d), gm_87);
 _ = J.Set(J.Get(w_91, N.position, ref S[170]), N.x, ref S[171], (J.N(sx_90) * 0.5d));
 _ = J.Set(J.Get(w_91, N.rotation, ref S[173]), N.z, ref S[174], (J.N(sx_90) * 0.35d));
@@ -276,7 +276,7 @@ _ = lv_40(im_128);
 for (; (k_130 < J.Len(b_129)); k_130++) { { _ = J.M(J.Get(G_31, N.motes, ref S[230]), N.add, ref S[231], M_world.P_147((Val)("tide"), (J.N(J.Add(J.At(J.At(b_129, (k_130 - 1d)), 0d), J.At(J.At(b_129, k_130), 0d))) / 2d), (J.N(J.Add(J.At(J.At(b_129, (k_130 - 1d)), 1d), J.At(J.At(b_129, k_130), 1d))) / 2d), 1.2d));
 } } }
 } } }
-{ Arr t30 = (kept264 ??= J.It(J.A(J.A(0d, 30d), J.A(0d, 20d), J.A((-34d), 0d), J.A(34d, 4d), J.A((-24d), 26d), J.A(24d, 26d), J.A((-20d), (-26d)), J.A(20d, (-24d))))); for (int it30 = 0; it30 < t30.n; it30++) { Val lx_131 = J.At(t30.a[it30], 0d);
+{ Arr t30 = (kept266 ??= J.It(J.A(J.A(0d, 30d), J.A(0d, 20d), J.A((-34d), 0d), J.A(34d, 4d), J.A((-24d), 26d), J.A(24d, 26d), J.A((-20d), (-26d)), J.A(20d, (-24d))))); for (int it30 = 0; it30 < t30.n; it30++) { Val lx_131 = J.At(t30.a[it30], 0d);
 Val lz_132 = J.At(t30.a[it30], 1d);
 { _ = J.M(J.Get(G_31, N.motes, ref S[232]), N.add, ref S[233], M_world.P_147((Val)("tide"), J.N(lx_131), J.N(lz_132), 1.2d));
 } } }

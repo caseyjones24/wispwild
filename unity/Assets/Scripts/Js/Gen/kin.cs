@@ -39,10 +39,10 @@ public static Val DROP_22;
 public static Val SENT_23;
 public static readonly Cls Actor_24 = new Cls("Actor");
 public static readonly Cls Kin_25 = new Cls("Kin");
-static Arr kept158;
 static Arr kept159;
 static Arr kept160;
 static Arr kept161;
+static Arr kept162;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_14 = default(Val); AFTER_16 = default(Val); WHO_17 = default(Val); SPOT_18 = default(Val); OWN_19 = default(double); BAG_20 = default(double); TAUNT_21 = default(Val); DROP_22 = default(Val); SENT_23 = default(Val); }
@@ -289,7 +289,7 @@ _ = J.M(J.Get(m_106, N.position, ref S[288]), N.set, ref S[289], 0d, (6.2d + (i_
 _ = J.M(gate_80, N.add, ref S[290], m_106);
 } } }
 _ = rod_81(V_82(0d, 6.3d, 0d), V_82(0d, 2.2d, 0d), 0.06d, J.Get(self, N.rope, ref S[291]), gate_80);
-{ Arr t18 = (kept158 ??= J.It(J.A(0d, 1.05d))); for (int it18 = 0; it18 < t18.n; it18++) { Val s_107 = t18.a[it18];
+{ Arr t18 = (kept159 ??= J.It(J.A(0d, 1.05d))); for (int it18 = 0; it18 < t18.n; it18++) { Val s_107 = t18.a[it18];
 { Val m_108 = (Val)new Three.Mesh((Val)new Three.TorusGeometry(1.35d, 0.07d, 6d, 20d), J.Get(self, N.rope, ref S[292]));
 _ = J.Set(J.Get(m_108, N.position, ref S[294]), N.y, ref S[295], 1.2d);
 _ = J.Set(J.Get(m_108, N.rotation, ref S[297]), N.y, ref S[298], (J.N(s_107) * 1.5d));
@@ -326,7 +326,7 @@ _ = J.Set(J.Get(m_110, N.rotation, ref S[370]), N.z, ref S[371], (i_109 * 1.047d
 _ = J.M(w_86, N.add, ref S[372], m_110);
 } } }
 _ = J.M(g_79, N.add, ref S[373], w_86);
-{ Arr t28 = (kept159 ??= J.It(J.A((-0.65d), 0.65d))); for (int it28 = 0; it28 < t28.n; it28++) { Val z_111 = t28.a[it28];
+{ Arr t28 = (kept160 ??= J.It(J.A((-0.65d), 0.65d))); for (int it28 = 0; it28 < t28.n; it28++) { Val z_111 = t28.a[it28];
 { _ = rod_81(J.M(V_82((J.Xn(at_90, ref S[374]) - J.Xn(c_78, ref S[375])), 0d, (J.Zn(at_90, ref S[376]) - J.Zn(c_78, ref S[377]))), N.add, ref S[378], V_82((Lib.Sin(a_89) * J.N(z_111)), 0d, ((-Lib.Cos(a_89)) * J.N(z_111)))), J.M(V_82((J.Xn(at_90, ref S[379]) - J.Xn(c_78, ref S[380])), 1.1d, (J.Zn(at_90, ref S[381]) - J.Zn(c_78, ref S[382]))), N.add, ref S[383], V_82((Lib.Sin(a_89) * J.N(z_111)), 0d, ((-Lib.Cos(a_89)) * J.N(z_111)))), 0.12d, J.Get(self, N.wood, ref S[384]), g_79);
 } } }
 _ = J.M(self, N.put, ref S[385], g_79, "mist");
@@ -357,7 +357,7 @@ _ = J.Set(J.Get(rim_121, N.rotation, ref S[413]), N.x, ref S[414], (Math.PI / 2d
 _ = J.M(J.Get(rim_121, N.scale, ref S[415]), N.set, ref S[416], 3.42d, 1.62d, 1.6d);
 _ = J.Set(J.Get(rim_121, N.position, ref S[418]), N.y, ref S[419], 1.84d);
 _ = J.M(hull_116, N.add, ref S[420], rim_121);
-{ Arr t33 = (kept160 ??= J.It(J.A(J.A((-1.8d), (-0.7d)), J.A((-1.8d), 0.7d), J.A(1.4d, (-0.7d)), J.A(1.4d, 0.7d)))); for (int it33 = 0; it33 < t33.n; it33++) { Val x_130 = J.At(t33.a[it33], 0d);
+{ Arr t33 = (kept161 ??= J.It(J.A(J.A((-1.8d), (-0.7d)), J.A((-1.8d), 0.7d), J.A(1.4d, (-0.7d)), J.A(1.4d, 0.7d)))); for (int it33 = 0; it33 < t33.n; it33++) { Val x_130 = J.At(t33.a[it33], 0d);
 Val z_131 = J.At(t33.a[it33], 1d);
 { Val m_132 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.06d, 0.06d, 1.7d, 6d), cream_118);
 _ = J.M(J.Get(m_132, N.position, ref S[421]), N.set, ref S[422], x_130, 2.6d, z_131);
@@ -476,7 +476,7 @@ Val m_153 = (Val)new Three.Mesh(geo_152, (Val)new Three.MeshLambertMaterial(J.O(
 _ = J.Set(J.Get(m_153, N.position, ref S[594]), N.y, ref S[595], 3.6d);
 _ = J.Set(J.Get(m_153, N.userData, ref S[597]), N.crisp, ref S[598], true);
 _ = J.M(g_151, N.add, ref S[599], m_153);
-{ Arr t56 = (kept161 ??= J.It(J.A((-1d), 1d))); for (int it56 = 0; it56 < t56.n; it56++) { Val s_154 = t56.a[it56];
+{ Arr t56 = (kept162 ??= J.It(J.A((-1d), 1d))); for (int it56 = 0; it56 < t56.n; it56++) { Val s_154 = t56.a[it56];
 { Val l_155 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.02d, 0.02d, 2.1d, 4d), J.Get(self, N.rope, ref S[600]));
 _ = J.M(J.Get(l_155, N.position, ref S[601]), N.set, ref S[602], (J.N(s_154) * 0.3d), 2.6d, 0d);
 _ = J.Set(J.Get(l_155, N.rotation, ref S[604]), N.z, ref S[605], ((-J.N(s_154)) * 0.12d));

@@ -142,6 +142,7 @@ const LOOKS = {
   // on the road
   'v-lark': () => P('gown', 'f', ['hair_bob', 'cloak', 'cloakband', 'mantle', 'mantleband', 'scarf'], { a: 0x6e7480, c: 0x565c6a, t: 0x8a8f9c, d: 0xb8bcc8, d2: 0x9aa0b0, skin: SK[1], hair: 0x4a3a34 }, { iris: 0x5a7a8a, lash: 1, lid: [0.46, 0.42, 0.02], scale: 0.92, body: ['hem'], staff: 0x4a4650 }),
   // Highwick
+  'v-ferro': () => LOOKS.ferro(), 'v-nan': () => P('gown', 'f', ['hair_bun', 'mantle', 'mantleband', 'scarf'], { a: 0x7a5a6a, c: 0x4a6a7a, d: 0xe8e0d0, t: 0xc8a878, d2: 0xb8a48a, skin: SK[3], hair: 0xe8e8ea }, { iris: 0x5a4a3a, lash: 1, lid: [0.5, 0.46, 0.04], scale: 0.8, body: ['apron', 'pocket'] }),
   'v-agnes': () => P('gown', 'f', ['hair_bun', 'mantle', 'mantleband', 'scarf'], { a: 0x5a6a4a, c: 0xc8563a, d: 0xe8d8b8, t: 0xe0b050, d2: 0xc8b48a, skin: SK[1], hair: 0xc8ccd0 }, { iris: 0x4a6a7a, lash: 1, lid: [0.48, 0.42, 0.06], scale: 0.86, body: ['apron', 'pocket'] }),
   'v-tully': () => P('big', 'm', ['moustache', 'hair_short_u', 'kerchief'], { a: 0xf0e8d8, h: 0xd8583a, d: 0xd8583a, d2: 0xb8482a, skin: SK[4], hair: 0x2c1e1a, p: 0x6a5a4a }, { iris: 0x4a3018, lid: [0.42, 0.40, -0.04], scale: 0.90, body: ['apron', 'pocket'] }),
   'v-fitch': () => P('slim', 'm', ['hair_curly', 'scarf', 'scarftail'], { a: 0xd8862a, d: 0x3f72a8, c: 0x7a5434, skin: SK[2], hair: 0xb8602a, p: 0x5a6a4a }, { iris: 0x4a7a3a, scale: 0.58, body: ['strap'] }),

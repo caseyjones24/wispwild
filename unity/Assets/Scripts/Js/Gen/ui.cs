@@ -6,13 +6,13 @@ using Unity.IL2CPP.CompilerServices;
 namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_ui {
-static readonly Site[] S = new Site[309];
+static readonly Site[] S = new Site[321];
 static readonly Lit L0 = new Lit(N.ember, N.gale, N.terra, N.tide);
 static readonly Lit L1 = new Lit(N.name, N.color, N.css);
-static readonly Lit L2 = new Lit(N.s3395_, N.s3396_, N.s3397_, N.s3398_, N.s3399_, N.s3400_);
+static readonly Lit L2 = new Lit(N.s3416_, N.s3417_, N.s3418_, N.s3419_, N.s3420_, N.s3421_);
 static readonly Lit L3 = new Lit(N.name, N.css);
 static readonly Lit L4 = new Lit(N.lines, N.i, N.shown, N.name, N.onDone, N.active, N.t, N.hold);
-static readonly Lit L5 = new Lit(N.dialogueActive, N.skipping, N.calling, N.skipHint, N.endHint, N.endCall, N.skip, N.showHud, N.hearts, N.motes, N.refreshSlots, N.slots, N.sparks, N.dark, N.boss, N.objective, N.call, N.hint, N.prompt, N.banner, N.fadeTo, N.sail, N.sailProgress, N.flash, N.say, N.update, N.loadProgress, N.titleReady, N.titleMenu, N.titleControls, N.hideTitle, N.pause, N.openPause, N.closePause, N.drawPause, N.updatePause, N.error);
+static readonly Lit L5 = new Lit(N.dialogueActive, N.skipping, N.calling, N.skipHint, N.endHint, N.endCall, N.skip, N.showHud, N.hearts, N.motes, N.refreshSlots, N.slots, N.sparks, N.dark, N.boss, N.objective, N.call, N.hint, N.prompt, N.banner, N.fadeTo, N.sail, N.letter, N.letterDone, N.sailProgress, N.flash, N.say, N.update, N.loadProgress, N.titleReady, N.titleMenu, N.titleControls, N.hideTitle, N.pause, N.openPause, N.closePause, N.drawPause, N.updatePause, N.error);
 static readonly Lit L6 = new Lit(N.length);
 static readonly Lit L7 = new Lit(N.open, N.sel, N.items);
 public static string VIEW_BTN_4;
@@ -165,168 +165,178 @@ return default(Val);
 _ = J.M(J.Get(__2("sail"), N.classList, ref S[86]), N.toggle, ref S[87], "hidden", !J.T(name_77));
 if (J.T(name_77)) { _ = J.Set(__2("sail-over"), N.textContent, ref S[88], over_78);
 _ = J.Set(__2("sail-name"), N.textContent, ref S[89], name_77);
-_ = J.Set(J.Get(__2("sail-fill"), N.style, ref S[91]), N.width, ref S[92], "0");
+_ = J.Set(__2("sail-letter"), N.textContent, ref S[90], "");
+_ = J.Set(__2("sail-go"), N.innerHTML, ref S[91], "");
+_ = J.M(J.Get(__2("sail"), N.classList, ref S[92]), N.toggle, ref S[93], "has-letter", false);
+_ = J.Set(J.Get(__2("sail-fill"), N.style, ref S[95]), N.width, ref S[96], "0");
 }
 return default(Val);
-}), J.F1((self25, f_79) => { _ = J.Set(J.Get(__2("sail-fill"), N.style, ref S[94]), N.width, ref S[95], (J.S(Lib.Round((J.N(f_79) * 100d))) + "%"));
+}), J.F3((self25, name_79, over_80, text_81) => { _ = J.M(self25, N.sail, ref S[97], name_79, over_80);
+_ = J.Set(__2("sail-letter"), N.textContent, ref S[98], text_81);
+_ = J.M(J.Get(__2("sail"), N.classList, ref S[99]), N.toggle, ref S[100], "has-letter", true);
 return default(Val);
-}), J.F2((self26, p26_0, p26_1) => { Val amount_80 = J.Def(p26_0) ? p26_0 : (Val)(0.8d);
-Val color_81 = J.Def(p26_1) ? p26_1 : (Val)("#fff");
-Val f_82 = __2("fade");
-_ = J.Set(J.Get(f_82, N.style, ref S[97]), N.transition, ref S[98], "none");
-_ = J.Set(J.Get(f_82, N.style, ref S[100]), N.background, ref S[101], color_81);
-_ = J.Set(J.Get(f_82, N.style, ref S[103]), N.opacity, ref S[104], amount_80);
-_ = J.Void(J.Get(f_82, N.offsetWidth, ref S[105]));
-_ = J.Set(J.Get(f_82, N.style, ref S[107]), N.transition, ref S[108], "opacity 1.6s");
-_ = J.Set(J.Get(f_82, N.style, ref S[110]), N.opacity, ref S[111], 0d);
+}), J.F0((self26) => { _ = J.Set(__2("sail-go"), N.innerHTML, ref S[101], "<span class=\"btn a\">A</span> Go ashore");
+_ = J.Set(J.Get(__2("sail-fill"), N.style, ref S[103]), N.width, ref S[104], "0");
 return default(Val);
-}), J.F3((self27, name_83, lines_84, onDone_85) => { _ = J.Set(dlg_16, N.name, ref S[112], name_83);
-_ = J.Set(dlg_16, N.lines, ref S[113], lines_84);
-_ = J.Set(dlg_16, N.i, ref S[114], 0d);
-_ = J.Set(dlg_16, N.shown, ref S[115], 0d);
-_ = J.Set(dlg_16, N.onDone, ref S[116], onDone_85);
-_ = J.Set(dlg_16, N.active, ref S[117], true);
-_ = J.Set(dlg_16, N.t, ref S[118], 0d);
-_ = J.M(J.Get(__2("dialogue"), N.classList, ref S[119]), N.remove, ref S[120], "hidden");
-_ = J.Set(__2("dlg-name"), N.textContent, ref S[121], name_83);
-_ = J.Set(__2("dlg-text"), N.textContent, ref S[122], "");
+}), J.F1((self27, f_82) => { _ = J.Set(J.Get(__2("sail-fill"), N.style, ref S[106]), N.width, ref S[107], (J.S(Lib.Round((J.N(f_82) * 100d))) + "%"));
 return default(Val);
-}), J.F2((self28, dt_86, input_87) => { if (((J.N(objTimer_11) > 0d) && (J.N((objTimer_11 = (J.N(objTimer_11) - J.N(dt_86)))) <= 0d))) { _ = J.M(J.Get(__2("objective"), N.classList, ref S[123]), N.remove, ref S[124], "show");
+}), J.F2((self28, p28_0, p28_1) => { Val amount_83 = J.Def(p28_0) ? p28_0 : (Val)(0.8d);
+Val color_84 = J.Def(p28_1) ? p28_1 : (Val)("#fff");
+Val f_85 = __2("fade");
+_ = J.Set(J.Get(f_85, N.style, ref S[109]), N.transition, ref S[110], "none");
+_ = J.Set(J.Get(f_85, N.style, ref S[112]), N.background, ref S[113], color_84);
+_ = J.Set(J.Get(f_85, N.style, ref S[115]), N.opacity, ref S[116], amount_83);
+_ = J.Void(J.Get(f_85, N.offsetWidth, ref S[117]));
+_ = J.Set(J.Get(f_85, N.style, ref S[119]), N.transition, ref S[120], "opacity 1.6s");
+_ = J.Set(J.Get(f_85, N.style, ref S[122]), N.opacity, ref S[123], 0d);
+return default(Val);
+}), J.F3((self29, name_86, lines_87, onDone_88) => { _ = J.Set(dlg_16, N.name, ref S[124], name_86);
+_ = J.Set(dlg_16, N.lines, ref S[125], lines_87);
+_ = J.Set(dlg_16, N.i, ref S[126], 0d);
+_ = J.Set(dlg_16, N.shown, ref S[127], 0d);
+_ = J.Set(dlg_16, N.onDone, ref S[128], onDone_88);
+_ = J.Set(dlg_16, N.active, ref S[129], true);
+_ = J.Set(dlg_16, N.t, ref S[130], 0d);
+_ = J.M(J.Get(__2("dialogue"), N.classList, ref S[131]), N.remove, ref S[132], "hidden");
+_ = J.Set(__2("dlg-name"), N.textContent, ref S[133], name_86);
+_ = J.Set(__2("dlg-text"), N.textContent, ref S[134], "");
+return default(Val);
+}), J.F2((self30, dt_89, input_90) => { if (((J.N(objTimer_11) > 0d) && (J.N((objTimer_11 = (J.N(objTimer_11) - J.N(dt_89)))) <= 0d))) { _ = J.M(J.Get(__2("objective"), N.classList, ref S[135]), N.remove, ref S[136], "show");
 }
-if (((callTimer_14 > 0d) && ((callTimer_14 = (callTimer_14 - J.N(dt_86))) <= 0d))) { _ = J.M(J.Get(__2("call"), N.classList, ref S[125]), N.remove, ref S[126], "show");
+if (((callTimer_14 > 0d) && ((callTimer_14 = (callTimer_14 - J.N(dt_89))) <= 0d))) { _ = J.M(J.Get(__2("call"), N.classList, ref S[137]), N.remove, ref S[138], "show");
 }
-if (((J.N(hintTimer_12) > 0d) && (J.N((hintTimer_12 = (J.N(hintTimer_12) - J.N(dt_86)))) <= 0d))) { _ = J.M(J.Get(__2("hint"), N.classList, ref S[127]), N.add, ref S[128], "hidden");
+if (((J.N(hintTimer_12) > 0d) && (J.N((hintTimer_12 = (J.N(hintTimer_12) - J.N(dt_89)))) <= 0d))) { _ = J.M(J.Get(__2("hint"), N.classList, ref S[139]), N.add, ref S[140], "hidden");
 }
-if (((bannerTimer_13 > 0d) && ((bannerTimer_13 = (bannerTimer_13 - J.N(dt_86))) <= 0d))) { _ = J.M(J.Get(__2("banner"), N.classList, ref S[129]), N.add, ref S[130], "hidden");
+if (((bannerTimer_13 > 0d) && ((bannerTimer_13 = (bannerTimer_13 - J.N(dt_89))) <= 0d))) { _ = J.M(J.Get(__2("banner"), N.classList, ref S[141]), N.add, ref S[142], "hidden");
 }
-if (J.T(J.Get(dlg_16, N.active, ref S[131]))) { Val line_88 = J.GetK(J.Get(dlg_16, N.lines, ref S[132]), J.Get(dlg_16, N.i, ref S[133]));
-_ = J.Set(dlg_16, N.t, ref S[135], J.Add(J.Get(dlg_16, N.t, ref S[134]), dt_86));
-if (!J.T(J.Get(J.Get(input_87, N.held, ref S[136]), N.back, ref S[137]))) { _ = J.Set(dlg_16, N.hold, ref S[138], 0d);
-} else if (((J.N(J.Get(dlg_16, N.hold, ref S[140])) >= 0d) && (J.N(J.Set(dlg_16, N.hold, ref S[144], J.Add(J.Get(dlg_16, N.hold, ref S[143]), dt_86))) > 0.45d))) { _ = J.M(ui_17, N.skip, ref S[145]);
+if (J.T(J.Get(dlg_16, N.active, ref S[143]))) { Val line_91 = J.GetK(J.Get(dlg_16, N.lines, ref S[144]), J.Get(dlg_16, N.i, ref S[145]));
+_ = J.Set(dlg_16, N.t, ref S[147], J.Add(J.Get(dlg_16, N.t, ref S[146]), dt_89));
+if (!J.T(J.Get(J.Get(input_90, N.held, ref S[148]), N.back, ref S[149]))) { _ = J.Set(dlg_16, N.hold, ref S[150], 0d);
+} else if (((J.N(J.Get(dlg_16, N.hold, ref S[152])) >= 0d) && (J.N(J.Set(dlg_16, N.hold, ref S[156], J.Add(J.Get(dlg_16, N.hold, ref S[155]), dt_89))) > 0.45d))) { _ = J.M(ui_17, N.skip, ref S[157]);
 return default(Val);
 }
 
-if ((J.N(J.Get(dlg_16, N.shown, ref S[147])) < J.Len(line_88))) { double before_89 = Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[148])));
-_ = J.Set(dlg_16, N.shown, ref S[150], Lib.Min(J.Len(line_88), J.N(J.Add(J.Get(dlg_16, N.shown, ref S[149]), (Val)((J.N(dt_86) * 55d))))));
-if (((Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[151]))) != before_89) && ((before_89 % 3d) == 0d))) { _ = M_audio.sfx_20((Val)("talk"), 1d);
+if ((J.N(J.Get(dlg_16, N.shown, ref S[159])) < J.Len(line_91))) { double before_92 = Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[160])));
+_ = J.Set(dlg_16, N.shown, ref S[162], Lib.Min(J.Len(line_91), J.N(J.Add(J.Get(dlg_16, N.shown, ref S[161]), (Val)((J.N(dt_89) * 55d))))));
+if (((Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[163]))) != before_92) && ((before_92 % 3d) == 0d))) { _ = M_audio.sfx_20((Val)("talk"), 1d);
 }
-_ = J.Set(__2("dlg-text"), N.textContent, ref S[154], J.M(line_88, N.slice, ref S[152], 0d, Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[153])))));
+_ = J.Set(__2("dlg-text"), N.textContent, ref S[166], J.M(line_91, N.slice, ref S[164], 0d, Math.Floor(J.N(J.Get(dlg_16, N.shown, ref S[165])))));
 }
-if (((J.N(J.Get(dlg_16, N.t, ref S[156])) > 0.15d) && (J.T(J.Get(J.Get(input_87, N.pressed, ref S[157]), N.confirm, ref S[158])) || J.T(J.Get(J.Get(input_87, N.pressed, ref S[159]), N.interact, ref S[160]))))) { if ((J.N(J.Get(dlg_16, N.shown, ref S[162])) < J.Len(line_88))) { _ = J.Set(dlg_16, N.shown, ref S[163], J.Len(line_88));
-_ = J.Set(__2("dlg-text"), N.textContent, ref S[164], line_88);
-} else if ((J.N(J.Set(dlg_16, N.i, ref S[169], J.N(J.Get(dlg_16, N.i, ref S[168])) + 1d)) >= J.Len(J.Get(dlg_16, N.lines, ref S[170])))) { _ = shut_15();
-} else { _ = J.Set(dlg_16, N.shown, ref S[171], 0d);
-_ = J.Set(dlg_16, N.t, ref S[172], 0d);
+if (((J.N(J.Get(dlg_16, N.t, ref S[168])) > 0.15d) && (J.T(J.Get(J.Get(input_90, N.pressed, ref S[169]), N.confirm, ref S[170])) || J.T(J.Get(J.Get(input_90, N.pressed, ref S[171]), N.interact, ref S[172]))))) { if ((J.N(J.Get(dlg_16, N.shown, ref S[174])) < J.Len(line_91))) { _ = J.Set(dlg_16, N.shown, ref S[175], J.Len(line_91));
+_ = J.Set(__2("dlg-text"), N.textContent, ref S[176], line_91);
+} else if ((J.N(J.Set(dlg_16, N.i, ref S[181], J.N(J.Get(dlg_16, N.i, ref S[180])) + 1d)) >= J.Len(J.Get(dlg_16, N.lines, ref S[182])))) { _ = shut_15();
+} else { _ = J.Set(dlg_16, N.shown, ref S[183], 0d);
+_ = J.Set(dlg_16, N.t, ref S[184], 0d);
 }
 
 }
 }
 return default(Val);
-}), J.F2((self29, f_90, note_91) => { _ = J.Set(J.Get(__2("load-fill"), N.style, ref S[174]), N.width, ref S[175], (J.S(Lib.Round((J.N(f_90) * 100d))) + "%"));
-if (J.T(note_91)) { _ = J.Set(__2("load-note"), N.textContent, ref S[176], note_91);
+}), J.F2((self31, f_93, note_94) => { _ = J.Set(J.Get(__2("load-fill"), N.style, ref S[186]), N.width, ref S[187], (J.S(Lib.Round((J.N(f_93) * 100d))) + "%"));
+if (J.T(note_94)) { _ = J.Set(__2("load-note"), N.textContent, ref S[188], note_94);
 }
 return default(Val);
-}), J.F0((self30) => { _ = J.M(J.Get(__2("load-bar"), N.classList, ref S[177]), N.add, ref S[178], "hidden");
-_ = J.M(J.Get(__2("load-note"), N.classList, ref S[179]), N.add, ref S[180], "hidden");
-_ = J.M(J.Get(__2("title-menu"), N.classList, ref S[181]), N.remove, ref S[182], "hidden");
+}), J.F0((self32) => { _ = J.M(J.Get(__2("load-bar"), N.classList, ref S[189]), N.add, ref S[190], "hidden");
+_ = J.M(J.Get(__2("load-note"), N.classList, ref S[191]), N.add, ref S[192], "hidden");
+_ = J.M(J.Get(__2("title-menu"), N.classList, ref S[193]), N.remove, ref S[194], "hidden");
 return default(Val);
-}), J.F3((self31, items_92, sel_93, onPick_94) => { Val m_95 = __2("title-menu");
-_ = J.Set(m_95, N.innerHTML, ref S[189], J.M(J.M(items_92, N.map, ref S[183], J.F2((_32, it_96, i_97) => (Val)(string.Concat(new string[] { "<div class=\"tm-item", (J.Eq(i_97, sel_93) ? " sel" : ""), (J.T(J.Get(it_96, N.dim, ref S[184])) ? " dim" : ""), "\" data-i=\"", J.S(i_97), "\">", J.S(J.Get(it_96, N.label, ref S[185])), (J.T(J.Get(it_96, N.sub, ref S[186])) ? string.Concat("<span class=\"tm-sub\">", J.S(J.Get(it_96, N.sub, ref S[187])), "</span>") : ""), "</div>" })))), N.join, ref S[188], ""));
-_ = J.M(J.M(m_95, N.querySelectorAll, ref S[190], ".tm-item"), N.forEach, ref S[191], J.F1((_33, e_98) => { _ = J.Set(e_98, N.onmouseenter, ref S[194], J.F0((_34) => J.C(onPick_94, J.N(J.Get(J.Get(e_98, N.dataset, ref S[192]), N.i, ref S[193])), false)));
-_ = J.Set(e_98, N.onclick, ref S[197], J.F0((_35) => J.C(onPick_94, J.N(J.Get(J.Get(e_98, N.dataset, ref S[195]), N.i, ref S[196])), true)));
+}), J.F3((self33, items_95, sel_96, onPick_97) => { Val m_98 = __2("title-menu");
+_ = J.Set(m_98, N.innerHTML, ref S[201], J.M(J.M(items_95, N.map, ref S[195], J.F2((_34, it_99, i_100) => (Val)(string.Concat(new string[] { "<div class=\"tm-item", (J.Eq(i_100, sel_96) ? " sel" : ""), (J.T(J.Get(it_99, N.dim, ref S[196])) ? " dim" : ""), "\" data-i=\"", J.S(i_100), "\">", J.S(J.Get(it_99, N.label, ref S[197])), (J.T(J.Get(it_99, N.sub, ref S[198])) ? string.Concat("<span class=\"tm-sub\">", J.S(J.Get(it_99, N.sub, ref S[199])), "</span>") : ""), "</div>" })))), N.join, ref S[200], ""));
+_ = J.M(J.M(m_98, N.querySelectorAll, ref S[202], ".tm-item"), N.forEach, ref S[203], J.F1((_35, e_101) => { _ = J.Set(e_101, N.onmouseenter, ref S[206], J.F0((_36) => J.C(onPick_97, J.N(J.Get(J.Get(e_101, N.dataset, ref S[204]), N.i, ref S[205])), false)));
+_ = J.Set(e_101, N.onclick, ref S[209], J.F0((_37) => J.C(onPick_97, J.N(J.Get(J.Get(e_101, N.dataset, ref S[207]), N.i, ref S[208])), true)));
 return default(Val);
 }));
 return default(Val);
-}), J.F1((self36, on_99) => { Val c_100 = __2("title-controls");
-if (J.T(on_99)) { _ = J.Set(c_100, N.innerHTML, ref S[199], ("<h3>Controls</h3>" + J.S(J.Get(__2("pause-controls"), N.innerHTML, ref S[198]))));
+}), J.F1((self38, on_102) => { Val c_103 = __2("title-controls");
+if (J.T(on_102)) { _ = J.Set(c_103, N.innerHTML, ref S[211], ("<h3>Controls</h3>" + J.S(J.Get(__2("pause-controls"), N.innerHTML, ref S[210]))));
 }
-_ = J.M(J.Get(c_100, N.classList, ref S[200]), N.toggle, ref S[201], "hidden", !J.T(on_99));
-_ = J.M(J.Get(__2("title-menu"), N.classList, ref S[202]), N.toggle, ref S[203], "hidden", on_99);
-_ = J.M(J.Get(__2("title"), N.classList, ref S[204]), N.toggle, ref S[205], "quiet", on_99);
+_ = J.M(J.Get(c_103, N.classList, ref S[212]), N.toggle, ref S[213], "hidden", !J.T(on_102));
+_ = J.M(J.Get(__2("title-menu"), N.classList, ref S[214]), N.toggle, ref S[215], "hidden", on_102);
+_ = J.M(J.Get(__2("title"), N.classList, ref S[216]), N.toggle, ref S[217], "quiet", on_102);
 return default(Val);
-}), J.F0((self37) => { _ = J.M(J.Get(__2("title"), N.classList, ref S[206]), N.add, ref S[207], "out");
+}), J.F0((self39) => { _ = J.M(J.Get(__2("title"), N.classList, ref S[218]), N.add, ref S[219], "out");
 return default(Val);
-}), J.O(L7, false, 0d, J.A()), J.F4((self38, items_101, p38_1, _controls_103, p38_3) => { Val title_102 = J.Def(p38_1) ? p38_1 : (Val)("Paused");
-Val meta_104 = J.Def(p38_3) ? p38_3 : (Val)("");
-Val p_105 = J.Get(self38, N.pause, ref S[208]);
-_ = J.Set(p_105, N.open, ref S[209], true);
-_ = J.Set(p_105, N.sel, ref S[210], 0d);
-_ = J.Set(p_105, N.items, ref S[211], items_101);
-_ = J.Set(p_105, N.onBack, ref S[212], Val.Null);
-_ = J.Set(__2("pause-title"), N.textContent, ref S[213], title_102);
-_ = J.Set(__2("pause-meta"), N.innerHTML, ref S[214], meta_104);
-_ = J.M(J.Get(__2("pause"), N.classList, ref S[215]), N.remove, ref S[216], "hidden");
-_ = J.M(self38, N.drawPause, ref S[217]);
+}), J.O(L7, false, 0d, J.A()), J.F4((self40, items_104, p40_1, _controls_106, p40_3) => { Val title_105 = J.Def(p40_1) ? p40_1 : (Val)("Paused");
+Val meta_107 = J.Def(p40_3) ? p40_3 : (Val)("");
+Val p_108 = J.Get(self40, N.pause, ref S[220]);
+_ = J.Set(p_108, N.open, ref S[221], true);
+_ = J.Set(p_108, N.sel, ref S[222], 0d);
+_ = J.Set(p_108, N.items, ref S[223], items_104);
+_ = J.Set(p_108, N.onBack, ref S[224], Val.Null);
+_ = J.Set(__2("pause-title"), N.textContent, ref S[225], title_105);
+_ = J.Set(__2("pause-meta"), N.innerHTML, ref S[226], meta_107);
+_ = J.M(J.Get(__2("pause"), N.classList, ref S[227]), N.remove, ref S[228], "hidden");
+_ = J.M(self40, N.drawPause, ref S[229]);
 return default(Val);
-}), J.F0((self39) => { _ = J.Set(J.Get(self39, N.pause, ref S[219]), N.open, ref S[220], false);
-_ = J.M(J.Get(__2("pause"), N.classList, ref S[221]), N.add, ref S[222], "hidden");
+}), J.F0((self41) => { _ = J.Set(J.Get(self41, N.pause, ref S[231]), N.open, ref S[232], false);
+_ = J.M(J.Get(__2("pause"), N.classList, ref S[233]), N.add, ref S[234], "hidden");
 return default(Val);
-}), J.F0((self40) => { Val p_106 = default(Val);
-Val a_110 = default(Val);
-p_106 = J.Get(self40, N.pause, ref S[223]);
-Val paged_107 = J.M(J.Get(p_106, N.items, ref S[224]), N.some, ref S[225], J.F1((_41, it_113) => J.Get(it_113, N.page, ref S[226])));
-Val cur_108 = J.GetK(J.Get(p_106, N.items, ref S[227]), J.Get(p_106, N.sel, ref S[228]));
-Val tall_109 = J.M(J.Get(p_106, N.items, ref S[229]), N.map, ref S[230], J.F1((_42, it_114) => (Val)(((J.Len(J.M(J.M(it_114, N.label, ref S[233]), N.replace, ref S[234], Lib.Regex("<[^>]*>|&nbsp;", "g"), "")) > 23d) ? 1.67d : 1d))));
-a_110 = (Val)(0d);
-double N_111 = J.Len(J.Get(p_106, N.items, ref S[235]));
-if ((J.N(J.M(tall_109, N.reduce, ref S[237], J.F2((_44, x_115, y_116) => J.Add(x_115, y_116)), 0d)) > 10.1d)) { Val sum_117 = J.GetK(tall_109, J.Get(p_106, N.sel, ref S[238]));
-Val e_118 = J.Get(p_106, N.sel, ref S[239]);
-_ = (a_110 = J.Get(p_106, N.sel, ref S[240]));
-{ for (; true; ) { { bool up_119 = ((J.N(a_110) > 0d) && (J.N(J.Add(sum_117, J.At(tall_109, (J.N(a_110) - 1d)))) <= 9.2d));
-bool dn_120 = ((J.N(e_118) < (N_111 - 1d)) && (J.N(J.Add(sum_117, J.GetK(tall_109, J.Add(e_118, (Val)(1d))))) <= 9.2d));
-if ((!up_119 && !dn_120)) { break;
+}), J.F0((self42) => { Val p_109 = default(Val);
+Val a_113 = default(Val);
+p_109 = J.Get(self42, N.pause, ref S[235]);
+Val paged_110 = J.M(J.Get(p_109, N.items, ref S[236]), N.some, ref S[237], J.F1((_43, it_116) => J.Get(it_116, N.page, ref S[238])));
+Val cur_111 = J.GetK(J.Get(p_109, N.items, ref S[239]), J.Get(p_109, N.sel, ref S[240]));
+Val tall_112 = J.M(J.Get(p_109, N.items, ref S[241]), N.map, ref S[242], J.F1((_44, it_117) => (Val)(((J.Len(J.M(J.M(it_117, N.label, ref S[245]), N.replace, ref S[246], Lib.Regex("<[^>]*>|&nbsp;", "g"), "")) > 23d) ? 1.67d : 1d))));
+a_113 = (Val)(0d);
+double N_114 = J.Len(J.Get(p_109, N.items, ref S[247]));
+if ((J.N(J.M(tall_112, N.reduce, ref S[249], J.F2((_46, x_118, y_119) => J.Add(x_118, y_119)), 0d)) > 10.1d)) { Val sum_120 = J.GetK(tall_112, J.Get(p_109, N.sel, ref S[250]));
+Val e_121 = J.Get(p_109, N.sel, ref S[251]);
+_ = (a_113 = J.Get(p_109, N.sel, ref S[252]));
+{ for (; true; ) { { bool up_122 = ((J.N(a_113) > 0d) && (J.N(J.Add(sum_120, J.At(tall_112, (J.N(a_113) - 1d)))) <= 9.2d));
+bool dn_123 = ((J.N(e_121) < (N_114 - 1d)) && (J.N(J.Add(sum_120, J.GetK(tall_112, J.Add(e_121, (Val)(1d))))) <= 9.2d));
+if ((!up_122 && !dn_123)) { break;
 }
-if ((up_119 && (!dn_120 || ((J.N(J.Get(p_106, N.sel, ref S[243])) - J.N(a_110)) <= (J.N(e_118) - J.N(J.Get(p_106, N.sel, ref S[244]))))))) { _ = (sum_117 = J.Add(sum_117, J.At(tall_109, J.N(a_110 = J.N(a_110) - 1d))));
-} else { _ = (sum_117 = J.Add(sum_117, J.At(tall_109, J.N(e_118 = J.N(e_118) + 1d))));
+if ((up_122 && (!dn_123 || ((J.N(J.Get(p_109, N.sel, ref S[255])) - J.N(a_113)) <= (J.N(e_121) - J.N(J.Get(p_109, N.sel, ref S[256]))))))) { _ = (sum_120 = J.Add(sum_120, J.At(tall_112, J.N(a_113 = J.N(a_113) - 1d))));
+} else { _ = (sum_120 = J.Add(sum_120, J.At(tall_112, J.N(e_121 = J.N(e_121) + 1d))));
 }
 } } }
-_ = (N_111 = ((J.N(e_118) - J.N(a_110)) + 1d));
+_ = (N_114 = ((J.N(e_121) - J.N(a_113)) + 1d));
 }
-_ = J.Set(__2("pause-items"), N.innerHTML, ref S[254], ((((J.N(a_110) > 0d) ? "<div class=\"pmore\">&hellip;</div>" : "") + J.S(J.M(J.M(J.M(J.M(J.Get(p_106, N.items, ref S[245]), N.slice, ref S[246], a_110, J.Add(a_110, (Val)(N_111))), N.map, ref S[247], J.F2((_45, it_121, j_122) => J.A(it_121, J.Add(a_110, j_122)))), N.map, ref S[248], J.F1((_46, p46_0) => { Val it_123 = J.At(p46_0, 0d);
-Val i_124 = J.At(p46_0, 1d);
-return (Val)(string.Concat(new string[] { "<div class=\"pitem ", (J.Eq(i_124, J.Get(p_106, N.sel, ref S[249])) ? "sel" : ""), "\">", J.S(J.M(it_123, N.label, ref S[250])), "</div>" })); })), N.join, ref S[251], ""))) + ((J.N(J.Add(a_110, (Val)(N_111))) < J.Len(J.Get(p_106, N.items, ref S[253]))) ? "<div class=\"pmore\">&hellip;</div>" : "")));
-Val pg_112 = __2("pause-page");
-_ = J.M(J.Get(pg_112, N.classList, ref S[255]), N.toggle, ref S[256], "hidden", !J.T(paged_107));
-_ = J.M(J.Get(J.Get(__2("pause-items"), N.parentElement, ref S[257]), N.classList, ref S[258]), N.toggle, ref S[259], "two", paged_107);
-if (J.T(paged_107)) { Val src_125 = (J.T(J.Get(cur_108, N.page, ref S[260])) ? cur_108 : J.M(J.Get(p_106, N.items, ref S[261]), N.find, ref S[262], J.F1((_47, it_127) => J.Get(it_127, N.page, ref S[263]))));
-Val key_126 = J.M(src_125, N.label, ref S[264]);
-if ((!J.Eq(J.Get(J.Get(pg_112, N.dataset, ref S[265]), N.k, ref S[266]), key_126) || J.T(J.Get(cur_108, N.live, ref S[267])))) { _ = J.Set(J.Get(pg_112, N.dataset, ref S[269]), N.k, ref S[270], key_126);
-_ = J.Set(pg_112, N.innerHTML, ref S[272], J.M(src_125, N.page, ref S[271]));
-_ = J.Set(pg_112, N.scrollTop, ref S[273], 0d);
-}
-}
-return default(Val);
-}), J.F1((self48, input_128) => { Val p_129 = J.Get(self48, N.pause, ref S[274]);
-Val pg_130 = __2("pause-page");
-if ((Math.Abs((J.T(out double t36, J.Gn(input_128, N.lookY, ref S[276])) ? t36 : 0d)) > 0.05d)) { _ = J.Set(pg_130, N.scrollTop, ref S[279], (J.Gn(pg_130, N.scrollTop, ref S[277]) + (J.Gn(input_128, N.lookY, ref S[278]) * 22d)));
-}
-if (J.T(J.Get(J.Get(input_128, N.pressed, ref S[280]), N.down, ref S[281]))) { _ = J.Set(p_129, N.sel, ref S[284], (J.N(J.Add(J.Get(p_129, N.sel, ref S[282]), (Val)(1d))) % J.Len(J.Get(p_129, N.items, ref S[283]))));
-_ = M_audio.sfx_20((Val)("ui"), 1d);
-_ = J.M(self48, N.drawPause, ref S[285]);
-}
-if (J.T(J.Get(J.Get(input_128, N.pressed, ref S[286]), N.up, ref S[287]))) { _ = J.Set(p_129, N.sel, ref S[291], ((J.N(J.Add(J.Get(p_129, N.sel, ref S[288]), (Val)(J.Len(J.Get(p_129, N.items, ref S[289]))))) - 1d) % J.Len(J.Get(p_129, N.items, ref S[290]))));
-_ = M_audio.sfx_20((Val)("ui"), 1d);
-_ = J.M(self48, N.drawPause, ref S[292]);
-}
-if (J.T(J.Get(J.Get(input_128, N.pressed, ref S[293]), N.confirm, ref S[294]))) { _ = M_audio.sfx_20((Val)("ui"), 1d);
-if (J.Is1(out Val t37, J.GetK(J.Get(p_129, N.items, ref S[295]), J.Get(p_129, N.sel, ref S[296]))) && J.NN(out Val t38, J.Get(t37, N.act, ref S[297]))) { _ = J.CS(t38, t37); }
-if (J.T(J.Get(p_129, N.open, ref S[298]))) { _ = J.M(self48, N.drawPause, ref S[299]);
+_ = J.Set(__2("pause-items"), N.innerHTML, ref S[266], ((((J.N(a_113) > 0d) ? "<div class=\"pmore\">&hellip;</div>" : "") + J.S(J.M(J.M(J.M(J.M(J.Get(p_109, N.items, ref S[257]), N.slice, ref S[258], a_113, J.Add(a_113, (Val)(N_114))), N.map, ref S[259], J.F2((_47, it_124, j_125) => J.A(it_124, J.Add(a_113, j_125)))), N.map, ref S[260], J.F1((_48, p48_0) => { Val it_126 = J.At(p48_0, 0d);
+Val i_127 = J.At(p48_0, 1d);
+return (Val)(string.Concat(new string[] { "<div class=\"pitem ", (J.Eq(i_127, J.Get(p_109, N.sel, ref S[261])) ? "sel" : ""), "\">", J.S(J.M(it_126, N.label, ref S[262])), "</div>" })); })), N.join, ref S[263], ""))) + ((J.N(J.Add(a_113, (Val)(N_114))) < J.Len(J.Get(p_109, N.items, ref S[265]))) ? "<div class=\"pmore\">&hellip;</div>" : "")));
+Val pg_115 = __2("pause-page");
+_ = J.M(J.Get(pg_115, N.classList, ref S[267]), N.toggle, ref S[268], "hidden", !J.T(paged_110));
+_ = J.M(J.Get(J.Get(__2("pause-items"), N.parentElement, ref S[269]), N.classList, ref S[270]), N.toggle, ref S[271], "two", paged_110);
+if (J.T(paged_110)) { Val src_128 = (J.T(J.Get(cur_111, N.page, ref S[272])) ? cur_111 : J.M(J.Get(p_109, N.items, ref S[273]), N.find, ref S[274], J.F1((_49, it_130) => J.Get(it_130, N.page, ref S[275]))));
+Val key_129 = J.M(src_128, N.label, ref S[276]);
+if ((!J.Eq(J.Get(J.Get(pg_115, N.dataset, ref S[277]), N.k, ref S[278]), key_129) || J.T(J.Get(cur_111, N.live, ref S[279])))) { _ = J.Set(J.Get(pg_115, N.dataset, ref S[281]), N.k, ref S[282], key_129);
+_ = J.Set(pg_115, N.innerHTML, ref S[284], J.M(src_128, N.page, ref S[283]));
+_ = J.Set(pg_115, N.scrollTop, ref S[285], 0d);
 }
 }
 return default(Val);
-}), J.F1((self49, msg_131) => { Val e_132 = __2("err");
-_ = J.Set(e_132, N.textContent, ref S[300], msg_131);
-_ = J.M(J.Get(e_132, N.classList, ref S[301]), N.remove, ref S[302], "hidden");
+}), J.F1((self50, input_131) => { Val p_132 = J.Get(self50, N.pause, ref S[286]);
+Val pg_133 = __2("pause-page");
+if ((Math.Abs((J.T(out double t41, J.Gn(input_131, N.lookY, ref S[288])) ? t41 : 0d)) > 0.05d)) { _ = J.Set(pg_133, N.scrollTop, ref S[291], (J.Gn(pg_133, N.scrollTop, ref S[289]) + (J.Gn(input_131, N.lookY, ref S[290]) * 22d)));
+}
+if (J.T(J.Get(J.Get(input_131, N.pressed, ref S[292]), N.down, ref S[293]))) { _ = J.Set(p_132, N.sel, ref S[296], (J.N(J.Add(J.Get(p_132, N.sel, ref S[294]), (Val)(1d))) % J.Len(J.Get(p_132, N.items, ref S[295]))));
+_ = M_audio.sfx_20((Val)("ui"), 1d);
+_ = J.M(self50, N.drawPause, ref S[297]);
+}
+if (J.T(J.Get(J.Get(input_131, N.pressed, ref S[298]), N.up, ref S[299]))) { _ = J.Set(p_132, N.sel, ref S[303], ((J.N(J.Add(J.Get(p_132, N.sel, ref S[300]), (Val)(J.Len(J.Get(p_132, N.items, ref S[301]))))) - 1d) % J.Len(J.Get(p_132, N.items, ref S[302]))));
+_ = M_audio.sfx_20((Val)("ui"), 1d);
+_ = J.M(self50, N.drawPause, ref S[304]);
+}
+if (J.T(J.Get(J.Get(input_131, N.pressed, ref S[305]), N.confirm, ref S[306]))) { _ = M_audio.sfx_20((Val)("ui"), 1d);
+if (J.Is1(out Val t42, J.GetK(J.Get(p_132, N.items, ref S[307]), J.Get(p_132, N.sel, ref S[308]))) && J.NN(out Val t43, J.Get(t42, N.act, ref S[309]))) { _ = J.CS(t43, t42); }
+if (J.T(J.Get(p_132, N.open, ref S[310]))) { _ = J.M(self50, N.drawPause, ref S[311]);
+}
+}
+return default(Val);
+}), J.F1((self51, msg_134) => { Val e_135 = __2("err");
+_ = J.Set(e_135, N.textContent, ref S[312], msg_134);
+_ = J.M(J.Get(e_135, N.classList, ref S[313]), N.remove, ref S[314], "hidden");
 return default(Val);
 }));
 return default(Val);
 }
-public static Val __2(string id_18) => J.M(Lib.g_document, N.getElementById, ref S[303], id_18);
+public static Val __2(string id_18) => J.M(Lib.g_document, N.getElementById, ref S[315], id_18);
 public static string HEART_3(bool fill_19) => string.Concat("<svg viewBox=\"0 0 24 24\"><path d=\"M12 21s-7.5-4.9-9.6-9.4C.9 8.300 2.700 4.500 6.300 4.500c2.200 0 3.900 1.200 5.700 3.300 1.800-2.100 3.500-3.300 5.700-3.300 3.600 0 5.400 3.800 3.900 7.100C19.500 16.100 12 21 12 21z\" fill=\"", (fill_19 ? "#ff5a6e" : "rgba(20,24,40,.55)"), "\" stroke=\"#fff\" stroke-width=\"1.6\"/></svg>");
-public static Val shut_15() { _ = J.Set(dlg_16, N.active, ref S[304], false);
-_ = J.M(J.Get(__2("dialogue"), N.classList, ref S[305]), N.add, ref S[306], "hidden");
-Val f_20 = J.Get(dlg_16, N.onDone, ref S[307]);
-_ = J.Set(dlg_16, N.onDone, ref S[308], Val.Null);
+public static Val shut_15() { _ = J.Set(dlg_16, N.active, ref S[316], false);
+_ = J.M(J.Get(__2("dialogue"), N.classList, ref S[317]), N.add, ref S[318], "hidden");
+Val f_20 = J.Get(dlg_16, N.onDone, ref S[319]);
+_ = J.Set(dlg_16, N.onDone, ref S[320], Val.Null);
 if (J.T(f_20)) { _ = J.C(f_20);
 }
 return default(Val);

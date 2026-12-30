@@ -99,7 +99,7 @@ export class Cinder {
     let hit = false; const cs = this.cellsNear(pos.x, pos.z, r + 2.2).filter((c) => Math.abs(c.y - pos.y) < 4);
     for (const c of cs) { const was = c.cool > 0; c.cool = COOL_SECS; this.setCell(c); if (!was && Math.random() < 0.5) spawn(v3.set(c.x, c.y + 0.3, c.z), { x: 0, y: 2.5, z: 0 }, { color: 0xc8c8d0, life: 1, size: 0.6, drag: 0.6 }); hit = true; }
     if (cs.length) { this.lava.instanceMatrix.needsUpdate = true; this.lava.instanceColor.needsUpdate = true; sfx('burn', 0.6); this.G.hintOnce('lava', 'Water cools lava into stone you can walk on, but not for long. Fire melts it again.', 9); }
-    for (const v of this.vents) if (!v.capped && Math.hypot(v.pos.x - pos.x, v.pos.z - pos.z) < r + 3.2 && Math.abs(v.top.y - pos.y) < 6) { if (v.quench <= 0) { burst(v.top, { n: 40, color: 0xd8d8e0, speed: 5, life: 1.2, size: 0.7, up: 4 }); sfx('splash'); this.G.hintOnce('vent', 'The vent is cool for a moment. Plug it with a stone pillar before it heats up again.', 9); } v.quench = 7; hit = true; }
+    for (const v of this.vents) if (!v.capped && Math.hypot(v.pos.x - pos.x, v.pos.z - pos.z) < r + 3.2 && Math.abs(v.top.y - pos.y) < 6) { if (v.quench <= 0) { burst(v.top, { n: 40, color: 0xd8d8e0, speed: 5, life: 1.2, size: 0.7, up: 4 }); sfx('splash'); this.G.hintOnce('vent', 'The vent is cool for a moment. Hit it with water again before it heats up, and it will set hard.', 9); } if (v.quench > 0 && v.quench < 6.6) { this.cap(v, false); return true; } v.quench = 7; hit = true; }
     return hit;
   }
   fireAt(pos, r) {
@@ -108,16 +108,17 @@ export class Cinder {
     return hit;
   }
   targets(consider, wantFire, wantWater) {
-    for (const v of this.vents) if (!v.capped) { if (wantWater && v.quench <= 0) consider(v.top, 0.3); if (!wantFire && !wantWater && v.quench > 0) { const p = this.G.player.pos, d = Math.hypot(p.x - v.pos.x, p.z - v.pos.z) || 1; consider(v.pos.clone().set(v.pos.x + (p.x - v.pos.x) / d * 2, v.pos.y + 1, v.pos.z + (p.z - v.pos.z) / d * 2), 0.6); } } // Terra aims at the near lip of the cone, so it reaches from outside the moat
+    for (const v of this.vents) if (!v.capped) { if (wantWater) consider(v.top, v.quench > 0 ? 0.45 : 0.3); if (!wantFire && !wantWater && v.quench > 0) { const p = this.G.player.pos, d = Math.hypot(p.x - v.pos.x, p.z - v.pos.z) || 1; consider(v.pos.clone().set(v.pos.x + (p.x - v.pos.x) / d * 2, v.pos.y + 1, v.pos.z + (p.z - v.pos.z) / d * 2), 0.6); } } // Terra aims at the near lip of the cone, so it reaches from outside the moat
   }
   solidHit(p) { return this.vents.some((v) => !v.capped && v.top.distanceTo(p) < 1.4); }
 
+  goal() { const n = this.G.state.cinder.vents.filter(Boolean).length; return n < 3 ? `Choke the three vents that feed the furnace &nbsp; ${n} / 3` : 'Put the furnace out'; }
   cap(v, quiet) {
     const G = this.G; v.capped = true; v.plug.visible = true; v.glow.visible = false; v.throat.visible = false; v.puffs.forEach((p) => { p.visible = false; }); G.state.cinder.vents[v.i] = 1;
     const n = G.state.cinder.vents.filter(Boolean).length; this.heart.setProgress(n); if (quiet) return;
     sfx('terra'); sfx('brazier'); rumble(0.8, 0.6, 400); G.shake(0.5); burst(v.top, { n: 50, color: 0xffb070, speed: 7, life: 1, size: 0.6, up: 3 });
-    if (n < 3) { G.ui.banner('a vent is sealed', `${n} of 3`, 'The ash thins'); G.ui.objective(`Seal the three ash vents of Cinderglass &nbsp; ${n} / 3`, 9); }
-    else { G.ui.banner('the ash clears', 'The Glass Heart stirs', 'Go to the heart in the middle of the isle'); G.ui.objective('Wake the Glass Heart', 14); }
+    if (n < 3) { G.ui.banner('a vent is choked', `${n} of 3`, 'The furnace coughs'); G.ui.objective(this.goal(), 9); }
+    else { G.ui.banner('the vents are choked', 'The furnace is starving', 'Go and put it out'); G.ui.objective('Put the furnace out', 14); }
     G.save();
   }
 

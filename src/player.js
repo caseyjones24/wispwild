@@ -111,7 +111,7 @@ export class Player {
 
     // --- horizontal movement ---
     if (this.flingV > 0) this.flingV = this.grounded ? 0 : Math.max(0, this.flingV - dt * 0.6); // a liana's let-go keeps its speed for a while
-    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (G.glimRun || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) * (1 + (G.blades ? Math.min(1, Math.max(0, (this.sprintT || 0) - 1) / 1.5) * 0.25 : 0)) : this.sprint ? 1.2 : 1)) * (this.swimming ? 0.8 : this.wading ? 0.6 : 1) * (G.sandMul || 1);
+    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (G.glimRun || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) * (1 + (G.blades ? Math.min(1, Math.max(0, (this.sprintT || 0) - 1) / 1.5) * 0.25 : 0)) : this.sprint ? 1.2 : 1)) * (this.swimming ? 0.8 : this.wading ? 0.6 : 1) * (G.sandMul || 1) * (G.slowMul || 1);
     const maxSp = this.flingV > 0 && !this.grounded ? Math.max(maxSp0, this.flingV) : maxSp0;
     if (this.cannonT > 0 && !this.grounded) this.cannonT -= dt; // a catapult throw flies true: no steering until you land
     if (this.dodgeT <= 0 && !this.pound && !(this.cannonT > 0 && !this.grounded)) {

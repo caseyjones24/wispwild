@@ -119,18 +119,19 @@ export class Rime {
 
   restore() {
     const R = this.G.state.rime; this.fires.forEach((f, i) => { if (R.fires[i]) this.kindle(f, true); });
-    this.heart.setProgress(R.fires.filter(Boolean).length);
+    this.heart.setProgress(Math.min(this.G.flame?.due ? 2 : 3, R.fires.filter(Boolean).length));
   }
 
   interact(pl) {
     if (this.G.level !== 'rime') return null;
-    for (const f of this.fires) if (!f.lit && Math.hypot(f.pos.x - pl.x, f.pos.z - pl.z) < 4 && Math.abs(f.pos.y - pl.y) < 3) return { html: '<span class="btn x">X</span> Kindle the watchfire', act: () => this.kindle(f, false) };
+    for (const f of this.fires) if (!f.lit && !this.G.flame?.on && Math.hypot(f.pos.x - pl.x, f.pos.z - pl.z) < 4 && Math.abs(f.pos.y - pl.y) < 3) return { html: '<span class="btn x">X</span> Kindle the watchfire', act: () => this.kindle(f, false) };
     return null;
   }
   kindle(f, quiet) {
-    const G = this.G; f.light(G, true); if (quiet) { f.grow = 1; } else f.grow = 0; G.state.rime.fires[f.id] = 1; const n = G.state.rime.fires.filter(Boolean).length; this.heart.setProgress(n); if (quiet) return;
+    const G = this.G; f.light(G, true); if (quiet) { f.grow = 1; } else f.grow = 0; G.state.rime.fires[f.id] = 1; const n = G.state.rime.fires.filter(Boolean).length; const run = this.G.flame?.due; this.heart.setProgress(run ? 2 : n); if (quiet) return;
     sfx('brazier'); sfx('wisp'); rumble(0.7, 0.6, 400); burst(f.top, { n: 70, color: 0xffb060, speed: 9, life: 1.4, size: 0.6, up: 4 }); this.warmth = 1;
     if (n < 3) { G.ui.banner('a watchfire burns', `${n} of 3`, 'Its warmth reaches a long way'); G.ui.objective(`Light the three watchfires of Rimehollow &nbsp; ${n} / 3`, 9); }
+    else if (run) G.flame.asked();
     else { G.ui.banner('all three burn', 'The Rime Heart stirs', 'Go to the heart in the middle of the isle'); G.ui.objective('Wake the Rime Heart', 14); }
     G.save();
   }
@@ -197,7 +198,7 @@ export class Rime {
     for (const f of this.fires) f.beacon.visible = !f.lit;
 
     // the blizzard: in pulses it streams south across the north field; the stones give shelter
-    const t = G.time % GUST.period, F = this.field, p = pl.pos, inField = p.x > F.x0 && p.x < F.x1 && p.z > F.z0 && p.z < F.z1 && !awake;
+    const t = G.time % GUST.period, F = this.field, p = pl.pos, inField = p.x > F.x0 && p.x < F.x1 && p.z > F.z0 && p.z < F.z1 && !awake && !G.flame?.due; // (flamerun.js brings its own wind, from the south)
     const wasGust = this.gusting; this.gusting = inField && t < GUST.on;
     if (this.gusting && !wasGust) { sfx('glide'); G.hintOnce('rime-blizzard', 'The blizzard comes in gusts. Shelter behind the stones until it passes.', 9); }
     const sheltered = this.stones.some((s) => Math.abs(s.x - p.x) < s.w && p.z - s.z > 0.5 && p.z - s.z < 5.5);

@@ -81,11 +81,11 @@ return J.O(L3, q_49, m_60, am_58);
 })));
 _ = J.Set(self, N.mapPos, ref S[41], J.F1((_5, id_63) => { if (J.Eq(id_63, (Val)("sun"))) { return (Val)new Three.Vector2(0d, 0d);
 }
-Val w_64 = J.M(M_voyage.WORLDS_16, N.find, ref S[35], J.F1((_6, x_65) => (Val)(J.Eq(J.Get(x_65, N.id, ref S[36]), id_63))));
+Val w_64 = J.M(M_voyage.WORLDS_17, N.find, ref S[35], J.F1((_6, x_65) => (Val)(J.Eq(J.Get(x_65, N.id, ref S[36]), id_63))));
 return (Val)new Three.Vector2((Lib.Cos(J.N(J.Get(w_64, N.a, ref S[37]))) * J.Gn(w_64, N.r, ref S[38])), (Lib.Sin(J.N(J.Get(w_64, N.a, ref S[39]))) * J.Gn(w_64, N.r, ref S[40])));
 }));
 glowTex_44 = radial_17(J.A(J.A(0d, "rgba(255,255,255,0.8)"), J.A(0.35d, "rgba(255,255,255,0.25)"), J.A(1d, "rgba(255,255,255,0)")), 128d);
-_ = J.Set(self, N.planets, ref S[64], J.M(M_voyage.WORLDS_16, N.map, ref S[42], J.F2((_7, w_66, i_67) => { Val g_68 = (Val)new Three.Group();
+_ = J.Set(self, N.planets, ref S[64], J.M(M_voyage.WORLDS_17, N.map, ref S[42], J.F2((_7, w_66, i_67) => { Val g_68 = (Val)new Three.Group();
 _ = J.Set(J.Get(g_68, N.userData, ref S[44]), N.global, ref S[45], true);
 _ = J.M(scene_38, N.add, ref S[46], g_68);
 Val mat_69 = (Val)new Three.MeshLambertMaterial(J.O(L4, J.Get(w_66, N.col, ref S[47]), 0d, false, false));
@@ -197,7 +197,7 @@ Val fog_123 = J.Get(J.Get(J.Get(G_119, N.scene, ref S[139]), N.fog, ref S[140]),
 { Arr t19 = J.It(J.Get(self, N.ring, ref S[142])); for (int it19 = 0; it19 < t19.n; it19++) { Val m_134 = t19.a[it19];
 { _ = J.M(J.M(J.Get(J.Get(m_134, N.material, ref S[143]), N.color, ref S[144]), N.copy, ref S[145], fog_123), N.multiplyScalar, ref S[146], (J.N(J.Get(J.Get(m_134, N.userData, ref S[147]), N.k, ref S[148])) * (J.Eq(wid_122, (Val)("storm")) ? 1.35d : 1d)));
 } } }
-Val here_124 = J.M(self, N.mapPos, ref S[149], (J.Eq(wid_122, (Val)("sun")) ? (Val)("sun") : (J.T(J.M(M_voyage.WORLDS_16, N.some, ref S[150], J.F1((_14, w_135) => (Val)(J.Eq(J.Get(w_135, N.id, ref S[151]), wid_122))))) ? wid_122 : (Val)("wisp"))));
+Val here_124 = J.M(self, N.mapPos, ref S[149], (J.Eq(wid_122, (Val)("sun")) ? (Val)("sun") : (J.T(J.M(M_voyage.WORLDS_17, N.some, ref S[150], J.F1((_14, w_135) => (Val)(J.Eq(J.Get(w_135, N.id, ref S[151]), wid_122))))) ? wid_122 : (Val)("wisp"))));
 double bs_125 = Lib.Atan2((-J.Yn(here_124, ref S[152])), (-J.Xn(here_124, ref S[153])));
 double dSun_126 = Lib.Max(J.N(J.M(here_124, N.length, ref S[154])), 10d);
 double lit_127 = ((J.T(J.Get(s_120, N.sunEnd, ref S[155])) || J.T((J.NN(out Val t20, J.Get(s_120, N.sun, ref S[156])) ? J.Get(t20, N.given, ref S[157]) : default(Val)))) ? 1d : (J.T((J.NN(out Val t21, J.Get(G_119, N.opening, ref S[158])) ? J.Get(t21, N.day, ref S[159]) : default(Val))) ? (0.22d + (0.7d * J.N(J.Get(J.Get(G_119, N.opening, ref S[160]), N.day, ref S[161])))) : (0.22d + (0.42d * Lib.Min(1d, (J.N((J.T(out Val t22, (J.NN(out Val t23, J.Get(G_119, N.missions, ref S[162])) && J.NN(out Val t24, J.Get(t23, N.count, ref S[163])) ? J.CS(t24, t23) : default(Val))) ? t22 : (Val)(0d))) / 14d))))));

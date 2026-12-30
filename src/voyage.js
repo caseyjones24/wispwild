@@ -2,7 +2,7 @@
 // Duskmoor has found Cinderglass, Sable points you to it. Take the helm and a map of the sky opens: a sun, the worlds
 // that circle it, and the ones nobody has found yet. Pick a world and the ship carries you there.
 import * as THREE from 'three';
-import { groundAt, ISLANDS, CINDER_ISLES, SOLO } from './world.js';
+import { groundAt, CINDER, ISLANDS, CINDER_ISLES, SOLO } from './world.js';
 import { patchLit } from './shaders.js';
 import { glowSprite } from './fx.js';
 import { sfx } from './audio.js';
@@ -86,7 +86,7 @@ export class Voyage {
   constructor(G) {
     this.G = G; this.ship = buildShip(); this.ship.visible = false; G.scene.add(this.ship);
     this.deck = [-4.5, -1.5, 1.5, 4.5].map(() => ({ x: 0, z: 0, r: 2.9, top: 0, bottom: -1, solid: true, mesh: this.ship })); G.platforms.push(...this.deck);
-    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1), sun: this.mooring('sun', 0, 1), bloom: this.mooring('bloom', 0, 1), moon: this.mooring('moon', 0, 1), dune: this.mooring('dune', 0, 1), storm: this.mooring('storm', 0, 1), prism: this.mooring('prism', 0, 1), echo: this.mooring('echo', 0, 1), cap: this.mooring('cap', 0, 1), bub: this.mooring('bub', 0, 1), tee: this.mooring('tee', 0, 1), roll: this.mooring('roll', 0, 1), ring: this.mooring('ring', 0, 1), year: this.mooring('year', 0, 1), tind: this.mooring('tind', 0, 1), weir: this.mooring('weir', 0, 1), wool: this.mooring('wool', 0, 1), trun: this.mooring('trun', 0, 1), lode: this.mooring('lode', 0, 1), slip: this.mooring('slip', 0, 1), sway: this.mooring('sway', 0, 1), span: this.mooring('span', 0, 1), mum: this.mooring('mum', 0, 1), gliss: this.mooring('gliss', 0, 1) };
+    this.plank = []; this.moors = { home: this.mooring('home', -0.954, -0.3), cinder: this.mooring('cinder', 0, 1), cstreet: { id: 'cstreet', shore: new THREE.Vector3(CINDER.x, 3.02, CINDER.z + 323.6), c: new THREE.Vector3(CINDER.x, 3.35, CINDER.z + 329.4), yaw: Math.PI / 2, dir: new THREE.Vector3(0, 0, 1) }, rime: this.mooring('rime', -0.5, 0.866), clock: this.mooring('clock', 0.5, 0.866), tide: this.mooring('tide', 0, 1), sun: this.mooring('sun', 0, 1), bloom: this.mooring('bloom', 0, 1), moon: this.mooring('moon', 0, 1), dune: this.mooring('dune', 0, 1), storm: this.mooring('storm', 0, 1), prism: this.mooring('prism', 0, 1), echo: this.mooring('echo', 0, 1), cap: this.mooring('cap', 0, 1), bub: this.mooring('bub', 0, 1), tee: this.mooring('tee', 0, 1), roll: this.mooring('roll', 0, 1), ring: this.mooring('ring', 0, 1), year: this.mooring('year', 0, 1), tind: this.mooring('tind', 0, 1), weir: this.mooring('weir', 0, 1), wool: this.mooring('wool', 0, 1), trun: this.mooring('trun', 0, 1), lode: this.mooring('lode', 0, 1), slip: this.mooring('slip', 0, 1), sway: this.mooring('sway', 0, 1), span: this.mooring('span', 0, 1), mum: this.mooring('mum', 0, 1), gliss: this.mooring('gliss', 0, 1) };
     const pm = new THREE.MeshLambertMaterial({ color: 0x8a6444 }); this.planks = new THREE.Group(); G.scene.add(this.planks); this.plankMat = patchLit(pm);
     this.map = null; this.t = 0; this.travel = null;
   }
@@ -99,7 +99,7 @@ export class Voyage {
     return { id, shore, c, yaw: Math.atan2(dx, dz) + Math.PI / 2, dir: new THREE.Vector3(dx, 0, dz) };
   }
   moorAt(id) {
-    const m = this.moors[id], s = this.ship; s.position.copy(m.c); s.rotation.y = m.yaw; s.userData.level = levelFor(id); s.updateMatrixWorld(true);
+    const m = this.moors[id], s = this.ship; s.position.copy(m.c); s.rotation.y = m.yaw; s.userData.level = levelFor(id === 'cstreet' ? 'cinder' : id); s.updateMatrixWorld(true);
     this.deck.forEach((d, k) => { v3.set(0, 0, [-4.5, -1.5, 1.5, 4.5][k]).applyQuaternion(s.quaternion).add(s.position); Object.assign(d, { x: v3.x, z: v3.z, top: m.c.y, bottom: m.c.y - 1 }); });
     // gangplank: a row of small platforms from the shore to the deck
     for (const p of this.plank) { const i = this.G.platforms.indexOf(p); if (i >= 0) this.G.platforms.splice(i, 1); } this.plank = []; this.planks.clear();
@@ -113,6 +113,7 @@ export class Voyage {
     if (!quiet) { sfx('heart'); this.G.ui.objective('Orrin\'s ship is waiting for you, off the west cliff of Lantern Rest', 14); }
   }
   restore() { const s = this.G.state; if (s.ship) this.reveal(true); else { this.planks.visible = false; this.deck.forEach((d) => { d.top = -1e4; d.bottom = -1e4 - 1; }); } }
+  deckAt(x, z) { return new THREE.Vector3(x, 0.02, z).applyQuaternion(this.ship.quaternion).add(this.ship.position); }
   helmPos() { return this.ship.userData.helm.getWorldPosition(v3).clone(); }
 
   interact(pl) {
@@ -181,16 +182,18 @@ export class Voyage {
     const G = this.G, s = this.ship; if (s.visible) { const u = s.userData; u.prop.rotation.z += dt * (this.travel ? 14 : 2); s.position.y = this.moors[this.at].c.y + Math.sin(G.time * 1.1) * 0.06; u.beacon.scale.setScalar(2 + Math.sin(G.time * 3) * 0.3); }
     const tr = this.travel; if (!tr) return; const pl = G.player;
     if (tr.wait) { if (!tr.wait.done) return; tr.wait = null; } // the loading screen is up
-    tr.t += dt; if (tr.t > 1.4 && !tr.built) { tr.built = true; tr.wait = G.loadWorld(tr.w.home, tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name); if (tr.wait) return; }
+    tr.t += dt; if (tr.t > 1.4 && !tr.built) { tr.built = true; tr.wait = G.loadWorld(tr.w.home, tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name); const l = G.cold.letter(tr.w); if (l && (!G.simmed || G.readLetters)) { tr.letter = 0.8; G.ui.letter(tr.w.name, l.over, l.text); } if (tr.wait) return; }
+    if (tr.moved && tr.letter) { // nobody goes ashore until the letter is read
+      if (tr.letter > 0) { tr.letter -= dt; if (tr.letter <= 0) { tr.letter = -1; G.ui.letterDone(); } return; } const i = G.input; if (!(i.pressed.jump || i.pressed.confirm || i.pressed.interact)) return; tr.letter = 0; i.pressed.jump = false; sfx('talk'); }
     if (tr.moved && !tr.shown) { tr.shown = true; G.ui.sail(null); G.ui.fadeTo(0, 1.6); }
     if (tr.built && !tr.moved) { // in the dark: the ship crosses the sky
-      tr.moved = true; const dest = tr.w.home; this.moorAt(dest); const h = this.helmPos(); pl.teleport(h.clone().add(v3.set(0, 0.2, 0)).addScaledVector(this.moors[dest].dir, -0.01), this.ship.rotation.y); pl.lastSafe.copy(this.moors[dest].shore);
-      G.region = dest; showLevel(G, levelFor(dest)); G.snapCamera(); tr.wait = G.paintWorld();
+      tr.moved = true; const dest = G.cold.berth(tr.w); this.moorAt(dest); const h = this.helmPos(); pl.teleport(h.clone().add(v3.set(0, 0.2, 0)).addScaledVector(this.moors[dest].dir, -0.01), this.ship.rotation.y); pl.lastSafe.copy(this.moors[dest].shore);
+      G.region = tr.w.home; showLevel(G, levelFor(tr.w.home)); G.snapCamera(); tr.wait = G.paintWorld();
     }
     if (tr.t > 2.4) {
       this.travel = null; pl.frozen = false; G.state.checkpoint = tr.w.home; const L = lookOf(levelFor(tr.w.home));
       G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
-      if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective('Seal the three ash vents of Cinderglass &nbsp; 0 / 3', 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
+      if (G.cold.arrive(tr.w)) return; if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective(G.cinder.goal(), 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
       if (tr.w.id === 'clock' && !G.state.seen.clock) { G.state.seen.clock = 1; G.ui.objective('Wind the three clocks of Clockroot &nbsp; 0 / 3', 14); G.ui.hint('Wind turns the old gears here, and the gears drive the machines. They only run while the gear spins.', 13); }
       if (tr.w.id === 'gliss' && !G.state.seen.gliss) { G.state.seen.gliss = 1; G.ui.objective('Light the three frost lanterns of Glissmere &nbsp; 0 / 3', 14); G.ui.hint('A frozen mere, and blocks of ice that slide until something stops them. A gust shoves one; Tide freezes open water for a while; Ember melts snow and cracked ice; Terra raises a stud from the lake bed.', 16); }
       if (tr.w.id === 'mum' && !G.state.seen.mum) { G.state.seen.mum = 1; G.ui.objective('Light the three stage lanterns of Mummerfold &nbsp; 0 / 3', 14); G.ui.hint('A green hill of players\' yards, where bronze mummers stand asleep. Ember wakes one and it copies your every step; Tide puts it back to sleep. Only a mummer is heavy enough to press a plate.', 16); }
