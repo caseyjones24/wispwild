@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => window.__G && window.__G.ready, null, { timeout: 60000 });
   const press = async (i, ms = 700) => { await p.evaluate((i) => { __pad.buttons[i] = { pressed: true, value: 1 }; }, i); await p.waitForTimeout(ms); await p.evaluate((i) => { __pad.buttons[i] = { pressed: false, value: 0 }; }, i); await p.waitForTimeout(500); };
   console.log('mode before', await p.evaluate(() => __G.mode));
+  await p.evaluate(() => { __G.state.road.said.dawn = 1; }); // past the opening scene, which opentest.js plays: straight to walking about
   await press(0);
   console.log('mode after A', await p.evaluate(() => __G.mode));
   const a = await p.evaluate(() => [__G.player.pos.x, __G.player.pos.z]);
