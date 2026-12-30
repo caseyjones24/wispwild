@@ -190,8 +190,8 @@ export class Giant {
   next() { return this.carry ? { t: 'Slam the piece into a hole in the shell', at: this.holes.find((h) => !h.on)?.p, lv: 'shell' } : { t: 'Fill her hands, then take a piece from her crown', at: this.c, lv: 'shell' }; }
   restore() {}
   update(dt) {
-    const G = this.G, pl = G.player, p = pl.pos; if (!this.here || G.dawn.hush) { if (this.live) { this.live = false; for (const a of this.arms) a.release(true); this.piece.visible = false; this.mark.visible = false; for (const r of this.rings) G.scene.remove(r.m); this.rings.length = 0; } return; }
-    if (!this.live) this.start(); this.t += dt; G.camOut = 6; const held = this.arms.find((a) => a.held);
+    const G = this.G, pl = G.player, p = pl.pos; if (!this.here || G.dawn.hush) { if (this.live) { this.live = false; G.camOut = 0; for (const a of this.arms) a.release(true); this.piece.visible = false; this.mark.visible = false; for (const r of this.rings) G.scene.remove(r.m); this.rings.length = 0; } return; }
+    if (!this.live) this.start(); this.t += dt; G.camOut = 8; const held = this.arms.find((a) => a.held); if (!held && p.y < this.c.y + 6) G.camUp = 4.6; /* on the ground the view tips up, so that you see her face over you */
     if (this.wonT !== undefined && G.dawn.on) { this.wonT += dt; if (this.wonT > 2.6) { this.wonT = undefined; G.dawn.begin(4); return; } }
     else if (this.wonT !== undefined) { this.wonT += dt; if (this.wonT > 5) { this.wonT = undefined; this.S.n = 0; this.S.gone = []; G.save(); this.start(); return; } } // a test room for now: it begins again
     else if (!this.calm && !held && !this.arms.some((a) => ['rise', 'fall', 'wind', 'sweep', 'reach', 'snap', 'hold'].includes(a.mode)) && (this.gap -= dt * (this.carry || this.drop ? 0.55 : 1)) <= 0 && !(this.reel > 0.6)) this.strike();

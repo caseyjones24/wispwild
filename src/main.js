@@ -322,7 +322,8 @@ function updateCamera(dt, snap = false) {
     const need = g > -1e8 ? Math.max(0, g + 1.1 - camPos.y) : 0; if (snap || cam.hill === undefined) cam.hill = need; cam.hill = soft(cam.hill, need, 2, 7); camPos.y += Math.max(cam.hill, need - 0.7); }
   G.camPos = camPos; G.camDist = camPos.distanceTo(cam.target);
   if (G.shakeAmt > 0) { camPos.x += (Math.random() - 0.5) * G.shakeAmt; camPos.y += (Math.random() - 0.5) * G.shakeAmt; G.shakeAmt = Math.max(0, G.shakeAmt - dt * 1.6); }
-  camera.position.copy(camPos); camera.lookAt(cam.target.x, cam.target.y + up * up * 11, cam.target.z); // aim high when looking up
+  cam.tall = (cam.tall || 0) + ((G.camUp || 0) - (cam.tall || 0)) * Math.min(1, dt * 1.5); G.camUp = 0; // asked for again every frame by whatever is that tall
+  camera.position.copy(camPos); camera.lookAt(cam.target.x, cam.target.y + up * up * 11 + cam.tall * (1 - up) * Math.max(0, 1 - Math.max(0, cam.pitch - 0.3) * 2), cam.target.z); // aim high when looking up
   sky.position.copy(camera.position); cloudSea.position.x = camera.position.x; cloudSea.position.z = camera.position.z; // the cloud sea is endless: it follows you to other worlds
   G.backdrop?.update(dt);
 }
@@ -664,7 +665,7 @@ function updateLook(dt) {
 // ---------- main update ----------
 function update(dt) {
   if (G.stopT > 0) { G.stopT -= dt; dt *= 0.08; } else if (G.slowT > 0) { G.slowT -= dt; dt *= 0.35; } G.gloomRest = Math.max(0, G.gloomRest - dt); if (G.gloomTurn?.dead) G.gloomTurn = null;
-  G.time += dt; U.uTime.value = G.time; if (G.mode === 'play' && !ui.pause.open) G.state.playSecs = (G.state.playSecs || 0) + dt;
+  G.time += dt; U.uTime.value = G.time; idle = input.moveX || input.moveY || input.lookX || input.lookY || input.mouseDX || input.mouseDY || input.anyPressed ? 0 : idle + dt; if (G.mode === 'play' && !ui.pause.open && idle < 60) /* put down the controller and the clock stops */ G.state.playSecs = (G.state.playSecs || 0) + dt;
   const pl = G.player, s = G.state;
   if (G.mode === 'title') {
     G.dtLast = dt; cam.yaw += dt * 0.07; pl.update(dt, { moveX: 0, moveY: 0, pressed: {}, held: {} }, cam.yaw, G); G.camView = titleView(G.time); if (vista) vista.update(dt);
@@ -754,6 +755,7 @@ const HOME_ORRIN = [['Sable had a hat waiting for me when I got home. It\'s been
 function goHome() { // Orrin, back where they belong
   if (!G.state.sunEnd || G.orrin) return; G.orrin = new Keeper('orrin', P('home', -4.6, 1.6), scene); G.orrin.model.userData.level = 'home'; placeNew(G.orrin.model); }
 function placeName(id) { return LOOK[id] && !ISLE[id] && id !== 'home' && id !== 'keep' ? LOOK[id].name : id === 'home' || !ISLE[id] ? 'Lantern Rest' : ISLE[id].name; }
+let idle = 0;
 function playTime() { const m = Math.round((G.state.playSecs || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; }
 function journeyPage() { // where you are in the story, isle by isle
   const s = G.state, nx = G.atlas.next(), W = { wisp: 'Wispwild', cinder: 'Cinderglass', ...Object.fromEntries(SOLO.map((w) => [w, ISLE[w].name])) };
@@ -813,7 +815,7 @@ function titleView(t) { // close by, drifting to and fro in front of you, with y
 function saveLine(s = G.state) {
   const hearts = Object.values(ISLE).filter((i) => s[i.flag]).length, worlds = 1 + ['cinder', ...SOLO].filter((w) => s.wonders?.[w]).length;
   const m = Math.round((s.playSecs || 0) / 60), time = m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
-  const at = s.checkpoint === 'home' || !ISLE[s.checkpoint] ? 'Lantern Rest' : ISLE[s.checkpoint].name;
+  const at = placeName(levelFor(s.checkpoint));
   return [at, hearts ? `${hearts} heart${hearts > 1 ? 's' : ''} awake` : null, worlds > 1 ? `${worlds} worlds` : null, time].filter(Boolean).join(' &nbsp;&middot;&nbsp; ');
 }
 const ASK = { saves: 'your saves', new: 'all three saves are used: which should the new journey replace?', erase: 'which save should go?' };
