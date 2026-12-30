@@ -16,7 +16,7 @@ const TINT = { down: [168, 206, 96], holl: [122, 128, 188], fair: [226, 150, 140
 const ROAD_TINT = [150, 200, 226];
 const LABEL = { down: 'The Long Downs', holl: 'Hollin End', fair: 'Morrow Fair', reed: 'The Lantern Sea', wick: 'Highwick', home: 'Lantern Rest', keep: 'Hall of Worlds' };
 // what you do with the three lamps of each isle, in a few words
-const TASK = { main: 'Take the piece of the sun from the tower', mist: 'Wake the last water', gale: 'Ring the great bell', dusk: 'Break the dark dome', cinder: 'Seal the ash vents', cspout: 'Light the forges',
+const TASK = { main: 'Take the piece of the sun from the tower', mist: 'Get the piece out of the spring', gale: 'Shake the piece out of the great bell', dusk: 'Break the dark dome', cinder: 'Seal the ash vents', cspout: 'Light the forges',
   craft: 'Ring the glass bells', chollow: 'Douse the ember nests', rime: 'Light the watchfires', clock: 'Wind the clocks', tide: 'Sound the conch shrines', bloom: 'Open the sunflowers', moon: 'Light the moon beacons', dune: 'Wake the sundials', storm: 'Strike the lightning rods', prism: 'Light the prism lamps', echo: 'Light the echo lamps', cap: 'Light the glowcaps', bub: 'Light the pearl lamps', tee: 'Light the brass lamps', roll: 'Ring the gongs', ring: 'Light the beacons', year: 'Light the beacons', tind: 'Light the beacons', weir: 'Light the beacons', wool: 'Fill the folds', trun: 'Light the beacons', lode: 'Light the beacons', slip: 'Light the kilns', span: 'Light the beacons', mum: 'Light the stage lanterns', gliss: 'Light the frost lanterns', sway: 'Light the lanterns' };
 const MAIN = ['chim', 'boats', 'voice', 'juniper', 'lamps', 'heart', 'climb', 'hush', 'core', 'give', 'torches', 'wheels', 'top', 'go'];
 const ISLET = { spire: 'spire', forge: 'cforge', vault: 'rvault', tower: 'ctower', grotto: 'tgrotto', thornkeep: 'bkeep', pyramid: 'dpyr', stormtower: 'stower', kaleido: 'pkal', sporeway: 'cspore', bell: 'bbell', scalehouse: 'tscale', mill: 'rmill', gyre: 'rgyre', alm: 'yalm', gran: 'tgran', wstair: 'wstair', barn: 'wbarn', round: 'tround', lstar: 'lstar', skiln: 'skiln', oak: 'shoak', spin: 'sspin', play: 'mplay', rlight: 'glight' };
@@ -53,7 +53,7 @@ export class Atlas {
     const gd = G.guardians?.all.find((g) => g.isle === level); if (gd) row('guard', s[I[level].flag] || gd.dead ? `Defeat ${gd.name}` : `Or call out ${gd.name}`, gd.dead ? 1 : 0); if (G.story && s[I[level]?.flag] && PAGES[level]) row('page', 'Read the page by the heartstone', G.story.S.pages[level] ? 1 : 0);
     if (level === 'dusk' && !G.glim.taken) row('lights', 'Lights with you', Math.min(100, G.glim.n), 100);
     if (level === 'mist' && s.heart2) row('go:reed', 'Find where the fish came from', s.reed?.met ? 1 : 0);
-    if (level === 'gale' && s.heart4) row('go:down', 'Find out who is not answering', s.down?.met ? 1 : 0);
+    if (level === 'gale' && s.heart4) row('go:down', 'Find out who\'s calling from the hills', s.down?.met ? 1 : 0);
     if (level === 'dusk' && s.heart5) row('go:holl', 'Take the road south', s.holl?.met ? 1 : 0);
     if (level === 'hush' && s.heart3) row('go:fair', 'Follow the music', s.fair?.met ? 1 : 0);
     if (level === 'main' && s.heart) row('go:wick', 'Fly the old balloon', s.wick?.met ? 1 : 0);

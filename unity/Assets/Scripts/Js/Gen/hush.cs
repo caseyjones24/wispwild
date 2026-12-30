@@ -115,7 +115,7 @@ return q_34;
 mat_29 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L0, true, Three.DoubleSide)));
 Val h_30 = M_world.P_147((Val)("hush"), 0d, 0d, 0d);
 Val ring_31(double n_35, double r_36, double a0_37, double a1_38, double y0_39, double y1_40, Val c_41) => Lib.Array_from(J.O(L1, n_35), J.F2((_4, __42, i_43) => { double a_44 = (((a0_37 + (((a1_38 - a0_37) * J.N(i_43)) / (n_35 - 1d))) * Math.PI) / 180d);
-return M_peal.makeBell_23(J.Get(G_27, N.scene, ref S[42]), mat_29, (Val)new Three.Vector3((J.Xn(c_41, ref S[43]) + (Lib.Cos(a_44) * r_36)), (y0_39 + (((y1_40 - y0_39) * J.N(i_43)) / (n_35 - 1d))), (J.Zn(c_41, ref S[44]) + (Lib.Sin(a_44) * r_36))), i_43, (Val)(""), (Val)(0d));
+return M_peal.makeBell_24(J.Get(G_27, N.scene, ref S[42]), mat_29, (Val)new Three.Vector3((J.Xn(c_41, ref S[43]) + (Lib.Cos(a_44) * r_36)), (y0_39 + (((y1_40 - y0_39) * J.N(i_43)) / (n_35 - 1d))), (J.Zn(c_41, ref S[44]) + (Lib.Sin(a_44) * r_36))), i_43, (Val)(""), (Val)(0d));
 }));
 _ = J.Set(self, N.climb, ref S[48], J.O(L2, ring_31(7d, 35d, 196d, 330d, (J.Yn(h_30, ref S[45]) + 9d), (J.Yn(J.Get(self, N.@base, ref S[46]), ref S[47]) + 7d), h_30), Val.Null));
 _ = J.Set(self, N.sky, ref S[56], J.O(L3, ring_31(10d, 19d, 0d, (360d * 0.9d), (J.Yn(J.Get(self, N.@base, ref S[49]), ref S[50]) + 8d), (J.Yn(J.Get(self, N.@base, ref S[51]), ref S[52]) + 17d), J.Get(self, N.@base, ref S[53])), J.O(L4, true, J.Get(self, N.pos, ref S[54]), 0d), J.F1((_5, n_45) => J.M(self, N.rung, ref S[55], n_45))));

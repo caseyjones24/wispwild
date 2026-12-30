@@ -974,7 +974,7 @@ if (((J.T(J.Get(n_317, N.lit, ref S[1623])) && !J.T(J.Get(J.Get(self, N.said, re
 { Arr t98 = J.It(CAME_33); for (int it98 = 0; it98 < t98.n; it98++) { Val id_326 = J.At(t98.a[it98], 0d);
 Val x_327 = J.At(t98.a[it98], 1d);
 Val z_328 = J.At(t98.a[it98], 2d);
-{ Val a_329 = J.New((Val)M_kin.Actor_21, id_326, at_27((Val)(((J.Xn(J.Get(M_world.HOLL_124, N.well, ref S[1629]), ref S[1630]) + 0.9d) + (J.N(x_327) * 1.3d))), (Val)(((J.Zn(J.Get(M_world.HOLL_124, N.well, ref S[1631]), ref S[1632]) - 5d) - (J.N(z_328) * 1.1d))), 0d), J.Get(G_314, N.scene, ref S[1633]), "holl");
+{ Val a_329 = J.New((Val)M_kin.Actor_20, id_326, at_27((Val)(((J.Xn(J.Get(M_world.HOLL_124, N.well, ref S[1629]), ref S[1630]) + 0.9d) + (J.N(x_327) * 1.3d))), (Val)(((J.Zn(J.Get(M_world.HOLL_124, N.well, ref S[1631]), ref S[1632]) - 5d) - (J.N(z_328) * 1.1d))), 0d), J.Get(G_314, N.scene, ref S[1633]), "holl");
 _ = J.M(a_329, N.stand, ref S[1634]);
 _ = J.M(M_world.colliders_154, N.splice, ref S[1635], J.M(M_world.colliders_154, N.indexOf, ref S[1636], J.Get(a_329, N.col, ref S[1637])), 1d);
 _ = J.Set(a_329, N.col, ref S[1638], Val.Null);

@@ -81,7 +81,7 @@ return default(Val);
 }
 public static Val Land_6_people(Val self, Val spots_13) { _ = J.Set(self, N.spot, ref S[42], spots_13);
 { Arr t7 = J.Walk(spots_13); for (int it7 = 0; it7 < t7.n; it7++) { string id_14 = J.S(t7.a[it7]);
-{ Val a_15 = J.SetK(J.Get(self, N.a, ref S[47]), id_14, J.New((Val)M_kin.Actor_21, id_14, J.GetK(spots_13, id_14), J.Get(J.Get(self, N.G, ref S[44]), N.scene, ref S[45]), J.Get(self, N.lv, ref S[46])));
+{ Val a_15 = J.SetK(J.Get(self, N.a, ref S[47]), id_14, J.New((Val)M_kin.Actor_20, id_14, J.GetK(spots_13, id_14), J.Get(J.Get(self, N.G, ref S[44]), N.scene, ref S[45]), J.Get(self, N.lv, ref S[46])));
 _ = J.M(a_15, N.stand, ref S[48]);
 } } }
 return default(Val);

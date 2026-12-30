@@ -30,7 +30,7 @@ export const CLUES = {
   'b:main-lantern': ['The Great Ember Tree has a flower right at the top. Those paper lanterns might be stronger than they look.', 'Stand on a sky lantern and light it. It\'ll float you up to the top of the tree.'],
   mist: {
     'wisp:tide': ['I think there\'s a water wisp down by the shore. They like to be near a splash.', 'Follow the deep blue beam, then press X beside the wisp.'],
-    lamps: ['There\'s a big tank of water at the top, and wooden channels running all the way up to it. Water only runs downhill, unless it\'s your water.', 'Cast Tide in a channel and jump on the wave. Ride it up, jump over the gaps, and burn the thorns in your way. Do that until you\'re at the top.'],
+    lamps: ['The piece is jammed in the spring at the very top, and there are wooden slides running all the way up to it. Water only runs downhill, unless it\'s your water.', 'Cast Tide in a slide and jump on the wave. Ride it up, jump over the gaps, and burn the thorns in your way. At the top, cast Tide on the piece.'],
     'go:reed': ['Those fish swam in from somewhere. There\'s a whole sea east of here.', 'Take the wind road off the east side of Mistmere. Glide from one gust to the next.'],
     fish: ['The best fish don\'t come up for just any splash. Try the deep water, and be patient with your aim, not with waiting.', 'Splash the lake from the pier with Tide, and when a fish jumps, catch it with a gust.'],
     chief: ['It hides down in the reeds. The mud doesn\'t slow it down at all, so be ready.', ANY.chief[1]],
@@ -41,7 +41,7 @@ export const CLUES = {
   'b:mist-grove': ['There\'s a big old tree with little sprouts around it. They look thirsty to me.', 'Water the sprouts and they shoot up into steps. Climb them before they shrink again.'],
   gale: {
     'wisp:terra': ['There\'s an earth wisp up here. I know, it\'s a funny place for one.', 'Follow the green beam, then press X beside the wisp.'],
-    lamps: ['The bells up there want to be rung in one go, without touching the ground in between. The wind will carry you if you let it.', 'Look at a bell and cast Gale. It throws you to it and past it, then look at the next one. Eight in a row and the great bell will answer. Burn the cloth off any that are muffled.'],
+    lamps: ['The bells up there want to be rung in one go, without touching the ground in between. The wind will carry you if you let it.', 'Look at a bell and cast Gale. It throws you to it and past it, then look at the next one. Get eight in a row, and then hit the big one. Burn the cloth off any that are muffled.'],
     ray: ['There\'s a big, gentle thing asleep by the heartstone. I don\'t think anybody\'s ever been kind to it.', 'Walk up to Loft and press X to climb on. Down on the d-pad calls Loft from anywhere.'],
     'go:down': ['Nobody\'s answering the horn on the hills to the west, and somebody always answers.', 'Take the wind road off the west side of Galecrest to the Long Downs.'],
     chief: ['It keeps watch near the cliffs. That\'s a silly place to stand, when you think about it.', ANY.chief[1]],

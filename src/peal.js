@@ -11,6 +11,7 @@ import { sfx, bell as note } from './audio.js';
 import { rumble } from './input.js';
 import { gloomMat } from './entities.js';
 import { DPAD_DOWN } from './ui.js';
+import { chunk } from './road.js';
 
 const v = new THREE.Vector3(), w = new THREE.Vector3(), REACH = 25, ZIP = 40, NEED = 8, WAVE = 64;
 const TUNE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36], KITE = [0xd8583a, 0xe8b03a, 0x4a9ad0, 0x6ab86a, 0xb070c8];
@@ -35,7 +36,7 @@ export class Peal {
       const id = this.bells.length, b = makeBell(G.scene, mat, new THREE.Vector3(c.x + x, c.y + y, c.z + z), id, kind, amp); b.ax = Math.atan2(-x, z); const holder = b.obj; if (kind === 'm' && !this.S.clear.includes(id)) { b.muff = new THREE.Mesh(muffGeo(), gloomMat()); b.muff.position.y = -6.2; b.muff.userData.crisp = true; holder.add(b.muff); } this.bells.push(b); }));
     // the great bell, slung under a floating rock
     { const at = this.at = new THREE.Vector3(c.x, c.y + 62, c.z), g = new THREE.Group(); g.position.copy(at); const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(7, 3), patchLit(new THREE.MeshLambertMaterial({ color: 0x8a8794, flatShading: true }))); { const p = rock.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + Math.sin(v.x * 1.1 + v.y * 0.7) * 0.12 + Math.sin(v.z * 1.7 - v.x) * 0.1; p.setXYZ(i, v.x * k * 1.2, v.y > 0 ? v.y * 0.45 : v.y * k * 0.8, v.z * k * 1.2); } rock.geometry.computeVertexNormals(); } rock.position.y = 11; rock.castShadow = true; g.add(rock);
-      this.big = new THREE.Group(); this.big.position.y = 6; const bm = new THREE.Mesh(bigGeo(), mat); bm.castShadow = true; bm.userData.crisp = true; this.big.add(bm); g.add(this.big); this.halo = glowSprite(0xffd890, 13, 0.4); g.add(this.halo); G.scene.add(g);
+      this.big = new THREE.Group(); this.big.position.y = 6; const bm = new THREE.Mesh(bigGeo(), mat); bm.castShadow = true; bm.userData.crisp = true; this.big.add(bm); g.add(this.big); this.piece = chunk(1.5, 11); this.piece.userData.global = false; this.piece.position.y = -8.6; this.big.add(this.piece); this.halo = glowSprite(0xffd890, 13, 0.4); g.add(this.halo); G.scene.add(g);
       this.great = { great: true, pos: at, ring: 0, obj: g }; }
     if (G.state.heart4) this.settle();
   }
@@ -43,7 +44,7 @@ export class Peal {
   get set() { const G = this.G; return G.level === 'gale' ? this : G.level === 'hush' ? G.hush.belfry : null; } // the bells in reach: Galecrest's, or the ones on Hushpeak (hush.js)
   get busy() { return this.stage === 1 || this.stage === 2 || this.t - (this.landT ?? -99) < 6; }
   get T() { return this.at; } get after() { return 'Fly'; }
-  settle() { this.stage = 3; for (const b of this.bells) if (b.muff) { b.obj.remove(b.muff); b.muff = null; } }
+  settle() { this.stage = 3; this.piece.visible = false; for (const b of this.bells) if (b.muff) { b.obj.remove(b.muff); b.muff = null; } }
 
   // ---- hooks ----
   fireAt(pos, r) { if (this.G.level !== 'gale') return false; for (const b of this.bells) if (b.muff && b.pos.distanceTo(pos) < 1.4 + r) { this.clear(b); return true; } return false; }
@@ -88,7 +89,7 @@ export class Peal {
     if (this.stage === 3) { note(-12, 1.5); note(0, 1); note(7, 0.8); this.great.ring = 1; pl.vel.copy(out).multiplyScalar(10); this.drop(24, 1); burst(this.at, { n: 60, color: 0xffe08a, speed: 12, life: 1.2, size: 0.6 }); return; }
     if (n < NEED) { note(-24, 0.8); this.great.ring = 0.25; pl.vel.copy(out).multiplyScalar(12); this.drop(11, 1); G.ui.hint('The great bell only hums. Ring more bells in a row before you reach it.', 5); return; }
     this.stage = 2; this.w = 0; const h = G.heart4, S = G.state; h.awake = true; S.chimes = [1, 1, 1]; h.setProgress(3); S.heart4 = true; for (const k of [-24, -12, 0, 4, 7, 12]) note(k, 1.4); sfx('heart'); G.ui.flash(0.7, '#fff2c8'); G.shake(0.6); rumble(1, 1, 700); burst(this.at, { n: 160, color: 0xffe08a, speed: 20, life: 1.8, size: 0.8 });
-    pl.vel.copy(out).multiplyScalar(13); this.drop(27, 1); for (const b of this.bells) { if (b.muff) this.clear(b); b.swingT = 1.6; } G.save();
+    this.piece.visible = false; G.road.holding = true; pl.vel.copy(out).multiplyScalar(13); this.drop(27, 1); for (const b of this.bells) { if (b.muff) this.clear(b); b.swingT = 1.6; } G.save();
   }
 
   update(dt) {
@@ -101,7 +102,7 @@ export class Peal {
       o.rotation.set(Math.sin(t * 0.8 + b.id) * 0.05, 0, sway * 0.4 + Math.sin(t * 13) * 0.35 * b.swingT); b.pos.copy(o.position).y -= 6; b.m.rotation.y = b.id * 1.3 + Math.sin(t * 0.5 + b.id) * 0.3; const on = this.aim === b, k = this.chain.includes(b); b.glow.scale.setScalar(on ? 5.5 + Math.sin(t * 9) * 0.8 : k ? 4 : 1.6); b.glow.material.opacity = on ? 0.95 : k ? 0.7 : 0.3; if (b.muff) b.muff.rotation.y = t * 0.6; }
     if (set !== this) return; const gb = this.great; gb.ring = Math.max(0, gb.ring - dt * (this.stage === 2 ? 0.12 : 0.5)); this.big.rotation.z = Math.sin(t * 3.2) * 0.45 * gb.ring + Math.sin(t * 0.6) * 0.02; this.halo.scale.setScalar(this.aim === gb ? 18 + Math.sin(t * 9) * 2 : 10 + this.chain.length * 0.8); this.halo.material.opacity = this.aim === gb ? 0.9 : Math.min(0.85, 0.25 + this.chain.length * 0.07);
     if (this.stage === 2) { const h = G.heart4; this.w += dt; const k = Math.min(1, this.w / 7); h.wave = WAVE * (1 - (1 - k) ** 2) * (k < 1 ? 1.25 : 1); for (const g of G.gloomlings) if (!g.dead && g.isle === 'gale' && !g.chief && (k === 1 || g.pos.distanceTo(h.pos) < h.wave)) g.die(G, true);
-      if (!this.caught && pl.vel.y < -4 && !G.ray.riding && G.ray.mode !== 'come') { this.caught = true; if (!G.state.ray) { G.state.ray = 1; G.ui.banner('a friend of the wind', 'Loft the skyray', 'It\'s been waiting for someone to ring that bell'); setTimeout(() => G.ui.hint(`${DPAD_DOWN} calls Loft, wherever you are.`, 8), 5000); } const r = G.ray; r.yaw = pl.yaw; r.from.set(p.x - Math.sin(pl.yaw) * 20, p.y - 16, p.z - Math.cos(pl.yaw) * 20); r.stam = 1; r.mode = 'come'; r.t = 0; sfx('wisp'); G.save(); }
+      if (!this.caught && pl.vel.y < -4 && !G.ray.riding && G.ray.mode !== 'come') { this.caught = true; if (!G.state.ray) { G.state.ray = 1; G.ui.banner('a friend of the wind', 'Loft the skyray', 'It came to see who was making all that noise'); setTimeout(() => G.ui.hint(`${DPAD_DOWN} calls Loft, wherever you are.`, 8), 5000); } const r = G.ray; r.yaw = pl.yaw; r.from.set(p.x - Math.sin(pl.yaw) * 20, p.y - 16, p.z - Math.cos(pl.yaw) * 20); r.stam = 1; r.mode = 'come'; r.t = 0; sfx('wisp'); G.save(); }
       if (k === 1 && pl.grounded && !G.ray.riding) { this.stage = 3; this.landT = t; h.wave = WAVE; pl.oneShot('Cheer', 1.6); sfx('fanfare'); G.onGalecrestAwake(); } }
   }
 }

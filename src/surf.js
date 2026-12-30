@@ -9,6 +9,7 @@ import { glowSprite, burst, spawn } from './fx.js';
 import { sfx } from './audio.js';
 import { rumble } from './input.js';
 import { Bramble, Spring } from './entities.js';
+import { chunk } from './road.js';
 
 const v = new THREE.Vector3(), R = Math.PI / 180, STEP = 1.2, W = 1.7, REACH = 80, WET_T = 9, WAVE = 78, HEAD = 40, BASE_V = 20, MAX_V = 36, HOP = 13;
 // flume points round the lake: [degrees, distance from the middle, height]; x east, z south, degrees run from east through south
@@ -37,14 +38,15 @@ export class Surf {
       return { i, p, spring, base, jet, h: p.y - base.y + 4, on: false, k: 0 }; });
     // the cistern and the last water in it
     { const p = this.cis = new THREE.Vector3(c.x + Math.cos(CIS.a * R) * CIS.r, c.y + CIS.y, c.z + Math.sin(CIS.a * R) * CIS.r); this.deck(p, CIS.R, true); const rim = new THREE.Mesh(new THREE.TorusGeometry(3, 0.45, 8, 28), this.stone); rim.rotation.x = Math.PI / 2; rim.position.copy(p).y += 0.35; rim.castShadow = true; G.scene.add(rim);
-      this.pool = new THREE.Mesh(new THREE.CircleGeometry(2.9, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3f9ad0 })); this.pool.position.copy(p).y += 0.42; G.scene.add(this.pool); this.glow = glowSprite(0x8fd8ff, 9, 0.6); this.glow.position.copy(p).y += 2; G.scene.add(this.glow); }
+      this.pool = new THREE.Mesh(new THREE.CircleGeometry(2.9, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3f9ad0 })); this.pool.position.copy(p).y += 0.42; G.scene.add(this.pool); this.glow = glowSprite(0xffc46a, 11, 0.5); this.glow.position.copy(p).y += 2; G.scene.add(this.glow);
+      this.cork = chunk(1.55, 8); this.cork.userData.global = false; this.cork.position.copy(p).y += 0.9; G.scene.add(this.cork); }
     this.lands.forEach((l) => { if (this.S.l[l.i]) this.reach(l, true); }); if (G.state.heart2) this.settle();
   }
   get taken() { return this.stage > 0 || !!this.G.state.heart2; }
   get busy() { return this.stage === 1 || this.stage === 2 || this.t - (this.landT ?? -99) < 6; }
   get T() { return this.cis; }
   get after() { return 'Ride it down'; }
-  settle() { this.stage = 3; for (const th of this.thorns) for (const b of th.bs) if (b.state === 0) { b.state = 1; b.t = 2; } for (const ch of this.all) ch.ever = true; for (const l of this.lands) this.reach(l, true); this.glow.visible = false; }
+  settle() { this.stage = 3; for (const th of this.thorns) for (const b of th.bs) if (b.state === 0) { b.state = 1; b.t = 2; } for (const ch of this.all) ch.ever = true; for (const l of this.lands) this.reach(l, true); this.glow.visible = this.cork.visible = false; }
 
   // ---- the flumes ----
   flume(ctrl, name) {
@@ -116,7 +118,7 @@ export class Surf {
   }
 
   // ---- the last water ----
-  burstOut() { const G = this.G; if (this.stage !== 0) return; this.stage = 1; this.burstT = 0; this.glow.visible = false; this.down.wet = { a: -5, b: this.down.len + 2, head: 2, t: 99 }; sfx('heart'); sfx('tide'); rumble(1, 1, 600); G.shake(0.6); burst(v.copy(this.cis).setY(this.cis.y + 1), { n: 140, color: 0x9fdcff, speed: 14, life: 1.4, size: 0.8, up: 8, gravity: 16 }); G.ui.banner('it remembers', 'The last water', 'Ride it down'); G.ui.objective('Ride the last water down to the lake', 12); }
+  burstOut() { const G = this.G; if (this.stage !== 0) return; this.stage = 1; this.burstT = 0; this.glow.visible = false; this.down.wet = { a: -5, b: this.down.len + 2, head: 2, t: 99 }; sfx('heart'); sfx('tide'); rumble(1, 1, 600); G.shake(0.6); burst(v.copy(this.cis).setY(this.cis.y + 1), { n: 140, color: 0x9fdcff, speed: 14, life: 1.4, size: 0.8, up: 8, gravity: 16 }); G.ui.banner('there goes the cork', 'Hold on!', 'Ride it down', true); G.ui.objective('Ride the water down with the piece', 12); sfx('pop'); }
   wake() { const G = this.G, h = G.heart2, S = G.state; if (this.stage !== 1) return; this.stage = 2; this.w = 0; h.awake = true; S.springs = [1, 1, 1]; h.setProgress(3); S.heart2 = true; LAKE.level = Math.max(LAKE.level, -8.6); this.up.ever = this.down.ever = true; for (const l of this.lands) this.reach(l, true);
     this.glide = [G.glideMul, G.glideSpeedMul]; G.glideMul = Math.min(0.6, G.glideMul || 1); sfx('heart'); G.ui.flash(0.6, '#dff6ff'); burst(v.copy(h.pos).setY(h.pos.y + 5), { n: 140, color: 0x9fdcff, speed: 16, life: 1.8, size: 0.8 }); G.save(); }
   reach(l, quiet) { if (l.on) return; l.on = true; l.spring.wake(this.G, true); this.S.l[l.i] = 1; if (quiet) return; sfx('brazier'); rumble(0.5, 0.5, 200); burst(l.spring.top, { n: 60, color: 0x8fd0ff, speed: 9, life: 1.2, size: 0.5, up: 5, gravity: 14 }); this.G.ui.hint('A geyser breaks out below. It will bring you back up here.', 5); this.G.save(); }
@@ -135,6 +137,7 @@ export class Surf {
       if (!l.on) continue; l.k = Math.min(1, l.k + dt * 0.8); l.jet.visible = true; l.jet.scale.set(1 + Math.sin(this.t * 9) * 0.05, l.h * l.k * (1 + Math.sin(this.t * 5 + l.i) * 0.02), 1); const far = Math.hypot(p.x - l.base.x, p.z - l.base.z);
       if (far < 60) for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) spawn(v.set(l.base.x + (Math.random() - 0.5) * 2, l.base.y + Math.random() * l.h, l.base.z + (Math.random() - 0.5) * 2), { x: 0, y: 9, z: 0 }, { color: 0xe8f8ff, life: 0.5, size: 0.45 });
       if (far < 2.2 && p.y > l.base.y - 1 && p.y < l.base.y + l.h * l.k && !pl.pound && !this.cur) { pl.lift = Math.max(pl.lift, 17); if (pl.grounded) { pl.vel.y = 9; pl.grounded = false; pl.standingOn = null; pl.airT = 0.13; sfx('splash'); } pl.launched = true; pl.airDodged = false; pl.airDodges = 0; pl.gustJumped = false; } }
+    if (this.cork.visible) { const b = this.burstT || 0; if (this.stage === 0) { this.cork.position.set(this.cis.x + Math.sin(this.t * 31) * 0.02, this.cis.y + 0.9 + Math.max(0, Math.sin(this.t * 2.3) - 0.9) * 1.5, this.cis.z); if (Math.random() < dt * 5) spawn(v.copy(this.cis).setY(this.cis.y + 0.8), { x: (Math.random() - 0.5) * 5, y: 3 + Math.random() * 3, z: (Math.random() - 0.5) * 5 }, { color: 0xbfe8ff, life: 0.5, size: 0.35, gravity: 14 }); } /* it leaks, and it rattles */ else { const k = Math.min(1, b / 1.3); v.copy(p).setY(p.y + 2.6); this.cork.position.lerpVectors(this.cis, v, k * k); this.cork.position.y += Math.sin(k * Math.PI) * 16; this.cork.scale.setScalar(1 - k * 0.55); if (k === 1) { this.cork.visible = false; G.road.holding = true; } } this.cork.userData.rock.rotation.y += dt * (this.stage ? 9 : 0.15); }
     this.pool.position.y = this.cis.y + 0.42 + Math.sin(this.t * 1.4) * 0.03;
     if (this.stage === 1) { this.burstT += dt; if (this.burstT > 0.7 && !this.swept && !this.cur) { this.swept = true; if (p.distanceTo(this.cis) < CIS.R + 4) { p.copy(this.pt(this.down, 1)).y += 0.3; this.ride(this.down, 1, 0, 14); } } if (!this.cur && this.burstT > 1.5 && this.down.wet.head >= this.down.len) this.wake(); }
     if (this.stage === 2) { const h = G.heart2; LAKE.level = Math.min(LAKE.full, LAKE.level + dt * 2.6);

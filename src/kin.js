@@ -1,12 +1,12 @@
-// The people of the home isles, and what each of them is holding on to where their isle wakes. Bram sits by the last flame on Emberfall's tower,
-// Wren has shut in the last of Mistmere's water, Nell has tied up Galecrest's great bell, Moss sits with eleven lights in a jar on Duskmoor.
+// The people of the home isles, and what each of them is up to where their isle wakes. Bram sits by the last flame on Emberfall's tower, Wren has
+// spent three years trying to pull the piece out of Mistmere's spring, Nell can't wait to hear Galecrest's great bell, Moss sits with eleven lights in a jar on Duskmoor.
 // They let go while you play: they talk in passing (`ui.call`), never in a box that stops you, and nobody says out loud what it means (STORY.md).
 // Afterwards they stand by the heartstone until you have talked to them, and move to Lantern Rest (home.js). On Hushpeak they send their light.
 import * as THREE from 'three';
 import { P, groundAt, colliders, LAKE } from './world.js';
 import { patchLit } from './shaders.js';
 import { glowSprite, burst, spawn } from './fx.js';
-import { sfx, bell as note } from './audio.js';
+import { sfx } from './audio.js';
 import { Keeper } from './entities.js';
 import { animations } from './cast.js';
 
@@ -40,7 +40,7 @@ export class Kin {
     this.G = G; this.t = 0; this.said = {}; this.a = {}; this.crumbs = []; const S = G.state;
     this.wood = patchLit(new THREE.MeshLambertMaterial({ color: 0x7a5636 })); this.rope = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8a868 })); this.brass = patchLit(new THREE.MeshLambertMaterial({ color: 0xc8963c }));
     const make = (lv, pos) => { const id = WHO[lv]; if (S.villagers?.[id]) return null; const a = this.a[lv] = new Actor(id, pos, G.scene, lv); if (S[AFTER[lv]]) this.settle(a); return a; };
-    this.props = { main: this.seat(), mist: this.wheel(), gale: this.tie(), dusk: G.home.jar };
+    this.props = { main: this.seat(), mist: this.winch(), gale: { at: P('gc3', -3.4, -3.2), cut: !!S.heart4 }, dusk: G.home.jar };
     { const T = G.hot.T, a = make('main', new THREE.Vector3(T.x + 2.5, G.hot.top, T.z + 0.5)); if (a && !a.free) { a.rest = 'Sit_Floor_Idle'; a.play('Sit_Floor_Idle'); a.watch = false; a.yaw = Math.atan2(-2.5, 0.6); } }
     { const c = G.surf.cis, w = this.props.mist.at, l = Math.hypot(w.x - c.x, w.z - c.z), a = make('mist', new THREE.Vector3(c.x + (w.x - c.x) / l * 5.3, c.y, c.z + (w.z - c.z) / l * 5.3)); if (a) { a.tray = this.tray(); a.tray.visible = false; } }
     { const q = this.props.gale.at, a = make('gale', new THREE.Vector3(q.x - 1.6, q.y, q.z - 1)); if (a) { a.kite = this.kite(); a.kite.visible = false; } }
@@ -55,17 +55,29 @@ export class Kin {
     for (let i = 0; i < 7; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1, 6), this.wood); s.rotation.set(Math.PI / 2, 0, 0.3 + (i % 3) * 0.12); s.position.set(-0.6 + (i % 4) * 0.15, 0.08 + Math.floor(i / 4) * 0.13, -1.7); g.add(s); }
     return this.put(g, 'main');
   }
-  wheel() { // the gate at the head of the great flume, and the wheel that shuts it
-    const W = this.G.surf, q = W.pt(W.down, 2.2, new THREE.Vector3()), d = W.dir(W.down, 2.2, new THREE.Vector3()), h = Math.hypot(d.x, d.z), g = new THREE.Group(); g.position.copy(q); g.rotation.y = Math.atan2(d.x / h, d.z / h);
-    const gate = new THREE.Group(); for (let i = -2; i <= 2; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.7, 0.16), this.wood); m.position.set(i * 0.66, 0.75, 0); gate.add(m); } for (const y of [0.35, 1.2]) { const m = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.16, 0.24), this.brass); m.position.y = y; gate.add(m); } g.add(gate);
-    for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.2, 0.4), this.wood); m.position.set(s * 1.95, 1.2, 0); g.add(m); } const bar = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.3, 0.44), this.wood); bar.position.y = 3.3; g.add(bar);
-    const w = new THREE.Group(); w.add(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.09, 8, 22), this.brass)); for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.2, 6), this.brass); s.rotation.z = i * Math.PI / 3; w.add(s); } w.position.set(1.95, 1.5, -0.4); g.add(w); this.put(g, 'mist');
-    if (this.G.state.heart2) gate.position.y = 2.6; const at = new THREE.Vector3(1.95, 0, -0.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y).add(q); return { gate, w, at, k: 0 };
+  winch() { // Wren's machine for getting a piece of the sun out of a spring: three poles, a rope, a winch, and a very large spoon
+    const c = this.G.surf.cis, g = new THREE.Group(), gate = new THREE.Group(), rod = (a, b, r, mat, par) => { const d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, d.length(), 8), mat); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); par.add(m); return m; }, V = (x, y, z) => new THREE.Vector3(x, y, z); g.position.copy(c);
+    const top = V(0, 6.4, 0); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; rod(V(Math.cos(a) * 4.3, 0, Math.sin(a) * 4.3), top.clone().add(V(-Math.cos(a) * 0.3, 0.4, -Math.sin(a) * 0.3)), 0.13, this.wood, gate); } for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 6, 14), this.rope); m.rotation.x = Math.PI / 2; m.position.set(0, 6.2 + i * 0.14, 0); gate.add(m); }
+    rod(V(0, 6.3, 0), V(0, 2.2, 0), 0.06, this.rope, gate); for (const s of [0, 1.05]) { const m = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.07, 6, 20), this.rope); m.position.y = 1.2; m.rotation.y = s * 1.5; m.scale.y = 0.9; gate.add(m); }
+    const spoon = new THREE.Group(); rod(V(0, 0, 0), V(0, 4.6, 0), 0.1, this.brass, spoon); const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.75, 18, 12), this.brass); bowl.scale.set(0.8, 1.15, 0.28); bowl.position.y = 5.2; spoon.add(bowl); spoon.position.set(-2.4, 0.2, 2.6); spoon.rotation.set(-0.42, 0, -0.34); gate.add(spoon); g.add(gate);
+    const w = new THREE.Group(), l = Math.hypot(this.G.surf.pt(this.G.surf.down, 2.2).x - c.x, this.G.surf.pt(this.G.surf.down, 2.2).z - c.z), q = this.G.surf.pt(this.G.surf.down, 2.2), a = Math.atan2(q.z - c.z, q.x - c.x) + 1.1; const at = V(c.x + Math.cos(a) * 5, c.y, c.z + Math.sin(a) * 5); w.position.set(at.x - c.x, 1, at.z - c.z); w.rotation.y = -a; const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1, 14), this.rope); drum.rotation.x = Math.PI / 2; w.add(drum); const wh = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 8, 20), this.brass); wh.position.z = 0.7; w.add(wh); for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.1, 6), this.brass); m.position.z = 0.7; m.rotation.z = i * 1.047; w.add(m); } g.add(w); for (const z of [-0.65, 0.65]) rod(V(at.x - c.x, 0, at.z - c.z).add(V(Math.sin(a) * z, 0, -Math.cos(a) * z)), V(at.x - c.x, 1.1, at.z - c.z).add(V(Math.sin(a) * z, 0, -Math.cos(a) * z)), 0.12, this.wood, g);
+    this.put(g, 'mist'); this.boat(); if (this.G.state.heart2) gate.visible = false; return { gate, w, at, k: this.G.state.heart2 ? 1 : 0, l };
   }
-  tie() { // a rope from the great bell down to a post on the highest crest
-    const B = this.G.peal.at, q = P('gc3', -3.4, -3.2), g = new THREE.Group(), post = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 2.2, 8), this.wood); post.position.copy(q).y += 1; post.rotation.z = 0.12; g.add(post); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 6, 14), this.rope); m.rotation.x = Math.PI / 2; m.position.set(q.x, q.y + 1.3 + i * 0.13, q.z); g.add(m); } this.put(g, 'gale');
-    const a = new THREE.Vector3(q.x, q.y + 1.6, q.z), b = new THREE.Vector3(B.x, B.y - 1.5, B.z), pts = []; for (let i = 0; i <= 20; i++) { const k = i / 20, o = a.clone().lerp(b, k); o.y -= Math.sin(k * Math.PI) * 3.5; pts.push(o); }
-    const r = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 50, 0.13, 6), this.rope); r.userData.crisp = true; const o = new THREE.Group(); o.position.copy(b); r.position.copy(b).negate(); o.add(r); this.put(o, 'gale'); o.visible = !this.G.state.heart4; return { rope: o, at: q, cut: !!this.G.state.heart4 };
+  boat() { // the ferry. It has wheels now. It doesn't work, and tickets are still for sale.
+    const G = this.G, c = P('mist', 0, 0), q = P('mist', -12.1, 16.7), g = new THREE.Group(), hull = new THREE.Group(), red = patchLit(new THREE.MeshLambertMaterial({ color: 0xb0503c })), cream = patchLit(new THREE.MeshLambertMaterial({ color: 0xe8dcc0 })); q.y = groundAt(q.x, q.z, c.y + 10);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), red); h.scale.set(3.4, 1.35, 1.6); h.position.y = 1.75; hull.add(h); const deck = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.12, 28), this.wood); deck.scale.set(3.4, 1, 1.6); deck.position.y = 1.78; hull.add(deck); const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.045, 8, 40), cream); rim.rotation.x = Math.PI / 2; rim.scale.set(3.42, 1.62, 1.6); rim.position.y = 1.84; hull.add(rim);
+    for (const [x, z] of [[-1.8, -0.7], [-1.8, 0.7], [1.4, -0.7], [1.4, 0.7]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.7, 6), cream); m.position.set(x, 2.6, z); hull.add(m); } const roof = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.14, 2), red); roof.position.set(-0.2, 3.5, 0); hull.add(roof); const bench = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.4, 0.5), this.wood); bench.position.set(-0.2, 2.05, 0); hull.add(bench); g.add(hull);
+    this.wheels = [[-1.7, 1.5], [1.7, 1.5], [-1.7, -1.5], [1.7, -1.5]].map(([x, z]) => { const w = new THREE.Group(); w.add(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.1, 8, 20), this.wood)); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 6), this.wood); m.rotation.z = i * 0.785; w.add(m); } w.position.set(x, 0.7, z); g.add(w); return w; });
+    g.position.copy(q); g.rotation.y = 0.5; this.put(g, 'mist'); const s = new THREE.Group(), post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.7, 7), this.wood); post.position.y = 0.8; s.add(post); const box = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.42, 0.4), this.brass); box.position.set(0, 1.15, 0.2); s.add(box); const board = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.75, 0.1), cream); board.position.y = 2; s.add(board); const sp = new THREE.Vector3(q.x + 1.6, 0, q.z + 3.4); sp.y = groundAt(sp.x, sp.z, c.y + 10); s.position.copy(sp); s.rotation.y = 0.5; this.put(s, 'mist');
+    colliders.push({ x: q.x, z: q.z, r: 2, top: q.y + 3 }); const pf = { x: q.x, z: q.z, r: 1.9, top: q.y + 3.57, bottom: q.y + 3.2, solid: true }; G.platforms.push(pf); this.fer = { g, hull, q, sp, t: -1, pf, yaw: 0.5 }; if (G.state.ticket) this.broke();
+  }
+  broke() { const f = this.fer, w = this.wheels[1]; f.hull.rotation.x = 0; f.hull.rotation.z = -0.1; f.hull.position.y = -0.12; w.rotation.x = Math.PI / 2; w.position.set(3.2, 0.12, 2.6); }
+  ticket() { // five motes to go two feet
+    const G = this.G; if (G.state.motes < 5) { G.ui.hint('Tickets are 5 motes.', 4); return; } G.state.motes -= 5; G.ui.motes(G.state.motes); G.state.ticket = 1; this.fer.t = 0; sfx('buy'); G.save();
+  }
+  ride(dt) {
+    const f = this.fer; if (f.t < 0 || f.t > 4) return; const G = this.G, a = f.t; f.t += dt; const t = f.t; f.hull.rotation.x = Math.sin(t * 40) * 0.03 * (t < 2 ? 1 : 0); f.hull.position.y = Math.sin(t * 33) * 0.05 * (t < 2 ? 1 : 0); if (t < 2 && Math.random() < dt * 20) spawn(v.copy(f.q).setY(f.q.y + 3.8), { x: 1, y: 3, z: 0 }, { color: 0xd8d8d8, life: 0.9, size: 0.6 }); if (a < 1 && t >= 1) sfx('clang');
+    if (t > 2) { const k = Math.min(1, t - 2), w = this.wheels[1]; if (a <= 2) { sfx('clang'); sfx('thud'); G.shake(0.2); } w.rotation.x = k * Math.PI / 2; w.position.set(1.7 + k * 1.5, 0.7 - k * 0.58 + Math.sin(k * Math.PI) * 0.7, 1.5 + k * 1.1); f.hull.rotation.x = 0; f.hull.rotation.z = -0.1 * k; f.hull.position.y = -0.12 * k; } if (a < 3.4 && t >= 3.4) G.ui.call('Ember', 'Is that it? Is that the whole ride?', 4);
   }
   tray() { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.8, 0.09, 26), new THREE.MeshLambertMaterial({ color: 0xd8dce4, emissive: 0x2a2e36 })); g.add(m); const r = new THREE.Mesh(new THREE.TorusGeometry(0.94, 0.06, 6, 28), this.brass); r.rotation.x = Math.PI / 2; r.position.y = 0.05; g.add(r); return this.put(g, 'mist'); }
   kite() { const g = new THREE.Group(), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 1.9, -1.7, -0.25, 0, 0, 0.35, 0, 0, 0, 1.9, 0, 0.35, 0, 1.7, -0.25, 0, -1.7, -0.25, 0, 0, 0, -1.5, 0, 0.35, 0, 0, 0.35, 0, 0, 0, -1.5, 1.7, -0.25, 0], 3)); geo.computeVertexNormals(); const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xd8583a, side: THREE.DoubleSide, emissive: 0x3a1208 })); m.position.y = 3.6; m.userData.crisp = true; g.add(m); for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.1, 4), this.rope); l.position.set(s * 0.3, 2.6, 0); l.rotation.z = -s * 0.12; g.add(l); } return this.put(g, 'gale'); }
@@ -90,11 +102,11 @@ export class Kin {
   // ---- hooks ----
   fireAt() { return false; } waterAt() { return false; } gust() {} targets() {} solidHit() { return false; }
   interact(pl) {
-    const G = this.G, a = this.a[G.level]; if (!a?.free || a.move || a.pos.distanceTo(pl) > 3.6) return null; const d = G.home.v[a.id].d;
+    const G = this.G, a = this.a[G.level], f = this.fer; if (G.level === 'mist' && pl.distanceTo(f.sp) < 2.8) return G.state.ticket ? { html: '<span class="btn x">X</span> Read the sign', act: () => G.ui.say('The back of the sign', ['No refunds.']) } : { html: '<span class="btn x">X</span> Buy a ferry ticket &nbsp; 5 motes', act: () => G.ui.say('A sign', ['Ferry. Every ten minutes, water permitting.', 'Please put your 5 motes in the tin and hold on tight.'], () => this.ticket()) }; if (!a?.free || a.move || a.pos.distanceTo(pl) > 3.6) return null; const d = G.home.v[a.id].d;
     return { html: `<span class="btn x">X</span> Talk to ${d.name.split(',')[0]}`, act: () => G.ui.say(d.name, d.found, () => { if (this.a[a.lv] !== a) return; this.leave(a); G.home.moveHome(a.id, false, a.pos); }) };
   }
   update(dt) {
-    const G = this.G, lv = G.level; this.t += dt; if (lv === 'hush') { this.night(); return; } if (!AFTER[lv]) return;
+    const G = this.G, lv = G.level; this.t += dt; this.quietT = (this.quietT || 0) + dt; if (lv === 'hush') { this.night(); return; } if (!AFTER[lv]) return;
     const a = this.a[lv]; this[lv](dt, a, G.player.pos); if (!a || this.a[lv] !== a) return;
     if (!a.free && !a.move && !a.ride && G.state[AFTER[lv]] && G.showpiece[lv].stage === 3) this.settle(a); // woken some other way: they have come to look
     a.update(dt, G);
@@ -105,29 +117,28 @@ export class Kin {
     if (H.stage === 2 && a.up === 1) { a.up = 2; a.wait = 1.1; } if (a.up === 2 && (a.wait -= dt) <= 0) { a.up = 3; this.once('bram', 'b2', 'Wait a minute! How am I supposed to get down?'); a.fly(this.spot('main'), 9.5, 3, () => this.land(a)); }
   }
   mist(dt, a, p) {
-    const W = this.G.surf, w = this.props.mist; if (W.stage > 0 && w.k < 1) { w.k = Math.min(1, w.k + dt * 1.6); w.gate.position.y = 2.6 * w.k; w.w.rotation.z += dt * 14; } if (this.print) this.print.visible = LAKE.level < -3;
+    const W = this.G.surf, w = this.props.mist; this.ride(dt); if (W.stage > 0 && w.k < 1) { w.k = Math.min(1, w.k + dt * 0.8); const k = w.k; w.gate.position.set(k * 14, Math.sin(k * 2.4) * 15, -k * 10); w.gate.rotation.set(k * 5, 0, -k * 3); if (k === 1) w.gate.visible = false; } /* there goes the machine */ if (W.stage === 0 && a && !a.free) w.w.rotation.z = Math.sin(this.t * 0.9) * 0.5; if (this.print) this.print.visible = LAKE.level < -3;
     if (!a || a.free) return; const c = W.cis;
-    if (W.stage === 0) { if (p.distanceTo(c) < 9) this.once('wren', 'w0', 'Don\'t touch that gate! It\'s the last water we\'ve got left!'); return; }
-    if (!a.up) { a.up = 1; a.wait = 0.55; a.watch = false; a.play('Interact', true, 1.6); this.call('wren', 'Oh, fine! Let it all out, then!', 3); }
+    if (W.stage === 0) { const d = p.distanceTo(c), ui = this.G.ui; if (d < 11) this.once('wren', 'w0', 'Stand back! It\'s about to come loose. It\'s been about to come loose for three years.'); else if (d > 16 || ui.calling()) return; if (this.quietT > 6.5) this.once('wren', 'wa', 'I\'ve tried ropes. I\'ve tried a winch. I\'ve tried a very large spoon.') || (this.quietT > 9 && this.once('wren', 'wb', 'What it needs is a good push from behind. But the only thing behind it is water!')); return; }
+    if (!a.up) { a.up = 1; a.wait = 0.55; a.watch = false; a.play('Interact', true, 1.6); this.call('wren', 'I loosened it!', 2.6); }
     if (a.up === 1 && (a.wait -= dt) <= 0) { a.up = 2; a.ride = 6; a.v = 16; a.tray.visible = true; a.play('Sit_Floor_Idle'); a.rest = 'Sit_Floor_Idle'; }
     if (!a.ride) { if (a.move) a.tray.position.copy(a.pos); return; }
     const me = W.cur?.ch === W.down ? W.cur : null; if (!me && !(a.up === 2)) return; const want = me ? Math.max(me.v, 14) + (me.s + 15 - a.ride) * 1.5 : 26; a.v += (Math.max(12, Math.min(52, want)) - a.v) * Math.min(1, dt * 4); a.ride += a.v * dt;
-    if (a.ride > W.down.len * 0.3) this.once('wren', 'w1', 'This is my best tray! Don\'t you dare scratch it!');
+    if (a.ride > W.down.len * 0.3) this.once('wren', 'w1', 'This is my good tray! Best day of my life!');
     if (a.ride >= W.down.len - 1) { const q = W.pt(W.down, W.down.len - 1); a.ride = 0; a.pos.copy(q); a.play('Jump_Idle'); a.fly(this.spot('mist'), 2.6, 11, () => this.land(a)); a.tray.position.copy(a.pos); return; }
     const q = W.pt(W.down, a.ride), d = W.dir(W.down, a.ride); a.pos.copy(q).y += 0.42; a.yaw = Math.atan2(d.x, d.z) + Math.sin(this.t * 2.2) * 0.5; a.tray.position.copy(a.pos).y -= 0.04; a.tray.rotation.x = -d.y * 0.6;
     for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) spawn(v.copy(a.pos), { x: -d.x * 6 + (Math.random() - 0.5) * 4, y: 3 + Math.random() * 3, z: -d.z * 6 + (Math.random() - 0.5) * 4 }, { color: 0xe8f8ff, life: 0.5, size: 0.45, gravity: 12 });
   }
   gale(dt, a, p) {
     const B = this.G.peal, r = this.props.gale, n = B.chain.length;
-    if (!r.cut && (n >= 8 || B.stage > 0)) { r.cut = true; r.fall = 0; sfx('slip'); note(-17, 0.8); if (a && !a.free) { a.play('1H_Melee_Attack_Chop', true, 1.4); this.call('nell', 'Oh, go on then! Ring it as loud as you can!', 3.5); } }
-    if (r.cut && r.rope.visible) { r.fall = (r.fall ?? 9) + dt; r.rope.rotation.x = Math.sin(r.fall * 3) * 0.3 * Math.min(1, r.fall); r.rope.position.y -= r.fall * 22 * dt; if (r.fall > 2.4) r.rope.visible = false; }
+    if (!r.cut && (n >= 8 || B.stage > 0)) { r.cut = true; if (a && !a.free) { a.play('Cheer', true); this.call('nell', 'Now the big one! Hit it as hard as you can!', 3.5); } }
     if (!a || a.free) return; if (a.kite.visible) { a.kite.position.copy(a.pos); a.kite.rotation.y = a.yaw; }
     if (B.stage === 0) {
-      if (p.distanceTo(a.pos) < 7) this.once('nell', 'n0', 'Shh! I tied that bell up so the dark wouldn\'t hear us!');
-      if (n === 4) this.once('nell', 'n1', 'Not so loud! It\'ll hear you!'); if (n === 6) this.once('nell', 'n2', 'Oh! I used to know this song.');
-      if (this.lastN >= 5 && n === 0) this.once('nell', 'n3', 'Is that it? I mean, good. Nice and quiet.'); this.lastN = n; return;
+      if (p.distanceTo(a.pos) < 8) { this.once('nell', 'n0', 'See the big one? I rang it once, after that thing fell in. It took the roof off the chapel!'); if (this.quietT > 6.5) this.once('nell', 'na', 'I\'ve been dying to do it again. I just can\'t get up there! You could.'); }
+      if (n === 4) this.once('nell', 'n1', 'That\'s it! Louder!'); if (n === 6) this.once('nell', 'n2', 'I can feel it in my teeth!');
+      if (this.lastN >= 5 && n === 0) this.once('nell', 'n3', 'Oh, you were so close! Go again!'); this.lastN = n; return;
     }
-    if (!a.up) { a.up = 1; a.wait = 2; } if (a.up === 1 && (a.wait -= dt) <= 0) { a.up = 2; a.kite.visible = true; a.fly(this.spot('gale'), 8, 4, () => this.land(a)); this.once('nell', 'n4', 'That was brilliant! Do it again!'); }
+    if (!a.up) { a.up = 1; a.wait = 2; } if (a.up === 1 && (a.wait -= dt) <= 0) { a.up = 2; a.kite.visible = true; a.fly(this.spot('gale'), 8, 4, () => this.land(a)); this.once('nell', 'n4', 'NOW that was a noise! I can\'t hear a thing!'); }
   }
   dusk(dt, a, p) {
     const G = this.G, L = G.glim, j = this.props.dusk; if (!a || a.free) return; const pl = G.player, d = p.distanceTo(a.pos);
