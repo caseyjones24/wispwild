@@ -87,7 +87,7 @@ export class SkyRay {
   flap(dt, rate) { const w = this.obj.userData.wings; this.flapT += dt * rate * 6; const a = Math.sin(this.flapT) * 0.55; w[0].rotation.z = a; w[1].rotation.z = -a; this.obj.userData.tail.forEach((j, i) => { j.rotation.y = Math.sin(this.flapT * 0.5 - i * 0.8) * 0.2; j.rotation.x = Math.sin(this.flapT * 0.5 - i) * 0.12; }); }
 
   // ----- d-pad down -----
-  canCall() { const G = this.G; return G.level !== 'shell' && !G.dawn?.hush && this.met && !this.riding && this.mode !== 'come' && this.tired <= 0 && G.mode === 'play' && !G.cut && !G.ferry && !G.voyage.travel && !G.ui.dialogueActive(); }
+  canCall() { const G = this.G; return G.level !== 'shell' && !G.dawn?.phase && this.met && !this.riding && this.mode !== 'come' && this.tired <= 0 && G.mode === 'play' && !G.cut && !G.ferry && !G.voyage.travel && !G.ui.dialogueActive(); }
   call() {
     const G = this.G, pl = G.player; if (!this.canCall()) { if (this.met && this.tired > 0) G.ui.hint('Loft is resting. Call again in a moment.', 3); return; }
     this.yaw = pl.yaw; this.from.set(pl.pos.x - Math.sin(pl.yaw) * 16, pl.pos.y + 9, pl.pos.z - Math.cos(pl.yaw) * 16); this.mode = 'come'; this.t = 0; sfx('wisp'); sfx('gust');

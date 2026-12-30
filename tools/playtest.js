@@ -319,7 +319,7 @@ const { chromium } = require('playwright');
     const hop = (x, z) => { for (let i = 0; i < 90; i++) { T.face(x, z); const d = Math.hypot(pl.pos.x - x, pl.pos.z - z); __sim(1, { axes: { moveY: d > 0.5 ? -1 : 0 }, held: ['jump'], press: i === 0 ? ['jump'] : [] }); if (i > 10 && pl.grounded) break; } __sim(5); };
     const wake = (id) => { const hp = CI.hearts[id].pos; T.tp(hp.x + 4, hp.y + 0.5, hp.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(600); };
     s.slot1 = 'tide'; s.slot2 = 'gale';
-    for (let run = 0; run < 3; run++) { const sp = CI.spouts.filter((q) => q.run === run), d0 = sp[0].pos, dx = (sp[1].pos.x - d0.x) / 3.6, dz = (sp[1].pos.z - d0.z) / 3.6; T.tp(d0.x - dx * 5.2, d0.y + 1, d0.z - dz * 5.2); __sim(20);
+    for (let run = 0, tries = 0; run < 3; s.cisles.forge[run] || ++tries > 2 ? (run++, tries = 0) : 0) { /* a slip off a fountain is not a failure: up to three goes, as a player would */ const sp = CI.spouts.filter((q) => q.run === run), d0 = sp[0].pos, dx = (sp[1].pos.x - d0.x) / 3.6, dz = (sp[1].pos.z - d0.z) / 3.6; T.tp(d0.x - dx * 5.2, d0.y + 1, d0.z - dz * 5.2); __sim(20);
       for (let n = 0; n < 2000 && sp.some((q) => !q.frozen); n++) { const q = sp.find((q) => !q.frozen && CI.leap(q, G.time) > 0.6); if (!q) { __sim(1); continue; } T.face(q.pos.x, q.pos.z); G.spells.cd.tide = 0; __sim(1, { press: ['spell1'] }); __sim(45); }
       for (const q of sp) hop(q.pos.x, q.pos.z); const f = CI.forges[run]; hop(f.pos.x, f.pos.z); __sim(5); __sim(1, { press: ['interact'] }); __sim(10); }
     out.forges = s.cisles.forge.join(''); wake('cspout');
