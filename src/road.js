@@ -33,7 +33,8 @@ export const hasPiece = (s, q) => q.has(s) || !!s.road?.had?.[q.id];
 export const piecesOf = (s) => Math.min(PIECES.length, PIECES.filter((q) => hasPiece(s, q)).length + (s.road?.test || 0));
 // The sun as it stands: a wedge for each piece, bright for the ones you have.
 export function sunIcon(n, size = '7vh') {
-  let h = '<circle cx="12" cy="12" r="11.9" fill="rgba(18,16,34,.72)"/>'; const N = PIECES.length, at = (r, k) => { const a = k / N * 6.28318 - 1.5708; return `${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`; };
+  let h = ''; const N = PIECES.length, at = (r, k) => { const a = k / N * 6.28318 - 1.5708; return `${(12 + Math.cos(a) * r).toFixed(2)} ${(12 + Math.sin(a) * r).toFixed(2)}`; };
+  for (let i = 0; i < N * 2; i++) h += `${i ? ' L' : '<path d="M'}${at(12, i / 2)}`; h += ' z" fill="rgba(18,16,34,.72)"/>'; // a dark plate behind it
   for (let i = 0; i < N; i++) h += `<path d="M${at(3.2, i + 0.14)} L${at(11, i + 0.09)} L${at(11.4, i + 0.5)} L${at(11, i + 0.91)} L${at(3.2, i + 0.86)} z" fill="${i < n ? '#ffc94d' : 'rgba(150,160,195,.4)'}"/>`;
   return `<svg viewBox="0 0 24 24" style="width:${size};height:${size}">${h}</svg>`;
 }
