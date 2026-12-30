@@ -227,7 +227,7 @@ G.waking = () => Object.values(G.showpiece || {}).some((m) => m.busy); // missio
 window.__G = G; window.__R = renderer; G.P = P; G.regionAt = regionAt; G.groundAt = groundAt; G.ui = ui; G.save = () => save();
 // The isles in story order. Each has three lamps of its own kind and a heartstone; waking the heartstone sets `flag`.
 const ISLE = {
-  main: { name: 'Emberfall', flag: 'heart', lampKey: 'braziers', wave: 96, one: 'brazier lit', sub: 'Color returns where the fire reaches', goal: 'Take the last flame from the top of the tower', all: ['all three burn', 'The heart stirs', 'Go to the heartstone at the center of the isle'], wake: 'Wake the heartstone at the center of the isle' },
+  main: { name: 'Emberfall', flag: 'heart', lampKey: 'braziers', wave: 96, one: 'brazier lit', sub: 'Color returns where the fire reaches', goal: 'Take the piece of the sun from the top of the tower', all: ['all three burn', 'The heart stirs', 'Go to the heartstone at the center of the isle'], wake: 'Wake the heartstone at the center of the isle' },
   mist: { name: 'Mistmere', flag: 'heart2', lampKey: 'springs', wave: 66, one: 'a spring wakes', sub: 'Water remembers the way', goal: 'Wake the last water, high in the cistern', all: ['all three run', 'The lake returns', 'Wade out to the heartstone in the middle'], wake: 'Wake the heartstone on the islet in the lake' },
   gale: { name: 'Galecrest', flag: 'heart4', lampKey: 'chimes', wave: 64, one: 'a chime rings', sub: 'The wind carries it across the isle', goal: 'Ring the great bell in the sky over Galecrest', all: ['all three ring', 'The heart stirs', 'Go to the heartstone at the center of the isle'], wake: 'Wake the heartstone at the center of Galecrest' },
   dusk: { name: 'Duskmoor', flag: 'heart5', lampKey: 'pyres', wave: 68, one: 'a pyre burns', sub: 'The dark draws back', goal: 'Break the dark over the heartstone of Duskmoor', all: ['all three burn', 'The heart stirs', 'Go to the heartstone in the middle of the moor'], wake: 'Wake the heartstone in the middle of Duskmoor' },
@@ -706,9 +706,9 @@ function update(dt) {
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
   G.cheer.update(dt); updateFx(dt); tickBeacons(dt); updateLook(dt); updateCamera(dt); { const f = G.camView?.fov || 58; if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } } if (G.camView) { camera.position.copy(G.camView.pos); camera.lookAt(G.camView.at); G.backdrop?.update(0); } // a fixed view, such as through a telescope
   else if (G.celeb) { // a piece of the sun, or a job well done: the camera comes round to face you while you cheer
-    const c = G.celeb; c.t += dt; const a = pl.yaw + 0.45 - c.t * 0.12, R = 6.2 - Math.min(1, c.t) * 1.2, p = pl.pos;
-    camera.position.set(p.x + Math.sin(a) * R, p.y + 1.8, p.z + Math.cos(a) * R); camera.lookAt(p.x, p.y + (G.road.show > 0 ? 1.9 : 1.2), p.z);
-    if (c.t > 0.5 && !c.shown) { c.shown = true; ui.banner(`<span style="font-family:var(--sc);font-weight:700;font-style:normal;font-size:4.4vh;color:#ffd25a">${c.small}</span>`, c.big, `<span style="font-family:var(--disp);font-size:3.4vh">${c.sub}</span>`); }
+    const c = G.celeb; c.t += dt; const a = pl.yaw + 0.45 - c.t * 0.12, R = (c.piece ? 7.6 : 6.2) - Math.min(1, c.t) * 1.2, p = pl.pos;
+    camera.position.set(p.x + Math.sin(a) * R, p.y + 1.8, p.z + Math.cos(a) * R); camera.lookAt(p.x, p.y + (c.piece ? 0.7 : 1.2), p.z);
+    if (c.t > 0.5 && !c.shown) { c.shown = true; ui.banner(`<span style="font-family:var(--sc);font-weight:700;font-style:normal;font-size:4.4vh;color:#ffd25a">${c.small}</span>`, c.big, `<span style="font-family:var(--disp);font-size:3.4vh">${c.sub}</span>`, !!c.piece); }
     if (c.t > 4.2) { G.celeb = null; cam.yaw = pl.yaw + Math.PI; ui.showHud(true); } }
   else if (G.titleBlend > 0 && TITLE.view) { // glide from the start screen's view down to the play camera
     G.titleBlend = Math.max(0, G.titleBlend - dt / 1.6); const k = G.titleBlend * G.titleBlend * (3 - 2 * G.titleBlend), v = TITLE.view;

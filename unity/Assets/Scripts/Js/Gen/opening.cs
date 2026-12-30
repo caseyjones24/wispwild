@@ -305,7 +305,7 @@ if (((J.N(t_102) > 38.4d) && (J.N(t_102) < 43.4d))) { _ = J.Set(self, N.anim, re
 if ((J.N(t_102) >= 43.4d)) { _ = J.Set(self, N.anim, ref S[396], "Lie_Down");
 }
 double u_126 = sm_13(30.6d, 43d, t_102);
-_ = cam_105(J.M(H_100, N.w, ref S[397], ((-0.7d) + (u_126 * 0.2d)), (1.35d - (u_126 * 0.1d)), (9.9d - (u_126 * 0.8d))), J.M(H_100, N.w, ref S[398], (-0.45d), 0.95d, 5.5d), 46d);
+_ = cam_105(J.M(H_100, N.w, ref S[397], ((-0.5d) + (u_126 * 0.1d)), (1.3d - (u_126 * 0.1d)), (8.55d - (u_126 * 0.25d))), J.M(H_100, N.w, ref S[398], (-0.45d), 1d, 5.4d), 62d);
 _ = J.M(self, N.say, ref S[399], "d", 31.2d, "Sable", "Come on. Light.", 2.6d);
 _ = J.M(self, N.say, ref S[400], "e", 34.4d, "Sable", "Please light.", 2.6d);
 { Arr t24 = J.It(J.M(J.A(31d, 32.7d, 34.3d, 36d), N.entries, ref S[401])); for (int it24 = 0; it24 < t24.n; it24++) { Val i_128 = J.At(t24.a[it24], 0d);

@@ -55,7 +55,7 @@ export class Road {
   constructor(G) {
     this.G = G; const s = G.state, old = s.wisps.length > 0, S = this.S = s.road = { got: {}, placed: 0, rest: {}, lantern: 0, said: {}, ...(s.road || {}) }; this.t = 0; this.quietT = 0; this.callT = 4; this.lamps = {};
     if (!S.v) { // the first time: what an older save has done counts, and its old shards become motes
-      S.v = 1; S.had = {}; if (s.sunEnd) for (const q of PIECES) S.had[q.id] = 1; // the sun is mended already for (const id of LANDS) if (s[id]?.open) S.had[id] = 1; for (const q of PIECES) if (hasPiece(s, q)) S.got[q.id] = 1; S.placed = s.lighthouse ? Object.keys(S.got).length : 0;
+      S.v = 1; S.had = {}; if (s.sunEnd) for (const q of PIECES) S.had[q.id] = 1; /* the sun is mended already */ for (const id of LANDS) if (s[id]?.open) S.had[id] = 1; for (const q of PIECES) if (hasPiece(s, q)) S.got[q.id] = 1; S.placed = s.lighthouse || s.sunEnd ? Object.keys(S.got).length : 0;
       const n = Object.keys(s.shards || {}).length; if (n) s.motes += n * 10; s.shards = {}; if (old) S.said.main = S.said.mist = 1;
     }
     this.at = world.lighthouse.position.clone(); this.top = this.at.clone().setY(this.at.y + 15.9); this.door = this.at.clone().add(new THREE.Vector3(Math.sin(DOOR) * 5, 0, Math.cos(DOOR) * 5)); this.door.y = groundAt(this.door.x, this.door.z, this.at.y + 6);
@@ -73,7 +73,7 @@ export class Road {
   quiet() {
     const G = this.G, pl = G.player; return G.mode === 'play' && !G.cut && !G.celeb && !G.camView && !G.hang && !G.ferry && !G.voyage.travel && !G.ray.riding && !G.balloon?.on && pl.grounded && !pl.standingOn?.vy && !G.ui.dialogueActive() && !G.ui.pause.open && !G.waking() && !G.guardians.active && !G.lands.boss && !this.placing && !this.playing; }
   gain(q) { // the moment of getting one
-    const G = this.G, S = this.S; S.got[q.id] = 1; const n = this.count(); G.celebrate('a piece of the sun', q.name, `${sunIcon(n)}<br>${n} of ${PIECES.length}`); this.show = 4.2; this.piece.visible = true; this.first = n === 1; G.save();
+    const G = this.G, S = this.S; S.got[q.id] = 1; G.ui.endCall(); this.callT = 6; const n = this.count(); G.celebrate('a piece of the sun', q.name, `${sunIcon(n)}<br>${n} of ${PIECES.length}`); G.celeb.piece = true; this.show = 4.2; this.piece.visible = true; for (const k in G.wisps) if (G.wisps[k].friend) G.wisps[k].obj.visible = false; this.first = n === 1; G.save();
   }
   place(done) { // up into the lighthouse with it
     const G = this.G, pl = G.player, n = this.waiting(); if (n <= 0) return; this.placing = { t: 0, n, done, first: !G.state.lighthouse, a: pl.pos.clone().setY(pl.pos.y + 2.6), lit: 0 }; this.piece.visible = true; G.ui.showHud(false); G.ui.prompt(null); sfx('wisp'); pl.oneShot('Spellcast_Raise', 1.4);
@@ -129,8 +129,8 @@ export class Road {
     const e = (k, on, text, who = 'Ember') => { if (D[k] || !on) return false; D[k] = 1; this.callT = 7; G.ui.call(who, text); sfx('talk'); G.save(); return true; }, near = (q, r) => q && Math.hypot(q.x - p.x, q.z - p.z) < r;
     if (lv === 'home') return e('door', this.waiting() > 0 && s.lighthouse, 'Hurry up, let\'s get it inside! It\'s heavy! Not for me, I\'m not carrying it.') || e('bigger', this.S.placed === 2, 'The sun looks a little fatter. Does it look fatter to you?');
     if (lv === 'main') return e('lark0', this.larkAt === 'main' && !D.lark && near(this.larkPos(), 9), 'Watch your step. I haven\'t got to that one yet.', 'Somebody with a lamp') || e('up', !s.heart && G.player.lift > 7 && !G.player.grounded, 'We\'re flying! Is this flying? I think this is flying!') || e('see', !s.heart && p.y > G.hot.top - 26 && near(G.hot.T, 40), 'There\'s somebody up there. They\'re just sitting there.') || e('grass', !!s.heart && G.hot.stage === 3 && G.showpiece.main.busy === false, 'Is grass always green? Nobody told me it was green!');
-    if (lv === 'wick') return e('hide', !s.wick.open && Object.keys(G.lands.wick.said).some((q) => q.startsWith('no')), 'I just saw a curtain move. There are people in there!') || e('toast', !!s.wick.open && !s.wick.night, 'I like it here. It smells like toast.') || e('lark1', this.larkAt === 'wick' && !this.S.lantern && near(this.larkPos(), 30), 'Hey, it\'s Lark!');
-    if (lv === 'mist') return e('lake', !s.heart2, 'This was a lake? Where did it all go?');
+    if (lv === 'wick') return e('here', !s.wick.open, 'There\'s a piece here somewhere. Somebody has to know where. Is anybody home?') || e('hide', !s.wick.open && Object.keys(G.lands.wick.said).some((q) => q.startsWith('no')), 'I just saw a curtain move. There are people in there!') || e('toast', !!s.wick.open && !s.wick.night, 'I like it here. It smells like toast.') || e('lark1', this.larkAt === 'wick' && !this.S.lantern && near(this.larkPos(), 30), 'Hey, it\'s Lark!');
+    if (lv === 'mist') return e('lake', !s.heart2, 'This was a lake? Where did it all go? And where\'s our piece?');
     return false;
   }
 
@@ -153,7 +153,7 @@ export class Road {
     this.t += dt; const G = this.G, s = G.state, p = G.player.pos; this.where(); this.lark[this.larkAt].update(dt, G);
     if (this.placing) { this.piece.userData.rock.rotation.y += dt * 2.4; this.placeStep(dt); return; }
     if (this.show > 0) { this.show -= dt; const k = Math.min(1, (4.2 - this.show) * 2); this.piece.position.set(p.x, p.y + 2.2 + k * 0.75 + Math.sin(this.t * 2) * 0.06, p.z); this.piece.scale.setScalar(k * 1.15); this.piece.userData.rock.rotation.y += dt * 1.5; if (Math.random() < dt * 24) spawn(this.piece.position, { x: (Math.random() - 0.5) * 2, y: 1, z: (Math.random() - 0.5) * 2 }, { color: 0xffd98a, life: 0.9, size: 0.3 });
-      if (this.show <= 0) { this.piece.visible = false; G.ui.objective(this.first ? 'Take it home to Sable' : 'Take it home to the lighthouse', 10); this.first = false; } return; }
+      if (this.show <= 0) { this.piece.visible = false; for (const k in G.wisps) if (G.wisps[k].friend) G.wisps[k].obj.visible = true; G.ui.objective(this.first ? 'Take it home to Sable' : 'Take it home to the lighthouse', 10); this.first = false; } return; }
     this.beam.visible = G.level === 'home' && (this.waiting() > 0 || this.S.lantern === 1); if (G.mode === 'title') return;
     const q = PIECES.find((x) => !this.S.got[x.id] && x.has(s)); if (q && this.quiet()) { if ((this.quietT += dt) > 3) { this.quietT = 0; this.gain(q); } } else this.quietT = 0;
     this.restStep(dt); this.passing(dt);

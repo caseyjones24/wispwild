@@ -85,7 +85,7 @@ A complete game with a beginning, twenty-six worlds past the home isles, and an 
   - *Crag* (Terra): wider pillars that last longer, four at once, and a shockwave that throws foes back.
   - *Torrent* (Tide): a bigger splash, and the orb bounces once to splash again.
 - **The Hall of Worlds**: a little isle just south of Lantern Rest. An orrery in the middle shows each world you have found, lights it when it wakes and rings it in gold when its guardian falls; round it, a plinth for each world holds a keepsake once that world is awake.
-- **A story in six chapters** (the whole of it, with the ending, is in `STORY.md`). Each chapter asks a question and ends at home, where Sable has worked something out: a scene, a title card, and new worlds on the star map. From the third chapter on, a whole group of worlds opens at once: you choose where to go, any three of their hearts move the story on, and the rest wait for whoever is curious.
+- **One road through a broken sun**: the sun came down in fourteen pieces, and somebody in each of the big places is holding on to one. Get it, carry it home, and put it in the lighthouse; the sun in the sky fills in as you go. All fourteen open the way to the end. The story is in `docs/the-story.md` (the whole of it, with the ending) and `STORY.md`.
 - **A page on every world**: once a world's heart is awake, a page comes down beside it. Read them again, with the story so far, under Story in the pause menu.
 - **Two ways to wake a heart**: do the world's three tasks, or walk up to its guardian and call it out. Beat it and the heart is free.
 - **Room to move**: the islands are 1.6 times wider than at first, and the boss arena has ruined columns that block the Hush's orbs and stumps that lift you out of its ground wave.
