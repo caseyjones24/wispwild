@@ -112,7 +112,7 @@ export class Atlas {
       return { t: 'Look through the old telescope on Duskmoor', at: G.wonders.door }; }
     
     const sail = (w) => ({ t: `Sail the sky-ship to ${w}`, at: G.voyage.ship.visible ? G.voyage.ship.position : null });
-    { const q = G.cold.next(); if (q && (worldOfLevel(lv) === 'cinder' || q.lv === lv)) return q; }
+    { const q = G.dawn.next(); if (q) return q; } { const q = G.cold.next(); if (q && (worldOfLevel(lv) === 'cinder' || q.lv === lv)) return q; }
     if (worldOfLevel(lv) !== 'cinder' && !s.heart6) return sail('Cinderglass');
     if (!s.heart6) return isle('cinder', 'Return to the Cinderglass hub', G.heartOf.cinder.pos);
     if (SOLO.includes(lv) && !s[I[lv].flag]) return isle(lv, '', null);

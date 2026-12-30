@@ -52,8 +52,8 @@ public static Val SPELL_SEA_30;
 public static Val ORDER_31;
 public static readonly Cls Year_33 = new Cls("Year");
 public static Val v3c_34;
-static Arr kept338;
-static Arr kept339;
+static Arr kept351;
+static Arr kept352;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; WAVE_V_23 = default(double); WIND_24 = default(double); FEAT_T_25 = default(double); BOUNCE_26 = default(double); v3_27 = default(Val); v4_28 = default(Val); SEA_29 = default(Val); SPELL_SEA_30 = default(Val); ORDER_31 = default(Val); v3c_34 = default(Val); }
@@ -275,8 +275,8 @@ Val r_104 = J.At(p9_0, 1d);
 Val h_105 = J.At(p9_0, 2d);
 return J.M(self, N.flower, ref S[271], J.C(snap_43, M_world.P_147((Val)("year"), (wx_101 + (Lib.Cos(J.N(a_103)) * J.N(r_104))), (wz_102 + (Lib.Sin(J.N(a_103)) * J.N(r_104))), 0d)), h_105); }));
 }
-{ Arr t8 = (kept338 ??= J.It(J.A((-14d), 8d))); for (int it8 = 0; it8 < t8.n; it8++) { Val x_106 = t8.a[it8];
-{ { Arr t9 = (kept339 ??= J.It(J.A((-2.4d), 0d, 2.4d))); for (int it9 = 0; it9 < t9.n; it9++) { Val dz_107 = t9.a[it9];
+{ Arr t8 = (kept351 ??= J.It(J.A((-14d), 8d))); for (int it8 = 0; it8 < t8.n; it8++) { Val x_106 = t8.a[it8];
+{ { Arr t9 = (kept352 ??= J.It(J.A((-2.4d), 0d, 2.4d))); for (int it9 = 0; it9 < t9.n; it9++) { Val dz_107 = t9.a[it9];
 { _ = J.M(self, N.lily, ref S[272], W_45(J.Add(x_106, (Val)((J.N(dz_107) * 0.3d))), J.Add(J.Z(M_world.YR_88, ref S[273]), dz_107), J.Add(J.Get(M_world.YR_88, N.water, ref S[274]), (Val)(0.12d))));
 } } }
 } } }
@@ -824,7 +824,7 @@ Val pl_292 = J.Get(G_288, N.player, ref S[1162]);
 Val p_293 = J.Get(pl_292, N.pos, ref S[1163]);
 Val isl_294 = J.Get(self, N.isl, ref S[1164]);
 lx_295 = ((J.Xn(p_293, ref S[1165]) - J.Gn(isl_294, N.cx, ref S[1166])) / J.N(J.Get(isl_294, N.S, ref S[1167])));
-double lz_296 = ((J.Zn(p_293, ref S[1168]) - J.Gn(isl_294, N.cz, ref S[1169])) / J.N(J.Get(isl_294, N.S, ref S[1170])));
+double lz_296 = ((J.Zn(p_293, ref S[1168]) - J.N(J.Get(isl_294, N.cz, ref S[1169]))) / J.N(J.Get(isl_294, N.S, ref S[1170])));
 bool inRiver_297 = (((lx_295 > J.Gn(M_world.YR_88, N.x0, ref S[1172])) && (lx_295 < (J.Gn(M_world.YR_88, N.x1, ref S[1174]) + 0.6d))) && (Math.Abs((lz_296 - J.Zn(M_world.YR_88, ref S[1177]))) < (J.N(J.Get(M_world.YR_88, N.edge, ref S[1178])) - 0.1d)));
 bool inPond_298 = (Lib.Hypot((lx_295 - J.Xn(J.Get(M_world.YR_88, N.pond, ref S[1185]), ref S[1186])), (lz_296 - J.Zn(J.Get(M_world.YR_88, N.pond, ref S[1187]), ref S[1188]))) < (J.Gn(J.Get(M_world.YR_88, N.pond, ref S[1189]), N.r, ref S[1190]) + 1.5d));
 if (((((J.T(J.Get(pl_292, N.grounded, ref S[1191])) && !inRiver_297) && !inPond_298) && !J.T((J.NN(out Val t87, J.Get(G_288, N.ray, ref S[1192])) ? J.Get(t87, N.riding, ref S[1193]) : default(Val)))) && (Math.Abs(lx_295) < 60d))) { _ = J.M(J.Get(self, N.safe, ref S[1194]), N.copy, ref S[1195], p_293);

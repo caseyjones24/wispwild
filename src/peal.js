@@ -41,7 +41,7 @@ export class Peal {
     if (G.state.heart4) this.settle();
   }
   get taken() { return this.stage > 0 || !!this.G.state.heart4; }
-  get set() { const G = this.G; return G.level === 'gale' ? this : G.level === 'hush' ? G.hush.belfry : null; } // the bells in reach: Galecrest's, or the ones on Hushpeak (hush.js)
+  get set() { const G = this.G; return G.level === 'gale' ? this : G.level === 'hush' ? G.hush.belfry : G.level === 'shell' ? G.dawn?.belfry || null : null; } // the bells in reach: Galecrest's, or the ones on Hushpeak (hush.js)
   get busy() { return this.stage === 1 || this.stage === 2 || this.t - (this.landT ?? -99) < 6; }
   get T() { return this.at; } get after() { return 'Fly'; }
   settle() { this.stage = 3; this.piece.visible = false; for (const b of this.bells) if (b.muff) { b.obj.remove(b.muff); b.muff = null; } }

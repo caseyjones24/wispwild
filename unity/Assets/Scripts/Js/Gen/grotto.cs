@@ -340,7 +340,7 @@ _ = J.Set(self, N.guards, ref S[484], J.A());
 _ = J.M(J.Get(J.Get(self, N.glow, ref S[485]), N.scale, ref S[486]), N.setScalar, ref S[487], ((!J.T(J.Get(S_129, N.done, ref S[488])) && J.T(J.Get(self, N.cleared, ref S[489]))) ? (4d + (Lib.Sin((J.N(J.Get(self, N.t, ref S[490])) * 3d)) * 0.5d)) : 0.01d));
 return default(Val);
 }
-public static Val steppingStones_22(Val G_24, Val home_25, Val C_26, Val R_27, double y0_28, Val lv_29, Val mat_30) { Val dir_31 = J.M((Val)new Three.Vector3((J.Xn(C_26, ref S[491]) - J.Gn(home_25, N.cx, ref S[492])), 0d, (J.Zn(C_26, ref S[493]) - J.Gn(home_25, N.cz, ref S[494]))), N.normalize, ref S[495]);
+public static Val steppingStones_22(Val G_24, Val home_25, Val C_26, Val R_27, double y0_28, Val lv_29, Val mat_30) { Val dir_31 = J.M((Val)new Three.Vector3((J.Xn(C_26, ref S[491]) - J.Gn(home_25, N.cx, ref S[492])), 0d, (J.Zn(C_26, ref S[493]) - J.N(J.Get(home_25, N.cz, ref S[494])))), N.normalize, ref S[495]);
 double reach_32 = 0d;
 { double d_36 = 20d;
 for (; (d_36 < ((J.N(J.Get(home_25, N.R, ref S[498])) * J.N((J.T(out Val t34, J.Get(home_25, N.S, ref S[499])) ? t34 : (Val)(1d)))) + 4d)); _ = (d_36 += 0.5d)) { { Val q_37 = J.M((Val)new Three.Vector3(J.Get(home_25, N.cx, ref S[500]), 0d, J.Get(home_25, N.cz, ref S[501])), N.addScaledVector, ref S[502], dir_31, d_36);

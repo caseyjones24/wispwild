@@ -42,12 +42,12 @@ public static double FALL_G_30;
 public static Val v3_31;
 public static Val cf_32;
 public static readonly Cls Mum_34 = new Cls("Mum");
-static Arr kept204;
-static Arr kept205;
-static Arr kept206;
-static Arr kept207;
-static Arr kept208;
-static Arr kept209;
+static Arr kept215;
+static Arr kept216;
+static Arr kept217;
+static Arr kept218;
+static Arr kept219;
+static Arr kept220;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; PEN_M_19 = default(double); SR_20 = default(double); SH_21 = default(double); COPY_R_22 = default(double); PLATE_R_23 = default(double); WALL_H_24 = default(double); GATE_V_25 = default(double); STONE_UP_26 = default(double); STONE_DOWN_27 = default(double); CAGE_V_28 = default(double); GUST_R_29 = default(double); FALL_G_30 = default(double); v3_31 = default(Val); cf_32 = default(Val); }
@@ -168,7 +168,7 @@ _ = (last_74 = (Val)new Three.Vector3(x_76, y_78, z_77));
 } } }
 return last_74;
 }
-Val on_52(Val I_79, double dx_80, double dz_81) { Val p_82 = (Val)new Three.Vector3((J.Gn(I_79, N.cx, ref S[53]) + dx_80), 0d, (J.Gn(I_79, N.cz, ref S[54]) + dz_81));
+Val on_52(Val I_79, double dx_80, double dz_81) { Val p_82 = (Val)new Three.Vector3((J.Gn(I_79, N.cx, ref S[53]) + dx_80), 0d, J.Add(J.Get(I_79, N.cz, ref S[54]), (Val)(dz_81)));
 _ = J.Set(p_82, N.y, ref S[58], M_world.groundAt_144(J.Xn(p_82, ref S[55]), J.Zn(p_82, ref S[56]), (J.Gn(I_79, N.cy, ref S[57]) + 8d)));
 return p_82;
 }
@@ -220,7 +220,7 @@ gx_115 = (J.Xn(c_112, ref S[115]) - R_113);
 gz_116 = J.Zn(c_112, ref S[116]);
 _ = J.Set(self, N.gateAt, ref S[117], (Val)new Three.Vector3(gx_115, y0_53, gz_116));
 _ = J.Set(self, N.gateK, ref S[118], 0d);
-{ Arr t6 = (kept204 ??= J.It(J.A((-1d), 1d))); for (int it6 = 0; it6 < t6.n; it6++) { Val e_122 = t6.a[it6];
+{ Arr t6 = (kept215 ??= J.It(J.A((-1d), 1d))); for (int it6 = 0; it6 < t6.n; it6++) { Val e_122 = t6.a[it6];
 { _ = box_54(1.6d, (Val)((WALL_H_24 + 1.5d)), 1.8d, J.Get(self, N.darkM, ref S[119]), gx_115, (Val)((J.N(J.Add(y0_53, (Val)(((WALL_H_24 + 1.5d) / 2d)))) - 0.5d)), (gz_116 + (J.N(e_122) * 2.7d)), 0d);
 } } }
 Val pc_117 = J.Set(self, N.portcullis, ref S[120], J.C(lv_47, (Val)new Three.Group()));
@@ -230,7 +230,7 @@ for (; (k_123 <= 2d); k_123++) { { Val b_124 = (Val)new Three.Mesh((Val)new Thre
 _ = J.M(J.Get(b_124, N.position, ref S[124]), N.set, ref S[125], 0d, 2.5d, (k_123 * 0.95d));
 _ = J.M(pc_117, N.add, ref S[126], b_124);
 } } }
-{ Arr t7 = (kept205 ??= J.It(J.A(1d, 2.6d, 4.2d))); for (int it7 = 0; it7 < t7.n; it7++) { Val y_125 = t7.a[it7];
+{ Arr t7 = (kept216 ??= J.It(J.A(1d, 2.6d, 4.2d))); for (int it7 = 0; it7 < t7.n; it7++) { Val y_125 = t7.a[it7];
 { Val b_126 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.16d, 0.16d, 4.4d), J.Get(self, N.ironM, ref S[127]));
 _ = J.Set(J.Get(b_126, N.position, ref S[129]), N.y, ref S[130], y_125);
 _ = J.M(pc_117, N.add, ref S[131], b_126);
@@ -253,7 +253,7 @@ _ = J.Set(self, N.gallery, ref S[140], wr_57(gx0_130, gx1_131, (gz_129 - 1.3d), 
 { double x_137 = gx0_130;
 for (; (x_137 < gx1_131); _ = (x_137 += 2d)) { { _ = box_54(1.9d, (Val)(0.12d), 2.5d, J.Get(self, N.stoneM, ref S[141]), ((J.Xn(M_world.MUM_55, ref S[142]) + x_137) + 1d), J.Add(y0_53, (Val)(0.02d)), (J.Zn(M_world.MUM_55, ref S[143]) + gz_129), 0d);
 } } }
-{ Arr t9 = (kept206 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val e_138 = t9.a[it9];
+{ Arr t9 = (kept217 ??= J.It(J.A((-1d), 1d))); for (int it9 = 0; it9 < t9.n; it9++) { Val e_138 = t9.a[it9];
 { { double x_139 = gx0_130;
 for (; (x_139 <= gx1_131); _ = (x_139 += 4d)) { { _ = box_54(0.22d, (Val)(1.1d), 0.22d, J.Get(self, N.woodM, ref S[144]), (J.Xn(M_world.MUM_55, ref S[145]) + x_139), J.Add(y0_53, (Val)(0.55d)), ((J.Zn(M_world.MUM_55, ref S[146]) + gz_129) + (J.N(e_138) * 1.5d)), 0d);
 if ((x_139 < gx1_131)) { _ = box_54(4d, (Val)(0.08d), 0.08d, J.At(J.Get(self, N.ribbonM, ref S[147]), (double)(J.I((x_139 / 4d)) & J.I(3d))), ((J.Xn(M_world.MUM_55, ref S[148]) + x_139) + 2d), J.Add(y0_53, (Val)(1d)), ((J.Zn(M_world.MUM_55, ref S[149]) + gz_129) + (J.N(e_138) * 1.5d)), 0d);
@@ -289,7 +289,7 @@ _ = J.Set(self, N.stones, ref S[179], J.A());
 _ = J.Set(self, N.stonesK, ref S[180], 0d);
 { double k_149 = 0d;
 for (; (k_149 <= n_148); k_149++) { { double x_150 = ((J.Xn(e_145, ref S[181]) - 2d) - ((((J.Xn(e_145, ref S[182]) - 2d) - x1_147) * k_149) / n_148));
-double z_151 = (J.Zn(e_145, ref S[183]) + (((J.Gn(WI_46, N.cz, ref S[184]) - J.Zn(e_145, ref S[185])) * k_149) / n_148));
+double z_151 = (J.Zn(e_145, ref S[183]) + (((J.N(J.Get(WI_46, N.cz, ref S[184])) - J.Zn(e_145, ref S[185])) * k_149) / n_148));
 Val m_152 = J.C(lv_47, (Val)new Three.Mesh((Val)new Three.CylinderGeometry(1.75d, 1.4d, 1.2d, 8d), J.Get(self, N.stoneM, ref S[186])));
 _ = J.Set(m_152, N.castShadow, ref S[188], J.Set(m_152, N.receiveShadow, ref S[187], true));
 Val pf_153 = J.O(L6, x_150, z_151, 1.75d, (J.N(y0_53) - 7d), (J.N(y0_53) - 7.4d), true);
@@ -320,7 +320,7 @@ sx_164 = (J.Xn(c_163, ref S[234]) - J.Xn(M_world.MUM_55, ref S[235]));
 sz_165 = (J.Zn(c_163, ref S[236]) - J.Zn(M_world.MUM_55, ref S[237]));
 _ = box_54(16d, (Val)(0.24d), 8d, J.Get(self, N.woodM, ref S[238]), J.Xn(c_163, ref S[239]), J.Add(y0_53, (Val)(0.02d)), (J.Zn(c_163, ref S[240]) - 1d), 0d);
 _ = box_54(16.4d, (Val)(4.5d), 0.4d, J.Get(self, N.robeM, ref S[241]), J.Xn(c_163, ref S[242]), J.Add(y0_53, (Val)(2.2d)), (J.Zn(c_163, ref S[243]) - 5.2d), 0d);
-{ Arr t12 = (kept207 ??= J.It(J.A((-1d), 1d))); for (int it12 = 0; it12 < t12.n; it12++) { Val e_167 = t12.a[it12];
+{ Arr t12 = (kept218 ??= J.It(J.A((-1d), 1d))); for (int it12 = 0; it12 < t12.n; it12++) { Val e_167 = t12.a[it12];
 { _ = box_54(0.4d, (Val)(5d), 0.4d, J.Get(self, N.woodM, ref S[244]), (J.Xn(c_163, ref S[245]) + (J.N(e_167) * 8d)), J.Add(y0_53, (Val)(2.4d)), (J.Zn(c_163, ref S[246]) - 5d), 0d);
 } } }
 Val pen_166 = J.Set(self, N.stagePen, ref S[247], wr_57((sx_164 - 9d), (sx_164 + 9d), (sz_165 - 4.6d), (sz_165 + 5d)));
@@ -366,7 +366,7 @@ _ = J.Set(J.Get(chain_180, N.position, ref S[309]), N.y, ref S[310], 8.4d);
 _ = J.M(cg_178, N.add, ref S[311], chain_180);
 }
 { Val R_184 = mulberry_35(4637d);
-{ Arr t20 = (kept208 ??= J.It(J.A(J.A((-6d), 22d), J.A(24d, 34d), J.A((-40d), 26d), J.A(44d, 18d)))); for (int it20 = 0; it20 < t20.n; it20++) { Val dx_186 = J.At(t20.a[it20], 0d);
+{ Arr t20 = (kept219 ??= J.It(J.A(J.A((-6d), 22d), J.A(24d, 34d), J.A((-40d), 26d), J.A(44d, 18d)))); for (int it20 = 0; it20 < t20.n; it20++) { Val dx_186 = J.At(t20.a[it20], 0d);
 Val dz_187 = J.At(t20.a[it20], 1d);
 { Val p_188 = J.C(W_49, dx_186, dz_187);
 if ((J.Yn(p_188, ref S[312]) == (-double.PositiveInfinity))) { continue;
@@ -385,7 +385,7 @@ Val flowerM_185 = J.A(L_48(15257712d, default(Val)), L_48(15241384d, default(Val
 { double k_192 = 0d;
 for (; (k_192 < 110d); k_192++) { { double a_193 = (J.N(J.C(R_184)) * 6.283d);
 double d_194 = ((6d + (J.N(J.C(R_184)) * 36d)) * J.N(Sc_45));
-Val p_195 = (Val)new Three.Vector3((J.Gn(isl_44, N.cx, ref S[329]) + (Lib.Cos(a_193) * d_194)), 0d, (J.Gn(isl_44, N.cz, ref S[330]) + (Lib.Sin(a_193) * d_194)));
+Val p_195 = (Val)new Three.Vector3((J.Gn(isl_44, N.cx, ref S[329]) + (Lib.Cos(a_193) * d_194)), 0d, J.Add(J.Get(isl_44, N.cz, ref S[330]), (Val)((Lib.Sin(a_193) * d_194))));
 _ = J.Set(p_195, N.y, ref S[334], M_world.groundAt_144(J.Xn(p_195, ref S[331]), J.Zn(p_195, ref S[332]), (J.Yn(M_world.MUM_55, ref S[333]) + 30d)));
 if (((J.Yn(p_195, ref S[335]) == (-double.PositiveInfinity)) || J.T(J.M(self, N.clear, ref S[336], p_195, 1.5d)))) { continue;
 }
@@ -438,7 +438,7 @@ return m_224;
 }
 _ = add_214((Val)new Three.CylinderGeometry(SR_20, (SR_20 + 0.05d), 0.35d, 10d), J.Get(self, N.stoneM, ref S[383]), 0d, 0.17d, 0d);
 _ = add_214((Val)new Three.CylinderGeometry(0.45d, 0.85d, 1.7d, 9d), J.Get(self, N.robeM, ref S[384]), 0d, 1.2d, 0d);
-{ Arr t24 = (kept209 ??= J.It(J.A((-1d), 1d))); for (int it24 = 0; it24 < t24.n; it24++) { Val e_225 = t24.a[it24];
+{ Arr t24 = (kept220 ??= J.It(J.A((-1d), 1d))); for (int it24 = 0; it24 < t24.n; it24++) { Val e_225 = t24.a[it24];
 { Val arm_226 = add_214((Val)new Three.CylinderGeometry(0.13d, 0.17d, 1.1d, 6d), J.Get(self, N.bronzeM, ref S[385]), (J.N(e_225) * 0.55d), 1.65d, 0.15d);
 _ = J.M(J.Get(arm_226, N.rotation, ref S[386]), N.set, ref S[387], (-0.5d), 0d, (J.N(e_225) * 0.35d));
 } } }
@@ -767,7 +767,7 @@ if (((((inR_350(J.Get(self, N.yardE, ref S[997]), 2d) || inR_350(J.Get(self, N.y
 }
 if (((J.Xn(p_347, ref S[1006]) < (J.Xn(J.Get(self, N.edgeW, ref S[1007]), ref S[1008]) + 6d)) && (Math.Abs((J.Zn(p_347, ref S[1012]) - J.Zn(J.Get(self, N.edgeW, ref S[1013]), ref S[1014]))) < 4d))) { return (Val)(true);
 }
-return (Val)((Lib.Hypot((J.Xn(p_347, ref S[1023]) - J.Gn(J.Get(self, N.isl, ref S[1024]), N.cx, ref S[1025])), (J.Zn(p_347, ref S[1026]) - (J.Gn(J.Get(self, N.isl, ref S[1027]), N.cz, ref S[1028]) + (38d * J.N(J.Get(J.Get(self, N.isl, ref S[1029]), N.S, ref S[1030])))))) < J.N(J.Add((Val)(10d), r_348))));
+return (Val)((Lib.Hypot((J.Xn(p_347, ref S[1023]) - J.Gn(J.Get(self, N.isl, ref S[1024]), N.cx, ref S[1025])), (J.Zn(p_347, ref S[1026]) - J.N(J.Add(J.Get(J.Get(self, N.isl, ref S[1027]), N.cz, ref S[1028]), (Val)((38d * J.N(J.Get(J.Get(self, N.isl, ref S[1029]), N.S, ref S[1030])))))))) < J.N(J.Add((Val)(10d), r_348))));
 }
 public static Val Mum_34_update(Val self, Val dt_356) { Val pl_359 = default(Val);
 Val p_360 = default(Val);

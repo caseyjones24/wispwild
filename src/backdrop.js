@@ -71,7 +71,7 @@ export class Backdrop {
     const G = this.G, s = G.state, cam = G.camera; if (!cam) return; this.t += dt; const wid = worldOfLevel(G.level);
     // the silhouettes of this world only, tinted from the fog
     if (wid !== this.world) { for (const m of this.ring) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } this.ring = this.make[wid]?.() || []; this.world = wid; }
-    const fog = G.scene.fog.color; for (const m of this.ring) m.material.color.copy(fog).multiplyScalar(m.userData.k * (wid === 'storm' ? 1.35 : 1));
+    const fog = G.scene.fog.color, sailing = G.dawn?.reach.on; for (const m of this.ring) m.visible = !sailing; for (const m of this.ring) m.material.color.copy(fog).multiplyScalar(m.userData.k * (wid === 'storm' ? 1.35 : 1));
     // the sun: from your world it sits where the light comes from; it brightens with every shard
     const here = this.mapPos(wid === 'sun' ? 'sun' : WORLDS.some((w) => w.id === wid) ? wid : 'wisp'), bs = Math.atan2(-here.y, -here.x), dSun = Math.max(here.length(), 10);
     const lit = s.sunEnd || s.sun?.given ? 1 : G.opening?.day ? 0.22 + 0.7 * G.opening.day : 0.22 + 0.42 * Math.min(1, (G.missions?.count?.() || 0) / 14), op = G.opening?.playing && G.opening.stage === 'before' ? G.opening : null, whole = lit === 1 || !!op && op.apart === 0, pulse = lit < 1 ? 1 + Math.sin(this.t * 1.1) * 0.06 * (1 - lit) : 1;

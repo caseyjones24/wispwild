@@ -36,8 +36,8 @@ export class Cold {
   named(who) { return this.people[who]?.name; }
   at(who) { if (who === 'lark' && this.deep.lark.model.visible) return this.deep.lark.pos; return this.people[who]?.at() || null; }
   get on() { return this.G.loss.gone(); }
-  berth(w) { return w.id === 'cinder' && this.street.on ? 'cstreet' : w.id === 'tide' && this.deep.crossing() ? 'cbow' : w.home; } // where the ship comes in
-  spawnAt(id) { return id === 'cinder' ? this.street.spawnAt() : null; }
+  berth(w) { return w.berth ? w.berth : w.id === 'cinder' && this.street.on ? 'cstreet' : w.id === 'tide' && this.deep.crossing() ? 'cbow' : w.home; } // where the ship comes in
+  spawnAt(id) { return this.G.dawn.spawnAt() || id === 'cinder' ? this.street.spawnAt() : null; }
   next() { const G = this.G; return this.street.next() || this.flame.next() || this.toll.next() || this.deep.next() || (this.isa && G.level === 'rime' ? { t: G.folk.done('brannoch') ? 'Get warm at Brannoch\'s' : 'Thaw Brannoch\'s door', at: G.folk.people.brannoch.pos, lv: 'rime' } : null); }
   get isa() { return this.on && !!this.G.state.heart10 && !this.S.isa; } // Brannoch still has something to say
   talk(id) { // a person of these worlds with more to tell than folk.js knows. True if they said it
@@ -45,7 +45,7 @@ export class Cold {
   }
   stand(p, look, lv) { const a = this.june; a.pos.copy(p); a.yaw = Math.atan2(look.x - p.x, look.z - p.z); a.lv = lv; a.model.userData.level = lv; a.watch = false; a.model.visible = true; a.model.position.copy(p); a.play('Idle'); placeNew(a.model); }
   aboard() { // on the deck, wherever the ship is
-    const G = this.G, V = G.voyage, a = this.june, w = { cstreet: 'cinder', cinder: 'cinder', rime: 'rime', clock: 'clock', tide: 'tide' }[V.at], here = this.on && !!w && V.ship.visible && !V.travel; if (this.held) return; a.model.visible = here && G.level === V.ship.userData.level; if (!a.model.visible) return; const q = V.deckAt(1.3, 1.6); if (a.lv !== G.level || a.pos.distanceTo(q) > 1) this.stand(q, G.player.pos, G.level); a.watch = true; a.pos.copy(q); a.w = w;
+    const G = this.G, V = G.voyage, a = this.june, w = { cstreet: 'cinder', cinder: 'cinder', rime: 'rime', clock: 'clock', tide: 'tide' }[V.at], here = this.on && !!w && V.ship.visible && !V.travel; if (this.held) return; if (this.G.dawn.night) return; a.model.visible = here && G.level === V.ship.userData.level; if (!a.model.visible) return; const q = V.deckAt(1.3, 1.6); if (a.lv !== G.level || a.pos.distanceTo(q) > 1) this.stand(q, G.player.pos, G.level); a.watch = true; a.pos.copy(q); a.w = w;
   }
   chat(line) { // something to say, and then, if you like, the next letter out of the box
     const G = this.G, k = this.S.box || 0, l = BOX[k], key = 'c' + line; if (!this.said[key] || !l) { this.said[key] = 1; G.ui.say('Juniper', [line]); return; } this.S.box = k + 1; G.ui.say(`Juniper reads letter ${l[0]}`, [l[1]]); G.save();
@@ -55,7 +55,7 @@ export class Cold {
   // under way: a letter, on the screen between two worlds
   letter(w) { const l = this.on && !this.S.met[w.id] && LETTERS[w.id]; if (!l) return null; this.S.met[w.id] = 1; return { over: `Juniper reads you letter ${l[0]}`, text: l[1] }; }
   arrive(w) { // true if this world has its own way of beginning
-    const G = this.G; if (w.id === 'cinder' && this.street.on) { G.state.seen.cinder = 1; G.ui.call('Juniper', 'It\'s hot. Why is it so hot? Are those people waving, or running?', 5); return true; } if (w.id === 'tide' && this.deep.crossing()) { this.deep.meet(); return true; } return false;
+    const G = this.G; if (w.own) { G.dawn.arrive(w); return true; } if (w.id === 'cinder' && this.street.on) { G.state.seen.cinder = 1; G.ui.call('Juniper', 'It\'s hot. Why is it so hot? Are those people waving, or running?', 5); return true; } if (w.id === 'tide' && this.deep.crossing()) { this.deep.meet(); return true; } return false;
   }
   fireAt() { return false; } waterAt() { return false; } solidHit() { return false; } targets() {} gust() {} pound() {} 
   interact(p) { const a = this.june; return a.model.visible && !this.held && p.distanceTo(a.pos) < 2.6 ? { html: '<span class="btn x">X</span> Talk to Juniper', act: () => this.chat(DECK[a.w]) } : null; }

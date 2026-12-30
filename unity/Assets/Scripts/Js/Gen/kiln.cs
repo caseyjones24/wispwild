@@ -29,7 +29,7 @@ public static double HEAT_R_18;
 public static double DOUSE_T_19;
 public static Val BAKE_C_20;
 public static readonly Cls Kiln_21 = new Cls("Kiln");
-static Arr kept161;
+static Arr kept171;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; F1_11 = default(double); F2_12 = default(double); TOP_13 = default(double); R1_14 = default(double); R2_15 = default(double); RT_16 = default(double); HEAT_T_17 = default(double); HEAT_R_18 = default(double); DOUSE_T_19 = default(double); BAKE_C_20 = default(Val); }
@@ -88,7 +88,7 @@ _ = J.M(J.Get(self, N.decks, ref S[23]), N.push, ref S[24], d_46);
 _ = J.M(J.Get(Sl_23, N.decks, ref S[25]), N.push, ref S[26], d_46);
 return d_46;
 }
-Val posts_35(Val c_47, double top_48, double rr_49) { { Arr t1 = (kept161 ??= J.It(J.A(0.25d, 0.75d, 1.25d, 1.75d))); for (int it1 = 0; it1 < t1.n; it1++) { Val k_50 = t1.a[it1];
+Val posts_35(Val c_47, double top_48, double rr_49) { { Arr t1 = (kept171 ??= J.It(J.A(0.25d, 0.75d, 1.25d, 1.75d))); for (int it1 = 0; it1 < t1.n; it1++) { Val k_50 = t1.a[it1];
 { double an_51 = (J.N(k_50) * Math.PI);
 double x_52 = (J.Xn(c_47, ref S[27]) + (Lib.Cos(an_51) * rr_49));
 double z_53 = (J.Zn(c_47, ref S[28]) + (Lib.Sin(an_51) * rr_49));

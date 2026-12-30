@@ -29,11 +29,11 @@ public static double STAND_22;
 public static Val KINDS_23;
 public static readonly Cls House_26 = new Cls("House");
 public static Val v2c_27;
-static Arr kept149;
-static Arr kept150;
-static Arr kept151;
-static Arr kept152;
-static Arr kept153;
+static Arr kept159;
+static Arr kept160;
+static Arr kept161;
+static Arr kept162;
+static Arr kept163;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_15 = default(Val); a_16 = default(Val); b_17 = default(Val); c_18 = default(Val); UP_19 = default(Val); STAND_22 = default(double); KINDS_23 = default(Val); v2c_27 = default(Val); }
@@ -442,12 +442,12 @@ Val box_41(Val x_61, Val y_62, Val z_63, double sx_64, Val sy_65, double sz_66, 
 beam_42 = 5913638d;
 _ = J.M(s_38, N.add, ref S[608], (Val)new Three.BoxGeometry((J.N(w_34) * 2d), h_36, (J.N(d_35) * 2d), 6d, 6d, 6d), J.F1((_20, q_69) => J.M(J.M(o_40, N.set, ref S[609], J.Get(K_33, N.wall, ref S[610])), N.multiplyScalar, ref S[611], (0.86d + ((0.14d * Lib.Sin(((J.Xn(q_69, ref S[612]) * 4d) + (J.Yn(q_69, ref S[613]) * 3d)))) * Lib.Sin((J.Zn(q_69, ref S[614]) * 4d)))))), J.A(0d, (J.N(h_36) / 2d), 0d));
 _ = box_41((Val)(0d), (Val)((-0.12d)), (Val)(0d), ((J.N(w_34) * 2d) + 0.5d), (Val)(0.36d), ((J.N(d_35) * 2d) + 0.5d), (Val)(6965808d), default(Val));
-{ Arr t44 = (kept149 ??= J.It(J.A((-1d), 1d))); for (int it44 = 0; it44 < t44.n; it44++) { Val e_70 = t44.a[it44];
-{ { Arr t45 = (kept150 ??= J.It(J.A((-1d), 1d))); for (int it45 = 0; it45 < t45.n; it45++) { Val f_71 = t45.a[it45];
+{ Arr t44 = (kept159 ??= J.It(J.A((-1d), 1d))); for (int it44 = 0; it44 < t44.n; it44++) { Val e_70 = t44.a[it44];
+{ { Arr t45 = (kept160 ??= J.It(J.A((-1d), 1d))); for (int it45 = 0; it45 < t45.n; it45++) { Val f_71 = t45.a[it45];
 { _ = box_41((Val)((J.N(e_70) * J.N(w_34))), (Val)((J.N(h_36) / 2d)), (Val)((J.N(f_71) * J.N(d_35))), 0.34d, J.Add(h_36, (Val)(0.1d)), 0.34d, (Val)(beam_42), default(Val));
 } } }
 } } }
-{ Arr t46 = (kept151 ??= J.It(J.A((-1d), 1d))); for (int it46 = 0; it46 < t46.n; it46++) { Val f_72 = t46.a[it46];
+{ Arr t46 = (kept161 ??= J.It(J.A((-1d), 1d))); for (int it46 = 0; it46 < t46.n; it46++) { Val f_72 = t46.a[it46];
 { _ = box_41((Val)(0d), h_36, (Val)((J.N(f_72) * J.N(d_35))), ((J.N(w_34) * 2d) + 0.3d), (Val)(0.3d), 0.3d, (Val)(beam_42), default(Val));
 _ = box_41((Val)((J.N(f_72) * J.N(w_34))), h_36, (Val)(0d), 0.3d, (Val)(0.3d), ((J.N(d_35) * 2d) + 0.3d), (Val)(beam_42), default(Val));
 _ = box_41((Val)((J.N(f_72) * J.N(J.Add(w_34, (Val)(0.02d))))), (Val)((J.N(h_36) / 2d)), (Val)(0d), 0.12d, (Val)((J.N(h_36) * 1.05d)), 0.2d, (Val)(beam_42), J.A((0.6d * J.N(f_72)), 0d, 0d));
@@ -461,7 +461,7 @@ _ = J.M(s_38, N.add, ref S[618], gg_44, J.M((Val)new Three.Color(J.Get(K_33, N.w
 double L_45 = (Lib.Hypot(J.N(w_34), J.N(roof_37)) + 0.75d);
 double an_46 = Lib.Atan2(J.N(roof_37), J.N(w_34));
 double rows_47 = Lib.Round((L_45 / 0.42d));
-{ Arr t47 = (kept152 ??= J.It(J.A((-1d), 1d))); for (int it47 = 0; it47 < t47.n; it47++) { Val e_73 = t47.a[it47];
+{ Arr t47 = (kept162 ??= J.It(J.A((-1d), 1d))); for (int it47 = 0; it47 < t47.n; it47++) { Val e_73 = t47.a[it47];
 { { double i_74 = 0d;
 for (; (i_74 < rows_47); i_74++) { { double q_75 = ((i_74 + 0.5d) / rows_47);
 double x_76 = ((J.N(e_73) * J.N(J.Add(w_34, (Val)(0.62d)))) * (1d - q_75));
@@ -486,7 +486,7 @@ _ = box_41((Val)(cx_48), J.Add(cy_50, (Val)(0.25d)), (Val)(cz_49), 1.15d, (Val)(
 _ = J.M(s_38, N.add, ref S[631], (Val)new Three.CylinderGeometry(0.24d, 0.3d, 0.6d, 12d), 12084282d, J.A(cx_48, J.Add(cy_50, (Val)(0.6d)), cz_49));
 _ = box_41((Val)(0d), (Val)(1.1d), J.Add(d_35, (Val)(0.06d)), 1.25d, (Val)(2.2d), 0.16d, J.Get(K_33, N.door, ref S[632]), default(Val));
 _ = box_41((Val)(0d), (Val)(2.3d), J.Add(d_35, (Val)(0.1d)), 1.6d, (Val)(0.2d), 0.26d, (Val)(beam_42), default(Val));
-{ Arr t48 = (kept153 ??= J.It(J.A((-1d), 1d))); for (int it48 = 0; it48 < t48.n; it48++) { Val e_82 = t48.a[it48];
+{ Arr t48 = (kept163 ??= J.It(J.A((-1d), 1d))); for (int it48 = 0; it48 < t48.n; it48++) { Val e_82 = t48.a[it48];
 { _ = box_41((Val)((J.N(e_82) * 0.75d)), (Val)(1.1d), J.Add(d_35, (Val)(0.1d)), 0.2d, (Val)(2.3d), 0.24d, (Val)(beam_42), default(Val));
 } } }
 _ = J.M(s_38, N.add, ref S[633], M_beasts.egg_8(0.09d, 0.09d, 0.09d, Val.Null, 10d, default(Val)), 15253584d, J.A(0.42d, 1.1d, J.Add(d_35, (Val)(0.2d))));

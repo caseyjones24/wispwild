@@ -134,7 +134,7 @@ _ = J.M(petals_51, N.push, ref S[82], p_60);
 } } }
 Val glow_52 = M_fx.glowSprite_24((Val)(16764992d), 0.01d, 0.9d);
 _ = J.M(head_49, N.add, ref S[83], glow_52);
-Val dir_53 = J.M((Val)new Three.Vector3(((-J.Xn(c_41, ref S[84])) + J.Gn(I_30, N.cx, ref S[85])), 0d, ((-J.Zn(c_41, ref S[86])) + J.Gn(I_30, N.cz, ref S[87]))), N.normalize, ref S[88]);
+Val dir_53 = J.M((Val)new Three.Vector3(((-J.Xn(c_41, ref S[84])) + J.Gn(I_30, N.cx, ref S[85])), 0d, J.Add((Val)((-J.Zn(c_41, ref S[86]))), J.Get(I_30, N.cz, ref S[87]))), N.normalize, ref S[88]);
 Val bp_54 = J.M(J.M(c_41, N.clone, ref S[89]), N.addScaledVector, ref S[90], dir_53, (MESA_R_21 + 1.4d));
 _ = J.Set(bp_54, N.y, ref S[93], M_world.groundAt_144(J.Xn(bp_54, ref S[91]), J.Zn(bp_54, ref S[92]), (base_42 + 4d)));
 return J.O(L5, k_40, c_41, base_42, top_43, f_47, head_49, petals_51, glow_52, dir_53, J.O(L6, bp_54, (J.Eq(k_40, (Val)(2d)) ? "soil" : "bud"), Val.Null, Val.Null, 0d, J.A(), J.A()));

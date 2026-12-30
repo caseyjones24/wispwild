@@ -126,7 +126,7 @@ _ = J.M(M_world.colliders_154, N.push, ref S[82], J.O(L4, J.X(pos_55, ref S[83])
 return J.O(L7, i_56, pos_55, g_57, w_59, 0d);
 }
 Val isl_32 = J.M(M_world.ISLANDS_128, N.find, ref S[86], J.F1((_6, i_60) => (Val)(J.Eq(J.Get(i_60, N.id, ref S[87]), (Val)("clock")))));
-Val dir_33 = J.M((Val)new Three.Vector3((J.Xn(C_25, ref S[88]) - J.Gn(isl_32, N.cx, ref S[89])), 0d, (J.Zn(C_25, ref S[90]) - J.Gn(isl_32, N.cz, ref S[91]))), N.normalize, ref S[92]);
+Val dir_33 = J.M((Val)new Three.Vector3((J.Xn(C_25, ref S[88]) - J.Gn(isl_32, N.cx, ref S[89])), 0d, (J.Zn(C_25, ref S[90]) - J.N(J.Get(isl_32, N.cz, ref S[91])))), N.normalize, ref S[92]);
 Val a_34 = J.M((Val)new Three.Vector3(J.Get(isl_32, N.cx, ref S[93]), 0d, J.Get(isl_32, N.cz, ref S[94])), N.addScaledVector, ref S[95], dir_33, ((J.N(J.Get(isl_32, N.R, ref S[96])) * J.N(J.Get(isl_32, N.S, ref S[97]))) - 3d));
 _ = J.Set(a_34, N.y, ref S[101], M_world.groundAt_144(J.Xn(a_34, ref S[98]), J.Zn(a_34, ref S[99]), (J.Gn(isl_32, N.cy, ref S[100]) + 12d)));
 Val b_35 = J.M(J.M(C_25, N.clone, ref S[102]), N.addScaledVector, ref S[103], dir_33, ((-J.N(J.Get(I_24, N.R, ref S[104]))) + 2d));

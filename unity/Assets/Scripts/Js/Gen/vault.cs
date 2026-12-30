@@ -76,7 +76,7 @@ stone_25 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L0, 9082
 frost_26 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L0, 13625076d, true)));
 Val iceM_27 = (Val)new Three.MeshLambertMaterial(J.O(L1, 12577023d, true, 0.75d, 1718858d));
 Val home_28 = J.M(M_world.ISLANDS_128, N.find, ref S[23], J.F1((_4, i_39) => (Val)(J.Eq(J.Get(i_39, N.id, ref S[24]), (Val)("rime")))));
-dir_29 = J.M((Val)new Three.Vector3((J.Xn(C_22, ref S[25]) - J.Gn(home_28, N.cx, ref S[26])), 0d, (J.Zn(C_22, ref S[27]) - J.Gn(home_28, N.cz, ref S[28]))), N.normalize, ref S[29]);
+dir_29 = J.M((Val)new Three.Vector3((J.Xn(C_22, ref S[25]) - J.Gn(home_28, N.cx, ref S[26])), 0d, (J.Zn(C_22, ref S[27]) - J.N(J.Get(home_28, N.cz, ref S[28])))), N.normalize, ref S[29]);
 double reach_30 = 0d;
 { double d_40 = 20d;
 for (; (d_40 < ((J.N(J.Get(home_28, N.R, ref S[32])) * J.N(J.Get(home_28, N.S, ref S[33]))) + 4d)); _ = (d_40 += 0.5d)) { { Val q_41 = J.M((Val)new Three.Vector3(J.Get(home_28, N.cx, ref S[34]), 0d, J.Get(home_28, N.cz, ref S[35])), N.addScaledVector, ref S[36], dir_29, d_40);

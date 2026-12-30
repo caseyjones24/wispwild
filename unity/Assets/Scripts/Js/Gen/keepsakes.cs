@@ -6,7 +6,7 @@ using Unity.IL2CPP.CompilerServices;
 namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_keepsakes {
-static readonly Site[] S = new Site[387];
+static readonly Site[] S = new Site[391];
 static readonly Lit L0 = new Lit(N.id, N.name, N.col, N.awake, N.guard, N.gname, N.deg);
 static readonly Lit L1 = new Lit(N.id, N.name, N.col, N.awake, N.guard, N.gname, N.deg, N.r);
 static readonly Lit L2 = new Lit(N.wisp, N.cinder, N.rime, N.clock, N.tide, N.bloom, N.moon, N.prism, N.echo, N.cap, N.bub, N.tee, N.roll, N.ring, N.year, N.tind, N.weir, N.wool, N.trun, N.lode, N.slip, N.sway, N.span, N.mum, N.gliss, N.dune, N.storm);
@@ -27,11 +27,11 @@ public static Val CINDER_HEARTS_10;
 public static Val WORLDS_11;
 public static Val KNOWN_12;
 public static readonly Cls Keepsakes_13 = new Cls("Keepsakes");
-static Arr kept156;
-static Arr kept157;
-static Arr kept158;
-static Arr kept159;
-static Arr kept160;
+static Arr kept166;
+static Arr kept167;
+static Arr kept168;
+static Arr kept169;
+static Arr kept170;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_8 = default(Val); CINDER_HEARTS_10 = default(Val); WORLDS_11 = default(Val); KNOWN_12 = default(Val); }
@@ -89,48 +89,49 @@ _ = J.Set(self, N.sun, ref S[144], J.C(add_101, root_103, (Val)new Three.SphereG
 _ = J.Set(self, N.sunGlow, ref S[145], M_fx.glowSprite_24((Val)(16765562d), 3d, 0.45d));
 _ = J.Set(J.Get(J.Get(self, N.sunGlow, ref S[148]), N.position, ref S[149]), N.y, ref S[150], 3.2d);
 _ = J.M(root_103, N.add, ref S[151], J.Get(self, N.sunGlow, ref S[152]));
-_ = J.Set(self, N.orbits, ref S[173], J.M(WORLDS_11, N.map, ref S[153], J.F2((_85, w_111, i_112) => { double r_113 = (0.9d + (J.N(i_112) * 0.42d));
+_ = J.Set(self, N.orbits, ref S[177], J.M(WORLDS_11, N.map, ref S[153], J.F2((_85, w_111, i_112) => { double r_113 = (0.9d + (J.N(i_112) * 0.42d));
 Val arm_114 = (Val)new Three.Group();
 _ = J.Set(J.Get(arm_114, N.position, ref S[155]), N.y, ref S[156], 3.2d);
 _ = J.M(root_103, N.add, ref S[157], arm_114);
 Val ring_115 = (Val)new Three.Mesh((Val)new Three.TorusGeometry(r_113, 0.012d, 4d, 48d), (Val)new Three.MeshBasicMaterial(J.O(L6, 14205072d, true, 0.3d)));
 _ = J.Set(J.Get(ring_115, N.rotation, ref S[159]), N.x, ref S[160], (Math.PI / 2d));
 _ = J.M(arm_114, N.add, ref S[161], ring_115);
+_ = J.M((J.T(out Val t57, J.Get(J.Tmp(out Val t56, J.Get(self, N.G, ref S[162])), N.orbits, ref S[163])) ? t57 : (Val)J.Set(t56, N.orbits, ref S[164], J.A())), N.push, ref S[165], ring_115);
 Val mat_116 = (Val)new Three.MeshBasicMaterial(J.O(L5, 6974064d));
 Val ball_117 = (Val)new Three.Mesh((Val)new Three.SphereGeometry((0.12d + (J.Eq(i_112, (Val)(0d)) ? 0.04d : 0d)), 12d, 8d), mat_116);
-_ = J.Set(J.Get(ball_117, N.position, ref S[163]), N.x, ref S[164], r_113);
-_ = J.M(arm_114, N.add, ref S[165], ball_117);
+_ = J.Set(J.Get(ball_117, N.position, ref S[167]), N.x, ref S[168], r_113);
+_ = J.M(arm_114, N.add, ref S[169], ball_117);
 Val halo_118 = (Val)new Three.Mesh((Val)new Three.TorusGeometry(0.24d, 0.025d, 4d, 20d), (Val)new Three.MeshBasicMaterial(J.O(L5, 16765562d)));
-_ = J.Set(J.Get(halo_118, N.rotation, ref S[167]), N.x, ref S[168], 1.2d);
-_ = J.M(ball_117, N.add, ref S[169], halo_118);
-_ = J.Set(J.Get(arm_114, N.rotation, ref S[171]), N.y, ref S[172], (J.N(i_112) * 1.3d));
+_ = J.Set(J.Get(halo_118, N.rotation, ref S[171]), N.x, ref S[172], 1.2d);
+_ = J.M(ball_117, N.add, ref S[173], halo_118);
+_ = J.Set(J.Get(arm_114, N.rotation, ref S[175]), N.y, ref S[176], (J.N(i_112) * 1.3d));
 return J.O(L7, arm_114, ball_117, mat_116, halo_118, (0.5d / (1d + (J.N(i_112) * 0.5d))));
 })));
-_ = J.Set(self, N.plinths, ref S[201], J.M(WORLDS_11, N.map, ref S[174], J.F1((_86, w_119) => { double a_120 = ((J.Gn(w_119, N.deg, ref S[175]) * Math.PI) / 180d);
-double lx_121 = (Lib.Cos(a_120) * (J.T(out double t59, J.Gn(w_119, N.r, ref S[176])) ? t59 : 4.8d));
-double lz_122 = (1d + (Lib.Sin(a_120) * (J.T(out double t60, J.Gn(w_119, N.r, ref S[177])) ? t60 : 4.8d)));
+_ = J.Set(self, N.plinths, ref S[205], J.M(WORLDS_11, N.map, ref S[178], J.F1((_86, w_119) => { double a_120 = ((J.Gn(w_119, N.deg, ref S[179]) * Math.PI) / 180d);
+double lx_121 = (Lib.Cos(a_120) * (J.T(out double t61, J.Gn(w_119, N.r, ref S[180])) ? t61 : 4.8d));
+double lz_122 = (1d + (Lib.Sin(a_120) * (J.T(out double t62, J.Gn(w_119, N.r, ref S[181])) ? t62 : 4.8d)));
 Val p_123 = M_world.P_147((Val)("keep"), lx_121, lz_122, 0d);
 Val g_124 = lv_9((Val)new Three.Group());
-_ = J.M(J.Get(g_124, N.position, ref S[178]), N.copy, ref S[179], p_123);
-_ = J.M(sc_97, N.add, ref S[180], g_124);
+_ = J.M(J.Get(g_124, N.position, ref S[182]), N.copy, ref S[183], p_123);
+_ = J.M(sc_97, N.add, ref S[184], g_124);
 _ = J.C(add_101, g_124, (Val)new Three.CylinderGeometry(0.6d, 0.75d, 1.3d, 8d), stone_98, 0d, 0.65d, 0d);
 _ = J.C(add_101, g_124, (Val)new Three.CylinderGeometry(0.75d, 0.75d, 0.15d, 8d), dark_99, 0d, 1.35d, 0d);
 Val k_125 = (Val)new Three.Group();
-_ = J.Set(J.Get(k_125, N.position, ref S[182]), N.y, ref S[183], 1.45d);
-_ = J.M(g_124, N.add, ref S[184], k_125);
-_ = J.M(self, N.keepsake, ref S[185], J.Get(w_119, N.id, ref S[186]), k_125, add_101, brass_100);
-Val glow_126 = M_fx.glowSprite_24(J.Get(w_119, N.col, ref S[187]), 2.6d, 0.5d);
-_ = J.Set(J.Get(glow_126, N.position, ref S[189]), N.y, ref S[190], 2.1d);
-_ = J.M(k_125, N.add, ref S[191], glow_126);
-_ = J.Set(k_125, N.visible, ref S[192], false);
+_ = J.Set(J.Get(k_125, N.position, ref S[186]), N.y, ref S[187], 1.45d);
+_ = J.M(g_124, N.add, ref S[188], k_125);
+_ = J.M(self, N.keepsake, ref S[189], J.Get(w_119, N.id, ref S[190]), k_125, add_101, brass_100);
+Val glow_126 = M_fx.glowSprite_24(J.Get(w_119, N.col, ref S[191]), 2.6d, 0.5d);
+_ = J.Set(J.Get(glow_126, N.position, ref S[193]), N.y, ref S[194], 2.1d);
+_ = J.M(k_125, N.add, ref S[195], glow_126);
+_ = J.Set(k_125, N.visible, ref S[196], false);
 Val crown_127 = (Val)new Three.Mesh((Val)new Three.TorusGeometry(0.45d, 0.06d, 6d, 24d), (Val)new Three.MeshBasicMaterial(J.O(L5, 16765562d)));
-_ = J.Set(J.Get(crown_127, N.position, ref S[194]), N.y, ref S[195], 3.3d);
-_ = J.Set(J.Get(crown_127, N.rotation, ref S[197]), N.x, ref S[198], (Math.PI / 2d));
-_ = J.M(g_124, N.add, ref S[199], crown_127);
-_ = J.Set(crown_127, N.visible, ref S[200], false);
+_ = J.Set(J.Get(crown_127, N.position, ref S[198]), N.y, ref S[199], 3.3d);
+_ = J.Set(J.Get(crown_127, N.rotation, ref S[201]), N.x, ref S[202], (Math.PI / 2d));
+_ = J.M(g_124, N.add, ref S[203], crown_127);
+_ = J.Set(crown_127, N.visible, ref S[204], false);
 return J.O(L8, w_119, g_124, k_125, crown_127, p_123, Val.Null, Val.Null);
 })));
-_ = J.Set(self, N.solarShown, ref S[202], Val.Null);
+_ = J.Set(self, N.solarShown, ref S[206], Val.Null);
 return default(Val);
 }
 public static Val Keepsakes_13_keepsake(Val self, Val id_128, Val k_129, Val add_130, Val brass_131) { Val glow_132(Val col_133) => (Val)new Three.MeshBasicMaterial(J.O(L5, col_133));
@@ -140,8 +141,8 @@ _ = J.C(add_130, k_129, (Val)new Three.ConeGeometry(0.32d, 0.35d, 8d), brass_131
 }
 if (J.Eq(id_128, (Val)("cinder"))) { { double j_134 = 0d;
 for (; (j_134 < 4d); j_134++) { { Val m_135 = J.C(add_130, k_129, (Val)new Three.OctahedronGeometry((0.22d + (j_134 * 0.05d)), 0d), glow_132((Val)((J.T((j_134 % 2d)) ? 10518783d : 16747066d))), ((j_134 - 1.5d) * 0.18d), (0.35d + (j_134 * 0.1d)), ((j_134 % 2d) * 0.12d));
-_ = J.Set(J.Get(m_135, N.scale, ref S[204]), N.y, ref S[205], 2.2d);
-_ = J.Set(J.Get(m_135, N.rotation, ref S[207]), N.z, ref S[208], ((j_134 - 1.5d) * 0.3d));
+_ = J.Set(J.Get(m_135, N.scale, ref S[208]), N.y, ref S[209], 2.2d);
+_ = J.Set(J.Get(m_135, N.rotation, ref S[211]), N.z, ref S[212], ((j_134 - 1.5d) * 0.3d));
 } } }
 }
 if (J.Eq(id_128, (Val)("rime"))) { _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.28d, 0.32d, 0.8d, 6d), (Val)new Three.MeshLambertMaterial(J.O(L6, 13627135d, true, 0.6d)), 0d, 0.45d, 0d);
@@ -149,24 +150,24 @@ _ = J.C(add_130, k_129, (Val)new Three.SphereGeometry(0.14d, 8d, 6d), glow_132((
 _ = J.C(add_130, k_129, (Val)new Three.ConeGeometry(0.36d, 0.3d, 6d), glow_132((Val)(16055039d)), 0d, 0.98d, 0d);
 }
 if (J.Eq(id_128, (Val)("clock"))) { Val face_136 = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.42d, 0.42d, 0.1d, 20d), glow_132((Val)(15260864d)), 0d, 0.6d, 0d);
-_ = J.Set(J.Get(face_136, N.rotation, ref S[210]), N.x, ref S[211], (Math.PI / 2d));
+_ = J.Set(J.Get(face_136, N.rotation, ref S[214]), N.x, ref S[215], (Math.PI / 2d));
 _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.44d, 0.05d, 6d, 24d), brass_131, 0d, 0.6d, 0d);
-_ = J.Set(self, N.hand, ref S[212], J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.04d, 0.34d, 0.02d), glow_132((Val)(2760728d)), 0d, 0.6d, 0.07d));
-_ = J.M(J.Get(J.Get(self, N.hand, ref S[213]), N.geometry, ref S[214]), N.translate, ref S[215], 0d, 0.15d, 0d);
+_ = J.Set(self, N.hand, ref S[216], J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.04d, 0.34d, 0.02d), glow_132((Val)(2760728d)), 0d, 0.6d, 0.07d));
+_ = J.M(J.Get(J.Get(self, N.hand, ref S[217]), N.geometry, ref S[218]), N.translate, ref S[219], 0d, 0.15d, 0d);
 _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.1d, 0.14d, 0.2d, 6d), brass_131, 0d, 0.1d, 0d);
 }
 if (J.Eq(id_128, (Val)("bloom"))) { _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.04d, 0.06d, 0.8d, 5d), (Val)new Three.MeshLambertMaterial(J.O(L5, 3832362d)), 0d, 0.4d, 0d);
 { double j_137 = 0d;
 for (; (j_137 < 6d); j_137++) { { double a_138 = ((j_137 / 6d) * 6.283d);
-_ = J.M(J.Get(J.C(add_130, k_129, (Val)new Three.SphereGeometry(0.16d, 6d, 4d), glow_132((Val)(16760880d)), (Lib.Cos(a_138) * 0.2d), 0.85d, (Lib.Sin(a_138) * 0.2d)), N.scale, ref S[216]), N.set, ref S[217], 1d, 0.4d, 1d);
+_ = J.M(J.Get(J.C(add_130, k_129, (Val)new Three.SphereGeometry(0.16d, 6d, 4d), glow_132((Val)(16760880d)), (Lib.Cos(a_138) * 0.2d), 0.85d, (Lib.Sin(a_138) * 0.2d)), N.scale, ref S[220]), N.set, ref S[221], 1d, 0.4d, 1d);
 } } }
 _ = J.C(add_130, k_129, (Val)new Three.SphereGeometry(0.1d, 6d, 4d), glow_132((Val)(5913114d)), 0d, 0.88d, 0d);
 }
 if (J.Eq(id_128, (Val)("moon"))) { _ = J.C(add_130, k_129, (Val)new Three.SphereGeometry(0.34d, 14d, 10d), glow_132((Val)(14673652d)), 0d, 0.6d, 0d);
-_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.5d, 0.03d, 4d, 30d), glow_132((Val)(9083600d)), 0d, 0.6d, 0d), N.rotation, ref S[219]), N.x, ref S[220], 1.2d);
+_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.5d, 0.03d, 4d, 30d), glow_132((Val)(9083600d)), 0d, 0.6d, 0d), N.rotation, ref S[223]), N.x, ref S[224], 1.2d);
 }
 if (J.Eq(id_128, (Val)("dune"))) { Val gl_139 = (Val)new Three.MeshLambertMaterial(J.O(L6, 13627135d, true, 0.5d));
-_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.ConeGeometry(0.3d, 0.45d, 10d), gl_139, 0d, 0.75d, 0d), N.rotation, ref S[222]), N.x, ref S[223], Math.PI);
+_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.ConeGeometry(0.3d, 0.45d, 10d), gl_139, 0d, 0.75d, 0d), N.rotation, ref S[226]), N.x, ref S[227], Math.PI);
 _ = J.C(add_130, k_129, (Val)new Three.ConeGeometry(0.3d, 0.45d, 10d), gl_139, 0d, 0.3d, 0d);
 _ = J.C(add_130, k_129, (Val)new Three.ConeGeometry(0.2d, 0.25d, 10d), glow_132((Val)(14725232d)), 0d, 0.2d, 0d);
 _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.36d, 0.36d, 0.06d, 10d), brass_131, 0d, 0.04d, 0d);
@@ -174,29 +175,29 @@ _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.36d, 0.36d, 0.06d, 10d
 }
 if (J.Eq(id_128, (Val)("roll"))) { _ = J.C(add_130, k_129, (Val)new Three.DodecahedronGeometry(0.42d, 1d), (Val)new Three.MeshLambertMaterial(J.O(L3, 9341050d, true)), 0d, 0.42d, 0d);
 }
-if (J.Eq(id_128, (Val)("ring"))) { { Arr t70 = (kept156 ??= J.It(J.A((-1d), 1d))); for (int it70 = 0; it70 < t70.n; it70++) { Val e_140 = t70.a[it70];
+if (J.Eq(id_128, (Val)("ring"))) { { Arr t72 = (kept166 ??= J.It(J.A((-1d), 1d))); for (int it72 = 0; it72 < t72.n; it72++) { Val e_140 = t72.a[it72];
 { Val m_141 = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.3d, 0.07d, 6d, 18d), (Val)new Three.MeshLambertMaterial(J.O(L3, 10131120d, true)), (J.N(e_140) * 0.36d), 0.42d, 0d);
-_ = J.Set(J.Get(m_141, N.rotation, ref S[225]), N.y, ref S[226], (J.N(e_140) * 0.5d));
-_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.CircleGeometry(0.25d, 14d), glow_132((Val)(12101887d)), (J.N(e_140) * 0.36d), 0.42d, 0d), N.rotation, ref S[228]), N.y, ref S[229], (J.N(e_140) * 0.5d));
+_ = J.Set(J.Get(m_141, N.rotation, ref S[229]), N.y, ref S[230], (J.N(e_140) * 0.5d));
+_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.CircleGeometry(0.25d, 14d), glow_132((Val)(12101887d)), (J.N(e_140) * 0.36d), 0.42d, 0d), N.rotation, ref S[232]), N.y, ref S[233], (J.N(e_140) * 0.5d));
 } } }
 }
 if (J.Eq(id_128, (Val)("gliss"))) { Val im_142 = (Val)new Three.MeshLambertMaterial(J.O(L4, 12575990d, 1717316d, true));
 _ = J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.42d, 0.36d, 0.42d), im_142, 0d, 0.18d, 0d);
-_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.3d, 0.3d, 0.3d), im_142, 0.06d, 0.52d, (-0.04d)), N.rotation, ref S[231]), N.y, ref S[232], 0.5d);
+_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.3d, 0.3d, 0.3d), im_142, 0.06d, 0.52d, (-0.04d)), N.rotation, ref S[235]), N.y, ref S[236], 0.5d);
 _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.3d, 0.02d, 6d, 16d), glow_132((Val)(12577023d)), 0d, 0.5d, 0d);
 }
 if (J.Eq(id_128, (Val)("mum"))) { Val gm_143 = (Val)new Three.MeshLambertMaterial(J.O(L3, 15253600d, true));
 Val wm_144 = (Val)new Three.MeshLambertMaterial(J.O(L3, 8018490d, true));
 _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.025d, 0.025d, 0.7d, 5d), wm_144, 0d, 0.35d, 0d);
 Val mk_145 = J.C(add_130, k_129, (Val)new Three.SphereGeometry(0.2d, 10d, 8d, 0d, 6.283d, 0d, 1.6d), gm_143, 0d, 0.72d, 0.03d);
-_ = J.Set(J.Get(mk_145, N.rotation, ref S[234]), N.x, ref S[235], (Math.PI / 2d));
-_ = J.M(J.Get(mk_145, N.scale, ref S[236]), N.set, ref S[237], 1d, 0.5d, 1.1d);
+_ = J.Set(J.Get(mk_145, N.rotation, ref S[238]), N.x, ref S[239], (Math.PI / 2d));
+_ = J.M(J.Get(mk_145, N.scale, ref S[240]), N.set, ref S[241], 1d, 0.5d, 1.1d);
 _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.26d, 0.02d, 6d, 16d), glow_132((Val)(16765040d)), 0d, 0.72d, 0d);
 }
 if (J.Eq(id_128, (Val)("span"))) { Val wm_146 = (Val)new Three.MeshLambertMaterial(J.O(L3, 4869718d, true));
 Val hm_147 = (Val)new Three.MeshLambertMaterial(J.O(L3, 11573866d, true));
 _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.2d, 0.06d, 6d, 12d), wm_146, 0d, 0.5d, 0d);
-_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.03d, 0.03d, 0.9d, 5d), hm_147, 0d, 0.72d, 0d), N.rotation, ref S[239]), N.z, ref S[240], (Math.PI / 2d));
+_ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.03d, 0.03d, 0.9d, 5d), hm_147, 0d, 0.72d, 0d), N.rotation, ref S[243]), N.z, ref S[244], (Math.PI / 2d));
 _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.27d, 0.025d, 6d, 16d), glow_132((Val)(16765066d)), 0d, 0.5d, 0d);
 }
 if (J.Eq(id_128, (Val)("sway"))) { Val wm_148 = (Val)new Three.MeshLambertMaterial(J.O(L3, 8018490d, true));
@@ -213,19 +214,19 @@ _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.12d, 0.03d, 6d, 12d), cm_
 _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.27d, 0.025d, 6d, 16d), glow_132((Val)(16756848d)), 0d, 0.42d, 0d);
 }
 if (J.Eq(id_128, (Val)("lode"))) { Val im_151 = (Val)new Three.MeshLambertMaterial(J.O(L3, 9067082d, true));
-{ Arr t76 = (kept157 ??= J.It(J.A((-1d), 1d))); for (int it76 = 0; it76 < t76.n; it76++) { Val sx_152 = t76.a[it76];
+{ Arr t78 = (kept167 ??= J.It(J.A((-1d), 1d))); for (int it78 = 0; it78 < t78.n; it78++) { Val sx_152 = t78.a[it78];
 { _ = J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.14d, 0.5d, 0.16d), im_151, (J.N(sx_152) * 0.2d), 0.55d, 0d);
 } } }
 _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.2d, 0.08d, 6d, 12d, Math.PI), im_151, 0d, 0.8d, 0d);
-{ Arr t77 = (kept158 ??= J.It(J.A((-1d), 1d))); for (int it77 = 0; it77 < t77.n; it77++) { Val sx_153 = t77.a[it77];
+{ Arr t79 = (kept168 ??= J.It(J.A((-1d), 1d))); for (int it79 = 0; it79 < t79.n; it79++) { Val sx_153 = t79.a[it79];
 { _ = J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.15d, 0.12d, 0.17d), glow_132((Val)(10143999d)), (J.N(sx_153) * 0.2d), 0.28d, 0d);
 } } }
 }
 if (J.Eq(id_128, (Val)("trun"))) { Val rm_154 = (Val)new Three.MeshLambertMaterial(J.O(L3, 10115642d, true));
 _ = J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.5d, 0.26d, 0.62d), rm_154, 0d, 0.36d, 0d);
-{ Arr t78 = (kept159 ??= J.It(J.A(J.A((-0.24d), (-0.2d)), J.A(0.24d, (-0.2d)), J.A((-0.24d), 0.2d), J.A(0.24d, 0.2d)))); for (int it78 = 0; it78 < t78.n; it78++) { Val x_155 = J.At(t78.a[it78], 0d);
-Val z_156 = J.At(t78.a[it78], 1d);
-{ _ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.09d, 0.09d, 0.06d, 10d), (Val)new Three.MeshLambertMaterial(J.O(L5, 3814448d)), x_155, 0.18d, z_156), N.rotation, ref S[242]), N.z, ref S[243], (Math.PI / 2d));
+{ Arr t80 = (kept169 ??= J.It(J.A(J.A((-0.24d), (-0.2d)), J.A(0.24d, (-0.2d)), J.A((-0.24d), 0.2d), J.A(0.24d, 0.2d)))); for (int it80 = 0; it80 < t80.n; it80++) { Val x_155 = J.At(t80.a[it80], 0d);
+Val z_156 = J.At(t80.a[it80], 1d);
+{ _ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.09d, 0.09d, 0.06d, 10d), (Val)new Three.MeshLambertMaterial(J.O(L5, 3814448d)), x_155, 0.18d, z_156), N.rotation, ref S[246]), N.z, ref S[247], (Math.PI / 2d));
 } } }
 _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.08d, 0.09d, 0.24d, 8d), glow_132((Val)(16760960d)), 0d, 0.6d, 0.18d);
 }
@@ -244,13 +245,13 @@ for (; (j_158 < 3d); j_158++) { { Val m_159 = J.C(add_130, k_129, (Val)new Three
 if (J.Eq(id_128, (Val)("year"))) { { double j_160 = 0d;
 for (; (j_160 < 4d); j_160++) { { double a_161 = (((j_160 / 4d) * 6.283d) + 0.4d);
 Val m_162 = J.C(add_130, k_129, (Val)new Three.SphereGeometry(0.2d, 8d, 6d), glow_132(J.At(J.A(9101424d, 16764992d, 16747066d, 12575999d), j_160)), (Lib.Cos(a_161) * 0.24d), 0.5d, (Lib.Sin(a_161) * 0.24d));
-_ = J.M(J.Get(m_162, N.scale, ref S[244]), N.set, ref S[245], 1d, 0.35d, 0.7d);
-_ = J.Set(J.Get(m_162, N.rotation, ref S[247]), N.y, ref S[248], (-a_161));
+_ = J.M(J.Get(m_162, N.scale, ref S[248]), N.set, ref S[249], 1d, 0.35d, 0.7d);
+_ = J.Set(J.Get(m_162, N.rotation, ref S[251]), N.y, ref S[252], (-a_161));
 } } }
 }
 if (J.Eq(id_128, (Val)("tee"))) { _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.04d, 0.06d, 0.7d, 6d), brass_131, 0d, 0.35d, 0d);
 _ = J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.9d, 0.05d, 0.05d), brass_131, 0d, 0.7d, 0d);
-{ Arr t81 = (kept160 ??= J.It(J.A((-1d), 1d))); for (int it81 = 0; it81 < t81.n; it81++) { Val e_163 = t81.a[it81];
+{ Arr t83 = (kept170 ??= J.It(J.A((-1d), 1d))); for (int it83 = 0; it83 < t83.n; it83++) { Val e_163 = t83.a[it83];
 { _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.16d, 0.11d, 0.06d, 12d), glow_132((Val)(15253600d)), (J.N(e_163) * 0.42d), 0.5d, 0d);
 } } }
 }
@@ -258,11 +259,11 @@ if (J.Eq(id_128, (Val)("bub"))) { Val c_164 = J.C(add_130, k_129, (Val)new Three
 }
 if (J.Eq(id_128, (Val)("cap"))) { _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.08d, 0.12d, 0.6d, 8d), (Val)new Three.MeshLambertMaterial(J.O(L5, 15260872d)), 0d, 0.3d, 0d);
 Val c_165 = J.C(add_130, k_129, (Val)new Three.SphereGeometry(0.4d, 12d, 6d, 0d, 6.283d, 0d, (Math.PI / 2d)), glow_132((Val)(12614360d)), 0d, 0.6d, 0d);
-_ = J.Set(J.Get(c_165, N.scale, ref S[250]), N.y, ref S[251], 0.6d);
+_ = J.Set(J.Get(c_165, N.scale, ref S[254]), N.y, ref S[255], 0.6d);
 }
 if (J.Eq(id_128, (Val)("echo"))) { { double j_166 = 0d;
 for (; (j_166 < 3d); j_166++) { { Val m_167 = J.C(add_130, k_129, (Val)new Three.TorusGeometry((0.18d + (j_166 * 0.13d)), 0.03d, 6d, 24d), glow_132((Val)(10154200d)), 0d, (0.5d + (j_166 * 0.06d)), 0d);
-_ = J.Set(J.Get(m_167, N.rotation, ref S[253]), N.x, ref S[254], (Math.PI / 2d));
+_ = J.Set(J.Get(m_167, N.rotation, ref S[257]), N.x, ref S[258], (Math.PI / 2d));
 } } }
 _ = J.C(add_130, k_129, (Val)new Three.SphereGeometry(0.12d, 8d, 6d), glow_132((Val)(16777215d)), 0d, 0.75d, 0d);
 }
@@ -279,72 +280,72 @@ for (; (j_170 < 3d); j_170++) { { _ = J.C(add_130, k_129, (Val)new Three.SphereG
 } } }
 }
 if (J.Eq(id_128, (Val)("tide"))) { { double j_171 = 0d;
-for (; (j_171 < 4d); j_171++) { { _ = J.M(J.Get(J.C(add_130, k_129, (Val)new Three.SphereGeometry((0.3d - (j_171 * 0.06d)), 10d, 8d), glow_132((Val)(15784136d)), 0d, (0.3d + (j_171 * 0.16d)), ((-j_171) * 0.04d)), N.scale, ref S[255]), N.set, ref S[256], 1d, 0.8d, 1d);
+for (; (j_171 < 4d); j_171++) { { _ = J.M(J.Get(J.C(add_130, k_129, (Val)new Three.SphereGeometry((0.3d - (j_171 * 0.06d)), 10d, 8d), glow_132((Val)(15784136d)), 0d, (0.3d + (j_171 * 0.16d)), ((-j_171) * 0.04d)), N.scale, ref S[259]), N.set, ref S[260], 1d, 0.8d, 1d);
 } } }
-_ = J.Set(self, N.spout, ref S[257], k_129);
+_ = J.Set(self, N.spout, ref S[261], k_129);
 }
 return default(Val);
 }
-public static Val Keepsakes_13_restore(Val self) { _ = J.M(self, N.update, ref S[258], 0d, true);
+public static Val Keepsakes_13_restore(Val self) { _ = J.M(self, N.update, ref S[262], 0d, true);
 return default(Val);
 }
 public static Val Keepsakes_13_update(Val self, Val dt_172, Val p90_1) { Val quiet_173 = J.Def(p90_1) ? p90_1 : (Val)(false);
 Val s_175 = default(Val);
-Val G_174 = J.Get(self, N.G, ref S[259]);
-s_175 = J.Get(G_174, N.state, ref S[260]);
-Val t_176 = J.Get(G_174, N.time, ref S[261]);
-{ Arr t84 = J.It(J.Get(self, N.plinths, ref S[262])); for (int it84 = 0; it84 < t84.n; it84++) { Val p_178 = t84.a[it84];
-{ Val on_179 = J.M(J.Get(p_178, N.w, ref S[263]), N.awake, ref S[264], s_175);
-Val cr_180 = J.M(J.Get(p_178, N.w, ref S[265]), N.guard, ref S[266], s_175);
-if (!J.Eq(on_179, J.Get(p_178, N.shown, ref S[267]))) { Val was_181 = J.Get(p_178, N.shown, ref S[268]);
-_ = J.Set(p_178, N.shown, ref S[269], on_179);
-_ = J.Set(J.Get(p_178, N.k, ref S[271]), N.visible, ref S[272], on_179);
-if (((J.T(on_179) && J.Eq(was_181, (Val)(false))) && !J.T(quiet_173))) { _ = J.M(G_174, N.hintOnce, ref S[273], ("keep-" + J.S(J.Get(J.Get(p_178, N.w, ref S[274]), N.id, ref S[275]))), string.Concat("A keepsake from ", J.S(J.Get(J.Get(p_178, N.w, ref S[276]), N.name, ref S[277])), " now stands in the Hall of Worlds, the little isle south of Lantern Rest."), 9d);
-if (J.Eq(J.Get(G_174, N.level, ref S[278]), (Val)("home"))) { _ = M_audio.sfx_20((Val)("chime"), default(Val));
-_ = M_fx.burst_22(J.M(J.M(J.Get(p_178, N.pos, ref S[279]), N.clone, ref S[280]), N.setY, ref S[281], (J.Yn(J.Get(p_178, N.pos, ref S[282]), ref S[283]) + 2d)), J.O(L10, 40d, J.Get(J.Get(p_178, N.w, ref S[284]), N.col, ref S[285]), 5d, 1d, 0.5d));
+Val G_174 = J.Get(self, N.G, ref S[263]);
+s_175 = J.Get(G_174, N.state, ref S[264]);
+Val t_176 = J.Get(G_174, N.time, ref S[265]);
+{ Arr t86 = J.It(J.Get(self, N.plinths, ref S[266])); for (int it86 = 0; it86 < t86.n; it86++) { Val p_178 = t86.a[it86];
+{ Val on_179 = J.M(J.Get(p_178, N.w, ref S[267]), N.awake, ref S[268], s_175);
+Val cr_180 = J.M(J.Get(p_178, N.w, ref S[269]), N.guard, ref S[270], s_175);
+if (!J.Eq(on_179, J.Get(p_178, N.shown, ref S[271]))) { Val was_181 = J.Get(p_178, N.shown, ref S[272]);
+_ = J.Set(p_178, N.shown, ref S[273], on_179);
+_ = J.Set(J.Get(p_178, N.k, ref S[275]), N.visible, ref S[276], on_179);
+if (((J.T(on_179) && J.Eq(was_181, (Val)(false))) && !J.T(quiet_173))) { _ = J.M(G_174, N.hintOnce, ref S[277], ("keep-" + J.S(J.Get(J.Get(p_178, N.w, ref S[278]), N.id, ref S[279]))), string.Concat("A keepsake from ", J.S(J.Get(J.Get(p_178, N.w, ref S[280]), N.name, ref S[281])), " now stands in the Hall of Worlds, the little isle south of Lantern Rest."), 9d);
+if (J.Eq(J.Get(G_174, N.level, ref S[282]), (Val)("home"))) { _ = M_audio.sfx_20((Val)("chime"), default(Val));
+_ = M_fx.burst_22(J.M(J.M(J.Get(p_178, N.pos, ref S[283]), N.clone, ref S[284]), N.setY, ref S[285], (J.Yn(J.Get(p_178, N.pos, ref S[286]), ref S[287]) + 2d)), J.O(L10, 40d, J.Get(J.Get(p_178, N.w, ref S[288]), N.col, ref S[289]), 5d, 1d, 0.5d));
 }
 }
 }
-if (!J.Eq(cr_180, J.Get(p_178, N.crowned, ref S[286]))) { _ = J.Set(p_178, N.crowned, ref S[287], cr_180);
-_ = J.Set(J.Get(p_178, N.crown, ref S[289]), N.visible, ref S[290], cr_180);
+if (!J.Eq(cr_180, J.Get(p_178, N.crowned, ref S[290]))) { _ = J.Set(p_178, N.crowned, ref S[291], cr_180);
+_ = J.Set(J.Get(p_178, N.crown, ref S[293]), N.visible, ref S[294], cr_180);
 }
 } } }
-_ = J.M(J.Get(self, N.orbits, ref S[291]), N.forEach, ref S[292], J.F2((_91, o_182, i_183) => { Val w_184 = J.GetK(WORLDS_11, i_183);
-Val known_185 = J.CS(J.GetK(J.Tmp(out Val t87, KNOWN_12), J.Get(w_184, N.id, ref S[293])), t87, s_175);
-Val on_186 = J.M(w_184, N.awake, ref S[294], s_175);
-_ = J.Set(J.Get(o_182, N.ball, ref S[296]), N.visible, ref S[297], known_185);
-_ = J.M(J.Get(J.Get(o_182, N.mat, ref S[298]), N.color, ref S[299]), N.setHex, ref S[300], (J.T(on_186) ? J.Get(w_184, N.col, ref S[301]) : (Val)(6974064d)));
-_ = J.Set(J.Get(o_182, N.halo, ref S[305]), N.visible, ref S[306], (J.T(out Val t90, J.M(w_184, N.guard, ref S[303], s_175)) ? (Val)(!J.Eq(J.Get(w_184, N.id, ref S[304]), (Val)("wisp"))) : t90));
-_ = J.Set(J.Tmp(out Val t91, J.Get(J.Get(o_182, N.arm, ref S[307]), N.rotation, ref S[308])), N.y, ref S[311], (J.Yn(t91, ref S[309]) + (J.N(dt_172) * J.N(J.Get(o_182, N.sp, ref S[310])))));
+_ = J.M(J.Get(self, N.orbits, ref S[295]), N.forEach, ref S[296], J.F2((_91, o_182, i_183) => { Val w_184 = J.GetK(WORLDS_11, i_183);
+Val known_185 = J.CS(J.GetK(J.Tmp(out Val t89, KNOWN_12), J.Get(w_184, N.id, ref S[297])), t89, s_175);
+Val on_186 = J.M(w_184, N.awake, ref S[298], s_175);
+_ = J.Set(J.Get(o_182, N.ball, ref S[300]), N.visible, ref S[301], known_185);
+_ = J.M(J.Get(J.Get(o_182, N.mat, ref S[302]), N.color, ref S[303]), N.setHex, ref S[304], (J.T(on_186) ? J.Get(w_184, N.col, ref S[305]) : (Val)(6974064d)));
+_ = J.Set(J.Get(o_182, N.halo, ref S[309]), N.visible, ref S[310], (J.T(out Val t92, J.M(w_184, N.guard, ref S[307], s_175)) ? (Val)(!J.Eq(J.Get(w_184, N.id, ref S[308]), (Val)("wisp"))) : t92));
+_ = J.Set(J.Tmp(out Val t93, J.Get(J.Get(o_182, N.arm, ref S[311]), N.rotation, ref S[312])), N.y, ref S[315], (J.Yn(t93, ref S[313]) + (J.N(dt_172) * J.N(J.Get(o_182, N.sp, ref S[314])))));
 return default(Val);
 }));
-bool solar_177 = !!J.T(J.Get(s_175, N.solar, ref S[312]));
-if (!J.Eq((Val)(solar_177), J.Get(self, N.solarShown, ref S[313]))) { _ = J.Set(self, N.solarShown, ref S[314], solar_177);
-_ = J.M(J.Get(J.Get(self, N.sunGlow, ref S[315]), N.scale, ref S[316]), N.setScalar, ref S[317], (solar_177 ? 6d : 3d));
+bool solar_177 = !!J.T(J.Get(s_175, N.solar, ref S[316]));
+if (!J.Eq((Val)(solar_177), J.Get(self, N.solarShown, ref S[317]))) { _ = J.Set(self, N.solarShown, ref S[318], solar_177);
+_ = J.M(J.Get(J.Get(self, N.sunGlow, ref S[319]), N.scale, ref S[320]), N.setScalar, ref S[321], (solar_177 ? 6d : 3d));
 }
-if (!J.Eq(J.Get(G_174, N.level, ref S[318]), (Val)("home"))) { return default(Val);
+if (!J.Eq(J.Get(G_174, N.level, ref S[322]), (Val)("home"))) { return default(Val);
 }
-_ = J.M(J.Get(J.Get(self, N.sun, ref S[319]), N.scale, ref S[320]), N.setScalar, ref S[321], (1d + (Lib.Sin((J.N(t_176) * 2d)) * 0.05d)));
-{ Arr t92 = J.It(J.Get(self, N.plinths, ref S[322])); for (int it92 = 0; it92 < t92.n; it92++) { Val p_187 = t92.a[it92];
-{ _ = J.Set(J.Tmp(out Val t93, J.Get(J.Get(p_187, N.k, ref S[323]), N.rotation, ref S[324])), N.y, ref S[326], (J.Yn(t93, ref S[325]) + (J.N(dt_172) * 0.5d)));
-_ = J.Set(J.Tmp(out Val t94, J.Get(J.Get(p_187, N.crown, ref S[327]), N.rotation, ref S[328])), N.z, ref S[330], J.Add(J.Z(t94, ref S[329]), dt_172));
-_ = J.Set(J.Get(J.Get(p_187, N.crown, ref S[335]), N.position, ref S[336]), N.y, ref S[337], (3.3d + (Lib.Sin(((J.N(t_176) * 2d) + J.Gn(J.Get(p_187, N.w, ref S[333]), N.deg, ref S[334]))) * 0.1d)));
+_ = J.M(J.Get(J.Get(self, N.sun, ref S[323]), N.scale, ref S[324]), N.setScalar, ref S[325], (1d + (Lib.Sin((J.N(t_176) * 2d)) * 0.05d)));
+{ Arr t94 = J.It(J.Get(self, N.plinths, ref S[326])); for (int it94 = 0; it94 < t94.n; it94++) { Val p_187 = t94.a[it94];
+{ _ = J.Set(J.Tmp(out Val t95, J.Get(J.Get(p_187, N.k, ref S[327]), N.rotation, ref S[328])), N.y, ref S[330], (J.Yn(t95, ref S[329]) + (J.N(dt_172) * 0.5d)));
+_ = J.Set(J.Tmp(out Val t96, J.Get(J.Get(p_187, N.crown, ref S[331]), N.rotation, ref S[332])), N.z, ref S[334], J.Add(J.Z(t96, ref S[333]), dt_172));
+_ = J.Set(J.Get(J.Get(p_187, N.crown, ref S[339]), N.position, ref S[340]), N.y, ref S[341], (3.3d + (Lib.Sin(((J.N(t_176) * 2d) + J.Gn(J.Get(p_187, N.w, ref S[337]), N.deg, ref S[338]))) * 0.1d)));
 } } }
-if (J.T(J.Get(self, N.hand, ref S[338]))) { _ = J.Set(J.Get(J.Get(self, N.hand, ref S[341]), N.rotation, ref S[342]), N.z, ref S[343], ((-Math.Floor(J.N(t_176))) * 0.105d));
+if (J.T(J.Get(self, N.hand, ref S[342]))) { _ = J.Set(J.Get(J.Get(self, N.hand, ref S[345]), N.rotation, ref S[346]), N.z, ref S[347], ((-Math.Floor(J.N(t_176))) * 0.105d));
 }
-if ((J.T((J.NN(out Val t97, J.Get(self, N.spout, ref S[344])) ? J.Get(t97, N.visible, ref S[345]) : default(Val))) && (Lib.Random() < (J.N(dt_172) * 14d)))) { _ = M_fx.spawn_19(J.M(J.M(J.Get(self, N.spout, ref S[346]), N.getWorldPosition, ref S[347], v3_8), N.setY, ref S[348], (J.Yn(J.M(J.Get(self, N.spout, ref S[349]), N.getWorldPosition, ref S[350], v3_8), ref S[351]) + 1d)), J.O(L11, ((Lib.Random() - 0.5d) * 0.6d), 2.4d, ((Lib.Random() - 0.5d) * 0.6d)), J.O(L12, 10148095d, 0.7d, 0.22d, 5d));
+if ((J.T((J.NN(out Val t99, J.Get(self, N.spout, ref S[348])) ? J.Get(t99, N.visible, ref S[349]) : default(Val))) && (Lib.Random() < (J.N(dt_172) * 14d)))) { _ = M_fx.spawn_19(J.M(J.M(J.Get(self, N.spout, ref S[350]), N.getWorldPosition, ref S[351], v3_8), N.setY, ref S[352], (J.Yn(J.M(J.Get(self, N.spout, ref S[353]), N.getWorldPosition, ref S[354], v3_8), ref S[355]) + 1d)), J.O(L11, ((Lib.Random() - 0.5d) * 0.6d), 2.4d, ((Lib.Random() - 0.5d) * 0.6d)), J.O(L12, 10148095d, 0.7d, 0.22d, 5d));
 }
-if ((solar_177 && (Lib.Random() < (J.N(dt_172) * 6d)))) { _ = M_fx.spawn_19(J.M(v3_8, N.set, ref S[352], (J.Xn(J.Get(self, N.centre, ref S[353]), ref S[354]) + ((Lib.Random() - 0.5d) * 2d)), (J.Yn(J.Get(self, N.centre, ref S[355]), ref S[356]) + 3.2d), (J.Zn(J.Get(self, N.centre, ref S[357]), ref S[358]) + ((Lib.Random() - 0.5d) * 2d))), J.O(L11, 0d, 0.6d, 0d), J.O(L13, 16765562d, 1.2d, 0.25d));
+if ((solar_177 && (Lib.Random() < (J.N(dt_172) * 6d)))) { _ = M_fx.spawn_19(J.M(v3_8, N.set, ref S[356], (J.Xn(J.Get(self, N.centre, ref S[357]), ref S[358]) + ((Lib.Random() - 0.5d) * 2d)), (J.Yn(J.Get(self, N.centre, ref S[359]), ref S[360]) + 3.2d), (J.Zn(J.Get(self, N.centre, ref S[361]), ref S[362]) + ((Lib.Random() - 0.5d) * 2d))), J.O(L11, 0d, 0.6d, 0d), J.O(L13, 16765562d, 1.2d, 0.25d));
 }
 return default(Val);
 }
-public static Val Keepsakes_13_interact(Val self, Val pl_188) { if (!J.Eq(J.Get(J.Get(self, N.G, ref S[359]), N.level, ref S[360]), (Val)("home"))) { return Val.Null;
+public static Val Keepsakes_13_interact(Val self, Val pl_188) { if (!J.Eq(J.Get(J.Get(self, N.G, ref S[363]), N.level, ref S[364]), (Val)("home"))) { return Val.Null;
 }
-Val s_189 = J.Get(J.Get(self, N.G, ref S[361]), N.state, ref S[362]);
-{ Arr t98 = J.It(J.Get(self, N.plinths, ref S[363])); for (int it98 = 0; it98 < t98.n; it98++) { Val p_190 = t98.a[it98];
-{ if ((J.T(J.Get(p_190, N.shown, ref S[364])) && (J.N(J.M(J.Get(p_190, N.pos, ref S[367]), N.distanceTo, ref S[368], pl_188)) < 2.4d))) { string g_191 = default(string);
-g_191 = (J.T(J.M(J.Get(p_190, N.w, ref S[369]), N.guard, ref S[370], s_189)) ? string.Concat(J.S(J.Get(J.Get(p_190, N.w, ref S[371]), N.gname, ref S[372])), " is beaten.") : string.Concat(J.S(J.Add(J.M(J.At(J.Get(J.Get(p_190, N.w, ref S[373]), N.gname, ref S[374]), 0d), N.toUpperCase, ref S[375]), J.M(J.Get(J.Get(p_190, N.w, ref S[376]), N.gname, ref S[377]), N.slice, ref S[378], 1d))), " still waits there."));
-return J.O(L14, "<span class=\"btn x\">X</span> Read the plinth", J.F0((_93) => J.M(J.Get(J.Get(self, N.G, ref S[379]), N.ui, ref S[380]), N.hint, ref S[381], string.Concat(J.S(J.Get(J.Get(p_190, N.w, ref S[382]), N.name, ref S[383])), " is awake. ", g_191), 6d)));
+Val s_189 = J.Get(J.Get(self, N.G, ref S[365]), N.state, ref S[366]);
+{ Arr t100 = J.It(J.Get(self, N.plinths, ref S[367])); for (int it100 = 0; it100 < t100.n; it100++) { Val p_190 = t100.a[it100];
+{ if ((J.T(J.Get(p_190, N.shown, ref S[368])) && (J.N(J.M(J.Get(p_190, N.pos, ref S[371]), N.distanceTo, ref S[372], pl_188)) < 2.4d))) { string g_191 = default(string);
+g_191 = (J.T(J.M(J.Get(p_190, N.w, ref S[373]), N.guard, ref S[374], s_189)) ? string.Concat(J.S(J.Get(J.Get(p_190, N.w, ref S[375]), N.gname, ref S[376])), " is beaten.") : string.Concat(J.S(J.Add(J.M(J.At(J.Get(J.Get(p_190, N.w, ref S[377]), N.gname, ref S[378]), 0d), N.toUpperCase, ref S[379]), J.M(J.Get(J.Get(p_190, N.w, ref S[380]), N.gname, ref S[381]), N.slice, ref S[382], 1d))), " still waits there."));
+return J.O(L14, "<span class=\"btn x\">X</span> Read the plinth", J.F0((_93) => J.M(J.Get(J.Get(self, N.G, ref S[383]), N.ui, ref S[384]), N.hint, ref S[385], string.Concat(J.S(J.Get(J.Get(p_190, N.w, ref S[386]), N.name, ref S[387])), " is awake. ", g_191), 6d)));
 }
 } } }
 return Val.Null;
@@ -359,7 +360,7 @@ public static Val Keepsakes_13_fireAt(Val self) { return (Val)(false);
 }
 public static Val Keepsakes_13_solidHit(Val self) { return (Val)(false);
 }
-public static Val lv_9(Val o_14) { _ = J.Set(J.Get(o_14, N.userData, ref S[385]), N.level, ref S[386], "home");
+public static Val lv_9(Val o_14) { _ = J.Set(J.Get(o_14, N.userData, ref S[389]), N.level, ref S[390], "home");
 return o_14;
 }
 }

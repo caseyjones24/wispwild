@@ -29,8 +29,8 @@ public static double RING_R_21;
 public static readonly Cls Chief_22 = new Cls("Chief");
 public static readonly Cls Thief_23 = new Cls("Thief");
 public static readonly Cls Missions_24 = new Cls("Missions");
-static Arr kept201;
-static Arr kept202;
+static Arr kept211;
+static Arr kept212;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; MISSIONS_15 = default(Val); ISLES_16 = default(Val); v3_17 = default(Val); CHIEF_HP_18 = default(double); CHIEF_ROUND_19 = default(double); RING_V_20 = default(double); RING_R_21 = default(double); }
@@ -155,7 +155,7 @@ _ = J.Set(self, N.leap, ref S[97], true);
 _ = J.Set(self, N.air, ref S[98], true);
 _ = J.M(J.Get(self, N.vel, ref S[99]), N.set, ref S[100], 0d, 13d, 0d);
 _ = M_audio.sfx_20((Val)("growl"), default(Val));
-if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self, N.helpers, ref S[102]))))) { { Arr t5 = (kept201 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val s_37 = t5.a[it5];
+if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self, N.helpers, ref S[102]))))) { { Arr t5 = (kept211 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val s_37 = t5.a[it5];
 { Val at_38 = J.M(J.Get(self, N.pos, ref S[103]), N.clone, ref S[104]);
 _ = J.Set(at_38, N.x, ref S[106], (J.Xn(at_38, ref S[105]) + (J.N(s_37) * 5d)));
 _ = J.Set(at_38, N.y, ref S[110], M_world.groundAt_144(J.Xn(at_38, ref S[107]), J.Zn(at_38, ref S[108]), (J.Yn(at_38, ref S[109]) + 6d)));
@@ -286,7 +286,7 @@ Val b_63 = (Val)new Three.Mesh((Val)new Three.ConeGeometry(0.09d, 0.42d, 6d), be
 _ = J.Set(J.Get(b_63, N.rotation, ref S[310]), N.x, ref S[311], (Math.PI / 2d));
 _ = J.M(J.Get(b_63, N.position, ref S[312]), N.set, ref S[313], 0d, 0.9d, 0.86d);
 _ = J.M(g_57, N.add, ref S[314], b_63);
-{ Arr t16 = (kept202 ??= J.It(J.A((-1d), 1d))); for (int it16 = 0; it16 < t16.n; it16++) { Val sx_66 = t16.a[it16];
+{ Arr t16 = (kept212 ??= J.It(J.A((-1d), 1d))); for (int it16 = 0; it16 < t16.n; it16++) { Val sx_66 = t16.a[it16];
 { Val e_67 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(0.06d, 6d, 4d), (Val)new Three.MeshBasicMaterial(J.O(L6, 1052688d)));
 _ = J.M(J.Get(e_67, N.position, ref S[315]), N.set, ref S[316], (J.N(sx_66) * 0.17d), 1.02d, 0.68d);
 _ = J.M(g_57, N.add, ref S[317], e_67);
@@ -417,7 +417,7 @@ isl_99 = J.M(M_world.ISLANDS_128, N.find, ref S[538], J.F1((_20, i_105) => (Val)
 R_100 = J.Get(isl_99, N.R, ref S[540]);
 r_101 = M_world.rng_19((9000d + (J.N(J.Get(isl_99, N.seed, ref S[541])) * 31d)));
 Val m_102 = J.GetK(MISSIONS_15, id_98);
-bool ok_103(Val p_106) => ((((!J.T((J.NN(out Val t34, J.Get(G_95, N.dune, ref S[542])) ? J.M(t34, N.pitAt, ref S[543], J.X(p_106, ref S[544]), J.Z(p_106, ref S[545])) : default(Val))) && !J.T(J.M(J.Get(G_95, N.platforms, ref S[546]), N.some, ref S[547], J.F1((_22, q_107) => (J.T(out Val t35, J.Get(q_107, N.solid, ref S[548])) ? (Val)((Lib.Hypot((J.Xn(p_106, ref S[554]) - J.Xn(q_107, ref S[555])), (J.Zn(p_106, ref S[556]) - J.Zn(q_107, ref S[557]))) < (J.Gn(q_107, N.r, ref S[558]) + 1.2d))) : t35))))) && (!J.T(J.Get(G_95, N.cinder, ref S[559])) || !J.T(J.Len(J.M(J.Get(G_95, N.cinder, ref S[560]), N.cellsNear, ref S[561], J.X(p_106, ref S[562]), J.Z(p_106, ref S[563]), 2.6d))))) && (!J.Eq(id_98, (Val)("tide")) || (J.Yn(p_106, ref S[567]) > J.N(J.Add(J.Add(J.Get(isl_99, N.cy, ref S[568]), J.Get(M_world.TSEA_71, N.high, ref S[569])), (Val)(0.6d)))))) && !J.T((J.NN(out Val t36, J.Get(isl_99, N.wet, ref S[570])) ? J.CS(t36, isl_99, ((J.Xn(p_106, ref S[571]) - J.Gn(isl_99, N.cx, ref S[572])) / J.N((J.T(out Val t37, J.Get(isl_99, N.S, ref S[573])) ? t37 : (Val)(1d)))), ((J.Zn(p_106, ref S[574]) - J.Gn(isl_99, N.cz, ref S[575])) / J.N((J.T(out Val t38, J.Get(isl_99, N.S, ref S[576])) ? t38 : (Val)(1d))))) : default(Val))));
+bool ok_103(Val p_106) => ((((!J.T((J.NN(out Val t34, J.Get(G_95, N.dune, ref S[542])) ? J.M(t34, N.pitAt, ref S[543], J.X(p_106, ref S[544]), J.Z(p_106, ref S[545])) : default(Val))) && !J.T(J.M(J.Get(G_95, N.platforms, ref S[546]), N.some, ref S[547], J.F1((_22, q_107) => (J.T(out Val t35, J.Get(q_107, N.solid, ref S[548])) ? (Val)((Lib.Hypot((J.Xn(p_106, ref S[554]) - J.Xn(q_107, ref S[555])), (J.Zn(p_106, ref S[556]) - J.Zn(q_107, ref S[557]))) < (J.Gn(q_107, N.r, ref S[558]) + 1.2d))) : t35))))) && (!J.T(J.Get(G_95, N.cinder, ref S[559])) || !J.T(J.Len(J.M(J.Get(G_95, N.cinder, ref S[560]), N.cellsNear, ref S[561], J.X(p_106, ref S[562]), J.Z(p_106, ref S[563]), 2.6d))))) && (!J.Eq(id_98, (Val)("tide")) || (J.Yn(p_106, ref S[567]) > J.N(J.Add(J.Add(J.Get(isl_99, N.cy, ref S[568]), J.Get(M_world.TSEA_71, N.high, ref S[569])), (Val)(0.6d)))))) && !J.T((J.NN(out Val t36, J.Get(isl_99, N.wet, ref S[570])) ? J.CS(t36, isl_99, ((J.Xn(p_106, ref S[571]) - J.Gn(isl_99, N.cx, ref S[572])) / J.N((J.T(out Val t37, J.Get(isl_99, N.S, ref S[573])) ? t37 : (Val)(1d)))), ((J.Zn(p_106, ref S[574]) - J.N(J.Get(isl_99, N.cz, ref S[575]))) / J.N((J.T(out Val t38, J.Get(isl_99, N.S, ref S[576])) ? t38 : (Val)(1d))))) : default(Val))));
 Val spot_104(double minR_108, double maxR_109, double up_110) { { double k_111 = 0d;
 for (; (k_111 < 90d); k_111++) { { double a_112 = (J.N(J.C(r_101)) * 6.283d);
 double d_113 = (J.N(R_100) * (minR_108 + (J.N(J.C(r_101)) * (maxR_109 - minR_108))));
@@ -442,7 +442,7 @@ if (J.T(J.Get(m_102, N.thief, ref S[589]))) { { double i_119 = 0d;
 for (; (i_119 < 12d); i_119++) { { _ = J.C(r_101);
 } } }
 }
-if (J.T(J.Get(m_102, N.thief, ref S[590]))) { _ = J.Set(self, N.perches, ref S[600], J.M(Lib.Array_from(J.O(L8, 9d), J.F2((_24, __120, i_121) => spot_104((0.3d + ((J.N(i_121) % 3d) * 0.17d)), (0.4d + ((J.N(i_121) % 3d) * 0.17d)), 0.05d))), N.sort, ref S[591], J.F2((_25, a_122, b_123) => (Val)((Lib.Atan2((J.Zn(a_122, ref S[592]) - J.Gn(isl_99, N.cz, ref S[593])), (J.Xn(a_122, ref S[594]) - J.Gn(isl_99, N.cx, ref S[595]))) - Lib.Atan2((J.Zn(b_123, ref S[596]) - J.Gn(isl_99, N.cz, ref S[597])), (J.Xn(b_123, ref S[598]) - J.Gn(isl_99, N.cx, ref S[599]))))))));
+if (J.T(J.Get(m_102, N.thief, ref S[590]))) { _ = J.Set(self, N.perches, ref S[600], J.M(Lib.Array_from(J.O(L8, 9d), J.F2((_24, __120, i_121) => spot_104((0.3d + ((J.N(i_121) % 3d) * 0.17d)), (0.4d + ((J.N(i_121) % 3d) * 0.17d)), 0.05d))), N.sort, ref S[591], J.F2((_25, a_122, b_123) => (Val)((Lib.Atan2((J.Zn(a_122, ref S[592]) - J.N(J.Get(isl_99, N.cz, ref S[593]))), (J.Xn(a_122, ref S[594]) - J.Gn(isl_99, N.cx, ref S[595]))) - Lib.Atan2((J.Zn(b_123, ref S[596]) - J.N(J.Get(isl_99, N.cz, ref S[597]))), (J.Xn(b_123, ref S[598]) - J.Gn(isl_99, N.cx, ref S[599]))))))));
 }
 } } }
 _ = J.Set(self, N.gate, ref S[601], J.Len(M_road.PIECES_20));

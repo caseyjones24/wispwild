@@ -124,14 +124,14 @@ export class Loss {
   targets() {}
   solidHit() { return false; }
   pound() {}
-  interact(p) { return this.gone() && !this.mode && this.june.model.visible && p.distanceTo(this.june.pos) < 3.2 ? { html: '<span class="btn x">X</span> Talk to Juniper', act: () => this.talk() } : null; }
+  interact(p) { return this.gone() && !this.mode && !this.G.dawn.night && this.june.model.visible && p.distanceTo(this.june.pos) < 3.2 ? { html: '<span class="btn x">X</span> Talk to Juniper', act: () => this.talk() } : null; }
   talk() { const l = [['You don\'t need to know how to sail. I looked. It only does one thing, and that\'s go where Orrin went.', 'I\'ll sit up front and shout if we\'re about to hit something.'], ['I read the back of one of the envelopes. It says "Please write back."', 'I don\'t think anyone did.'], ['Sable didn\'t even look surprised. Did you see that? She looked sorry.']]; this.nth = (this.nth ?? -1) + 1; if (this.nth < l.length) this.G.ui.say('Juniper', l[this.nth]); else this.G.cold.chat('There\'s a whole box of these. I\'ve been putting them in order.'); }
   next() { // where the story points between the Hush and the ship
     const G = this.G, s = G.state; if (this.mode === 'run') return { t: 'Get to the lighthouse!', at: G.road.door }; if (this.canSup()) return { t: 'Have supper with Sable', at: G.keeper.pos }; if (this.S.supper) return { t: 'Go to the party at Morrow Fair', at: null }; const q = FIRST.find((x) => !hasPiece(s, x)); return { t: q ? `Get the piece of the sun at ${q.name}` : 'Go home to Sable', at: null };
   }
   update(dt) {
-    this.t += dt; const G = this.G, S = this.S; if (G.mode === 'title') return; for (const k of S.wisps) if (G.wisps[k].obj.visible || G.wisps[k].friend) this.lose(k); if (this.gone() && !this.mode && (G.keeper.model.visible || world.beams.visible)) this.empty(); if (G.absent && !this.gone() && !this.mode) { G.absent = false; G.keeper.model.visible = true; if (G.keeper.flame) G.keeper.flame.g.visible = true; world.beams.visible = true; if (G.lampGlow) G.lampGlow.visible = true; }
-    if (this.gone() && !this.mode && !this.june.model.visible) this.put(this.june, G.house.yard, null);
+    this.t += dt; const G = this.G, S = this.S; if (G.mode === 'title') return; for (const k of S.wisps) if (G.wisps[k].obj.visible || G.wisps[k].friend) this.lose(k); if (this.gone() && !this.mode && !G.dawn.sable && (G.keeper.model.visible || world.beams.visible)) this.empty(); if (G.absent && !this.gone() && !this.mode) { G.absent = false; G.keeper.model.visible = true; if (G.keeper.flame) G.keeper.flame.g.visible = true; world.beams.visible = true; if (G.lampGlow) G.lampGlow.visible = true; }
+    if (this.gone() && !this.mode && !G.dawn.night && !this.june.model.visible) this.put(this.june, G.house.yard, null);
     for (const a of [this.lark, this.june]) if (a.model.visible) a.update(dt, G);
     if (this.mode === 'rocket') this.skyStep(dt); else if (this.mode === 'going') { if (this.t > 1) this.run(); } else if (this.mode === 'run') this.runStep(dt); else if (this.mode === 'thief') this.orbit(dt); else if (this.mode === 'gone') this.goneStep(dt); else if (S.party && !S.done && !this.mode && G.mode === 'play' && !G.ui.dialogueActive() && !G.camView) this.run(); /* the game was closed in the middle of it */
   }

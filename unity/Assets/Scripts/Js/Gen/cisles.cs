@@ -166,13 +166,13 @@ if ((J.Gn(self, N.hp, ref S[65]) <= 0d)) { _ = J.M(self, N.die, ref S[66], G_86,
 }
 }
 _ = J.Set(self, N.lastSoak, ref S[68], J.Get(self, N.soak, ref S[67]));
-_ = J.Set(self, N.flare, ref S[70], Lib.Max(0d, ((J.T(out double t6, J.Gn(self, N.flare, ref S[69])) ? t6 : 0d) - J.N(dt_85))));
+_ = J.Set(self, N.flare, ref S[70], Lib.Max(0d, (J.N((J.T(out Val t6, J.Get(self, N.flare, ref S[69])) ? t6 : (Val)(0d))) - J.N(dt_85))));
 _ = M_entities.Gloomling_69_update(self, dt_85, G_86);
 if (J.T(J.Get(self, N.dead, ref S[71]))) { return default(Val);
 }
 double k_87 = ((J.Gn(self, N.soak, ref S[73]) > 0d) ? 0.3d : 1d);
-_ = J.Set(J.Get(J.Get(self, N.body, ref S[78]), N.material, ref S[79]), N.emissiveIntensity, ref S[80], (((0.6d + (0.3d * Lib.Sin((J.N(J.Get(self, N.t, ref S[76])) * 9d)))) + J.Gn(self, N.flare, ref S[77])) * k_87));
-_ = J.M(J.Get(J.Get(self, N.flame, ref S[81]), N.scale, ref S[82]), N.setScalar, ref S[83], (((2.6d + (J.Gn(self, N.flare, ref S[84]) * 3d)) * k_87) + 0.3d));
+_ = J.Set(J.Get(J.Get(self, N.body, ref S[78]), N.material, ref S[79]), N.emissiveIntensity, ref S[80], (J.N(J.Add((Val)((0.6d + (0.3d * Lib.Sin((J.N(J.Get(self, N.t, ref S[76])) * 9d))))), J.Get(self, N.flare, ref S[77]))) * k_87));
+_ = J.M(J.Get(J.Get(self, N.flame, ref S[81]), N.scale, ref S[82]), N.setScalar, ref S[83], (((2.6d + (J.N(J.Get(self, N.flare, ref S[84])) * 3d)) * k_87) + 0.3d));
 if ((Lib.Random() < ((J.N(dt_85) * 6d) * k_87))) { _ = M_fx.spawn_19(J.M(v3_20, N.set, ref S[85], (J.Xn(J.Get(self, N.pos, ref S[86]), ref S[87]) + ((Lib.Random() - 0.5d) * 0.8d)), (J.Yn(J.Get(self, N.pos, ref S[88]), ref S[89]) + 1.2d), (J.Zn(J.Get(self, N.pos, ref S[90]), ref S[91]) + ((Lib.Random() - 0.5d) * 0.8d))), J.O(L5, 0d, (2d + (Lib.Random() * 2d)), 0d), J.O(L6, 16751162d, 0.6d, 0.25d));
 }
 return default(Val);
@@ -282,7 +282,7 @@ return default(Val);
 }));
 _ = J.Set(self, N.hearts, ref S[218], J.O(L16, J.New((Val)M_entities.Heart_88, M_world.P_147((Val)("cspout"), (-4d), 0d, 0d), s_89, 0.9d)));
 I_98 = isl_21("craft");
-lavaY_99 = M_world.groundAt_144(J.Gn(I_98, N.cx, ref S[219]), J.Gn(I_98, N.cz, ref S[220]), (J.Gn(I_98, N.cy, ref S[221]) + 5d));
+lavaY_99 = M_world.groundAt_144(J.Gn(I_98, N.cx, ref S[219]), J.N(J.Get(I_98, N.cz, ref S[220])), (J.Gn(I_98, N.cy, ref S[221]) + 5d));
 _ = J.Set(self, N.lakeY, ref S[222], lavaY_99);
 _ = J.Set(self, N.lakeC, ref S[225], (Val)new Three.Vector3(J.Get(I_98, N.cx, ref S[223]), lavaY_99, J.Get(I_98, N.cz, ref S[224])));
 _ = J.Set(self, N.bells, ref S[226], J.A());

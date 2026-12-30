@@ -128,7 +128,7 @@ const face = (k, ...o) => [`face_${k}`, `eyes_${k}`, ...o], bodyOf = (k, ...o) =
 const SK = [0xf6c8a2, 0xf2bd94, 0xd9996a, 0xb87446, 0x8a5230, 0x6a3c24]; // skins, pale to deep
 const P = (k, f, parts, pal, o = {}) => ({ parts: [...bodyOf(k, ...(o.body || [])), ...face(f), ...(parts.includes('hood') ? [] : ['ears']), ...(parts.some((n) => /beard|walrus|moustache/.test(n)) ? (parts.includes('beard') ? ['lip', 'mouth'] : [`smile_${f}`]) : [`smile_${f}`]), ...(parts.includes('brow') ? [] : f === 'f' ? ['browthin'] : ['brow']), ...parts], pal: { g: pal.skin, ...pal }, gold: false, ...o });
 const NAVY = 0x14386a;
-export function looks(id) { return (LOOKS[id] || LOOKS.pip)(); }
+export function looks(id) { return (LOOKS[id] || LOOKS[id.replace('v-', '')] || LOOKS.pip)(); }
 const LOOKS = {
   sable: () => ({ parts: ['robe', 'hem', 'placket', 'belt', 'buckle', 'pouch', 'flap', 'stud', 'boot', 'sole', 'sleeve', 'sleeveband', 'shirt', 'glove', 'glovecuff', 'mantle', 'mantleband', 'cloak', 'cloakband', 'face', 'brow', 'moustache', 'beard', 'lip', 'mouth', 'hood', 'hoodrim', 'eyes'].map((n) => 's.' + n), pal: { a: 0xb48a4c, c: 0x2f6b46, g: 0x6f4a30, skin: 0xeab18a, hair: 0xe6e0d2 }, iris: 0x7a5a2a, lid: [0.40, 0.30, -0.10], scale: 0.93, staff: 0x6d4a30 }),
   keeper: () => P('gown', 'o', ['beard', 'moustache', 'hair_ring', 'mantle', 'mantleband', 'cloak', 'cloakband'], { a: 0xd8cfc0, c: 0xece4d4, t: 0xc8b48a, d: 0xb8ac98, skin: SK[1], hair: 0xf4f0ea }, { iris: 0x8a7ab0, lid: [0.40, 0.34, -0.14], scale: 0.86, body: ['hem'] }),

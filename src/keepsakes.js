@@ -53,7 +53,7 @@ export class Keepsakes {
     add(root, new THREE.CylinderGeometry(0.5, 0.8, 1.8, 8), dark, 0, 1, 0); add(root, new THREE.CylinderGeometry(0.06, 0.06, 1.4, 6), brass, 0, 2.5, 0);
     this.sun = add(root, new THREE.SphereGeometry(0.45, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd27a }), 0, 3.2, 0); this.sunGlow = glowSprite(0xffd27a, 3, 0.45); this.sunGlow.position.y = 3.2; root.add(this.sunGlow);
     this.orbits = WORLDS.map((w, i) => { const r = 0.9 + i * 0.42, arm = new THREE.Group(); arm.position.y = 3.2; root.add(arm);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 4, 48), new THREE.MeshBasicMaterial({ color: 0xd8c090, transparent: true, opacity: 0.3 })); ring.rotation.x = Math.PI / 2; arm.add(ring);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 4, 48), new THREE.MeshBasicMaterial({ color: 0xd8c090, transparent: true, opacity: 0.3 })); ring.rotation.x = Math.PI / 2; arm.add(ring); (this.G.orbits ||= []).push(ring);
       const mat = new THREE.MeshBasicMaterial({ color: 0x6a6a70 }), ball = new THREE.Mesh(new THREE.SphereGeometry(0.12 + (i === 0 ? 0.04 : 0), 12, 8), mat); ball.position.x = r; arm.add(ball);
       const halo = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 4, 20), new THREE.MeshBasicMaterial({ color: 0xffd27a })); halo.rotation.x = 1.2; ball.add(halo);
       arm.rotation.y = i * 1.3; return { arm, ball, mat, halo, sp: 0.5 / (1 + i * 0.5) }; });

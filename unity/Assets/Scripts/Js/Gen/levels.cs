@@ -50,7 +50,7 @@ double nd_22 = 1000000000d;
 { Arr t1 = J.It(M_world.ISLANDS_128); for (int it1 = 0; it1 < t1.n; it1++) { Val isl_23 = t1.a[it1];
 { if (J.T(J.Get(isl_23, N.road, ref S[12]))) { continue;
 }
-double d_24 = (Lib.Hypot((J.Xn(c_6, ref S[13]) - J.Gn(isl_23, N.cx, ref S[14])), (J.Zn(c_6, ref S[15]) - J.Gn(isl_23, N.cz, ref S[16]))) - (J.N(J.Get(isl_23, N.R, ref S[17])) * J.N((J.T(out Val t2, J.Get(isl_23, N.S, ref S[18])) ? t2 : (Val)(1d)))));
+double d_24 = (Lib.Hypot((J.Xn(c_6, ref S[13]) - J.Gn(isl_23, N.cx, ref S[14])), (J.Zn(c_6, ref S[15]) - J.N(J.Get(isl_23, N.cz, ref S[16])))) - (J.N(J.Get(isl_23, N.R, ref S[17])) * J.N((J.T(out Val t2, J.Get(isl_23, N.S, ref S[18])) ? t2 : (Val)(1d)))));
 if ((d_24 < 4d)) { _ = J.M(out_19, N.add, ref S[19], M_world.LEVEL_OF_132(J.Get(isl_23, N.id, ref S[20])));
 } else if ((d_24 < (r_18 + 8d))) { _ = J.M(touch_20, N.add, ref S[21], M_world.LEVEL_OF_132(J.Get(isl_23, N.id, ref S[22])));
 }
@@ -60,7 +60,7 @@ _ = (near_21 = M_world.LEVEL_OF_132(J.Get(isl_23, N.id, ref S[23])));
 }
 } } }
 { Arr t3 = J.It(M_world.ISLANDS_128); for (int it3 = 0; it3 < t3.n; it3++) { Val isl_25 = t3.a[it3];
-{ if ((J.T(J.Get(isl_25, N.road, ref S[24])) && (Lib.Hypot((J.Xn(c_6, ref S[30]) - J.Gn(isl_25, N.cx, ref S[31])), (J.Zn(c_6, ref S[32]) - J.Gn(isl_25, N.cz, ref S[33]))) < J.N(J.Add(J.Get(isl_25, N.R, ref S[34]), (Val)(3d)))))) { _ = J.M(out_19, N.add, ref S[35], M_world.LEVEL_OF_132(J.Get(isl_25, N.id, ref S[36])));
+{ if ((J.T(J.Get(isl_25, N.road, ref S[24])) && (Lib.Hypot((J.Xn(c_6, ref S[30]) - J.Gn(isl_25, N.cx, ref S[31])), (J.Zn(c_6, ref S[32]) - J.N(J.Get(isl_25, N.cz, ref S[33])))) < J.N(J.Add(J.Get(isl_25, N.R, ref S[34]), (Val)(3d)))))) { _ = J.M(out_19, N.add, ref S[35], M_world.LEVEL_OF_132(J.Get(isl_25, N.id, ref S[36])));
 }
 } } }
 if (J.T(J.Get(out_19, N.size, ref S[37]))) { return (Val)J.A0().AddAll(out_19);

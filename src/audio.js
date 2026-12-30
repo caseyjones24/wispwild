@@ -133,10 +133,12 @@ const STYLES = {
 let style = STYLES.home, wantStyle = style;
 // A struck bell or chime: n is a semitone from middle C.
 export function bell(n, a = 1) { if (!ctx || ctx.state !== 'running') return; const t = ctx.currentTime; tone(hz(n), t, 2.6, 'sine', 0.16 * a, sfxGain, null, 0.6); tone(hz(n + 12), t, 1.2, 'sine', 0.05 * a, sfxGain, null, 0.6); tone(hz(n + 19), t, 0.5, 'triangle', 0.02 * a, sfxGain, null, 0.6); }
+let quiet = false; export function setQuiet(q) { quiet = q; } // no music at all
 export function setMusic(name) { wantStyle = STYLES[name] || STYLES.home; }
 export function updateAudio() {
   if (!ctx || ctx.state !== 'running') return;
   const t = ctx.currentTime;
+  if (quiet) { nextNote = t + 0.5; return; }
   while (nextNote < t + 0.4) {
     if (step % 8 === 0) style = wantStyle;
     const beat = style.beat, bar = Math.floor(step / 8), chords = awake > 0.5 ? CHORDS_AWAKE : CHORDS_ASLEEP, ch = chords[bar % 4].map((n) => n + style.tr);

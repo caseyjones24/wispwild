@@ -116,7 +116,7 @@ export class Deep {
   interact(p) { return this.G.level === 'tide' && this.mode === 'wait' && p.distanceTo(this.orrin.pos) < 5 ? { html: '<span class="btn x">X</span> Come on, Orrin', act: () => this.run() } : null; }
 
   update(dt) {
-    const G = this.G, pl = G.player, p = pl.pos, o = this.orrin; this.t += dt; const ship = G.voyage, with_ = G.loss.gone() && G.state.heart12 && !this.mode && !!this.S.wheel && ship.ship.visible && !ship.travel; if (with_) { this.aboard(); o.update(dt, G); } if (G.level !== 'tide') { if (!with_) o.model.visible = false; if (this.mode && this.mode !== 'bow') { this.mode = null; } return; }
+    const G = this.G, pl = G.player, p = pl.pos, o = this.orrin; this.t += dt; const ship = G.voyage, with_ = !G.dawn.orrin && G.loss.gone() && G.state.heart12 && !this.mode && !!this.S.wheel && ship.ship.visible && !ship.travel; if (with_) { this.aboard(); o.update(dt, G); } if (G.level !== 'tide') { if (!with_ && !G.dawn.orrin) o.model.visible = false; if (this.mode && this.mode !== 'bow') { this.mode = null; } return; }
     if (['bow', 'talk', 'give', 'leave', 'said', 'fade'].includes(this.mode)) { this.bow(dt); return; }
     const out = this.low; if (this.mode === 'run') { if (!G.ui.dialogueActive() && this.t > 1.6 && !G.peace) this.y += dt * (p.y - TIDE.y - this.y > 6.5 ? 1.75 : 1.05); } else if (this.mode !== 'up') this.y += ((out ? LOW : HIGH) - this.y) * Math.min(1, dt * (out ? 0.7 : 1.5)); this.sea.position.y = TIDE.y + this.y + Math.sin(G.time * 0.9) * 0.05; this.beam.visible = out && !this.S.open; this.hatch.visible = !this.S.open;
     // the hatch

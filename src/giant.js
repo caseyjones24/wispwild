@@ -19,16 +19,22 @@ const SHOULDER = { x: 24, y: 35, z: -62 }, HOLES = [[-17, 10], [17, 10], [0, -14
 const STUCK_T = 15, ICE_T = 11, FIST_T = 11, HOT_R = 9.5, HOT_TOP = 58, PALM = 1.9; // seconds she is held, and the hot air over her fist
 const SAY = { slam: 'Her hand\'s coming down! Put a rock under it!', stuck: 'It\'s stuck! Quick, run up her arm!', sweep: 'She\'s going to wipe us off like crumbs! Water, then wind!', ice: 'She\'s frozen solid! Smash it!', grab: 'She wants to grab something. Throw her some fire!', fist: 'She\'s got hold of it! Look at the hot air coming out!', learned: 'She\'s not falling for that again!', got: 'We\'ve got one! Slam it into a hole!' };
 
+// one of her hands: a long palm, four fingers of three bones, a thumb. s is 1 for her left
+export function handShape(add, par, mat, s) {
+  const h = new THREE.Group(), fs = []; par.add(h); add(egg(5.6, PALM, 6.6, (q) => { const x = q.x; q.x *= 0.86 + q.z * 0.024; q.y += Math.cos(x * 1.05) * 0.16 * (q.y > 0 ? 1 : 0) * clamp(q.z / 5, 0, 1); }, 34, 3), h, mat);
+  for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 2.75, L = [5.2, 5.9, 5.6, 4.4][s > 0 ? i : 3 - i], r = 1.28; const a = new THREE.Group(), b = new THREE.Group(), c = new THREE.Group(); a.position.set(x, 0.1, 5.4); b.position.z = L; c.position.z = L * 0.72; h.add(a); a.add(b); b.add(c); a.rotation.y = x * 0.03;
+    add(tube([[0, -0.1, -2], [0, 0.1, L * 0.45], [0, 0, L + 0.7]], [r * 1.02, r * 0.84, r * 0.93, r * 0.9], 14, 26), a, mat); add(tube([[0, 0, -0.7], [0, 0.06, L * 0.36], [0, 0, L * 0.72 + 0.6]], [r * 0.92, r * 0.76, r * 0.82, r * 0.78], 14, 24), b, mat); add(tube([[0, 0, -0.6], [0, 0.04, L * 0.3], [0, -0.12, L * 0.62]], [r * 0.8, r * 0.7, r * 0.66, r * 0.56], 14, 18), c, mat); /* the bones overlap, so a finger reads as one long shape */ fs.push({ a, b, c }); }
+  const a = new THREE.Group(), b = new THREE.Group(); a.position.set(-s * 4.4, -0.2, -1.6); b.position.z = 4.6; h.add(a); a.add(b); add(tube([[0, 0, -2.4], [0, 0.1, 2.2], [0, 0, 5.3]], [2.1, 1.5, 1.28, 1.2], 14, 26), a, mat); add(tube([[0, 0, -0.7], [0, 0.05, 1.8], [0, -0.1, 3.8]], [1.22, 1, 0.92, 0.74], 14, 18), b, mat); return { h, f: fs, th: { a, b }, s };
+}
+export function curlHand(H, c, t, open) { // c 0 flat, 1 a fist; open: fingers that have been pried loose, 0 to 1 each, the thumb last
+  H.f.forEach((q, i) => { const k = c * (1 - (open ? open[i] : 0)), e = Math.sin(t * 1.6 + i * 0.9 + H.s) * 0.05 * (1 - k); q.a.rotation.x = k * 1.35 + e; q.b.rotation.x = k * 1.65 + e; q.c.rotation.x = k * 1.1 + e; }); const k = c * (1 - (open ? open[4] : 0)); H.th.a.rotation.set(0.25 + k * 0.5, -H.s * (0.95 - k * 1.25), 0, 'YXZ'); H.th.b.rotation.set(k * 0.5, H.s * k * 0.8, 0, 'YXZ');
+}
 class Arm {
   constructor(B, s) {
     this.B = B; this.s = s; this.mode = 'idle'; this.t = 0; this.pos = new THREE.Vector3(); this.yaw = 0; this.curl = 0.25; this.k = 0; this.roll = 0; this.wet = 0; this.cracks = 0; this.shake = 0; this.spot = new THREE.Vector3();
     const C = B.c, g = this.g = new THREE.Group(); this.S = new THREE.Vector3(C.x + s * SHOULDER.x, C.y + SHOULDER.y, C.z + SHOULDER.z); this.E = new THREE.Vector3(); this.W = new THREE.Vector3(); this.meshes = [];
     const add = (geo, par, mat = B.skin) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.userData.crisp = true; m.frustumCulled = false; par.add(m); this.meshes.push(m); return m; };
-    // the hand: a long palm, four fingers of three bones, a thumb
-    const h = this.h = new THREE.Group(); g.add(h); add(egg(5.6, PALM, 6.6, (q) => { const x = q.x; q.x *= 0.86 + q.z * 0.024; q.y += Math.cos(x * 1.05) * 0.16 * (q.y > 0 ? 1 : 0) * clamp(q.z / 5, 0, 1); }, 34, 3), h);
-    this.f = []; for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 2.75, L = [5.2, 5.9, 5.6, 4.4][s > 0 ? i : 3 - i], r = 1.28; const a = new THREE.Group(), b = new THREE.Group(), c = new THREE.Group(); a.position.set(x, 0.1, 5.4); b.position.z = L; c.position.z = L * 0.72; h.add(a); a.add(b); b.add(c); a.rotation.y = x * 0.03;
-      add(tube([[0, -0.1, -2], [0, 0.1, L * 0.45], [0, 0, L + 0.7]], [r * 1.02, r * 0.84, r * 0.93, r * 0.9], 14, 26), a); add(tube([[0, 0, -0.7], [0, 0.06, L * 0.36], [0, 0, L * 0.72 + 0.6]], [r * 0.92, r * 0.76, r * 0.82, r * 0.78], 14, 24), b); add(tube([[0, 0, -0.6], [0, 0.04, L * 0.3], [0, -0.12, L * 0.62]], [r * 0.8, r * 0.7, r * 0.66, r * 0.56], 14, 18), c); /* the bones overlap, so a finger reads as one long shape */ this.f.push({ a, b, c }); }
-    { const a = new THREE.Group(), b = new THREE.Group(); a.position.set(-s * 4.4, -0.2, -1.6); b.position.z = 4.6; h.add(a); a.add(b); add(tube([[0, 0, -2.4], [0, 0.1, 2.2], [0, 0, 5.3]], [2.1, 1.5, 1.28, 1.2], 14, 26), a); add(tube([[0, 0, -0.7], [0, 0.05, 1.8], [0, -0.1, 3.8]], [1.22, 1, 0.92, 0.74], 14, 18), b); this.th = { a, b }; }
+    { const H = this.H = handShape(add, g, B.skin, s); this.h = H.h; this.f = H.f; this.th = H.th; }
     // the sleeve: two lengths of dark, folded like a heavy coat, drawn out between shoulder, elbow and wrist
     const sleeve = (r0, r1, seed) => { const o = lathe([[r0, 0], [r0 * 1.04, 0.12], [(r0 * 2 + r1) / 3, 0.3], [(r0 + r1) / 2 * 1.05, 0.5], [(r0 + r1 * 2) / 3, 0.72], [r1, 1]], (q, a, k) => { const n = 1 + Math.sin(a * 5 + k * 5 + seed) * 0.05 + Math.sin(a * 9 - k * 9 + seed * 2) * 0.03; q.x *= n * 1.16; q.z *= n * 0.94; }, 32); return o; };
     this.fore = add(sleeve(4.4, 4.3, s), g, B.coat); this.upper = add(sleeve(4.3, 6.4, s * 2 + 1), g, B.coat); this.wrist = add(tube([[0, -1, 0], [0, 2.5, 0], [0, 5, 0]], [2.9, 2.3, 2.6], 16, 20), g); this.knob = add(egg(4.7, 4.5, 4.7, null, 24), g, B.coat); const pad = add(egg(8, 6.2, 8, null, 28), g, B.coat); pad.position.copy(this.S).y -= 1; this.keepOn = pad;
@@ -36,7 +42,7 @@ class Arm {
     g.userData.level = 'shell'; B.G.scene.add(g); this.ramps = [5, 4.8, 3.8, 4.8].map((r) => { const q = { a: new THREE.Vector3(), b: new THREE.Vector3(1, 0, 0), w: -1, full: r }; ramps.push(q); return q; }); this.pf = { x: this.S.x, z: this.S.z, r: 6, top: this.S.y + 5.1, bottom: this.S.y + 4.7, solid: true }; B.G.platforms.push(this.pf);
     this.home = new THREE.Vector3(C.x + s * 25, C.y + 17, C.z - 34); this.pos.copy(this.home); this.lump = [];
   }
-  get held() { return this.mode === 'stuck' || this.mode === 'ice' || this.mode === 'fist'; }
+  get held() { return this.mode === 'stuck' || this.mode === 'ice' || this.mode === 'fist' || this.mode === 'grip'; }
   get free() { return this.mode === 'idle' && this.t > 0.6; }
   set(m) { this.mode = m; this.t = 0; }
   to(x, y, z, k) { this.pos.x += (x - this.pos.x) * k; this.pos.y += (y - this.pos.y) * k; this.pos.z += (z - this.pos.z) * k; }
@@ -49,11 +55,11 @@ class Arm {
   }
   pose(dt) { // everything that hangs from where the hand is
     const B = this.B, s = this.s, sh = this.shake, j = (n) => sh * (Math.sin(this.B.t * 43 + n) + Math.sin(this.B.t * 29 + n * 2)) * 0.12; this.h.position.set(this.pos.x + j(0), this.pos.y + j(1), this.pos.z + j(2)); this.h.rotation.set(this.k, this.yaw, this.roll, 'YXZ'); const c = this.curl;
-    this.f.forEach((q, i) => { const e = Math.sin(B.t * 1.6 + i * 0.9 + s) * 0.05 * (1 - c); q.a.rotation.x = c * 1.35 + e; q.b.rotation.x = c * 1.65 + e; q.c.rotation.x = c * 1.1 + e; }); this.th.a.rotation.set(0.25 + c * 0.5, -s * (0.95 - c * 1.25), 0, 'YXZ'); this.th.b.rotation.set(c * 0.5, s * c * 0.8, 0, 'YXZ');
+    curlHand(this.H, c, B.t, this.open);
     this.h.updateMatrixWorld(); this.W.set(0, 0.1, -9.5).applyMatrix4(this.h.matrixWorld); const W = this.W, S = this.S, E = this.E.lerpVectors(W, S, 0.5); E.x += s * 7; E.y += 5 + Math.max(0, 20 - W.distanceTo(S) * 0.2);
     const lay = (m, a, b) => { v.subVectors(b, a); const L = v.length(); m.position.copy(a); m.quaternion.setFromUnitVectors(up, v.divideScalar(L)); m.scale.set(1, L, 1); }; lay(this.fore, W, E); lay(this.upper, E, S); this.knob.position.copy(E); w.set(0, 0.1, -5).applyMatrix4(this.h.matrixWorld); this.wrist.position.copy(w); this.wrist.quaternion.setFromUnitVectors(up, v.subVectors(W, w).normalize());
     if (!this.held || this.mode === 'fist') return; const at = (q, x, y, z) => q.set(this.pos.x + Math.sin(this.yaw) * z + Math.cos(this.yaw) * x, this.pos.y + y, this.pos.z + Math.cos(this.yaw) * z - Math.sin(this.yaw) * x), R = this.ramps; // the way up, from her fingertips
-    at(R[0].a, 0, 0, 19); R[0].a.y = Math.min(this.pos.y, B.floor(R[0].a.x, R[0].a.z) + 0.2); at(R[0].b, 0, PALM + 0.1, 5); R[1].a.copy(R[0].b); at(R[1].b, 0, PALM + 1.4, -8); R[2].a.copy(R[1].b); R[2].b.copy(E).y += 4.5; R[3].a.copy(R[2].b); R[3].b.copy(S).y += 5; for (const r of R) r.w = r.full;
+    at(R[0].a, 0, 0, 19); R[0].a.y = Math.min(this.pos.y, B.floor(R[0].a.x, R[0].a.z) + 0.2); at(R[0].b, 0, PALM + 0.1, 5); R[1].a.copy(R[0].b); at(R[1].b, 0, PALM + 1.4, -8); R[2].a.copy(R[1].b); R[2].b.copy(E).y += 4.5; R[3].a.copy(R[2].b); R[3].b.copy(S).y += 5; if (this.mode === 'grip') { at(R[0].a, 0, 0, 21.5); R[0].a.y = B.floor(R[0].a.x, R[0].a.z) - 0.2; at(R[0].b, 0, PALM - 0.1, 5.5); } for (const r of R) r.w = r.full;
   }
 }
 
@@ -87,19 +93,20 @@ export class Giant {
   }
   // ---- how it stands ----
   get n() { return this.S.n; }
+  get all() { const D = this.G.dawn; return D?.phase === 'all' ? D.all : null; } // the second half of the battle: every opening is somebody's
   get here() { return this.G.level === 'shell'; }
   get calm() { const G = this.G; return !!G.cut || G.ui.dialogueActive() || !!G.celeb || G.peace; }
   say(k, who = 'Ember', secs = 4.5) { if (this.said[k]) return; this.said[k] = 1; this.G.ui.call(who, SAY[k], secs); sfx('talk'); }
   start() { // arriving, or getting up again: what is home stays home
     this.live = true; this.gap = 3; this.turn = 0; this.carry = null; this.drop = null; this.piece.visible = false; for (const a of this.arms) { a.release(true); a.pos.copy(a.home); a.g.visible = true; } this.gems.forEach((q, i) => { q.on = !this.lost(i); q.o.visible = q.on; }); this.holes.forEach((h, i) => { h.on = i < this.n; h.heat = h.on ? 1 : 0; h.seat.visible = h.on; });
-    this.G.ui.banner('she won\'t let go', 'The giant', 'Three pieces, three holes in the shell'); this.G.ui.objective('Tear a piece of the sun out of her crown', 10); sfx('thunder');
+    if (!this.all) this.G.ui.banner('she won\'t let go', 'The giant', 'Three pieces, three holes in the shell'); if (!this.all) this.G.ui.objective('Tear a piece of the sun out of her crown', 10); sfx('thunder');
   }
   lost(i) { return this.S.gone ? this.S.gone.includes(i) : false; }
   // ---- a turn ----
-  pick() { const l = this.n === 0 ? ['slam'] : this.n === 1 ? ['sweep', 'slam', 'sweep'] : ['grab', 'sweep', 'grab', 'slam']; return l[this.turn % l.length]; }
+  pick() { if (this.all) return this.all.pick(); const l = this.n === 0 ? ['slam'] : this.n === 1 ? ['sweep', 'slam', 'sweep'] : ['grab', 'sweep', 'grab', 'slam']; return l[this.turn % l.length]; }
   strike() {
-    const k = this.pick(), pl = this.G.player, ready = this.arms.filter((a) => a.free); if (!ready.length) return; let a = ready[this.turn % ready.length]; if (k !== 'sweep') { const near = ready.find((q) => q.s * (pl.pos.x - this.c.x) > 0); if (near && Math.random() < 0.7) a = near; } this.turn++;
-    if (k === 'slam') { a.set('rise'); this.say('slam'); } else if (k === 'sweep') { a.set('wind'); a.zc = clamp(pl.pos.z - this.c.z - 5, -24, 20); this.say('sweep'); } else { a.set('reach'); this.say('grab'); } sfx('growl'); this.gap = this.n === 2 ? 1.5 : 2.2;
+    const k = this.pick(); if (!k) { this.gap = 0.5; return; } const pl = this.G.player, ready = this.arms.filter((a) => a.free); if (!ready.length) return; let a = ready[this.turn % ready.length]; if (k !== 'sweep') { const near = ready.find((q) => q.s * (pl.pos.x - this.c.x) > 0); if (near && Math.random() < 0.7) a = near; } this.turn++;
+    if (k === 'slam') { a.set('rise'); if (!this.all) this.say('slam'); } else if (k === 'sweep') { a.set('wind'); a.zc = clamp(pl.pos.z - this.c.z - 5, -24, 20); this.all ? this.all.wind(a) : this.say('sweep'); } else { a.set('reach'); this.say('grab'); } sfx('growl'); this.gap = (this.n === 2 ? 1.5 : 2.2) * (this.all?.slow || 1);
   }
   arm(a, dt) {
     const G = this.G, pl = G.player, p = pl.pos, C = this.c, t = a.t += dt, hx = p.x - a.pos.x, hz = p.z - a.pos.z, d = Math.hypot(hx, hz); let curl = 0.3, k = 0, roll = 0, yaw = Math.atan2(a.pos.x - a.S.x, a.pos.z - a.S.z) * 0.8, sh = 0, shr = 0; a.wet = Math.max(0, a.wet - dt); const L = Math.min(1, dt * 3);
@@ -107,13 +114,15 @@ export class Giant {
     else if (a.mode === 'gone') { if (t > 7) { a.g.visible = true; a.release(true); a.pos.copy(a.home).y -= 40; } }
     // the slam: up over you, a shadow that follows, then down
     else if (a.mode === 'rise') { const lag = Math.min(1, dt * (t < 1.7 ? 5 : 0)); const tx = clamp(p.x + pl.vel.x * 0.12, C.x - 30, C.x + 30), tz = clamp(p.z + pl.vel.z * 0.12, C.z - 26, C.z + 22); a.spot.x += (tx - a.spot.x) * (t < 0.1 ? 1 : lag); a.spot.z += (tz - a.spot.z) * (t < 0.1 ? 1 : lag); a.spot.y = this.floor(a.spot.x, a.spot.z); a.to(a.spot.x, a.spot.y + 24 + (t > 1.7 ? (t - 1.7) * 8 : 0), a.spot.z, Math.min(1, dt * 6)); curl = -0.06; sh = Math.min(1, t / 1.4); shr = 9; if (t > 2.15) { a.set('fall'); sfx('gust'); } }
-    else if (a.mode === 'fall') { curl = 0; sh = 1; shr = 8; a.pos.y -= 120 * dt; const stone = G.spells.pillars.find((q) => q.life > 0.05 && Math.hypot(q.x - a.pos.x, q.z - a.pos.z) < 7.5), rest = (stone ? stone.top : a.spot.y) + PALM; if (a.pos.y <= rest) { a.pos.y = rest; if (stone) this.jam(a, stone); else this.crash(a, d); } }
+    else if (a.mode === 'fall') { curl = 0; sh = 1; shr = 8; a.pos.y -= 120 * dt; const stone = G.spells.pillars.find((q) => q.life > 0.05 && Math.hypot(q.x - a.pos.x, q.z - a.pos.z) < 7.5) || (a.pos.y < a.spot.y + 9 ? this.all?.stomp(a) : null), rest = (stone ? stone.top : a.spot.y) + PALM; if (a.pos.y <= rest) { a.pos.y = rest; if (stone) this.jam(a, stone); else this.crash(a, d); } }
     else if (a.mode === 'down') { curl = 0.02; if (t > 0.9) a.set('idle'); }
     else if (a.mode === 'stuck') { curl = 0.2; const left = STUCK_T - t; a.shake = left < 3 ? 1.6 : 0.5 + 0.4 * Math.sin(this.t * 3); if (a.stone.life > 0) a.stone.life = Math.max(a.stone.life, 0.5); if (left < 3 && left + dt >= 3) { sfx('growl'); G.ui.hint('She\'s pulling loose!', 2.5); } this.lumps(a, dt); if (left <= 0) { a.stone.life = 0.01; a.release(); G.shake(0.5); } }
     // the sweep: a flat hand right across the floor, the way you'd wipe crumbs off a table
     else if (a.mode === 'wind') { const x = C.x + a.s * 41; a.zc += (clamp(p.z - C.z - 5, -24, 20) - a.zc) * Math.min(1, dt * 1.5); a.to(x, this.floor(C.x + a.s * 36, C.z + a.zc) + PALM + 0.4, C.z + a.zc, Math.min(1, dt * 4)); curl = 0.04; a.shake = t > 1 ? 0.7 : 0; yaw = a.s * -0.25; if (t > 1.7) { a.set('sweep'); a.shake = 0; a.v = 0; sfx('gust'); } }
     else if (a.mode === 'sweep') { a.v = Math.min(36, a.v + dt * 40); a.pos.x -= a.s * a.v * dt; a.pos.y += (this.floor(a.pos.x, a.pos.z) + PALM + 0.4 - a.pos.y) * L * 3; curl = 0.02; yaw = a.s * -0.12; roll = a.s * -0.07; this.skim(a, dt); if (Math.abs(hx) < 6.6 && hz > -7.5 && hz < 17 && p.y < a.pos.y + 1.9) this.hit(a.pos.x - a.s * -4, p.z); if (a.s * (a.pos.x - C.x) < -42) a.set('idle'); }
     else if (a.mode === 'ice') { a.v = Math.max(0, (a.v || 0) - dt * 60); a.pos.x -= a.s * a.v * dt; curl = 0.02; yaw = a.yaw; if (ICE_T - t < 2.5) a.shake = 0.7; if (t > ICE_T) { sfx('ice'); burst(a.pos, { n: 50, color: 0xdff6ff, speed: 9, life: 0.8, size: 0.6 }); a.release(); } }
+    else if (a.mode === 'lured') { const s = this.all?.pool.position; if (!s) a.set('idle'); else { a.to(s.x, this.floor(s.x, s.z) + 7.5, s.z - 3, Math.min(1, dt * 1.7)); curl = -0.1 + Math.max(0, Math.sin(t * 2.4)) * 0.35; k = -0.7 + Math.sin(this.t * 4) * 0.08; } }
+    else if (a.mode === 'grip') { curl = a.want ?? 1; a.shake = Math.max(0.15, a.shake - dt * 1.4); k = 0; yaw = 0; }
     // the grab: an open hand that comes after you, or after anything bright
     else if (a.mode === 'reach') { const l = d || 1; if (t < 2.4) a.to(p.x - hx / l * 9 + (l < 1 ? 6 : 0), this.floor(p.x, p.z) + 7.5, p.z - Math.max(5, Math.abs(hz) / l * 9), Math.min(1, dt * 2.6)); curl = -0.1; k = -0.75 + Math.sin(this.t * 5) * 0.05; yaw = Math.atan2(hx, hz) * 0.6; sh = 0.6; shr = 6; if (t > 2.4) a.spot.copy(p); if (t > 2.75) { a.set('snap'); sfx('gust'); } }
     else if (a.mode === 'snap') { a.to(a.spot.x, a.spot.y + 2.6, a.spot.z, Math.min(1, dt * 14)); curl = Math.min(1, t * 4.5); k = -0.3; if (t > 0.24 && !a.did) { a.did = 1; if (d < 6 && p.y < a.pos.y + 4 && !(pl.iframes > 0) && !pl.frozen) { a.set('hold'); a.did = 0; pl.hurt(a.pos, G); } } if (t > 0.9) { a.did = 0; a.set('idle'); } }
@@ -141,7 +150,7 @@ export class Giant {
   }
   shatter(a) {
     const G = this.G, pl = G.player; sfx('ice'); sfx('thunder'); sfx('growl'); G.hitStop(0.16); G.slowMo(0.5); G.shake(1); rumble(1, 1, 700); G.ui.flash(0.25, '#e8f8ff'); const R = a.ramps; this.bits.forEach((q, i) => { const k = i / this.bits.length * 4, r = R[Math.min(3, Math.floor(k))]; q.m.position.lerpVectors(r.a, r.b, k % 1).add(v.set((Math.random() - 0.5) * 6, Math.random() * 3, (Math.random() - 0.5) * 6)); q.m.scale.setScalar(0.25 + Math.random() * 0.8); q.vel.set((Math.random() - 0.5) * 22, 8 + Math.random() * 16, (Math.random() - 0.3) * 22); q.t = 0; q.m.visible = true; }); for (let i = 0; i < 4; i++) burst(R[i].b, { n: 40, color: 0xdff6ff, speed: 14, life: 1.1, size: 0.8 });
-    a.release(true); a.set('gone'); a.g.visible = false; for (const r of R) r.w = -1; if (pl.grounded || pl.pos.distanceTo(a.pos) < 12) Land.fling(pl, 0, 16, 5); this.reel = 2.2; this.shed();
+    a.release(true); a.set('gone'); a.g.visible = false; for (const r of R) r.w = -1; if (pl.grounded || pl.pos.distanceTo(a.pos) < 12) Land.fling(pl, 0, 16, 5); this.reel = 2.2; if (this.all) this.all.won(a.pos); else this.shed();
   }
   shed() { // a piece is shaken loose: it comes bouncing down, and she wants it back
     const i = this.near(this.G.player.pos), q = this.gems[i]; if (this.carry || this.drop) return; q.o.getWorldPosition(v); q.on = false; q.o.visible = false; const C = this.c, p = this.G.player.pos, a = Math.random() * TAU, x = clamp(p.x + Math.cos(a) * 14, C.x - 26, C.x + 26), z = clamp(p.z + Math.sin(a) * 14, C.z - 20, C.z + 24), T = 2; this.drop = { i, p: v.clone(), v: new THREE.Vector3((x - v.x) / T, (this.floor(x, z) - v.y + 0.5 * 20 * T * T) / T, (z - v.z) / T), t: 0, n: 0 }; this.G.ui.objective('Catch the piece before she picks it up!', 8);
@@ -158,7 +167,7 @@ export class Giant {
     const G = this.G, pl = G.player, q = this.gems[i]; q.o.getWorldPosition(v); q.on = false; q.o.visible = false; this.take(i); G.hitStop(0.18); G.slowMo(0.7); G.shake(0.8); rumble(1, 1, 600); G.ui.flash(0.3, '#fff0c0'); burst(v, { n: 120, color: 0xffd98a, speed: 16, life: 1.2, size: 0.8 }); sfx('growl'); this.reel = 2.6; for (const a of this.arms) if (a.held) { if (a.stone) a.stone.life = Math.min(a.stone.life, 0.01); a.release(true); }
     const x = this.c.x - pl.pos.x, z = this.c.z + 6 - pl.pos.z, d = Math.hypot(x, z) || 1; Land.fling(pl, x / d * 17, 15, z / d * 17); pl.flingV = 17; pl.yaw = Math.atan2(x, z); pl.iframes = 1.5;
   }
-  take(i) { const G = this.G; this.carry = { i }; this.drop = null; this.piece.visible = true; sfx('wisp'); sfx('chime'); this.gap = 3; this.say('got'); G.ui.objective('Slam it into a hole in the shell', 9); }
+  take(i) { const G = this.G; if (this.all) { this.all.won(this.hd.position); return; } this.carry = { i }; this.drop = null; this.piece.visible = true; sfx('wisp'); sfx('chime'); this.gap = 3; this.say('got'); G.ui.objective('Slam it into a hole in the shell', 9); }
   slot(p) { let b = null, bd = 6.2; for (const h of this.holes) if (!h.on) { const d = Math.hypot(p.x - h.p.x, p.z - h.p.z); if (d < bd && Math.abs(p.y - h.p.y) < 4) { bd = d; b = h; } } return b; }
   home(h) { // a piece of the sun goes back where it belongs
     const G = this.G, pl = G.player, S = this.S; (S.gone ||= []).push(this.carry.i); this.carry = null; this.piece.visible = false; h.on = true; h.seat.visible = true; S.n++; sfx('heart'); sfx('thunder'); sfx('brazier'); G.hitStop(0.2); G.slowMo(0.6); G.shake(1); rumble(1, 1, 900); G.ui.flash(0.4, '#ffe0a0'); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; burst(v.set(h.p.x + Math.cos(a) * 4, h.p.y + 0.5, h.p.z + Math.sin(a) * 4), { n: 7, color: i % 2 ? 0xffb040 : 0xffe6a0, speed: 9, life: 1.2, size: 0.7, up: 8 }); }
@@ -181,9 +190,10 @@ export class Giant {
   next() { return this.carry ? { t: 'Slam the piece into a hole in the shell', at: this.holes.find((h) => !h.on)?.p, lv: 'shell' } : { t: 'Fill her hands, then take a piece from her crown', at: this.c, lv: 'shell' }; }
   restore() {}
   update(dt) {
-    const G = this.G, pl = G.player, p = pl.pos; if (!this.here) { if (this.live) { this.live = false; for (const a of this.arms) a.release(true); this.piece.visible = false; this.mark.visible = false; for (const r of this.rings) G.scene.remove(r.m); this.rings.length = 0; } return; }
+    const G = this.G, pl = G.player, p = pl.pos; if (!this.here || G.dawn.hush) { if (this.live) { this.live = false; for (const a of this.arms) a.release(true); this.piece.visible = false; this.mark.visible = false; for (const r of this.rings) G.scene.remove(r.m); this.rings.length = 0; } return; }
     if (!this.live) this.start(); this.t += dt; G.camOut = 6; const held = this.arms.find((a) => a.held);
-    if (this.wonT !== undefined) { this.wonT += dt; if (this.wonT > 5) { this.wonT = undefined; this.S.n = 0; this.S.gone = []; G.save(); this.start(); return; } } // a test room for now: it begins again
+    if (this.wonT !== undefined && G.dawn.on) { this.wonT += dt; if (this.wonT > 2.6) { this.wonT = undefined; G.dawn.begin(4); return; } }
+    else if (this.wonT !== undefined) { this.wonT += dt; if (this.wonT > 5) { this.wonT = undefined; this.S.n = 0; this.S.gone = []; G.save(); this.start(); return; } } // a test room for now: it begins again
     else if (!this.calm && !held && !this.arms.some((a) => ['rise', 'fall', 'wind', 'sweep', 'reach', 'snap', 'hold'].includes(a.mode)) && (this.gap -= dt * (this.carry || this.drop ? 0.55 : 1)) <= 0 && !(this.reel > 0.6)) this.strike();
     for (const a of this.arms) this.arm(a, dt);
     // her head: it watches you, leans in over whatever hand is held, and jerks back when a piece goes
@@ -191,7 +201,7 @@ export class Giant {
     const e = Math.min(1, dt * (this.reel > 0 ? 5 : 2.2)); H.x += (hx - H.x) * e; H.y += (hy - H.y) * e; H.z += (hz - H.z) * e; this.hd.position.set(C.x + H.x, C.y + H.y, C.z + H.z); const yaw = clamp(Math.atan2(p.x - C.x - H.x, p.z - C.z - H.z), -0.7, 0.7), pit = clamp(Math.atan2(C.y + H.y - p.y, Math.hypot(p.x - C.x - H.x, p.z - C.z - H.z)), -0.1, 0.75) * 0.7 - (this.reel > 0 ? 0.7 : 0); this.hd.rotation.set(this.hd.rotation.x + (pit - this.hd.rotation.x) * e, this.hd.rotation.y + (yaw - this.hd.rotation.y) * e, 0, 'YXZ'); this.hd.updateMatrixWorld(true);
     const bl = Math.sin(this.t * 0.7) > 0.992 ? 0.15 : 1; for (const q of this.eyes) q.scale.y = bl; this.gems.forEach((q, i) => { q.o.userData.rock.rotation.y += dt * (0.4 + i * 0.03); }); this.crown.rotation.y = Math.sin(this.t * 0.3) * 0.1;
     // a piece within reach of your hands
-    if (!this.carry && !this.drop && !pl.frozen && this.wonT === undefined) { const i = this.near(v.copy(p).setY(p.y + 1.4)); if (i >= 0 && this.nd < 5) this.tear(i); this.mark.visible = !!held && held.mode !== 'ice' && i >= 0; if (this.mark.visible) { this.gems[i].o.getWorldPosition(this.mark.position); } } else this.mark.visible = false;
+    if (!this.carry && !this.drop && !pl.frozen && this.wonT === undefined && !(this.all && this.all.mode !== 'play')) { const i = this.near(v.copy(p).setY(p.y + 1.4)); if (i >= 0 && this.nd < 5) this.tear(i); this.mark.visible = !!held && held.mode !== 'ice' && i >= 0; if (this.mark.visible) { this.gems[i].o.getWorldPosition(this.mark.position); } } else this.mark.visible = false;
     if (this.drop) { const q = this.drop; q.t += dt; q.v.y -= 20 * dt; q.p.addScaledVector(q.v, dt); const y = this.floor(q.p.x, q.p.z) + 1; if (q.p.y < y && q.v.y < 0) { q.p.y = y; q.v.y = q.n < 3 ? Math.min(11, Math.abs(q.v.y) * 0.5) : 0; const s = q.n < 3 ? Math.min(1, 5 / (Math.hypot(q.v.x, q.v.z) || 1)) : 0; q.v.x *= s; q.v.z *= s; if (q.n++ < 3) { sfx('clang'); burst(q.p, { n: 14, color: 0xffd98a, speed: 5, life: 0.6, size: 0.5 }); } } this.piece.visible = true; this.piece.position.copy(q.p); this.piece.scale.setScalar(1.5); this.mark.visible = true; this.mark.position.copy(q.p); if (q.t > 1 && q.p.distanceTo(v.copy(p).setY(p.y + 1)) < 3) { burst(q.p, { n: 40, color: 0xffd98a, speed: 8, life: 0.8, size: 0.6 }); this.take(q.i); } else if (q.t > 11) { this.gems[q.i].on = true; this.gems[q.i].o.visible = true; this.drop = null; this.piece.visible = false; sfx('growl'); G.ui.hint('She\'s picked it up again. Freeze the other hand!', 4); } }
     if (this.carry) { this.piece.position.set(p.x - pl.vel.x * 0.03, p.y + 2.9 + Math.sin(this.t * 4) * 0.08, p.z - pl.vel.z * 0.03); this.piece.scale.setScalar(1.15); if (Math.random() < dt * 30) spawn(this.piece.position, { x: (Math.random() - 0.5) * 2, y: 0.5, z: (Math.random() - 0.5) * 2 }, { color: 0xffd98a, life: 0.9, size: 0.4 }); }
     this.piece.userData.rock.rotation.y += dt * 2; for (const h of this.holes) { h.beam.visible = !h.on && !!this.carry; h.heat += ((h.on ? 1 : 0) - h.heat) * Math.min(1, dt * 1.4); const b = 0.9 + 0.1 * Math.sin(this.t * 2 + h.p.x); h.mat.color.setRGB(0.12 + h.heat * 1.1 * b, 0.02 + h.heat * 0.5 * b, 0.01 + h.heat * 0.1); h.pit.material.color.setRGB(0.05 + h.heat * 1.1, 0.02 + h.heat * 0.6, 0.01 + h.heat * 0.15); if (h.on) h.seat.userData.rock.rotation.y += dt * 0.6; }

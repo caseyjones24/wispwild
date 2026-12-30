@@ -112,11 +112,11 @@ for (; (wz_69 <= (J.N(J.Get(I_61, N.R, ref S[23])) * J.N(IS_62))); _ = (wz_69 +=
 for (; (wx_71 <= (J.N(J.Get(I_61, N.R, ref S[26])) * J.N(IS_62))); _ = (wx_71 += d_49)) { { if (!J.T(J.C(test_63, wx_71, wz_69))) { continue;
 }
 double x_72 = (J.Gn(I_61, N.cx, ref S[27]) + wx_71);
-double z_73 = (J.Gn(I_61, N.cz, ref S[28]) + wz_69);
-double y_74 = M_world.groundAt_144(x_72, z_73, (J.Gn(I_61, N.cy, ref S[29]) + 20d));
+Val z_73 = J.Add(J.Get(I_61, N.cz, ref S[28]), (Val)(wz_69));
+double y_74 = M_world.groundAt_144(x_72, J.N(z_73), (J.Gn(I_61, N.cy, ref S[29]) + 20d));
 if ((y_74 == (-double.PositiveInfinity))) { continue;
 }
-_ = J.M(rows_50, N.push, ref S[30], J.O(L0, x_72, z_73, y_74, 0d, id_60, (Math.Abs(Lib.Sin(((x_72 * 12.9d) + (z_73 * 78.2d)))) * 6d)));
+_ = J.M(rows_50, N.push, ref S[30], J.O(L0, x_72, z_73, y_74, 0d, id_60, (Math.Abs(Lib.Sin(((x_72 * 12.9d) + (J.N(z_73) * 78.2d)))) * 6d)));
 } } }
 } } }
 } } }

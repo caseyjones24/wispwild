@@ -99,7 +99,7 @@ export class Voyage {
     return { id, shore, c, yaw: Math.atan2(dx, dz) + Math.PI / 2, dir: new THREE.Vector3(dx, 0, dz) };
   }
   moorAt(id) {
-    const m = this.moors[id], s = this.ship; s.position.copy(m.c); s.rotation.y = m.yaw; s.userData.level = levelFor(id === 'cstreet' ? 'cinder' : id === 'cbow' ? 'tide' : id); s.updateMatrixWorld(true);
+    const m = this.moors[id], s = this.ship; s.position.copy(m.c); s.rotation.y = m.yaw; s.userData.level = levelFor({ cstreet: 'cinder', cbow: 'tide', cnight: 'home', cgulf: 'shell', cwreck: 'shell' }[id] || id); s.updateMatrixWorld(true);
     this.deck.forEach((d, k) => { v3.set(0, 0, [-4.5, -1.5, 1.5, 4.5][k]).applyQuaternion(s.quaternion).add(s.position); Object.assign(d, { x: v3.x, z: v3.z, top: m.c.y, bottom: m.c.y - 1 }); });
     // gangplank: a row of small platforms from the shore to the deck
     for (const p of this.plank) { const i = this.G.platforms.indexOf(p); if (i >= 0) this.G.platforms.splice(i, 1); } this.plank = []; this.planks.clear();
@@ -177,7 +177,7 @@ export class Voyage {
   }
 
   // ---------- travel ----------
-  sail(w) { const G = this.G; this.travel = { t: 0, w, moved: false }; G.player.frozen = true; G.ui.fadeTo(1, 1.2); sfx('combo'); rumble(0.6, 0.6, 500); }
+  sail(w) { const G = this.G; w = G.dawn.via(w); if (!w) return; this.travel = { t: 0, w, moved: false }; G.player.frozen = true; G.ui.fadeTo(1, 1.2); sfx('combo'); rumble(0.6, 0.6, 500); }
   update(dt) {
     const G = this.G, s = this.ship; if (s.visible) { const u = s.userData; u.prop.rotation.z += dt * (this.travel ? 14 : 2); s.position.y = this.moors[this.at].c.y + Math.sin(G.time * 1.1) * 0.06; u.beacon.scale.setScalar(2 + Math.sin(G.time * 3) * 0.3); }
     const tr = this.travel; if (!tr) return; const pl = G.player;
@@ -192,7 +192,7 @@ export class Voyage {
     }
     if (tr.t > 2.4) {
       this.travel = null; pl.frozen = false; G.state.checkpoint = tr.w.home; const L = lookOf(levelFor(tr.w.home));
-      G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
+      if (!tr.w.own) G.ui.banner(tr.w.id === 'wisp' ? 'home again' : 'a new world', tr.w.id === 'wisp' ? 'Wispwild' : tr.w.name, tr.w.id === 'wisp' ? 'Lantern Rest' : L.sub);
       if (G.cold.arrive(tr.w)) return; if (tr.w.id === 'cinder' && !G.state.seen.cinder) { G.state.seen.cinder = 1; G.ui.objective(G.cinder.goal(), 14); G.ui.hint('Lava burns, even a little above it. Water cools it into stone for a while.', 12); }
       if (tr.w.id === 'clock' && !G.state.seen.clock) { G.state.seen.clock = 1; G.ui.objective('Wind the three clocks of Clockroot &nbsp; 0 / 3', 14); G.ui.hint('Wind turns the old gears here, and the gears drive the machines. They only run while the gear spins.', 13); }
       if (tr.w.id === 'gliss' && !G.state.seen.gliss) { G.state.seen.gliss = 1; G.ui.objective('Light the three frost lanterns of Glissmere &nbsp; 0 / 3', 14); G.ui.hint('A frozen mere, and blocks of ice that slide until something stops them. A gust shoves one; Tide freezes open water for a while; Ember melts snow and cracked ice; Terra raises a stud from the lake bed.', 16); }

@@ -84,7 +84,7 @@ Val iron_30 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L1, 5
 _ = J.Set(self, N.lavaM, ref S[22], (Val)new Three.MeshBasicMaterial(J.O(L2, 16738848d)));
 _ = J.Set(self, N.crustM, ref S[23], M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L0, 4864570d, true))));
 Val hub_31 = J.M(M_world.ISLANDS_128, N.find, ref S[24], J.F1((_4, i_43) => (Val)(J.Eq(J.Get(i_43, N.id, ref S[25]), (Val)("cinder")))));
-dir_32 = J.Set(self, N.dir, ref S[31], J.M((Val)new Three.Vector3((J.Xn(C_26, ref S[26]) - J.Gn(hub_31, N.cx, ref S[27])), 0d, (J.Zn(C_26, ref S[28]) - J.Gn(hub_31, N.cz, ref S[29]))), N.normalize, ref S[30]));
+dir_32 = J.Set(self, N.dir, ref S[31], J.M((Val)new Three.Vector3((J.Xn(C_26, ref S[26]) - J.Gn(hub_31, N.cx, ref S[27])), 0d, (J.Zn(C_26, ref S[28]) - J.N(J.Get(hub_31, N.cz, ref S[29])))), N.normalize, ref S[30]));
 double reach_33 = 0d;
 { double d_44 = 20d;
 for (; (d_44 < ((J.N(J.Get(hub_31, N.R, ref S[34])) * J.N(J.Get(hub_31, N.S, ref S[35]))) + 4d)); _ = (d_44 += 0.5d)) { { Val q_45 = J.M((Val)new Three.Vector3(J.Get(hub_31, N.cx, ref S[36]), 0d, J.Get(hub_31, N.cz, ref S[37])), N.addScaledVector, ref S[38], dir_32, d_44);

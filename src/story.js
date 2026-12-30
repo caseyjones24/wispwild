@@ -70,7 +70,7 @@ export class Story {
   awake(w) { const s = this.G.state; return w === 'cinder' ? CINDER_ISLES.every((id) => s[this.ISLE[id].flag]) : !!s[this.ISLE[w].flag]; }
   count(k = this.ch) { return CHAPTERS[k].worlds.filter((w) => this.awake(w)).length; }
   ready() { const s = this.G.state, k = this.S.told; if (k >= TURNS.length || !this.G.loss?.S.done || k > 1 && this.G.loss.gone()) return false; return k === 0 ? false : !!s.heart3 && this.count(k) >= CHAPTERS[k].need && (k < 2 || this.G.missions.found() >= this.gate && !this.G.road.waiting()); } // Sable has something to say
-  gateOpen() { if (this.G.loss?.gone()) return !!this.G.state.heart12; return this.S.told >= TURNS.length || !!this.G.state.sunOpen; }
+  gateOpen() { if (this.G.loss?.gone()) return this.G.dawn.S.at >= 2; return this.S.told >= TURNS.length || !!this.G.state.sunOpen; }
   pageAt(id) { const s = this.G.state; return !!this.G.loss?.S.done && !!LETTERS[id] && !this.S.pages[id] && !this.G.cold?.S.met[id] && !!s[this.ISLE[id].flag]; }
 
   // ----- scenes -----

@@ -6,11 +6,11 @@ using Unity.IL2CPP.CompilerServices;
 namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_cast {
-static readonly Site[] S = new Site[345];
+static readonly Site[] S = new Site[346];
 static readonly Lit L0 = new Lit(N.cloth, N.skin, N.hair, N.leather, N.metal, N.glow);
 static readonly Lit L1 = new Lit(N.t, N.l, N.l2, N.l3, N.b, N.b2, N.sole, N.p, N.s, N.g, N.book, N.pages, N.skin, N.hair, N.lip, N.mouth, N.d, N.d2, N.h, N.h2, N.t2, N.lens, N.glow, N.a, N.c);
 static readonly Lit L2 = new Lit(N.a, N.v, N.s, N.sv);
-static readonly Lit L3 = new Lit(N.sable, N.keeper, N.orrin, N.pip, N.s921_, N.s922_, N.s923_, N.s924_, N.s925_, N.s926_, N.s927_, N.s928_, N.s929_, N.s930_, N.s931_, N.s932_, N.s933_, N.s934_, N.s935_, N.s936_, N.s937_, N.s938_, N.s939_, N.s940_, N.s941_, N.s942_, N.ferro, N.brannoch, N.pell, N.marrow, N.tamsin, N.luma, N.sef, N.corra, N.quill, N.wenna, N.wendel, N.ivo, N.marlo, N.posy, N.pim, N.ottilie, N.hobb, N.bram, N.brook, N.hollis, N.aldo, N.tobin, N.coral, N.fennel, N.wynn, N.iris);
+static readonly Lit L3 = new Lit(N.sable, N.keeper, N.orrin, N.pip, N.s1030_, N.s1031_, N.s1032_, N.s1033_, N.s1034_, N.s1035_, N.s1036_, N.s1037_, N.s1038_, N.s1039_, N.s1040_, N.s1041_, N.s1042_, N.s1043_, N.s1044_, N.s1045_, N.s1046_, N.s1047_, N.s1048_, N.s1049_, N.s1050_, N.s1051_, N.ferro, N.brannoch, N.pell, N.marrow, N.tamsin, N.luma, N.sef, N.corra, N.quill, N.wenna, N.wendel, N.ivo, N.marlo, N.posy, N.pim, N.ottilie, N.hobb, N.bram, N.brook, N.hollis, N.aldo, N.tobin, N.coral, N.fennel, N.wynn, N.iris);
 static readonly Lit L4 = new Lit(N.parts, N.pal, N.iris, N.lid, N.scale, N.staff);
 static readonly Lit L5 = new Lit(N.a, N.c, N.g, N.skin, N.hair);
 static readonly Lit L6 = new Lit(N.a, N.c, N.t, N.d, N.skin, N.hair);
@@ -442,9 +442,9 @@ Val o_175 = J.Rest(v89, 1);
 return (Val)J.A0().Add(string.Concat("robe_", J.S(k_174))).Add(string.Concat("belt_", J.S(k_174))).Add(string.Concat("buckle_", J.S(k_174))).Add("sleeve").Add("shirt").Add("glove").Add("boot").Add("sole").Add("cuff").AddAll((J.Eq(k_174, (Val)("gown")) ? J.A() : J.A("legs"))).AddAll(J.M(o_175, N.map, ref S[334], J.F1((_90, n_176) => (J.T(J.M(BOOK_K_29, N.has, ref S[335], n_176)) ? (Val)(string.Concat(J.S(n_176), "_", J.S(k_174))) : n_176)))); }
 public static Val P_31(string k_177, string f_178, Val parts_179, Val pal_180, Val p91_4) { Val o_181 = J.Def(p91_4) ? p91_4 : (Val)J.O0();
 return (Val)J.O0().Put(N.parts, (Val)J.A0().AddAll(J.CSN(bodyOf_28_v, default(Val), J.A0().Add(k_177).AddAll((J.T(out Val t41, J.Get(o_181, N.body, ref S[336])) ? t41 : J.A())))).AddAll(face_27(new Val[] { f_178 })).AddAll((J.T(J.M(parts_179, N.includes, ref S[337], "hood")) ? J.A() : J.A("ears"))).AddAll((J.T(J.M(parts_179, N.some, ref S[338], J.F1((_92, n_182) => J.M(Lib.Regex("beard|walrus|moustache", ""), N.test, ref S[339], n_182)))) ? (J.T(J.M(parts_179, N.includes, ref S[340], "beard")) ? J.A("lip", "mouth") : J.A(string.Concat("smile_", f_178))) : J.A(string.Concat("smile_", f_178)))).AddAll((J.T(J.M(parts_179, N.includes, ref S[341], "brow")) ? J.A() : ((f_178 == "f") ? J.A("browthin") : J.A("brow")))).AddAll(parts_179)).Put(N.pal, (Val)J.O0().Put(N.g, J.Get(pal_180, N.skin, ref S[342])).Spread(pal_180)).Put(N.gold, false).Spread(o_181); }
-public static Val looks_33(Val id_183) { return J.C((J.T(out Val t42, J.GetK(LOOKS_34, id_183)) ? t42 : J.Get(LOOKS_34, N.pip, ref S[343])));
+public static Val looks_33(Val id_183) { return J.C((J.T(out Val t42, (J.T(out Val t43, J.GetK(LOOKS_34, id_183)) ? t43 : J.GetK(LOOKS_34, J.M(id_183, N.replace, ref S[343], "v-", "")))) ? t42 : J.Get(LOOKS_34, N.pip, ref S[344])));
 }
 public static Val H_36(Val[] v94) { Val n_187 = J.Rest(v94, 0);
-return J.M(n_187, N.map, ref S[344], J.F1((_95, x_188) => (Val)(("h." + J.S(x_188))))); }
+return J.M(n_187, N.map, ref S[345], J.F1((_95, x_188) => (Val)(("h." + J.S(x_188))))); }
 }
 }
