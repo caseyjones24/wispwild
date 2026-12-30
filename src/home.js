@@ -20,7 +20,7 @@ const VILLAGERS = { // the home isles' people. Where they are until their isle w
   nell: { name: 'Nell, the bell-ringer', home: ['home', 4, -12.5],
     found: ['Did you hear that? Of course you did. They heard that on Mistmere! I bet it broke a window!', 'Forty years I\'ve rung the bells here. Weddings, mostly. I didn\'t know how much I missed it.', 'And somebody answered. Did you catch that? From the hills, out west. You never get an answer if you don\'t make a noise.', 'Is there any room at Lantern Rest? I\'ll bring some bells with me. Small ones.'] },
   moss: { name: 'Moss, the record keeper', home: ['home', -4.5, 7.5],
-    found: ['I\'m Moss, and I write everything down. The night it went dark, I even wrote down which way the light went.', 'It didn\'t go out, you see. It flew away! It all went up and over there, toward Hushpeak, like a flock of birds.', 'I\'m going to put up a board at Lantern Rest with every trial on these islands. You do the running around, and I\'ll keep score.'] },
+    found: ['Eighty-nine and eleven is a hundred. I\'ve written it down, and I\'ve signed it.', 'Not that page. That page is crossed out.', 'A girl came past my camp one night with an empty lantern. She asked if I had a light to spare. I said I had eleven, and I couldn\'t break up the set.', 'She said that was all right. She even counted them for me. Then she went off down the south road, in the dark.', 'I\'m going to put up a board at Lantern Rest and keep score of things. I\'d like to be useful. And I think I\'ll hang on to the jar.'] },
 };
 // ---------- critters ----------
 const CRITTERS = {

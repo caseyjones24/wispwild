@@ -31,7 +31,7 @@ static readonly Lit L20 = new Lit(N.at, N.q, N.steps, N.done, N.programs, N.pain
 static readonly Lit L21 = new Lit(N.done);
 static readonly Lit L22 = new Lit(N.color, N.flatShading);
 static readonly Lit L23 = new Lit(N.wisps, N.slot1, N.slot2, N.braziers, N.springs, N.chimes, N.pyres, N.heart, N.heart2, N.heart3, N.heart4, N.heart5, N.sparks, N.sparkTier, N.blossoms, N.solved, N.runBest, N.wonders, N.caches, N.lighthouse, N.crown, N.motes, N.motesTaken, N.maxHp, N.seen, N.up, N.checkpoint);
-static readonly Lit L24 = new Lit(N.s2537_, N.s2538_);
+static readonly Lit L24 = new Lit(N.s2552_, N.s2553_);
 static readonly Lit L25 = new Lit(N.label, N.act);
 static readonly Lit L26 = new Lit(N.n, N.color, N.speed, N.life, N.size, N.up);
 static readonly Lit L27 = new Lit(N.t, N.stage, N.isle, N.h);
@@ -132,12 +132,12 @@ public static Val built_298;
 public static Val begun_299;
 public static Val things_300;
 public static Val REPORT_303;
+static Arr kept189;
 static Arr kept190;
 static Arr kept191;
 static Arr kept192;
 static Arr kept193;
 static Arr kept194;
-static Arr kept195;
 static Val readSlot_171_c; public static Val readSlot_171_v { get { if (!J.NN(readSlot_171_c)) readSlot_171_c = J.F1((_, a0) => readSlot_171(a0)); return readSlot_171_c; } }
 static Val resize_199_c; public static Val resize_199_v { get { if (!J.NN(resize_199_c)) resize_199_c = J.F0((_) => resize_199()); return resize_199_c; } }
 static Val openShop_224_c; public static Val openShop_224_v { get { if (!J.NN(openShop_224_c)) openShop_224_c = J.F0((_) => openShop_224()); return openShop_224_c; } }
@@ -482,12 +482,12 @@ _ = J.Set(G_200, N.regionAt, ref S[258], M_world.regionAt_136_v);
 _ = J.Set(G_200, N.groundAt, ref S[259], M_world.groundAt_144_v);
 _ = J.Set(G_200, N.ui, ref S[260], M_ui.ui_17);
 _ = J.Set(G_200, N.save, ref S[261], J.F0((_29) => save_208()));
-ISLE_201 = J.O(L7, J.O(L8, "Emberfall", "heart", "braziers", 96d, "brazier lit", "Color returns where the fire reaches", "Take the piece of the sun from the top of the tower", J.A("all three burn", "The heart stirs", "Go to the heartstone at the center of the isle"), "Wake the heartstone at the center of the isle"), J.O(L8, "Mistmere", "heart2", "springs", 66d, "a spring wakes", "Water remembers the way", "Get the piece out of the spring, up at the top", J.A("all three run", "The lake returns", "Wade out to the heartstone in the middle"), "Wake the heartstone on the islet in the lake"), J.O(L8, "Galecrest", "heart4", "chimes", 64d, "a chime rings", "The wind carries it across the isle", "Ring the great bell, and shake the piece out of it", J.A("all three ring", "The heart stirs", "Go to the heartstone at the center of the isle"), "Wake the heartstone at the center of Galecrest"), J.O(L8, "Duskmoor", "heart5", "pyres", 68d, "a pyre burns", "The dark draws back", "Break the dark over the heartstone of Duskmoor", J.A("all three burn", "The heart stirs", "Go to the heartstone in the middle of the moor"), "Wake the heartstone in the middle of Duskmoor"), J.O(L9, "Hushpeak", "heart3", 60d), J.O(L9, "Cinderglass", "heart6", 75d), J.O(L10, "Spoutfield", "heart7", 64d, "Light the three forges of Spoutfield"), J.O(L10, "Pumice Drift", "heart8", 70d, "Ring the three glass bells of Pumice Drift"), J.O(L10, "Cinder Hollow", "heart9", 64d, "Douse the three ember nests of Cinder Hollow"), J.O(L10, "Rimehollow", "heart10", 82d, "Light the three watchfires of Rimehollow"), J.O(L10, "Clockroot", "heart11", 76d, "Wind the three clocks of Clockroot"), J.O(L10, "Tidewell", "heart12", 80d, "Sound the three conch shrines of Tidewell"), J.O(L10, "Dunereach", "heart15", 86d, "Wake the three sundials of Dunereach"), J.O(L10, "Stormcrest", "heart16", 86d, "Strike the three lightning rods of Stormcrest"), J.O(L10, "Prismhold", "heart17", 86d, "Light the three prism lamps of Prismhold"), J.O(L10, "Echovale", "heart18", 86d, "Light the three echo lamps of Echovale"), J.O(L10, "Capwood", "heart19", 86d, "Light the three glowcaps of Capwood"), J.O(L10, "Bubblemere", "heart20", 86d, "Light the three pearl lamps of Bubblemere"), J.O(L10, "Teeterfall", "heart21", 86d, "Light the three brass lamps of Teeterfall"), J.O(L10, "Tumbledown", "heart22", 90d, "Ring the three gongs of Tumbledown"), J.O(L10, "Ringwold", "heart23", 90d, "Light the three beacons of Ringwold"), J.O(L10, "Yearwood", "heart24", 90d, "Light the three beacons of Yearwood"), J.O(L10, "Tinderfell", "heart25", 90d, "Light the three beacons of Tinderfell"), J.O(L10, "Weirholm", "heart26", 90d, "Light the three beacons of Weirholm"), J.O(L10, "Woolbright", "heart27", 90d, "Light the three beacons of Woolbright"), J.O(L10, "Trundlewick", "heart28", 90d, "Light the three beacons of Trundlewick"), J.O(L10, "Lodemoor", "heart29", 90d, "Light the three beacons of Lodemoor"), J.O(L10, "Slipdale", "heart30", 90d, "Light the three kilns of Slipdale"), J.O(L10, "Swaybough", "heart31", 90d, "Light the three canopy lanterns of Swaybough"), J.O(L10, "Spanfell", "heart32", 90d, "Light the three beacons of Spanfell"), J.O(L10, "Mummerfold", "heart33", 90d, "Light the three stage lanterns of Mummerfold"), J.O(L10, "Glissmere", "heart34", 90d, "Light the three frost lanterns of Glissmere"), J.O(L10, "Hollowmoon", "heart14", 86d, "Light the three moon beacons of Hollowmoon"), J.O(L10, "Bloomreach", "heart13", 84d, "Open the three sunflowers of Bloomreach"));
+ISLE_201 = J.O(L7, J.O(L8, "Emberfall", "heart", "braziers", 96d, "brazier lit", "Color returns where the fire reaches", "Take the piece of the sun from the top of the tower", J.A("all three burn", "The heart stirs", "Go to the heartstone at the center of the isle"), "Wake the heartstone at the center of the isle"), J.O(L8, "Mistmere", "heart2", "springs", 66d, "a spring wakes", "Water remembers the way", "Get the piece out of the spring, up at the top", J.A("all three run", "The lake returns", "Wade out to the heartstone in the middle"), "Wake the heartstone on the islet in the lake"), J.O(L8, "Galecrest", "heart4", "chimes", 64d, "a chime rings", "The wind carries it across the isle", "Ring the great bell, and shake the piece out of it", J.A("all three ring", "The heart stirs", "Go to the heartstone at the center of the isle"), "Wake the heartstone at the center of Galecrest"), J.O(L8, "Duskmoor", "heart5", "pyres", 68d, "a pyre burns", "The dark draws back", "Gather the lost lights before Moss does", J.A("all three burn", "The heart stirs", "Go to the heartstone in the middle of the moor"), "Wake the heartstone in the middle of Duskmoor"), J.O(L9, "Hushpeak", "heart3", 60d), J.O(L9, "Cinderglass", "heart6", 75d), J.O(L10, "Spoutfield", "heart7", 64d, "Light the three forges of Spoutfield"), J.O(L10, "Pumice Drift", "heart8", 70d, "Ring the three glass bells of Pumice Drift"), J.O(L10, "Cinder Hollow", "heart9", 64d, "Douse the three ember nests of Cinder Hollow"), J.O(L10, "Rimehollow", "heart10", 82d, "Light the three watchfires of Rimehollow"), J.O(L10, "Clockroot", "heart11", 76d, "Wind the three clocks of Clockroot"), J.O(L10, "Tidewell", "heart12", 80d, "Sound the three conch shrines of Tidewell"), J.O(L10, "Dunereach", "heart15", 86d, "Wake the three sundials of Dunereach"), J.O(L10, "Stormcrest", "heart16", 86d, "Strike the three lightning rods of Stormcrest"), J.O(L10, "Prismhold", "heart17", 86d, "Light the three prism lamps of Prismhold"), J.O(L10, "Echovale", "heart18", 86d, "Light the three echo lamps of Echovale"), J.O(L10, "Capwood", "heart19", 86d, "Light the three glowcaps of Capwood"), J.O(L10, "Bubblemere", "heart20", 86d, "Light the three pearl lamps of Bubblemere"), J.O(L10, "Teeterfall", "heart21", 86d, "Light the three brass lamps of Teeterfall"), J.O(L10, "Tumbledown", "heart22", 90d, "Ring the three gongs of Tumbledown"), J.O(L10, "Ringwold", "heart23", 90d, "Light the three beacons of Ringwold"), J.O(L10, "Yearwood", "heart24", 90d, "Light the three beacons of Yearwood"), J.O(L10, "Tinderfell", "heart25", 90d, "Light the three beacons of Tinderfell"), J.O(L10, "Weirholm", "heart26", 90d, "Light the three beacons of Weirholm"), J.O(L10, "Woolbright", "heart27", 90d, "Light the three beacons of Woolbright"), J.O(L10, "Trundlewick", "heart28", 90d, "Light the three beacons of Trundlewick"), J.O(L10, "Lodemoor", "heart29", 90d, "Light the three beacons of Lodemoor"), J.O(L10, "Slipdale", "heart30", 90d, "Light the three kilns of Slipdale"), J.O(L10, "Swaybough", "heart31", 90d, "Light the three canopy lanterns of Swaybough"), J.O(L10, "Spanfell", "heart32", 90d, "Light the three beacons of Spanfell"), J.O(L10, "Mummerfold", "heart33", 90d, "Light the three stage lanterns of Mummerfold"), J.O(L10, "Glissmere", "heart34", 90d, "Light the three frost lanterns of Glissmere"), J.O(L10, "Hollowmoon", "heart14", 86d, "Light the three moon beacons of Hollowmoon"), J.O(L10, "Bloomreach", "heart13", 84d, "Open the three sunflowers of Bloomreach"));
 ORDER_202 = (Val)J.A0().Add("main").Add("mist").Add("gale").Add("dusk").Add("hush").AddAll(M_world.CINDER_ISLES_34).AddAll(M_world.SOLO_64);
 _ = J.Set(Lib.g_window, N.__sim, ref S[273], J.F2((_30, n_372, p30_1) => { Val inp_373 = J.Def(p30_1) ? p30_1 : (Val)J.O0();
 { double i_374 = 0d;
 for (; (i_374 < J.N(n_372)); i_374++) { { _ = Lib.Object_assign(M_input.input_9, J.O(L11, 0d, 0d, 0d, 0d), (J.T(out Val t35, J.Get(inp_373, N.axes, ref S[262])) ? t35 : (Val)J.O0()));
-{ Arr t36 = (kept190 ??= J.It(J.A("jump", "dodge", "spell1", "spell2", "combo", "swap1", "swap2", "pause", "interact", "up", "down", "confirm", "back", "map", "call", "run"))); for (int it36 = 0; it36 < t36.n; it36++) { Val a_375 = t36.a[it36];
+{ Arr t36 = (kept189 ??= J.It(J.A("jump", "dodge", "spell1", "spell2", "combo", "swap1", "swap2", "pause", "interact", "up", "down", "confirm", "back", "map", "call", "run"))); for (int it36 = 0; it36 < t36.n; it36++) { Val a_375 = t36.a[it36];
 { _ = J.SetK(J.Get(M_input.input_9, N.held, ref S[267]), a_375, !!(J.T(J.Get(inp_373, N.held, ref S[264])) && J.T(J.M(J.Get(inp_373, N.held, ref S[265]), N.includes, ref S[266], a_375))));
 _ = J.SetK(J.Get(M_input.input_9, N.pressed, ref S[272]), a_375, ((i_374 == 0d) && !!(J.T(J.Get(inp_373, N.press, ref S[269])) && J.T(J.M(J.Get(inp_373, N.press, ref S[270]), N.includes, ref S[271], a_375)))));
 } } }
@@ -1097,7 +1097,7 @@ public static Val findInteract_240() { Val pl_483 = default(Val);
 Val s_484 = default(Val);
 pl_483 = J.Get(J.Get(G_200, N.player, ref S[1129]), N.pos, ref S[1130]);
 s_484 = J.Get(G_200, N.state, ref S[1131]);
-{ Arr t150 = (kept191 ??= J.It(J.A("ember", "gale", "terra", "tide"))); for (int it150 = 0; it150 < t150.n; it150++) { Val k_486 = t150.a[it150];
+{ Arr t150 = (kept190 ??= J.It(J.A("ember", "gale", "terra", "tide"))); for (int it150 = 0; it150 < t150.n; it150++) { Val k_486 = t150.a[it150];
 { Val w_487 = J.GetK(J.Get(G_200, N.wisps, ref S[1132]), k_486);
 if ((!J.T(J.Get(w_487, N.friend, ref S[1133])) && (J.N(J.M(J.Get(J.Get(w_487, N.obj, ref S[1137]), N.position, ref S[1138]), N.distanceTo, ref S[1139], pl_483)) < 4d))) { return J.O(L28, "<span class=\"btn x\">X</span> Reach out to the little light", J.F0((_147) => befriend_220(k_486)));
 }
@@ -1884,7 +1884,7 @@ pl_666 = J.Get(G_200, N.player, ref S[2599]);
 double y0_667 = J.Gn(pl_666, N.yaw, ref S[2600]);
 double high_668(Val y_671) { _ = J.Set(pl_666, N.yaw, ref S[2601], y_671);
 double m_672 = 0d;
-{ Arr t287 = (kept192 ??= J.It(J.A(0d, 12d, 36d))); for (int it287 = 0; it287 < t287.n; it287++) { Val t_673 = t287.a[it287];
+{ Arr t287 = (kept191 ??= J.It(J.A(0d, 12d, 36d))); for (int it287 = 0; it287 < t287.n; it287++) { Val t_673 = t287.a[it287];
 { _ = J.Set(TITLE_281, N.h, ref S[2602], Val.Null);
 _ = titleView_284(t_673);
 _ = (m_672 = Lib.Max(m_672, J.N(J.Get(TITLE_281, N.h, ref S[2603]))));
@@ -1893,7 +1893,7 @@ return m_672;
 }
 Val best_669 = (Val)(y0_667);
 double b_670 = high_668((Val)(y0_667));
-if ((b_670 > 6d)) { { Arr t288 = (kept193 ??= J.It(J.A(0.7d, (-0.7d), 1.4d, (-1.4d), 2.1d, (-2.1d), 2.8d))); for (int it288 = 0; it288 < t288.n; it288++) { Val d_674 = t288.a[it288];
+if ((b_670 > 6d)) { { Arr t288 = (kept192 ??= J.It(J.A(0.7d, (-0.7d), 1.4d, (-1.4d), 2.1d, (-2.1d), 2.8d))); for (int it288 = 0; it288 < t288.n; it288++) { Val d_674 = t288.a[it288];
 { double h_675 = high_668(J.Add((Val)(y0_667), d_674));
 if ((h_675 < (b_670 - 0.3d))) { _ = (b_670 = h_675);
 _ = (best_669 = J.Add((Val)(y0_667), d_674));
@@ -2314,7 +2314,7 @@ _ = J.Set(G_200, N.motes, ref S[3102], J.New((Val)M_entities.Motes_48, scene_181
 _ = J.Set(G_200, N.spells, ref S[3103], J.New((Val)M_spells.Spells_25, G_200));
 _ = M_entities.populate_95(G_200, assets_794, M_world.rng_19(99d));
 _ = Lib.Await(step_786(0.72d, "Lighting the lamps…"));
-{ Arr t328 = (kept194 ??= J.It(J.A("blossoms", "solved", "runBest"))); for (int it328 = 0; it328 < t328.n; it328++) { Val k_816 = t328.a[it328];
+{ Arr t328 = (kept193 ??= J.It(J.A("blossoms", "solved", "runBest"))); for (int it328 = 0; it328 < t328.n; it328++) { Val k_816 = t328.a[it328];
 { _ = J.SetK(J.Get(G_200, N.state, ref S[3106]), k_816, (J.T(out Val t330, J.GetK(J.Get(G_200, N.state, ref S[3105]), k_816)) ? t330 : (Val)J.O0()));
 } } }
 _ = J.Set(G_200, N.quests, ref S[3107], J.New((Val)M_quests.Quests_30, G_200));
@@ -2556,7 +2556,7 @@ _ = J.M(J.Get(G_200, N.extras, ref S[3634]), N.push, ref S[3635], J.Get(G_200, N
 _ = J.Set(G_200, N.showpiece, ref S[3641], J.O(L48, J.Get(G_200, N.hot, ref S[3637]), J.Get(G_200, N.surf, ref S[3638]), J.Get(G_200, N.peal, ref S[3639]), J.Get(G_200, N.glim, ref S[3640])));
 _ = J.Set(G_200, N.hush, ref S[3642], J.New((Val)M_hush.Hush_26, G_200));
 _ = J.M(J.Get(G_200, N.gloomlings, ref S[3643]), N.push, ref S[3644], J.Get(G_200, N.hush, ref S[3645]));
-_ = J.Set(G_200, N.kin, ref S[3646], J.New((Val)M_kin.Kin_21, G_200));
+_ = J.Set(G_200, N.kin, ref S[3646], J.New((Val)M_kin.Kin_25, G_200));
 _ = J.M(J.Get(G_200, N.extras, ref S[3647]), N.push, ref S[3648], J.Get(G_200, N.kin, ref S[3649]));
 _ = J.Set(G_200, N.lands, ref S[3650], J.New((Val)M_lands.Lands_6, G_200));
 _ = J.MN(J.Get(G_200, N.extras, ref S[3653]), N.push, ref S[3654], J.A0().AddAll(J.Get(J.Get(G_200, N.lands, ref S[3651]), N.list, ref S[3652])));
@@ -2567,7 +2567,7 @@ _ = J.MN(J.Get(G_200, N.allLamps, ref S[3665]), N.push, ref S[3666], J.A0().AddA
 if (J.T(J.Get(s_795, N.heart3, ref S[3667]))) { _ = J.Set(J.Get(G_200, N.hush, ref S[3669]), N.dead, ref S[3670], true);
 _ = J.Set(J.Get(J.Get(G_200, N.hush, ref S[3673]), N.obj, ref S[3674]), N.visible, ref S[3675], false);
 }
-{ Arr t359 = (kept195 ??= J.It(J.A("wick", "reed", "down", "holl", "fair"))); for (int it359 = 0; it359 < t359.n; it359++) { Val to_832 = t359.a[it359];
+{ Arr t359 = (kept194 ??= J.It(J.A("wick", "reed", "down", "holl", "fair"))); for (int it359 = 0; it359 < t359.n; it359++) { Val to_832 = t359.a[it359];
 { _ = J.M(G_200, N.roadMotes, ref S[3676], J.M(M_world.ROADS_129, N.find, ref S[3677], J.F1((_299, r_833) => (Val)(J.Eq(J.Get(r_833, N.to, ref S[3678]), to_832)))));
 } } }
 { Arr t360 = J.Walk(J.Get(s_795, N.motesTaken, ref S[3679])); for (int it360 = 0; it360 < t360.n; it360++) { string i_834 = J.S(t360.a[it360]);

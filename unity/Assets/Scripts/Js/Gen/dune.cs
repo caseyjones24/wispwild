@@ -27,7 +27,7 @@ public static double WET_SECS_24;
 public static double SINK_SECS_25;
 public static double MAX_GLASS_26;
 public static readonly Cls Dune_27 = new Cls("Dune");
-static Arr kept70;
+static Arr kept69;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_22 = default(Val); PATCH_R_23 = default(double); WET_SECS_24 = default(double); SINK_SECS_25 = default(double); MAX_GLASS_26 = default(double); }
@@ -170,7 +170,7 @@ if (J.T((i_66 % 3d))) { double h_76 = (1.6d + (J.N(J.C(R_38)) * 1.4d));
 Val c_77 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.35d, 0.4d, h_76, 7d), cactus_39);
 _ = J.Set(J.Get(c_77, N.position, ref S[145]), N.y, ref S[146], (h_76 / 2d));
 _ = J.M(g_72, N.add, ref S[147], c_77);
-{ Arr t17 = (kept70 ??= J.It(J.A((-1d), 1d))); for (int it17 = 0; it17 < t17.n; it17++) { Val sd_78 = t17.a[it17];
+{ Arr t17 = (kept69 ??= J.It(J.A((-1d), 1d))); for (int it17 = 0; it17 < t17.n; it17++) { Val sd_78 = t17.a[it17];
 { if ((J.N(J.C(R_38)) < 0.7d)) { Val arm_79 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.2d, 0.22d, 0.9d, 6d), cactus_39);
 _ = J.M(J.Get(arm_79, N.position, ref S[148]), N.set, ref S[149], (J.N(sd_78) * 0.55d), (h_76 * 0.6d), 0d);
 _ = J.M(g_72, N.add, ref S[150], arm_79);

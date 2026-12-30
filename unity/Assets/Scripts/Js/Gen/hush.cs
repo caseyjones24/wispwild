@@ -33,8 +33,8 @@ public static Val TUNES_23;
 public static double LIGHTS_24;
 public static Val SENT_25;
 public static readonly Cls Hush_26 = new Cls("Hush");
+static Arr kept150;
 static Arr kept151;
-static Arr kept152;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_19 = default(Val); orbGeo_20 = default(Val); ringGeo_21 = default(Val); NEEDS_22 = default(Val); TUNES_23 = default(Val); LIGHTS_24 = default(double); SENT_25 = default(Val); }
@@ -144,7 +144,7 @@ _ = J.Set(self, N.coreGlow, ref S[86], M_fx.glowSprite_24((Val)(16760928d), 6d, 
 _ = J.M(J.Get(self, N.core, ref S[87]), N.add, ref S[88], J.Get(self, N.coreGlow, ref S[89]));
 Val em_53 = (Val)new Three.MeshBasicMaterial(J.O(L8, 15920383d));
 _ = J.Set(self, N.eyes, ref S[90], J.A());
-{ Arr t6 = (kept151 ??= J.It(J.A((-1d), 1d))); for (int it6 = 0; it6 < t6.n; it6++) { Val s_54 = t6.a[it6];
+{ Arr t6 = (kept150 ??= J.It(J.A((-1d), 1d))); for (int it6 = 0; it6 < t6.n; it6++) { Val s_54 = t6.a[it6];
 { Val e_55 = (Val)new Three.Mesh(M_entities.sulkEye_60(0.44d, s_54, 0.2d, 0.5d), em_53);
 _ = J.M(J.Get(e_55, N.position, ref S[91]), N.set, ref S[92], (J.N(s_54) * 0.95d), 0.55d, 2.3d);
 _ = J.M(g_52, N.add, ref S[93], e_55);
@@ -501,7 +501,7 @@ public static Val Hush_26_adds(Val self) { Val G_120 = J.Get(self, N.G, ref S[69
 double n_121 = J.Len(J.M(J.Get(G_120, N.gloomlings, ref S[697]), N.filter, ref S[698], J.F1((_28, g_122) => (J.T(out Val t40, J.Get(g_122, N.add, ref S[699])) ? (Val)(!J.T(J.Get(g_122, N.dead, ref S[700]))) : t40))));
 if ((n_121 > 3d)) { return default(Val);
 }
-{ Arr t41 = (kept152 ??= J.It(J.A((-1d), 1d))); for (int it41 = 0; it41 < t41.n; it41++) { Val s_123 = t41.a[it41];
+{ Arr t41 = (kept151 ??= J.It(J.A((-1d), 1d))); for (int it41 = 0; it41 < t41.n; it41++) { Val s_123 = t41.a[it41];
 { Val q_124 = M_world.P_147((Val)("arena"), (J.N(s_123) * 9d), (7d * J.N(s_123)), 0d);
 Val a_125 = ((Lib.Random() < 0.25d) ? J.New((Val)M_entities.Gloomwing_81, q_124, J.Get(self, N.scene, ref S[701]), "hush") : J.New((Val)M_entities.Gloomling_69, q_124, J.Get(self, N.scene, ref S[702]), "hush"));
 _ = J.Set(a_125, N.add, ref S[703], true);

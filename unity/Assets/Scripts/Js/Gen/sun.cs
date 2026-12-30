@@ -42,7 +42,7 @@ public static Val beamGeo_27;
 public static readonly Cls Gloam_30 = new Cls("Gloam");
 public static readonly Cls Sun_32 = new Cls("Sun");
 public static Val KEEPER_AFTER_33;
-static Arr kept248;
+static Arr kept247;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_20 = default(Val); CELL_21 = default(double); BEAM_Y_22 = default(double); SCALE_W_23 = default(double); COURTS_25 = default(Val); beamMat_26 = default(Val); beamGeo_27 = default(Val); KEEPER_AFTER_33 = default(Val); }
@@ -427,7 +427,7 @@ double ez_158 = (J.Zn(c_153, ref S[527]) - (uz_156 * 11d));
 double sx_159 = ((-uz_156) * 3.2d);
 double sz_160 = (ux_155 * 3.2d);
 Val g_161 = J.C(lv_138, (Val)new Three.Group());
-{ Arr t49 = (kept248 ??= J.It(J.A((-1d), 1d))); for (int it49 = 0; it49 < t49.n; it49++) { Val s_164 = t49.a[it49];
+{ Arr t49 = (kept247 ??= J.It(J.A((-1d), 1d))); for (int it49 = 0; it49 < t49.n; it49++) { Val s_164 = t49.a[it49];
 { Val p_165 = M_world.P_147((Val)("sun"), (ex_157 + (sx_159 * J.N(s_164))), (ez_158 + (sz_160 * J.N(s_164))), 0d);
 Val m_166 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(1.1d, 5d, 1.1d), stone_140);
 _ = J.M(J.Get(m_166, N.position, ref S[528]), N.set, ref S[529], J.X(p_165, ref S[530]), (J.Yn(p_165, ref S[531]) + 2.5d), J.Z(p_165, ref S[532]));

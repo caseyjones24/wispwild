@@ -7,13 +7,15 @@ import { P, groundAt, colliders, LAKE } from './world.js';
 import { patchLit } from './shaders.js';
 import { glowSprite, burst, spawn } from './fx.js';
 import { sfx } from './audio.js';
+import { rumble } from './input.js';
 import { Keeper } from './entities.js';
 import { animations } from './cast.js';
 
 const v = new THREE.Vector3(), turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 const AFTER = { main: 'heart', mist: 'heart2', gale: 'heart4', dusk: 'heart5' }, WHO = { main: 'bram', mist: 'wren', gale: 'nell', dusk: 'moss' };
 const SPOT = { main: [5, 6], mist: [-30, 18], gale: [6, 5], dusk: [5, 6] }; // where they end up: world offsets from the heartstone
-const JAR = 5; // lights you need with you before Moss's come out of the jar
+const OWN = 89, BAG = 7; // the lights you need before Moss adds the eleven from the jar; how many more Moss can grab on the way
+const TAUNT = ['Mine!', 'Too slow!', 'I saw that one first!', 'That\'s going in the notebook!', 'Finders keepers!', 'Ooh, that\'s a good one!'], DROP = ['Hey! Those were alphabetical!', 'Ow! I just sorted those!', 'All right, all right! Take them!', 'You bumped me on purpose!'];
 // what they shout from home when the Hush has put out every light: [seconds into the night, who, line]
 const SENT = [[3.4, 'bram', 'I\'ve sent you my best lamp! I\'m not even looking at it!'], [7, 'wren', 'You can borrow mine! But I want it back!'], [10.6, 'nell', 'Louder!'], [14.2, 'moss', 'I sent seventy lights. I counted them, so I want all seventy back!'], [17.8, 'sable', 'You can do this! And there\'s soup when you get home!']];
 
@@ -100,7 +102,7 @@ export class Kin {
   leave(a) { a.model.visible = false; const i = colliders.indexOf(a.col); if (i >= 0) colliders.splice(i, 1); delete this.a[a.lv]; } // gone home (home.js puts them there)
 
   // ---- hooks ----
-  fireAt() { return false; } waterAt() { return false; } gust() {} targets() {} solidHit() { return false; }
+  fireAt() { return false; } waterAt() { return false; } gust(pl) { const a = this.a.dusk; if (this.G.level === 'dusk' && a?.run && a.bag.length && a.pos.distanceTo(pl.pos) < 12) this.spill(a, 'No fair! That\'s wind!'); } targets() {} solidHit() { return false; }
   interact(pl) {
     const G = this.G, a = this.a[G.level], f = this.fer; if (G.level === 'mist' && pl.distanceTo(f.sp) < 2.8) return G.state.ticket ? { html: '<span class="btn x">X</span> Read the sign', act: () => G.ui.say('The back of the sign', ['No refunds.']) } : { html: '<span class="btn x">X</span> Buy a ferry ticket &nbsp; 5 motes', act: () => G.ui.say('A sign', ['Ferry. Every ten minutes, water permitting.', 'Please put your 5 motes in the tin and hold on tight.'], () => this.ticket()) }; if (!a?.free || a.move || a.pos.distanceTo(pl) > 3.6) return null; const d = G.home.v[a.id].d;
     return { html: `<span class="btn x">X</span> Talk to ${d.name.split(',')[0]}`, act: () => G.ui.say(d.name, d.found, () => { if (this.a[a.lv] !== a) return; this.leave(a); G.home.moveHome(a.id, false, a.pos); }) };
@@ -143,18 +145,42 @@ export class Kin {
   dusk(dt, a, p) {
     const G = this.G, L = G.glim, j = this.props.dusk; if (!a || a.free) return; const pl = G.player, d = p.distanceTo(a.pos);
     if (!a.with) {
-      if (L.stage !== 0) return; if (d < 11) { a.yaw = turn(a.yaw, Math.atan2(p.x - a.pos.x, p.z - a.pos.z), Math.min(1, dt * 3)); if (L.n < JAR) this.once('moss', 'm0', 'That\'s close enough! I\'ve got eleven lights in this jar, and I\'m not sharing.'); }
-      if (d < 6 && L.n >= JAR) { a.with = true; a.wait = 1.5; j.dead = true; a.rest = null; a.play('Sit_Floor_StandUp', true, 1.4); a.jar.glow.visible = false; a.jar.glass.material.color.set(0x4a4a5a); sfx('wisp'); burst(v.copy(a.pos).setY(a.pos.y + 1), { n: 40, color: 0xffd890, speed: 5, life: 0.9, size: 0.45, up: 3 }); this.call('moss', 'Wait, come back! Where are you all going?', 3); this.crumbs = []; } return;
+      if (L.stage !== 0) return; a.bag ||= []; a.jar.glow.scale.setScalar(2.6); if (a.sum !== undefined) { this.sums(dt, a, p, d); return; }
+      if (L.n >= OWN) { a.sum = 0; a.said = 0; if (d > 14) this.pop(a, 5); return; }
+      if (!a.run) { if (d < 11) { a.yaw = turn(a.yaw, Math.atan2(p.x - a.pos.x, p.z - a.pos.z), Math.min(1, dt * 3)); if (this.once('moss', 'm0', 'Eleven lights, all labeled! Wait. You\'re not collecting them too, are you?')) a.getT = 3.6; } if (L.n >= 6 && a.getT === undefined) a.getT = 0; if (a.getT !== undefined && (a.getT -= dt) <= 0) { a.run = true; a.hold = 0.9; a.rest = null; a.play('Sit_Floor_StandUp', true, 1.6); if (a.col) { colliders.splice(colliders.indexOf(a.col), 1); a.col = null; } this.call('moss', 'Then it\'s a race! And I know all the shortcuts!', 3); } return; }
+      this.race(dt, a, p, d); return;
     }
     // he comes along, in your light: he walks where you walked
-    if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0) this.call('moss', 'They like you better than my jar. Fine, I\'m coming with you.', 3.5); return; }
-    if (L.comet) this.once('moss', 'm1', 'You\'ve got a hundred lights! I\'m going to need more paper!'); if (L.stage === 2 && this.once('moss', 'm2', 'I\'m writing this down! How do you spell "whoosh"?')) { a.watch = true; }
+    if (a.wait > 0) { a.wait -= dt; return; }
+    if (L.comet) this.once('moss', 'm1', 'A hundred! It\'s a hundred! Go on, before I change my mind!'); if (L.stage === 2 && this.once('moss', 'm2', 'I\'m writing this down! How do you spell "whoosh"?')) { a.watch = true; }
     if (L.stage >= 2) { a.ran = false; a.play('Idle'); if (L.stage === 3) this.land(a); return; }
     const C = this.crumbs, last = C[C.length - 1]; if (pl.grounded && groundAt(p.x, p.z, p.y + 1) > p.y - 0.6 && (!last || last.distanceTo(p) > 1)) C.push(p.clone());
     if (d > 32 && C.length > 3) { C.splice(0, C.length - 3); a.pos.copy(C[0]); } // far behind, out of the light: he has found a short cut
     let go = d > 3.2 && C.length > 2 ? Math.min(20, 3 + d * 1.1) : 0; a.ran = go > 5; a.watch = !go; a.play(go > 5 ? 'Running_A' : go ? 'Walking_A' : 'Idle', false, go > 5 ? Math.min(1.7, go / 8) : 1);
     let left = go * dt; while (left > 0 && C.length > 2) { v.copy(C[0]).sub(a.pos); const h = v.length(); if (h > 0.05) a.yaw = turn(a.yaw, Math.atan2(v.x, v.z), Math.min(1, dt * 12)); if (h <= left) { a.pos.copy(C.shift()); left -= h; } else { a.pos.addScaledVector(v, left / h); left = 0; } }
     const gy = groundAt(a.pos.x, a.pos.z, a.pos.y + 1.5); if (gy > a.pos.y - 1.5) a.pos.y = gy;
+  }
+  // Moss, on the moor, in the dark: after the nearest light, and never where you left him
+  race(dt, a, p, d) {
+    const G = this.G, L = G.glim, step = (sp, yaw) => { a.yaw = turn(a.yaw, yaw, Math.min(1, dt * 9)); const x = a.pos.x + Math.sin(a.yaw) * sp * dt, z = a.pos.z + Math.cos(a.yaw) * sp * dt, gy = groundAt(x, z, a.pos.y + 2); if (gy < a.pos.y - 2.5) { a.yaw += dt * 9; return; } a.pos.x = x; a.pos.z = z; a.pos.y = gy; for (const c of colliders) { const r = c.r + 0.5, dx = a.pos.x - c.x, dz = a.pos.z - c.z, q = dx * dx + dz * dz; if (q < r * r && q > 1e-4 && c.top > a.pos.y + 0.6 && !(c.bottom > a.pos.y + 2) && !c.camOnly) { const l = Math.sqrt(q); a.pos.x = c.x + dx / l * r; a.pos.z = c.z + dz / l * r; } } };
+    a.tauntT = Math.max(0, (a.tauntT || 0) - dt); a.grabT = Math.max(0, (a.grabT || 0) - dt); a.watch = false; if (a.hold > 0) { a.hold -= dt; a.ran = false; return; }
+    if (d < 1.9 && Math.abs(p.y - a.pos.y) < 2.5 && a.bag.length) { this.spill(a, DROP[(a.dn = (a.dn || 0) + 1) % DROP.length]); return; }
+    if (d > 38) { this.pop(a, 12); return; }
+    a.findT = (a.findT || 0) - dt; if (a.findT <= 0 || (a.goal && a.goal.st !== 'wait' && a.goal.st !== 'loose')) { a.findT = 0.8; a.goal = null; let b = 40; if (a.bag.length < BAG) for (const g of L.all) if ((g.st === 'wait' || (g.st === 'loose' && g.out > 1.5)) && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < 36) { const q = Math.hypot(g.pos.x - a.pos.x, g.pos.z - a.pos.z); if (q < b) { b = q; a.goal = g; } } }
+    const g = a.goal, run = g || d < 9; a.ran = !!run; a.play(run ? 'Running_A' : 'Idle', false, run ? 1.25 : 1); // full up, or nothing near: dances about just out of reach
+    if (g) { step(8, Math.atan2(g.pos.x - a.pos.x, g.pos.z - a.pos.z)); if (Math.hypot(g.pos.x - a.pos.x, g.pos.z - a.pos.z) < 1.4 && !a.grabT) { a.grabT = 1.1; g.st = 'bag'; g.bag = a; a.bag.push(g); a.goal = null; sfx('pop'); if (!a.tauntT && !G.ui.calling()) { a.tauntT = 7; this.call('moss', TAUNT[(a.tn = (a.tn || 0) + 1) % TAUNT.length], 2.2); } } }
+    else if (d < 9) step(6.6, Math.atan2(a.pos.x - p.x, a.pos.z - p.z) + Math.sin(this.t * 1.7) * 0.8); else a.yaw = turn(a.yaw, Math.atan2(p.x - a.pos.x, p.z - a.pos.z), Math.min(1, dt * 5));
+  }
+  spill(a, line) { // everything but the jar goes flying, and it's yours if you're quick
+    for (const g of a.bag) { g.st = 'loose'; g.out = 0; g.hold = 0.35; g.call = 2.6; const k = Math.random() * 6.28; g.vel.set(Math.cos(k) * 5, 8, Math.sin(k) * 5); } a.bag.length = 0; a.hold = 2.4; a.goal = null; a.rest = null; a.play('Hit_A', true, 0.9); sfx('pop'); sfx('chime'); rumble(0.4, 0.3, 120); burst(v.copy(a.pos).setY(a.pos.y + 1.2), { n: 30, color: 0xffd890, speed: 6, life: 0.7, size: 0.45 }); this.call('moss', line, 2.6);
+  }
+  pop(a, far) { // a shortcut: out of the ground just ahead of you
+    const G = this.G, pl = G.player, p = pl.pos, c = G.glim.c; for (let i = 0; i < 12; i++) { const k = pl.yaw + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.5, x = p.x + Math.sin(k) * far, z = p.z + Math.cos(k) * far, y = groundAt(x, z, p.y + 3); if (Math.abs(y - p.y) > 4 || Math.hypot(x - c.x, z - c.z) < 16 || colliders.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + 1 && q.top > y + 0.6)) continue; a.pos.set(x, y, z); a.yaw = Math.atan2(p.x - x, p.z - z); burst(v.copy(a.pos).setY(y + 0.4), { n: 26, color: 0x7a6a8a, speed: 6, life: 0.6, size: 0.6, up: 4 }); sfx('pop'); a.hold = 0.5; a.play('Jump_Land', true, 1.4); if (!a.tauntT) { a.tauntT = 9; if (a.sum === undefined && !G.ui.calling()) this.call('moss', 'Shortcut!', 2); } return true; } return false;
+  }
+  sums(dt, a, p, d) { // eighty-nine and eleven
+    const G = this.G, L = G.glim, S = [[0.4, 'Stop! Hold still a second. You\'ve got eighty-nine. I\'ve got eleven.', 3.6], [4.2, 'Eighty-nine and eleven. That can\'t be right. Let me do that again.', 3.8], [8.2, 'Eighty-nine... and eleven...', 2.6]];
+    a.sum += dt; a.ran = false; if (d > 9 && !(a.popT > this.t)) { a.popT = this.t + 1.5; this.pop(a, 4.5); } a.watch = true; if (!(a.onceT > 0)) a.play('Idle'); const q = S[a.said]; if (q && a.sum > q[0]) { a.said++; this.call('moss', q[1], q[2]); sfx('talk'); }
+    if (a.sum < 11.4) return; const j = this.props.dusk; j.pos.copy(a.pos); j.dead = true; a.with = true; a.wait = 2.4; a.play('Interact', true, 1.2); a.jar.glow.visible = false; a.jar.glass.material.color.set(0x4a4a5a); if (a.bag.length) { for (const g of a.bag) { g.st = 'loose'; g.hold = 0.4; g.call = 3; g.out = 0; g.vel.set((Math.random() - 0.5) * 8, 8, (Math.random() - 0.5) * 8); } a.bag.length = 0; } sfx('wisp'); burst(v.copy(a.pos).setY(a.pos.y + 1), { n: 40, color: 0xffd890, speed: 5, life: 0.9, size: 0.45, up: 3 }); this.call('moss', 'Take them. They\'re supposed to be together.', 3.4); this.crumbs = [];
   }
   night() { // Hushpeak, every light out: the people you have met send theirs, and have something to say about it
     const G = this.G, H = G.hush; if (!H?.night) { this.nt = 0; return; } const i = this.nt || 0, s = SENT[i]; if (!s || H.nightT < s[0]) return; this.nt = i + 1; if (s[1] === 'sable' || G.state.villagers?.[s[1]]) this.call(s[1], s[2], 3.2);

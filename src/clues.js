@@ -51,7 +51,7 @@ export const CLUES = {
   'b:gale-plates': ['Two plates, and they\'re a long way apart. Something could stand on one of them for you.', 'Raise a Terra pillar on one plate, then run and stand on the other before it sinks.'],
   'b:gale-boulders': ['There are two boulders and two plates. Somebody was in the middle of a tidy-up.', 'Push each boulder onto a plate with a gust. Stand on the far side of it, and use your wind from close by.'],
   dusk: {
-    lamps: ['It\'s dark out there because all the little lights got lost. They\'re not scared of you, though.', 'Walk near the lost lights and they follow you. Gather a hundred and the dome over the heartstone will break. Stay clear of anything big until you\'re bright enough.'],
+    lamps: ['It\'s dark out there because all the little lights got lost. They\'re not scared of you, though.', 'Walk near the lost lights and they follow you. You want eighty-nine. Moss will be after them too, so bump into Moss to make those spill. Stay clear of anything big until you\'re bright enough.'],
     lights: ['Every light you bring makes you brighter. Things that chase you now will run from you later.', 'Cast Gale to call in the loose ones nearby. If a gloomling hits you, some scatter, so pick them back up.'],
     'go:holl': ['Moss keeps looking down the south road. Nobody\'s come up it in a long time.', 'Take the wind road off the south side of Duskmoor to Hollin End.'],
     chief: ['It\'s in the darkest part of the moor, and it\'s not afraid of your light.', ANY.chief[1]],
@@ -122,9 +122,9 @@ export const CLUES = {
     mole: ['Something\'s digging up the bottom field, and it only pokes its head up for a moment.', 'Jump off a crest and hold A in the air to come down hard on its head when it pops up.'],
   },
   holl: {
-    juniper: ['The mist takes your breath away, but there\'s light at Number Nine. That house looks like it could use a stretch.', 'Light the fire in the house and climb up. It\'ll walk you through the mist. Jump when the hands grab hold of it, and go the last stretch from lamp to lamp.'],
-    land: ['The Landlord\'s wearing the village hall like a hat. He can\'t do much when he\'s tipped over.', 'Jump over his arm when he sweeps, step away when he stamps, and land on his roof while he\'s down.'],
-    street: ['All the houses wandered off, and they\'ve forgotten where they live.', 'Ride each house back to the street. The doormat matches the color of its front door.'],
+    juniper: ['The fog\'s gone thin, and there\'s somebody sitting by the well.', 'Ride down as far as the house will go, then walk the rest. Burn the thorns if they\'re in your way.'],
+    land: ['The big one has the piece up in its attic. You\'ve got a house too, you know. Use it.', 'Cast Gale to charge in and headbutt it. Jump over its arm when it swings, and land on it while it\'s catching its breath.'],
+    street: ['There\'s a cold house at the end of the street that looks like it could use a stretch. It could take you to find the others.', 'Light the fire at Number Nine and climb up. Get next to a lost house, hop off with B, and knock on that one. Ride it back to the street. The doormat matches the color of its front door.'],
     privy: ['The outhouse is very quick for a building. It\'s not very fit, though.', 'Keep chasing it and don\'t let it rest. It gets tired after a few seconds, and then you can grab it.'],
   },
   fair: {

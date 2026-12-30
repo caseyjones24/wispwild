@@ -27,11 +27,11 @@ public static Val CINDER_HEARTS_10;
 public static Val WORLDS_11;
 public static Val KNOWN_12;
 public static readonly Cls Keepsakes_13 = new Cls("Keepsakes");
+static Arr kept152;
 static Arr kept153;
 static Arr kept154;
 static Arr kept155;
 static Arr kept156;
-static Arr kept157;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_8 = default(Val); CINDER_HEARTS_10 = default(Val); WORLDS_11 = default(Val); KNOWN_12 = default(Val); }
@@ -174,7 +174,7 @@ _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.36d, 0.36d, 0.06d, 10d
 }
 if (J.Eq(id_128, (Val)("roll"))) { _ = J.C(add_130, k_129, (Val)new Three.DodecahedronGeometry(0.42d, 1d), (Val)new Three.MeshLambertMaterial(J.O(L3, 9341050d, true)), 0d, 0.42d, 0d);
 }
-if (J.Eq(id_128, (Val)("ring"))) { { Arr t70 = (kept153 ??= J.It(J.A((-1d), 1d))); for (int it70 = 0; it70 < t70.n; it70++) { Val e_140 = t70.a[it70];
+if (J.Eq(id_128, (Val)("ring"))) { { Arr t70 = (kept152 ??= J.It(J.A((-1d), 1d))); for (int it70 = 0; it70 < t70.n; it70++) { Val e_140 = t70.a[it70];
 { Val m_141 = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.3d, 0.07d, 6d, 18d), (Val)new Three.MeshLambertMaterial(J.O(L3, 10131120d, true)), (J.N(e_140) * 0.36d), 0.42d, 0d);
 _ = J.Set(J.Get(m_141, N.rotation, ref S[225]), N.y, ref S[226], (J.N(e_140) * 0.5d));
 _ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.CircleGeometry(0.25d, 14d), glow_132((Val)(12101887d)), (J.N(e_140) * 0.36d), 0.42d, 0d), N.rotation, ref S[228]), N.y, ref S[229], (J.N(e_140) * 0.5d));
@@ -213,17 +213,17 @@ _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.12d, 0.03d, 6d, 12d), cm_
 _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.27d, 0.025d, 6d, 16d), glow_132((Val)(16756848d)), 0d, 0.42d, 0d);
 }
 if (J.Eq(id_128, (Val)("lode"))) { Val im_151 = (Val)new Three.MeshLambertMaterial(J.O(L3, 9067082d, true));
-{ Arr t76 = (kept154 ??= J.It(J.A((-1d), 1d))); for (int it76 = 0; it76 < t76.n; it76++) { Val sx_152 = t76.a[it76];
+{ Arr t76 = (kept153 ??= J.It(J.A((-1d), 1d))); for (int it76 = 0; it76 < t76.n; it76++) { Val sx_152 = t76.a[it76];
 { _ = J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.14d, 0.5d, 0.16d), im_151, (J.N(sx_152) * 0.2d), 0.55d, 0d);
 } } }
 _ = J.C(add_130, k_129, (Val)new Three.TorusGeometry(0.2d, 0.08d, 6d, 12d, Math.PI), im_151, 0d, 0.8d, 0d);
-{ Arr t77 = (kept155 ??= J.It(J.A((-1d), 1d))); for (int it77 = 0; it77 < t77.n; it77++) { Val sx_153 = t77.a[it77];
+{ Arr t77 = (kept154 ??= J.It(J.A((-1d), 1d))); for (int it77 = 0; it77 < t77.n; it77++) { Val sx_153 = t77.a[it77];
 { _ = J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.15d, 0.12d, 0.17d), glow_132((Val)(10143999d)), (J.N(sx_153) * 0.2d), 0.28d, 0d);
 } } }
 }
 if (J.Eq(id_128, (Val)("trun"))) { Val rm_154 = (Val)new Three.MeshLambertMaterial(J.O(L3, 10115642d, true));
 _ = J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.5d, 0.26d, 0.62d), rm_154, 0d, 0.36d, 0d);
-{ Arr t78 = (kept156 ??= J.It(J.A(J.A((-0.24d), (-0.2d)), J.A(0.24d, (-0.2d)), J.A((-0.24d), 0.2d), J.A(0.24d, 0.2d)))); for (int it78 = 0; it78 < t78.n; it78++) { Val x_155 = J.At(t78.a[it78], 0d);
+{ Arr t78 = (kept155 ??= J.It(J.A(J.A((-0.24d), (-0.2d)), J.A(0.24d, (-0.2d)), J.A((-0.24d), 0.2d), J.A(0.24d, 0.2d)))); for (int it78 = 0; it78 < t78.n; it78++) { Val x_155 = J.At(t78.a[it78], 0d);
 Val z_156 = J.At(t78.a[it78], 1d);
 { _ = J.Set(J.Get(J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.09d, 0.09d, 0.06d, 10d), (Val)new Three.MeshLambertMaterial(J.O(L5, 3814448d)), x_155, 0.18d, z_156), N.rotation, ref S[242]), N.z, ref S[243], (Math.PI / 2d));
 } } }
@@ -250,7 +250,7 @@ _ = J.Set(J.Get(m_162, N.rotation, ref S[247]), N.y, ref S[248], (-a_161));
 }
 if (J.Eq(id_128, (Val)("tee"))) { _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.04d, 0.06d, 0.7d, 6d), brass_131, 0d, 0.35d, 0d);
 _ = J.C(add_130, k_129, (Val)new Three.BoxGeometry(0.9d, 0.05d, 0.05d), brass_131, 0d, 0.7d, 0d);
-{ Arr t81 = (kept157 ??= J.It(J.A((-1d), 1d))); for (int it81 = 0; it81 < t81.n; it81++) { Val e_163 = t81.a[it81];
+{ Arr t81 = (kept156 ??= J.It(J.A((-1d), 1d))); for (int it81 = 0; it81 < t81.n; it81++) { Val e_163 = t81.a[it81];
 { _ = J.C(add_130, k_129, (Val)new Three.CylinderGeometry(0.16d, 0.11d, 0.06d, 12d), glow_132((Val)(15253600d)), (J.N(e_163) * 0.42d), 0.5d, 0d);
 } } }
 }

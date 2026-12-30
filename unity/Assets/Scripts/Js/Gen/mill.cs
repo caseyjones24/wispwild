@@ -20,7 +20,7 @@ public static double F2_10;
 public static double TOP_11;
 public static double STREAM_12;
 public static readonly Cls Mill_13 = new Cls("Mill");
-static Arr kept196;
+static Arr kept195;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; F1_9 = default(double); F2_10 = default(double); TOP_11 = default(double); STREAM_12 = default(double); }
@@ -77,7 +77,7 @@ Val m_43 = J.M(self, N.lv, ref S[33], (Val)new Three.Mesh((Val)new Three.BoxGeom
 _ = J.M(J.M(J.M(J.M(J.Get(m_43, N.position, ref S[34]), N.copy, ref S[35], a_39), N.add, ref S[36], b_40), N.multiplyScalar, ref S[37], 0.5d), N.setY, ref S[38], (((J.Yn(a_39, ref S[39]) + J.Yn(b_40, ref S[40])) / 2d) - 0.22d));
 _ = J.M(m_43, N.lookAt, ref S[41], J.X(b_40, ref S[42]), (J.Yn(b_40, ref S[43]) - 0.22d), J.Z(b_40, ref S[44]));
 _ = J.Set(m_43, N.receiveShadow, ref S[45], true);
-{ Arr t1 = (kept196 ??= J.It(J.A((-1d), 1d))); for (int it1 = 0; it1 < t1.n; it1++) { Val e_45 = t1.a[it1];
+{ Arr t1 = (kept195 ??= J.It(J.A((-1d), 1d))); for (int it1 = 0; it1 < t1.n; it1++) { Val e_45 = t1.a[it1];
 { Val rail_46 = (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.25d, 0.5d, (L_42 + 0.6d)), wood_21);
 _ = J.M(J.Get(rail_46, N.position, ref S[46]), N.set, ref S[47], (J.N(e_45) * 2.1d), 0.4d, 0d);
 _ = J.M(m_43, N.add, ref S[48], rail_46);
