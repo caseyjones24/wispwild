@@ -26,7 +26,7 @@ public static Val UNIT_16;
 public static Val WHITE_17;
 public static readonly Cls Flame_20 = new Cls("Flame");
 public static readonly Cls HeroLook_21 = new Cls("HeroLook");
-static Arr kept149;
+static Arr kept150;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; HERO_SCALE_9 = default(double); q1_10 = default(Val); q2_11 = default(Val); q3_12 = default(Val); e1_13 = default(Val); v1_14 = default(Val); v2_15 = default(Val); UNIT_16 = default(Val); WHITE_17 = default(Val); }
@@ -173,7 +173,7 @@ if ((t_106 < 0.01d)) { return default(Val);
 _ = J.Set(self, N.stroke, ref S[187], ((J.T(out double t15, J.Gn(self, N.stroke, ref S[186])) ? t15 : 0d) + (J.N(dt_102) * (1.6d + (5.2d * k_105)))));
 double a_107 = J.Gn(self, N.stroke, ref S[188]);
 _ = J.M(J.Get(pl_104, N.model, ref S[189]), N.updateWorldMatrix, ref S[190], true, true);
-{ Arr t16 = (kept149 ??= J.It(J.A(1d, (-1d)))); for (int it16 = 0; it16 < t16.n; it16++) { Val s_108 = t16.a[it16];
+{ Arr t16 = (kept150 ??= J.It(J.A(1d, (-1d)))); for (int it16 = 0; it16 < t16.n; it16++) { Val s_108 = t16.a[it16];
 { string side_109 = ((J.N(s_108) > 0d) ? ".l" : ".r");
 double p_110 = (a_107 + ((J.N(s_108) > 0d) ? 0d : Math.PI));
 double c_111 = (Lib.Sin((a_107 * 1.3d)) * 0.25d);

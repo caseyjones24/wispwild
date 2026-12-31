@@ -34,7 +34,7 @@ public static Val RODS_29;
 public static Val BOWLS_30;
 public static Val CLOUDS_31;
 public static readonly Cls Storm_32 = new Cls("Storm");
-static Arr kept263;
+static Arr kept264;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_22 = default(Val); THUNDER_SECS_23 = default(double); RISE_24 = default(double); SINK_25 = default(double); LIFT_H_26 = default(double); BOUND_27 = default(double); STRIKE_EVERY_28 = default(double); RODS_29 = default(Val); BOWLS_30 = default(Val); CLOUDS_31 = default(Val); }
@@ -121,7 +121,7 @@ _ = J.M(g_56, N.add, ref S[52], pole_57);
 Val ball_58 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(0.42d, 12d, 8d), copper_42);
 _ = J.Set(J.Get(ball_58, N.position, ref S[54]), N.y, ref S[55], 4.3d);
 _ = J.M(g_56, N.add, ref S[56], ball_58);
-{ Arr t9 = (kept263 ??= J.It(J.A(0d, 1d, 2d))); for (int it9 = 0; it9 < t9.n; it9++) { Val k_63 = t9.a[it9];
+{ Arr t9 = (kept264 ??= J.It(J.A(0d, 1d, 2d))); for (int it9 = 0; it9 < t9.n; it9++) { Val k_63 = t9.a[it9];
 { Val fin_64 = (Val)new Three.Mesh((Val)new Three.BoxGeometry((1.2d - (J.N(k_63) * 0.3d)), 0.08d, 0.08d), copper_42);
 _ = J.Set(J.Get(fin_64, N.position, ref S[58]), N.y, ref S[59], (1.4d + (J.N(k_63) * 0.9d)));
 _ = J.Set(J.Get(fin_64, N.rotation, ref S[61]), N.y, ref S[62], k_63);

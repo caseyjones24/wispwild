@@ -32,8 +32,8 @@ public static Val JUNE_23;
 public static Val LETTER_24;
 public static Val FIFTEEN_25;
 public static readonly Cls Yard_26 = new Cls("Yard");
-static Arr kept350;
 static Arr kept351;
+static Arr kept352;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_17 = default(Val); w_18 = default(Val); WARD_21 = default(Val); ORDER_22 = default(Val); JUNE_23 = default(Val); LETTER_24 = default(Val); FIFTEEN_25 = default(Val); }
@@ -166,7 +166,7 @@ double y_59 = default(double);
 s_57 = J.New((Val)M_beasts.Sculpt_13);
 Val g_58 = (Val)new Three.Group();
 y_59 = 2.5d;
-{ Arr t10 = (kept350 ??= J.It(J.A((-1d), 1d))); for (int it10 = 0; it10 < t10.n; it10++) { Val e_61 = t10.a[it10];
+{ Arr t10 = (kept351 ??= J.It(J.A((-1d), 1d))); for (int it10 = 0; it10 < t10.n; it10++) { Val e_61 = t10.a[it10];
 { _ = J.M(s_57, N.add, ref S[82], M_beasts.tube_10(J.A(J.A((J.N(e_61) * 3.6d), (-0.5d), 0d), J.A((J.N(e_61) * 3.62d), 1.3d, 0d), J.A((J.N(e_61) * 3.6d), 2.7d, 0d)), J.A(0.1d, 0.09d, 0.07d), 8d, 4d, default(Val)), 8018490d);
 } } }
 _ = J.M(s_57, N.add, ref S[83], M_beasts.tube_10(J.A(J.A((-3.6d), y_59, 0d), J.A(0d, (y_59 - 0.3d), 0d), J.A(3.6d, y_59, 0d)), J.A(0.025d, 0.025d, 0.025d), 5d, 14d, default(Val)), 14208176d);
@@ -795,7 +795,7 @@ _ = J.Set(D_184, N.dressed, ref S[1156], true);
 _ = J.Set(self, N.crowd, ref S[1157], (Val)J.O0());
 Val all_187 = J.M(D_184, N.borrow, ref S[1158]);
 double i_188 = 0d;
-{ Arr t74 = (kept351 ??= J.It(J.A("agnes", "bram", "moss", "nell", "wren", "hesper", "tully", "dot", "marl", "cobb"))); for (int it74 = 0; it74 < t74.n; it74++) { Val id_189 = t74.a[it74];
+{ Arr t74 = (kept352 ??= J.It(J.A("agnes", "bram", "moss", "nell", "wren", "hesper", "tully", "dot", "marl", "cobb"))); for (int it74 = 0; it74 < t74.n; it74++) { Val id_189 = t74.a[it74];
 { Val a_190 = J.GetK(all_187, id_189);
 if (!J.T(a_190)) { continue;
 }

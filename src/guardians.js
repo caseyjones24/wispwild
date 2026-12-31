@@ -6,7 +6,7 @@
 //     melts its armour (and the warden's chill puts the bowl out). Then ember.
 //   Tidewell, the Leviathan: it swims at high tide and spits water at you. At low tide it is stranded on the sand, but its
 //     hide is too wet for fire: gust it dry, then ember.
-// Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
+// They get angry as they are worn down (`anger`). // Each gives a heart and 60 motes. State key `guard` ({ clock, rime, tide }).
 import * as THREE from 'three';
 import { P, groundAt, ISLANDS, WF, WO, TR, LD, SD, SW, SP, MF, GL, GLISS, colliders } from './world.js';
 import { patchLit } from './shaders.js';
@@ -30,6 +30,8 @@ export class Guardian {
   get dead() { return !!this.G.state.guard[this.id]; }
   get awake() { return this.state !== 'sleep' && !this.dead; }
   get frac() { return this.hp / this.maxHp; }
+  // how angry it is: 0, then 1 under seven tenths of its health (it shoots faster), 2 at half or less (faster still, and three shots in a fan: slip between them)
+  get anger() { const f = this.frac; return f <= 0.51 ? 2 : f <= 0.7 ? 1 : 0; }
   // wakes when the player comes near the heart of an awake isle
   // it stays asleep for a while after the heart wakes (or after you arrive), so the waking is not the first thing you meet
   shouldWake() { const G = this.G, p = G.player.pos; if (this.dead || G.cut || G.level !== this.isle || !G.state[this.heartKey] || G.peace || G.ui.dialogueActive()) return false;
@@ -43,8 +45,9 @@ export class Guardian {
   // a hit while open; `n` capped per opening so it cannot be finished in one window
   hurt(n, at) {
     const G = this.G; if (this.took >= this.cap) { this.clang(at); return; }
-    const d = Math.min(n, this.cap - this.took); this.hp -= d; this.took += d; this.hitT = 0.2; sfx('hit'); G.shake(0.25); burst(at, { n: 20, color: 0xffd27a, speed: 7, life: 0.6, size: 0.5 });
-    if (this.hp <= 0) this.defeat(); else if (this.took >= this.cap) this.close();
+    const d = Math.min(n, this.cap - this.took), calm = this.anger; this.hp -= d; this.took += d; this.hitT = 0.2; sfx('hit'); G.shake(0.25); burst(at, { n: 20, color: 0xffd27a, speed: 7, life: 0.6, size: 0.5 });
+    if (this.hp <= 0) { this.defeat(); return; } if (this.took >= this.cap) this.close();
+    if (this.anger > calm) { sfx('growl'); G.shake(0.45); rumble(0.7, 0.5, 300); burst(this.pos.clone().setY(this.pos.y + 3), { n: 40, color: 0xff6a4a, speed: 9, life: 0.7, size: 0.6 }); if (this.anger === 2) G.hintOnce('guard-angry', 'Now it is angry. It attacks faster, and its shots spread out. Slip between them.', 7); }
   }
   clang(at) { this.hitT = 0.1; sfx('clang'); burst(at, { n: 8, color: 0xdfe6ff, speed: 5, life: 0.3, size: 0.35 }); this.G.hintOnce('guard-' + this.id, this.hint, 9); }
   defeat() {
@@ -54,9 +57,11 @@ export class Guardian {
     G.ui.banner('guardian defeated', this.name, 'One more heart, and 60 motes'); const h = G.heartOf[this.isle];
     if (h && !s[this.heartKey]) { h.setProgress(3); G.ui.objective('Its shadow is off the heartstone. Wake it', 14); } else G.ui.objective(`${this.name} rests. ${G.guardians.left()}`, 12); G.charms?.found(this.id); G.save();
   }
-  shoot(from, to, speed, color, arc = 0) { const G = this.G, m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color })); m.add(glowSprite(color, 2.6, 0.7)); G.scene.add(m);
+  shoot(from, to, speed, color, arc = 0) { const x = to.x - from.x, z = to.z - from.z, y = to.y; this.orb(from, to, speed, color, arc); sfx('tide');
+    if (this.anger === 2 && !this.fans) for (const a of [-0.32, 0.32]) { const c = Math.cos(a), s = Math.sin(a); this.orb(from, new THREE.Vector3(from.x + x * c - z * s, y, from.z + x * s + z * c), speed, color, arc); } }
+  orb(from, to, speed, color, arc) { const G = this.G, m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color })); m.add(glowSprite(color, 2.6, 0.7)); G.scene.add(m);
     const vel = to.clone().sub(from); const d = vel.length(); vel.normalize().multiplyScalar(speed); if (arc) vel.y += arc * d / speed;
-    this.orbs.push({ mesh: m, pos: from.clone(), vel, life: 4, color, g: arc ? 2 * arc : 0 }); sfx('tide'); }
+    this.orbs.push({ mesh: m, pos: from.clone(), vel, life: 4, color, g: arc ? 2 * arc : 0 }); }
   ringOut(at, color, speed) { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color })); m.rotation.x = Math.PI / 2; m.position.set(at.x, at.y + 0.35, at.z); this.G.scene.add(m); this.rings.push({ mesh: m, r: 1.5, hit: false, at: at.clone(), speed }); sfx('terra'); this.G.shake(0.3); }
   updateShots(dt) {
     const G = this.G, pl = G.player;
@@ -80,7 +85,7 @@ export class Guardian {
     const G = this.G; if (this.dead) { this.obj.visible = false; return false; } this.t += dt; this.hitT -= dt;
     if (this.state === 'sleep') { if (this.shouldWake()) this.wake(); else { this.sleepPose(dt); return false; } }
     const p = G.player.pos; if (G.level !== this.isle || Math.hypot(p.x - this.home.x, p.z - this.home.z) > 48 || G.player.hp <= 0) { this.reset(); return false; }
-    this.updateShots(dt); return true;
+    if (this.shotT > 0.3) this.shotT -= dt * this.anger * 0.25; this.updateShots(dt); return true;
   }
   sleepPose() {}
 }
@@ -130,7 +135,7 @@ class Sentinel extends Guardian {
 // ---------- Rimehollow: the Rimewarden ----------
 class Warden extends Guardian {
   constructor(G) {
-    super(G, 'rime', 'the Rimewarden', 'rime', 8, 4); this.heartKey = 'heart10'; this.intro = 'Fire melts its armour'; this.hint = 'Ice turns your fire away. Light a bowl and lure the warden close to it: the fire melts its armour.';
+    super(G, 'rime', 'the Rimewarden', 'rime', 8, 4); this.fans = true; this.heartKey = 'heart10'; this.intro = 'Fire melts its armour'; this.hint = 'Ice turns your fire away. Light a bowl and lure the warden close to it: the fire melts its armour.';
     this.melt = 0; this.shotT = 3; this.walk = 0; this.home = P('rime', 0, 4); this.pos.copy(this.home);
     this.iceMat = skin({ tex: 3, emissive: 0x16304a, transparent: true, opacity: 0.92 }); { const q = BEASTS.warden(this.obj, this.iceMat); this.inner = q.inner; this.shell = q.shell; this.eyes = q.eyes; }
     // four fire bowls round the heart, lit by Ember, burning 20 seconds
@@ -420,7 +425,7 @@ class Thunderhawk extends Guardian {
 const GKIND_COL = { none: 0x8a84a8, fire: 0xff7a30, wind: 0x9ae8ff, water: 0x3a8ad8, stone: 0xc8a878 };
 class Golem extends Guardian {
   constructor(G) {
-    super(G, 'prism', 'the Prism Golem', 'prism', 8, 8); this.heartKey = 'heart17'; this.intro = 'It remembers every spell'; this.hint = 'It shrugs off the spell it remembers. Hit it with a different one each time.';
+    super(G, 'prism', 'the Prism Golem', 'prism', 8, 8); this.fans = true; this.heartKey = 'heart17'; this.intro = 'It remembers every spell'; this.hint = 'It shrugs off the spell it remembers. Hit it with a different one each time.';
     this.home = P('prism', 0, -12); this.pos.copy(this.home); this.kind = 'none'; this.shotT = 2.5; this.walk = 0; this.yaw = 0; this.seen = new Set();
     this.mat = skin({ tex: 3, color: GKIND_COL.none, emissive: 0x100818, transparent: true, opacity: 0.92 });
     const g = this.obj, add = (geo, mat, x, y, z, par = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
@@ -496,7 +501,7 @@ class Choir extends Guardian {
 // Then the cap grows back, bigger the angrier it gets. Tide makes it grow, so do not.
 class Sporeking extends Guardian {
   constructor(G) {
-    super(G, 'cap', 'the Sporeking', 'cap', 8, 3); this.heartKey = 'heart19'; this.intro = 'Its cap is its crown'; this.hint = 'Its cap turns every blow. Burn it down with ember, then strike its bare head.';
+    super(G, 'cap', 'the Sporeking', 'cap', 8, 3); this.fans = true; this.heartKey = 'heart19'; this.intro = 'Its cap is its crown'; this.hint = 'Its cap turns every blow. Burn it down with ember, then strike its bare head.';
     this.home = P('cap', 0, -10); this.pos.copy(this.home); this.size = 3; this.bare = 0; this.burnT = 0; this.hopT = 2; this.vy = 0; this.air = false; this.shotT = 3; this.k = 3;
     this.capM = skin({ tex: 2, emissive: 0x1a0408 }); { const q = BEASTS.sporeking(this.obj, skin({ tex: 2 }), this.capM); this.stalk = this.head = q.stalk; this.capMesh = q.capMesh; }
     this.plat = { x: 0, z: 0, r: 2, top: -999, bottom: -1000, solid: true, bounce: 20 }; G.platforms.push(this.plat);
@@ -1055,8 +1060,8 @@ class Ram extends Guardian {
       if ((this.phT -= dt) <= 0) { this.phase = 'paw'; this.phT = 0.9; sfx('dodge'); } }
     else if (this.phase === 'paw') { face(toP.x, toP.z, 6); this.legs[2].rotation.x = Math.sin(this.t * 16) * 0.8; if (Math.random() < dt * 20) spawn(v3b.set(p.x + Math.sin(this.yaw) * 1.5, p.y + 0.2, p.z + Math.cos(this.yaw) * 1.5), { x: (Math.random() - 0.5) * 2, y: 1.5, z: (Math.random() - 0.5) * 2 }, { color: 0x9a9080, life: 0.6, size: 0.6 });
       if ((this.phT -= dt) <= 0) { this.phase = 'charge'; this.phT = 1.5; this.dir.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); sfx('thud'); G.hintOnce('lode-guard-charge', 'It charges! Jump aside, or lead it past a cool stone.', 6); } }
-    else if (this.phase === 'charge') { const ok = move(this.dir.x * 14, this.dir.z * 14); this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 20 + (i % 2) * Math.PI) * 0.7);
-      if (!ok || (this.phT -= dt) <= 0) { this.phase = 'stalk'; this.phT = 2.2; this.ringOut(p.clone(), 0xc8b8a0, 8); } }
+    else if (this.phase === 'charge') { const ok = move(this.dir.x * (14 + this.anger * 1.5), this.dir.z * (14 + this.anger * 1.5)); this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 20 + (i % 2) * Math.PI) * 0.7);
+      if (!ok || (this.phT -= dt) <= 0) { this.ringOut(p.clone(), 0xc8b8a0, 8); this.runs = (this.runs || 0) + 1; if (this.runs <= this.anger) { this.phase = 'paw'; this.phT = 0.55; sfx('growl'); } else { this.runs = 0; this.phase = 'stalk'; this.phT = 2.2; } } } // the angrier, the more charges in a row
     this.touch(2.2, 3.2); this.pose();
   }
   pose() { const o = this.obj; o.position.copy(this.pos); o.rotation.set(0, this.yaw, 0); for (const m of this.eyes) m.material.color.setHex(this.phase === 'pinned' ? 0x9ac8ff : 0xffb050); this.glow.scale.setScalar(this.phase === 'pinned' ? 5 : 0.01); }
