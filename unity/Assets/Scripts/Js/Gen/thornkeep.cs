@@ -74,7 +74,7 @@ _ = J.Set(P_21, N.y, ref S[18], (y0_16 + F1_10));
 _ = J.M(J.Get(m_26, N.position, ref S[20]), N.set, ref S[21], J.X(P_21, ref S[22]), (J.Yn(P_21, ref S[23]) - ((F1_10 + 6d) / 2d)), J.Z(P_21, ref S[24]));
 _ = J.Set(m_26, N.castShadow, ref S[25], true);
 _ = J.M(J.Get(G_14, N.platforms, ref S[26]), N.push, ref S[27], J.O(L4, J.X(P_21, ref S[28]), J.Z(P_21, ref S[29]), 2d, J.Y(P_21, ref S[30]), ((J.Yn(P_21, ref S[31]) - F1_10) - 6d), true));
-_ = J.M(M_world.colliders_154, N.push, ref S[32], J.O(L5, J.X(P_21, ref S[33]), J.Z(P_21, ref S[34]), 2d, J.Y(P_21, ref S[35]), true));
+_ = J.M(M_world.colliders_155, N.push, ref S[32], J.O(L5, J.X(P_21, ref S[33]), J.Z(P_21, ref S[34]), 2d, J.Y(P_21, ref S[35]), true));
 }
 Val T_22 = J.M(J.M(C_15, N.clone, ref S[36]), N.addScaledVector, ref S[37], pdir_20, 5.2d);
 _ = J.Set(T_22, N.y, ref S[38], (y0_16 + F2_11));
@@ -83,7 +83,7 @@ _ = J.M(self, N.columns, ref S[41], C_15, 5d, 9.2d, (F2_11 - 1d), 0.9d);
 _ = J.M(self, N.beam, ref S[42], T_22, 10157930d);
 _ = J.M(self, N.makeChest, ref S[43], J.M(J.M(T_22, N.clone, ref S[44]), N.addScaledVector, ref S[45], pdir_20, (-1.5d)), 4864554d, 10157930d);
 Val b1_23 = J.M(J.M(C_15, N.clone, ref S[46]), N.addScaledVector, ref S[47], pdir_20, (-9d));
-_ = J.Set(b1_23, N.y, ref S[50], M_world.groundAt_144(J.Xn(b1_23, ref S[48]), J.Zn(b1_23, ref S[49]), (y0_16 + 3d)));
+_ = J.Set(b1_23, N.y, ref S[50], M_world.groundAt_145(J.Xn(b1_23, ref S[48]), J.Zn(b1_23, ref S[49]), (y0_16 + 3d)));
 Val b2_24 = J.M(J.M(P_21, N.clone, ref S[51]), N.addScaledVector, ref S[52], pdir_20, (-1d));
 _ = J.Set(b2_24, N.y, ref S[54], J.Y(P_21, ref S[53]));
 _ = J.Set(self, N.buds, ref S[58], J.A(J.O(L6, b1_23, (y0_16 + F1_10), J.M(pdir_20, N.clone, ref S[55]), "bud", J.A(), J.A()), J.O(L6, b2_24, (y0_16 + F2_11), J.M(J.M(pdir_20, N.clone, ref S[56]), N.negate, ref S[57]), "soil", J.A(), J.A())));
@@ -115,7 +115,7 @@ _ = J.Set(J.Get(bush_33, N.scale, ref S[92]), N.y, ref S[93], 0.8d);
 _ = J.M(J.Get(self, N.thorns, ref S[94]), N.add, ref S[95], bush_33);
 }
 _ = J.Set(self, N.thornCol, ref S[100], J.O(L8, J.X(b1_23, ref S[96]), J.Z(b1_23, ref S[97]), 1.6d, (J.Yn(b1_23, ref S[98]) + 2d), (J.Yn(b1_23, ref S[99]) - 1d)));
-_ = J.M(M_world.colliders_154, N.push, ref S[101], J.Get(self, N.thornCol, ref S[102]));
+_ = J.M(M_world.colliders_155, N.push, ref S[101], J.Get(self, N.thornCol, ref S[102]));
 _ = J.Set(self, N.thornHp, ref S[103], 2d);
 { Val pp_34 = J.M(J.M(J.M(C_15, N.clone, ref S[104]), N.addScaledVector, ref S[105], J.Get(self, N.side, ref S[106]), 2.6d), N.addScaledVector, ref S[107], pdir_20, 2.5d);
 _ = J.Set(pp_34, N.y, ref S[108], (y0_16 + F1_10));
@@ -124,7 +124,7 @@ _ = J.M(J.M(J.Get(ball_35, N.position, ref S[109]), N.copy, ref S[110], pp_34), 
 Val st_36 = J.C(lv_18, (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.12d, 0.16d, 0.7d, 6d), J.Get(self, N.stem, ref S[113])));
 _ = J.M(J.M(J.Get(st_36, N.position, ref S[114]), N.copy, ref S[115], pp_34), N.setY, ref S[116], (J.Yn(pp_34, ref S[117]) + 0.35d));
 _ = J.Set(self, N.puff, ref S[118], J.O(L9, pp_34, ball_35, 0d, J.A()));
-_ = J.M(M_world.colliders_154, N.push, ref S[119], J.O(L8, J.X(pp_34, ref S[120]), J.Z(pp_34, ref S[121]), 0.8d, (J.Yn(pp_34, ref S[122]) + 2d), (J.Yn(pp_34, ref S[123]) - 1d)));
+_ = J.M(M_world.colliders_155, N.push, ref S[119], J.O(L8, J.X(pp_34, ref S[120]), J.Z(pp_34, ref S[121]), 0.8d, (J.Yn(pp_34, ref S[122]) + 2d), (J.Yn(pp_34, ref S[123]) - 1d)));
 }
 return default(Val);
 }
@@ -143,8 +143,8 @@ return default(Val);
 }
 public static Val Thornkeep_13_burnThorns(Val self, Val quiet_39) { _ = J.Set(J.Get(self, N.S, ref S[146]), N.thorns, ref S[147], 1d);
 _ = J.Set(J.Get(self, N.thorns, ref S[149]), N.visible, ref S[150], false);
-double i_40 = J.N(J.M(M_world.colliders_154, N.indexOf, ref S[151], J.Get(self, N.thornCol, ref S[152])));
-if ((i_40 >= 0d)) { _ = J.M(M_world.colliders_154, N.splice, ref S[153], i_40, 1d);
+double i_40 = J.N(J.M(M_world.colliders_155, N.indexOf, ref S[151], J.Get(self, N.thornCol, ref S[152])));
+if ((i_40 >= 0d)) { _ = J.M(M_world.colliders_155, N.splice, ref S[153], i_40, 1d);
 }
 if (J.T(quiet_39)) { return default(Val);
 }

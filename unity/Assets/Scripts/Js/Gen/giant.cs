@@ -195,7 +195,7 @@ _ = J.M(g_76, N.add, ref S[71], J.Get(self, N.shade, ref S[72]));
 _ = J.Set(J.Get(g_76, N.userData, ref S[74]), N.level, ref S[75], "shell");
 _ = J.M(J.Get(J.Get(B_73, N.G, ref S[76]), N.scene, ref S[77]), N.add, ref S[78], g_76);
 _ = J.Set(self, N.ramps, ref S[81], J.M(J.A(5d, 4.8d, 3.8d, 4.8d), N.map, ref S[79], J.F1((_5, r_93) => { Val q_94 = J.O(L2, (Val)new Three.Vector3(), (Val)new Three.Vector3(1d, 0d, 0d), (-1d), r_93);
-_ = J.M(M_world.ramps_155, N.push, ref S[80], q_94);
+_ = J.M(M_world.ramps_156, N.push, ref S[80], q_94);
 return q_94;
 })));
 _ = J.Set(self, N.pf, ref S[90], J.O(L3, J.X(J.Get(self, N.S, ref S[82]), ref S[83]), J.Z(J.Get(self, N.S, ref S[84]), ref S[85]), 6d, (J.Yn(J.Get(self, N.S, ref S[86]), ref S[87]) + 5.1d), (J.Yn(J.Get(self, N.S, ref S[88]), ref S[89]) + 4.7d), true));
@@ -311,7 +311,7 @@ public static Val Giant_40_ctor(Val self, Val G_138) { _ = J.Set(self, N.G, ref 
 _ = J.Set(self, N.lv, ref S[347], "shell");
 _ = J.Set(self, N.t, ref S[348], 0d);
 _ = J.Set(self, N.S, ref S[354], J.Set(J.Get(G_138, N.state, ref S[352]), N.shell, ref S[353], (Val)J.O0().Put(N.n, 0d).Spread((J.T(out Val t24, J.Get(J.Get(G_138, N.state, ref S[350]), N.shell, ref S[351])) ? t24 : (Val)J.O0()))));
-_ = J.Set(self, N.c, ref S[355], M_world.P_147((Val)("shell"), 0d, 0d, 0d));
+_ = J.Set(self, N.c, ref S[355], M_world.P_148((Val)("shell"), 0d, 0d, 0d));
 _ = J.Set(self, N.said, ref S[356], (Val)J.O0());
 _ = J.Set(self, N.gap, ref S[357], 4d);
 _ = J.Set(self, N.turn, ref S[358], 0d);
@@ -347,7 +347,7 @@ return default(Val);
 }), 16d, default(Val)));
 return default(Val);
 }
-public static Val Giant_40_floor(Val self, Val x_143, Val z_144) { double y_145 = M_world.groundAt_144(J.N(x_143), J.N(z_144), (J.Yn(J.Get(self, N.c, ref S[405]), ref S[406]) + 8d));
+public static Val Giant_40_floor(Val self, Val x_143, Val z_144) { double y_145 = M_world.groundAt_145(J.N(x_143), J.N(z_144), (J.Yn(J.Get(self, N.c, ref S[405]), ref S[406]) + 8d));
 return (Val)(((y_145 > (-100000000d)) ? y_145 : J.Yn(J.Get(self, N.c, ref S[407]), ref S[408])));
 }
 public static Val Giant_40_shadow(Val self) { Val m_146 = (Val)new Three.Mesh(J.M((Val)new Three.CircleGeometry(1d, 40d), N.rotateX, ref S[409], ((-Math.PI) / 2d)), (Val)new Three.MeshBasicMaterial(J.O(L7, 0d, true, 0d, false, true, (-3d), (-3d))));
@@ -1301,7 +1301,7 @@ _ = J.Set(J.Tmp(out Val t152, J.Get(q_411, N.vel, ref S[2094])), N.y, ref S[2096
 _ = J.M(J.Get(J.Get(q_411, N.m, ref S[2097]), N.position, ref S[2098]), N.addScaledVector, ref S[2099], J.Get(q_411, N.vel, ref S[2100]), dt_380);
 _ = J.Set(J.Tmp(out Val t153, J.Get(J.Get(q_411, N.m, ref S[2101]), N.rotation, ref S[2102])), N.x, ref S[2104], (J.Xn(t153, ref S[2103]) + (J.N(dt_380) * 5d)));
 _ = J.Set(J.Tmp(out Val t154, J.Get(J.Get(q_411, N.m, ref S[2105]), N.rotation, ref S[2106])), N.z, ref S[2108], (J.Zn(t154, ref S[2107]) + (J.N(dt_380) * 3d)));
-double y_412 = M_world.groundAt_144(J.Xn(J.Get(J.Get(q_411, N.m, ref S[2109]), N.position, ref S[2110]), ref S[2111]), J.Zn(J.Get(J.Get(q_411, N.m, ref S[2112]), N.position, ref S[2113]), ref S[2114]), (J.Yn(J.Get(J.Get(q_411, N.m, ref S[2115]), N.position, ref S[2116]), ref S[2117]) + 1.5d));
+double y_412 = M_world.groundAt_145(J.Xn(J.Get(J.Get(q_411, N.m, ref S[2109]), N.position, ref S[2110]), ref S[2111]), J.Zn(J.Get(J.Get(q_411, N.m, ref S[2112]), N.position, ref S[2113]), ref S[2114]), (J.Yn(J.Get(J.Get(q_411, N.m, ref S[2115]), N.position, ref S[2116]), ref S[2117]) + 1.5d));
 if (((y_412 > (J.Yn(J.Get(J.Get(q_411, N.m, ref S[2121]), N.position, ref S[2122]), ref S[2123]) - 0.5d)) && (J.Yn(J.Get(q_411, N.vel, ref S[2126]), ref S[2127]) < 0d))) { _ = J.Set(J.Tmp(out Val t155, J.Get(q_411, N.vel, ref S[2128])), N.y, ref S[2130], (J.Yn(t155, ref S[2129]) * (-0.3d)));
 _ = J.Set(J.Tmp(out Val t156, J.Get(q_411, N.vel, ref S[2131])), N.x, ref S[2133], (J.Xn(t156, ref S[2132]) * 0.6d));
 _ = J.Set(J.Tmp(out Val t157, J.Get(q_411, N.vel, ref S[2134])), N.z, ref S[2136], (J.Zn(t157, ref S[2135]) * 0.6d));

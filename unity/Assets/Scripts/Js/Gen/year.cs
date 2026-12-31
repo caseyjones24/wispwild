@@ -142,7 +142,7 @@ _ = J.Set(self, N.seenAt, ref S[21], (Val)J.O0());
 _ = J.Set(self, N.wave, ref S[22], Val.Null);
 _ = J.Set(self, N.rings, ref S[23], J.A());
 _ = J.Set(self, N.isl, ref S[26], J.M(M_world.ISLANDS_128, N.find, ref S[24], J.F1((_2, i_49) => (Val)(J.Eq(J.Get(i_49, N.id, ref S[25]), (Val)("year"))))));
-_ = J.Set(self, N.safe, ref S[27], M_world.P_147((Val)("year"), 0d, 30d, 0d));
+_ = J.Set(self, N.safe, ref S[27], M_world.P_148((Val)("year"), 0d, 30d, 0d));
 lv_41 = J.Set(self, N.lv, ref S[32], J.F1((_3, o_50) => { _ = J.Set(J.Get(o_50, N.userData, ref S[29]), N.level, ref S[30], "year");
 _ = J.M(s_38, N.add, ref S[31], o_50);
 return o_50;
@@ -157,11 +157,11 @@ _ = J.Set(self, N.mossM, ref S[37], L_42(6982218d, default(Val)));
 _ = J.Set(self, N.waterM, ref S[38], L_42(4885176d, J.O(L3, true, 0.78d, false)));
 _ = J.Set(self, N.iceM, ref S[39], L_42(14216447d, J.O(L4, true, 0.86d)));
 _ = J.Set(self, N.lilyM, ref S[40], L_42(5939264d, default(Val)));
-snap_43 = J.Set(self, N.snap, ref S[45], J.F1((_5, p_53) => { _ = J.Set(p_53, N.y, ref S[44], M_world.groundAt_144(J.Xn(p_53, ref S[41]), J.Zn(p_53, ref S[42]), (J.Yn(p_53, ref S[43]) + 8d)));
+snap_43 = J.Set(self, N.snap, ref S[45], J.F1((_5, p_53) => { _ = J.Set(p_53, N.y, ref S[44], M_world.groundAt_145(J.Xn(p_53, ref S[41]), J.Zn(p_53, ref S[42]), (J.Yn(p_53, ref S[43]) + 8d)));
 return p_53;
 }));
 cy_44 = J.Gn(J.Get(self, N.isl, ref S[46]), N.cy, ref S[47]);
-Val W_45(Val lx_54, Val lz_55, Val y_56) { Val p_57 = M_world.P_147((Val)("year"), J.N(lx_54), J.N(lz_55), 0d);
+Val W_45(Val lx_54, Val lz_55, Val y_56) { Val p_57 = M_world.P_148((Val)("year"), J.N(lx_54), J.N(lz_55), 0d);
 _ = J.Set(p_57, N.y, ref S[48], J.Add((Val)(cy_44), y_56));
 return p_57;
 }
@@ -251,21 +251,21 @@ _ = J.M(J.Get(G_37, N.platforms, ref S[206]), N.push, ref S[207], pf_97);
 _ = J.M(J.Get(self, N.ledges, ref S[208]), N.push, ref S[209], J.O(L10, m_96, pf_97, i_94));
 return default(Val);
 }));
-_ = J.M(self, N.lamp, ref S[210], 1d, J.C(snap_43, M_world.P_147((Val)("year"), (J.Xn(J.Get(M_world.YR_88, N.mesa, ref S[211]), ref S[212]) + 2d), (J.Zn(J.Get(M_world.YR_88, N.mesa, ref S[213]), ref S[214]) + 4d), 0d)), "fire");
-Val mc_86 = M_world.P_147((Val)("year"), J.Xn(J.Get(M_world.YR_88, N.mesa, ref S[215]), ref S[216]), J.Zn(J.Get(M_world.YR_88, N.mesa, ref S[217]), ref S[218]), 0d);
-Val wc_87 = M_world.P_147((Val)("year"), J.Xn(J.Get(M_world.YR_88, N.wall, ref S[219]), ref S[220]), J.Zn(J.Get(M_world.YR_88, N.wall, ref S[221]), ref S[222]), 0d);
-_ = J.M(M_world.colliders_154, N.push, ref S[223], J.O(L11, J.X(mc_86, ref S[224]), J.Z(mc_86, ref S[225]), (((J.Gn(J.Get(M_world.YR_88, N.mesa, ref S[226]), N.r, ref S[227]) + 1.2d) * J.N(J.Get(J.Get(self, N.isl, ref S[228]), N.S, ref S[229]))) - 0.45d), (J.N(J.Add((Val)(cy_44), top_73)) - 0.3d)), J.O(L11, J.X(wc_87, ref S[230]), J.Z(wc_87, ref S[231]), (((J.Gn(J.Get(M_world.YR_88, N.wall, ref S[232]), N.r, ref S[233]) + 1.2d) * J.N(J.Get(J.Get(self, N.isl, ref S[234]), N.S, ref S[235]))) - 0.45d), (J.N(J.Add(J.Add((Val)(cy_44), J.Get(M_world.YR_88, N.@base, ref S[236])), J.Get(J.Get(M_world.YR_88, N.wall, ref S[237]), N.h, ref S[238]))) - 0.3d)));
+_ = J.M(self, N.lamp, ref S[210], 1d, J.C(snap_43, M_world.P_148((Val)("year"), (J.Xn(J.Get(M_world.YR_88, N.mesa, ref S[211]), ref S[212]) + 2d), (J.Zn(J.Get(M_world.YR_88, N.mesa, ref S[213]), ref S[214]) + 4d), 0d)), "fire");
+Val mc_86 = M_world.P_148((Val)("year"), J.Xn(J.Get(M_world.YR_88, N.mesa, ref S[215]), ref S[216]), J.Zn(J.Get(M_world.YR_88, N.mesa, ref S[217]), ref S[218]), 0d);
+Val wc_87 = M_world.P_148((Val)("year"), J.Xn(J.Get(M_world.YR_88, N.wall, ref S[219]), ref S[220]), J.Zn(J.Get(M_world.YR_88, N.wall, ref S[221]), ref S[222]), 0d);
+_ = J.M(M_world.colliders_155, N.push, ref S[223], J.O(L11, J.X(mc_86, ref S[224]), J.Z(mc_86, ref S[225]), (((J.Gn(J.Get(M_world.YR_88, N.mesa, ref S[226]), N.r, ref S[227]) + 1.2d) * J.N(J.Get(J.Get(self, N.isl, ref S[228]), N.S, ref S[229]))) - 0.45d), (J.N(J.Add((Val)(cy_44), top_73)) - 0.3d)), J.O(L11, J.X(wc_87, ref S[230]), J.Z(wc_87, ref S[231]), (((J.Gn(J.Get(M_world.YR_88, N.wall, ref S[232]), N.r, ref S[233]) + 1.2d) * J.N(J.Get(J.Get(self, N.isl, ref S[234]), N.S, ref S[235]))) - 0.45d), (J.N(J.Add(J.Add((Val)(cy_44), J.Get(M_world.YR_88, N.@base, ref S[236])), J.Get(J.Get(M_world.YR_88, N.wall, ref S[237]), N.h, ref S[238]))) - 0.3d)));
 }
-_ = J.M(self, N.stone, ref S[239], J.C(snap_43, M_world.P_147((Val)("year"), 6d, 26d, 0d)), 0d);
-_ = J.M(self, N.stone, ref S[240], J.C(snap_43, M_world.P_147((Val)("year"), 10d, (-22d), 0d)), 0d);
-_ = J.M(self, N.stone, ref S[241], J.C(snap_43, M_world.P_147((Val)("year"), J.Xn(J.Get(M_world.YR_88, N.mesa, ref S[242]), ref S[243]), (J.Zn(J.Get(M_world.YR_88, N.mesa, ref S[244]), ref S[245]) - 4d), 0d)), ((-Math.PI) / 2d));
-_ = J.M(self, N.stone, ref S[246], J.C(snap_43, M_world.P_147((Val)("year"), J.Xn(J.Get(M_world.YR_88, N.wall, ref S[247]), ref S[248]), J.Zn(J.Get(M_world.YR_88, N.wall, ref S[249]), ref S[250]), 0d)), ((-Math.PI) / 2d), J.O(L12, true));
+_ = J.M(self, N.stone, ref S[239], J.C(snap_43, M_world.P_148((Val)("year"), 6d, 26d, 0d)), 0d);
+_ = J.M(self, N.stone, ref S[240], J.C(snap_43, M_world.P_148((Val)("year"), 10d, (-22d), 0d)), 0d);
+_ = J.M(self, N.stone, ref S[241], J.C(snap_43, M_world.P_148((Val)("year"), J.Xn(J.Get(M_world.YR_88, N.mesa, ref S[242]), ref S[243]), (J.Zn(J.Get(M_world.YR_88, N.mesa, ref S[244]), ref S[245]) - 4d), 0d)), ((-Math.PI) / 2d));
+_ = J.M(self, N.stone, ref S[246], J.C(snap_43, M_world.P_148((Val)("year"), J.Xn(J.Get(M_world.YR_88, N.wall, ref S[247]), ref S[248]), J.Zn(J.Get(M_world.YR_88, N.wall, ref S[249]), ref S[250]), 0d)), ((-Math.PI) / 2d), J.O(L12, true));
 { Val isl_98 = J.M(M_world.ISLANDS_128, N.find, ref S[251], J.F1((_8, i_100) => (Val)(J.Eq(J.Get(i_100, N.id, ref S[252]), (Val)("yearW")))));
 Val Wc_99 = J.Set(self, N.wIslet, ref S[256], J.C(snap_43, (Val)new Three.Vector3(J.Get(isl_98, N.cx, ref S[253]), (J.Gn(isl_98, N.cy, ref S[254]) + 4d), J.Get(isl_98, N.cz, ref S[255]))));
 _ = J.M(self, N.stone, ref S[257], J.C(snap_43, J.M(J.M(Wc_99, N.clone, ref S[258]), N.add, ref S[259], J.M(v3_27, N.set, ref S[260], (-1d), 0d, (-3.5d)))), (Math.PI / 2d), J.O(L12, true));
 _ = J.M(self, N.lamp, ref S[261], 2d, J.C(snap_43, J.M(J.M(Wc_99, N.clone, ref S[262]), N.add, ref S[263], J.M(v3_27, N.set, ref S[264], (-3d), 0d, 3d))), "fire");
 }
-_ = J.M(self, N.stone, ref S[265], J.C(snap_43, M_world.P_147((Val)("year"), 22d, 24d, 0d)), 0d);
+_ = J.M(self, N.stone, ref S[265], J.C(snap_43, M_world.P_148((Val)("year"), 22d, 24d, 0d)), 0d);
 { double wx_101 = default(double);
 double wz_102 = default(double);
 wx_101 = J.Xn(J.Get(M_world.YR_88, N.wall, ref S[266]), ref S[267]);
@@ -273,14 +273,14 @@ wz_102 = J.Zn(J.Get(M_world.YR_88, N.wall, ref S[268]), ref S[269]);
 _ = J.M(J.A(J.A((-0.45d), 9.2d, 2.4d), J.A((-0.15d), 8.8d, 4.8d), J.A(0.15d, 8.4d, 7.2d), J.A(0.45d, 7.9d, 9.6d)), N.forEach, ref S[270], J.F1((_9, p9_0) => { Val a_103 = J.At(p9_0, 0d);
 Val r_104 = J.At(p9_0, 1d);
 Val h_105 = J.At(p9_0, 2d);
-return J.M(self, N.flower, ref S[271], J.C(snap_43, M_world.P_147((Val)("year"), (wx_101 + (Lib.Cos(J.N(a_103)) * J.N(r_104))), (wz_102 + (Lib.Sin(J.N(a_103)) * J.N(r_104))), 0d)), h_105); }));
+return J.M(self, N.flower, ref S[271], J.C(snap_43, M_world.P_148((Val)("year"), (wx_101 + (Lib.Cos(J.N(a_103)) * J.N(r_104))), (wz_102 + (Lib.Sin(J.N(a_103)) * J.N(r_104))), 0d)), h_105); }));
 }
 { Arr t8 = (kept353 ??= J.It(J.A((-14d), 8d))); for (int it8 = 0; it8 < t8.n; it8++) { Val x_106 = t8.a[it8];
 { { Arr t9 = (kept354 ??= J.It(J.A((-2.4d), 0d, 2.4d))); for (int it9 = 0; it9 < t9.n; it9++) { Val dz_107 = t9.a[it9];
 { _ = J.M(self, N.lily, ref S[272], W_45(J.Add(x_106, (Val)((J.N(dz_107) * 0.3d))), J.Add(J.Z(M_world.YR_88, ref S[273]), dz_107), J.Add(J.Get(M_world.YR_88, N.water, ref S[274]), (Val)(0.12d))));
 } } }
 } } }
-{ Val O_108 = J.C(snap_43, M_world.P_147((Val)("year"), (-16d), 26d, 0d));
+{ Val O_108 = J.C(snap_43, M_world.P_148((Val)("year"), (-16d), 26d, 0d));
 double H_109 = 7.5d;
 _ = J.Set(self, N.oakC, ref S[276], J.M(O_108, N.clone, ref S[275]));
 Val g_110 = J.C(lv_41, (Val)new Three.Group());
@@ -315,16 +315,16 @@ _ = J.M(crown_115, N.add, ref S[307], m_123);
 Val ob_116 = (Val)new Three.Group();
 _ = J.M(crown_115, N.add, ref S[308], ob_116);
 _ = J.M(J.Get(self, N.objs, ref S[309]), N.push, ref S[310], J.O(L14, "tree", J.M(O_108, N.clone, ref S[311]), crown_115, om_114, ob_116, 1d, 0.4d, (Val)new Three.Color(4889146d)));
-_ = J.M(M_world.colliders_154, N.push, ref S[312], J.O(L11, J.X(O_108, ref S[313]), J.Z(O_108, ref S[314]), 1.7d, ((J.Yn(O_108, ref S[315]) + H_109) - 0.4d)), J.O(L15, J.X(O_108, ref S[316]), J.Z(O_108, ref S[317]), 1.5d, ((J.Yn(O_108, ref S[318]) + H_109) + 2.4d), ((J.Yn(O_108, ref S[319]) + H_109) + 6.4d)));
+_ = J.M(M_world.colliders_155, N.push, ref S[312], J.O(L11, J.X(O_108, ref S[313]), J.Z(O_108, ref S[314]), 1.7d, ((J.Yn(O_108, ref S[315]) + H_109) - 0.4d)), J.O(L15, J.X(O_108, ref S[316]), J.Z(O_108, ref S[317]), 1.5d, ((J.Yn(O_108, ref S[318]) + H_109) + 2.4d), ((J.Yn(O_108, ref S[319]) + H_109) + 6.4d)));
 _ = J.M(J.Get(G_37, N.platforms, ref S[320]), N.push, ref S[321], J.O(L9, J.X(O_108, ref S[322]), J.Z(O_108, ref S[323]), 1.6d, (J.Yn(O_108, ref S[324]) + H_109), ((J.Yn(O_108, ref S[325]) + H_109) - 0.4d), true));
-_ = J.Set(self, N.pile, ref S[327], J.M(self, N.pileAt, ref S[326], J.C(snap_43, M_world.P_147((Val)("year"), (-16d), (26d + 2.4d), 0d))));
+_ = J.Set(self, N.pile, ref S[327], J.M(self, N.pileAt, ref S[326], J.C(snap_43, M_world.P_148((Val)("year"), (-16d), (26d + 2.4d), 0d))));
 Val Q_117 = J.Get(G_37, N.quests, ref S[328]);
 Val bp_118 = J.M(J.M(O_108, N.clone, ref S[329]), N.setY, ref S[330], (J.Yn(O_108, ref S[331]) + H_109));
 _ = J.SetK(J.Get(Q_117, N.blossoms, ref S[336]), "year-oak", J.New((Val)M_quests.Blossom_17, "year-oak", "year", J.M(J.M(bp_118, N.clone, ref S[333]), N.setY, ref S[334], (J.Yn(bp_118, ref S[335]) + 1.3d)), s_38));
 _ = J.M(J.Get(Q_117, N.summits, ref S[337]), N.push, ref S[338], J.New((Val)M_quests.Summit_26, "year-oak", bp_118, 1.6d));
 _ = J.Set(Q_117, N.all, ref S[340], Lib.Object_values(J.Get(Q_117, N.blossoms, ref S[339])));
 }
-_ = J.Set(self, N.heart, ref S[341], J.New((Val)M_entities.Heart_88, M_world.P_147((Val)("year"), 0d, 4d, 0d), s_38, 1d));
+_ = J.Set(self, N.heart, ref S[341], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("year"), 0d, 4d, 0d), s_38, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[342]), N.mat, ref S[343]), N.color, ref S[344]), N.setHex, ref S[345], 14729328d);
 Val R_46 = mulberry_35(3079d);
 Val keep_47 = J.A(J.A(0d, 40d), J.A(0d, 4d), J.A(6d, 26d), J.A(10d, (-22d)), J.A((-16d), 26d), J.A(22d, 24d), J.A(18d, 16d), J.A((-4d), 38d), J.A(4d, 38d), J.A((-8d), 36d), J.A(8d, 36d));
@@ -339,12 +339,12 @@ if ((((((J.T(J.M(keep_47, N.some, ref S[348], J.F1((_10, p10_0) => { Val x_130 =
 Val z_131 = J.At(p10_0, 1d);
 return (Val)((Lib.Hypot((lx_128 - J.N(x_130)), (lz_129 - J.N(z_131))) < 7d)); }))) || (Math.Abs((lz_129 - J.Zn(M_world.YR_88, ref S[350]))) < 7d)) || (Lib.Hypot((lx_128 - J.Xn(J.Get(M_world.YR_88, N.pond, ref S[355]), ref S[356])), (lz_129 - J.Zn(J.Get(M_world.YR_88, N.pond, ref S[357]), ref S[358]))) < 13d)) || (Lib.Hypot((lx_128 - J.Xn(J.Get(M_world.YR_88, N.mesa, ref S[363]), ref S[364])), (lz_129 - J.Zn(J.Get(M_world.YR_88, N.mesa, ref S[365]), ref S[366]))) < 11d)) || (Lib.Hypot((lx_128 - J.Xn(J.Get(M_world.YR_88, N.wall, ref S[371]), ref S[372])), (lz_129 - J.Zn(J.Get(M_world.YR_88, N.wall, ref S[373]), ref S[374]))) < 12d)) || (Lib.Hypot((lx_128 - 18d), (lz_129 - 16d)) < 10d))) { continue;
 }
-_ = J.M(self, N.tree, ref S[375], J.C(snap_43, M_world.P_147((Val)("year"), lx_128, lz_129, 0d)), R_46);
+_ = J.M(self, N.tree, ref S[375], J.C(snap_43, M_world.P_148((Val)("year"), lx_128, lz_129, 0d)), R_46);
 } } }
 Val foes_48 = J.M(J.A(J.A(14d, 30d, 0d), J.A((-10d), 12d, 0d), J.A((-20d), (-22d), 1d), J.A(16d, (-22d), 0d), J.A((-26d), 26d, 0d), J.A(20d, 2d, 1d)), N.map, ref S[376], J.F1((_11, p11_0) => { Val x_132 = J.At(p11_0, 0d);
 Val z_133 = J.At(p11_0, 1d);
 Val k_134 = J.At(p11_0, 2d);
-Val g_135 = (J.T(k_134) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_147((Val)("year"), J.N(x_132), J.N(z_133), 3d), s_38, "year") : J.New((Val)M_entities.Gloomling_69, M_world.P_147((Val)("year"), J.N(x_132), J.N(z_133), 0d), s_38, "year"));
+Val g_135 = (J.T(k_134) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 3d), s_38, "year") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 0d), s_38, "year"));
 _ = J.Set(J.Get(J.Get(g_135, N.obj, ref S[379]), N.userData, ref S[380]), N.level, ref S[381], "year");
 return g_135;
 }));
@@ -378,7 +378,7 @@ _ = J.M(g_139, N.add, ref S[417], ar_149);
 Val gem_144 = M_fx.glowSprite_24((Val)(16777215d), 1.6d, 0.7d);
 _ = J.Set(J.Get(gem_144, N.position, ref S[419]), N.y, ref S[420], 3.8d);
 _ = J.M(g_139, N.add, ref S[421], gem_144);
-_ = J.M(M_world.colliders_154, N.push, ref S[422], J.O(L11, J.X(base_136, ref S[423]), J.Z(base_136, ref S[424]), 0.95d, (J.Yn(base_136, ref S[425]) + 3.4d)));
+_ = J.M(M_world.colliders_155, N.push, ref S[422], J.O(L11, J.X(base_136, ref S[423]), J.Z(base_136, ref S[424]), 0.95d, (J.Yn(base_136, ref S[425]) + 3.4d)));
 _ = J.M(J.Get(self, N.stones, ref S[426]), N.push, ref S[427], J.O(L16, i_140, J.M(base_136, N.clone, ref S[428]), J.M(J.M(base_136, N.clone, ref S[429]), N.setY, ref S[430], (J.Yn(base_136, ref S[431]) + 1.8d)), (Val)new Three.Vector3(Lib.Sin(J.N(yaw_137)), 0d, Lib.Cos(J.N(yaw_137))), !!J.T(J.Get(o_138, N.wind, ref S[432])), g_139, glyphs_143, gem_144));
 return default(Val);
 }
@@ -477,7 +477,7 @@ for (; (k_195 < 7d); k_195++) { { Val m_196 = (Val)new Three.Mesh((Val)new Three
 _ = J.M(J.Get(m_196, N.position, ref S[543]), N.set, ref S[544], ((J.N(J.C(R_181)) - 0.5d) * 2.6d), ((J.N(J.C(R_181)) - 0.2d) * 1.4d), ((J.N(J.C(R_181)) - 0.5d) * 2.6d));
 _ = J.M(bloom_187, N.add, ref S[545], m_196);
 } } }
-_ = J.M(M_world.colliders_154, N.push, ref S[546], J.O(L23, J.X(base_180, ref S[547]), J.Z(base_180, ref S[548]), 0.55d));
+_ = J.M(M_world.colliders_155, N.push, ref S[546], J.O(L23, J.X(base_180, ref S[547]), J.Z(base_180, ref S[548]), 0.55d));
 Val t_189 = J.O(L14, "tree", J.M(base_180, N.clone, ref S[549]), crown_186, mat_185, bloom_187, 1d, J.C(R_181), (Val)new Three.Color(4889146d));
 _ = J.M(J.Get(self, N.trees, ref S[550]), N.push, ref S[551], t_189);
 _ = J.M(J.Get(self, N.objs, ref S[552]), N.push, ref S[553], t_189);
@@ -512,7 +512,7 @@ Val prev_212 = J.Get(S_211, N.season, ref S[586]);
 _ = J.Set(S_211, N.season, ref S[587], sea_207);
 _ = J.Set(S_211, N.from, ref S[589], (J.NN(out Val t32, (J.NN(out Val t33, from_208) ? J.Get(t33, N.i, ref S[588]) : default(Val))) ? t32 : (Val)((-1d))));
 _ = J.M(self, N.look, ref S[590], sea_207);
-Val c_213 = (J.T(from_208) ? J.M((J.T(out Val t34, J.Get(from_208, N.pos, ref S[591])) ? t34 : from_208), N.clone, ref S[592]) : M_world.P_147((Val)("year"), 0d, 0d, 0d));
+Val c_213 = (J.T(from_208) ? J.M((J.T(out Val t34, J.Get(from_208, N.pos, ref S[591])) ? t34 : from_208), N.clone, ref S[592]) : M_world.P_148((Val)("year"), 0d, 0d, 0d));
 _ = J.M(J.Get(J.Get(M_shaders.SEASON_5, N.from, ref S[593]), N.value, ref S[594]), N.copy, ref S[595], (J.T(quiet_209) ? J.M(self, N.tintOf, ref S[596], sea_207) : J.Get(J.Get(M_shaders.SEASON_5, N.to, ref S[597]), N.value, ref S[598])));
 _ = J.M(J.Get(J.Get(M_shaders.SEASON_5, N.to, ref S[599]), N.value, ref S[600]), N.copy, ref S[601], J.M(self, N.tintOf, ref S[602], sea_207));
 if (J.T(quiet_209)) { _ = J.Set(self, N.wave, ref S[603], Val.Null);

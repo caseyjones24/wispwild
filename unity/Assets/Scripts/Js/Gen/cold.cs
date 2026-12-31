@@ -69,7 +69,7 @@ _ = J.Set(self, N.said, ref S[8], (Val)J.O0());
 _ = J.Set(self, N.street, ref S[10], J.Set(G_15, N.street, ref S[9], J.New((Val)M_street.Street_24, G_15)));
 _ = J.M(self, N.person, ref S[11], "nan", "The old woman on the step", J.F0((_2) => J.Get(J.Get(J.Get(self, N.street, ref S[12]), N.nan, ref S[13]), N.pos, ref S[14])));
 _ = J.M(self, N.person, ref S[15], "ferro", "Ferro, the glassblower", J.F0((_3) => J.Get(J.Get(J.Get(self, N.street, ref S[16]), N.ferro, ref S[17]), N.pos, ref S[18])));
-_ = J.Set(self, N.june, ref S[20], J.New((Val)M_kin.Actor_24, "juniper", M_world.P_147((Val)("rime"), 0d, 40d, 0d), J.Get(G_15, N.scene, ref S[19]), "rime"));
+_ = J.Set(self, N.june, ref S[20], J.New((Val)M_kin.Actor_24, "juniper", M_world.P_148((Val)("rime"), 0d, 40d, 0d), J.Get(G_15, N.scene, ref S[19]), "rime"));
 _ = J.M(J.Get(J.Get(self, N.june, ref S[21]), N.person, ref S[22]), N.wear, ref S[23], J.M(J.Get(J.Get(G_15, N.lands, ref S[24]), N.holl, ref S[25]), N.coat, ref S[26]));
 _ = J.Set(J.Get(J.Get(self, N.june, ref S[29]), N.model, ref S[30]), N.visible, ref S[31], false);
 _ = J.M(self, N.person, ref S[32], "juniper", "Juniper", J.F0((_4) => (J.T(J.Get(J.Get(J.Get(self, N.june, ref S[33]), N.model, ref S[34]), N.visible, ref S[35])) ? J.Get(J.Get(self, N.june, ref S[36]), N.pos, ref S[37]) : J.M(J.Get(G_15, N.loss, ref S[38]), N.at, ref S[39], "juniper"))));

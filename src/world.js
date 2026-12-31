@@ -447,6 +447,13 @@ for (const [from, to, side] of [['main', 'mist', 1], ['home', 'gale', -1], ['hom
   }
   ROADS.push(road);
 }
+// Green land on the horizon that belongs to no level. Loft can carry you there, so it is as solid as the rest.
+export const SCENERY = [
+  { id: 'far1', cx: -190, cy: 20, cz: -780, R: 110, depth: 70, seed: 11, fine: 0.6, wob: 0.1, grass: 1, paths: [], h: (x, z) => 34 * g(x + 20, z, 30) + 22 * g(x - 40, z + 20, 22) + (fbm(x * 0.03, z * 0.03) - 0.5) * 8 },
+  { id: 'far2', cx: 390, cy: -8, cz: -330, R: 60, depth: 44, seed: 12, fine: 1, wob: 0.11, grass: 1, paths: [], h: (x, z) => 26 * g(x, z, 18) + (fbm(x * 0.04, z * 0.04) - 0.5) * 6 },
+  { id: 'far3', cx: -300, cy: 40, cz: -140, R: 44, depth: 36, seed: 13, fine: 1, wob: 0.12, grass: 1, paths: [], h: (x, z) => 15 * g(x + 8, z, 12) + (fbm(x * 0.05, z * 0.05) - 0.5) * 5 },
+  { id: 'far4', cx: 175, cy: 60, cz: 300, R: 36, depth: 30, seed: 14, fine: 1, wob: 0.12, grass: 1, paths: [], h: (x, z) => 10 * g(x, z, 10) },
+];
 const byId = Object.fromEntries(ISLANDS.map((i) => [i.id, i]));
 // Which checkpoint region each island belongs to.
 const REGION = { down: 'down', holl: 'holl', fair: 'fair', reed: 'reed', wick: 'wick', gliss: 'gliss', glissW: 'gliss', glight: 'gliss', mum: 'mum', mumW: 'mum', mplay: 'mum', sspin: 'span', span: 'span', spanN: 'span', spanP: 'span', spanW: 'span', shoak: 'sway', sway: 'sway', swayN: 'sway', swayW: 'sway', swayP: 'sway', skiln: 'slip', slip: 'slip', slipN: 'slip', slipS: 'slip', slipW: 'slip', lode: 'lode', lodeN: 'lode', lstar: 'lode', tround: 'trun', trun: 'trun', trunN: 'trun', trunW: 'trun', wool: 'wool', woolW: 'wool', wbarn: 'wool', weir: 'weir', weirN: 'weir', weirW: 'weir', wstair: 'weir', tind: 'tind', tindN: 'tind', tindW: 'tind', tgran: 'tind', year: 'year', yearW: 'year', yalm: 'year', ring: 'ring', ringW: 'ring', rgyre: 'ring', roll: 'roll', rollW: 'roll', rmill: 'roll', tee: 'tee', teeW: 'tee', tscale: 'tee', bbell: 'bub', bub: 'bub', bubW: 'bub', cspore: 'cap', cap: 'cap', capW: 'cap', echo: 'echo', pkal: 'prism', prism: 'prism', prismW: 'prism', stower: 'storm', dpyr: 'dune', bkeep: 'bloom', tgrotto: 'tide', rvault: 'rime', cforge: 'cinder', ctower: 'clock', storm: 'storm', stormW: 'storm', spire: 'spire', dune: 'dune', moon: 'moon', moonN: 'moon', moonW: 'moon', moonE: 'moon', bloom: 'bloom', sun: 'sun', shell: 'shell', keep: 'home', tide: 'tide', clock: 'clock', clockisle: 'clock', rime: 'rime', cinder: 'cinder', cspout: 'cspout', craft: 'craft', chollow: 'chollow', home: 'home', main: 'main', perch: 'main', step1: 'main', step2: 'main', crown: 'main', mist: 'mist', ledge: 'mist', hush: 'hush', h1: 'hush', h2: 'hush', h3: 'hush', h4: 'hush', arena: 'arena', gale: 'gale', gc1: 'gale', gc2: 'gale', gc3: 'gale', dusk: 'dusk' };
@@ -480,6 +487,7 @@ export function regionAt(x, z, yRef = 1e9) {
 export function surfaceAt(x, z) {
   let best = -Infinity, id = null;
   for (const isl of ISLANDS) {
+    if (!REGION[isl.id]) continue;
     const S = isl.S || 1, lx = (x - isl.cx) / S, lz = (z - isl.cz) / S, r2 = lx * lx + lz * lz;
     if (r2 > isl.R * isl.R * 1.5 || Math.sqrt(r2) > edgeR(isl, Math.atan2(lz, lx))) continue;
     const y = isl.cy + localH(isl, lx, lz); if (y > best) { best = y; id = isl.id; }
@@ -497,7 +505,7 @@ export function localH(isl, lx, lz) {
 // The islands that could be under a point are looked up in a coarse grid, because this is asked hundreds of times a frame.
 const CELL = 64, NONE = []; let near = null;
 function nearIsles(x, z) {
-  if (!near || near.n !== ISLANDS.length) { near = new Map(); near.n = ISLANDS.length; for (const isl of ISLANDS) { const r = isl.R * (isl.S || 1) * 1.23, f = (v) => Math.floor(v / CELL);
+  if (!near || near.n !== ISLANDS.length) { near = new Map(); near.n = ISLANDS.length; for (const isl of [...ISLANDS, ...SCENERY]) { const r = isl.R * (isl.S || 1) * 1.23, f = (v) => Math.floor(v / CELL);
     for (let i = f(isl.cx - r); i <= f(isl.cx + r); i++) for (let j = f(isl.cz - r); j <= f(isl.cz + r); j++) { const k = i * 100003 + j; if (near.has(k)) near.get(k).push(isl); else near.set(k, [isl]); } } }
   return near.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL)) || NONE;
 }
@@ -713,7 +721,7 @@ const FOREST = { home: { broad: SUMMER, pine: EVERGREEN, every: 5 }, main: { bro
 const GROUND_OF = { dune: 'sand', bub: 'sand', rime: 'snow', gliss: 'snow', cinder: 'rock', prism: 'rock', sun: 'rock', shell: 'rock', tide: 'rock', moon: 'dust' };
 const FULL = new Set(['home', 'keep', 'main', 'perch', 'step1', 'step2', 'crown']); // Emberfall and home: the densest grass
 function buildIsland(isl, grp = new THREE.Group()) {
-  const S = isl.S || 1, fine = isl.far ? 0.45 : isl.fine || 1, NR = Math.max(6, Math.round(isl.R * S * 0.95 * fine)), NS = Math.max(20, Math.round(isl.R * S * 2.6 * fine)), grow = [];
+  const S = isl.S || 1, fine = isl.fine || 1, NR = Math.max(6, Math.round(isl.R * S * 0.95 * fine)), NS = Math.max(20, Math.round(isl.R * S * 2.6 * fine)), grow = [];
   const pos = [], col = [], idx = [];
   pos.push(0, localH(isl, 0, 0), 0); const s0 = surface(isl, 0, 0); grow.push(s0.grow); col.push(s0.color.r, s0.color.g, s0.color.b);
   for (let i = 1; i <= NR; i++) for (let j = 0; j < NS; j++) {
@@ -848,14 +856,7 @@ export function buildWorld(scene, assets, quality) {
   let R = rng(1234);
   world.grounds = ISLANDS.map((isl) => { const grp = new THREE.Group(); scene.add(grp); return { isl, grp, w: worldKey(LEVEL_OF(isl.id)), done: false }; });
 
-  // far-off islands, to promise more world (not reachable yet)
-  const far = [
-    { id: 'far1', cx: -190, cy: 20, cz: -780, R: 110, depth: 70, seed: 11, wob: 0.1, grass: 1, paths: [], h: (x, z) => 34 * g(x + 20, z, 30) + 22 * g(x - 40, z + 20, 22) + (fbm(x * 0.03, z * 0.03) - 0.5) * 8 },
-    { id: 'far2', cx: 390, cy: -8, cz: -330, R: 60, depth: 44, seed: 12, wob: 0.11, grass: 1, paths: [], h: (x, z) => 26 * g(x, z, 18) + (fbm(x * 0.04, z * 0.04) - 0.5) * 6 },
-    { id: 'far3', cx: -300, cy: 40, cz: -140, R: 44, depth: 36, seed: 13, wob: 0.12, grass: 1, paths: [], h: (x, z) => 15 * g(x + 8, z, 12) + (fbm(x * 0.05, z * 0.05) - 0.5) * 5 },
-    { id: 'far4', cx: 175, cy: 60, cz: 300, R: 36, depth: 30, seed: 14, wob: 0.12, grass: 1, paths: [], h: (x, z) => 10 * g(x, z, 10) },
-  ];
-  for (const f of far) scene.add(buildIsland({ ...f, far: true }));
+  world.scenery = SCENERY.map((f) => { const o = buildIsland(f); o.userData.global = true; o.userData.at = f; scene.add(o); return o; }); // seen from every isle: you can stand on it
   for (let i = 0; i < 14; i++) { // drifting rock crumbs
     const a = R() * 6.28, d = 70 + R() * 220, cxx = Math.cos(a) * d, czz = -88 + Math.sin(a) * d;
     const near = ISLANDS.some((isl) => Math.hypot(cxx - isl.cx, czz - isl.cz) < isl.R * (isl.S || 1) * 1.2 + 14) || LANES.some(([p, q]) => segDist(cxx, czz, p, q) < 30);
@@ -1047,7 +1048,8 @@ export function buildWorld(scene, assets, quality) {
 }
 
 export function updateWorld(dt, t, pos) {
-  for (const c of world.decoClouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 400) c.position.x = -400; c.visible = !ISLANDS.some((isl) => Math.hypot(c.position.x - isl.cx, c.position.z - isl.cz) < isl.R * (isl.S || 1) + 55); }
+  for (const o of world.scenery) { const f = o.userData.at; o.visible = Math.hypot(pos.x - f.cx, pos.z - f.cz) < 620 + f.R; } // past that the haze has it
+  for (const c of world.decoClouds) { c.position.x += c.userData.speed * dt; if (c.position.x > 400) c.position.x = -400; c.visible = ![...ISLANDS, ...SCENERY].some((isl) => Math.hypot(c.position.x - isl.cx, c.position.z - isl.cz) < isl.R * (isl.S || 1) + 55); }
   if (((world.tick = (world.tick || 0) + 1) & 63) === 0) mowFar(pos);
   for (const gm of world.grassMeshes) { gm.visible = Math.hypot(pos.x - gm.userData.x, pos.z - gm.userData.z) < gm.userData.R + 120; if (gm.visible) thinGrass(gm, pos); }
   if ((world.tick & 7) === 0) thinTrees(pos);

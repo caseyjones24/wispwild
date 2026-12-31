@@ -77,7 +77,7 @@ _ = J.Set(J.Get(J.Get(self, N.a, ref S[92]), N.model, ref S[93]), N.visible, ref
 _ = J.Set(J.Get(self, N.dark, ref S[99]), N.visible, ref S[100], J.Set(J.Get(self, N.lamp, ref S[97]), N.visible, ref S[98], false));
 return default(Val);
 }
-public static Val Stalker_10_floor(Val self, Val q_21, Val y_22) { double g_23 = M_world.groundAt_144(J.Xn(q_21, ref S[101]), J.Zn(q_21, ref S[102]), J.N(J.Add(y_22, (Val)(6d))));
+public static Val Stalker_10_floor(Val self, Val q_21, Val y_22) { double g_23 = M_world.groundAt_145(J.Xn(q_21, ref S[101]), J.Zn(q_21, ref S[102]), J.N(J.Add(y_22, (Val)(6d))));
 return ((g_23 > (-100000000d)) ? (Val)(g_23) : y_22);
 }
 public static Val Stalker_10_update(Val self, Val dt_24) { Val G_25 = J.Get(self, N.G, ref S[103]);

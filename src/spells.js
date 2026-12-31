@@ -182,11 +182,12 @@ export class Spells {
     for (let i = this.splashes.length - 1; i >= 0; i--) {
       const b = this.splashes[i]; b.life -= dt; b.vel.y -= 26 * dt; b.pos.addScaledVector(b.vel, dt); b.spr.position.copy(b.pos);
       spawn(b.pos, { x: (Math.random() - 0.5) * 1.5, y: Math.random(), z: (Math.random() - 0.5) * 1.5 }, { color: 0x8fc4ff, life: 0.4, size: 0.4, gravity: 6 });
-      const floor = b.pos.y < groundAt(b.pos.x, b.pos.z, b.pos.y + 2.5) + 0.15; let hit = floor || b.life <= 0 || b.pos.y < -40;
+      let fy = groundAt(b.pos.x, b.pos.z, b.pos.y + 2.5); if (b.vel.y < 0) for (const p of G.platforms) if (p.solid && p.r >= 3.5 && p.top > fy && p.top <= b.pos.y - b.vel.y * dt + 0.2 && Math.hypot(b.pos.x - p.x, b.pos.z - p.z) < p.r) fy = p.top; // a floating floor stops water too
+      const floor = b.pos.y < fy + 0.15; let hit = floor || b.life <= 0 || b.pos.y < -40;
       if (!hit) { for (const sp of G.wells) if (sp.top.distanceTo(b.pos) < 1.7) hit = true; for (const c of G.quests.charges) if (c.kind !== 'wind' && c.top.distanceTo(b.pos) < 1.7) hit = true; if ((G.quests.solidHit(b.pos) || G.wonders.solidHit(b.pos) || G.cinder.solidHit(b.pos) || G.cisles.solidHit(b.pos) || G.extras.some((m) => m.solidHit(b.pos)))) hit = true; for (const n of G.quests.nests) if (!n.dead && n.top.distanceTo(b.pos) < 2.2) hit = true; for (const sd of G.seeds) if (!sd.grown && sd.pos.distanceTo(b.pos) < 1.6) hit = true; for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.4) hit = true; }
       if (hit && floor && b.bounce > 0 && b.life > 0) { // Torrent: splash, then bounce on for a second splash
         b.bounce--; this.waterAt(b.pos, b.r); sfx('splash'); burst(b.pos, { n: 20, color: 0x8fc4ff, speed: 5, life: 0.5, size: 0.4, up: 3, gravity: 16 });
-        b.pos.y = groundAt(b.pos.x, b.pos.z, b.pos.y + 2.5) + 0.2; b.vel.y = 9; b.vel.x *= 0.6; b.vel.z *= 0.6; continue;
+        b.pos.y = fy + 0.2; b.vel.y = 9; b.vel.x *= 0.6; b.vel.z *= 0.6; continue;
       }
       if (hit) { this.waterAt(b.pos, b.r || 3); sfx('splash'); burst(b.pos, { n: 26, color: 0x8fc4ff, speed: 6, life: 0.6, size: 0.45, up: 3, gravity: 16 }); G.scene.remove(b.spr); this.splashes.splice(i, 1); }
     }

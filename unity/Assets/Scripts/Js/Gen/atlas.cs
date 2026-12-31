@@ -59,7 +59,7 @@ Main();
 static Val Main() { Val self = default(Val);
 WORLD_NAME_14 = J.O(L0, "Wispwild", "Cinderglass", "Rimehollow", "Clockroot", "Tidewell", "Bloomreach", "Hollowmoon", "Dunereach", "Stormcrest", "Prismhold", "Echovale", "Capwood", "Bubblemere", "Teeterfall", "Tumbledown", "Ringwold", "Tinderfell", "Weirholm", "Woolbright", "Trundlewick", "Lodemoor", "Slipdale", "Spanfell", "Mummerfold", "Glissmere", "Swaybough", "Yearwood", "The Sun");
 WORLD_IDS_15 = J.A("wisp", "cinder", "rime", "clock", "tide", "bloom", "moon", "dune", "storm", "prism", "echo", "cap", "bub", "tee", "roll", "ring", "year", "tind", "weir", "wool", "trun", "lode", "slip", "sway", "span", "mum", "gliss", "sun");
-worldOfLevel_16 = M_world.worldKey_172_v;
+worldOfLevel_16 = M_world.worldKey_173_v;
 TINT_17 = J.O(L1, J.A(168d, 206d, 96d), J.A(122d, 128d, 188d), J.A(226d, 150d, 140d), J.A(92d, 160d, 206d), J.A(226d, 176d, 84d), J.A(126d, 196d, 106d), J.A(140d, 206d, 92d), J.A(92d, 190d, 176d), J.A(184d, 216d, 138d), J.A(150d, 126d, 206d), J.A(200d, 184d, 232d), J.A(222d, 104d, 60d), J.A(230d, 132d, 64d), J.A(214d, 150d, 96d), J.A(200d, 92d, 70d), J.A(222d, 238d, 255d), J.A(204d, 162d, 96d), J.A(232d, 212d, 154d));
 ROAD_TINT_18 = J.A(150d, 200d, 226d);
 LABEL_19 = J.O(L2, "The Long Downs", "Hollin End", "Morrow Fair", "The Lantern Sea", "Highwick", "Lantern Rest", "Hall of Worlds");
@@ -524,8 +524,8 @@ if (!J.T(J.M(keep_212, N.some, ref S[780], J.F1((_85, q_223) => (Val)(J.Eq(J.Get
 _ = J.Set(self, N.shown, ref S[785], keep_212);
 return J.O(L19, J.M(keep_212, N.map, ref S[786], J.F1((_86, q_224) => J.M(by_211, N.get, ref S[787], J.Get(q_224, N.k, ref S[788])))), J.Len(J.M(left_210, N.filter, ref S[789], J.F1((_87, r_225) => (Val)(!J.T(J.M(keep_212, N.some, ref S[790], J.F1((_88, q_226) => (Val)(J.Eq(J.Get(q_226, N.k, ref S[791]), J.Get(r_225, N.k, ref S[792])))))))))));
 }
-public static Val Atlas_26_near(Val self, Val p_227) { Val q_228 = M_world.surfaceAt_137(J.X(p_227, ref S[793]), J.Z(p_227, ref S[794]));
-return (J.T(q_228) ? M_world.LEVEL_OF_132(J.Get(q_228, N.id, ref S[795])) : Val.Null);
+public static Val Atlas_26_near(Val self, Val p_227) { Val q_228 = M_world.surfaceAt_138(J.X(p_227, ref S[793]), J.Z(p_227, ref S[794]));
+return (J.T(q_228) ? M_world.LEVEL_OF_133(J.Get(q_228, N.id, ref S[795])) : Val.Null);
 }
 public static Val Atlas_26_lampsDone(Val self, Val id_229) { Val s_230 = J.Get(J.Get(self, N.G, ref S[796]), N.state, ref S[797]);
 if (J.T((J.NN(out Val t71, J.GetK(J.Get(self, N.ISLE, ref S[798]), id_229)) ? J.Get(t71, N.lampKey, ref S[799]) : default(Val)))) { return sum_25(J.GetK(s_230, J.Get(J.GetK(J.Get(self, N.ISLE, ref S[800]), id_229), N.lampKey, ref S[801])));
@@ -603,7 +603,7 @@ return default(Val);
 }
 public static Val Atlas_26_land(Val self, Val world_255) { if (J.T(J.GetK(J.Get(self, N.lands, ref S[915]), world_255))) { return J.GetK(J.Get(self, N.lands, ref S[916]), world_255);
 }
-Val isl_256 = J.M(M_world.ISLANDS_128, N.filter, ref S[917], J.F1((_102, i_270) => (Val)(J.Eq(J.C(worldOfLevel_16, M_world.LEVEL_OF_132(J.Get(i_270, N.id, ref S[918]))), world_255))));
+Val isl_256 = J.M(M_world.ISLANDS_128, N.filter, ref S[917], J.F1((_102, i_270) => (Val)(J.Eq(J.C(worldOfLevel_16, M_world.LEVEL_OF_133(J.Get(i_270, N.id, ref S[918]))), world_255))));
 double x0_257 = 1000000000d;
 double x1_258 = (-1000000000d);
 double z0_259 = 1000000000d;
@@ -629,12 +629,12 @@ double ymin_267 = 1000000000d;
 double ymax_268 = (-1000000000d);
 { double j_273 = 0d;
 for (; (j_273 < H_264); j_273++) { { { double i_274 = 0d;
-for (; (i_274 < W_263); i_274++) { { Val q_275 = M_world.surfaceAt_137((Val)((x0_257 + ((i_274 + 0.5d) * cell_262))), (Val)((z0_259 + ((j_273 + 0.5d) * cell_262))));
+for (; (i_274 < W_263); i_274++) { { Val q_275 = M_world.surfaceAt_138((Val)((x0_257 + ((i_274 + 0.5d) * cell_262))), (Val)((z0_259 + ((j_273 + 0.5d) * cell_262))));
 if (!J.T(q_275)) { continue;
 }
 double k_276 = ((j_273 * W_263) + i_274);
 _ = J.SetK(ys_265, k_276, J.Y(q_275, ref S[926]));
-_ = J.SetK(lv_266, k_276, M_world.LEVEL_OF_132(J.Get(q_275, N.id, ref S[927])));
+_ = J.SetK(lv_266, k_276, M_world.LEVEL_OF_133(J.Get(q_275, N.id, ref S[927])));
 _ = (ymin_267 = Lib.Min(ymin_267, J.Yn(q_275, ref S[928])));
 _ = (ymax_268 = Lib.Max(ymax_268, J.Yn(q_275, ref S[929])));
 } } }
@@ -841,7 +841,7 @@ _ = J.Set(ctx_305, N.textAlign, ref S[1298], "center");
 _ = J.Set(ctx_305, N.textBaseline, ref S[1299], "middle");
 _ = J.Set(ctx_305, N.lineJoin, ref S[1300], "round");
 { Arr t128 = J.It(J.Get(L_304, N.isl, ref S[1301])); for (int it128 = 0; it128 < t128.n; it128++) { Val i_379 = t128.a[it128];
-{ Val lv_380 = M_world.LEVEL_OF_132(J.Get(i_379, N.id, ref S[1302]));
+{ Val lv_380 = M_world.LEVEL_OF_133(J.Get(i_379, N.id, ref S[1302]));
 if (((J.T(J.M(lv_380, N.startsWith, ref S[1303], "road-")) || ((J.N(J.Get(i_379, N.R, ref S[1305])) < 10d) && !J.Eq(J.Get(i_379, N.id, ref S[1306]), (Val)("keep")))) || J.Eq(J.Get(i_379, N.id, ref S[1307]), (Val)("arena")))) { continue;
 }
 Val name_381 = (J.T(out Val t129, J.GetK(LABEL_19, J.Get(i_379, N.id, ref S[1308]))) ? t129 : (J.T(out Val t130, J.GetK(I_299, J.Get(i_379, N.id, ref S[1309]))) ? J.Get(J.GetK(I_299, J.Get(i_379, N.id, ref S[1310])), N.name, ref S[1311]) : t130));

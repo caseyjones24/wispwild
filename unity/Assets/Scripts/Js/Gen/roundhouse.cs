@@ -94,7 +94,7 @@ Val tankM_34 = L_30(8018490d, default(Val));
 Val hoopM_35 = L_30(3816000d, default(Val));
 Val ropeM_36 = L_30(13152392d, default(Val));
 Val lv_37 = J.Get(self, N.lv, ref S[5]);
-Val col_38(Val c_46) { _ = J.M(M_world.colliders_154, N.push, ref S[6], c_46);
+Val col_38(Val c_46) { _ = J.M(M_world.colliders_155, N.push, ref S[6], c_46);
 return c_46;
 }
 Val pol_39(double a_47, Val r_48, double y_49) => (Val)new Three.Vector3((J.Xn(O_27, ref S[7]) + (Lib.Cos(a_47) * J.N(r_48))), y_49, (J.Zn(O_27, ref S[8]) + (Lib.Sin(a_47) * J.N(r_48))));

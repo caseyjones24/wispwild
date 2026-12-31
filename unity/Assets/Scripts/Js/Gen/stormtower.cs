@@ -77,7 +77,7 @@ _ = J.M(self, N.columns, ref S[24], J.M(J.M(C_16, N.clone, ref S[25]), N.addScal
 _ = J.Set(self, N.seal, ref S[27], J.C(lv_20, (Val)new Three.Mesh((Val)new Three.SphereGeometry(5.9d, 24d, 12d, 0d, 6.283d, 0d, (Math.PI / 2d)), (Val)new Three.MeshBasicMaterial(J.O(L2, 12572927d, true, 0.22d, false, Three.DoubleSide)))));
 _ = J.M(J.Get(J.Get(self, N.seal, ref S[28]), N.position, ref S[29]), N.copy, ref S[30], T_24);
 _ = J.Set(self, N.sealCol, ref S[35], J.O(L3, J.X(T_24, ref S[31]), J.Z(T_24, ref S[32]), 5.6d, (J.Yn(T_24, ref S[33]) + 6d), (J.Yn(T_24, ref S[34]) - 1.5d)));
-_ = J.M(M_world.colliders_154, N.push, ref S[36], J.Get(self, N.sealCol, ref S[37]));
+_ = J.M(M_world.colliders_155, N.push, ref S[36], J.Get(self, N.sealCol, ref S[37]));
 Val bowl_25(Val p_35, double si_36) { Val b_37 = J.New((Val)M_entities.Brazier_49, ("stormT" + J.S(si_36)), p_35, J.Get(G_15, N.scene, ref S[38]));
 _ = J.Set(J.Get(J.Get(b_37, N.obj, ref S[41]), N.userData, ref S[42]), N.level, ref S[43], "storm");
 _ = J.Set(b_37, N.isle, ref S[44], "storm");
@@ -91,7 +91,7 @@ _ = J.Set(bA_26, N.y, ref S[52], y0_17);
 Val bB_27 = J.M(J.M(C_16, N.clone, ref S[53]), N.addScaledVector, ref S[54], dir_18, 2d);
 _ = J.Set(bB_27, N.y, ref S[55], (y0_17 + F1_11));
 _ = J.Set(self, N.bowls, ref S[56], J.A(bowl_25(bA_26, 3d), bowl_25(bB_27, 4d)));
-_ = J.M(M_world.colliders_154, N.push, ref S[57], J.O(L3, J.X(bA_26, ref S[58]), J.Z(bA_26, ref S[59]), 0.9d, (y0_17 + 1.5d), (y0_17 - 1d)), J.O(L3, J.X(bB_27, ref S[60]), J.Z(bB_27, ref S[61]), 0.9d, (J.Yn(bB_27, ref S[62]) + 1.5d), (J.Yn(bB_27, ref S[63]) - 1d)));
+_ = J.M(M_world.colliders_155, N.push, ref S[57], J.O(L3, J.X(bA_26, ref S[58]), J.Z(bA_26, ref S[59]), 0.9d, (y0_17 + 1.5d), (y0_17 - 1d)), J.O(L3, J.X(bB_27, ref S[60]), J.Z(bB_27, ref S[61]), 0.9d, (J.Yn(bB_27, ref S[62]) + 1.5d), (J.Yn(bB_27, ref S[63]) - 1d)));
 puff_28 = (Val)new Three.IcosahedronGeometry(1d, 2d);
 seed_29 = 77d;
 double R_30() => ((seed_29 = ((seed_29 * 16807d) % 2147483647d)) / 2147483647d);
@@ -132,7 +132,7 @@ _ = J.M(g_51, N.add, ref S[111], ball_53);
 Val glow_54 = M_fx.glowSprite_24((Val)(12572927d), 0.01d, 0.95d);
 _ = J.Set(J.Get(glow_54, N.position, ref S[113]), N.y, ref S[114], 2.3d);
 _ = J.M(g_51, N.add, ref S[115], glow_54);
-_ = J.M(M_world.colliders_154, N.push, ref S[116], J.O(L3, J.X(p_50, ref S[117]), J.Z(p_50, ref S[118]), 0.5d, (J.Yn(p_50, ref S[119]) + 2.4d), (J.Yn(p_50, ref S[120]) - 1d)));
+_ = J.M(M_world.colliders_155, N.push, ref S[116], J.O(L3, J.X(p_50, ref S[117]), J.Z(p_50, ref S[118]), 0.5d, (J.Yn(p_50, ref S[119]) + 2.4d), (J.Yn(p_50, ref S[120]) - 1d)));
 return J.O(L7, i_49, p_50, J.M(J.M(p_50, N.clone, ref S[121]), N.setY, ref S[122], (J.Yn(p_50, ref S[123]) + 2.4d)), ball_53, glow_54);
 })));
 return default(Val);
@@ -155,8 +155,8 @@ _ = J.SetK(J.Get(S_62, N.rods, ref S[142]), J.Get(r_60, N.i, ref S[141]), 1d);
 _ = J.Set(J.Get(r_60, N.ball, ref S[144]), N.material, ref S[145], (Val)new Three.MeshBasicMaterial(J.O(L8, 14674687d)));
 Val both_63 = J.M(J.Get(S_62, N.rods, ref S[146]), N.every, ref S[147], Lib.g_Boolean);
 if (J.T(both_63)) { _ = J.Set(J.Get(self, N.seal, ref S[149]), N.visible, ref S[150], false);
-double i_64 = J.N(J.M(M_world.colliders_154, N.indexOf, ref S[151], J.Get(self, N.sealCol, ref S[152])));
-if ((i_64 >= 0d)) { _ = J.M(M_world.colliders_154, N.splice, ref S[153], i_64, 1d);
+double i_64 = J.N(J.M(M_world.colliders_155, N.indexOf, ref S[151], J.Get(self, N.sealCol, ref S[152])));
+if ((i_64 >= 0d)) { _ = J.M(M_world.colliders_155, N.splice, ref S[153], i_64, 1d);
 }
 }
 if (J.T(quiet_61)) { return default(Val);

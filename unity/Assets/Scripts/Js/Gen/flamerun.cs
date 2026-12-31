@@ -65,8 +65,8 @@ if (J.T(J.Get(J.Get(G_15, N.state, ref S[7]), N.heart10, ref S[8]))) { _ = J.Set
 _ = J.Set(self, N.on, ref S[15], false);
 _ = J.Set(self, N.k, ref S[16], 1d);
 _ = J.Set(self, N.t, ref S[17], 0d);
-_ = J.Set(self, N.drift, ref S[18], M_world.P_147((Val)("rime"), (-4.5d), 35d, 0d));
-_ = J.Set(self, N.lark, ref S[19], J.New((Val)M_stalker.Stalker_10, G_15, M_world.P_147((Val)("rime"), 0d, (-40d), 0d), "rime"));
+_ = J.Set(self, N.drift, ref S[18], M_world.P_148((Val)("rime"), (-4.5d), 35d, 0d));
+_ = J.Set(self, N.lark, ref S[19], J.New((Val)M_stalker.Stalker_10, G_15, M_world.P_148((Val)("rime"), 0d, (-40d), 0d), "rime"));
 Val g_16 = J.Set(self, N.g, ref S[20], (Val)new Three.Group());
 _ = J.Set(self, N.fl, ref S[21], M_fx.glowSprite_24((Val)(16752704d), 2.4d, 1d));
 _ = J.Set(self, N.hot, ref S[22], M_fx.glowSprite_24((Val)(16773312d), 1.1d, 1d));
@@ -134,7 +134,7 @@ _ = M_fx.burst_22(J.Get(J.Get(self, N.g, ref S[124]), N.position, ref S[125]), J
 _ = M_audio.sfx_20((Val)((J.T(caught_24) ? "gust" : "burn")), default(Val));
 _ = J.M(J.Get(G_25, N.ui, ref S[126]), N.flash, ref S[127], 0.6d, "#0b0f1a");
 Val f_27 = J.Get(J.Get(self, N.fire, ref S[128]), N.pos, ref S[129]);
-_ = J.M(pl_26, N.teleport, ref S[130], (Val)new Three.Vector3(J.X(f_27, ref S[131]), (M_world.groundAt_144(J.Xn(f_27, ref S[132]), (J.Zn(f_27, ref S[133]) + 3.5d), (J.Yn(f_27, ref S[134]) + 4d)) + 0.2d), (J.Zn(f_27, ref S[135]) + 3.5d)), 0d);
+_ = J.M(pl_26, N.teleport, ref S[130], (Val)new Three.Vector3(J.X(f_27, ref S[131]), (M_world.groundAt_145(J.Xn(f_27, ref S[132]), (J.Zn(f_27, ref S[133]) + 3.5d), (J.Yn(f_27, ref S[134]) + 4d)) + 0.2d), (J.Zn(f_27, ref S[135]) + 3.5d)), 0d);
 _ = J.M(J.Get(pl_26, N.vel, ref S[136]), N.set, ref S[137], 0d, 0d, 0d);
 _ = J.Set(J.Get(G_25, N.rime, ref S[139]), N.warmth, ref S[140], 1d);
 _ = J.M(G_25, N.turnCamera, ref S[141], (-Math.PI), 0.2d);
@@ -162,7 +162,7 @@ public static Val FlameRun_14_targets(Val self, Val consider_29) { Val G_30 = J.
 Val p_31 = J.Get(J.Get(G_30, N.player, ref S[167]), N.pos, ref S[168]);
 if ((J.T(J.Get(self, N.on, ref S[169])) && J.Eq(J.Get(J.Get(G_30, N.spells, ref S[170]), N.kind, ref S[171]), (Val)("terra")))) { double x_32 = J.Xn(p_31, ref S[172]);
 double z_33 = (J.Zn(p_31, ref S[173]) + 3.6d);
-_ = J.C(consider_29, (Val)new Three.Vector3(x_32, (M_world.groundAt_144(x_32, z_33, (J.Yn(p_31, ref S[174]) + 3d)) + 0.2d), z_33), 1.6d);
+_ = J.C(consider_29, (Val)new Three.Vector3(x_32, (M_world.groundAt_145(x_32, z_33, (J.Yn(p_31, ref S[174]) + 3d)) + 0.2d), z_33), 1.6d);
 }
 return default(Val);
 }
@@ -199,7 +199,7 @@ public static Val FlameRun_14_mound(Val self) { Val m_39 = (Val)new Three.Mesh((
 _ = J.M(J.Get(J.Get(m_39, N.material, ref S[241]), N.color, ref S[242]), N.setHex, ref S[243], 16054527d);
 _ = J.M(J.Get(J.Get(m_39, N.material, ref S[244]), N.emissive, ref S[245]), N.setHex, ref S[246], 0d);
 _ = J.Set(J.Get(m_39, N.scale, ref S[248]), N.y, ref S[249], 0.62d);
-_ = J.Set(J.Get(self, N.drift, ref S[255]), N.y, ref S[256], M_world.groundAt_144(J.Xn(J.Get(self, N.drift, ref S[251]), ref S[252]), J.Zn(J.Get(self, N.drift, ref S[253]), ref S[254]), 60d));
+_ = J.Set(J.Get(self, N.drift, ref S[255]), N.y, ref S[256], M_world.groundAt_145(J.Xn(J.Get(self, N.drift, ref S[251]), ref S[252]), J.Zn(J.Get(self, N.drift, ref S[253]), ref S[254]), 60d));
 _ = J.M(J.Get(m_39, N.position, ref S[257]), N.copy, ref S[258], J.Get(self, N.drift, ref S[259]));
 _ = J.Set(J.Get(m_39, N.userData, ref S[261]), N.level, ref S[262], "rime");
 _ = J.Set(J.Get(m_39, N.userData, ref S[264]), N.crisp, ref S[265], true);

@@ -158,7 +158,7 @@ _ = M_audio.sfx_20((Val)("growl"), default(Val));
 if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self, N.helpers, ref S[102]))))) { { Arr t5 = (kept213 ??= J.It(J.A((-1d), 1d))); for (int it5 = 0; it5 < t5.n; it5++) { Val s_37 = t5.a[it5];
 { Val at_38 = J.M(J.Get(self, N.pos, ref S[103]), N.clone, ref S[104]);
 _ = J.Set(at_38, N.x, ref S[106], (J.Xn(at_38, ref S[105]) + (J.N(s_37) * 5d)));
-_ = J.Set(at_38, N.y, ref S[110], M_world.groundAt_144(J.Xn(at_38, ref S[107]), J.Zn(at_38, ref S[108]), (J.Yn(at_38, ref S[109]) + 6d)));
+_ = J.Set(at_38, N.y, ref S[110], M_world.groundAt_145(J.Xn(at_38, ref S[107]), J.Zn(at_38, ref S[108]), (J.Yn(at_38, ref S[109]) + 6d)));
 if ((J.Yn(at_38, ref S[112]) > (-100000000d))) { Val g_39 = J.New((Val)M_entities.Gloomling_69, at_38, J.Get(G_36, N.scene, ref S[113]), J.Get(self, N.isle, ref S[114]));
 _ = J.M(J.Get(self, N.helpers, ref S[115]), N.push, ref S[116], g_39);
 _ = J.M(J.Get(G_36, N.gloomlings, ref S[117]), N.push, ref S[118], g_39);
@@ -242,7 +242,7 @@ Val q_52 = J.Get(J.Get(self, N.ring, ref S[205]), N.position, ref S[206]);
 _ = J.M(J.Get(J.Get(self, N.ring, ref S[207]), N.scale, ref S[208]), N.setScalar, ref S[209], R_51);
 _ = J.Set(J.Get(J.Get(self, N.ring, ref S[212]), N.material, ref S[213]), N.opacity, ref S[214], (0.85d * (1d - (R_51 / RING_R_21))));
 double d_53 = Lib.Hypot((J.Xn(J.Get(pl_49, N.pos, ref S[215]), ref S[216]) - J.Xn(q_52, ref S[217])), (J.Zn(J.Get(pl_49, N.pos, ref S[218]), ref S[219]) - J.Zn(q_52, ref S[220])));
-if ((((((!J.T(J.Get(self, N.struck, ref S[221])) && !J.T(J.Get(G_47, N.peace, ref S[222]))) && (Math.Abs((d_53 - R_51)) < 0.7d)) && ((J.Yn(J.Get(pl_49, N.pos, ref S[231]), ref S[232]) - M_world.groundAt_144(J.Xn(J.Get(pl_49, N.pos, ref S[233]), ref S[234]), J.Zn(J.Get(pl_49, N.pos, ref S[235]), ref S[236]), (J.Yn(J.Get(pl_49, N.pos, ref S[237]), ref S[238]) + 1d))) < 0.7d)) && (Math.Abs((J.Yn(J.Get(pl_49, N.pos, ref S[242]), ref S[243]) - J.Yn(q_52, ref S[244]))) < 3d)) && (J.Gn(pl_49, N.iframes, ref S[246]) <= 0d))) { _ = J.Set(self, N.struck, ref S[247], true);
+if ((((((!J.T(J.Get(self, N.struck, ref S[221])) && !J.T(J.Get(G_47, N.peace, ref S[222]))) && (Math.Abs((d_53 - R_51)) < 0.7d)) && ((J.Yn(J.Get(pl_49, N.pos, ref S[231]), ref S[232]) - M_world.groundAt_145(J.Xn(J.Get(pl_49, N.pos, ref S[233]), ref S[234]), J.Zn(J.Get(pl_49, N.pos, ref S[235]), ref S[236]), (J.Yn(J.Get(pl_49, N.pos, ref S[237]), ref S[238]) + 1d))) < 0.7d)) && (Math.Abs((J.Yn(J.Get(pl_49, N.pos, ref S[242]), ref S[243]) - J.Yn(q_52, ref S[244]))) < 3d)) && (J.Gn(pl_49, N.iframes, ref S[246]) <= 0d))) { _ = J.Set(self, N.struck, ref S[247], true);
 _ = J.M(pl_49, N.hurt, ref S[248], q_52, G_47);
 }
 if ((R_51 > RING_R_21)) { _ = J.Set(J.Get(self, N.ring, ref S[250]), N.visible, ref S[251], false);
@@ -421,12 +421,12 @@ bool ok_103(Val p_106) => ((((!J.T((J.NN(out Val t34, J.Get(G_95, N.dune, ref S[
 Val spot_104(double minR_108, double maxR_109, double up_110) { { double k_111 = 0d;
 for (; (k_111 < 90d); k_111++) { { double a_112 = (J.N(J.C(r_101)) * 6.283d);
 double d_113 = (J.N(R_100) * (minR_108 + (J.N(J.C(r_101)) * (maxR_109 - minR_108))));
-Val p_114 = M_world.P_147(id_98, (Lib.Cos(a_112) * d_113), (Lib.Sin(a_112) * d_113), up_110);
-Val q_115 = M_world.surfaceAt_137(J.X(p_114, ref S[577]), J.Z(p_114, ref S[578]));
+Val p_114 = M_world.P_148(id_98, (Lib.Cos(a_112) * d_113), (Lib.Sin(a_112) * d_113), up_110);
+Val q_115 = M_world.surfaceAt_138(J.X(p_114, ref S[577]), J.Z(p_114, ref S[578]));
 if ((((J.T(q_115) && J.Eq(J.Get(q_115, N.id, ref S[579]), id_98)) && (Math.Abs(((J.Yn(q_115, ref S[582]) + up_110) - J.Yn(p_114, ref S[583]))) < 0.2d)) && ok_103(q_115))) { return p_114;
 }
 } } }
-return M_world.P_147(id_98, 0d, 0d, up_110);
+return M_world.P_148(id_98, 0d, 0d, up_110);
 }
 { double i_116 = 0d;
 for (; (i_116 < 8d); i_116++) { { _ = spot_104(0.2d, 0.82d, ((i_116 < 3d) ? 2.5d : 1d));

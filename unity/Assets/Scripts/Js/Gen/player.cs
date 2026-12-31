@@ -160,7 +160,7 @@ _ = J.Set(self, N.grounded, ref S[83], false);
 _ = J.M(J.Get(self, N.lastSafe, ref S[84]), N.copy, ref S[85], p_43);
 return default(Val);
 }
-public static Val Player_30_floorAt(Val self, Val x_45, Val z_46, Val y_47, Val G_48) { Val gy_49 = (Val)(Lib.Max(M_world.groundAt_144(J.N(x_45), J.N(z_46), J.N(y_47)), M_world.rampAt_156(J.N(x_45), J.N(z_46), J.N(y_47))));
+public static Val Player_30_floorAt(Val self, Val x_45, Val z_46, Val y_47, Val G_48) { Val gy_49 = (Val)(Lib.Max(M_world.groundAt_145(J.N(x_45), J.N(z_46), J.N(y_47)), M_world.rampAt_157(J.N(x_45), J.N(z_46), J.N(y_47))));
 Val on_50 = Val.Null;
 { Arr t4 = J.It(Lib.Quick_near(J.Get(G_48, N.platforms, ref S[86]), J.Get(self, N.pos, ref S[87]), J.Get(G_48, N.time, ref S[88]))); for (int it4 = 0; it4 < t4.n; it4++) { Val p_51 = t4.a[it4];
 { if (!J.T(J.Get(p_51, N.solid, ref S[89]))) { continue;
@@ -464,7 +464,7 @@ _ = J.Set(self, N.lift, ref S[698], 0d);
 _ = J.Set(p_82, N.x, ref S[701], (J.Xn(p_82, ref S[699]) + (J.Xn(v_83, ref S[700]) * J.N(dt_78))));
 _ = J.Set(p_82, N.z, ref S[704], (J.Zn(p_82, ref S[702]) + (J.Zn(v_83, ref S[703]) * J.N(dt_78))));
 _ = J.Set(p_82, N.y, ref S[707], (J.Yn(p_82, ref S[705]) + (J.Yn(v_83, ref S[706]) * J.N(dt_78))));
-{ Arr t84 = J.It(Lib.Quick_near(M_world.colliders_154, p_82, J.Get(G_81, N.time, ref S[708]))); for (int it84 = 0; it84 < t84.n; it84++) { Val c_118 = t84.a[it84];
+{ Arr t84 = J.It(Lib.Quick_near(M_world.colliders_155, p_82, J.Get(G_81, N.time, ref S[708]))); for (int it84 = 0; it84 < t84.n; it84++) { Val c_118 = t84.a[it84];
 { if ((((J.Yn(p_82, ref S[711]) > J.N(J.Get(c_118, N.top, ref S[712]))) || J.T(J.Get(c_118, N.camOnly, ref S[713]))) || (J.Yn(p_82, ref S[716]) < J.N((J.NN(out Val t86, J.Get(c_118, N.bottom, ref S[717])) ? t86 : (Val)((-1000000000d))))))) { continue;
 }
 double dx_119 = (J.Xn(p_82, ref S[718]) - J.Xn(c_118, ref S[719]));
@@ -567,15 +567,15 @@ _ = J.Set(self, N.grounded, ref S[859], false);
 _ = J.Set(self, N.standingOn, ref S[860], Val.Null);
 }
 
-_ = J.Set(self, N.wading, ref S[865], (J.T(out Val t95, J.Get(self, N.grounded, ref S[861])) ? (Val)(M_world.inWater_146(J.Xn(p_82, ref S[862]), J.Zn(p_82, ref S[863]), J.Yn(p_82, ref S[864]))) : t95));
+_ = J.Set(self, N.wading, ref S[865], (J.T(out Val t95, J.Get(self, N.grounded, ref S[861])) ? (Val)(M_world.inWater_147(J.Xn(p_82, ref S[862]), J.Zn(p_82, ref S[863]), J.Yn(p_82, ref S[864]))) : t95));
 { Val was_131 = J.Get(self, N.swimming, ref S[866]);
-Val w_132 = ((J.T(J.Get(self, N.wading, ref S[867])) && !J.T(J.Get(self, N.standingOn, ref S[868]))) ? M_world.lakeAt_145(J.Xn(p_82, ref S[869]), J.Zn(p_82, ref S[870]), false) : Val.Null);
+Val w_132 = ((J.T(J.Get(self, N.wading, ref S[867])) && !J.T(J.Get(self, N.standingOn, ref S[868]))) ? M_world.lakeAt_146(J.Xn(p_82, ref S[869]), J.Zn(p_82, ref S[870]), false) : Val.Null);
 _ = J.Set(self, N.swimming, ref S[876], (J.T(out Val t96, J.Get(self, N.grounded, ref S[871])) ? (Val)((!!J.T((J.NN(out Val t98, J.Get(self, N.standingOn, ref S[872])) ? J.Get(t98, N.swim, ref S[873]) : default(Val))) || (!!J.T(w_132) && (J.N(J.Get(w_132, N.depth, ref S[875])) > 1.1d)))) : t96));
 if ((((J.T(J.Get(self, N.swimming, ref S[877])) && !J.T(was_131)) && !J.T(wasGrounded_99)) && J.T(w_132))) { _ = M_audio.sfx_20((Val)("splash"), default(Val));
 _ = M_fx.burst_22(J.M(v3_28, N.set, ref S[878], J.X(p_82, ref S[879]), J.Y(w_132, ref S[880]), J.Z(p_82, ref S[881])), J.O(L8, 30d, 15006463d, 6d, 0.7d, 0.5d, 4d));
 }
 }
-if ((((J.T(J.Get(self, N.grounded, ref S[882])) && !J.T(J.Get(self, N.standingOn, ref S[883]))) && (J.Set(self, N.safeT, ref S[887], (J.Gn(self, N.safeT, ref S[886]) - J.N(dt_78))) <= 0d)) && (M_world.distToEdge_151(J.Xn(p_82, ref S[890]), J.Zn(p_82, ref S[891])) > 2.2d))) { _ = J.Set(self, N.safeT, ref S[892], 0.4d);
+if ((((J.T(J.Get(self, N.grounded, ref S[882])) && !J.T(J.Get(self, N.standingOn, ref S[883]))) && (J.Set(self, N.safeT, ref S[887], (J.Gn(self, N.safeT, ref S[886]) - J.N(dt_78))) <= 0d)) && (M_world.distToEdge_152(J.Xn(p_82, ref S[890]), J.Zn(p_82, ref S[891])) > 2.2d))) { _ = J.Set(self, N.safeT, ref S[892], 0.4d);
 _ = J.M(J.Get(self, N.lastSafe, ref S[893]), N.copy, ref S[894], p_82);
 }
 _ = J.Set(J.Get(J.Get(self, N.root, ref S[898]), N.rotation, ref S[899]), N.y, ref S[900], J.Get(self, N.yaw, ref S[897]));

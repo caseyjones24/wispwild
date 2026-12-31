@@ -455,7 +455,7 @@ return default(Val);
 }), J.F0((self22) => { _ = J.Set(self22, N.millSpin, ref S[222], 14d);
 if (!J.T(J.Get(J.Get(J.Get(self22, N.state, ref S[223]), N.seen, ref S[224]), N.mill, ref S[225]))) { _ = J.Set(J.Get(J.Get(self22, N.state, ref S[228]), N.seen, ref S[229]), N.mill, ref S[230], 1d);
 _ = M_audio.sfx_20((Val)("windmill"), default(Val));
-Val p_369 = J.Get(J.Get(M_world.world_169, N.windmill, ref S[231]), N.position, ref S[232]);
+Val p_369 = J.Get(J.Get(M_world.world_170, N.windmill, ref S[231]), N.position, ref S[232]);
 { double i_370 = 0d;
 for (; (i_370 < 10d); i_370++) { { _ = J.M(J.Get(self22, N.motes, ref S[233]), N.add, ref S[234], (Val)new Three.Vector3((J.Xn(p_369, ref S[235]) + ((Lib.Random() - 0.5d) * 7d)), ((J.Yn(p_369, ref S[236]) + 7d) + (Lib.Random() * 3d)), ((J.Zn(p_369, ref S[237]) + 4d) + ((Lib.Random() - 0.5d) * 5d))), false);
 } } }
@@ -491,9 +491,9 @@ return default(Val);
 _ = J.Set(G_203, N.waking, ref S[254], J.F0((_27) => J.M(Lib.Object_values((J.T(out Val t31, J.Get(G_203, N.showpiece, ref S[251])) ? t31 : (Val)J.O0())), N.some, ref S[252], J.F1((_28, m_371) => J.Get(m_371, N.busy, ref S[253])))));
 _ = J.Set(Lib.g_window, N.__G, ref S[255], G_203);
 _ = J.Set(Lib.g_window, N.__R, ref S[256], renderer_183);
-_ = J.Set(G_203, N.P, ref S[257], M_world.P_147_v);
-_ = J.Set(G_203, N.regionAt, ref S[258], M_world.regionAt_136_v);
-_ = J.Set(G_203, N.groundAt, ref S[259], M_world.groundAt_144_v);
+_ = J.Set(G_203, N.P, ref S[257], M_world.P_148_v);
+_ = J.Set(G_203, N.regionAt, ref S[258], M_world.regionAt_137_v);
+_ = J.Set(G_203, N.groundAt, ref S[259], M_world.groundAt_145_v);
 _ = J.Set(G_203, N.ui, ref S[260], M_ui.ui_17);
 _ = J.Set(G_203, N.save, ref S[261], J.F0((_29) => save_211()));
 ISLE_204 = J.O(L7, J.O(L8, "Emberfall", "heart", "braziers", 96d, "brazier lit", "Color returns where the fire reaches", "Take the piece of the sun from the top of the tower", J.A("all three burn", "The heart stirs", "Go to the heartstone at the center of the isle"), "Wake the heartstone at the center of the isle"), J.O(L8, "Mistmere", "heart2", "springs", 66d, "a spring wakes", "Water remembers the way", "Get the piece out of the spring, up at the top", J.A("all three run", "The lake returns", "Wade out to the heartstone in the middle"), "Wake the heartstone on the islet in the lake"), J.O(L8, "Galecrest", "heart4", "chimes", 64d, "a chime rings", "The wind carries it across the isle", "Ring the great bell, and shake the piece out of it", J.A("all three ring", "The heart stirs", "Go to the heartstone at the center of the isle"), "Wake the heartstone at the center of Galecrest"), J.O(L8, "Duskmoor", "heart5", "pyres", 68d, "a pyre burns", "The dark draws back", "Gather the lost lights before Moss does", J.A("all three burn", "The heart stirs", "Go to the heartstone in the middle of the moor"), "Wake the heartstone in the middle of Duskmoor"), J.O(L9, "Hushpeak", "heart3", 60d), J.O(L9, "Cinderglass", "heart6", 75d), J.O(L10, "Spoutfield", "heart7", 64d, "Light the three forges of Spoutfield"), J.O(L10, "Pumice Drift", "heart8", 70d, "Ring the three glass bells of Pumice Drift"), J.O(L10, "Cinder Hollow", "heart9", 64d, "Douse the three ember nests of Cinder Hollow"), J.O(L10, "Rimehollow", "heart10", 82d, "Light the three watchfires of Rimehollow"), J.O(L10, "Clockroot", "heart11", 76d, "Wind the three clocks of Clockroot"), J.O(L10, "Tidewell", "heart12", 80d, "Sound the three conch shrines of Tidewell"), J.O(L10, "Dunereach", "heart15", 86d, "Wake the three sundials of Dunereach"), J.O(L10, "Stormcrest", "heart16", 86d, "Strike the three lightning rods of Stormcrest"), J.O(L10, "Prismhold", "heart17", 86d, "Light the three prism lamps of Prismhold"), J.O(L10, "Echovale", "heart18", 86d, "Light the three echo lamps of Echovale"), J.O(L10, "Capwood", "heart19", 86d, "Light the three glowcaps of Capwood"), J.O(L10, "Bubblemere", "heart20", 86d, "Light the three pearl lamps of Bubblemere"), J.O(L10, "Teeterfall", "heart21", 86d, "Light the three brass lamps of Teeterfall"), J.O(L10, "Tumbledown", "heart22", 90d, "Ring the three gongs of Tumbledown"), J.O(L10, "Ringwold", "heart23", 90d, "Light the three beacons of Ringwold"), J.O(L10, "Yearwood", "heart24", 90d, "Light the three beacons of Yearwood"), J.O(L10, "Tinderfell", "heart25", 90d, "Light the three beacons of Tinderfell"), J.O(L10, "Weirholm", "heart26", 90d, "Light the three beacons of Weirholm"), J.O(L10, "Woolbright", "heart27", 90d, "Light the three beacons of Woolbright"), J.O(L10, "Trundlewick", "heart28", 90d, "Light the three beacons of Trundlewick"), J.O(L10, "Lodemoor", "heart29", 90d, "Light the three beacons of Lodemoor"), J.O(L10, "Slipdale", "heart30", 90d, "Light the three kilns of Slipdale"), J.O(L10, "Swaybough", "heart31", 90d, "Light the three canopy lanterns of Swaybough"), J.O(L10, "Spanfell", "heart32", 90d, "Light the three beacons of Spanfell"), J.O(L10, "Mummerfold", "heart33", 90d, "Light the three stage lanterns of Mummerfold"), J.O(L10, "Glissmere", "heart34", 90d, "Light the three frost lanterns of Glissmere"), J.O(L10, "Hollowmoon", "heart14", 86d, "Light the three moon beacons of Hollowmoon"), J.O(L10, "Bloomreach", "heart13", 84d, "Open the three sunflowers of Bloomreach"));
@@ -525,7 +525,7 @@ _ = J.Set(G_203, N.cam, ref S[280], cam_213);
 _ = J.Set(G_203, N.input, ref S[281], M_input.input_9);
 _ = J.Set(G_203, N.simmed, ref S[283], !!J.T(J.M(params_169, N.get, ref S[282], "sim")));
 camNear_217 = J.A();
-SPAWN_219 = J.O(L13, J.F0((_34) => M_world.P_147((Val)("down"), 126d, 6d, 0d)), J.F0((_35) => M_world.P_147((Val)("holl"), 0d, (-88d), 0d)), J.F0((_36) => M_world.P_147((Val)("fair"), (-30d), 52d, 0d)), J.F0((_37) => M_world.P_147((Val)("reed"), (-112d), 5d, 0d)), J.F0((_38) => M_world.P_147((Val)("wick"), 0d, 74d, 0d)), J.F0((_39) => M_world.P_147((Val)("gliss"), 0d, 40d, 0d)), J.F0((_40) => M_world.P_147((Val)("mum"), 0d, 38d, 0d)), J.F0((_41) => M_world.P_147((Val)("span"), 0d, 38d, 0d)), J.F0((_42) => M_world.P_147((Val)("sway"), 0d, 38d, 0d)), J.F0((_43) => M_world.P_147((Val)("slip"), 0d, 38d, 0d)), J.F0((_44) => M_world.P_147((Val)("lode"), 0d, 38d, 0d)), J.F0((_45) => M_world.P_147((Val)("trun"), 0d, 38d, 0d)), J.F0((_46) => M_world.P_147((Val)("wool"), 0d, 38d, 0d)), J.F0((_47) => M_world.P_147((Val)("weir"), 0d, 38d, 0d)), J.F0((_48) => M_world.P_147((Val)("tind"), 0d, 38d, 0d)), J.F0((_49) => M_world.P_147((Val)("year"), 0d, 38d, 0d)), J.F0((_50) => M_world.P_147((Val)("ring"), 0d, 38d, 0d)), J.F0((_51) => M_world.P_147((Val)("roll"), 0d, 38d, 0d)), J.F0((_52) => M_world.P_147((Val)("tee"), 0d, 38d, 0d)), J.F0((_53) => M_world.P_147((Val)("bub"), 0d, 38d, 0d)), J.F0((_54) => M_world.P_147((Val)("cap"), 0d, 38d, 0d)), J.F0((_55) => M_world.P_147((Val)("echo"), 0d, 38d, 0d)), J.F0((_56) => M_world.P_147((Val)("prism"), 0d, 38d, 0d)), J.F0((_57) => M_world.P_147((Val)("storm"), 0d, 38d, 0d)), J.F0((_58) => M_world.P_147((Val)("spire"), 0d, 7d, 0d)), J.F0((_59) => M_world.P_147((Val)("dune"), 0d, 38d, 0d)), J.F0((_60) => M_world.P_147((Val)("moon"), 0d, 22d, 0d)), J.F0((_61) => M_world.P_147((Val)("bloom"), 0d, 38d, 0d)), J.F0((_62) => M_world.P_147((Val)("sun"), 0d, 40d, 0d)), J.F0((_63) => M_world.P_147((Val)("shell"), 0d, 26d, 0d)), J.F0((_64) => M_world.P_147((Val)("home"), 3d, 8d, 0d)), J.F0((_65) => M_world.P_147((Val)("main"), 0d, 47d, 0d)), J.F0((_66) => M_world.P_147((Val)("mist"), (-38d), 0d, 0d)), J.F0((_67) => M_world.P_147((Val)("hush"), (-28d), 0d, 0d)), J.F0((_68) => M_world.P_147((Val)("arena"), 0d, 13d, 0d)), J.F0((_69) => M_world.P_147((Val)("gale"), 34d, 0d, 0d)), J.F0((_70) => M_world.P_147((Val)("dusk"), 0d, (-35d), 0d)), J.F0((_71) => M_world.P_147((Val)("cinder"), 0d, 36d, 0d)), J.F0((_72) => M_world.P_147((Val)("cspout"), 27d, 0d, 0d)), J.F0((_73) => M_world.P_147((Val)("craft"), (-38d), 0d, 0d)), J.F0((_74) => M_world.P_147((Val)("chollow"), 0d, 34d, 0d)), J.F0((_75) => M_world.P_147((Val)("rime"), 3d, 36d, 0d)), J.F0((_76) => M_world.P_147((Val)("clock"), 3d, 33d, 0d)), J.F0((_77) => M_world.P_147((Val)("tide"), 3d, 38d, 0d)));
+SPAWN_219 = J.O(L13, J.F0((_34) => M_world.P_148((Val)("down"), 126d, 6d, 0d)), J.F0((_35) => M_world.P_148((Val)("holl"), 0d, (-88d), 0d)), J.F0((_36) => M_world.P_148((Val)("fair"), (-30d), 52d, 0d)), J.F0((_37) => M_world.P_148((Val)("reed"), (-112d), 5d, 0d)), J.F0((_38) => M_world.P_148((Val)("wick"), 0d, 74d, 0d)), J.F0((_39) => M_world.P_148((Val)("gliss"), 0d, 40d, 0d)), J.F0((_40) => M_world.P_148((Val)("mum"), 0d, 38d, 0d)), J.F0((_41) => M_world.P_148((Val)("span"), 0d, 38d, 0d)), J.F0((_42) => M_world.P_148((Val)("sway"), 0d, 38d, 0d)), J.F0((_43) => M_world.P_148((Val)("slip"), 0d, 38d, 0d)), J.F0((_44) => M_world.P_148((Val)("lode"), 0d, 38d, 0d)), J.F0((_45) => M_world.P_148((Val)("trun"), 0d, 38d, 0d)), J.F0((_46) => M_world.P_148((Val)("wool"), 0d, 38d, 0d)), J.F0((_47) => M_world.P_148((Val)("weir"), 0d, 38d, 0d)), J.F0((_48) => M_world.P_148((Val)("tind"), 0d, 38d, 0d)), J.F0((_49) => M_world.P_148((Val)("year"), 0d, 38d, 0d)), J.F0((_50) => M_world.P_148((Val)("ring"), 0d, 38d, 0d)), J.F0((_51) => M_world.P_148((Val)("roll"), 0d, 38d, 0d)), J.F0((_52) => M_world.P_148((Val)("tee"), 0d, 38d, 0d)), J.F0((_53) => M_world.P_148((Val)("bub"), 0d, 38d, 0d)), J.F0((_54) => M_world.P_148((Val)("cap"), 0d, 38d, 0d)), J.F0((_55) => M_world.P_148((Val)("echo"), 0d, 38d, 0d)), J.F0((_56) => M_world.P_148((Val)("prism"), 0d, 38d, 0d)), J.F0((_57) => M_world.P_148((Val)("storm"), 0d, 38d, 0d)), J.F0((_58) => M_world.P_148((Val)("spire"), 0d, 7d, 0d)), J.F0((_59) => M_world.P_148((Val)("dune"), 0d, 38d, 0d)), J.F0((_60) => M_world.P_148((Val)("moon"), 0d, 22d, 0d)), J.F0((_61) => M_world.P_148((Val)("bloom"), 0d, 38d, 0d)), J.F0((_62) => M_world.P_148((Val)("sun"), 0d, 40d, 0d)), J.F0((_63) => M_world.P_148((Val)("shell"), 0d, 26d, 0d)), J.F0((_64) => M_world.P_148((Val)("home"), 3d, 8d, 0d)), J.F0((_65) => M_world.P_148((Val)("main"), 0d, 47d, 0d)), J.F0((_66) => M_world.P_148((Val)("mist"), (-38d), 0d, 0d)), J.F0((_67) => M_world.P_148((Val)("hush"), (-28d), 0d, 0d)), J.F0((_68) => M_world.P_148((Val)("arena"), 0d, 13d, 0d)), J.F0((_69) => M_world.P_148((Val)("gale"), 34d, 0d, 0d)), J.F0((_70) => M_world.P_148((Val)("dusk"), 0d, (-35d), 0d)), J.F0((_71) => M_world.P_148((Val)("cinder"), 0d, 36d, 0d)), J.F0((_72) => M_world.P_148((Val)("cspout"), 27d, 0d, 0d)), J.F0((_73) => M_world.P_148((Val)("craft"), (-38d), 0d, 0d)), J.F0((_74) => M_world.P_148((Val)("chollow"), 0d, 34d, 0d)), J.F0((_75) => M_world.P_148((Val)("rime"), 3d, 36d, 0d)), J.F0((_76) => M_world.P_148((Val)("clock"), 3d, 33d, 0d)), J.F0((_77) => M_world.P_148((Val)("tide"), 3d, 38d, 0d)));
 _ = J.Set(G_203, N.join, ref S[290], J.F1((_78, kind_434) => { if (!J.T(J.M(J.Get(J.Get(G_203, N.state, ref S[284]), N.wisps, ref S[285]), N.includes, ref S[286], kind_434))) { _ = J.M(J.Get(J.Get(G_203, N.state, ref S[287]), N.wisps, ref S[288]), N.push, ref S[289], kind_434);
 }
 _ = slotWisps_221();
@@ -596,12 +596,12 @@ things_304 = J.A();
 REPORT_307 = J.O(L21, 0d, quality_180, J.A(), 0d, 0d, 0d, J.A(), Val.Null);
 _ = J.Set(G_203, N.loadWorld, ref S[379], J.F2((_94, level_784, name_785) => { Val w_786 = default(Val);
 Val job_787 = default(Val);
-w_786 = M_world.worldKey_172(level_784);
-if ((J.T(J.M(params_169, N.get, ref S[366], "sim")) || (J.T(J.M(built_302, N.has, ref S[367], w_786)) && !J.T(J.M(J.Get(M_world.world_169, N.grassJobs, ref S[368]), N.some, ref S[369], J.F1((_95, j_788) => (Val)(J.Eq(J.Get(j_788, N.w, ref S[370]), w_786)))))))) { return Val.Null;
+w_786 = M_world.worldKey_173(level_784);
+if ((J.T(J.M(params_169, N.get, ref S[366], "sim")) || (J.T(J.M(built_302, N.has, ref S[367], w_786)) && !J.T(J.M(J.Get(M_world.world_170, N.grassJobs, ref S[368]), N.some, ref S[369], J.F1((_95, j_788) => (Val)(J.Eq(J.Get(j_788, N.w, ref S[370]), w_786)))))))) { return Val.Null;
 }
 job_787 = J.O(L22, false);
 _ = J.M(M_ui.ui_17, N.sail, ref S[371], name_785);
-_ = J.Set(G_203, N.covered, ref S[373], J.Set(M_world.world_169, N.hold, ref S[372], true));
+_ = J.Set(G_203, N.covered, ref S[373], J.Set(M_world.world_170, N.hold, ref S[372], true));
 _ = J.C(J.F0((_96) => Lib.Async(() => { _ = Lib.Await(Lib.New_Promise(J.F1((_97, r_792) => Lib.setTimeout(r_792, 60d))));
 Val steps_789 = worldSteps_305(w_786);
 double t00_790 = Lib.Now();
@@ -627,7 +627,7 @@ if (J.T(J.M(params_169, N.get, ref S[380], "sim"))) { return Val.Null;
 job_794 = J.O(L22, false);
 _ = J.Set(G_203, N.covered, ref S[381], true);
 _ = J.C(J.F0((_99) => Lib.Async(() => { try { _ = Lib.Await(prepareShaders_301(J.F1((_100, k_795) => J.M(M_ui.ui_17, N.sailProgress, ref S[382], (0.8d + (0.2d * J.N(k_795)))))));
-} finally { _ = J.Set(G_203, N.covered, ref S[384], J.Set(M_world.world_169, N.hold, ref S[383], false));
+} finally { _ = J.Set(G_203, N.covered, ref S[384], J.Set(M_world.world_170, N.hold, ref S[383], false));
 }
 { double i_796 = 0d;
 for (; (i_796 < 3d); i_796++) { { _ = Lib.Await(Lib.New_Promise(J.F1((_101, r_797) => Lib.requestAnimationFrame(r_797))));
@@ -734,7 +734,7 @@ double hy_399 = Lib.Sin(J.N(J.Get(cam_213, N.pitch, ref S[488])));
 double hz_400 = (Lib.Cos(J.Gn(cam_213, N.yaw, ref S[489])) * cp_395);
 double lift_401 = 0d;
 _ = J.Set(camNear_217, N.length, ref S[490], 0d);
-Val round_402 = Lib.Quick_near(M_world.colliders_154, J.Get(pl_388, N.pos, ref S[491]), J.Get(G_203, N.time, ref S[492]));
+Val round_402 = Lib.Quick_near(M_world.colliders_155, J.Get(pl_388, N.pos, ref S[491]), J.Get(G_203, N.time, ref S[492]));
 { double i_409 = 0d;
 for (; (i_409 < J.Len(round_402)); i_409++) { { Val c_410 = J.At(round_402, i_409);
 Val r_411 = J.Add(J.Add((J.NN(out Val t64, J.Get(c_410, N.cr, ref S[493])) ? t64 : J.Get(c_410, N.r, ref S[494])), (Val)(0.2d)), dist_397);
@@ -785,7 +785,7 @@ _ = J.M(camPos_214, N.set, ref S[564], (J.Xn(J.Get(cam_213, N.target, ref S[565]
 { double k_427 = 1d;
 for (; (k_427 <= 4d); k_427++) { { double u_428 = (k_427 / 4d);
 double y_429 = (J.Yn(J.Get(cam_213, N.target, ref S[572]), ref S[573]) + ((J.Yn(camPos_214, ref S[574]) - J.Yn(J.Get(cam_213, N.target, ref S[575]), ref S[576])) * u_428));
-_ = (g_425 = M_world.groundAt_144((J.Xn(J.Get(cam_213, N.target, ref S[577]), ref S[578]) + ((J.Xn(camPos_214, ref S[579]) - J.Xn(J.Get(cam_213, N.target, ref S[580]), ref S[581])) * u_428)), (J.Zn(J.Get(cam_213, N.target, ref S[582]), ref S[583]) + ((J.Zn(camPos_214, ref S[584]) - J.Zn(J.Get(cam_213, N.target, ref S[585]), ref S[586])) * u_428)), Lib.Max((y_429 + 0.8d), (g_425 + 1.5d))));
+_ = (g_425 = M_world.groundAt_145((J.Xn(J.Get(cam_213, N.target, ref S[577]), ref S[578]) + ((J.Xn(camPos_214, ref S[579]) - J.Xn(J.Get(cam_213, N.target, ref S[580]), ref S[581])) * u_428)), (J.Zn(J.Get(cam_213, N.target, ref S[582]), ref S[583]) + ((J.Zn(camPos_214, ref S[584]) - J.Zn(J.Get(cam_213, N.target, ref S[585]), ref S[586])) * u_428)), Lib.Max((y_429 + 0.8d), (g_425 + 1.5d))));
 } } }
 double need_426 = ((g_425 > (-100000000d)) ? Lib.Max(0d, ((g_425 + 1.1d) - J.Yn(camPos_214, ref S[587]))) : 0d);
 if ((snap_387 || J.Eq(J.Get(cam_213, N.hill, ref S[588]), default(Val)))) { _ = J.Set(cam_213, N.hill, ref S[589], need_426);
@@ -976,17 +976,17 @@ return default(Val);
 }
 public static Val growHome_228(bool announce_457) { Val s_458 = J.Get(G_203, N.state, ref S[886]);
 Val A_459 = J.Get(G_203, N.assets, ref S[887]);
-if ((J.T(J.Get(s_458, N.heart, ref S[888])) && !J.T(J.Get(G_203, N.pip, ref S[889])))) { _ = J.Set(G_203, N.pip, ref S[890], J.New((Val)M_entities.Keeper_89, "pip", M_world.P_147((Val)("home"), 8.5d, 11d, 0d), scene_184));
+if ((J.T(J.Get(s_458, N.heart, ref S[888])) && !J.T(J.Get(G_203, N.pip, ref S[889])))) { _ = J.Set(G_203, N.pip, ref S[890], J.New((Val)M_entities.Keeper_89, "pip", M_world.P_148((Val)("home"), 8.5d, 11d, 0d), scene_184));
 _ = J.Set(J.Get(J.Get(J.Get(G_203, N.pip, ref S[894]), N.model, ref S[895]), N.rotation, ref S[896]), N.y, ref S[897], (-2.4d));
-_ = M_world.placeProp_168(scene_184, J.Get(A_459, N.tent, ref S[898]), "home", 11d, 13.2d, 4.6d, 2.3d, 1.7d);
-_ = M_world.placeProp_168(scene_184, J.Get(A_459, N.crate_A_big, ref S[899]), "home", 6.6d, 13d, 4.6d, 0.5d, 0.9d);
-_ = M_world.placeProp_168(scene_184, J.Get(A_459, N.barrel, ref S[900]), "home", 11.4d, 9.6d, 4.6d, 0d, 0.7d);
+_ = M_world.placeProp_169(scene_184, J.Get(A_459, N.tent, ref S[898]), "home", 11d, 13.2d, 4.6d, 2.3d, 1.7d);
+_ = M_world.placeProp_169(scene_184, J.Get(A_459, N.crate_A_big, ref S[899]), "home", 6.6d, 13d, 4.6d, 0.5d, 0.9d);
+_ = M_world.placeProp_169(scene_184, J.Get(A_459, N.barrel, ref S[900]), "home", 11.4d, 9.6d, 4.6d, 0d, 0.7d);
 if (announce_457) { _ = M_fx.burst_22(J.M(J.M(J.Get(J.Get(G_203, N.pip, ref S[901]), N.pos, ref S[902]), N.clone, ref S[903]), N.setY, ref S[904], (J.Yn(J.Get(J.Get(G_203, N.pip, ref S[905]), N.pos, ref S[906]), ref S[907]) + 1d)), J.O(L6, 40d, 16767370d, 5d, 1d, 0.5d));
 }
 }
-if ((J.T(J.Get(s_458, N.heart2, ref S[908])) && !J.T(J.Get(G_203, N.cottage, ref S[909])))) { _ = J.Set(G_203, N.cottage, ref S[911], M_world.placeProp_168(scene_184, J.Get(A_459, N.building_home_B_blue, ref S[910]), "home", (-9.5d), 12.5d, 6.4d, 0.9d, 3d));
-_ = M_world.placeProp_168(scene_184, J.Get(A_459, N.building_well_blue, ref S[912]), "home", (-3d), 14d, 4.6d, 0d, 1.3d);
-_ = M_world.placeProp_168(scene_184, J.Get(A_459, N.flag_blue, ref S[913]), "home", (-13d), 8.5d, 5d, 1d, 0d);
+if ((J.T(J.Get(s_458, N.heart2, ref S[908])) && !J.T(J.Get(G_203, N.cottage, ref S[909])))) { _ = J.Set(G_203, N.cottage, ref S[911], M_world.placeProp_169(scene_184, J.Get(A_459, N.building_home_B_blue, ref S[910]), "home", (-9.5d), 12.5d, 6.4d, 0.9d, 3d));
+_ = M_world.placeProp_169(scene_184, J.Get(A_459, N.building_well_blue, ref S[912]), "home", (-3d), 14d, 4.6d, 0d, 1.3d);
+_ = M_world.placeProp_169(scene_184, J.Get(A_459, N.flag_blue, ref S[913]), "home", (-13d), 8.5d, 5d, 1d, 0d);
 }
 return default(Val);
 }
@@ -1025,12 +1025,12 @@ return default(Val);
 }));
 return default(Val);
 }
-public static Val applyLighthouse_234(bool instant_470) { _ = J.M(J.Get(J.Get(M_world.world_169, N.lampMat, ref S[968]), N.color, ref S[969]), N.set, ref S[970], 16771496d);
-_ = J.Set(J.Get(M_world.world_169, N.beams, ref S[972]), N.visible, ref S[973], true);
+public static Val applyLighthouse_234(bool instant_470) { _ = J.M(J.Get(J.Get(M_world.world_170, N.lampMat, ref S[968]), N.color, ref S[969]), N.set, ref S[970], 16771496d);
+_ = J.Set(J.Get(M_world.world_170, N.beams, ref S[972]), N.visible, ref S[973], true);
 _ = J.Set(G_203, N.lhGrow, ref S[974], (instant_470 ? 1d : 0d));
 if (!J.T(J.Get(G_203, N.lampGlow, ref S[975]))) { _ = J.Set(G_203, N.lampGlow, ref S[976], M_fx.glowSprite_24((Val)(16767370d), 16d, 0.9d));
 _ = J.M(J.Get(J.Get(G_203, N.lampGlow, ref S[977]), N.position, ref S[978]), N.set, ref S[979], 0d, 15.9d, 0d);
-_ = J.M(J.Get(M_world.world_169, N.lighthouse, ref S[980]), N.add, ref S[981], J.Get(G_203, N.lampGlow, ref S[982]));
+_ = J.M(J.Get(M_world.world_170, N.lighthouse, ref S[980]), N.add, ref S[981], J.Get(G_203, N.lampGlow, ref S[982]));
 }
 return default(Val);
 }
@@ -1217,7 +1217,7 @@ return J.O(L30, "<span class=\"btn x\">X</span> Touch the ferry stone", J.F0((_1
 }
 return Val.Null;
 }
-public static Val FERRY_POS_244() => Lib.Object_fromEntries(J.M(Lib.Object_entries(J.Get(M_world.world_169, N.docks, ref S[1333])), N.map, ref S[1334], J.F1((_173, p173_0) => { Val k_513 = J.At(p173_0, 0d);
+public static Val FERRY_POS_244() => Lib.Object_fromEntries(J.M(Lib.Object_entries(J.Get(M_world.world_170, N.docks, ref S[1333])), N.map, ref S[1334], J.F1((_173, p173_0) => { Val k_513 = J.At(p173_0, 0d);
 Val d_514 = J.At(p173_0, 1d);
 return J.A(k_513, J.M(J.M(J.M(J.Get(d_514, N.pos, ref S[1335]), N.clone, ref S[1336]), N.addScaledVector, ref S[1337], J.Get(d_514, N.@out, ref S[1338]), 3.9d), N.setY, ref S[1339], (J.Yn(J.Get(d_514, N.pos, ref S[1340]), ref S[1341]) - 0.15d))); })));
 public static Val makeFerry_245(Val at_515) { Val geo_516 = (Val)new Three.CylinderGeometry(2.6d, 1.3d, 1.1d, 9d);
@@ -1475,7 +1475,7 @@ if (J.T(h_581)) { _ = J.M(J.At(L_557, (7d + i_580)), N.set, ref S[1765], J.X(J.G
 } } }
 }
 if (J.T(J.Get(s_555, N.lighthouse, ref S[1774]))) { _ = J.Set(G_203, N.lhGrow, ref S[1776], Lib.Min(1d, ((J.NN(out Val t212, J.Get(G_203, N.lhGrow, ref S[1775])) ? J.N(t212) : 1d) + (dt_554 * 0.3d))));
-Val lp_582 = J.Get(J.Get(M_world.world_169, N.lighthouse, ref S[1777]), N.position, ref S[1778]);
+Val lp_582 = J.Get(J.Get(M_world.world_170, N.lighthouse, ref S[1777]), N.position, ref S[1778]);
 _ = J.M(J.At(L_557, 5d), N.set, ref S[1779], J.X(lp_582, ref S[1780]), J.Y(lp_582, ref S[1781]), J.Z(lp_582, ref S[1782]), (J.N(J.Get(J.Get(G_203, N.road, ref S[1783]), N.reach, ref S[1784])) * J.Gn(G_203, N.lhGrow, ref S[1785])));
 }
 if (!J.Eq(J.Get(J.Get(G_203, N.opening, ref S[1786]), N.day, ref S[1787]), Val.Null)) { { double i_583 = 1d;
@@ -1507,7 +1507,7 @@ _ = J.Set(J.Get(M_shaders.U_3, N.uGlobal, ref S[1850]), N.value, ref S[1851], 0d
 if (((J.T(J.Get(s_555, N.heart3, ref S[1852])) && !J.T(J.Get(G_203, N.cut, ref S[1853]))) && J.Eq(J.Get(J.Get(G_203, N.opening, ref S[1854]), N.day, ref S[1855]), Val.Null))) { _ = J.Set(J.Get(M_shaders.U_3, N.uGlobal, ref S[1857]), N.value, ref S[1858], (night_563 ? 0d : 1d));
 }
 Val want_564 = Lib.Math_maxN(J.A0().AddAll(J.M(J.M(G_203, N.hearts, ref S[1859]), N.map, ref S[1860], cover_562)).Add(J.Get(J.Get(M_shaders.U_3, N.uGlobal, ref S[1861]), N.value, ref S[1862])));
-if (J.T(J.Get(s_555, N.lighthouse, ref S[1863]))) { _ = (want_564 = (Val)(Lib.Max(J.N(want_564), (0.7d * (1d - sm_561(22d, (Val)(48d), Lib.Hypot((J.Xn(J.Get(pl_556, N.pos, ref S[1864]), ref S[1865]) - J.Xn(J.Get(J.Get(M_world.world_169, N.lighthouse, ref S[1866]), N.position, ref S[1867]), ref S[1868])), (J.Zn(J.Get(pl_556, N.pos, ref S[1869]), ref S[1870]) - J.Zn(J.Get(J.Get(M_world.world_169, N.lighthouse, ref S[1871]), N.position, ref S[1872]), ref S[1873])))))))));
+if (J.T(J.Get(s_555, N.lighthouse, ref S[1863]))) { _ = (want_564 = (Val)(Lib.Max(J.N(want_564), (0.7d * (1d - sm_561(22d, (Val)(48d), Lib.Hypot((J.Xn(J.Get(pl_556, N.pos, ref S[1864]), ref S[1865]) - J.Xn(J.Get(J.Get(M_world.world_170, N.lighthouse, ref S[1866]), N.position, ref S[1867]), ref S[1868])), (J.Zn(J.Get(pl_556, N.pos, ref S[1869]), ref S[1870]) - J.Zn(J.Get(J.Get(M_world.world_170, N.lighthouse, ref S[1871]), N.position, ref S[1872]), ref S[1873])))))))));
 }
 if (!J.Eq(J.Get(J.Get(G_203, N.opening, ref S[1874]), N.day, ref S[1875]), Val.Null)) { _ = (want_564 = J.Set(G_203, N.warm, ref S[1878], J.Get(J.Get(G_203, N.opening, ref S[1876]), N.day, ref S[1877])));
 _ = J.Set(J.Get(G_203, N.opening, ref S[1880]), N.was, ref S[1881], true);
@@ -1518,7 +1518,7 @@ _ = J.Set(skyWarm_192, N.value, ref S[1886], k_565);
 _ = M_audio.setAwake_12(((J.N(k_565) > 0.5d) ? 1d : 0d));
 if ((((J.T(J.At(J.Get(s_555, N.springs, ref S[1887]), 0d)) && J.T(J.At(J.Get(s_555, N.springs, ref S[1888]), 1d))) && J.T(J.At(J.Get(s_555, N.springs, ref S[1889]), 2d))) && J.Lt(J.Get(M_world.LAKE_86, N.level, ref S[1892]), J.Get(M_world.LAKE_86, N.full, ref S[1893])))) { _ = J.Set(M_world.LAKE_86, N.level, ref S[1896], Lib.Min(J.N(J.Get(M_world.LAKE_86, N.full, ref S[1894])), J.N(J.Add(J.Get(M_world.LAKE_86, N.level, ref S[1895]), (Val)((dt_554 * 1.3d))))));
 }
-_ = J.Set(M_world.world_169, N.beamLock, ref S[1900], (J.T(out Val t224, (J.T(out Val t225, J.Get(s_555, N.heart, ref S[1897])) ? J.Get(s_555, N.lighthouse, ref S[1898]) : t225)) ? (Val)(!J.T(J.Get(s_555, N.heart2, ref S[1899]))) : t224));
+_ = J.Set(M_world.world_170, N.beamLock, ref S[1900], (J.T(out Val t224, (J.T(out Val t225, J.Get(s_555, N.heart, ref S[1897])) ? J.Get(s_555, N.lighthouse, ref S[1898]) : t225)) ? (Val)(!J.T(J.Get(s_555, N.heart2, ref S[1899]))) : t224));
 _ = J.Set(G_203, N.dark, ref S[1909], J.Add(J.Get(G_203, N.dark, ref S[1901]), (Val)((((((J.Eq(J.Get(G_203, N.region, ref S[1902]), (Val)("dusk")) && !J.T(J.Get(s_555, N.heart5, ref S[1903]))) || J.T(J.Get(J.Get(G_203, N.hush, ref S[1904]), N.night, ref S[1905]))) ? 1d : J.Gn(J.Get(G_203, N.loss, ref S[1906]), N.gloom, ref S[1907])) - J.N(J.Get(G_203, N.dark, ref S[1908]))) * Lib.Min(1d, (dt_554 * 0.9d))))));
 Val dk_566 = J.Get(G_203, N.dark, ref S[1910]);
 _ = J.Set(skyDim_193, N.value, ref S[1911], (1d - (0.82d * J.N(dk_566))));
@@ -1548,8 +1548,8 @@ double b_597 = J.N(J.M(c_595, N.dot, ref S[1967], u_594));
 _ = J.M(J.M(c_595, N.addScaledVector, ref S[1968], r_593, ((Lib.Round((a_596 / tx_592)) * tx_592) - a_596)), N.addScaledVector, ref S[1969], u_594, ((Lib.Round((b_597 / tx_592)) * tx_592) - b_597));
 _ = J.M(J.M(J.Get(sun_188, N.position, ref S[1970]), N.copy, ref S[1971], c_595), N.addScaledVector, ref S[1972], sunDir_186, 90d);
 }
-if ((J.T(J.Get(M_world.world_169, N.windmill, ref S[1973])) && (J.Gn(G_203, N.millSpin, ref S[1975]) > 0.05d))) { _ = J.Set(G_203, N.millSpin, ref S[1977], (J.Gn(G_203, N.millSpin, ref S[1976]) * Lib.Max(0d, (1d - (dt_554 * 0.25d)))));
-{ Arr t232 = J.It(J.Get(J.Get(J.Get(M_world.world_169, N.windmill, ref S[1978]), N.userData, ref S[1979]), N.blades, ref S[1980])); for (int it232 = 0; it232 < t232.n; it232++) { Val b_598 = t232.a[it232];
+if ((J.T(J.Get(M_world.world_170, N.windmill, ref S[1973])) && (J.Gn(G_203, N.millSpin, ref S[1975]) > 0.05d))) { _ = J.Set(G_203, N.millSpin, ref S[1977], (J.Gn(G_203, N.millSpin, ref S[1976]) * Lib.Max(0d, (1d - (dt_554 * 0.25d)))));
+{ Arr t232 = J.It(J.Get(J.Get(J.Get(M_world.world_170, N.windmill, ref S[1978]), N.userData, ref S[1979]), N.blades, ref S[1980])); for (int it232 = 0; it232 < t232.n; it232++) { Val b_598 = t232.a[it232];
 { _ = J.Set(J.Tmp(out Val t233, J.Get(b_598, N.rotation, ref S[1981])), N.z, ref S[1984], (J.Zn(t233, ref S[1982]) + (J.Gn(G_203, N.millSpin, ref S[1983]) * dt_554)));
 } } }
 }
@@ -1653,10 +1653,10 @@ _ = respawn_220((J.Gn(pl_600, N.hp, ref S[2201]) <= 0d));
 } else if (((J.Gn(pl_600, N.hp, ref S[2203]) <= 0d) && !J.T(J.M(J.Get(G_203, N.lands, ref S[2204]), N.lunch, ref S[2205])))) { _ = respawn_220(true);
 }
 
-_ = J.Set(G_203, N.region, ref S[2213], (J.T(out Val t254, M_world.regionAt_136(J.Xn(J.Get(pl_600, N.pos, ref S[2206]), ref S[2207]), J.Zn(J.Get(pl_600, N.pos, ref S[2208]), ref S[2209]), J.Y(J.Get(pl_600, N.pos, ref S[2210]), ref S[2211]))) ? t254 : J.Get(G_203, N.region, ref S[2212])));
+_ = J.Set(G_203, N.region, ref S[2213], (J.T(out Val t254, M_world.regionAt_137(J.Xn(J.Get(pl_600, N.pos, ref S[2206]), ref S[2207]), J.Zn(J.Get(pl_600, N.pos, ref S[2208]), ref S[2209]), J.Y(J.Get(pl_600, N.pos, ref S[2210]), ref S[2211]))) ? t254 : J.Get(G_203, N.region, ref S[2212])));
 if ((((!J.T(J.Get(G_203, N.ferry, ref S[2214])) && !J.T(J.Get(J.Get(G_203, N.voyage, ref S[2215]), N.travel, ref S[2216]))) && !J.T(J.Get(J.Get(G_203, N.opening, ref S[2217]), N.playing, ref S[2218]))) && !J.Eq(M_levels.levelFor_14(J.Get(G_203, N.region, ref S[2219])), J.Get(G_203, N.level, ref S[2220])))) { _ = enterLevel_246(M_levels.levelFor_14(J.Get(G_203, N.region, ref S[2221])));
 }
-if (((((((J.T(J.Get(pl_600, N.grounded, ref S[2222])) && !J.T(J.Get(pl_600, N.standingOn, ref S[2223]))) && !J.T(J.Get(G_203, N.ferry, ref S[2224]))) && !J.Eq(J.Get(G_203, N.region, ref S[2225]), J.Get(s_601, N.checkpoint, ref S[2226]))) && J.T(J.GetK(SPAWN_219, J.Get(G_203, N.region, ref S[2227])))) && !J.T(J.Get(J.Get(G_203, N.opening, ref S[2228]), N.playing, ref S[2229]))) && J.T(M_world.regionAt_136(J.Xn(J.Get(pl_600, N.pos, ref S[2230]), ref S[2231]), J.Zn(J.Get(pl_600, N.pos, ref S[2232]), ref S[2233]), J.Y(J.Get(pl_600, N.pos, ref S[2234]), ref S[2235]))))) { _ = J.Set(s_601, N.checkpoint, ref S[2237], J.Get(G_203, N.region, ref S[2236]));
+if (((((((J.T(J.Get(pl_600, N.grounded, ref S[2222])) && !J.T(J.Get(pl_600, N.standingOn, ref S[2223]))) && !J.T(J.Get(G_203, N.ferry, ref S[2224]))) && !J.Eq(J.Get(G_203, N.region, ref S[2225]), J.Get(s_601, N.checkpoint, ref S[2226]))) && J.T(J.GetK(SPAWN_219, J.Get(G_203, N.region, ref S[2227])))) && !J.T(J.Get(J.Get(G_203, N.opening, ref S[2228]), N.playing, ref S[2229]))) && J.T(M_world.regionAt_137(J.Xn(J.Get(pl_600, N.pos, ref S[2230]), ref S[2231]), J.Zn(J.Get(pl_600, N.pos, ref S[2232]), ref S[2233]), J.Y(J.Get(pl_600, N.pos, ref S[2234]), ref S[2235]))))) { _ = J.Set(s_601, N.checkpoint, ref S[2237], J.Get(G_203, N.region, ref S[2236]));
 _ = queueSave_210();
 }
 if (((((J.Eq(J.Get(G_203, N.region, ref S[2238]), (Val)("dusk")) && !J.T(J.Get(s_601, N.heart5, ref S[2239]))) && !J.T(J.Get(G_203, N.cut, ref S[2240]))) && !J.T(J.Get(G_203, N.ferry, ref S[2241]))) && !J.T(J.M(M_ui.ui_17, N.dialogueActive, ref S[2242])))) { Val wh_606 = J.At(J.Get(J.Get(G_203, N.spells, ref S[2243]), N.whirls, ref S[2244]), 0d);
@@ -1758,7 +1758,7 @@ _ = updateRoads_242(dt_599);
 if (J.T(J.Get(G_203, N.pip, ref S[2393]))) { _ = J.M(J.Get(G_203, N.pip, ref S[2394]), N.update, ref S[2395], dt_599, G_203);
 }
 _ = J.M(J.Get(G_203, N.spells, ref S[2396]), N.update, ref S[2397], dt_599);
-_ = M_world.updateWorld_178(dt_599, J.N(J.Get(G_203, N.time, ref S[2398])), J.Get(pl_600, N.pos, ref S[2399]));
+_ = M_world.updateWorld_179(dt_599, J.N(J.Get(G_203, N.time, ref S[2398])), J.Get(pl_600, N.pos, ref S[2399]));
 if (J.T(J.Get(G_203, N.blossom, ref S[2400]))) { _ = J.Set(J.Tmp(out Val t273, J.Get(J.Get(G_203, N.blossom, ref S[2401]), N.rotation, ref S[2402])), N.y, ref S[2404], (J.Yn(t273, ref S[2403]) + dt_599));
 _ = J.Set(J.Get(J.Get(G_203, N.blossom, ref S[2409]), N.position, ref S[2410]), N.y, ref S[2411], (J.Gn(G_203, N.blossomY, ref S[2407]) + (Lib.Sin((J.N(J.Get(G_203, N.time, ref S[2408])) * 2d)) * 0.2d)));
 }
@@ -1858,7 +1858,7 @@ return default(Val);
 }
 public static Val goHome_276() { if ((!J.T(J.Get(J.Get(G_203, N.state, ref S[2589]), N.sunEnd, ref S[2590])) || J.T(J.Get(G_203, N.orrin, ref S[2591])))) { return default(Val);
 }
-_ = J.Set(G_203, N.orrin, ref S[2592], J.New((Val)M_entities.Keeper_89, "orrin", M_world.P_147((Val)("home"), (-4.6d), 1.6d, 0d), scene_184));
+_ = J.Set(G_203, N.orrin, ref S[2592], J.New((Val)M_entities.Keeper_89, "orrin", M_world.P_148((Val)("home"), (-4.6d), 1.6d, 0d), scene_184));
 _ = J.Set(J.Get(J.Get(J.Get(G_203, N.orrin, ref S[2596]), N.model, ref S[2597]), N.userData, ref S[2598]), N.level, ref S[2599], "home");
 _ = M_levels.placeNew_13(J.Get(J.Get(G_203, N.orrin, ref S[2600]), N.model, ref S[2601]));
 return default(Val);
@@ -1976,13 +1976,13 @@ p_690 = J.Get(J.Get(G_203, N.player, ref S[2715]), N.pos, ref S[2716]);
 double a_691 = ((J.Gn(J.Get(G_203, N.player, ref S[2717]), N.yaw, ref S[2718]) + 0.25d) + (Lib.Sin((J.N(t_689) * 0.13d)) * 0.55d));
 double R_692 = (5.4d + (Lib.Sin((J.N(t_689) * 0.09d)) * 0.5d));
 pos_693 = (Val)new Three.Vector3((J.Xn(p_690, ref S[2719]) + (Lib.Sin(a_691) * R_692)), 0d, (J.Zn(p_690, ref S[2720]) + (Lib.Cos(a_691) * R_692)));
-round_694 = Lib.Quick_near(M_world.colliders_154, p_690, t_689);
+round_694 = Lib.Quick_near(M_world.colliders_155, p_690, t_689);
 bool clear_695(double h_700) { { double i_701 = 1d;
 for (; (i_701 <= 14d); i_701++) { { double f_702 = (i_701 / 14d);
 double x_703 = (J.Xn(p_690, ref S[2721]) + ((J.Xn(pos_693, ref S[2722]) - J.Xn(p_690, ref S[2723])) * f_702));
 double z_704 = (J.Zn(p_690, ref S[2724]) + ((J.Zn(pos_693, ref S[2725]) - J.Zn(p_690, ref S[2726])) * f_702));
 double y_705 = ((J.Yn(p_690, ref S[2727]) + 1.4d) + ((h_700 - 1.4d) * f_702));
-if ((y_705 < (M_world.groundAt_144(x_703, z_704, (y_705 + 2d)) + 0.4d))) { return false;
+if ((y_705 < (M_world.groundAt_145(x_703, z_704, (y_705 + 2d)) + 0.4d))) { return false;
 }
 { Arr t302 = J.It(Lib.Quick_near(J.Get(G_203, N.platforms, ref S[2728]), p_690, t_689)); for (int it302 = 0; it302 < t302.n; it302++) { Val q_706 = t302.a[it302];
 { if ((((J.T(J.Get(q_706, N.solid, ref S[2729])) && (J.N(J.Get(q_706, N.bottom, ref S[2732])) > (J.Yn(p_690, ref S[2733]) + 1.6d))) && (y_705 > (J.N(J.Get(q_706, N.bottom, ref S[2735])) - 0.7d))) && ((Math.Pow((x_703 - J.Xn(q_706, ref S[2739])), 2d) + Math.Pow((z_704 - J.Zn(q_706, ref S[2740])), 2d)) < Math.Pow((J.Gn(q_706, N.r, ref S[2741]) + 0.7d), 2d)))) { return false;
@@ -2000,7 +2000,7 @@ double h_696 = 1.7d;
 while (((h_696 < 16d) && !clear_695(h_696))) { _ = (h_696 += ((h_696 < 5d) ? 0.8d : 1.5d));
 }
 _ = J.Set(TITLE_285, N.h, ref S[2756], (J.Same(J.Get(TITLE_285, N.h, ref S[2752]), Val.Null) ? (Val)(h_696) : J.Add(J.Get(TITLE_285, N.h, ref S[2753]), (Val)(((h_696 - J.N(J.Get(TITLE_285, N.h, ref S[2754]))) * Lib.Min(1d, ((J.T(out double t307, J.Gn(G_203, N.dtLast, ref S[2755])) ? t307 : 0.016d) * 1.2d)))))));
-_ = J.Set(pos_693, N.y, ref S[2762], Lib.Max(J.N(J.Add(J.Y(p_690, ref S[2757]), J.Get(TITLE_285, N.h, ref S[2758]))), (M_world.groundAt_144(J.Xn(pos_693, ref S[2759]), J.Zn(pos_693, ref S[2760]), (J.Yn(p_690, ref S[2761]) + 20d)) + 1.1d)));
+_ = J.Set(pos_693, N.y, ref S[2762], Lib.Max(J.N(J.Add(J.Y(p_690, ref S[2757]), J.Get(TITLE_285, N.h, ref S[2758]))), (M_world.groundAt_145(J.Xn(pos_693, ref S[2759]), J.Zn(pos_693, ref S[2760]), (J.Yn(p_690, ref S[2761]) + 20d)) + 1.1d)));
 double fx_697 = (-Lib.Sin(a_691));
 double fz_698 = (-Lib.Cos(a_691));
 Val at_699 = (Val)new Three.Vector3((J.Xn(p_690, ref S[2763]) + (fz_698 * 1.75d)), (J.Yn(p_690, ref S[2764]) + 1.15d), (J.Zn(p_690, ref S[2765]) - (fx_697 * 1.75d)));
@@ -2117,7 +2117,7 @@ return default(Val);
 public static Val startPlay_299() { Val old_737 = default(Val);
 _ = playOn_300();
 Val s_735 = J.Get(G_203, N.state, ref S[2865]);
-Val want_736 = (J.T(out Val t319, J.M(params_169, N.get, ref S[2866], "intro")) ? t319 : (Val)(((!J.T(J.M(params_169, N.get, ref S[2867], "autostart")) && !J.T(J.Get(J.Get(J.Get(s_735, N.road, ref S[2868]), N.said, ref S[2869]), N.dawn, ref S[2870]))) && J.Eq(M_world.worldKey_172(M_levels.levelFor_14(J.Get(G_203, N.region, ref S[2871]))), (Val)("wisp")))));
+Val want_736 = (J.T(out Val t319, J.M(params_169, N.get, ref S[2866], "intro")) ? t319 : (Val)(((!J.T(J.M(params_169, N.get, ref S[2867], "autostart")) && !J.T(J.Get(J.Get(J.Get(s_735, N.road, ref S[2868]), N.said, ref S[2869]), N.dawn, ref S[2870]))) && J.Eq(M_world.worldKey_173(M_levels.levelFor_14(J.Get(G_203, N.region, ref S[2871]))), (Val)("wisp")))));
 if (!J.T(want_736)) { return default(Val);
 }
 old_737 = (J.T(out Val t321, (Val)((J.Len(J.Get(s_735, N.wisps, ref S[2873])) > 0d))) ? t321 : J.Get(s_735, N.heart, ref S[2874]));
@@ -2223,10 +2223,10 @@ Val w_746 = default(Val);
 Val list_747 = default(Val);
 seen_744 = Lib.New_Map();
 Val waiting_745 = Lib.New_Set();
-w_746 = M_world.worldKey_172(J.Get(G_203, N.level, ref S[3060]));
+w_746 = M_world.worldKey_173(J.Get(G_203, N.level, ref S[3060]));
 { Arr t322 = J.It(J.Get(scene_184, N.children, ref S[3061])); for (int it322 = 0; it322 < t322.n; it322++) { Val root_751 = t322.a[it322];
 { Val lv_752 = J.Get(J.Get(root_751, N.userData, ref S[3062]), N.levels, ref S[3063]);
-if ((J.T((J.NN(out Val t323, lv_752) ? (Val)(J.Len(t323)) : default(Val))) && !J.T(J.M(lv_752, N.some, ref S[3064], J.F1((_275, l_753) => (Val)(J.Eq(M_world.worldKey_172(l_753), w_746))))))) { continue;
+if ((J.T((J.NN(out Val t323, lv_752) ? (Val)(J.Len(t323)) : default(Val))) && !J.T(J.M(lv_752, N.some, ref S[3064], J.F1((_275, l_753) => (Val)(J.Eq(M_world.worldKey_173(l_753), w_746))))))) { continue;
 }
 _ = J.M(root_751, N.traverse, ref S[3065], J.F1((_276, o_754) => { if ((!(((J.T(J.Get(o_754, N.isMesh, ref S[3066])) || J.T(J.Get(o_754, N.isPoints, ref S[3067]))) || J.T(J.Get(o_754, N.isLine, ref S[3068]))) || J.T(J.Get(o_754, N.isSprite, ref S[3069]))) || !J.T(J.Get(o_754, N.material, ref S[3070])))) { return default(Val);
 }
@@ -2261,12 +2261,12 @@ _ = Lib.Await(Lib.New_Promise(J.F1((_279, r_760) => Lib.setTimeout(r_760, 30d)))
 }
 return default(Val);
 });
-public static Val worldSteps_305(Val w_761) { Val steps_762 = J.M(M_world.groundJobs_173(w_761), N.map, ref S[3099], J.F1((_281, q_763) => J.F0((_282) => M_world.makeGround_174(q_763))));
+public static Val worldSteps_305(Val w_761) { Val steps_762 = J.M(M_world.groundJobs_174(w_761), N.map, ref S[3099], J.F1((_281, q_763) => J.F0((_282) => M_world.makeGround_175(q_763))));
 if (!J.T(J.M(begun_303, N.has, ref S[3100], w_761))) { Val take_766 = default(Val);
 _ = J.M(begun_303, N.add, ref S[3101], w_761);
 Val roots_764 = default(Val);
 Val left_765 = J.M(things_304, N.filter, ref S[3102], J.F1((_283, o_767) => { Val lv_768 = J.Get(J.Get(o_767, N.userData, ref S[3103]), N.levels, ref S[3104]);
-return (J.T(out Val t327, (Val)(!J.T((J.NN(out Val t328, lv_768) ? (Val)(J.Len(t328)) : default(Val))))) ? t327 : J.M(lv_768, N.some, ref S[3105], J.F1((_284, l_769) => (Val)(J.Eq(M_world.worldKey_172(l_769), w_761)))));
+return (J.T(out Val t327, (Val)(!J.T((J.NN(out Val t328, lv_768) ? (Val)(J.Len(t328)) : default(Val))))) ? t327 : J.M(lv_768, N.some, ref S[3105], J.F1((_284, l_769) => (Val)(J.Eq(M_world.worldKey_173(l_769), w_761)))));
 }));
 take_766 = Lib.New_Set(left_765);
 _ = (things_304 = J.M(things_304, N.filter, ref S[3106], J.F1((_285, o_770) => (Val)(!J.T(J.M(take_766, N.has, ref S[3107], o_770))))));
@@ -2274,25 +2274,25 @@ _ = (roots_764 = J.M(left_765, N.filter, ref S[3108], J.F1((_286, o_771) => (Val
 { double i_772 = 0d;
 for (; (i_772 < J.Len(roots_764)); _ = (i_772 += 60d)) { { Val part_773 = default(Val);
 part_773 = J.M(roots_764, N.slice, ref S[3110], i_772, (i_772 + 60d));
-_ = J.M(steps_762, N.push, ref S[3111], J.F0((_287) => M_soften.soften_27(part_773, quality_180, J.F1((_288, o_774) => M_world.levelAt_135(J.N(J.At(J.Get(J.Get(o_774, N.matrixWorld, ref S[3112]), N.elements, ref S[3113]), 12d)), J.N(J.At(J.Get(J.Get(o_774, N.matrixWorld, ref S[3114]), N.elements, ref S[3115]), 14d)), 25d)))));
+_ = J.M(steps_762, N.push, ref S[3111], J.F0((_287) => M_soften.soften_27(part_773, quality_180, J.F1((_288, o_774) => M_world.levelAt_136(J.N(J.At(J.Get(J.Get(o_774, N.matrixWorld, ref S[3112]), N.elements, ref S[3113]), 12d)), J.N(J.At(J.Get(J.Get(o_774, N.matrixWorld, ref S[3114]), N.elements, ref S[3115]), 14d)), 25d)))));
 } } }
 _ = J.M(steps_762, N.push, ref S[3116], J.F0((_289) => { _ = M_dress.dress_47(G_203, scene_184, quality_180, w_761, J.M(J.Get(scene_184, N.children, ref S[3117]), N.filter, ref S[3118], J.F1((_290, o_775) => { Val lv_776 = J.Get(J.Get(o_775, N.userData, ref S[3119]), N.levels, ref S[3120]);
-return (J.T(out Val t329, (Val)(!J.T((J.NN(out Val t330, lv_776) ? (Val)(J.Len(t330)) : default(Val))))) ? t329 : J.M(lv_776, N.some, ref S[3121], J.F1((_291, l_777) => (Val)(J.Eq(M_world.worldKey_172(l_777), w_761)))));
+return (J.T(out Val t329, (Val)(!J.T((J.NN(out Val t330, lv_776) ? (Val)(J.Len(t330)) : default(Val))))) ? t329 : J.M(lv_776, N.some, ref S[3121], J.F1((_291, l_777) => (Val)(J.Eq(M_world.worldKey_173(l_777), w_761)))));
 })));
 if ((J.T((J.NN(out Val t331, J.GetK(G_203, w_761)) ? J.Get(t331, N.cols, ref S[3122]) : default(Val))) && J.Eq(w_761, (Val)("lode")))) { _ = J.Set(J.Get(G_203, N.lode, ref S[3124]), N.cols, ref S[3125], Val.Null);
 }
 return default(Val);
 }));
 }
-{ Arr t333 = J.It(J.Get(M_world.world_169, N.grassJobs, ref S[3126])); for (int it333 = 0; it333 < t333.n; it333++) { Val j_778 = t333.a[it333];
-{ if (J.Eq(J.Get(j_778, N.w, ref S[3127]), w_761)) { _ = J.M(steps_762, N.push, ref S[3128], J.F0((_292) => (Val)(M_world.growOne_175(w_761))));
+{ Arr t333 = J.It(J.Get(M_world.world_170, N.grassJobs, ref S[3126])); for (int it333 = 0; it333 < t333.n; it333++) { Val j_778 = t333.a[it333];
+{ if (J.Eq(J.Get(j_778, N.w, ref S[3127]), w_761)) { _ = J.M(steps_762, N.push, ref S[3128], J.F0((_292) => (Val)(M_world.growOne_176(w_761))));
 }
 } } }
 return steps_762;
 }
 public static Val needWorld_306(Val level_779) { Val w_780 = default(Val);
-w_780 = M_world.worldKey_172(level_779);
-if ((!J.T(J.M(built_302, N.has, ref S[3129], w_780)) || J.T(J.M(J.Get(M_world.world_169, N.grassJobs, ref S[3130]), N.some, ref S[3131], J.F1((_294, j_781) => (Val)(J.Eq(J.Get(j_781, N.w, ref S[3132]), w_780))))))) { { Arr t334 = J.It(worldSteps_305(w_780)); for (int it334 = 0; it334 < t334.n; it334++) { Val s_782 = t334.a[it334];
+w_780 = M_world.worldKey_173(level_779);
+if ((!J.T(J.M(built_302, N.has, ref S[3129], w_780)) || J.T(J.M(J.Get(M_world.world_170, N.grassJobs, ref S[3130]), N.some, ref S[3131], J.F1((_294, j_781) => (Val)(J.Eq(J.Get(j_781, N.w, ref S[3132]), w_780))))))) { { Arr t334 = J.It(worldSteps_305(w_780)); for (int it334 = 0; it334 < t334.n; it334++) { Val s_782 = t334.a[it334];
 { _ = J.C(s_782);
 } } }
 _ = J.M(built_302, N.add, ref S[3133], w_780);
@@ -2389,7 +2389,7 @@ if (J.T(J.M(params_169, N.get, ref S[3213], "awake"))) { _ = Lib.Object_assign(J
 _ = M_fx.initFx_16(scene_184);
 _ = M_fx.setFxScale_17((J.N(Lib.g_innerHeight) * J.N(J.M(renderer_183, N.getPixelRatio, ref S[3215]))));
 _ = Lib.Await(step_799(0.62d, "Raising the isles…"));
-_ = M_world.buildWorld_177(scene_184, assets_807, quality_180);
+_ = M_world.buildWorld_178(scene_184, assets_807, quality_180);
 _ = Lib.Await(step_799(0.68d, "Waking the creatures…"));
 _ = J.Set(G_203, N.player, ref S[3216], J.New((Val)M_player.Player_30, mage_804));
 _ = J.M(scene_184, N.add, ref S[3217], J.Get(J.Get(G_203, N.player, ref S[3218]), N.root, ref S[3219]));
@@ -2499,7 +2499,7 @@ _ = J.Set(J.Get(g_848, N.obj, ref S[3501]), N.visible, ref S[3502], false);
 } } }
 }
 } } }
-_ = makeFerry_245((J.T(J.GetK(J.Get(M_world.world_169, N.docks, ref S[3503]), J.Get(s_808, N.checkpoint, ref S[3504]))) ? J.Get(s_808, N.checkpoint, ref S[3505]) : (Val)((J.Eq(J.Get(s_808, N.checkpoint, ref S[3506]), (Val)("arena")) ? "hush" : "home"))));
+_ = makeFerry_245((J.T(J.GetK(J.Get(M_world.world_170, N.docks, ref S[3503]), J.Get(s_808, N.checkpoint, ref S[3504]))) ? J.Get(s_808, N.checkpoint, ref S[3505]) : (Val)((J.Eq(J.Get(s_808, N.checkpoint, ref S[3506]), (Val)("arena")) ? "hush" : "home"))));
 _ = J.Set(G_203, N.region, ref S[3508], J.Get(s_808, N.checkpoint, ref S[3507]));
 _ = J.Set(s_808, N.up, ref S[3510], (J.T(out Val t364, J.Get(s_808, N.up, ref S[3509])) ? t364 : (Val)J.O0()));
 if (J.T(J.M(params_169, N.get, ref S[3511], "up"))) { { Arr t365 = J.It(UPGRADES_225); for (int it365 = 0; it365 < t365.n; it365++) { Val u_849 = t365.a[it365];
@@ -2665,7 +2665,7 @@ _ = J.Set(J.Get(J.Get(G_203, N.hush, ref S[3803]), N.obj, ref S[3804]), N.visibl
 if (J.T(J.Get(s_808, N.lighthouse, ref S[3812]))) { _ = applyLighthouse_234(true);
 }
 if (!J.T(J.Get(s_808, N.crown, ref S[3813]))) { Val b_856 = (Val)new Three.Mesh((Val)new Three.OctahedronGeometry(0.55d, 0d), (Val)new Three.MeshBasicMaterial(J.O(L60, 16752324d)));
-_ = J.M(J.Get(b_856, N.position, ref S[3814]), N.copy, ref S[3815], M_world.P_147((Val)("crown"), 0d, 0d, 1.6d));
+_ = J.M(J.Get(b_856, N.position, ref S[3814]), N.copy, ref S[3815], M_world.P_148((Val)("crown"), 0d, 0d, 1.6d));
 _ = J.M(b_856, N.add, ref S[3816], M_fx.glowSprite_24((Val)(16743088d), 5d, 0.8d));
 _ = J.M(scene_184, N.add, ref S[3817], b_856);
 _ = J.Set(G_203, N.blossom, ref S[3818], b_856);
@@ -2689,11 +2689,11 @@ _ = J.Set(J.Get(J.Get(J.Get(G_203, N.player, ref S[3847]), N.root, ref S[3848]),
 _ = J.Set(J.Get(J.Get(J.Get(G_203, N.ferryStone, ref S[3854]), N.mesh, ref S[3855]), N.userData, ref S[3856]), N.global, ref S[3857], true);
 _ = J.Set(J.Get(sky_194, N.userData, ref S[3859]), N.global, ref S[3860], true);
 _ = J.Set(J.Get(cloudSea_195, N.userData, ref S[3862]), N.global, ref S[3863], true);
-_ = J.Set(M_world.world_169, N.onGrass, ref S[3864], J.F1((_308, gm_860) => M_levels.placeNew_13(gm_860)));
+_ = J.Set(M_world.world_170, N.onGrass, ref S[3864], J.F1((_308, gm_860) => M_levels.placeNew_13(gm_860)));
 _ = J.Set(G_203, N.needWorld, ref S[3865], needWorld_306_v);
-_ = J.Set(G_203, N.region, ref S[3876], (J.T(out Val t386, M_world.regionAt_136(J.Xn(J.Get(J.Get(G_203, N.player, ref S[3866]), N.pos, ref S[3867]), ref S[3868]), J.Zn(J.Get(J.Get(G_203, N.player, ref S[3869]), N.pos, ref S[3870]), ref S[3871]), J.Y(J.Get(J.Get(G_203, N.player, ref S[3872]), N.pos, ref S[3873]), ref S[3874]))) ? t386 : J.Get(G_203, N.region, ref S[3875])));
+_ = J.Set(G_203, N.region, ref S[3876], (J.T(out Val t386, M_world.regionAt_137(J.Xn(J.Get(J.Get(G_203, N.player, ref S[3866]), N.pos, ref S[3867]), ref S[3868]), J.Zn(J.Get(J.Get(G_203, N.player, ref S[3869]), N.pos, ref S[3870]), ref S[3871]), J.Y(J.Get(J.Get(G_203, N.player, ref S[3872]), N.pos, ref S[3873]), ref S[3874]))) ? t386 : J.Get(G_203, N.region, ref S[3875])));
 { Val lv_861 = M_levels.levelFor_14(J.Get(G_203, N.region, ref S[3877]));
-Val w_862 = M_world.worldKey_172(lv_861);
+Val w_862 = M_world.worldKey_173(lv_861);
 _ = M_levels.showLevel_12(J.O(L61, scene_184, true), lv_861);
 _ = (things_304 = (Val)J.A0().AddAll(J.Get(scene_184, N.children, ref S[3878])));
 Val steps_863 = worldSteps_305(w_862);

@@ -102,13 +102,13 @@ double r_92 = 0d;
 Val last_93 = Val.Null;
 { for (; (r_92 < ((J.N(J.Get(isl_90, N.R, ref S[60])) * J.N(S_91)) * 1.3d)); _ = (r_92 += 0.5d)) { { double x_97 = (J.Gn(isl_90, N.cx, ref S[61]) + (J.N(dx_88) * r_92));
 Val z_98 = J.Add(J.Get(isl_90, N.cz, ref S[62]), (Val)((J.N(dz_89) * r_92)));
-double y_99 = M_world.groundAt_144(x_97, J.N(z_98), (J.Gn(isl_90, N.cy, ref S[63]) + 30d));
+double y_99 = M_world.groundAt_145(x_97, J.N(z_98), (J.Gn(isl_90, N.cy, ref S[63]) + 30d));
 if ((y_99 == (-double.PositiveInfinity))) { break;
 }
 _ = (last_93 = (Val)new Three.Vector3(x_97, y_99, z_98));
 } } }
 Val shore_94 = J.M(J.M(last_93, N.clone, ref S[64]), N.addScaledVector, ref S[65], (Val)new Three.Vector3(dx_88, 0d, dz_89), (-1.5d));
-_ = J.Set(shore_94, N.y, ref S[69], M_world.groundAt_144(J.Xn(shore_94, ref S[66]), J.Zn(shore_94, ref S[67]), (J.Yn(shore_94, ref S[68]) + 3d)));
+_ = J.Set(shore_94, N.y, ref S[69], M_world.groundAt_145(J.Xn(shore_94, ref S[66]), J.Zn(shore_94, ref S[67]), (J.Yn(shore_94, ref S[68]) + 3d)));
 Val c_95 = J.M(J.M(last_93, N.clone, ref S[70]), N.addScaledVector, ref S[71], (Val)new Three.Vector3(dx_88, 0d, dz_89), 4.6d);
 _ = J.Set(c_95, N.y, ref S[73], (J.Yn(shore_94, ref S[72]) + 0.35d));
 return J.O(L5, id_87, shore_94, c_95, (Lib.Atan2(J.N(dx_88), J.N(dz_89)) + (Math.PI / 2d)), (Val)new Three.Vector3(dx_88, 0d, dz_89));

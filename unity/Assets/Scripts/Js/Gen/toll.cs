@@ -7,7 +7,7 @@ namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_toll {
 static readonly Site[] S = new Site[609];
-static readonly Lit L0 = new Lit(N.s3486_, N.s2727_, N.s3487_, N.s3488_, N.s3489_, N.s3490_, N.s3491_);
+static readonly Lit L0 = new Lit(N.s3487_, N.s2727_, N.s3488_, N.s3489_, N.s3490_, N.s3491_, N.s3492_);
 static readonly Lit L1 = new Lit(N.color, N.emissive);
 static readonly Lit L2 = new Lit(N.color, N.fog);
 static readonly Lit L3 = new Lit(N.t, N.at, N.lv);
@@ -84,7 +84,7 @@ _ = J.M(J.Get(G_21, N.scene, ref S[22]), N.add, ref S[23], o_30);
 return o_30;
 }
 Val brass_23 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L1, 13146696d, 2759174d)));
-Val c_24 = J.Set(self, N.at, ref S[24], M_world.P_147((Val)("clock"), 9d, 27d, 0d));
+Val c_24 = J.Set(self, N.at, ref S[24], M_world.P_148((Val)("clock"), 9d, 27d, 0d));
 Val d_25 = J.Set(self, N.drum, ref S[25], (Val)new Three.Group());
 Val stand_26 = lv_22((Val)new Three.Group());
 _ = J.M(J.Get(stand_26, N.position, ref S[26]), N.copy, ref S[27], c_24);
@@ -123,7 +123,7 @@ _ = J.Set(g_27, N.visible, ref S[65], false);
 _ = J.Set(self, N.wheel, ref S[66], M_clock.gearMesh_24(1.4d, 10d, 0.3d, brass_23));
 _ = J.M(J.Get(J.Get(self, N.wheel, ref S[67]), N.position, ref S[68]), N.set, ref S[69], 0d, 4.6d, (-1.35d));
 _ = J.M(g_27, N.add, ref S[70], J.Get(self, N.wheel, ref S[71]));
-_ = J.Set(self, N.home, ref S[72], M_world.P_147((Val)("clock"), 0d, 9d, 0d));
+_ = J.Set(self, N.home, ref S[72], M_world.P_148((Val)("clock"), 0d, 9d, 0d));
 _ = J.Set(self, N.pos, ref S[75], J.M(J.Get(self, N.home, ref S[73]), N.clone, ref S[74]));
 _ = J.Set(self, N.yaw, ref S[76], Math.PI);
 Val s_29 = J.Set(self, N.sun, ref S[77], (Val)new Three.Group());
@@ -284,8 +284,8 @@ _ = J.Set(G_68, N.camView, ref S[392], Val.Null);
 _ = M_audio.sfx_20((Val)("thud"), default(Val));
 double x_71 = J.Xn(h_70, ref S[393]);
 double z_72 = (J.Zn(h_70, ref S[394]) + 7d);
-_ = J.M(pl_69, N.teleport, ref S[395], (Val)new Three.Vector3(x_71, (M_world.groundAt_144(x_71, z_72, (J.Yn(h_70, ref S[396]) + 5d)) + 0.1d), z_72), Math.PI);
-_ = J.M(J.Get(G_68, N.cold, ref S[397]), N.stand, ref S[398], (Val)new Three.Vector3((x_71 + 1.7d), M_world.groundAt_144((x_71 + 1.7d), (z_72 - 1.6d), (J.Yn(h_70, ref S[399]) + 5d)), (z_72 - 1.6d)), J.Get(pl_69, N.pos, ref S[400]), "clock");
+_ = J.M(pl_69, N.teleport, ref S[395], (Val)new Three.Vector3(x_71, (M_world.groundAt_145(x_71, z_72, (J.Yn(h_70, ref S[396]) + 5d)) + 0.1d), z_72), Math.PI);
+_ = J.M(J.Get(G_68, N.cold, ref S[397]), N.stand, ref S[398], (Val)new Three.Vector3((x_71 + 1.7d), M_world.groundAt_145((x_71 + 1.7d), (z_72 - 1.6d), (J.Yn(h_70, ref S[399]) + 5d)), (z_72 - 1.6d)), J.Get(pl_69, N.pos, ref S[400]), "clock");
 _ = J.Set(J.Get(G_68, N.cold, ref S[402]), N.held, ref S[403], 1d);
 _ = J.M(G_68, N.turnCamera, ref S[404], Math.PI, 0.2d);
 _ = J.M(G_68, N.snapCamera, ref S[405]);
@@ -353,13 +353,13 @@ _ = J.Set(self, N.yaw, ref S[554], (J.Gn(self, N.yaw, ref S[553]) + (Lib.Atan2(L
 _ = (mv_83 = ((d_82 > 1.4d) ? J.GetK(SPEED_17, J.Get(self, N.n, ref S[555])) : (Val)(0d)));
 double x_89 = (J.Xn(q_79, ref S[556]) + (((dx_80 / d_82) * J.N(mv_83)) * J.N(dt_73)));
 double z_90 = (J.Zn(q_79, ref S[557]) + (((dz_81 / d_82) * J.N(mv_83)) * J.N(dt_73)));
-if (((Lib.Hypot((x_89 - J.Xn(M_world.CLOCK_36, ref S[560])), (z_90 - J.Zn(M_world.CLOCK_36, ref S[561]))) < (36d * M_world.SC_28)) && (M_world.groundAt_144(x_89, z_90, (J.Yn(q_79, ref S[563]) + 2d)) > (-10000d)))) { _ = J.Set(q_79, N.x, ref S[564], x_89);
+if (((Lib.Hypot((x_89 - J.Xn(M_world.CLOCK_36, ref S[560])), (z_90 - J.Zn(M_world.CLOCK_36, ref S[561]))) < (36d * M_world.SC_28)) && (M_world.groundAt_145(x_89, z_90, (J.Yn(q_79, ref S[563]) + 2d)) > (-10000d)))) { _ = J.Set(q_79, N.x, ref S[564], x_89);
 _ = J.Set(q_79, N.z, ref S[565], z_90);
 } else { _ = (mv_83 = (Val)(0d));
 }
 }
 
-_ = J.Set(q_79, N.y, ref S[571], (J.Yn(q_79, ref S[566]) + ((M_world.groundAt_144(J.Xn(q_79, ref S[567]), J.Zn(q_79, ref S[568]), (J.Yn(q_79, ref S[569]) + 2d)) - J.Yn(q_79, ref S[570])) * Lib.Min(1d, (J.N(dt_73) * 10d)))));
+_ = J.Set(q_79, N.y, ref S[571], (J.Yn(q_79, ref S[566]) + ((M_world.groundAt_145(J.Xn(q_79, ref S[567]), J.Zn(q_79, ref S[568]), (J.Yn(q_79, ref S[569]) + 2d)) - J.Yn(q_79, ref S[570])) * Lib.Min(1d, (J.N(dt_73) * 10d)))));
 double was_84 = Lib.Sin(J.N(J.Get(self, N.walk, ref S[572])));
 _ = J.Set(self, N.walk, ref S[574], J.Add(J.Get(self, N.walk, ref S[573]), (Val)(((J.N(dt_73) * J.N(mv_83)) * 1.1d))));
 if ((J.T(mv_83) && ((was_84 * Lib.Sin(J.N(J.Get(self, N.walk, ref S[576])))) < 0d))) { _ = M_audio.sfx_20((Val)("thud"), Lib.Max(0.05d, (0.6d - (d_82 / 45d))));

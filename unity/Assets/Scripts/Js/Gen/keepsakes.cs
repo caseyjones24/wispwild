@@ -78,7 +78,7 @@ _ = J.Set(m_110, N.receiveShadow, ref S[137], true);
 _ = J.M(par_104, N.add, ref S[138], m_110);
 return m_110;
 });
-Val c_102 = J.Set(self, N.centre, ref S[139], M_world.P_147((Val)("keep"), 0d, 1d, 0d));
+Val c_102 = J.Set(self, N.centre, ref S[139], M_world.P_148((Val)("keep"), 0d, 1d, 0d));
 root_103 = J.Set(self, N.root, ref S[140], lv_9((Val)new Three.Group()));
 _ = J.M(J.Get(root_103, N.position, ref S[141]), N.copy, ref S[142], c_102);
 _ = J.M(sc_97, N.add, ref S[143], root_103);
@@ -110,7 +110,7 @@ return J.O(L7, arm_114, ball_117, mat_116, halo_118, (0.5d / (1d + (J.N(i_112) *
 _ = J.Set(self, N.plinths, ref S[205], J.M(WORLDS_11, N.map, ref S[178], J.F1((_86, w_119) => { double a_120 = ((J.Gn(w_119, N.deg, ref S[179]) * Math.PI) / 180d);
 double lx_121 = (Lib.Cos(a_120) * (J.T(out double t61, J.Gn(w_119, N.r, ref S[180])) ? t61 : 4.8d));
 double lz_122 = (1d + (Lib.Sin(a_120) * (J.T(out double t62, J.Gn(w_119, N.r, ref S[181])) ? t62 : 4.8d)));
-Val p_123 = M_world.P_147((Val)("keep"), lx_121, lz_122, 0d);
+Val p_123 = M_world.P_148((Val)("keep"), lx_121, lz_122, 0d);
 Val g_124 = lv_9((Val)new Three.Group());
 _ = J.M(J.Get(g_124, N.position, ref S[182]), N.copy, ref S[183], p_123);
 _ = J.M(sc_97, N.add, ref S[184], g_124);

@@ -73,7 +73,7 @@ export class Spire {
   waterAt(pos, r) { if (this.G.level !== 'spire') return false; let hit = false; for (const sp of this.saplings) if (sp.top.distanceTo(pos) < r + 1.4) { sp.water(this.G); hit = true; } return hit; }
   gust(pl, f) { if (this.G.level !== 'spire') return; for (const c of this.wheels) { const dx = c.pos.x - pl.pos.x, dz = c.pos.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 12 && (dx * f.x + dz * f.z) / d > 0.5 && Math.abs(c.pos.y - pl.pos.y) < 4) { c.fill(this.G); this.g3.check(this.G); } } }
   targets(consider, wantFire, wantWater) { if (this.G.level !== 'spire') return; if (wantFire) for (const c of this.torches) if (!c.lit) consider(c.top, 0.15); if (wantWater) for (const sp of this.saplings) if (!sp.grown) consider(sp.top, 0.1); }
-  solidHit() { return false; }
+  solidHit(pos) { return this.G.level === 'spire' && this.saplings.some((s) => s.top.distanceTo(pos) < 1.5); }
   interact(pl) { const G = this.G; if (G.level !== 'spire' || G.state.spire.done) return null; const c = this.chest.position; if (Math.hypot(pl.x - c.x, pl.z - c.z) > 2.6 || Math.abs(pl.y - c.y) > 2) return null;
     if (this.guards.some((g) => !g.dead)) return { html: 'The chest is sealed while the garrison stands', act: () => {} }; return { html: '<span class="btn x">X</span> Open the chest', act: () => this.openChest() }; }
   update(dt) {

@@ -89,7 +89,7 @@ export class SkyRay {
   // ----- d-pad down -----
   canCall() { const G = this.G; return G.level !== 'shell' && !G.dawn?.phase && this.met && !this.riding && this.mode !== 'come' && this.tired <= 0 && G.mode === 'play' && !G.cut && !G.ferry && !G.voyage.travel && !G.ui.dialogueActive(); }
   call() {
-    const G = this.G, pl = G.player; if (!this.canCall()) { if (this.met && this.tired > 0) G.ui.hint('Loft is resting. Call again in a moment.', 3); return; }
+    const G = this.G, pl = G.player; if (!this.canCall()) { if (this.met && this.tired > 0) G.ui.hint('Loft is catching its breath. Call again in a few seconds.', 3); else if (!this.met && G.state.heart4) G.ui.hint('Loft is resting by the heartstone on Galecrest. Go say hello first.', 5); return; }
     this.yaw = pl.yaw; this.from.set(pl.pos.x - Math.sin(pl.yaw) * 16, pl.pos.y + 9, pl.pos.z - Math.cos(pl.yaw) * 16); this.mode = 'come'; this.t = 0; sfx('wisp'); sfx('gust');
   }
   mount() {
@@ -102,6 +102,7 @@ export class SkyRay {
     const G = this.G, pl = G.player; if (!this.riding) return; this.riding = false; this.mode = 'leave'; this.t = 0; this.bar.classList.add('hidden');
     if (jump) { pl.vel.set(Math.sin(this.yaw) * this.sp * 0.45, 8, Math.cos(this.yaw) * this.sp * 0.45); pl.launched = true; sfx('jump'); }
     pl.grounded = false; if (this.stam < 0.05) this.tired = 6;
+    const n = G.state.seen.loftBack || 0; if (n < 6 || G.level === 'spire') { G.state.seen.loftBack = n + 1; G.ui.hint(`Press ${DPAD_DOWN} to call Loft back, any time, even while you're falling.`, 5); }
   }
   drop() { if (this.riding) { this.dismount(false); this.obj.visible = false; this.mode = 'away'; } }
 

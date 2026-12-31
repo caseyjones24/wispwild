@@ -1,0 +1,22 @@
+// The Windward Spire played with the buttons (no shortcuts): water thrown at the saplings makes them grow and they can be climbed; the scenery isles hold you up;
+// Loft comes back when called, on foot and in the middle of a fall.
+// node tools/spiretest.js   (server on 8123; PORT= for another)
+const { chromium } = require('playwright'); (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let fails = 0; const check = (n, ok, d) => { if (!ok) fails++; console.log(ok ? 'PASS' : 'FAIL', n, JSON.stringify(d)); };
+  const p = await b.newPage({ viewport: { width: 480, height: 270 } }), errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto(`http://localhost:${process.env.PORT || 8123}/?fresh=1&give=2&cp=gale&autostart=1&awake=4&ray=1&nodyn=1&sim=1&q=0${process.env.EVO ? '&evo=1' : ''}`); await p.waitForFunction(() => window.__G && __G.ready, null, { timeout: 120000 });
+  const r = await p.evaluate(() => { const G = __G, S = G.spire, pl = G.player, V = pl.pos.constructor, o = {}; G.peace = true; const calm = () => { for (let i = 0; i < 40 && (G.ui.dialogueActive() || G.celeb || G.cut); i++) { __sim(10); __sim(1, { press: ['confirm'] }); } }; __sim(200); calm();
+    const face = (x, z) => { __cam.yaw = Math.atan2(pl.pos.x - x, pl.pos.z - z); };
+    pl.teleport(new V(S.C.x, S.y0 + 14.3, S.C.z)); __sim(40); calm(); o.level = G.level; o.floor = +(pl.pos.y - S.y0).toFixed(1); G.state.slot1 = 'tide'; G.state.slot2 = 'ember';
+    const cast = (sp) => { for (let k = 0; k < 4 && !sp.grown; k++) { G.spells.cd.tide = 0; face(sp.pos.x, sp.pos.z); __sim(8, { axes: { moveY: -0.3 } }); __sim(2, { press: ['spell1'] }); __sim(60); } return sp.grown; };
+    o.grown = S.saplings.map((sp, i) => { pl.teleport(new V(S.C.x + (sp.pos.x - S.C.x) * 0.1, S.y0 + 14.1, S.C.z + (sp.pos.z - S.C.z) * 0.1)); __sim(10); return cast(sp); }); __sim(60);
+    for (const sp of S.saplings) sp.water(G); __sim(60); // climb them: a double jump to each, then onto the floor above
+    const hop = (x, z, top) => { for (let tries = 0; tries < 3; tries++) { if (Math.abs(pl.pos.y - top) < 0.5 && Math.hypot(pl.pos.x - x, pl.pos.z - z) < 1.5) return true; const f0 = pl.pos.clone(); face(x, z); __sim(1, { press: ['jump'], held: ['jump'] });
+        for (let i = 0; i < 90; i++) { face(x, z); const d = Math.hypot(pl.pos.x - x, pl.pos.z - z), ax = d > 0.5 ? { moveY: -Math.min(1, d / 2) } : {}; __sim(1, { axes: ax, held: i < 14 || i > 18 && i < 34 ? ['jump'] : [], press: i === 18 ? ['jump'] : [] }); if (pl.grounded && i > 20) break; }
+        if (pl.pos.y > top - 0.6 && Math.hypot(pl.pos.x - x, pl.pos.z - z) < 2) return true; pl.teleport(f0); __sim(5); } return false; };
+    { const a = S.saplings[0].pos; pl.teleport(new V(S.C.x + (a.x - S.C.x) * 0.45, S.y0 + 14.1, S.C.z + (a.z - S.C.z) * 0.45)); __sim(5); o.climb = S.saplings.map((sp) => { sp.water(G); return hop(sp.pos.x, sp.pos.z, sp.plat.top); }); o.f3 = hop(S.C.x, S.C.z + 1, S.floors[1].y) && pl.pos.y > S.y0 + 27; }
+    // the land beside it, and the others on the horizon
+    o.land = [[-300, -140], [175, 300], [390, -330], [-190, -780]].map(([x, z]) => { pl.teleport(new V(x + 6, 100, z + 5)); __sim(200); const y = pl.pos.y; __sim(60); return pl.grounded && Math.abs(pl.pos.y - y) < 0.1; }); o.lv = G.level;
+    // Loft
+    const ride = () => G.ray.riding; pl.teleport(new V(-296, 70, -130)); __sim(120); calm(); __sim(1, { press: ['call'] }); __sim(80); o.foot = ride(); __sim(120); __sim(1, { press: ['dodge'] }); __sim(1); o.off = !ride(); const h = document.querySelector('#hint'); o.hint = !!h && /call Loft back/.test(h.textContent); __sim(30); const y0 = pl.pos.y; __sim(1, { press: ['call'] }); __sim(80); o.fall = ride(); o.y = [y0, pl.pos.y].map(Math.round);
+    pl.pos.y; G.ray.stam = 0; __sim(200); __sim(1, { press: ['dodge'] }); __sim(1, { press: ['call'] }); return o; });
+  check('water thrown on the second floor grows every sapling', r.level === 'spire' && r.floor > 13 && r.grown.every(Boolean), r); check('the saplings climb to the third floor', r.climb.every(Boolean) && r.f3, r.climb); check('the land beside the spire, and the rest of the horizon, holds you up', r.land.every(Boolean), r.land); check('Loft: called on foot, reminded how, called in a fall', r.foot && r.off && r.hint && r.fall, r.y); check('no errors', !errs.length, errs);
+  await b.close(); console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0); })();
