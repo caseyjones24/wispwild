@@ -6,7 +6,7 @@ using Unity.IL2CPP.CompilerServices;
 namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_tind {
-static readonly Site[] S = new Site[1348];
+static readonly Site[] S = new Site[1324];
 static readonly Lit L0 = new Lit(N.grass, N.thorn, N.thatch, N.rick, N.fuse, N.straw);
 static readonly Lit L1 = new Lit(N.burn, N.regrow);
 static readonly Lit L2 = new Lit(N.burn, N.regrow, N.slow, N.reach, N.noLift);
@@ -20,14 +20,13 @@ static readonly Lit L9 = new Lit(N.color, N.transparent, N.opacity, N.depthWrite
 static readonly Lit L10 = new Lit(N.arm, N.yaw);
 static readonly Lit L11 = new Lit(N.i, N.kind, N.x, N.y, N.z, N.rnd, N.st, N.t, N.age, N.nb);
 static readonly Lit L12 = new Lit(N.i, N.pos, N.how, N.lamp);
-static readonly Lit L13 = new Lit(N.j, N.x, N.z, N.d);
-static readonly Lit L14 = new Lit(N.color, N.flatShading);
-static readonly Lit L15 = new Lit(N.color, N.emissive);
-static readonly Lit L16 = new Lit(N.n, N.color, N.speed, N.life, N.size);
-static readonly Lit L17 = new Lit(N.n, N.color, N.speed, N.life, N.size, N.up);
-static readonly Lit L18 = new Lit(N.x, N.y, N.z);
-static readonly Lit L19 = new Lit(N.color, N.life, N.size);
-static readonly Lit L20 = new Lit(N.color, N.life, N.size, N.drag);
+static readonly Lit L13 = new Lit(N.color, N.flatShading);
+static readonly Lit L14 = new Lit(N.color, N.emissive);
+static readonly Lit L15 = new Lit(N.n, N.color, N.speed, N.life, N.size);
+static readonly Lit L16 = new Lit(N.n, N.color, N.speed, N.life, N.size, N.up);
+static readonly Lit L17 = new Lit(N.x, N.y, N.z);
+static readonly Lit L18 = new Lit(N.color, N.life, N.size);
+static readonly Lit L19 = new Lit(N.color, N.life, N.size, N.drag);
 public static double CS_19;
 public static double TICK_20;
 public static double WET_T_21;
@@ -444,372 +443,346 @@ _ = J.Set(J.Get(J.Get(b_183, N.obj, ref S[454]), N.userData, ref S[455]), N.leve
 _ = J.SetK(J.Get(self, N.lamps, ref S[459]), i_180, J.O(L12, i_180, J.M(pos_181, N.clone, ref S[458]), how_182, b_183));
 return default(Val);
 }
-public static Val Tind_40_link(Val self) { Val C_184 = J.Get(self, N.cells, ref S[460]);
-double near_185 = (CS_19 * 1.6d);
-{ Arr t37 = J.It(C_184); for (int it37 = 0; it37 < t37.n; it37++) { Val a_186 = t37.a[it37];
-{ _ = J.Set(a_186, N.nb, ref S[461], J.A());
-} } }
-{ double i_187 = 0d;
-for (; (i_187 < J.Len(C_184)); i_187++) { { Val a_188 = J.At(C_184, i_187);
-{ double j_189 = (i_187 + 1d);
-for (; (j_189 < J.Len(C_184)); j_189++) { { Val b_190 = J.At(C_184, j_189);
-if ((Math.Abs((J.Yn(a_188, ref S[464]) - J.Yn(b_190, ref S[465]))) > 2.6d)) { continue;
-}
-double dx_191 = (J.Xn(b_190, ref S[466]) - J.Xn(a_188, ref S[467]));
-double dz_192 = (J.Zn(b_190, ref S[468]) - J.Zn(a_188, ref S[469]));
-if (((Math.Abs(dx_191) > (near_185 + 3d)) || (Math.Abs(dz_192) > (near_185 + 3d)))) { continue;
-}
-Val ka_193 = J.GetK(KIND_29, J.Get(a_188, N.kind, ref S[470]));
-Val kb_194 = J.GetK(KIND_29, J.Get(b_190, N.kind, ref S[471]));
-if (((J.T(J.Get(ka_193, N.reach, ref S[472])) || J.T(J.Get(kb_194, N.reach, ref S[473]))) && !J.Eq(J.Get(a_188, N.kind, ref S[474]), J.Get(b_190, N.kind, ref S[475])))) { continue;
-}
-double d_195 = Lib.Hypot(dx_191, dz_192);
-Val reach_196 = (J.T(out Val t38, J.Get(ka_193, N.reach, ref S[476])) ? t38 : (Val)(((near_185 + ((J.Eq(J.Get(a_188, N.kind, ref S[477]), (Val)("rick")) || J.Eq(J.Get(b_190, N.kind, ref S[478]), (Val)("rick"))) ? 2d : 0d)) - ((J.Eq(J.Get(a_188, N.kind, ref S[479]), (Val)("thatch")) && J.Eq(J.Get(b_190, N.kind, ref S[480]), (Val)("thatch"))) ? 0.4d : 0d))));
-if (((d_195 > J.N(reach_196)) || (d_195 < 0.01d))) { continue;
-}
-_ = J.M(J.Get(a_188, N.nb, ref S[481]), N.push, ref S[482], J.O(L13, j_189, (dx_191 / d_195), (dz_192 / d_195), Lib.Max(1d, (d_195 / CS_19))));
-_ = J.M(J.Get(b_190, N.nb, ref S[483]), N.push, ref S[484], J.O(L13, i_187, ((-dx_191) / d_195), ((-dz_192) / d_195), Lib.Max(1d, (d_195 / CS_19))));
-} } }
-} } }
+public static Val Tind_40_link(Val self) { _ = Lib.Quick_link(J.Get(self, N.cells, ref S[460]), KIND_29, (CS_19 * 1.6d), CS_19);
 return default(Val);
 }
-public static Val Tind_40_nearest(Val self, Val x_197, Val z_198, Val p19_2) { Val r_199 = J.Def(p19_2) ? p19_2 : (Val)(CS_19);
-Val isl_200 = J.Get(self, N.isl, ref S[485]);
-double ix_201 = Lib.Round(((J.N(x_197) - J.Gn(isl_200, N.cx, ref S[486])) / CS_19));
-double iz_202 = Lib.Round(((J.N(z_198) - J.N(J.Get(isl_200, N.cz, ref S[487]))) / CS_19));
-Val best_203 = Val.Null;
-Val bd_204 = r_199;
-{ double a_205 = (-1d);
-for (; (a_205 <= 1d); a_205++) { { { double b_206 = (-1d);
-for (; (b_206 <= 1d); b_206++) { { Val i_207 = J.M(J.Get(self, N.grid, ref S[488]), N.get, ref S[489], ((((ix_201 + a_205) * 1000d) + iz_202) + b_206));
-if (J.Eq(i_207, default(Val))) { continue;
+public static Val Tind_40_nearest(Val self, Val x_184, Val z_185, Val p19_2) { Val r_186 = J.Def(p19_2) ? p19_2 : (Val)(CS_19);
+Val isl_187 = J.Get(self, N.isl, ref S[461]);
+double ix_188 = Lib.Round(((J.N(x_184) - J.Gn(isl_187, N.cx, ref S[462])) / CS_19));
+double iz_189 = Lib.Round(((J.N(z_185) - J.N(J.Get(isl_187, N.cz, ref S[463]))) / CS_19));
+Val best_190 = Val.Null;
+Val bd_191 = r_186;
+{ double a_192 = (-1d);
+for (; (a_192 <= 1d); a_192++) { { { double b_193 = (-1d);
+for (; (b_193 <= 1d); b_193++) { { Val i_194 = J.M(J.Get(self, N.grid, ref S[464]), N.get, ref S[465], ((((ix_188 + a_192) * 1000d) + iz_189) + b_193));
+if (J.Eq(i_194, default(Val))) { continue;
 }
-Val c_208 = J.GetK(J.Get(self, N.cells, ref S[490]), i_207);
-double d_209 = Lib.Hypot((J.Xn(c_208, ref S[491]) - J.N(x_197)), (J.Zn(c_208, ref S[492]) - J.N(z_198)));
-if ((d_209 < J.N(bd_204))) { _ = (bd_204 = (Val)(d_209));
-_ = (best_203 = c_208);
+Val c_195 = J.GetK(J.Get(self, N.cells, ref S[466]), i_194);
+double d_196 = Lib.Hypot((J.Xn(c_195, ref S[467]) - J.N(x_184)), (J.Zn(c_195, ref S[468]) - J.N(z_185)));
+if ((d_196 < J.N(bd_191))) { _ = (bd_191 = (Val)(d_196));
+_ = (best_190 = c_195);
 }
 } } }
 } } }
-return best_203;
+return best_190;
 }
-public static Val Tind_40_drawTuft(Val self, Val c_210) { if (J.Eq(J.Get(c_210, N.ti, ref S[493]), default(Val))) { return default(Val);
+public static Val Tind_40_drawTuft(Val self, Val c_197) { if (J.Eq(J.Get(c_197, N.ti, ref S[469]), default(Val))) { return default(Val);
 }
-double k_211 = (J.Eq(J.Get(c_210, N.st, ref S[494]), (Val)(ASH_27)) ? Lib.Max(0.18d, Lib.Min(1d, (J.N(J.Get(c_210, N.t, ref S[495])) / REGROW_22))) : 1d);
-Val sc_212 = J.Get(c_210, N.@base, ref S[496]);
-_ = J.M(q4_35, N.setFromAxisAngle, ref S[497], J.M(v3_33, N.set, ref S[498], 0d, 1d, 0d), (J.N(J.Get(c_210, N.rnd, ref S[499])) * 6.283d));
-_ = J.M(s3_36, N.set, ref S[500], sc_212, (J.N(sc_212) * (J.Eq(J.Get(c_210, N.st, ref S[501]), (Val)(ASH_27)) ? (Lib.Min(0.22d, (k_211 * 0.6d)) + ((k_211 >= 1d) ? 1d : 0d)) : (J.Eq(J.Get(c_210, N.st, ref S[502]), (Val)(WET_28)) ? 0.9d : 1d))), sc_212);
-_ = J.M(m4_34, N.compose, ref S[503], J.M(v3_33, N.set, ref S[504], J.X(c_210, ref S[505]), (J.Yn(c_210, ref S[506]) - 0.05d), J.Z(c_210, ref S[507])), q4_35, s3_36);
-_ = J.M(J.Get(self, N.tufts, ref S[508]), N.setMatrixAt, ref S[509], J.Get(c_210, N.ti, ref S[510]), m4_34);
-if (J.Eq(J.Get(c_210, N.st, ref S[511]), (Val)(ASH_27))) { _ = J.M(col_37, N.copy, ref S[512], J.Get(COL_38, N.ash, ref S[513]));
-} else if (J.Eq(J.Get(c_210, N.st, ref S[514]), (Val)(WET_28))) { _ = J.M(col_37, N.copy, ref S[515], J.Get(COL_38, N.wet, ref S[516]));
-} else if (J.Eq(J.Get(c_210, N.st, ref S[517]), (Val)(BURN_26))) { _ = J.M(col_37, N.setHex, ref S[518], 9058840d);
-} else { _ = J.M(J.M(col_37, N.copy, ref S[519], J.Get(COL_38, N.dry, ref S[520])), N.lerp, ref S[521], J.Get(COL_38, N.dry2, ref S[522]), J.Get(c_210, N.rnd, ref S[523]));
+double k_198 = (J.Eq(J.Get(c_197, N.st, ref S[470]), (Val)(ASH_27)) ? Lib.Max(0.18d, Lib.Min(1d, (J.N(J.Get(c_197, N.t, ref S[471])) / REGROW_22))) : 1d);
+Val sc_199 = J.Get(c_197, N.@base, ref S[472]);
+_ = J.M(q4_35, N.setFromAxisAngle, ref S[473], J.M(v3_33, N.set, ref S[474], 0d, 1d, 0d), (J.N(J.Get(c_197, N.rnd, ref S[475])) * 6.283d));
+_ = J.M(s3_36, N.set, ref S[476], sc_199, (J.N(sc_199) * (J.Eq(J.Get(c_197, N.st, ref S[477]), (Val)(ASH_27)) ? (Lib.Min(0.22d, (k_198 * 0.6d)) + ((k_198 >= 1d) ? 1d : 0d)) : (J.Eq(J.Get(c_197, N.st, ref S[478]), (Val)(WET_28)) ? 0.9d : 1d))), sc_199);
+_ = J.M(m4_34, N.compose, ref S[479], J.M(v3_33, N.set, ref S[480], J.X(c_197, ref S[481]), (J.Yn(c_197, ref S[482]) - 0.05d), J.Z(c_197, ref S[483])), q4_35, s3_36);
+_ = J.M(J.Get(self, N.tufts, ref S[484]), N.setMatrixAt, ref S[485], J.Get(c_197, N.ti, ref S[486]), m4_34);
+if (J.Eq(J.Get(c_197, N.st, ref S[487]), (Val)(ASH_27))) { _ = J.M(col_37, N.copy, ref S[488], J.Get(COL_38, N.ash, ref S[489]));
+} else if (J.Eq(J.Get(c_197, N.st, ref S[490]), (Val)(WET_28))) { _ = J.M(col_37, N.copy, ref S[491], J.Get(COL_38, N.wet, ref S[492]));
+} else if (J.Eq(J.Get(c_197, N.st, ref S[493]), (Val)(BURN_26))) { _ = J.M(col_37, N.setHex, ref S[494], 9058840d);
+} else { _ = J.M(J.M(col_37, N.copy, ref S[495], J.Get(COL_38, N.dry, ref S[496])), N.lerp, ref S[497], J.Get(COL_38, N.dry2, ref S[498]), J.Get(c_197, N.rnd, ref S[499]));
 }
 
 
-_ = J.M(J.Get(self, N.tufts, ref S[524]), N.setColorAt, ref S[525], J.Get(c_210, N.ti, ref S[526]), col_37);
-_ = J.Set(self, N.dirty, ref S[527], true);
+_ = J.M(J.Get(self, N.tufts, ref S[500]), N.setColorAt, ref S[501], J.Get(c_197, N.ti, ref S[502]), col_37);
+_ = J.Set(self, N.dirty, ref S[503], true);
 return default(Val);
 }
-public static Val Tind_40_drawCell(Val self, Val c_213) { if (!J.Eq(J.Get(c_213, N.ti, ref S[528]), default(Val))) { return J.M(self, N.drawTuft, ref S[529], c_213);
+public static Val Tind_40_drawCell(Val self, Val c_200) { if (!J.Eq(J.Get(c_200, N.ti, ref S[504]), default(Val))) { return J.M(self, N.drawTuft, ref S[505], c_200);
 }
-if ((((J.Eq(J.Get(c_213, N.kind, ref S[530]), (Val)("thatch")) || J.Eq(J.Get(c_213, N.kind, ref S[531]), (Val)("fuse"))) || J.Eq(J.Get(c_213, N.kind, ref S[532]), (Val)("straw"))) && J.T(J.Get(c_213, N.mesh, ref S[533])))) { _ = J.Set(J.Get(c_213, N.mesh, ref S[536]), N.visible, ref S[537], !J.Eq(J.Get(c_213, N.st, ref S[535]), (Val)(ASH_27)));
-_ = J.Set(J.Get(c_213, N.mesh, ref S[555]), N.material, ref S[556], (J.Eq(J.Get(c_213, N.st, ref S[539]), (Val)(WET_28)) ? (J.T(out Val t41, J.Get(self, N.wetThatch, ref S[540])) ? t41 : J.Set(self, N.wetThatch, ref S[541], M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L14, 6978112d, true))))) : (J.Eq(J.Get(c_213, N.st, ref S[542]), (Val)(BURN_26)) ? (J.T(out Val t42, J.Get(self, N.burnThatch, ref S[543])) ? t42 : J.Set(self, N.burnThatch, ref S[544], (Val)new Three.MeshLambertMaterial(J.O(L15, 6957584d, 4198400d)))) : (J.T(out Val t43, J.Get(J.Get(J.Get(c_213, N.mesh, ref S[545]), N.userData, ref S[546]), N.m0, ref S[547])) ? t43 : J.Set(J.Get(J.Get(c_213, N.mesh, ref S[552]), N.userData, ref S[553]), N.m0, ref S[554], J.Get(J.Get(c_213, N.mesh, ref S[550]), N.material, ref S[551]))))));
-if (J.T(J.Get(c_213, N.pf, ref S[557]))) { _ = J.Set(J.Get(c_213, N.pf, ref S[560]), N.solid, ref S[561], !J.Eq(J.Get(c_213, N.st, ref S[559]), (Val)(ASH_27)));
+if ((((J.Eq(J.Get(c_200, N.kind, ref S[506]), (Val)("thatch")) || J.Eq(J.Get(c_200, N.kind, ref S[507]), (Val)("fuse"))) || J.Eq(J.Get(c_200, N.kind, ref S[508]), (Val)("straw"))) && J.T(J.Get(c_200, N.mesh, ref S[509])))) { _ = J.Set(J.Get(c_200, N.mesh, ref S[512]), N.visible, ref S[513], !J.Eq(J.Get(c_200, N.st, ref S[511]), (Val)(ASH_27)));
+_ = J.Set(J.Get(c_200, N.mesh, ref S[531]), N.material, ref S[532], (J.Eq(J.Get(c_200, N.st, ref S[515]), (Val)(WET_28)) ? (J.T(out Val t39, J.Get(self, N.wetThatch, ref S[516])) ? t39 : J.Set(self, N.wetThatch, ref S[517], M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L13, 6978112d, true))))) : (J.Eq(J.Get(c_200, N.st, ref S[518]), (Val)(BURN_26)) ? (J.T(out Val t40, J.Get(self, N.burnThatch, ref S[519])) ? t40 : J.Set(self, N.burnThatch, ref S[520], (Val)new Three.MeshLambertMaterial(J.O(L14, 6957584d, 4198400d)))) : (J.T(out Val t41, J.Get(J.Get(J.Get(c_200, N.mesh, ref S[521]), N.userData, ref S[522]), N.m0, ref S[523])) ? t41 : J.Set(J.Get(J.Get(c_200, N.mesh, ref S[528]), N.userData, ref S[529]), N.m0, ref S[530], J.Get(J.Get(c_200, N.mesh, ref S[526]), N.material, ref S[527]))))));
+if (J.T(J.Get(c_200, N.pf, ref S[533]))) { _ = J.Set(J.Get(c_200, N.pf, ref S[536]), N.solid, ref S[537], !J.Eq(J.Get(c_200, N.st, ref S[535]), (Val)(ASH_27)));
 }
 }
-if (J.Eq(J.Get(c_213, N.kind, ref S[562]), (Val)("thorn"))) { _ = J.Set(J.Get(c_213, N.mesh, ref S[565]), N.visible, ref S[566], !J.Eq(J.Get(c_213, N.st, ref S[564]), (Val)(ASH_27)));
-_ = J.Set(J.Get(c_213, N.col, ref S[570]), N.top, ref S[571], (J.Eq(J.Get(c_213, N.st, ref S[568]), (Val)(ASH_27)) ? (-1000000000d) : (J.Yn(c_213, ref S[569]) + 7d)));
+if (J.Eq(J.Get(c_200, N.kind, ref S[538]), (Val)("thorn"))) { _ = J.Set(J.Get(c_200, N.mesh, ref S[541]), N.visible, ref S[542], !J.Eq(J.Get(c_200, N.st, ref S[540]), (Val)(ASH_27)));
+_ = J.Set(J.Get(c_200, N.col, ref S[546]), N.top, ref S[547], (J.Eq(J.Get(c_200, N.st, ref S[544]), (Val)(ASH_27)) ? (-1000000000d) : (J.Yn(c_200, ref S[545]) + 7d)));
 }
-if (J.Eq(J.Get(c_213, N.kind, ref S[572]), (Val)("rick"))) { _ = J.Set(J.Get(c_213, N.mesh, ref S[575]), N.visible, ref S[576], !J.Eq(J.Get(c_213, N.st, ref S[574]), (Val)(ASH_27)));
-_ = J.Set(J.Get(c_213, N.col, ref S[580]), N.top, ref S[581], (J.Eq(J.Get(c_213, N.st, ref S[578]), (Val)(ASH_27)) ? (-1000000000d) : (J.Yn(c_213, ref S[579]) + 4.6d)));
+if (J.Eq(J.Get(c_200, N.kind, ref S[548]), (Val)("rick"))) { _ = J.Set(J.Get(c_200, N.mesh, ref S[551]), N.visible, ref S[552], !J.Eq(J.Get(c_200, N.st, ref S[550]), (Val)(ASH_27)));
+_ = J.Set(J.Get(c_200, N.col, ref S[556]), N.top, ref S[557], (J.Eq(J.Get(c_200, N.st, ref S[554]), (Val)(ASH_27)) ? (-1000000000d) : (J.Yn(c_200, ref S[555]) + 4.6d)));
 }
 return default(Val);
 }
-public static Val Tind_40_get_wind(Val self) { return J.Get(J.Get(J.Get(J.Get(self, N.G, ref S[582]), N.state, ref S[583]), N.tind, ref S[584]), N.wind, ref S[585]);
+public static Val Tind_40_get_wind(Val self) { return J.Get(J.Get(J.Get(J.Get(self, N.G, ref S[558]), N.state, ref S[559]), N.tind, ref S[560]), N.wind, ref S[561]);
 }
-public static Val Tind_40_windV(Val self) { return windDir_32(J.Get(self, N.wind, ref S[586]));
+public static Val Tind_40_windV(Val self) { return windDir_32(J.Get(self, N.wind, ref S[562]));
 }
-public static Val Tind_40_blocked(Val self, Val c_214) { { Arr t50 = J.It(J.Get(self, N.pillars, ref S[587])); for (int it50 = 0; it50 < t50.n; it50++) { Val p_215 = t50.a[it50];
-{ if ((Lib.Hypot((J.Xn(c_214, ref S[593]) - J.Xn(p_215, ref S[594])), (J.Zn(c_214, ref S[595]) - J.Zn(p_215, ref S[596]))) < (J.Gn(p_215, N.r, ref S[597]) + 1.1d))) { return (Val)(true);
+public static Val Tind_40_blocked(Val self, Val c_201) { { Arr t48 = J.It(J.Get(self, N.pillars, ref S[563])); for (int it48 = 0; it48 < t48.n; it48++) { Val p_202 = t48.a[it48];
+{ if ((Lib.Hypot((J.Xn(c_201, ref S[569]) - J.Xn(p_202, ref S[570])), (J.Zn(c_201, ref S[571]) - J.Zn(p_202, ref S[572]))) < (J.Gn(p_202, N.r, ref S[573]) + 1.1d))) { return (Val)(true);
 }
 } } }
 return (Val)(false);
 }
-public static Val Tind_40_ignite(Val self, Val c_216, Val quiet_217) { if ((!J.Eq(J.Get(c_216, N.st, ref S[598]), (Val)(DRY_25)) || J.T(J.M(self, N.blocked, ref S[599], c_216)))) { return (Val)(false);
+public static Val Tind_40_ignite(Val self, Val c_203, Val quiet_204) { if ((!J.Eq(J.Get(c_203, N.st, ref S[574]), (Val)(DRY_25)) || J.T(J.M(self, N.blocked, ref S[575], c_203)))) { return (Val)(false);
 }
-_ = J.Set(c_216, N.st, ref S[600], BURN_26);
-_ = J.Set(c_216, N.age, ref S[601], 0d);
-_ = J.M(J.Get(self, N.burning, ref S[602]), N.push, ref S[603], c_216);
-_ = J.M(self, N.drawCell, ref S[604], c_216);
-if ((!J.T(quiet_217) && ((J.N(J.Get(J.Get(self, N.G, ref S[608]), N.time, ref S[609])) - J.N((J.T(out Val t52, J.Get(self, N.crackT, ref S[610])) ? t52 : (Val)(0d)))) > 0.4d))) { _ = J.Set(self, N.crackT, ref S[613], J.Get(J.Get(self, N.G, ref S[611]), N.time, ref S[612]));
+_ = J.Set(c_203, N.st, ref S[576], BURN_26);
+_ = J.Set(c_203, N.age, ref S[577], 0d);
+_ = J.M(J.Get(self, N.burning, ref S[578]), N.push, ref S[579], c_203);
+_ = J.M(self, N.drawCell, ref S[580], c_203);
+if ((!J.T(quiet_204) && ((J.N(J.Get(J.Get(self, N.G, ref S[584]), N.time, ref S[585])) - J.N((J.T(out Val t50, J.Get(self, N.crackT, ref S[586])) ? t50 : (Val)(0d)))) > 0.4d))) { _ = J.Set(self, N.crackT, ref S[589], J.Get(J.Get(self, N.G, ref S[587]), N.time, ref S[588]));
 _ = M_audio.sfx_20((Val)("brazier"), 0.5d);
 }
-{ Arr t53 = J.It(J.Get(self, N.onBurn, ref S[614])); for (int it53 = 0; it53 < t53.n; it53++) { Val f_218 = t53.a[it53];
-{ _ = J.C(f_218, c_216);
+{ Arr t51 = J.It(J.Get(self, N.onBurn, ref S[590])); for (int it51 = 0; it51 < t51.n; it51++) { Val f_205 = t51.a[it51];
+{ _ = J.C(f_205, c_203);
 } } }
 return (Val)(true);
 }
-public static Val Tind_40_wet(Val self, Val c_219) { if (J.Eq(J.Get(c_219, N.st, ref S[615]), (Val)(ASH_27))) { return (Val)(false);
+public static Val Tind_40_wet(Val self, Val c_206) { if (J.Eq(J.Get(c_206, N.st, ref S[591]), (Val)(ASH_27))) { return (Val)(false);
 }
-Val was_220 = J.Get(c_219, N.st, ref S[616]);
-if (J.Eq(was_220, (Val)(BURN_26))) { _ = J.M(J.Get(self, N.burning, ref S[617]), N.splice, ref S[618], J.M(J.Get(self, N.burning, ref S[619]), N.indexOf, ref S[620], c_219), 1d);
+Val was_207 = J.Get(c_206, N.st, ref S[592]);
+if (J.Eq(was_207, (Val)(BURN_26))) { _ = J.M(J.Get(self, N.burning, ref S[593]), N.splice, ref S[594], J.M(J.Get(self, N.burning, ref S[595]), N.indexOf, ref S[596], c_206), 1d);
 }
-_ = J.Set(c_219, N.st, ref S[621], WET_28);
-_ = J.Set(c_219, N.t, ref S[622], WET_T_21);
-if (!J.T(J.M(J.Get(self, N.timed, ref S[623]), N.includes, ref S[624], c_219))) { _ = J.M(J.Get(self, N.timed, ref S[625]), N.push, ref S[626], c_219);
+_ = J.Set(c_206, N.st, ref S[597], WET_28);
+_ = J.Set(c_206, N.t, ref S[598], WET_T_21);
+if (!J.T(J.M(J.Get(self, N.timed, ref S[599]), N.includes, ref S[600], c_206))) { _ = J.M(J.Get(self, N.timed, ref S[601]), N.push, ref S[602], c_206);
 }
-_ = J.M(self, N.drawCell, ref S[627], c_219);
-_ = J.M(self, N.hideFlame, ref S[628], c_219);
-return (Val)((J.Eq(was_220, (Val)(BURN_26)) || J.Eq(was_220, (Val)(DRY_25))));
+_ = J.M(self, N.drawCell, ref S[603], c_206);
+_ = J.M(self, N.hideFlame, ref S[604], c_206);
+return (Val)((J.Eq(was_207, (Val)(BURN_26)) || J.Eq(was_207, (Val)(DRY_25))));
 }
-public static Val Tind_40_hideFlame(Val self, Val c_221) { _ = J.M(m4_34, N.makeScale, ref S[629], 0d, 0d, 0d);
-_ = J.M(J.Get(self, N.flames, ref S[630]), N.setMatrixAt, ref S[631], J.Get(c_221, N.i, ref S[632]), m4_34);
-_ = J.M(J.Get(self, N.cores, ref S[633]), N.setMatrixAt, ref S[634], J.Get(c_221, N.i, ref S[635]), m4_34);
-_ = J.Set(self, N.flamesDirty, ref S[636], true);
+public static Val Tind_40_hideFlame(Val self, Val c_208) { _ = J.M(m4_34, N.makeScale, ref S[605], 0d, 0d, 0d);
+_ = J.M(J.Get(self, N.flames, ref S[606]), N.setMatrixAt, ref S[607], J.Get(c_208, N.i, ref S[608]), m4_34);
+_ = J.M(J.Get(self, N.cores, ref S[609]), N.setMatrixAt, ref S[610], J.Get(c_208, N.i, ref S[611]), m4_34);
+_ = J.Set(self, N.flamesDirty, ref S[612], true);
 return default(Val);
 }
-public static Val Tind_40_step(Val self) { Val w_222 = J.M(self, N.windV, ref S[637]);
-Val out_223 = J.A();
-_ = J.Set(self, N.pillars, ref S[652], J.M((J.T(out Val t55, (J.NN(out Val t56, J.Get(J.Get(self, N.G, ref S[638]), N.spells, ref S[639])) ? J.Get(t56, N.pillars, ref S[640]) : default(Val))) ? t55 : J.A()), N.filter, ref S[641], J.F1((_29, p_224) => (Val)(((J.Gn(p_224, N.life, ref S[643]) > 0d) && (Math.Abs(((J.N(J.Get(p_224, N.@base, ref S[648])) - J.Gn(J.Get(self, N.isl, ref S[649]), N.cy, ref S[650])) - J.N(J.Get(M_world.TF_91, N.@base, ref S[651])))) < 30d))))));
-{ double k_225 = (J.Len(J.Get(self, N.burning, ref S[653])) - 1d);
-for (; (k_225 >= 0d); k_225--) { { Val c_226 = J.At(J.Get(self, N.burning, ref S[654]), k_225);
-_ = J.Set(c_226, N.age, ref S[656], (J.Gn(c_226, N.age, ref S[655]) + TICK_20));
-if ((J.T(J.M(self, N.blocked, ref S[657], c_226)) || (J.Gn(c_226, N.age, ref S[661]) >= J.N(J.Get(J.GetK(KIND_29, J.Get(c_226, N.kind, ref S[662])), N.burn, ref S[663]))))) { _ = J.M(J.Get(self, N.burning, ref S[664]), N.splice, ref S[665], k_225, 1d);
-_ = J.Set(c_226, N.st, ref S[666], ASH_27);
-_ = J.Set(c_226, N.t, ref S[667], 0d);
-_ = J.M(J.Get(self, N.timed, ref S[668]), N.push, ref S[669], c_226);
-_ = J.M(self, N.drawCell, ref S[670], c_226);
-_ = J.M(self, N.hideFlame, ref S[671], c_226);
+public static Val Tind_40_step(Val self) { Val w_209 = J.M(self, N.windV, ref S[613]);
+Val out_210 = J.A();
+_ = J.Set(self, N.pillars, ref S[628], J.M((J.T(out Val t53, (J.NN(out Val t54, J.Get(J.Get(self, N.G, ref S[614]), N.spells, ref S[615])) ? J.Get(t54, N.pillars, ref S[616]) : default(Val))) ? t53 : J.A()), N.filter, ref S[617], J.F1((_29, p_211) => (Val)(((J.Gn(p_211, N.life, ref S[619]) > 0d) && (Math.Abs(((J.N(J.Get(p_211, N.@base, ref S[624])) - J.Gn(J.Get(self, N.isl, ref S[625]), N.cy, ref S[626])) - J.N(J.Get(M_world.TF_91, N.@base, ref S[627])))) < 30d))))));
+{ double k_212 = (J.Len(J.Get(self, N.burning, ref S[629])) - 1d);
+for (; (k_212 >= 0d); k_212--) { { Val c_213 = J.At(J.Get(self, N.burning, ref S[630]), k_212);
+_ = J.Set(c_213, N.age, ref S[632], (J.Gn(c_213, N.age, ref S[631]) + TICK_20));
+if ((J.T(J.M(self, N.blocked, ref S[633], c_213)) || (J.Gn(c_213, N.age, ref S[637]) >= J.N(J.Get(J.GetK(KIND_29, J.Get(c_213, N.kind, ref S[638])), N.burn, ref S[639]))))) { _ = J.M(J.Get(self, N.burning, ref S[640]), N.splice, ref S[641], k_212, 1d);
+_ = J.Set(c_213, N.st, ref S[642], ASH_27);
+_ = J.Set(c_213, N.t, ref S[643], 0d);
+_ = J.M(J.Get(self, N.timed, ref S[644]), N.push, ref S[645], c_213);
+_ = J.M(self, N.drawCell, ref S[646], c_213);
+_ = J.M(self, N.hideFlame, ref S[647], c_213);
 continue;
 }
-{ Arr t58 = J.It(J.Get(c_226, N.nb, ref S[672])); for (int it58 = 0; it58 < t58.n; it58++) { Val n_227 = t58.a[it58];
-{ Val o_228 = J.GetK(J.Get(self, N.cells, ref S[673]), J.Get(n_227, N.j, ref S[674]));
-if (!J.Eq(J.Get(o_228, N.st, ref S[675]), (Val)(DRY_25))) { continue;
+{ Arr t56 = J.It(J.Get(c_213, N.nb, ref S[648])); for (int it56 = 0; it56 < t56.n; it56++) { Val n_214 = t56.a[it56];
+{ Val o_215 = J.GetK(J.Get(self, N.cells, ref S[649]), J.Get(n_214, N.j, ref S[650]));
+if (!J.Eq(J.Get(o_215, N.st, ref S[651]), (Val)(DRY_25))) { continue;
 }
-if ((J.Gn(c_226, N.age, ref S[684]) >= ((delayFor_39(((J.Xn(n_227, ref S[685]) * J.Xn(w_222, ref S[686])) + (J.Zn(n_227, ref S[687]) * J.Zn(w_222, ref S[688])))) * J.N(J.Get(n_227, N.d, ref S[689]))) * J.N((J.T(out Val t60, J.Get(J.GetK(KIND_29, J.Get(c_226, N.kind, ref S[690])), N.slow, ref S[691])) ? t60 : (Val)(1d)))))) { _ = J.M(out_223, N.push, ref S[692], o_228);
+if ((J.Gn(c_213, N.age, ref S[660]) >= ((delayFor_39(((J.Xn(n_214, ref S[661]) * J.Xn(w_209, ref S[662])) + (J.Zn(n_214, ref S[663]) * J.Zn(w_209, ref S[664])))) * J.N(J.Get(n_214, N.d, ref S[665]))) * J.N((J.T(out Val t58, J.Get(J.GetK(KIND_29, J.Get(c_213, N.kind, ref S[666])), N.slow, ref S[667])) ? t58 : (Val)(1d)))))) { _ = J.M(out_210, N.push, ref S[668], o_215);
 }
 } } }
 } } }
-{ Arr t61 = J.It(out_223); for (int it61 = 0; it61 < t61.n; it61++) { Val o_229 = t61.a[it61];
-{ _ = J.M(self, N.ignite, ref S[693], o_229, true);
+{ Arr t59 = J.It(out_210); for (int it59 = 0; it59 < t59.n; it59++) { Val o_216 = t59.a[it59];
+{ _ = J.M(self, N.ignite, ref S[669], o_216, true);
 } } }
-{ double k_230 = (J.Len(J.Get(self, N.timed, ref S[694])) - 1d);
-for (; (k_230 >= 0d); k_230--) { { Val c_231 = J.At(J.Get(self, N.timed, ref S[695]), k_230);
-if (J.Eq(J.Get(c_231, N.st, ref S[696]), (Val)(WET_28))) { _ = J.Set(c_231, N.t, ref S[698], (J.N(J.Get(c_231, N.t, ref S[697])) - TICK_20));
-if ((J.N(J.Get(c_231, N.t, ref S[700])) <= 0d)) { _ = J.Set(c_231, N.st, ref S[701], DRY_25);
-_ = J.M(J.Get(self, N.timed, ref S[702]), N.splice, ref S[703], k_230, 1d);
-_ = J.M(self, N.drawCell, ref S[704], c_231);
+{ double k_217 = (J.Len(J.Get(self, N.timed, ref S[670])) - 1d);
+for (; (k_217 >= 0d); k_217--) { { Val c_218 = J.At(J.Get(self, N.timed, ref S[671]), k_217);
+if (J.Eq(J.Get(c_218, N.st, ref S[672]), (Val)(WET_28))) { _ = J.Set(c_218, N.t, ref S[674], (J.N(J.Get(c_218, N.t, ref S[673])) - TICK_20));
+if ((J.N(J.Get(c_218, N.t, ref S[676])) <= 0d)) { _ = J.Set(c_218, N.st, ref S[677], DRY_25);
+_ = J.M(J.Get(self, N.timed, ref S[678]), N.splice, ref S[679], k_217, 1d);
+_ = J.M(self, N.drawCell, ref S[680], c_218);
 }
-} else if (J.Eq(J.Get(c_231, N.st, ref S[705]), (Val)(ASH_27))) { if ((J.Eq(J.Get(c_231, N.kind, ref S[706]), (Val)("thorn")) && J.T(J.At(J.Get(J.Get(J.Get(J.Get(self, N.G, ref S[707]), N.state, ref S[708]), N.tind, ref S[709]), N.lamps, ref S[710]), 2d)))) { continue;
+} else if (J.Eq(J.Get(c_218, N.st, ref S[681]), (Val)(ASH_27))) { if ((J.Eq(J.Get(c_218, N.kind, ref S[682]), (Val)("thorn")) && J.T(J.At(J.Get(J.Get(J.Get(J.Get(self, N.G, ref S[683]), N.state, ref S[684]), N.tind, ref S[685]), N.lamps, ref S[686]), 2d)))) { continue;
 }
-_ = J.Set(c_231, N.t, ref S[712], J.Add(J.Get(c_231, N.t, ref S[711]), (Val)(TICK_20)));
-double rg_232 = J.Gn(J.GetK(KIND_29, J.Get(c_231, N.kind, ref S[713])), N.regrow, ref S[714]);
-if ((!J.Eq(J.Get(c_231, N.ti, ref S[715]), default(Val)) && (Math.Floor((J.N(J.Get(c_231, N.t, ref S[716])) / 4d)) != Math.Floor(((J.N(J.Get(c_231, N.t, ref S[717])) - TICK_20) / 4d))))) { _ = J.M(self, N.drawCell, ref S[718], c_231);
+_ = J.Set(c_218, N.t, ref S[688], J.Add(J.Get(c_218, N.t, ref S[687]), (Val)(TICK_20)));
+double rg_219 = J.Gn(J.GetK(KIND_29, J.Get(c_218, N.kind, ref S[689])), N.regrow, ref S[690]);
+if ((!J.Eq(J.Get(c_218, N.ti, ref S[691]), default(Val)) && (Math.Floor((J.N(J.Get(c_218, N.t, ref S[692])) / 4d)) != Math.Floor(((J.N(J.Get(c_218, N.t, ref S[693])) - TICK_20) / 4d))))) { _ = J.M(self, N.drawCell, ref S[694], c_218);
 }
-if (((J.N(J.Get(c_231, N.t, ref S[720])) >= rg_232) && !J.T(J.M(self, N.underPlayer, ref S[721], c_231)))) { _ = J.Set(c_231, N.st, ref S[722], DRY_25);
-_ = J.M(J.Get(self, N.timed, ref S[723]), N.splice, ref S[724], k_230, 1d);
-_ = J.M(self, N.drawCell, ref S[725], c_231);
-if (!J.Eq(J.Get(c_231, N.kind, ref S[726]), (Val)("grass"))) { _ = M_fx.burst_22(J.M(v3_33, N.set, ref S[727], J.X(c_231, ref S[728]), (J.Yn(c_231, ref S[729]) + 1d), J.Z(c_231, ref S[730])), J.O(L16, 14d, 14202976d, 2d, 0.6d, 0.4d));
+if (((J.N(J.Get(c_218, N.t, ref S[696])) >= rg_219) && !J.T(J.M(self, N.underPlayer, ref S[697], c_218)))) { _ = J.Set(c_218, N.st, ref S[698], DRY_25);
+_ = J.M(J.Get(self, N.timed, ref S[699]), N.splice, ref S[700], k_217, 1d);
+_ = J.M(self, N.drawCell, ref S[701], c_218);
+if (!J.Eq(J.Get(c_218, N.kind, ref S[702]), (Val)("grass"))) { _ = M_fx.burst_22(J.M(v3_33, N.set, ref S[703], J.X(c_218, ref S[704]), (J.Yn(c_218, ref S[705]) + 1d), J.Z(c_218, ref S[706])), J.O(L15, 14d, 14202976d, 2d, 0.6d, 0.4d));
 }
 }
-} else { _ = J.M(J.Get(self, N.timed, ref S[731]), N.splice, ref S[732], k_230, 1d);
+} else { _ = J.M(J.Get(self, N.timed, ref S[707]), N.splice, ref S[708], k_217, 1d);
 }
 
 } } }
 return default(Val);
 }
-public static Val Tind_40_underPlayer(Val self, Val c_233) { Val p_234 = J.Get(J.Get(J.Get(self, N.G, ref S[733]), N.player, ref S[734]), N.pos, ref S[735]);
-return (Val)(((Lib.Hypot((J.Xn(p_234, ref S[740]) - J.Xn(c_233, ref S[741])), (J.Zn(p_234, ref S[742]) - J.Zn(c_233, ref S[743]))) < 2.6d) && (Math.Abs((J.Yn(p_234, ref S[746]) - J.Yn(c_233, ref S[747]))) < 3d)));
+public static Val Tind_40_underPlayer(Val self, Val c_220) { Val p_221 = J.Get(J.Get(J.Get(self, N.G, ref S[709]), N.player, ref S[710]), N.pos, ref S[711]);
+return (Val)(((Lib.Hypot((J.Xn(p_221, ref S[716]) - J.Xn(c_220, ref S[717])), (J.Zn(p_221, ref S[718]) - J.Zn(c_220, ref S[719]))) < 2.6d) && (Math.Abs((J.Yn(p_221, ref S[722]) - J.Yn(c_220, ref S[723]))) < 3d)));
 }
-public static Val Tind_40_liftTop(Val self, Val x_235, Val z_236, Val y_237) { double n_238 = 0d;
-double near_239 = double.PositiveInfinity;
-Val rick_240 = Val.Null;
-Val nc_241 = Val.Null;
-{ Arr t63 = J.It(J.Get(self, N.lifts, ref S[748])); for (int it63 = 0; it63 < t63.n; it63++) { Val L_242 = t63.a[it63];
-{ if ((((J.T(J.M(L_242, N.on, ref S[749])) && (Lib.Hypot((J.N(x_235) - J.Xn(L_242, ref S[753])), (J.N(z_236) - J.Zn(L_242, ref S[754]))) < J.Gn(L_242, N.r, ref S[755]))) && (J.N(y_237) > (J.Gn(L_242, N.y0, ref S[757]) - 0.5d))) && J.Lt(y_237, J.Add(J.Get(L_242, N.top, ref S[759]), (Val)(2d))))) { _ = J.Set(self, N.fromRick, ref S[760], true);
-return J.Get(L_242, N.top, ref S[761]);
-}
-} } }
-{ Arr t64 = J.It(J.Get(self, N.burning, ref S[762])); for (int it64 = 0; it64 < t64.n; it64++) { Val c_243 = t64.a[it64];
-{ if ((((Math.Abs((J.Yn(c_243, ref S[764]) - J.N(y_237))) > 40d) || J.T(J.Get(J.GetK(KIND_29, J.Get(c_243, N.kind, ref S[765])), N.noLift, ref S[766]))) || (J.Yn(c_243, ref S[768]) > J.N(J.Add(y_237, (Val)(1.5d)))))) { continue;
-}
-double d_244 = Lib.Hypot((J.Xn(c_243, ref S[769]) - J.N(x_235)), (J.Zn(c_243, ref S[770]) - J.N(z_236)));
-if ((J.Eq(J.Get(c_243, N.kind, ref S[771]), (Val)("rick")) && (d_244 < 3.4d))) { _ = (rick_240 = c_243);
-}
-if ((d_244 < 7d)) { n_238++;
-}
-if ((d_244 < near_239)) { _ = (near_239 = d_244);
-_ = (nc_241 = c_243);
+public static Val Tind_40_liftTop(Val self, Val x_222, Val z_223, Val y_224) { double n_225 = 0d;
+double near_226 = double.PositiveInfinity;
+Val rick_227 = Val.Null;
+Val nc_228 = Val.Null;
+{ Arr t61 = J.It(J.Get(self, N.lifts, ref S[724])); for (int it61 = 0; it61 < t61.n; it61++) { Val L_229 = t61.a[it61];
+{ if ((((J.T(J.M(L_229, N.on, ref S[725])) && (Lib.Hypot((J.N(x_222) - J.Xn(L_229, ref S[729])), (J.N(z_223) - J.Zn(L_229, ref S[730]))) < J.Gn(L_229, N.r, ref S[731]))) && (J.N(y_224) > (J.Gn(L_229, N.y0, ref S[733]) - 0.5d))) && J.Lt(y_224, J.Add(J.Get(L_229, N.top, ref S[735]), (Val)(2d))))) { _ = J.Set(self, N.fromRick, ref S[736], true);
+return J.Get(L_229, N.top, ref S[737]);
 }
 } } }
-_ = J.Set(self, N.fromRick, ref S[772], !!J.T(rick_240));
-if (J.T(rick_240)) { return (Val)((J.Yn(rick_240, ref S[773]) + 30d));
+{ Arr t62 = J.It(J.Get(self, N.burning, ref S[738])); for (int it62 = 0; it62 < t62.n; it62++) { Val c_230 = t62.a[it62];
+{ if ((((Math.Abs((J.Yn(c_230, ref S[740]) - J.N(y_224))) > 40d) || J.T(J.Get(J.GetK(KIND_29, J.Get(c_230, N.kind, ref S[741])), N.noLift, ref S[742]))) || (J.Yn(c_230, ref S[744]) > J.N(J.Add(y_224, (Val)(1.5d)))))) { continue;
 }
-if ((near_239 > 3d)) { return (Val)(0d);
+double d_231 = Lib.Hypot((J.Xn(c_230, ref S[745]) - J.N(x_222)), (J.Zn(c_230, ref S[746]) - J.N(z_223)));
+if ((J.Eq(J.Get(c_230, N.kind, ref S[747]), (Val)("rick")) && (d_231 < 3.4d))) { _ = (rick_227 = c_230);
 }
-return (Val)((J.Yn(nc_241, ref S[774]) + Lib.Min(34d, (5d + (1.8d * n_238)))));
+if ((d_231 < 7d)) { n_225++;
 }
-public static Val Tind_40_smokes(Val self, Val pos_245, Val p32_1) { Val R_246 = J.Def(p32_1) ? p32_1 : (Val)(9d);
-Val w_247 = J.M(self, N.windV, ref S[775]);
-{ Arr t65 = J.It(J.Get(self, N.burning, ref S[776])); for (int it65 = 0; it65 < t65.n; it65++) { Val c_248 = t65.a[it65];
-{ double dx_249 = (J.Xn(pos_245, ref S[777]) - J.Xn(c_248, ref S[778]));
-double dz_250 = (J.Zn(pos_245, ref S[779]) - J.Zn(c_248, ref S[780]));
-double d_251 = Lib.Hypot(dx_249, dz_250);
-if (((((d_251 < J.N(R_246)) && (d_251 > 0.5d)) && ((((dx_249 * J.Xn(w_247, ref S[783])) + (dz_250 * J.Zn(w_247, ref S[784]))) / d_251) > 0.6d)) && (Math.Abs((J.Yn(pos_245, ref S[787]) - J.Yn(c_248, ref S[788]))) < 5d))) { return (Val)(true);
+if ((d_231 < near_226)) { _ = (near_226 = d_231);
+_ = (nc_228 = c_230);
+}
+} } }
+_ = J.Set(self, N.fromRick, ref S[748], !!J.T(rick_227));
+if (J.T(rick_227)) { return (Val)((J.Yn(rick_227, ref S[749]) + 30d));
+}
+if ((near_226 > 3d)) { return (Val)(0d);
+}
+return (Val)((J.Yn(nc_228, ref S[750]) + Lib.Min(34d, (5d + (1.8d * n_225)))));
+}
+public static Val Tind_40_smokes(Val self, Val pos_232, Val p32_1) { Val R_233 = J.Def(p32_1) ? p32_1 : (Val)(9d);
+Val w_234 = J.M(self, N.windV, ref S[751]);
+{ Arr t63 = J.It(J.Get(self, N.burning, ref S[752])); for (int it63 = 0; it63 < t63.n; it63++) { Val c_235 = t63.a[it63];
+{ double dx_236 = (J.Xn(pos_232, ref S[753]) - J.Xn(c_235, ref S[754]));
+double dz_237 = (J.Zn(pos_232, ref S[755]) - J.Zn(c_235, ref S[756]));
+double d_238 = Lib.Hypot(dx_236, dz_237);
+if (((((d_238 < J.N(R_233)) && (d_238 > 0.5d)) && ((((dx_236 * J.Xn(w_234, ref S[759])) + (dz_237 * J.Zn(w_234, ref S[760]))) / d_238) > 0.6d)) && (Math.Abs((J.Yn(pos_232, ref S[763]) - J.Yn(c_235, ref S[764]))) < 5d))) { return (Val)(true);
 }
 } } }
 return (Val)(false);
 }
-public static Val Tind_40_burningAt(Val self, Val pos_252, Val p33_1) { Val r_253 = J.Def(p33_1) ? p33_1 : (Val)(1.8d);
-{ Arr t66 = J.It(J.Get(self, N.burning, ref S[789])); for (int it66 = 0; it66 < t66.n; it66++) { Val c_254 = t66.a[it66];
-{ if (((Lib.Hypot((J.Xn(c_254, ref S[794]) - J.Xn(pos_252, ref S[795])), (J.Zn(c_254, ref S[796]) - J.Zn(pos_252, ref S[797]))) < J.N(r_253)) && (Math.Abs((J.Yn(c_254, ref S[800]) - J.Yn(pos_252, ref S[801]))) < 3d))) { return c_254;
+public static Val Tind_40_burningAt(Val self, Val pos_239, Val p33_1) { Val r_240 = J.Def(p33_1) ? p33_1 : (Val)(1.8d);
+{ Arr t64 = J.It(J.Get(self, N.burning, ref S[765])); for (int it64 = 0; it64 < t64.n; it64++) { Val c_241 = t64.a[it64];
+{ if (((Lib.Hypot((J.Xn(c_241, ref S[770]) - J.Xn(pos_239, ref S[771])), (J.Zn(c_241, ref S[772]) - J.Zn(pos_239, ref S[773]))) < J.N(r_240)) && (Math.Abs((J.Yn(c_241, ref S[776]) - J.Yn(pos_239, ref S[777]))) < 3d))) { return c_241;
 }
 } } }
 return Val.Null;
 }
-public static Val Tind_40_igniteAt(Val self, Val pos_255, Val r_256) { bool hit_257 = false;
-{ Arr t67 = J.It(J.Get(self, N.cells, ref S[802])); for (int it67 = 0; it67 < t67.n; it67++) { Val c_258 = t67.a[it67];
-{ if (((J.Eq(J.Get(c_258, N.st, ref S[803]), (Val)(DRY_25)) && (Lib.Hypot((J.Xn(c_258, ref S[808]) - J.Xn(pos_255, ref S[809])), (J.Zn(c_258, ref S[810]) - J.Zn(pos_255, ref S[811]))) < J.N(r_256))) && (Math.Abs((J.Yn(c_258, ref S[814]) - J.Yn(pos_255, ref S[815]))) < 3d))) { if (J.T(J.M(self, N.ignite, ref S[816], c_258))) { _ = (hit_257 = true);
+public static Val Tind_40_igniteAt(Val self, Val pos_242, Val r_243) { bool hit_244 = false;
+{ Arr t65 = J.It(J.Get(self, N.cells, ref S[778])); for (int it65 = 0; it65 < t65.n; it65++) { Val c_245 = t65.a[it65];
+{ if (((J.Eq(J.Get(c_245, N.st, ref S[779]), (Val)(DRY_25)) && (Lib.Hypot((J.Xn(c_245, ref S[784]) - J.Xn(pos_242, ref S[785])), (J.Zn(c_245, ref S[786]) - J.Zn(pos_242, ref S[787]))) < J.N(r_243))) && (Math.Abs((J.Yn(c_245, ref S[790]) - J.Yn(pos_242, ref S[791]))) < 3d))) { if (J.T(J.M(self, N.ignite, ref S[792], c_245))) { _ = (hit_244 = true);
 }
 }
 } } }
-return (Val)(hit_257);
+return (Val)(hit_244);
 }
-public static Val Tind_40_setWind(Val self, Val k_259, Val quiet_260) { Val G_261 = J.Get(self, N.G, ref S[817]);
-Val S_262 = J.Get(J.Get(G_261, N.state, ref S[818]), N.tind, ref S[819]);
-_ = (k_259 = (Val)((((J.N(k_259) % 8d) + 8d) % 8d)));
-if ((J.Eq(J.Get(S_262, N.wind, ref S[820]), k_259) && !J.T(quiet_260))) { _ = J.M(J.Get(G_261, N.ui, ref S[821]), N.hint, ref S[822], string.Concat("The wind blows ", J.S(J.GetK(WIND_NAME_31, k_259))), 1.5d);
+public static Val Tind_40_setWind(Val self, Val k_246, Val quiet_247) { Val G_248 = J.Get(self, N.G, ref S[793]);
+Val S_249 = J.Get(J.Get(G_248, N.state, ref S[794]), N.tind, ref S[795]);
+_ = (k_246 = (Val)((((J.N(k_246) % 8d) + 8d) % 8d)));
+if ((J.Eq(J.Get(S_249, N.wind, ref S[796]), k_246) && !J.T(quiet_247))) { _ = J.M(J.Get(G_248, N.ui, ref S[797]), N.hint, ref S[798], string.Concat("The wind blows ", J.S(J.GetK(WIND_NAME_31, k_246))), 1.5d);
 return default(Val);
 }
-_ = J.Set(S_262, N.wind, ref S[823], k_259);
-if (J.T(quiet_260)) { return default(Val);
+_ = J.Set(S_249, N.wind, ref S[799], k_246);
+if (J.T(quiet_247)) { return default(Val);
 }
 _ = M_audio.sfx_20((Val)("windmill"), default(Val));
-_ = J.M(J.Get(G_261, N.ui, ref S[824]), N.hint, ref S[825], string.Concat("The wind turns: it blows ", J.S(J.GetK(WIND_NAME_31, k_259)), " now"), 2.5d);
-_ = J.M(G_261, N.hintOnce, ref S[826], "tind-wind", "A gust turns the wind on Tinderfell to the way you face. Fire runs fast with the wind, slowly across it, and never against it. The weathervanes show it.", 9d);
-_ = J.M(G_261, N.save, ref S[827]);
+_ = J.M(J.Get(G_248, N.ui, ref S[800]), N.hint, ref S[801], string.Concat("The wind turns: it blows ", J.S(J.GetK(WIND_NAME_31, k_246)), " now"), 2.5d);
+_ = J.M(G_248, N.hintOnce, ref S[802], "tind-wind", "A gust turns the wind on Tinderfell to the way you face. Fire runs fast with the wind, slowly across it, and never against it. The weathervanes show it.", 9d);
+_ = J.M(G_248, N.save, ref S[803]);
 return default(Val);
 }
-public static Val Tind_40_lightLamp(Val self, Val i_263) { Val G_264 = J.Get(self, N.G, ref S[828]);
-Val S_265 = J.Get(J.Get(G_264, N.state, ref S[829]), N.tind, ref S[830]);
-Val l_266 = J.GetK(J.Get(self, N.lamps, ref S[831]), i_263);
-if ((!J.T(l_266) || J.T(J.GetK(J.Get(S_265, N.lamps, ref S[832]), i_263)))) { return default(Val);
+public static Val Tind_40_lightLamp(Val self, Val i_250) { Val G_251 = J.Get(self, N.G, ref S[804]);
+Val S_252 = J.Get(J.Get(G_251, N.state, ref S[805]), N.tind, ref S[806]);
+Val l_253 = J.GetK(J.Get(self, N.lamps, ref S[807]), i_250);
+if ((!J.T(l_253) || J.T(J.GetK(J.Get(S_252, N.lamps, ref S[808]), i_250)))) { return default(Val);
 }
-_ = J.SetK(J.Get(S_265, N.lamps, ref S[834]), i_263, 1d);
-_ = J.M(J.Get(l_266, N.lamp, ref S[835]), N.light, ref S[836], G_264, true);
+_ = J.SetK(J.Get(S_252, N.lamps, ref S[810]), i_250, 1d);
+_ = J.M(J.Get(l_253, N.lamp, ref S[811]), N.light, ref S[812], G_251, true);
 _ = M_audio.sfx_20((Val)("brazier"), default(Val));
-_ = M_fx.burst_22(J.Get(J.Get(l_266, N.lamp, ref S[837]), N.top, ref S[838]), J.O(L17, 60d, 16756832d, 8d, 1.1d, 0.5d, 3d));
-double n_267 = J.Len(J.M(J.Get(S_265, N.lamps, ref S[839]), N.filter, ref S[840], Lib.g_Boolean));
-_ = J.M(J.Get(self, N.heart, ref S[841]), N.setProgress, ref S[842], n_267);
+_ = M_fx.burst_22(J.Get(J.Get(l_253, N.lamp, ref S[813]), N.top, ref S[814]), J.O(L16, 60d, 16756832d, 8d, 1.1d, 0.5d, 3d));
+double n_254 = J.Len(J.M(J.Get(S_252, N.lamps, ref S[815]), N.filter, ref S[816], Lib.g_Boolean));
+_ = J.M(J.Get(self, N.heart, ref S[817]), N.setProgress, ref S[818], n_254);
 _ = M_audio.sfx_20((Val)("heart"), default(Val));
 _ = M_input.rumble_8(0.8d, 0.6d, 300d);
-if ((n_267 < 3d)) { _ = J.M(J.Get(G_264, N.ui, ref S[843]), N.banner, ref S[844], "a beacon burns", string.Concat(J.S(n_267), " of 3"), "Its light finds the heart");
-_ = J.M(J.Get(G_264, N.ui, ref S[845]), N.objective, ref S[846], string.Concat("Light the three beacons of Tinderfell &nbsp; ", J.S(n_267), " / 3"), 9d);
-} else { _ = J.M(J.Get(G_264, N.ui, ref S[847]), N.banner, ref S[848], "all three burn", "The Tinder Heart stirs", "Go to the heart");
-_ = J.M(J.Get(G_264, N.ui, ref S[849]), N.objective, ref S[850], "Wake the Tinder Heart", 14d);
+if ((n_254 < 3d)) { _ = J.M(J.Get(G_251, N.ui, ref S[819]), N.banner, ref S[820], "a beacon burns", string.Concat(J.S(n_254), " of 3"), "Its light finds the heart");
+_ = J.M(J.Get(G_251, N.ui, ref S[821]), N.objective, ref S[822], string.Concat("Light the three beacons of Tinderfell &nbsp; ", J.S(n_254), " / 3"), 9d);
+} else { _ = J.M(J.Get(G_251, N.ui, ref S[823]), N.banner, ref S[824], "all three burn", "The Tinder Heart stirs", "Go to the heart");
+_ = J.M(J.Get(G_251, N.ui, ref S[825]), N.objective, ref S[826], "Wake the Tinder Heart", 14d);
 }
-_ = J.M(G_264, N.save, ref S[851]);
+_ = J.M(G_251, N.save, ref S[827]);
 return default(Val);
 }
-public static Val Tind_40_here(Val self) { return (Val)(J.Eq(J.Get(J.Get(self, N.G, ref S[852]), N.level, ref S[853]), (Val)("tind")));
+public static Val Tind_40_here(Val self) { return (Val)(J.Eq(J.Get(J.Get(self, N.G, ref S[828]), N.level, ref S[829]), (Val)("tind")));
 }
-public static Val Tind_40_fireAt(Val self, Val pos_268, Val r_269) { if (!J.T(J.M(self, N.here, ref S[854]))) { return (Val)(false);
+public static Val Tind_40_fireAt(Val self, Val pos_255, Val r_256) { if (!J.T(J.M(self, N.here, ref S[830]))) { return (Val)(false);
 }
-bool hit_270 = false;
-{ Arr t69 = J.It(J.Get(self, N.lamps, ref S[855])); for (int it69 = 0; it69 < t69.n; it69++) { Val l_271 = t69.a[it69];
-{ if ((!J.T(J.Get(J.Get(l_271, N.lamp, ref S[856]), N.lit, ref S[857])) && (J.N(J.M(J.Get(J.Get(l_271, N.lamp, ref S[861]), N.top, ref S[862]), N.distanceTo, ref S[863], pos_268)) < J.N(J.Add(r_269, (Val)(1.2d)))))) { _ = J.M(self, N.lightLamp, ref S[864], J.Get(l_271, N.i, ref S[865]));
+bool hit_257 = false;
+{ Arr t67 = J.It(J.Get(self, N.lamps, ref S[831])); for (int it67 = 0; it67 < t67.n; it67++) { Val l_258 = t67.a[it67];
+{ if ((!J.T(J.Get(J.Get(l_258, N.lamp, ref S[832]), N.lit, ref S[833])) && (J.N(J.M(J.Get(J.Get(l_258, N.lamp, ref S[837]), N.top, ref S[838]), N.distanceTo, ref S[839], pos_255)) < J.N(J.Add(r_256, (Val)(1.2d)))))) { _ = J.M(self, N.lightLamp, ref S[840], J.Get(l_258, N.i, ref S[841]));
 return (Val)(true);
 }
 } } }
-{ Arr t70 = J.It(J.Get(self, N.ricks, ref S[866])); for (int it70 = 0; it70 < t70.n; it70++) { Val c_272 = t70.a[it70];
-{ if ((((J.Eq(J.Get(c_272, N.st, ref S[867]), (Val)(DRY_25)) && (Lib.Hypot((J.Xn(c_272, ref S[872]) - J.Xn(pos_268, ref S[873])), (J.Zn(c_272, ref S[874]) - J.Zn(pos_268, ref S[875]))) < J.N(J.Add(r_269, (Val)(2.6d))))) && (J.Yn(pos_268, ref S[878]) > (J.Yn(c_272, ref S[879]) - 0.5d))) && (J.Yn(pos_268, ref S[882]) < (J.Yn(c_272, ref S[883]) + 5.5d)))) { _ = J.M(self, N.ignite, ref S[884], c_272);
-_ = G_hint_41(J.Get(self, N.G, ref S[885]));
+{ Arr t68 = J.It(J.Get(self, N.ricks, ref S[842])); for (int it68 = 0; it68 < t68.n; it68++) { Val c_259 = t68.a[it68];
+{ if ((((J.Eq(J.Get(c_259, N.st, ref S[843]), (Val)(DRY_25)) && (Lib.Hypot((J.Xn(c_259, ref S[848]) - J.Xn(pos_255, ref S[849])), (J.Zn(c_259, ref S[850]) - J.Zn(pos_255, ref S[851]))) < J.N(J.Add(r_256, (Val)(2.6d))))) && (J.Yn(pos_255, ref S[854]) > (J.Yn(c_259, ref S[855]) - 0.5d))) && (J.Yn(pos_255, ref S[858]) < (J.Yn(c_259, ref S[859]) + 5.5d)))) { _ = J.M(self, N.ignite, ref S[860], c_259);
+_ = G_hint_41(J.Get(self, N.G, ref S[861]));
 return (Val)(true);
 }
 } } }
-{ Arr t71 = J.It(J.Get(self, N.cells, ref S[886])); for (int it71 = 0; it71 < t71.n; it71++) { Val c_273 = t71.a[it71];
-{ if (((!J.Eq(J.Get(c_273, N.st, ref S[887]), (Val)(DRY_25)) || J.Eq(J.Get(c_273, N.kind, ref S[888]), (Val)("rick"))) || J.T(J.Get(c_273, N.noLight, ref S[889])))) { continue;
+{ Arr t69 = J.It(J.Get(self, N.cells, ref S[862])); for (int it69 = 0; it69 < t69.n; it69++) { Val c_260 = t69.a[it69];
+{ if (((!J.Eq(J.Get(c_260, N.st, ref S[863]), (Val)(DRY_25)) || J.Eq(J.Get(c_260, N.kind, ref S[864]), (Val)("rick"))) || J.T(J.Get(c_260, N.noLight, ref S[865])))) { continue;
 }
-double d_274 = Lib.Hypot((J.Xn(c_273, ref S[890]) - J.Xn(pos_268, ref S[891])), (J.Zn(c_273, ref S[892]) - J.Zn(pos_268, ref S[893])));
-double dy_275 = (J.Yn(pos_268, ref S[894]) - J.Yn(c_273, ref S[895]));
-if (((d_274 < J.N(J.Add(r_269, (Val)((J.Eq(J.Get(c_273, N.kind, ref S[897]), (Val)("thorn")) ? 2d : 1.6d))))) && (J.Eq(J.Get(c_273, N.kind, ref S[898]), (Val)("thorn")) ? (Math.Abs((dy_275 - 1.6d)) < 3d) : ((dy_275 < 0.3d) && (dy_275 > (-1.2d)))))) { if (J.T(J.M(self, N.ignite, ref S[899], c_273))) { _ = (hit_270 = true);
-}
-}
-} } }
-if (hit_270) { _ = J.M(J.Get(self, N.G, ref S[900]), N.hintOnce, ref S[901], "tind-fire", "The grass is alight, and the fire runs with the wind. Over burning grass the hot air lifts you: the more of it alight, the higher.", 9d);
-}
-return (Val)(hit_270);
-}
-public static Val Tind_40_waterAt(Val self, Val pos_276, Val r_277) { if (!J.T(J.M(self, N.here, ref S[902]))) { return (Val)(false);
-}
-bool hit_278 = false;
-{ Arr t72 = J.It(J.Get(self, N.cells, ref S[903])); for (int it72 = 0; it72 < t72.n; it72++) { Val c_279 = t72.a[it72];
-{ if ((((!J.Eq(J.Get(c_279, N.st, ref S[904]), (Val)(ASH_27)) && !J.Eq(J.Get(c_279, N.kind, ref S[905]), (Val)("thorn"))) && (Lib.Hypot((J.Xn(c_279, ref S[910]) - J.Xn(pos_276, ref S[911])), (J.Zn(c_279, ref S[912]) - J.Zn(pos_276, ref S[913]))) < J.N(J.Add(r_277, (Val)(2.6d))))) && (Math.Abs((J.Yn(c_279, ref S[916]) - J.Yn(pos_276, ref S[917]))) < 3d))) { if (J.Eq(J.Get(c_279, N.st, ref S[918]), (Val)(BURN_26))) { _ = M_fx.burst_22(J.M(v3_33, N.set, ref S[919], J.X(c_279, ref S[920]), (J.Yn(c_279, ref S[921]) + 1d), J.Z(c_279, ref S[922])), J.O(L17, 10d, 13162728d, 3d, 0.6d, 0.45d, 1d));
-}
-if (J.T(J.M(self, N.wet, ref S[923], c_279))) { _ = (hit_278 = true);
+double d_261 = Lib.Hypot((J.Xn(c_260, ref S[866]) - J.Xn(pos_255, ref S[867])), (J.Zn(c_260, ref S[868]) - J.Zn(pos_255, ref S[869])));
+double dy_262 = (J.Yn(pos_255, ref S[870]) - J.Yn(c_260, ref S[871]));
+if (((d_261 < J.N(J.Add(r_256, (Val)((J.Eq(J.Get(c_260, N.kind, ref S[873]), (Val)("thorn")) ? 2d : 1.6d))))) && (J.Eq(J.Get(c_260, N.kind, ref S[874]), (Val)("thorn")) ? (Math.Abs((dy_262 - 1.6d)) < 3d) : ((dy_262 < 0.3d) && (dy_262 > (-1.2d)))))) { if (J.T(J.M(self, N.ignite, ref S[875], c_260))) { _ = (hit_257 = true);
 }
 }
 } } }
-if (hit_278) { _ = M_audio.sfx_20((Val)("splash"), 0.6d);
-_ = J.M(J.Get(self, N.G, ref S[924]), N.hintOnce, ref S[925], "tind-wet", "Wet grass will not burn for a while, and a fire that reaches it goes out.", 7d);
+if (hit_257) { _ = J.M(J.Get(self, N.G, ref S[876]), N.hintOnce, ref S[877], "tind-fire", "The grass is alight, and the fire runs with the wind. Over burning grass the hot air lifts you: the more of it alight, the higher.", 9d);
 }
-return (Val)(hit_278);
+return (Val)(hit_257);
 }
-public static Val Tind_40_gust(Val self, Val pl_280, Val f_281) { if ((!J.T(J.M(self, N.here, ref S[926])) || J.T((J.NN(out Val t73, J.Get(J.Get(self, N.G, ref S[927]), N.ray, ref S[928])) ? J.Get(t73, N.riding, ref S[929]) : default(Val))))) { return default(Val);
+public static Val Tind_40_waterAt(Val self, Val pos_263, Val r_264) { if (!J.T(J.M(self, N.here, ref S[878]))) { return (Val)(false);
 }
-double a_282 = Lib.Atan2(J.Zn(f_281, ref S[930]), J.Xn(f_281, ref S[931]));
-_ = J.M(self, N.setWind, ref S[932], Lib.Round((a_282 / (Math.PI / 4d))));
+bool hit_265 = false;
+{ Arr t70 = J.It(J.Get(self, N.cells, ref S[879])); for (int it70 = 0; it70 < t70.n; it70++) { Val c_266 = t70.a[it70];
+{ if ((((!J.Eq(J.Get(c_266, N.st, ref S[880]), (Val)(ASH_27)) && !J.Eq(J.Get(c_266, N.kind, ref S[881]), (Val)("thorn"))) && (Lib.Hypot((J.Xn(c_266, ref S[886]) - J.Xn(pos_263, ref S[887])), (J.Zn(c_266, ref S[888]) - J.Zn(pos_263, ref S[889]))) < J.N(J.Add(r_264, (Val)(2.6d))))) && (Math.Abs((J.Yn(c_266, ref S[892]) - J.Yn(pos_263, ref S[893]))) < 3d))) { if (J.Eq(J.Get(c_266, N.st, ref S[894]), (Val)(BURN_26))) { _ = M_fx.burst_22(J.M(v3_33, N.set, ref S[895], J.X(c_266, ref S[896]), (J.Yn(c_266, ref S[897]) + 1d), J.Z(c_266, ref S[898])), J.O(L16, 10d, 13162728d, 3d, 0.6d, 0.45d, 1d));
+}
+if (J.T(J.M(self, N.wet, ref S[899], c_266))) { _ = (hit_265 = true);
+}
+}
+} } }
+if (hit_265) { _ = M_audio.sfx_20((Val)("splash"), 0.6d);
+_ = J.M(J.Get(self, N.G, ref S[900]), N.hintOnce, ref S[901], "tind-wet", "Wet grass will not burn for a while, and a fire that reaches it goes out.", 7d);
+}
+return (Val)(hit_265);
+}
+public static Val Tind_40_gust(Val self, Val pl_267, Val f_268) { if ((!J.T(J.M(self, N.here, ref S[902])) || J.T((J.NN(out Val t71, J.Get(J.Get(self, N.G, ref S[903]), N.ray, ref S[904])) ? J.Get(t71, N.riding, ref S[905]) : default(Val))))) { return default(Val);
+}
+double a_269 = Lib.Atan2(J.Zn(f_268, ref S[906]), J.Xn(f_268, ref S[907]));
+_ = J.M(self, N.setWind, ref S[908], Lib.Round((a_269 / (Math.PI / 4d))));
 return default(Val);
 }
-public static Val Tind_40_targets(Val self, Val consider_283, Val wantFire_284, Val wantWater_285) { if (!J.T(J.M(self, N.here, ref S[933]))) { return default(Val);
+public static Val Tind_40_targets(Val self, Val consider_270, Val wantFire_271, Val wantWater_272) { if (!J.T(J.M(self, N.here, ref S[909]))) { return default(Val);
 }
-Val G_286 = J.Get(self, N.G, ref S[934]);
-Val pl_287 = J.Get(G_286, N.player, ref S[935]);
-Val kind_288 = (J.T(wantFire_284) ? (Val)("fire") : (J.T(wantWater_285) ? (Val)("water") : J.Get(J.Get(G_286, N.spells, ref S[936]), N.kind, ref S[937])));
-if ((J.Eq(kind_288, (Val)("fire")) || J.Eq(kind_288, (Val)("ember")))) { { Arr t74 = J.It(J.Get(self, N.lamps, ref S[938])); for (int it74 = 0; it74 < t74.n; it74++) { Val l_291 = t74.a[it74];
-{ if ((!J.T(J.Get(J.Get(l_291, N.lamp, ref S[939]), N.lit, ref S[940])) && (Math.Abs((J.Yn(J.Get(J.Get(l_291, N.lamp, ref S[946]), N.top, ref S[947]), ref S[948]) - J.Yn(J.Get(pl_287, N.pos, ref S[949]), ref S[950]))) < 6d))) { _ = J.C(consider_283, J.M(J.Get(J.Get(l_291, N.lamp, ref S[951]), N.top, ref S[952]), N.clone, ref S[953]), 0.3d);
-}
-} } }
-{ Arr t75 = J.It(J.Get(self, N.ricks, ref S[954])); for (int it75 = 0; it75 < t75.n; it75++) { Val c_292 = t75.a[it75];
-{ if ((J.Eq(J.Get(c_292, N.st, ref S[955]), (Val)(DRY_25)) && (Math.Abs((J.Yn(c_292, ref S[959]) - J.Yn(J.Get(pl_287, N.pos, ref S[960]), ref S[961]))) < 5d))) { _ = J.C(consider_283, J.M(J.M(v3_33, N.set, ref S[962], J.X(c_292, ref S[963]), (J.Yn(c_292, ref S[964]) + 1.6d), J.Z(c_292, ref S[965])), N.clone, ref S[966]), 0.1d);
+Val G_273 = J.Get(self, N.G, ref S[910]);
+Val pl_274 = J.Get(G_273, N.player, ref S[911]);
+Val kind_275 = (J.T(wantFire_271) ? (Val)("fire") : (J.T(wantWater_272) ? (Val)("water") : J.Get(J.Get(G_273, N.spells, ref S[912]), N.kind, ref S[913])));
+if ((J.Eq(kind_275, (Val)("fire")) || J.Eq(kind_275, (Val)("ember")))) { { Arr t72 = J.It(J.Get(self, N.lamps, ref S[914])); for (int it72 = 0; it72 < t72.n; it72++) { Val l_278 = t72.a[it72];
+{ if ((!J.T(J.Get(J.Get(l_278, N.lamp, ref S[915]), N.lit, ref S[916])) && (Math.Abs((J.Yn(J.Get(J.Get(l_278, N.lamp, ref S[922]), N.top, ref S[923]), ref S[924]) - J.Yn(J.Get(pl_274, N.pos, ref S[925]), ref S[926]))) < 6d))) { _ = J.C(consider_270, J.M(J.Get(J.Get(l_278, N.lamp, ref S[927]), N.top, ref S[928]), N.clone, ref S[929]), 0.3d);
 }
 } } }
-{ Arr t76 = J.It(J.Get(self, N.thorns, ref S[967])); for (int it76 = 0; it76 < t76.n; it76++) { Val c_293 = t76.a[it76];
-{ if ((J.Eq(J.Get(c_293, N.st, ref S[968]), (Val)(DRY_25)) && (Math.Abs((J.Yn(c_293, ref S[972]) - J.Yn(J.Get(pl_287, N.pos, ref S[973]), ref S[974]))) < 5d))) { _ = J.C(consider_283, J.M(J.M(v3_33, N.set, ref S[975], J.X(c_293, ref S[976]), (J.Yn(c_293, ref S[977]) + 1.6d), J.Z(c_293, ref S[978])), N.clone, ref S[979]), 0.05d);
+{ Arr t73 = J.It(J.Get(self, N.ricks, ref S[930])); for (int it73 = 0; it73 < t73.n; it73++) { Val c_279 = t73.a[it73];
+{ if ((J.Eq(J.Get(c_279, N.st, ref S[931]), (Val)(DRY_25)) && (Math.Abs((J.Yn(c_279, ref S[935]) - J.Yn(J.Get(pl_274, N.pos, ref S[936]), ref S[937]))) < 5d))) { _ = J.C(consider_270, J.M(J.M(v3_33, N.set, ref S[938], J.X(c_279, ref S[939]), (J.Yn(c_279, ref S[940]) + 1.6d), J.Z(c_279, ref S[941])), N.clone, ref S[942]), 0.1d);
 }
 } } }
-Val f_289 = J.M(pl_287, N.facing, ref S[980]);
-Val c_290 = J.M(self, N.nearest, ref S[981], (J.Xn(J.Get(pl_287, N.pos, ref S[982]), ref S[983]) + (J.Xn(f_289, ref S[984]) * 4.5d)), (J.Zn(J.Get(pl_287, N.pos, ref S[985]), ref S[986]) + (J.Zn(f_289, ref S[987]) * 4.5d)));
-if (((J.T(c_290) && J.Eq(J.Get(c_290, N.st, ref S[988]), (Val)(DRY_25))) && (Math.Abs((J.Yn(c_290, ref S[992]) - J.Yn(J.Get(pl_287, N.pos, ref S[993]), ref S[994]))) < 2.5d))) { _ = J.C(consider_283, J.M(J.M(v3_33, N.set, ref S[995], J.X(c_290, ref S[996]), (J.Yn(c_290, ref S[997]) + 0.2d), J.Z(c_290, ref S[998])), N.clone, ref S[999]), (-0.45d));
-}
-}
-if ((J.Eq(kind_288, (Val)("water")) || J.Eq(kind_288, (Val)("tide")))) { Val f_294 = J.M(pl_287, N.facing, ref S[1000]);
-Val best_295 = Val.Null;
-double bd_296 = 9d;
-{ Arr t77 = J.It(J.Get(self, N.burning, ref S[1001])); for (int it77 = 0; it77 < t77.n; it77++) { Val c_297 = t77.a[it77];
-{ double dx_298 = (J.Xn(c_297, ref S[1002]) - J.Xn(J.Get(pl_287, N.pos, ref S[1003]), ref S[1004]));
-double dz_299 = (J.Zn(c_297, ref S[1005]) - J.Zn(J.Get(pl_287, N.pos, ref S[1006]), ref S[1007]));
-double d_300 = Lib.Hypot(dx_298, dz_299);
-if (((d_300 < bd_296) && ((((dx_298 * J.Xn(f_294, ref S[1010])) + (dz_299 * J.Zn(f_294, ref S[1011]))) / (J.T(out double t79, d_300) ? t79 : 1d)) > 0.5d))) { _ = (bd_296 = d_300);
-_ = (best_295 = c_297);
+{ Arr t74 = J.It(J.Get(self, N.thorns, ref S[943])); for (int it74 = 0; it74 < t74.n; it74++) { Val c_280 = t74.a[it74];
+{ if ((J.Eq(J.Get(c_280, N.st, ref S[944]), (Val)(DRY_25)) && (Math.Abs((J.Yn(c_280, ref S[948]) - J.Yn(J.Get(pl_274, N.pos, ref S[949]), ref S[950]))) < 5d))) { _ = J.C(consider_270, J.M(J.M(v3_33, N.set, ref S[951], J.X(c_280, ref S[952]), (J.Yn(c_280, ref S[953]) + 1.6d), J.Z(c_280, ref S[954])), N.clone, ref S[955]), 0.05d);
 }
 } } }
-if (J.T(best_295)) { _ = J.C(consider_283, J.M(J.M(v3_33, N.set, ref S[1012], J.X(best_295, ref S[1013]), (J.Yn(best_295, ref S[1014]) + 0.3d), J.Z(best_295, ref S[1015])), N.clone, ref S[1016]), (-0.2d));
+Val f_276 = J.M(pl_274, N.facing, ref S[956]);
+Val c_277 = J.M(self, N.nearest, ref S[957], (J.Xn(J.Get(pl_274, N.pos, ref S[958]), ref S[959]) + (J.Xn(f_276, ref S[960]) * 4.5d)), (J.Zn(J.Get(pl_274, N.pos, ref S[961]), ref S[962]) + (J.Zn(f_276, ref S[963]) * 4.5d)));
+if (((J.T(c_277) && J.Eq(J.Get(c_277, N.st, ref S[964]), (Val)(DRY_25))) && (Math.Abs((J.Yn(c_277, ref S[968]) - J.Yn(J.Get(pl_274, N.pos, ref S[969]), ref S[970]))) < 2.5d))) { _ = J.C(consider_270, J.M(J.M(v3_33, N.set, ref S[971], J.X(c_277, ref S[972]), (J.Yn(c_277, ref S[973]) + 0.2d), J.Z(c_277, ref S[974])), N.clone, ref S[975]), (-0.45d));
 }
-{ Arr t80 = J.It(J.Get(self, N.bridge, ref S[1017])); for (int it80 = 0; it80 < t80.n; it80++) { Val c_301 = t80.a[it80];
-{ if (((J.Eq(J.Get(c_301, N.st, ref S[1018]), (Val)(DRY_25)) && (Lib.Hypot((J.Xn(c_301, ref S[1025]) - J.Xn(J.Get(pl_287, N.pos, ref S[1026]), ref S[1027])), (J.Zn(c_301, ref S[1028]) - J.Zn(J.Get(pl_287, N.pos, ref S[1029]), ref S[1030]))) < 9d)) && (Math.Abs((J.Yn(c_301, ref S[1034]) - J.Yn(J.Get(pl_287, N.pos, ref S[1035]), ref S[1036]))) < 3d))) { _ = J.C(consider_283, J.M(J.M(v3_33, N.set, ref S[1037], J.X(c_301, ref S[1038]), (J.Yn(c_301, ref S[1039]) + 0.2d), J.Z(c_301, ref S[1040])), N.clone, ref S[1041]), (-0.3d));
+}
+if ((J.Eq(kind_275, (Val)("water")) || J.Eq(kind_275, (Val)("tide")))) { Val f_281 = J.M(pl_274, N.facing, ref S[976]);
+Val best_282 = Val.Null;
+double bd_283 = 9d;
+{ Arr t75 = J.It(J.Get(self, N.burning, ref S[977])); for (int it75 = 0; it75 < t75.n; it75++) { Val c_284 = t75.a[it75];
+{ double dx_285 = (J.Xn(c_284, ref S[978]) - J.Xn(J.Get(pl_274, N.pos, ref S[979]), ref S[980]));
+double dz_286 = (J.Zn(c_284, ref S[981]) - J.Zn(J.Get(pl_274, N.pos, ref S[982]), ref S[983]));
+double d_287 = Lib.Hypot(dx_285, dz_286);
+if (((d_287 < bd_283) && ((((dx_285 * J.Xn(f_281, ref S[986])) + (dz_286 * J.Zn(f_281, ref S[987]))) / (J.T(out double t77, d_287) ? t77 : 1d)) > 0.5d))) { _ = (bd_283 = d_287);
+_ = (best_282 = c_284);
+}
+} } }
+if (J.T(best_282)) { _ = J.C(consider_270, J.M(J.M(v3_33, N.set, ref S[988], J.X(best_282, ref S[989]), (J.Yn(best_282, ref S[990]) + 0.3d), J.Z(best_282, ref S[991])), N.clone, ref S[992]), (-0.2d));
+}
+{ Arr t78 = J.It(J.Get(self, N.bridge, ref S[993])); for (int it78 = 0; it78 < t78.n; it78++) { Val c_288 = t78.a[it78];
+{ if (((J.Eq(J.Get(c_288, N.st, ref S[994]), (Val)(DRY_25)) && (Lib.Hypot((J.Xn(c_288, ref S[1001]) - J.Xn(J.Get(pl_274, N.pos, ref S[1002]), ref S[1003])), (J.Zn(c_288, ref S[1004]) - J.Zn(J.Get(pl_274, N.pos, ref S[1005]), ref S[1006]))) < 9d)) && (Math.Abs((J.Yn(c_288, ref S[1010]) - J.Yn(J.Get(pl_274, N.pos, ref S[1011]), ref S[1012]))) < 3d))) { _ = J.C(consider_270, J.M(J.M(v3_33, N.set, ref S[1013], J.X(c_288, ref S[1014]), (J.Yn(c_288, ref S[1015]) + 0.2d), J.Z(c_288, ref S[1016])), N.clone, ref S[1017]), (-0.3d));
 break;
 }
 } } }
 }
 return default(Val);
 }
-public static Val Tind_40_solidHit(Val self, Val pos_302) { if (!J.T(J.M(self, N.here, ref S[1042]))) { return (Val)(false);
+public static Val Tind_40_solidHit(Val self, Val pos_289) { if (!J.T(J.M(self, N.here, ref S[1018]))) { return (Val)(false);
 }
-{ Arr t81 = J.It(J.Get(self, N.bridge, ref S[1043])); for (int it81 = 0; it81 < t81.n; it81++) { Val c_303 = t81.a[it81];
-{ if (((((J.T(J.Get(J.Get(c_303, N.pf, ref S[1044]), N.solid, ref S[1045])) && (Math.Abs((J.Xn(pos_302, ref S[1048]) - J.Xn(c_303, ref S[1049]))) < 1.4d)) && (Math.Abs((J.Zn(pos_302, ref S[1052]) - J.Zn(c_303, ref S[1053]))) < 1.7d)) && (J.Yn(pos_302, ref S[1056]) < (J.Yn(c_303, ref S[1057]) + 0.3d))) && (J.Yn(pos_302, ref S[1060]) > (J.Yn(c_303, ref S[1061]) - 0.8d)))) { return (Val)(true);
+{ Arr t79 = J.It(J.Get(self, N.bridge, ref S[1019])); for (int it79 = 0; it79 < t79.n; it79++) { Val c_290 = t79.a[it79];
+{ if (((((J.T(J.Get(J.Get(c_290, N.pf, ref S[1020]), N.solid, ref S[1021])) && (Math.Abs((J.Xn(pos_289, ref S[1024]) - J.Xn(c_290, ref S[1025]))) < 1.4d)) && (Math.Abs((J.Zn(pos_289, ref S[1028]) - J.Zn(c_290, ref S[1029]))) < 1.7d)) && (J.Yn(pos_289, ref S[1032]) < (J.Yn(c_290, ref S[1033]) + 0.3d))) && (J.Yn(pos_289, ref S[1036]) > (J.Yn(c_290, ref S[1037]) - 0.8d)))) { return (Val)(true);
 }
 } } }
 return (Val)(false);
@@ -818,204 +791,204 @@ public static Val Tind_40_pound(Val self) { return default(Val);
 }
 public static Val Tind_40_interact(Val self) { return Val.Null;
 }
-public static Val Tind_40_lights(Val self) { return J.M(J.Get(self, N.lamps, ref S[1062]), N.map, ref S[1063], J.F1((_46, l_304) => J.Get(l_304, N.lamp, ref S[1064])));
+public static Val Tind_40_lights(Val self) { return J.M(J.Get(self, N.lamps, ref S[1038]), N.map, ref S[1039], J.F1((_46, l_291) => J.Get(l_291, N.lamp, ref S[1040])));
 }
-public static Val Tind_40_restore(Val self) { Val G_305 = default(Val);
-Val S_306 = default(Val);
-G_305 = J.Get(self, N.G, ref S[1065]);
-S_306 = J.Get(J.Get(G_305, N.state, ref S[1066]), N.tind, ref S[1067]);
-_ = J.M(J.Get(self, N.lamps, ref S[1068]), N.forEach, ref S[1069], J.F2((_48, l_307, i_308) => { if (J.T(J.GetK(J.Get(S_306, N.lamps, ref S[1070]), i_308))) { _ = J.M(J.Get(l_307, N.lamp, ref S[1071]), N.light, ref S[1072], G_305, true);
+public static Val Tind_40_restore(Val self) { Val G_292 = default(Val);
+Val S_293 = default(Val);
+G_292 = J.Get(self, N.G, ref S[1041]);
+S_293 = J.Get(J.Get(G_292, N.state, ref S[1042]), N.tind, ref S[1043]);
+_ = J.M(J.Get(self, N.lamps, ref S[1044]), N.forEach, ref S[1045], J.F2((_48, l_294, i_295) => { if (J.T(J.GetK(J.Get(S_293, N.lamps, ref S[1046]), i_295))) { _ = J.M(J.Get(l_294, N.lamp, ref S[1047]), N.light, ref S[1048], G_292, true);
 }
 return default(Val);
 }));
-_ = J.M(J.Get(self, N.heart, ref S[1073]), N.setProgress, ref S[1074], J.Len(J.M(J.Get(S_306, N.lamps, ref S[1075]), N.filter, ref S[1076], Lib.g_Boolean)));
-if (J.T(J.At(J.Get(S_306, N.lamps, ref S[1077]), 2d))) { { Arr t82 = J.It(J.Get(self, N.thorns, ref S[1078])); for (int it82 = 0; it82 < t82.n; it82++) { Val c_309 = t82.a[it82];
-{ _ = J.Set(c_309, N.st, ref S[1079], ASH_27);
-_ = J.Set(c_309, N.t, ref S[1080], 0d);
-_ = J.M(self, N.drawCell, ref S[1081], c_309);
+_ = J.M(J.Get(self, N.heart, ref S[1049]), N.setProgress, ref S[1050], J.Len(J.M(J.Get(S_293, N.lamps, ref S[1051]), N.filter, ref S[1052], Lib.g_Boolean)));
+if (J.T(J.At(J.Get(S_293, N.lamps, ref S[1053]), 2d))) { { Arr t80 = J.It(J.Get(self, N.thorns, ref S[1054])); for (int it80 = 0; it80 < t80.n; it80++) { Val c_296 = t80.a[it80];
+{ _ = J.Set(c_296, N.st, ref S[1055], ASH_27);
+_ = J.Set(c_296, N.t, ref S[1056], 0d);
+_ = J.M(self, N.drawCell, ref S[1057], c_296);
 } } }
 }
-_ = J.M(J.Get(self, N.vanes, ref S[1082]), N.forEach, ref S[1083], J.F1((_49, v_310) => (Val)(J.Set(v_310, N.yaw, ref S[1085], (((-J.N(J.Get(S_306, N.wind, ref S[1084]))) * Math.PI) / 4d)))));
+_ = J.M(J.Get(self, N.vanes, ref S[1058]), N.forEach, ref S[1059], J.F1((_49, v_297) => (Val)(J.Set(v_297, N.yaw, ref S[1061], (((-J.N(J.Get(S_293, N.wind, ref S[1060]))) * Math.PI) / 4d)))));
 return default(Val);
 }
-public static Val Tind_40_hud(Val self) { Val bar_311 = J.M(Lib.g_document, N.createElement, ref S[1086], "div");
-_ = J.Set(J.Get(bar_311, N.style, ref S[1088]), N.cssText, ref S[1089], "position:absolute;left:0;top:10.5vh;display:none;align-items:center;gap:1vh;font:2.2vh sans-serif;color:#ffe8c8;text-shadow:0 1px 3px #000");
-_ = J.Set(bar_311, N.innerHTML, ref S[1090], "<span class=\"warr\" style=\"display:inline-block;font-size:3.4vh;color:#ff9a40\">&#10148;</span><span class=\"wlab\"></span>");
-_ = J.M((J.T(out Val t84, J.M(Lib.g_document, N.getElementById, ref S[1091], "hud")) ? t84 : J.Get(Lib.g_document, N.body, ref S[1092])), N.appendChild, ref S[1093], bar_311);
-_ = J.Set(self, N.bar, ref S[1094], bar_311);
-_ = J.Set(self, N.arr, ref S[1096], J.M(bar_311, N.querySelector, ref S[1095], ".warr"));
-_ = J.Set(self, N.lab, ref S[1098], J.M(bar_311, N.querySelector, ref S[1097], ".wlab"));
+public static Val Tind_40_hud(Val self) { Val bar_298 = J.M(Lib.g_document, N.createElement, ref S[1062], "div");
+_ = J.Set(J.Get(bar_298, N.style, ref S[1064]), N.cssText, ref S[1065], "position:absolute;left:0;top:10.5vh;display:none;align-items:center;gap:1vh;font:2.2vh sans-serif;color:#ffe8c8;text-shadow:0 1px 3px #000");
+_ = J.Set(bar_298, N.innerHTML, ref S[1066], "<span class=\"warr\" style=\"display:inline-block;font-size:3.4vh;color:#ff9a40\">&#10148;</span><span class=\"wlab\"></span>");
+_ = J.M((J.T(out Val t82, J.M(Lib.g_document, N.getElementById, ref S[1067], "hud")) ? t82 : J.Get(Lib.g_document, N.body, ref S[1068])), N.appendChild, ref S[1069], bar_298);
+_ = J.Set(self, N.bar, ref S[1070], bar_298);
+_ = J.Set(self, N.arr, ref S[1072], J.M(bar_298, N.querySelector, ref S[1071], ".warr"));
+_ = J.Set(self, N.lab, ref S[1074], J.M(bar_298, N.querySelector, ref S[1073], ".wlab"));
 return default(Val);
 }
-public static Val Tind_40_update(Val self, Val dt_312) { Val p_318 = default(Val);
-Val G_313 = J.Get(self, N.G, ref S[1099]);
-_ = J.Set(self, N.t, ref S[1101], J.Add(J.Get(self, N.t, ref S[1100]), dt_312));
-_ = J.M(J.Get(self, N.heart, ref S[1102]), N.update, ref S[1103], dt_312, G_313);
-{ Arr t85 = J.It(J.Get(self, N.lamps, ref S[1104])); for (int it85 = 0; it85 < t85.n; it85++) { Val l_325 = t85.a[it85];
-{ if (J.Is1(out Val t86, J.Get(l_325, N.lamp, ref S[1105])) && J.NN(out Val t87, J.Get(t86, N.update, ref S[1106]))) { _ = J.CS(t87, t86, dt_312, G_313); }
+public static Val Tind_40_update(Val self, Val dt_299) { Val p_305 = default(Val);
+Val G_300 = J.Get(self, N.G, ref S[1075]);
+_ = J.Set(self, N.t, ref S[1077], J.Add(J.Get(self, N.t, ref S[1076]), dt_299));
+_ = J.M(J.Get(self, N.heart, ref S[1078]), N.update, ref S[1079], dt_299, G_300);
+{ Arr t83 = J.It(J.Get(self, N.lamps, ref S[1080])); for (int it83 = 0; it83 < t83.n; it83++) { Val l_312 = t83.a[it83];
+{ if (J.Is1(out Val t84, J.Get(l_312, N.lamp, ref S[1081])) && J.NN(out Val t85, J.Get(t84, N.update, ref S[1082]))) { _ = J.CS(t85, t84, dt_299, G_300); }
 } } }
-Val here_314 = J.M(self, N.here, ref S[1107]);
-_ = J.Set(J.Get(J.Get(self, N.bar, ref S[1112]), N.style, ref S[1113]), N.display, ref S[1114], (((J.T(here_314) && !J.T(J.Get(G_313, N.cut, ref S[1110]))) && !J.T(J.Get(G_313, N.mapView, ref S[1111]))) ? "flex" : "none"));
-if (!J.T(here_314)) { return default(Val);
+Val here_301 = J.M(self, N.here, ref S[1083]);
+_ = J.Set(J.Get(J.Get(self, N.bar, ref S[1088]), N.style, ref S[1089]), N.display, ref S[1090], (((J.T(here_301) && !J.T(J.Get(G_300, N.cut, ref S[1086]))) && !J.T(J.Get(G_300, N.mapView, ref S[1087]))) ? "flex" : "none"));
+if (!J.T(here_301)) { return default(Val);
 }
-Val S_315 = J.Get(J.Get(G_313, N.state, ref S[1115]), N.tind, ref S[1116]);
-Val w_316 = J.M(self, N.windV, ref S[1117]);
-Val pl_317 = J.Get(G_313, N.player, ref S[1118]);
-p_318 = J.Get(pl_317, N.pos, ref S[1119]);
-_ = J.Set(self, N.acc, ref S[1121], J.Add(J.Get(self, N.acc, ref S[1120]), dt_312));
-double n_319 = 0d;
-while (((J.N(J.Get(self, N.acc, ref S[1123])) >= TICK_20) && (n_319++ < 4d))) { _ = J.Set(self, N.acc, ref S[1125], (J.N(J.Get(self, N.acc, ref S[1124])) - TICK_20));
-_ = J.M(self, N.step, ref S[1126]);
+Val S_302 = J.Get(J.Get(G_300, N.state, ref S[1091]), N.tind, ref S[1092]);
+Val w_303 = J.M(self, N.windV, ref S[1093]);
+Val pl_304 = J.Get(G_300, N.player, ref S[1094]);
+p_305 = J.Get(pl_304, N.pos, ref S[1095]);
+_ = J.Set(self, N.acc, ref S[1097], J.Add(J.Get(self, N.acc, ref S[1096]), dt_299));
+double n_306 = 0d;
+while (((J.N(J.Get(self, N.acc, ref S[1099])) >= TICK_20) && (n_306++ < 4d))) { _ = J.Set(self, N.acc, ref S[1101], (J.N(J.Get(self, N.acc, ref S[1100])) - TICK_20));
+_ = J.M(self, N.step, ref S[1102]);
 }
-{ Arr t89 = J.It(J.Get(self, N.burning, ref S[1127])); for (int it89 = 0; it89 < t89.n; it89++) { Val c_326 = t89.a[it89];
-{ double k_327 = (Lib.Min(1d, (J.Gn(c_326, N.age, ref S[1128]) / 0.4d)) * Lib.Min(1d, ((J.N(J.Get(J.GetK(KIND_29, J.Get(c_326, N.kind, ref S[1129])), N.burn, ref S[1130])) - J.Gn(c_326, N.age, ref S[1131])) / 0.6d)));
-double big_328 = (J.Eq(J.Get(c_326, N.kind, ref S[1132]), (Val)("rick")) ? 2.6d : (J.Eq(J.Get(c_326, N.kind, ref S[1133]), (Val)("thorn")) ? 1.6d : 1d));
-double fl_329 = (((0.8d + (Lib.Sin(((J.N(J.Get(self, N.t, ref S[1134])) * 17d) + (J.N(J.Get(c_326, N.i, ref S[1135])) * 1.7d))) * 0.2d)) * k_327) * big_328);
-_ = J.M(q4_35, N.setFromAxisAngle, ref S[1136], J.M(v3_33, N.set, ref S[1137], 0d, 1d, 0d), (J.N(J.Get(c_326, N.rnd, ref S[1138])) * 6.283d));
-_ = J.M(s3_36, N.set, ref S[1139], fl_329, (fl_329 * (1.1d + (Lib.Sin(J.N(J.Add((Val)((J.N(J.Get(self, N.t, ref S[1140])) * 11d)), J.Get(c_326, N.i, ref S[1141])))) * 0.25d))), fl_329);
-_ = J.M(m4_34, N.compose, ref S[1142], J.M(v3_33, N.set, ref S[1143], J.X(c_326, ref S[1144]), J.Y(c_326, ref S[1145]), J.Z(c_326, ref S[1146])), q4_35, s3_36);
-_ = J.M(J.Get(self, N.flames, ref S[1147]), N.setMatrixAt, ref S[1148], J.Get(c_326, N.i, ref S[1149]), m4_34);
-_ = J.M(s3_36, N.multiplyScalar, ref S[1150], 0.8d);
-_ = J.Set(s3_36, N.y, ref S[1152], (J.Yn(s3_36, ref S[1151]) * 1.2d));
-_ = J.M(m4_34, N.compose, ref S[1153], v3_33, q4_35, s3_36);
-_ = J.M(J.Get(self, N.cores, ref S[1154]), N.setMatrixAt, ref S[1155], J.Get(c_326, N.i, ref S[1156]), m4_34);
+{ Arr t87 = J.It(J.Get(self, N.burning, ref S[1103])); for (int it87 = 0; it87 < t87.n; it87++) { Val c_313 = t87.a[it87];
+{ double k_314 = (Lib.Min(1d, (J.Gn(c_313, N.age, ref S[1104]) / 0.4d)) * Lib.Min(1d, ((J.N(J.Get(J.GetK(KIND_29, J.Get(c_313, N.kind, ref S[1105])), N.burn, ref S[1106])) - J.Gn(c_313, N.age, ref S[1107])) / 0.6d)));
+double big_315 = (J.Eq(J.Get(c_313, N.kind, ref S[1108]), (Val)("rick")) ? 2.6d : (J.Eq(J.Get(c_313, N.kind, ref S[1109]), (Val)("thorn")) ? 1.6d : 1d));
+double fl_316 = (((0.8d + (Lib.Sin(((J.N(J.Get(self, N.t, ref S[1110])) * 17d) + (J.N(J.Get(c_313, N.i, ref S[1111])) * 1.7d))) * 0.2d)) * k_314) * big_315);
+_ = J.M(q4_35, N.setFromAxisAngle, ref S[1112], J.M(v3_33, N.set, ref S[1113], 0d, 1d, 0d), (J.N(J.Get(c_313, N.rnd, ref S[1114])) * 6.283d));
+_ = J.M(s3_36, N.set, ref S[1115], fl_316, (fl_316 * (1.1d + (Lib.Sin(J.N(J.Add((Val)((J.N(J.Get(self, N.t, ref S[1116])) * 11d)), J.Get(c_313, N.i, ref S[1117])))) * 0.25d))), fl_316);
+_ = J.M(m4_34, N.compose, ref S[1118], J.M(v3_33, N.set, ref S[1119], J.X(c_313, ref S[1120]), J.Y(c_313, ref S[1121]), J.Z(c_313, ref S[1122])), q4_35, s3_36);
+_ = J.M(J.Get(self, N.flames, ref S[1123]), N.setMatrixAt, ref S[1124], J.Get(c_313, N.i, ref S[1125]), m4_34);
+_ = J.M(s3_36, N.multiplyScalar, ref S[1126], 0.8d);
+_ = J.Set(s3_36, N.y, ref S[1128], (J.Yn(s3_36, ref S[1127]) * 1.2d));
+_ = J.M(m4_34, N.compose, ref S[1129], v3_33, q4_35, s3_36);
+_ = J.M(J.Get(self, N.cores, ref S[1130]), N.setMatrixAt, ref S[1131], J.Get(c_313, N.i, ref S[1132]), m4_34);
 } } }
-if ((J.T(J.Len(J.Get(self, N.burning, ref S[1157]))) || J.T(J.Get(self, N.flamesDirty, ref S[1158])))) { _ = J.Set(J.Get(J.Get(self, N.flames, ref S[1161]), N.instanceMatrix, ref S[1162]), N.needsUpdate, ref S[1163], true);
-_ = J.Set(J.Get(J.Get(self, N.cores, ref S[1166]), N.instanceMatrix, ref S[1167]), N.needsUpdate, ref S[1168], true);
-_ = J.Set(self, N.flamesDirty, ref S[1169], false);
+if ((J.T(J.Len(J.Get(self, N.burning, ref S[1133]))) || J.T(J.Get(self, N.flamesDirty, ref S[1134])))) { _ = J.Set(J.Get(J.Get(self, N.flames, ref S[1137]), N.instanceMatrix, ref S[1138]), N.needsUpdate, ref S[1139], true);
+_ = J.Set(J.Get(J.Get(self, N.cores, ref S[1142]), N.instanceMatrix, ref S[1143]), N.needsUpdate, ref S[1144], true);
+_ = J.Set(self, N.flamesDirty, ref S[1145], false);
 }
-if (J.T(J.Get(self, N.dirty, ref S[1170]))) { _ = J.Set(J.Get(J.Get(self, N.tufts, ref S[1173]), N.instanceMatrix, ref S[1174]), N.needsUpdate, ref S[1175], true);
-if (J.T(J.Get(J.Get(self, N.tufts, ref S[1176]), N.instanceColor, ref S[1177]))) { _ = J.Set(J.Get(J.Get(self, N.tufts, ref S[1180]), N.instanceColor, ref S[1181]), N.needsUpdate, ref S[1182], true);
+if (J.T(J.Get(self, N.dirty, ref S[1146]))) { _ = J.Set(J.Get(J.Get(self, N.tufts, ref S[1149]), N.instanceMatrix, ref S[1150]), N.needsUpdate, ref S[1151], true);
+if (J.T(J.Get(J.Get(self, N.tufts, ref S[1152]), N.instanceColor, ref S[1153]))) { _ = J.Set(J.Get(J.Get(self, N.tufts, ref S[1156]), N.instanceColor, ref S[1157]), N.needsUpdate, ref S[1158], true);
 }
-_ = J.Set(self, N.dirty, ref S[1183], false);
+_ = J.Set(self, N.dirty, ref S[1159], false);
 }
-double nb_320 = J.Len(J.Get(self, N.burning, ref S[1184]));
-{ double k_330 = 0d;
-for (; (k_330 < Lib.Min(nb_320, 10d)); k_330++) { { if ((Lib.Random() > (J.N(dt_312) * 30d))) { continue;
+double nb_307 = J.Len(J.Get(self, N.burning, ref S[1160]));
+{ double k_317 = 0d;
+for (; (k_317 < Lib.Min(nb_307, 10d)); k_317++) { { if ((Lib.Random() > (J.N(dt_299) * 30d))) { continue;
 }
-Val c_331 = J.At(J.Get(self, N.burning, ref S[1185]), Math.Floor((Lib.Random() * nb_320)));
-_ = M_fx.spawn_19(J.M(v3_33, N.set, ref S[1186], (J.Xn(c_331, ref S[1187]) + ((Lib.Random() - 0.5d) * 2d)), (J.Yn(c_331, ref S[1188]) + 1.2d), (J.Zn(c_331, ref S[1189]) + ((Lib.Random() - 0.5d) * 2d))), J.O(L18, (J.Xn(w_316, ref S[1190]) * 2d), (4d + (Lib.Random() * 4d)), (J.Zn(w_316, ref S[1191]) * 2d)), J.O(L19, ((Lib.Random() < 0.5d) ? 16756800d : 16738848d), 0.8d, 0.4d));
-if ((Lib.Random() < 0.5d)) { _ = M_fx.spawn_19(J.M(v3_33, N.set, ref S[1192], J.X(c_331, ref S[1193]), (J.Yn(c_331, ref S[1194]) + 2.5d), J.Z(c_331, ref S[1195])), J.O(L18, (J.Xn(w_316, ref S[1196]) * 4d), 2.2d, (J.Zn(w_316, ref S[1197]) * 4d)), J.O(L20, 10129544d, 2.4d, 0.8d, 0.02d));
+Val c_318 = J.At(J.Get(self, N.burning, ref S[1161]), Math.Floor((Lib.Random() * nb_307)));
+_ = M_fx.spawn_19(J.M(v3_33, N.set, ref S[1162], (J.Xn(c_318, ref S[1163]) + ((Lib.Random() - 0.5d) * 2d)), (J.Yn(c_318, ref S[1164]) + 1.2d), (J.Zn(c_318, ref S[1165]) + ((Lib.Random() - 0.5d) * 2d))), J.O(L17, (J.Xn(w_303, ref S[1166]) * 2d), (4d + (Lib.Random() * 4d)), (J.Zn(w_303, ref S[1167]) * 2d)), J.O(L18, ((Lib.Random() < 0.5d) ? 16756800d : 16738848d), 0.8d, 0.4d));
+if ((Lib.Random() < 0.5d)) { _ = M_fx.spawn_19(J.M(v3_33, N.set, ref S[1168], J.X(c_318, ref S[1169]), (J.Yn(c_318, ref S[1170]) + 2.5d), J.Z(c_318, ref S[1171])), J.O(L17, (J.Xn(w_303, ref S[1172]) * 4d), 2.2d, (J.Zn(w_303, ref S[1173]) * 4d)), J.O(L19, 10129544d, 2.4d, 0.8d, 0.02d));
 }
 } } }
-Val near_321(Val q_332, double r_333) => (J.T(out Val t94, q_332) ? (Val)((Lib.Hypot((J.Xn(p_318, ref S[1202]) - J.Xn(q_332, ref S[1203])), (J.Zn(p_318, ref S[1204]) - J.Zn(q_332, ref S[1205]))) < r_333)) : t94);
-if ((!J.T(J.At(J.Get(S_315, N.lamps, ref S[1206]), 0d)) && J.T(near_321(J.Get(self, N.mesaTop, ref S[1207]), 20d)))) { _ = J.M(G_313, N.hintOnce, ref S[1208], "tind-mesa", "The beacon is up on the mesa. One burning tuft will not lift you that high: bring a whole field of fire to the cliff foot. Turn the wind toward the mesa and light the grass upwind.", 10d);
+Val near_308(Val q_319, double r_320) => (J.T(out Val t92, q_319) ? (Val)((Lib.Hypot((J.Xn(p_305, ref S[1178]) - J.Xn(q_319, ref S[1179])), (J.Zn(p_305, ref S[1180]) - J.Zn(q_319, ref S[1181]))) < r_320)) : t92);
+if ((!J.T(J.At(J.Get(S_302, N.lamps, ref S[1182]), 0d)) && J.T(near_308(J.Get(self, N.mesaTop, ref S[1183]), 20d)))) { _ = J.M(G_300, N.hintOnce, ref S[1184], "tind-mesa", "The beacon is up on the mesa. One burning tuft will not lift you that high: bring a whole field of fire to the cliff foot. Turn the wind toward the mesa and light the grass upwind.", 10d);
 }
-if (((!J.T(J.At(J.Get(S_315, N.lamps, ref S[1209]), 2d)) && !J.Eq(J.Get(J.At(J.Get(self, N.thorns, ref S[1210]), 2d), N.st, ref S[1211]), (Val)(ASH_27))) && J.T(near_321(J.At(J.Get(self, N.thorns, ref S[1212]), 2d), 12d)))) { _ = J.M(G_313, N.hintOnce, ref S[1213], "tind-thorns", "Thorns choke the thatch bridge. Burn them, but mind the wind: fire runs along thatch too. Turn the wind away from the bridge, or soak the bridge first.", 10d);
+if (((!J.T(J.At(J.Get(S_302, N.lamps, ref S[1185]), 2d)) && !J.Eq(J.Get(J.At(J.Get(self, N.thorns, ref S[1186]), 2d), N.st, ref S[1187]), (Val)(ASH_27))) && J.T(near_308(J.At(J.Get(self, N.thorns, ref S[1188]), 2d), 12d)))) { _ = J.M(G_300, N.hintOnce, ref S[1189], "tind-thorns", "Thorns choke the thatch bridge. Burn them, but mind the wind: fire runs along thatch too. Turn the wind away from the bridge, or soak the bridge first.", 10d);
 }
-if ((!J.T(J.At(J.Get(S_315, N.lamps, ref S[1214]), 1d)) && J.T(near_321(J.Get(self, N.rickN, ref S[1215]), 10d)))) { _ = J.M(G_313, N.hintOnce, ref S[1216], "tind-rickn", "A hayrick burns long, and its hot air goes very high. Turn the wind north first: a glider rides the wind all the way to the islet.", 10d);
+if ((!J.T(J.At(J.Get(S_302, N.lamps, ref S[1190]), 1d)) && J.T(near_308(J.Get(self, N.rickN, ref S[1191]), 10d)))) { _ = J.M(G_300, N.hintOnce, ref S[1192], "tind-rickn", "A hayrick burns long, and its hot air goes very high. Turn the wind north first: a glider rides the wind all the way to the islet.", 10d);
 }
-if ((J.T(near_321(J.Get(self, N.needleTop, ref S[1217]), 12d)) && !J.T((J.NN(out Val t95, J.Get(J.Get(G_313, N.state, ref S[1218]), N.blossoms, ref S[1219])) ? J.GetK(t95, "tind-needle") : default(Val))))) { _ = J.M(G_313, N.hintOnce, ref S[1220], "tind-needle", "Only a great blaze lifts you this high. Light the grass far upwind, so the wind builds the fire before it reaches the needle.", 10d);
+if ((J.T(near_308(J.Get(self, N.needleTop, ref S[1193]), 12d)) && !J.T((J.NN(out Val t93, J.Get(J.Get(G_300, N.state, ref S[1194]), N.blossoms, ref S[1195])) ? J.GetK(t93, "tind-needle") : default(Val))))) { _ = J.M(G_300, N.hintOnce, ref S[1196], "tind-needle", "Only a great blaze lifts you this high. Light the grass far upwind, so the wind builds the fire before it reaches the needle.", 10d);
 }
-Val top_322 = (J.T((J.NN(out Val t96, J.Get(G_313, N.ray, ref S[1221])) ? J.Get(t96, N.riding, ref S[1222]) : default(Val))) ? (Val)(0d) : J.M(self, N.liftTop, ref S[1223], J.X(p_318, ref S[1224]), J.Z(p_318, ref S[1225]), J.Y(p_318, ref S[1226])));
-if ((J.T(top_322) && (J.Yn(p_318, ref S[1228]) < J.N(top_322)))) { _ = J.Set(pl_317, N.lift, ref S[1230], Lib.Max(J.N(J.Get(pl_317, N.lift, ref S[1229])), 17d));
-if (J.T(J.Get(pl_317, N.grounded, ref S[1231]))) { _ = J.Set(J.Get(pl_317, N.vel, ref S[1233]), N.y, ref S[1234], 9d);
-_ = J.Set(pl_317, N.grounded, ref S[1235], false);
-_ = J.Set(pl_317, N.standingOn, ref S[1236], Val.Null);
+Val top_309 = (J.T((J.NN(out Val t94, J.Get(G_300, N.ray, ref S[1197])) ? J.Get(t94, N.riding, ref S[1198]) : default(Val))) ? (Val)(0d) : J.M(self, N.liftTop, ref S[1199], J.X(p_305, ref S[1200]), J.Z(p_305, ref S[1201]), J.Y(p_305, ref S[1202])));
+if ((J.T(top_309) && (J.Yn(p_305, ref S[1204]) < J.N(top_309)))) { _ = J.Set(pl_304, N.lift, ref S[1206], Lib.Max(J.N(J.Get(pl_304, N.lift, ref S[1205])), 17d));
+if (J.T(J.Get(pl_304, N.grounded, ref S[1207]))) { _ = J.Set(J.Get(pl_304, N.vel, ref S[1209]), N.y, ref S[1210], 9d);
+_ = J.Set(pl_304, N.grounded, ref S[1211], false);
+_ = J.Set(pl_304, N.standingOn, ref S[1212], Val.Null);
 }
-_ = J.M(G_313, N.hintOnce, ref S[1237], "tind-lift", "The hot air has you. The bigger the blaze under you, the higher it carries you.", 6d);
+_ = J.M(G_300, N.hintOnce, ref S[1213], "tind-lift", "The hot air has you. The bigger the blaze under you, the higher it carries you.", 6d);
 }
-if ((J.T(J.Get(pl_317, N.grounded, ref S[1238])) || J.T((J.NN(out Val t98, J.Get(G_313, N.ray, ref S[1239])) ? J.Get(t98, N.riding, ref S[1240]) : default(Val))))) { _ = J.Set(self, N.surfT, ref S[1241], 0d);
-} else if ((J.T(top_322) && !J.T(J.Get(self, N.fromRick, ref S[1242])))) { _ = J.Set(self, N.surfT, ref S[1244], J.Add((J.T(out Val t99, J.Get(self, N.surfT, ref S[1243])) ? t99 : (Val)(0d)), dt_312));
-if ((J.N(J.Get(self, N.surfT, ref S[1246])) >= SURF_T_24)) { _ = J.Set(self, N.surfAt, ref S[1248], J.Get(G_313, N.time, ref S[1247]));
+if ((J.T(J.Get(pl_304, N.grounded, ref S[1214])) || J.T((J.NN(out Val t96, J.Get(G_300, N.ray, ref S[1215])) ? J.Get(t96, N.riding, ref S[1216]) : default(Val))))) { _ = J.Set(self, N.surfT, ref S[1217], 0d);
+} else if ((J.T(top_309) && !J.T(J.Get(self, N.fromRick, ref S[1218])))) { _ = J.Set(self, N.surfT, ref S[1220], J.Add((J.T(out Val t97, J.Get(self, N.surfT, ref S[1219])) ? t97 : (Val)(0d)), dt_299));
+if ((J.N(J.Get(self, N.surfT, ref S[1222])) >= SURF_T_24)) { _ = J.Set(self, N.surfAt, ref S[1224], J.Get(G_300, N.time, ref S[1223]));
 }
 }
 
-if (((J.T(J.Get(pl_317, N.gliding, ref S[1249])) && !J.T(J.Get(pl_317, N.grounded, ref S[1250]))) && !J.T(J.Get(G_313, N.cut, ref S[1251])))) { _ = J.Set(p_318, N.x, ref S[1254], (J.Xn(p_318, ref S[1252]) + ((J.Xn(w_316, ref S[1253]) * WINDV_23) * J.N(dt_312))));
-_ = J.Set(p_318, N.z, ref S[1257], (J.Zn(p_318, ref S[1255]) + ((J.Zn(w_316, ref S[1256]) * WINDV_23) * J.N(dt_312))));
+if (((J.T(J.Get(pl_304, N.gliding, ref S[1225])) && !J.T(J.Get(pl_304, N.grounded, ref S[1226]))) && !J.T(J.Get(G_300, N.cut, ref S[1227])))) { _ = J.Set(p_305, N.x, ref S[1230], (J.Xn(p_305, ref S[1228]) + ((J.Xn(w_303, ref S[1229]) * WINDV_23) * J.N(dt_299))));
+_ = J.Set(p_305, N.z, ref S[1233], (J.Zn(p_305, ref S[1231]) + ((J.Zn(w_303, ref S[1232]) * WINDV_23) * J.N(dt_299))));
 }
-{ Arr t100 = J.It(J.Get(self, N.foes, ref S[1258])); for (int it100 = 0; it100 < t100.n; it100++) { Val g_334 = t100.a[it100];
-{ if ((J.T(J.Get(g_334, N.dead, ref S[1259])) || (J.Set(g_334, N.burnT, ref S[1263], ((J.T(out double t102, J.Gn(g_334, N.burnT, ref S[1262])) ? t102 : 0d) - J.N(dt_312))) > 0d))) { continue;
+{ Arr t98 = J.It(J.Get(self, N.foes, ref S[1234])); for (int it98 = 0; it98 < t98.n; it98++) { Val g_321 = t98.a[it98];
+{ if ((J.T(J.Get(g_321, N.dead, ref S[1235])) || (J.Set(g_321, N.burnT, ref S[1239], ((J.T(out double t100, J.Gn(g_321, N.burnT, ref S[1238])) ? t100 : 0d) - J.N(dt_299))) > 0d))) { continue;
 }
-Val c_335 = J.M(self, N.burningAt, ref S[1264], J.Get(g_334, N.pos, ref S[1265]), 1.8d);
-if (J.T(c_335)) { _ = J.Set(g_334, N.burnT, ref S[1266], 0.8d);
-_ = J.M(g_334, N.damage, ref S[1267], 1d, J.M(J.M(v3_33, N.set, ref S[1268], J.X(c_335, ref S[1269]), J.Y(c_335, ref S[1270]), J.Z(c_335, ref S[1271])), N.clone, ref S[1272]), G_313, 6d);
+Val c_322 = J.M(self, N.burningAt, ref S[1240], J.Get(g_321, N.pos, ref S[1241]), 1.8d);
+if (J.T(c_322)) { _ = J.Set(g_321, N.burnT, ref S[1242], 0.8d);
+_ = J.M(g_321, N.damage, ref S[1243], 1d, J.M(J.M(v3_33, N.set, ref S[1244], J.X(c_322, ref S[1245]), J.Y(c_322, ref S[1246]), J.Z(c_322, ref S[1247])), N.clone, ref S[1248]), G_300, 6d);
 }
 } } }
-double yaw_323 = (((-J.N(J.Get(S_315, N.wind, ref S[1273]))) * Math.PI) / 4d);
-{ Arr t103 = J.It(J.Get(self, N.vanes, ref S[1274])); for (int it103 = 0; it103 < t103.n; it103++) { Val v_336 = t103.a[it103];
-{ double d_337 = (yaw_323 - J.Gn(v_336, N.yaw, ref S[1275]));
-_ = (d_337 = Lib.Atan2(Lib.Sin(d_337), Lib.Cos(d_337)));
-_ = J.Set(v_336, N.yaw, ref S[1277], (J.Gn(v_336, N.yaw, ref S[1276]) + (d_337 * Lib.Min(1d, (J.N(dt_312) * 3d)))));
-_ = J.Set(J.Get(J.Get(v_336, N.arm, ref S[1282]), N.rotation, ref S[1283]), N.y, ref S[1284], (J.Gn(v_336, N.yaw, ref S[1280]) + (Lib.Sin((J.N(J.Get(self, N.t, ref S[1281])) * 3d)) * 0.05d)));
+double yaw_310 = (((-J.N(J.Get(S_302, N.wind, ref S[1249]))) * Math.PI) / 4d);
+{ Arr t101 = J.It(J.Get(self, N.vanes, ref S[1250])); for (int it101 = 0; it101 < t101.n; it101++) { Val v_323 = t101.a[it101];
+{ double d_324 = (yaw_310 - J.Gn(v_323, N.yaw, ref S[1251]));
+_ = (d_324 = Lib.Atan2(Lib.Sin(d_324), Lib.Cos(d_324)));
+_ = J.Set(v_323, N.yaw, ref S[1253], (J.Gn(v_323, N.yaw, ref S[1252]) + (d_324 * Lib.Min(1d, (J.N(dt_299) * 3d)))));
+_ = J.Set(J.Get(J.Get(v_323, N.arm, ref S[1258]), N.rotation, ref S[1259]), N.y, ref S[1260], (J.Gn(v_323, N.yaw, ref S[1256]) + (Lib.Sin((J.N(J.Get(self, N.t, ref S[1257])) * 3d)) * 0.05d)));
 } } }
-if ((Lib.Random() < (J.N(dt_312) * 8d))) { _ = M_fx.spawn_19(J.M(v3_33, N.set, ref S[1285], ((J.Xn(p_318, ref S[1286]) - (J.Xn(w_316, ref S[1287]) * 14d)) + ((Lib.Random() - 0.5d) * 20d)), ((J.Yn(p_318, ref S[1288]) + 1d) + (Lib.Random() * 5d)), ((J.Zn(p_318, ref S[1289]) - (J.Zn(w_316, ref S[1290]) * 14d)) + ((Lib.Random() - 0.5d) * 20d))), J.O(L18, (J.Xn(w_316, ref S[1291]) * 6d), 0.3d, (J.Zn(w_316, ref S[1292]) * 6d)), J.O(L20, 16773328d, 4d, 0.16d, 0d));
+if ((Lib.Random() < (J.N(dt_299) * 8d))) { _ = M_fx.spawn_19(J.M(v3_33, N.set, ref S[1261], ((J.Xn(p_305, ref S[1262]) - (J.Xn(w_303, ref S[1263]) * 14d)) + ((Lib.Random() - 0.5d) * 20d)), ((J.Yn(p_305, ref S[1264]) + 1d) + (Lib.Random() * 5d)), ((J.Zn(p_305, ref S[1265]) - (J.Zn(w_303, ref S[1266]) * 14d)) + ((Lib.Random() - 0.5d) * 20d))), J.O(L17, (J.Xn(w_303, ref S[1267]) * 6d), 0.3d, (J.Zn(w_303, ref S[1268]) * 6d)), J.O(L19, 16773328d, 4d, 0.16d, 0d));
 }
-Val cam_324 = J.Get(G_313, N.cam, ref S[1293]);
-if (J.T(cam_324)) { _ = J.M(v3_33, N.set, ref S[1294], (-Lib.Sin(J.Gn(cam_324, N.yaw, ref S[1295]))), 0d, (-Lib.Cos(J.Gn(cam_324, N.yaw, ref S[1296]))));
-double a_338 = Lib.Atan2(((J.Xn(w_316, ref S[1297]) * J.Zn(v3_33, ref S[1298])) - (J.Zn(w_316, ref S[1299]) * J.Xn(v3_33, ref S[1300]))), ((J.Xn(w_316, ref S[1301]) * J.Xn(v3_33, ref S[1302])) + (J.Zn(w_316, ref S[1303]) * J.Zn(v3_33, ref S[1304]))));
-_ = J.Set(J.Get(J.Get(self, N.arr, ref S[1308]), N.style, ref S[1309]), N.transform, ref S[1310], string.Concat("rotate(", J.S(J.M((Val)(((((-a_338) * 180d) / Math.PI) - 90d)), N.toFixed, ref S[1307], 0d)), "deg)"));
+Val cam_311 = J.Get(G_300, N.cam, ref S[1269]);
+if (J.T(cam_311)) { _ = J.M(v3_33, N.set, ref S[1270], (-Lib.Sin(J.Gn(cam_311, N.yaw, ref S[1271]))), 0d, (-Lib.Cos(J.Gn(cam_311, N.yaw, ref S[1272]))));
+double a_325 = Lib.Atan2(((J.Xn(w_303, ref S[1273]) * J.Zn(v3_33, ref S[1274])) - (J.Zn(w_303, ref S[1275]) * J.Xn(v3_33, ref S[1276]))), ((J.Xn(w_303, ref S[1277]) * J.Xn(v3_33, ref S[1278])) + (J.Zn(w_303, ref S[1279]) * J.Zn(v3_33, ref S[1280]))));
+_ = J.Set(J.Get(J.Get(self, N.arr, ref S[1284]), N.style, ref S[1285]), N.transform, ref S[1286], string.Concat("rotate(", J.S(J.M((Val)(((((-a_325) * 180d) / Math.PI) - 90d)), N.toFixed, ref S[1283], 0d)), "deg)"));
 }
-_ = J.Set(J.Get(self, N.lab, ref S[1313]), N.textContent, ref S[1314], string.Concat("Wind: ", J.S(J.GetK(WIND_NAME_31, J.Get(S_315, N.wind, ref S[1312])))));
+_ = J.Set(J.Get(self, N.lab, ref S[1289]), N.textContent, ref S[1290], string.Concat("Wind: ", J.S(J.GetK(WIND_NAME_31, J.Get(S_302, N.wind, ref S[1288])))));
 return default(Val);
 }
 public static Val windDir_32(Val k_45) => (Val)new Three.Vector3(Lib.Cos(((J.N(k_45) * Math.PI) / 4d)), 0d, Lib.Sin(((J.N(k_45) * Math.PI) / 4d)));
 public static double delayFor_39(double a_46) { return ((a_46 >= 0.75d) ? 0.32d : ((a_46 >= 0.25d) ? 0.55d : ((a_46 >= (-0.25d)) ? 1.6d : double.PositiveInfinity)));
 }
-public static Val G_hint_41(Val G_339) { _ = J.M(G_339, N.hintOnce, ref S[1315], "tind-rick", "A hayrick burns long and its hot air rises very high. Ride it up, then glide with the wind.", 8d);
+public static Val G_hint_41(Val G_326) { _ = J.M(G_326, N.hintOnce, ref S[1291], "tind-rick", "A hayrick burns long and its hot air rises very high. Ride it up, then glide with the wind.", 8d);
 return default(Val);
 }
-public static Val mergeAll_42(Val parts0_340) { Val parts_341 = J.M(parts0_340, N.map, ref S[1316], J.F1((_57, g_347) => (J.T(J.Get(g_347, N.index, ref S[1317])) ? J.M(g_347, N.toNonIndexed, ref S[1318]) : g_347)));
-Val n_342 = (Val)(0d);
-{ Arr t107 = J.It(parts_341); for (int it107 = 0; it107 < t107.n; it107++) { Val g_348 = t107.a[it107];
-{ _ = (n_342 = J.Add(n_342, J.Get(J.Get(J.Get(g_348, N.attributes, ref S[1319]), N.position, ref S[1320]), N.count, ref S[1321])));
+public static Val mergeAll_42(Val parts0_327) { Val parts_328 = J.M(parts0_327, N.map, ref S[1292], J.F1((_57, g_334) => (J.T(J.Get(g_334, N.index, ref S[1293])) ? J.M(g_334, N.toNonIndexed, ref S[1294]) : g_334)));
+Val n_329 = (Val)(0d);
+{ Arr t105 = J.It(parts_328); for (int it105 = 0; it105 < t105.n; it105++) { Val g_335 = t105.a[it105];
+{ _ = (n_329 = J.Add(n_329, J.Get(J.Get(J.Get(g_335, N.attributes, ref S[1295]), N.position, ref S[1296]), N.count, ref S[1297])));
 } } }
-Val pos_343 = Lib.New_Float32Array((J.N(n_342) * 3d));
-Val nor_344 = Lib.New_Float32Array((J.N(n_342) * 3d));
-Val o_345 = (Val)(0d);
-{ Arr t108 = J.It(parts_341); for (int it108 = 0; it108 < t108.n; it108++) { Val g_349 = t108.a[it108];
-{ _ = J.M(g_349, N.computeVertexNormals, ref S[1322]);
-_ = J.M(pos_343, N.set, ref S[1323], J.Get(J.Get(J.Get(g_349, N.attributes, ref S[1324]), N.position, ref S[1325]), N.array, ref S[1326]), (J.N(o_345) * 3d));
-_ = J.M(nor_344, N.set, ref S[1327], J.Get(J.Get(J.Get(g_349, N.attributes, ref S[1328]), N.normal, ref S[1329]), N.array, ref S[1330]), (J.N(o_345) * 3d));
-_ = (o_345 = J.Add(o_345, J.Get(J.Get(J.Get(g_349, N.attributes, ref S[1331]), N.position, ref S[1332]), N.count, ref S[1333])));
+Val pos_330 = Lib.New_Float32Array((J.N(n_329) * 3d));
+Val nor_331 = Lib.New_Float32Array((J.N(n_329) * 3d));
+Val o_332 = (Val)(0d);
+{ Arr t106 = J.It(parts_328); for (int it106 = 0; it106 < t106.n; it106++) { Val g_336 = t106.a[it106];
+{ _ = J.M(g_336, N.computeVertexNormals, ref S[1298]);
+_ = J.M(pos_330, N.set, ref S[1299], J.Get(J.Get(J.Get(g_336, N.attributes, ref S[1300]), N.position, ref S[1301]), N.array, ref S[1302]), (J.N(o_332) * 3d));
+_ = J.M(nor_331, N.set, ref S[1303], J.Get(J.Get(J.Get(g_336, N.attributes, ref S[1304]), N.normal, ref S[1305]), N.array, ref S[1306]), (J.N(o_332) * 3d));
+_ = (o_332 = J.Add(o_332, J.Get(J.Get(J.Get(g_336, N.attributes, ref S[1307]), N.position, ref S[1308]), N.count, ref S[1309])));
 } } }
-Val geo_346 = (Val)new Three.BufferGeometry();
-_ = J.M(geo_346, N.setAttribute, ref S[1334], "position", (Val)new Three.BufferAttribute(J.M(pos_343, N.slice, ref S[1335], 0d, (J.N(o_345) * 3d)), 3d));
-_ = J.M(geo_346, N.setAttribute, ref S[1336], "normal", (Val)new Three.BufferAttribute(J.M(nor_344, N.slice, ref S[1337], 0d, (J.N(o_345) * 3d)), 3d));
-return geo_346;
+Val geo_333 = (Val)new Three.BufferGeometry();
+_ = J.M(geo_333, N.setAttribute, ref S[1310], "position", (Val)new Three.BufferAttribute(J.M(pos_330, N.slice, ref S[1311], 0d, (J.N(o_332) * 3d)), 3d));
+_ = J.M(geo_333, N.setAttribute, ref S[1312], "normal", (Val)new Three.BufferAttribute(J.M(nor_331, N.slice, ref S[1313], 0d, (J.N(o_332) * 3d)), 3d));
+return geo_333;
 }
-public static Val mulberry_43(double seed_350) { return Lib.Quick_dice(seed_350);
+public static Val mulberry_43(double seed_337) { return Lib.Quick_dice(seed_337);
 }
-public static Val strawGeo_44() { Val pos_351 = J.A();
-Val nor_352 = J.A();
-Val col_353 = J.A();
-Val idx_354 = J.A();
-{ double k_356 = 0d;
-for (; (k_356 < 19d); k_356++) { { double a_357 = (k_356 * 2.4d);
-double r_358 = (0.16d + ((0.24d * Math.Sqrt(k_356)) * 0.95d));
-double h_359 = (0.95d + (((k_356 * 7d) % 5d) * 0.17d));
-double ln_360 = (0.16d + ((k_356 % 3d) * 0.13d));
-double f_361 = ((a_357 + 1.2d) + (k_356 * 1.7d));
-double w_362 = 0.062d;
-double bx_363 = (Lib.Cos(a_357) * r_358);
-double bz_364 = (Lib.Sin(a_357) * r_358);
-double dx_365 = Lib.Cos(((a_357 * 1.3d) + 0.6d));
-double dz_366 = Lib.Sin(((a_357 * 1.3d) + 0.6d));
-double sx_367 = (Lib.Cos(f_361) * w_362);
-double sz_368 = (Lib.Sin(f_361) * w_362);
-double b_369 = (J.Len(pos_351) / 3d);
-{ Arr t109 = J.It((Val)J.A0().Add(J.A(0d, 1d, 0.5d)).Add(J.A(0.55d, 0.85d, 0.85d)).Add(J.A((J.T((k_356 % 2d)) ? 0.8d : 1d), (J.T((k_356 % 2d)) ? 1.5d : 0d), 1.05d)).AddAll((J.T((k_356 % 2d)) ? J.A(J.A(1.08d, 0d, 1.2d)) : J.A()))); for (int it109 = 0; it109 < t109.n; it109++) { Val t_370 = J.At(t109.a[it109], 0d);
-Val ww_371 = J.At(t109.a[it109], 1d);
-Val q_372 = J.At(t109.a[it109], 2d);
-{ double l_373 = (((ln_360 * J.N(t_370)) * J.N(t_370)) * 1.7d);
-{ Arr t110 = J.It((J.T(ww_371) ? J.A((-1d), 1d) : J.A(0d))); for (int it110 = 0; it110 < t110.n; it110++) { Val s_374 = t110.a[it110];
-{ _ = J.M(pos_351, N.push, ref S[1338], ((bx_363 + (dx_365 * l_373)) + ((sx_367 * J.N(ww_371)) * J.N(s_374))), (h_359 * J.N(t_370)), ((bz_364 + (dz_366 * l_373)) + ((sz_368 * J.N(ww_371)) * J.N(s_374))));
-_ = J.M(nor_352, N.push, ref S[1339], (dx_365 * 0.3d), 0.92d, (dz_366 * 0.3d));
-_ = J.M(col_353, N.push, ref S[1340], q_372, (J.N(q_372) * 0.97d), (J.N(q_372) * 0.86d));
+public static Val strawGeo_44() { Val pos_338 = J.A();
+Val nor_339 = J.A();
+Val col_340 = J.A();
+Val idx_341 = J.A();
+{ double k_343 = 0d;
+for (; (k_343 < 19d); k_343++) { { double a_344 = (k_343 * 2.4d);
+double r_345 = (0.16d + ((0.24d * Math.Sqrt(k_343)) * 0.95d));
+double h_346 = (0.95d + (((k_343 * 7d) % 5d) * 0.17d));
+double ln_347 = (0.16d + ((k_343 % 3d) * 0.13d));
+double f_348 = ((a_344 + 1.2d) + (k_343 * 1.7d));
+double w_349 = 0.062d;
+double bx_350 = (Lib.Cos(a_344) * r_345);
+double bz_351 = (Lib.Sin(a_344) * r_345);
+double dx_352 = Lib.Cos(((a_344 * 1.3d) + 0.6d));
+double dz_353 = Lib.Sin(((a_344 * 1.3d) + 0.6d));
+double sx_354 = (Lib.Cos(f_348) * w_349);
+double sz_355 = (Lib.Sin(f_348) * w_349);
+double b_356 = (J.Len(pos_338) / 3d);
+{ Arr t107 = J.It((Val)J.A0().Add(J.A(0d, 1d, 0.5d)).Add(J.A(0.55d, 0.85d, 0.85d)).Add(J.A((J.T((k_343 % 2d)) ? 0.8d : 1d), (J.T((k_343 % 2d)) ? 1.5d : 0d), 1.05d)).AddAll((J.T((k_343 % 2d)) ? J.A(J.A(1.08d, 0d, 1.2d)) : J.A()))); for (int it107 = 0; it107 < t107.n; it107++) { Val t_357 = J.At(t107.a[it107], 0d);
+Val ww_358 = J.At(t107.a[it107], 1d);
+Val q_359 = J.At(t107.a[it107], 2d);
+{ double l_360 = (((ln_347 * J.N(t_357)) * J.N(t_357)) * 1.7d);
+{ Arr t108 = J.It((J.T(ww_358) ? J.A((-1d), 1d) : J.A(0d))); for (int it108 = 0; it108 < t108.n; it108++) { Val s_361 = t108.a[it108];
+{ _ = J.M(pos_338, N.push, ref S[1314], ((bx_350 + (dx_352 * l_360)) + ((sx_354 * J.N(ww_358)) * J.N(s_361))), (h_346 * J.N(t_357)), ((bz_351 + (dz_353 * l_360)) + ((sz_355 * J.N(ww_358)) * J.N(s_361))));
+_ = J.M(nor_339, N.push, ref S[1315], (dx_352 * 0.3d), 0.92d, (dz_353 * 0.3d));
+_ = J.M(col_340, N.push, ref S[1316], q_359, (J.N(q_359) * 0.97d), (J.N(q_359) * 0.86d));
 } } }
 } } }
-_ = J.M(idx_354, N.push, ref S[1341], b_369, (b_369 + 1d), (b_369 + 2d), (b_369 + 1d), (b_369 + 3d), (b_369 + 2d));
-if (J.T((k_356 % 2d))) { _ = J.MN(idx_354, N.push, ref S[1342], J.L((b_369 + 2d), (b_369 + 3d), (b_369 + 4d), (b_369 + 3d), (b_369 + 5d), (b_369 + 4d), (b_369 + 4d), (b_369 + 5d), (b_369 + 6d)));
-} else { _ = J.M(idx_354, N.push, ref S[1343], (b_369 + 2d), (b_369 + 3d), (b_369 + 4d));
+_ = J.M(idx_341, N.push, ref S[1317], b_356, (b_356 + 1d), (b_356 + 2d), (b_356 + 1d), (b_356 + 3d), (b_356 + 2d));
+if (J.T((k_343 % 2d))) { _ = J.MN(idx_341, N.push, ref S[1318], J.L((b_356 + 2d), (b_356 + 3d), (b_356 + 4d), (b_356 + 3d), (b_356 + 5d), (b_356 + 4d), (b_356 + 4d), (b_356 + 5d), (b_356 + 6d)));
+} else { _ = J.M(idx_341, N.push, ref S[1319], (b_356 + 2d), (b_356 + 3d), (b_356 + 4d));
 }
 } } }
-Val g_355 = (Val)new Three.BufferGeometry();
-{ Arr t111 = J.It(J.A(J.A("position", pos_351), J.A("normal", nor_352), J.A("color", col_353))); for (int it111 = 0; it111 < t111.n; it111++) { Val n_375 = J.At(t111.a[it111], 0d);
-Val d_376 = J.At(t111.a[it111], 1d);
-{ _ = J.M(g_355, N.setAttribute, ref S[1344], n_375, (Val)new Three.Float32BufferAttribute(d_376, 3d));
+Val g_342 = (Val)new Three.BufferGeometry();
+{ Arr t109 = J.It(J.A(J.A("position", pos_338), J.A("normal", nor_339), J.A("color", col_340))); for (int it109 = 0; it109 < t109.n; it109++) { Val n_362 = J.At(t109.a[it109], 0d);
+Val d_363 = J.At(t109.a[it109], 1d);
+{ _ = J.M(g_342, N.setAttribute, ref S[1320], n_362, (Val)new Three.Float32BufferAttribute(d_363, 3d));
 } } }
-_ = J.M(g_355, N.setIndex, ref S[1345], (Val)J.A0().AddAll(idx_354).AddAll(J.M(J.M(idx_354, N.slice, ref S[1346]), N.reverse, ref S[1347])));
-return g_355;
+_ = J.M(g_342, N.setIndex, ref S[1321], (Val)J.A0().AddAll(idx_341).AddAll(J.M(J.M(idx_341, N.slice, ref S[1322]), N.reverse, ref S[1323])));
+return g_342;
 }
 }
 }
