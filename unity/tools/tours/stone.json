@@ -1,0 +1,4 @@
+[{"search": "fresh=1&autostart=1&give=2&awake=5&cp=main&q=1"}, {"set": "peace", "to": true}, {"wait": 2},
+ {"set": "state.slot1", "to": "gale"}, {"set": "state.slot2", "to": "terra"}, {"at": ["main", 0, 30], "yaw": 0, "pitch": 0.35}, {"wait": 1}, {"press": [7], "for": 0.15}, {"wait": 1}, {"check": "a skystone flies", "path": "spells.stones.length", "over": 0}, {"shot": "stone-behind"}, {"wait": 1}, {"shot": "stone-later"}, {"times": "stone"},
+ {"search": "fresh=1&autostart=1&give=2&awake=5&ship=1&cp=cinder&q=1"}, {"set": "peace", "to": true}, {"wait": 2}, {"tp": [3259, null, 59], "yaw": -2.36, "pitch": 0.3}, {"wait": 2}, {"shot": "forge"},
+ {"tp": [3266, 16.5, 66], "yaw": -2.36, "pitch": 0.25}, {"wait": 2}, {"shot": "falls"}]
