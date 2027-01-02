@@ -44,7 +44,7 @@ Main();
 static Val Main() { Val self = default(Val);
 v_12 = (Val)new Three.Vector3();
 v2_13 = (Val)new Three.Vector3();
-HP_14 = 80d;
+HP_14 = 100d;
 SZ_15 = 0.9d;
 RING_V_16 = 10d;
 RING_R_17 = 13d;

@@ -14,7 +14,7 @@ import { placeNew } from './levels.js';
 import { Gloomling } from './entities.js';
 import { furnace, poseFurnace, STACKS } from './shapes.js';
 
-const v = new THREE.Vector3(), v2 = new THREE.Vector3(), HP = 80, SZ = 0.9, RING_V = 10, RING_R = 13, discGeo = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), rimGeo = new THREE.RingGeometry(0.9, 1, 40).rotateX(-Math.PI / 2), waveGeo = new THREE.RingGeometry(0.86, 1, 56).rotateX(-Math.PI / 2);
+const v = new THREE.Vector3(), v2 = new THREE.Vector3(), HP = 100, SZ = 0.9, RING_V = 10, RING_R = 13, discGeo = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), rimGeo = new THREE.RingGeometry(0.9, 1, 40).rotateX(-Math.PI / 2), waveGeo = new THREE.RingGeometry(0.86, 1, 56).rotateX(-Math.PI / 2);
 const REACH = { fist: 5.4, both: 4.2 };
 
 export class Furnace extends Gloomling {
