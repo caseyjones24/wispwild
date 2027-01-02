@@ -10,10 +10,11 @@ import { Sculpt, egg, tube, blade } from './beasts.js';
 import { burst, spawn, glowSprite } from './fx.js';
 import { sfx } from './audio.js';
 import { placeNew } from './levels.js';
+import { Furnace } from './furnace.js';
 import { PIECES, piecesOf, foundOf } from './road.js';
 
 export const MISSIONS = {
-  main: { chief: 'The Ash Chief by the old mill', flag: 'heart' },
+  main: { chief: 'The Furnace by the east cliff', flag: 'heart' },
   mist: { chief: 'The Mire Chief in the reeds', flag: 'heart2' },
   gale: { chief: 'The Cliff Chief keeps watch', flag: 'heart4' },
   dusk: { chief: 'The Dusk Chief in the deep dark', flag: 'heart5' },
@@ -62,7 +63,7 @@ const STYLE = { ash: { col: 0x3a1c18, rim: 0xff8a4a, sub: 'It ate every fire on 
 const KINDS = Object.keys(STYLE), shapeL = new THREE.SphereGeometry(0.085, 12, 9);
 const antlers = (s) => s.pair((e) => { s.add(tube([[e * 0.2, 0, 0], [e * 0.55, 0.45, 0], [e * 0.5, 0.95, 0], [e * 0.85, 1.3, 0.1]], [0.12, 0.09, 0.07, 0.02], 10, 24), 0x8a7a9a); s.add(tube([[e * 0.54, 0.6, 0], [e * 0.95, 0.75, 0.05], [e * 1.05, 1.05, 0.1]], [0.07, 0.05, 0.015], 8, 14), 0x8a7a9a); });
 class Chief extends Gloomling {
-  constructor(pos, scene, isle, name) { super(pos, scene, isle); this.name = name; this.kind = KINDS[Math.max(0, ISLES.indexOf(isle)) % 4]; this.hp = this.maxHp = CHIEF_HP; this.reach = 2.6; this.girth = 1.5; this.tall = 3.1; this.rush = 18; this.tellT = 0.7; this.far = 9; this.want = 6.5; this.reward = 20; this.fearless = this.fighter = this.chief = this.poise = true; this.obj.scale.setScalar(2.1); this.left = 0; this.throwCd = 0; this.round = 0; this.spCd = 4; this.sp = null; this.spT = 0; this.helpers = []; this.pools = []; this.dress();
+  constructor(pos, scene, isle, name) { super(pos, scene, isle); this.name = name; this.kind = KINDS[Math.max(0, ISLES.indexOf(isle)) % 4]; this.sub = STYLE[this.kind].sub; this.hp = this.maxHp = CHIEF_HP; this.reach = 2.6; this.girth = 1.5; this.tall = 3.1; this.rush = 18; this.tellT = 0.7; this.far = 9; this.want = 6.5; this.reward = 20; this.fearless = this.fighter = this.chief = this.poise = true; this.obj.scale.setScalar(2.1); this.left = 0; this.throwCd = 0; this.round = 0; this.spCd = 4; this.sp = null; this.spT = 0; this.helpers = []; this.pools = []; this.dress();
     const flat = (color, opacity) => { const m = new THREE.Mesh(patchGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.visible = false; m.userData.level = this.obj.userData.level; m.userData.crisp = true; scene.add(m); placeNew(m); return m; }; this.flat = flat; this.shade = flat(0x0a0614, 0.55);
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 56), new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.visible = false; this.ring.userData.level = this.obj.userData.level; scene.add(this.ring); placeNew(this.ring); this.ringR = 0; }
   dress() { // what it took shows on it
@@ -177,6 +178,7 @@ export class Missions {
       const spot = (minR, maxR, up) => { for (let k = 0; k < 90; k++) { const a = r() * 6.283, d = R * (minR + r() * (maxR - minR)), p = P(id, Math.cos(a) * d, Math.sin(a) * d, up), q = surfaceAt(p.x, p.z); if (q && q.id === id && Math.abs(q.y + up - p.y) < 0.2 && ok(q)) return p; } return P(id, 0, 0, up); };
       for (let i = 0; i < 8; i++) spot(0.2, 0.82, i < 3 ? 2.5 : 1); for (let i = 0; i < 3; i++) spot(0.25, 0.75, 0); // where the old tokens and stones were
       this.chiefAt[id] = spot(0.3, 0.6, 0);
+      if (id === 'main') this.chiefAt.main = P('main', 42.5, -11.25); // the Furnace wants room to swing
       for (const k of this.kinds(id)) this.shards[`${id}-${k}`] = { id: `${id}-${k}`, isle: id, k, name: m[k] };
       if (m.thief) for (let i = 0; i < 12; i++) r(); if (m.thief) this.perches = Array.from({ length: 9 }, (_, i) => spot(0.3 + (i % 3) * 0.17, 0.4 + (i % 3) * 0.17, 0.05)).sort((a, b) => Math.atan2(a.z - isl.cz, a.x - isl.cx) - Math.atan2(b.z - isl.cz, b.x - isl.cx));
     }
@@ -206,8 +208,9 @@ export class Missions {
     const G = this.G, id = G.level, st = G.state;
     if (!MISSIONS[id] || !this.open(id)) return; const pl = G.player.pos;
     // the chief: made the first time you visit an awake isle, waits until you come close
-    if (!this.done(id, 'chief') && !this.chiefs[id] && !G.cut) { /* not during the heart's waking, whose wave would take it */ const c = this.chiefs[id] = new Chief(this.chiefAt[id], G.scene, id, MISSIONS[id].chief.replace(/ (by|in|keeps).*/, '')); c.awake = false; G.gloomlings.push(c); c.onDie = () => this.win(id, 'chief', c.pos); }
-    const c = this.chiefs[id]; if (c && !c.dead && !c.awake && !G.celeb && Math.hypot(pl.x - c.pos.x, pl.z - c.pos.z) < 14) { c.awake = true; sfx('horn'); G.ui.banner('it won\'t let go of this place', c.name, STYLE[c.kind].sub); }
+    if (!this.done(id, 'chief') && !this.chiefs[id] && !G.cut) { /* not during the heart's waking, whose wave would take it */ const name = MISSIONS[id].chief.replace(/ (by|in|keeps).*/, ''), c = this.chiefs[id] = id === 'main' ? new Furnace(this.chiefAt[id], G.scene, id, name) : new Chief(this.chiefAt[id], G.scene, id, name); c.awake = false; G.gloomlings.push(c); c.onDie = () => this.win(id, 'chief', c.pos); }
+    if (id === 'main' && this.done(id, 'chief') && !this.chiefs[id] && !G.cut) { const q = this.chiefs[id] = new Furnace(this.chiefAt[id], G.scene, id, 'The Furnace'); q.settle(); G.gloomlings.push(q); } /* fed, and it stays */
+    const c = this.chiefs[id]; if (c && !c.dead && !c.awake && !G.celeb && Math.hypot(pl.x - c.pos.x, pl.z - c.pos.z) < 14) { c.awake = true; sfx('horn'); G.ui.banner('it won\'t let go of this place', c.name, c.sub); }
     if (c && !c.awake) c.stun = 1; // it waits
     if (c && c.dead && !this.done(id, 'chief')) this.win(id, 'chief', c.pos);
     if (MISSIONS[id].thief && !this.done(id, 'thief')) { if (!this.thief) this.thief = new Thief(G, this.perches); if (this.thief.update(dt) === 'caught') { sfx('pop'); this.win(id, 'thief', this.thief.pos); } }

@@ -580,10 +580,10 @@ return (Val)(true);
 }
 public static Val Deep_29_gust(Val self) { return default(Val);
 }
-public static Val Deep_29_pound(Val self, Val p_191, Val r_192) { if ((J.T(J.Get(self, N.near, ref S[810])) && (J.N(J.M(p_191, N.distanceTo, ref S[813], J.Get(self, N.face, ref S[814]))) < J.N(J.Add(r_192, (Val)(2.6d)))))) { _ = (J.N(J.Set(self, N.hits, ref S[816], J.Gn(self, N.hits, ref S[815]) + 1d)) - 1d);
+public static Val Deep_29_pound(Val self, Val p_191, Val r_192) { if ((J.T(J.Get(self, N.near, ref S[810])) && (J.N(J.M(p_191, N.distanceTo, ref S[813], J.Get(self, N.face, ref S[814]))) < J.N(J.Add(r_192, (Val)(2.6d)))))) { _ = (J.N(J.Set(self, N.hits, ref S[816], J.N(J.Get(self, N.hits, ref S[815])) + 1d)) - 1d);
 _ = M_audio.sfx_20((Val)("clang"), default(Val));
 _ = J.M(J.Get(self, N.G, ref S[817]), N.shake, ref S[818], 0.3d);
-if ((J.Gn(self, N.hits, ref S[820]) >= 3d)) { _ = J.M(self, N.open, ref S[821]);
+if ((J.N(J.Get(self, N.hits, ref S[820])) >= 3d)) { _ = J.M(self, N.open, ref S[821]);
 }
 }
 return default(Val);

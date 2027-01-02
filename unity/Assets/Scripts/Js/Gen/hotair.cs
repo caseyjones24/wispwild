@@ -51,7 +51,7 @@ v_15 = (Val)new Three.Vector3();
 SIZE_16 = J.O(L0, J.O(L1, 1.4d, 1.7d, 3d, 13d, 14d), J.O(L1, 2d, 2.6d, 3.7d, 15d, 18d), J.O(L1, 2.7d, 3.8d, 4.6d, 18d, 24d));
 STACKS_17 = J.A(J.O(L2, 0d, 58d, "s", 11d), J.O(L2, 0d, 24d, "m", 18d), J.O(L2, 30d, (-8d), "l", 28d), J.O(L2, (-38d), (-8d), "m", 18d), J.O(L2, 0d, (-32d), "s", 15d), J.O(L3, 35.2d, (-48d), "m", 27d, true));
 BASKETS_18 = J.A(J.O(L4, (-8d), (-16d), 9d, 22d), J.O(L4, 19d, (-25d), 19d, 30d));
-FOES_19 = J.A(J.A((-7d), 40d), J.A(9d, 28d), J.A((-8d), 17d), J.A(22d, 2d), J.A(36d, (-2d)), J.A(38d, (-14d)), J.A((-9d), (-36d)), J.A(6d, (-28d)));
+FOES_19 = J.A(J.A((-7d), 40d), J.A((-4d), 37d), J.A((-8d), 17d), J.A(22d, 2d), J.A(25d, 4d), J.A(23d, (-2d)), J.A((-9d), (-34d)), J.A((-5d), (-32d)));
 WAVE_20 = 96d;
 TOWER_21 = J.O(L5, 8d, (-44d), 5d, 45d);
 LEDGES_22 = J.A(J.O(L6, 2.2d, 12d), J.O(L6, 4d, 23d), J.O(L6, 5.8d, 34d));
@@ -143,7 +143,7 @@ _ = J.M(self, N.add, ref S[121], m_53);
 _ = J.M(J.Get(G_24, N.platforms, ref S[122]), N.push, ref S[123], J.O(L9, x_50, z_51, 3.6d, y_52, (y_52 - 0.4d), true));
 _ = J.M(self, N.stack, ref S[124], (Val)new Three.Vector3((x_50 + (Lib.Cos(J.N(J.Get(l_49, N.a, ref S[125]))) * 1.4d)), y_52, (z_51 + (Lib.Sin(J.N(J.Get(l_49, N.a, ref S[126]))) * 1.4d))), "s", 15d, false, 0.75d);
 } } }
-_ = J.Set(self, N.flame, ref S[129], J.New((Val)M_entities.Brazier_53, 90d, (Val)new Three.Vector3(J.X(T_28, ref S[127]), top_29, J.Z(T_28, ref S[128])), s_25));
+_ = J.Set(self, N.flame, ref S[129], J.New((Val)M_entities.Brazier_59, 90d, (Val)new Three.Vector3(J.X(T_28, ref S[127]), top_29, J.Z(T_28, ref S[128])), s_25));
 _ = J.M(J.Get(self, N.flame, ref S[130]), N.light, ref S[131], G_24, true);
 _ = J.Set(J.Get(J.Get(self, N.flame, ref S[134]), N.beacon, ref S[135]), N.visible, ref S[136], false);
 _ = J.M(J.Get(G_24, N.allLamps, ref S[137]), N.push, ref S[138], J.Get(self, N.flame, ref S[139]));

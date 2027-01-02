@@ -7,7 +7,7 @@ namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_wonders {
 static readonly Site[] S = new Site[1235];
-static readonly Lit L0 = new Lit(N.s2320_, N.s2321_, N.s2322_, N.s2323_);
+static readonly Lit L0 = new Lit(N.s2388_, N.s2389_, N.s2390_, N.s2391_);
 static readonly Lit L1 = new Lit(N.emissive);
 static readonly Lit L2 = new Lit(N.x, N.z, N.r, N.top, N.bottom, N.solid, N.mesh);
 static readonly Lit L3 = new Lit(N.n, N.color, N.speed, N.life, N.size, N.up);
@@ -39,9 +39,9 @@ public static Val WONDER_NAMES_26;
 public static readonly Cls SkyLantern_27 = new Cls("SkyLantern");
 public static Val FISH_28;
 public static readonly Cls Wonders_29 = new Cls("Wonders");
-static Arr kept331;
-static Arr kept332;
-static Arr kept333;
+static Arr kept340;
+static Arr kept341;
+static Arr kept342;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v3_22 = default(Val); WONDER_NAMES_26 = default(Val); FISH_28 = default(Val); }
@@ -282,11 +282,11 @@ _ = J.M(s_69, N.add, ref S[296], g_117);
 for (; (i_121 < Math.Floor((len_114 / 0.62d))); i_121++) { { _ = mesh_24((Val)new Three.BoxGeometry(0.52d, 0.16d, 2.6d), (J.T((i_121 % 2d)) ? wood_115 : lit_23(8280636d, default(Val))), g_117, ((((-len_114) / 2d) + 0.31d) + (i_121 * 0.62d)), (-0.08d), 0d);
 } } }
 { double i_122 = 0d;
-for (; (i_122 <= 4d); i_122++) { { { Arr t12 = (kept331 ??= J.It(J.A((-1d), 1d))); for (int it12 = 0; it12 < t12.n; it12++) { Val sd_123 = t12.a[it12];
+for (; (i_122 <= 4d); i_122++) { { { Arr t12 = (kept340 ??= J.It(J.A((-1d), 1d))); for (int it12 = 0; it12 < t12.n; it12++) { Val sd_123 = t12.a[it12];
 { _ = mesh_24((Val)new Three.CylinderGeometry(0.14d, 0.17d, 9d, 6d), dark_116, g_117, (((-len_114) / 2d) + ((i_122 * len_114) / 4d)), (-4.4d), (J.N(sd_123) * 1.25d));
 } } }
 } } }
-{ Arr t13 = (kept332 ??= J.It(J.A((-1d), 1d))); for (int it13 = 0; it13 < t13.n; it13++) { Val sd_124 = t13.a[it13];
+{ Arr t13 = (kept341 ??= J.It(J.A((-1d), 1d))); for (int it13 = 0; it13 < t13.n; it13++) { Val sd_124 = t13.a[it13];
 { _ = mesh_24((Val)new Three.BoxGeometry(len_114, 0.1d, 0.1d), dark_116, g_117, 0d, 0.9d, (J.N(sd_124) * 1.25d));
 } } }
 Val lampPost_118 = mesh_24((Val)new Three.CylinderGeometry(0.1d, 0.12d, 2.4d, 6d), dark_116, g_117, (((-len_114) / 2d) + 0.3d), 1.2d, 1.25d);
@@ -341,7 +341,7 @@ Val g_140 = (Val)new Three.Group();
 _ = J.M(J.Get(g_140, N.position, ref S[369]), N.set, ref S[370], x_136, gy_138, z_137);
 _ = J.Set(J.Get(g_140, N.rotation, ref S[372]), N.y, ref S[373], (-a_135));
 _ = J.M(s_69, N.add, ref S[374], g_140);
-{ Arr t19 = (kept333 ??= J.It(J.A((-0.7d), 0.7d))); for (int it19 = 0; it19 < t19.n; it19++) { Val sd_143 = t19.a[it19];
+{ Arr t19 = (kept342 ??= J.It(J.A((-0.7d), 0.7d))); for (int it19 = 0; it19 < t19.n; it19++) { Val sd_143 = t19.a[it19];
 { _ = mesh_24((Val)new Three.CylinderGeometry(0.12d, 0.15d, 5.6d, 6d), frame_132, g_140, 0d, 2.8d, sd_143);
 } } }
 _ = mesh_24((Val)new Three.BoxGeometry(0.25d, 0.25d, 1.8d), frame_132, g_140, 0d, 5.6d, 0d);
@@ -398,7 +398,7 @@ _ = J.M(g_168, N.add, ref S[454], flame_171);
 Val hint_172 = M_fx.glowSprite_24((Val)(8022744d), 2d, 0.45d);
 _ = J.Set(J.Get(hint_172, N.position, ref S[456]), N.y, ref S[457], 3.4d);
 _ = J.M(g_168, N.add, ref S[458], hint_172);
-Val beam_173 = M_entities.beacon_35(13156607d);
+Val beam_173 = M_entities.beacon_41(13156607d);
 _ = J.Set(J.Get(beam_173, N.material, ref S[460]), N.opacity, ref S[461], 0.12d);
 _ = J.Set(beam_173, N.visible, ref S[462], false);
 _ = J.M(g_168, N.add, ref S[463], beam_173);

@@ -209,7 +209,7 @@ _ = J.Set(Q_85, N.all, ref S[206], Lib.Object_values(J.Get(Q_85, N.blossoms, ref
 Val foes_42 = J.M(J.A(J.A((-12d), 22d, 0d), J.A(14d, 24d, 0d), J.A((-34d), (-16d), 0d), J.A(10d, (-24d), 0d), J.A((-20d), (-30d), 1d), J.A(34d, 16d, 1d)), N.map, ref S[207], J.F1((_8, p8_0) => { Val x_89 = J.At(p8_0, 0d);
 Val z_90 = J.At(p8_0, 1d);
 Val k_91 = J.At(p8_0, 2d);
-Val g_92 = (J.T(k_91) ? J.New((Val)M_entities.Gloomshell_82, M_world.P_148((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune"));
+Val g_92 = (J.T(k_91) ? J.New((Val)M_entities.Gloomshell_84, M_world.P_148((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune") : J.New((Val)M_entities.Gloomling_79, M_world.P_148((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune"));
 _ = J.Set(J.Get(J.Get(g_92, N.obj, ref S[210]), N.userData, ref S[211]), N.level, ref S[212], "dune");
 return g_92;
 }));

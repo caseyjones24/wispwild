@@ -297,8 +297,8 @@ function updateCamera(dt, snap = false) {
     }
     cam.pitch = Math.min(1.15, Math.max(-0.85, cam.pitch)); // below level the view turns up toward the sky
   }
-  const wantDist = G.cut ? 20 : G.ray?.riding ? 13 : (pl.gliding ? 10.5 : 8.0) + (G.camOut || 0); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
-  const tx = pl.pos.x, ty = pl.pos.y + 1.7, tz = pl.pos.z;
+  const wantDist = G.cut ? 20 : G.ray?.riding ? 13 : (pl.gliding ? 10.5 : 8.0) + (G.camOut || 0) + (G.missions?.active?.camOut || 0); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
+  const tx = pl.pos.x, ty = pl.pos.y + 1.7 + (G.missions?.active?.camOut || 0) * 0.28, /* look up at something big */ tz = pl.pos.z;
   if (snap) cam.target.set(tx, ty, tz); else { const k = Math.min(1, dt * 12); cam.target.x += (tx - cam.target.x) * k; cam.target.z += (tz - cam.target.z) * k; cam.target.y += (ty - cam.target.y) * Math.min(1, dt * 7); }
   const cp = Math.cos(cam.pitch);
   // pull the camera in if a tree, rock or building sits between it and the player
@@ -383,7 +383,7 @@ function keeperLines() {
   if (s.heart && s.lighthouse) return [s.wick?.night ? ['The next piece is on Mistmere. Take the ferry stone, by the east dock.', 'There used to be a lake there, with slides that ran uphill. Orrin used to ride them on a tea tray. I\'ve never laughed so hard.'] : ['There\'s a piece up at Highwick, north of Emberfall. It\'s a farming village. They used to have a harvest dance.', 'Their balloon\'s been sitting in the stone circle on Emberfall for weeks, with nobody in it. You could take it home for them.', 'Or there\'s one on Mistmere, if you\'d rather get wet. The ferry stone goes there.']];
   if (s.heart) return [['Look at all that color! I\'d honestly forgotten that grass was green.']];
   if (!s.wisps.includes('gale')) return [['The bridge is that way. The piece is right at the top of the tall tower.', 'The stairs fell down years ago, but there\'s old hay all over the place. When it burns, the hot air will lift you right off your feet. That\'s how my laundry ended up on the lighthouse.']];
-  return [['I can see it from my window at night, up on that tower. It\'s been getting smaller.', 'Watch out for the gloomlings. They\'ll run over and stamp out any fire they can reach. If one jumps at you, dodge, and it\'ll get so dizzy it forgets what it was doing. Then give it a good whack with that staff.']];
+  return [['I can see it from my window at night, up on that tower. It\'s been getting smaller.', 'Watch out for the gloomlings. They\'ll run over and stamp out any fire they can reach. Give them a whack with your staff, or jump on their heads. They hate that.']];
 }
 // ---------- home grows: Pip's workshop, where motes buy upgrades ----------
 const UPGRADES = [

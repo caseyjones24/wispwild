@@ -883,6 +883,7 @@ export function buildWorld(scene, assets, quality) {
     ['hush', 0, 0, 10], ['hush', -30, 0, 8], ['hush', -15, -3, 5], ...HUSH_TIERS.map((t) => ['hush', t.lx / SC, t.lz / SC, 6]),
   ];
   const clear = (id, lx, lz) => keepClear.some((k) => k[0] === id && Math.hypot(lx - k[1], lz - k[2]) < k[3]);
+  const arena = (id, lx, lz, r) => id === 'main' && Math.hypot(lx - 42.5, lz + 11.25) < r; // the Furnace needs room to swing (missions.js). The roll is still made, so nothing else moves
   function scatterTrees(id, count, minR, maxR) {
     const isl = byId[id];
     for (let n = 0, tries = 0; n < count && tries < count * 30; tries++) {
@@ -890,7 +891,7 @@ export function buildWorld(scene, assets, quality) {
       if (r > edgeR(isl, a) - 2.5 || clear(id, lx, lz) || distToPaths(isl, lx, lz) < 3) continue;
       if (fbm(lx * 0.06 + 40, lz * 0.06) < 0.47) continue; // groves, not an even sprinkle
       const p = P(id, lx, lz, -0.15), s = 4.2 + R() * 2.6;
-      TS(id)[R() < 0.5 ? 'a' : 'b'].push(M(p, s, R() * 6.28, 0.9 + R() * 0.35));
+      const tree = R() < 0.5 ? 'a' : 'b', tm = M(p, s, R() * 6.28, 0.9 + R() * 0.35); if (arena(id, lx, lz, 15)) { n++; continue; } TS(id)[tree].push(tm);
       colliders.push({ x: p.x, z: p.z, r: 0.5, top: p.y + s, cr: s * 0.27 });
       n++;
     }
@@ -907,7 +908,7 @@ export function buildWorld(scene, assets, quality) {
       if (r > edgeR(isl, a) - 1.5 || distToPaths(isl, lx, lz) < 2 || (id === 'main' && Math.hypot(lx, lz) < 9) || (id === 'mist' && Math.hypot(lx, lz) < 5) || (id === 'hush' && Math.hypot(lx, lz) < 9) || ((id === 'gale' || id === 'dusk') && Math.hypot(lx, lz - (id === 'dusk' ? 4 : 0)) < 7)) continue;
       const big = R() < 0.22, s = big ? 9 + R() * 9 : 3 + R() * 4, p = P(id, lx, lz, -0.1), kind = Math.floor(R() * 5), m = M(p, s, R() * 6.28, big ? 1.6 : 1.2);
       // Sable's yard at home stays open: the cottage and the first wisp must be seen. The roll is still made, so other islands keep their layout.
-      if (id === 'home' && (Math.hypot(lx - 6.6, lz + 5.6) < 8.8 || (big && Math.hypot(lx, lz) < 13))) { n++; continue; }
+      if (id === 'home' && (Math.hypot(lx - 6.6, lz + 5.6) < 8.8 || (big && Math.hypot(lx, lz) < 13))) { n++; continue; } if (arena(id, lx, lz, 8.2)) { n++; continue; }
       RS(id)[kind].push(m);
       if (big) colliders.push({ x: p.x, z: p.z, r: s * 0.13, top: p.y + s * 0.11, cr: s * 0.2, ctop: p.y + s * 0.3 }); // cr/ctop: the rock as the camera sees it
       n++;

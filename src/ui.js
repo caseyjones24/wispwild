@@ -50,7 +50,7 @@ export const ui = {
   },
   sparks(n, total) { const e = $('sparks'); e.classList.toggle('hidden', n === 0); $('spark-count').textContent = `${n} / ${total}`; },
   dark(v) { $('dark').style.opacity = Math.max(0, Math.min(1, v)) * 0.85; },
-  boss(frac, name = 'The Hush') { const e = $('boss'); e.classList.toggle('hidden', frac === null); if (frac !== null) { $('boss-fill').style.width = Math.max(0, frac * 100) + '%'; if (this.bossName !== name) { this.bossName = name; $('boss-name').textContent = name; } } },
+  boss(frac, name = 'The Hush') { const e = $('boss'); e.classList.toggle('hidden', frac === null); if (frac !== null && objTimer > 0) { objTimer = 0; $('objective').classList.remove('show'); } if (frac !== null) { $('boss-fill').style.width = Math.max(0, frac * 100) + '%'; if (this.bossName !== name) { this.bossName = name; $('boss-name').textContent = name; } } },
   objective(text, secs = 7) { const e = $('objective'); e.innerHTML = text; e.classList.add('show'); objTimer = secs; },
   call(name, text, secs = 4) { const e = $('call'), b = document.createElement('b'); b.textContent = name; e.replaceChildren(b, text); e.classList.add('show'); callTimer = Math.max(secs, 1.6 + text.length * 0.055); }, // long enough to read. Somebody shouts in passing; play goes on
   hint(html, secs = 8) { const e = $('hint'); e.innerHTML = html; e.classList.remove('hidden'); hintTimer = secs; },

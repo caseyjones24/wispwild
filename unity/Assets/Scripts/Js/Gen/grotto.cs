@@ -228,7 +228,7 @@ _ = J.Set(g_104, N.fearless, ref S[242], true);
 _ = J.M(J.Get(G_95, N.gloomlings, ref S[243]), N.push, ref S[244], g_104);
 return g_104;
 }
-_ = J.Set(self, N.guards, ref S[245], J.A(mk_98((Val)M_entities.Gloomshell_82, 0.4d, 3.5d, 0d), mk_98((Val)M_entities.Gloomshell_82, 3.3d, 3.5d, 0d), mk_98((Val)M_entities.Gloomling_73, 1.8d, 4d, 0d), mk_98((Val)M_entities.Gloomling_73, 4.9d, 4d, 0d), mk_98((Val)M_entities.Gloomwing_85, 1d, 5d, 3d), mk_98((Val)M_entities.Gloomwing_85, 4.2d, 5d, 3d)));
+_ = J.Set(self, N.guards, ref S[245], J.A(mk_98((Val)M_entities.Gloomshell_84, 0.4d, 3.5d, 0d), mk_98((Val)M_entities.Gloomshell_84, 3.3d, 3.5d, 0d), mk_98((Val)M_entities.Gloomling_79, 1.8d, 4d, 0d), mk_98((Val)M_entities.Gloomling_79, 4.9d, 4d, 0d), mk_98((Val)M_entities.Gloomwing_85, 1d, 5d, 3d), mk_98((Val)M_entities.Gloomwing_85, 4.2d, 5d, 3d)));
 _ = J.M(J.Get(G_95, N.ui, ref S[246]), N.banner, ref S[247], "the top of the grotto", "The drowned garrison", "Clear them all");
 _ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);

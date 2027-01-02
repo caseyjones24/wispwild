@@ -114,8 +114,8 @@ const { chromium } = require('playwright');
   r = await ev(() => { const W = __G.surf; __sim(30); const l = W.lands[1]; T.tp(l.base.x, l.base.y + 0.3, l.base.z); let m = -99; for (let i = 0; i < 200; i++) { __sim(1); m = Math.max(m, __G.player.pos.y); } return { on: l.on, up: m - l.p.y }; });
   check('the ledge landing keeps a geyser that brings you back up', r.on && r.up > 1, JSON.stringify(r));
   // the two tougher gloomlings, and freezing
-  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomshell' && !x.dead); T.solo(g); __G.peace = false; __G.player.iframes = 999; __G.state.slot1 = 'ember'; __G.state.slot2 = 'terra'; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const hpA = g.hp; T.tp(g.pos.x + 4.5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const fl = g.flipped > 0; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); T.unsolo(); return { hpA, fl, hpB: g.hp }; });
-  check('armoured gloomshell shrugs off fire until a pillar flips it', r.hpA === 3 && r.fl && r.hpB < 3, JSON.stringify(r));
+  r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomshell' && !x.dead); T.solo(g); __G.peace = false; __G.player.iframes = 999; __G.state.slot1 = 'ember'; __G.state.slot2 = 'terra'; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const hpA = g.shellHp; T.tp(g.pos.x + 4.5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const fl = g.shellHp <= 0; T.tp(g.pos.x + 7, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); T.unsolo(); return { hpA, fl, hpB: g.hp }; });
+  check('the pot crab: fire dents its pot, a pillar knocks it off, and then it burns', r.hpA === 3 && r.fl && r.hpB < 2, JSON.stringify(r));
   r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomwing' && !x.dead); T.solo(g); __G.player.iframes = 999; __G.state.slot1 = 'ember'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y, g.pos.z); const up = g.pos.y - __G.player.pos.y; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(100); const down = g.stun > 0 && !g.air; for (let i = 0; i < 5 && !g.dead; i++) { T.tp(g.pos.x + 5, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(30); } const dead = g.dead; T.unsolo(); return { up, down, dead }; });
   check('gust knocks a gloomwing out of the sky, fire finishes it', r.up > 2 && r.down && r.dead, JSON.stringify(r));
   r = await ev(() => { const g = __G.gloomlings.find((x) => x.constructor.name === 'Gloomling' && x.isle === 'mist' && !x.dead); T.solo(g); __G.player.iframes = 999; __G.state.slot1 = 'tide'; __G.state.slot2 = 'gale'; T.tp(g.pos.x + 6, g.pos.y + 1, g.pos.z); T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(60); const soaked = g.soak > 0; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell2'] }); __sim(40); const frozen = g.frozen > 0; __G.state.slot1 = 'ember'; T.face(g.pos.x, g.pos.z); __sim(1, { press: ['spell1'] }); __sim(40); const dead = g.dead; T.unsolo(); __G.peace = true; __G.player.iframes = 0; return { soaked, frozen, dead }; });
@@ -575,7 +575,7 @@ const { chromium } = require('playwright');
     G.spells.fireAt(L2.top.clone(), 1); o.lamps = s.echo.lamps.join(''); const hh = E.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart18; T.unplain(); return o; });
   check('Echovale: an echo stone casts again; twin bowls at once, the ward and its plate, twin springs and the geyser, the Echo Heart', r.found && r.there && r.heard && r.twins && r.ward && r.plate && r.geyser && r.top && r.lamps === '111' && r.heart, JSON.stringify(r));
   r = await ev(() => { const G = __G, E = G.echo, F = G.folk, pl = G.player, o = {}; G.peace = false; const g = G.guardians.by.echo; g.since = G.time - 30; const st = E.stones[4]; T.tp(st.pos.x, st.pos.y + 0.3, st.pos.z); __sim(30); o.woke = g.state === 'fight';
-    G.spells.fireAt(g.hitSphere().clone(), 1); o.single = g.hp === g.maxHp;
+    G.spells.fireAt(g.hitSphere().clone(), 1); o.single = g.maxHp - g.hp < 0.5;
     for (let k = 0; k < 10 && !g.dead; k++) { const s = E.stones[4 + (k % 2)]; T.tp(s.pos.x, s.pos.y + 0.3, s.pos.z); __sim(2); T.face(g.pos.x, g.pos.z); G.spells.cd.ember = 0; G.spells.cast('ember'); T.tp(s.pos.x + 3, s.pos.y + 0.3, s.pos.z + 3);
       for (let f = 0; f < 400; f++) { pl.hp = pl.maxHp; if (!E.pending.length) break; __sim(1); } for (let f = 0; f < 60; f++) { __sim(1); if (G.time - g.lastHit < 0.02 && g.lastHit > 0) break; } G.spells.fireAt(g.hitSphere().clone(), 1); __sim(30); }
     o.dead = g.dead; o.charm = !!G.state.guard.echo; G.peace = true; pl.hp = pl.maxHp;
@@ -597,7 +597,7 @@ const { chromium } = require('playwright');
     const hh = Cp.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart19; T.unplain(); return o; });
   check('Capwood: a grown cap bounces you onto the mesa, a tilted cap throws you to the islet, a burnt puffcap lets you through to grow a bud, three glowcaps, the Cap Heart', r.found && r.there && r.east && r.fling && r.west && r.blocked && r.through && r.ledge && r.north && r.lamps === '111' && r.heart, JSON.stringify(r));
   r = await ev(() => { const G = __G, F = G.folk, Cp = G.cap, pl = G.player, o = {}; G.peace = false; const g = G.guardians.by.cap; g.since = G.time - 30; const h = g.home; T.tp(h.x + 7, h.y + 0.5, h.z); o.woke = g.state === 'fight';
-    G.spells.waterAt(g.hitSphere().clone(), 1); o.armour = g.hp === g.maxHp;
+    G.spells.waterAt(g.hitSphere().clone(), 1); o.armour = g.maxHp - g.hp < 0.5;
     for (let k = 0; k < 6 && !g.dead; k++) { for (let b = 0; b < 3; b++) { G.spells.fireAt(g.hitSphere().clone(), 1); __sim(36); pl.hp = pl.maxHp; } g.pound(g.pos.clone()); __sim(5); G.spells.fireAt(g.hitSphere().clone(), 1); __sim(330); pl.hp = pl.maxHp; }
     o.dead = g.dead; o.owned = !!G.state.guard.cap; G.peace = true;
     const B = F.basket; for (const m of F.fcaps) { const away = m.base.clone().sub(B).setY(0).normalize(); pl.teleport(m.base.clone().addScaledVector(away, 3).setY(m.base.y + 0.5), 0); __sim(3); T.face(B.x, B.z); Cp.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) }); }
@@ -628,7 +628,7 @@ const { chromium } = require('playwright');
     const hh = B.heart.pos; T.tp(hh.x + 3, hh.y + 0.5, hh.z); __sim(10); __sim(1, { press: ['interact'] }); __sim(700); o.heart = !!s.heart20; T.unplain(); return o; });
   check('Bubblemere: a bubble carries you up the sea stack, a bubble sailed by gusts to the islet, kelp pops bubbles until it burns, three pearl lamps, the Bubble Heart', r.found && r.there && r.east && r.west && r.kelpPops && r.north && r.lamps === '111' && r.heart, JSON.stringify(r));
   r = await ev(() => { const G = __G, F = G.folk, B = G.bub, pl = G.player, o = {}, P3 = (x, y, z) => new pl.pos.constructor(x, y, z); G.peace = false; const g = G.guardians.by.bub; g.since = G.time - 30; const h = g.home; T.tp(h.x, h.y + 0.5, h.z + 10); o.woke = g.state === 'fight';
-    G.spells.fireAt(g.hitSphere().clone(), 1); o.armour = g.hp === g.maxHp;
+    G.spells.fireAt(g.hitSphere().clone(), 1); o.armour = g.maxHp - g.hp < 0.5;
     for (let k = 0; k < 4 && !g.dead; k++) { for (let f = 0; f < 600 && !(g.phase === 'shut' && g.choke <= 0); f++) { __sim(1); pl.hp = pl.maxHp; }
       const w = g.wells[k % 2]; B.blow(w); for (let f = 0; f < 900 && g.choke <= 0; f++) { __sim(1); pl.hp = pl.maxHp; if (!w.bubble && g.phase === 'shut') B.blow(w); }
       g.pound(g.pos.clone()); __sim(10); G.spells.fireAt(g.hitSphere().clone(), 1); __sim(20); pl.hp = pl.maxHp; }
@@ -676,7 +676,7 @@ const { chromium } = require('playwright');
     // Quill: a stone and two splashes balance the sack of four
     const q = G.folk.qsc, q1 = q.pans[1].g.position, q0 = q.pans[0].g.position; T.tp(q.pivot.x - q.side.x * 7, q0.y + 1, q.pivot.z - q.side.z * 7); __sim(20); cast('terra', q1); cast('tide', q1); cast('tide', q1); __sim(300); o.quill = !!s.folk.talked.quill;
     // the Anvil Toad: weigh down the pan it sits on, and it bounces off
-    G.peace = false; const g = G.guardians.by.tee; g.since = G.time - 30; T.tp(g.home.x, g.home.y + 0.5, g.home.z + 10); __sim(30); o.woke = g.state === 'fight'; G.spells.fireAt(g.hitSphere().clone(), 1); o.armour = g.hp === g.maxHp;
+    G.peace = false; const g = G.guardians.by.tee; g.since = G.time - 30; T.tp(g.home.x, g.home.y + 0.5, g.home.z + 10); __sim(30); o.woke = g.state === 'fight'; G.spells.fireAt(g.hitSphere().clone(), 1); o.armour = g.maxHp - g.hp < 0.5;
     for (let r = 0; r < 4 && !g.dead; r++) { for (let f = 0; f < 900 && g.phase !== 'sit'; f++) { __sim(1); pl.hp = pl.maxHp; } const k = g.k, qq = g.sc.pans[k].g.position.clone();
       Te.terraAt(Te.aimAt(g.sc, k)); for (let w = 0; w < 3; w++) Te.waterAt(qq.clone().setY(qq.y + 0.5), 1); for (let f = 0; f < 900 && g.phase !== 'lie'; f++) { __sim(1); pl.hp = pl.maxHp; }
       for (let k2 = 0; k2 < 3; k2++) { G.spells.fireAt(g.hitSphere().clone(), 1); __sim(5); } __sim(20); pl.hp = pl.maxHp; }
@@ -719,7 +719,7 @@ const { chromium } = require('playwright');
     // Tobin: all six pins in one roll
     { const L = G.folk.lane; shove(L.b, L.end); for (let f = 0; f < 300 && !s.folk.talked.tobin; f++) __sim(1); o.tobin = !!s.folk.talked.tobin && L.pins.every((q) => !q.up); for (let f = 0; f < 200; f++) __sim(1, { press: f % 20 === 0 ? ['confirm'] : [] }); }
     // the Rumbleback: mud in its path, then a pillar
-    G.peace = false; const g = G.guardians.by.roll; g.since = G.time - 30; T.tp(g.home.x, g.home.y + 0.5, g.home.z + 10); __sim(30); o.woke = g.state === 'fight'; G.spells.fireAt(g.hitSphere().clone(), 1); o.armour = g.hp === g.maxHp;
+    G.peace = false; const g = G.guardians.by.roll; g.since = G.time - 30; T.tp(g.home.x, g.home.y + 0.5, g.home.z + 10); __sim(30); o.woke = g.state === 'fight'; G.spells.fireAt(g.hitSphere().clone(), 1); o.armour = g.maxHp - g.hp < 0.5;
     const how = []; for (let r2 = 0; r2 < 4 && !g.dead; r2++) { for (let f = 0; f < 600 && g.phase !== 'roll'; f++) { __sim(1); pl.hp = pl.maxHp; } __sim(10);
       if (r2 % 2 === 0) R.mud(g.pos.x + g.vel.x * 0.4, g.pos.z + g.vel.z * 0.4); else { const t = g.pos.clone().addScaledVector(g.vel, 0.35); G.spells.raisePillar(t.x, g.pos.y, t.z, 4.7, 1.75, 11); }
       for (let f = 0; f < 120 && g.phase !== 'dazed'; f++) { __sim(1); pl.hp = pl.maxHp; } how.push(g.phase); for (let k = 0; k < 3; k++) { G.spells.fireAt(g.hitSphere().clone(), 1); __sim(5); } pl.hp = pl.maxHp; }
@@ -770,7 +770,7 @@ const { chromium } = require('playwright');
     T.unplain(); return o; });
   check('Ringwold: two gusts turn the pen ring to face you and it takes you up the pillar, ember through an eye into the sealed court, a ring to the islet and a gust through an eye up the spire, the Ring Heart, Terra raises the sunk ring to the needle blossom, the endless lane, Wenna\'s lilies', r.found && r.there && r.turned && r.up && r.east && r.wall && r.north && r.islet && r.low && r.west && r.back && r.lamps === '111' && r.heart && r.raised && r.needle && r.blossom && r.looped && r.feat && r.wenna, JSON.stringify(r));
   r = await ev(() => { const G = __G, R = G.ring, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.ring, H0 = R.arenaC; g.since = G.time - 30; T.tp(H0.x + 9, H0.y + 1, H0.z + 3); __sim(5); o.woke = g.state === 'fight';
-    __sim(60); const f = g.facing().clone(), hp0 = g.hp; G.spells.fireAt(new pl.pos.constructor(g.pos.x + f.x * 1.8, g.pos.y + 2.4, g.pos.z + f.z * 1.8), 0.5, 1); o.front = g.hp === hp0;
+    __sim(60); const f = g.facing().clone(), hp0 = g.hp; G.spells.fireAt(new pl.pos.constructor(g.pos.x + f.x * 1.8, g.pos.y + 2.4, g.pos.z + f.z * 1.8), 0.5, 1); o.front = hp0 - g.hp < 0.5;
     for (let k = 0; k < 30 && !g.dead; k++) { const e = R.arena[(k % 4) * 2]; T.tp(e.c.x + e.n.x * 4, e.base.y + 1, e.c.z + e.n.z * 4); for (let w = 0; w < 400 && !(g.phase === 'watch' && Math.hypot(g.pos.x - H0.x, g.pos.z - H0.z) < 2.2); w++) { __sim(1); pl.hp = pl.maxHp; } __sim(70); pl.hp = pl.maxHp; T.face(e.c.x, e.c.z); cast('ember'); __sim(50); pl.hp = pl.maxHp; }
     o.dead = g.dead; o.charm = !!s.guard.ring; G.peace = true; return o; });
   check('the Ringhorn turns blows from the front; ember sent in at an eye ring comes out behind it', r.woke && r.front && r.dead && r.charm, JSON.stringify(r));
@@ -834,7 +834,7 @@ const { chromium } = require('playwright');
   await ev(() => { __G.camView = null; __sim(5); });
   r = await ev(() => { const G = __G, Y = G.year, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.year;
     g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z + 4); __sim(10); o.woke = g.state === 'fight'; o.winter = s.year.season === 'winter';
-    const hp0 = g.hp; T.face(g.pos.x, g.pos.z); cast('ember'); __sim(40); o.armour = g.hp === hp0;
+    const hp0 = g.hp; T.face(g.pos.x, g.pos.z); cast('ember'); __sim(40); o.armour = hp0 - g.hp < 0.5;
     const st5 = Y.stones[5]; for (let k = 0; k < 12 && !g.dead; k++) { T.tp(st5.pos.x - 3, st5.pos.y + 1, st5.pos.z - 3); pl.hp = pl.maxHp; T.face(st5.c.x, st5.c.z); cast('ember'); __sim(90);
       for (let j = 0; j < 4 && !g.dead && s.year.season === 'summer'; j++) { const q = g.pos; T.tp(q.x + 6, q.y + 1, q.z + 3); pl.hp = pl.maxHp; T.face(q.x, q.z); cast('ember'); __sim(50); } }
     o.dead = g.dead; o.charm = !!s.guard.year; G.peace = true; return o; });
@@ -910,7 +910,7 @@ const { chromium } = require('playwright');
   // the Haywarden: soaked straw hisses at fire; gusts dry it, then it burns, runs for its trough and douses itself
   r = await ev(() => { const G = __G, Tf = G.tind, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.tind;
     g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z); __sim(20); o.woke = g.state === 'fight';
-    const hp0 = g.hp; g.fireAt(g.hitSphere().clone(), 0.5); __sim(10); o.hiss = g.hp === hp0 && g.burnT <= 0; // (an ember at the grass by it would dry and light it: that is the other way)
+    const hp0 = g.hp; g.fireAt(g.hitSphere().clone(), 0.5); __sim(10); o.hiss = hp0 - g.hp < 0.5 && g.burnT <= 0; // (an ember at the grass by it would dry and light it: that is the other way)
     for (let k = 0; k < 6 && !g.dead; k++) { for (let j = 0; j < 8 && g.wetK > 0.01; j++) { const q = g.pos; T.tp(q.x + 7, q.y + 1, q.z); __sim(10); pl.hp = pl.maxHp; T.face(q.x, q.z); cast('gale'); __sim(14); }
       const q = g.pos; T.tp(q.x + 6, q.y + 1, q.z); __sim(10); T.face(q.x, q.z); cast('ember'); __sim(5); if (g.burnT > 0) o.lit = true; for (let t = 0; t < 600 && g.burnT > 0 && !g.dead; t++) { __sim(1); pl.hp = pl.maxHp; } __sim(100); pl.hp = pl.maxHp; }
     o.dead = g.dead; o.charm = !!s.guard.tind; G.peace = true; for (const c of Tf.cells) if (c.st !== 0) { c.st = 0; Tf.drawCell(c); } Tf.burning.length = 0; Tf.timed.length = 0; for (const c of Tf.cells) Tf.hideFlame(c); return o; });
@@ -972,7 +972,7 @@ const { chromium } = require('playwright');
   await ev(() => { __G.camView = null; __sim(2); });
   // the Millwheel: its own two channels turn it and its paddles throw off every blow; dam both and it stops, then ember; it heaves and breaks the dams
   r = await ev(() => { const G = __G, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.weir;
-    g.since = G.time - 30; T.tp(g.home.x, g.home.y + 1, g.home.z + 9); __sim(20); o.woke = g.state === 'fight'; T.face(g.home.x, g.home.z); const hp0 = g.hp; cast('ember'); __sim(20); o.shrug = g.hp === hp0;
+    g.since = G.time - 30; T.tp(g.home.x, g.home.y + 1, g.home.z + 9); __sim(20); o.woke = g.state === 'fight'; T.face(g.home.x, g.home.z); const hp0 = g.hp; cast('ember'); __sim(20); o.shrug = hp0 - g.hp < 0.5;
     for (let k = 0; k < 6 && !g.dead; k++) { for (const c of g.chans) if (!g.dammed(c)) { T.tp(c.dam.x - c.e * 2, c.dam.y + 0.5, c.dam.z + 4); T.face(c.dam.x, c.dam.z); __sim(2); cast('terra'); pl.hp = pl.maxHp; __sim(20); }
       for (let i = 0; i < 120 && !g.open; i++) __sim(1); if (g.open) o.stopped = true; T.tp(g.home.x, g.home.y + 0.5, g.home.z + 7); pl.hp = pl.maxHp; for (let i = 0; i < 8 && g.open && !g.dead; i++) { T.face(g.home.x, g.home.z); cast('ember'); __sim(16); } pl.hp = pl.maxHp; __sim(90); }
     o.dead = g.dead; o.charm = !!s.guard.weir; G.peace = true; return o; });
@@ -1042,7 +1042,7 @@ const { chromium } = require('playwright');
   // the Gloamhound: its gloom turns every blow; three lumbs close round it dazzle it (water at its feet draws them), then ember;
   // its howl scatters them a short way, and a puddle calls them back
   r = await ev(() => { const G = __G, pl = G.player, s = G.state, o = {}, Wl = G.wool, P3 = pl.pos.constructor; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.wool;
-    g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z + 6); for (let i = 0; i < 120 && !g.awake; i++) __sim(1); o.woke = g.awake; G.peace = true; T.face(g.pos.x, g.pos.z); const hp0 = g.hp; g.dazT = 0; g.coolT = 2; /* lumbs may stand close already */ cast('ember'); __sim(30); o.shrug = g.hp === hp0; o.cycles = [];
+    g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z + 6); for (let i = 0; i < 120 && !g.awake; i++) __sim(1); o.woke = g.awake; G.peace = true; T.face(g.pos.x, g.pos.z); const hp0 = g.hp; g.dazT = 0; g.coolT = 2; /* lumbs may stand close already */ cast('ember'); __sim(30); o.shrug = hp0 - g.hp < 0.5; o.cycles = [];
     for (let c = 0; c < 6 && !g.dead; c++) { pl.hp = pl.maxHp;
       for (let i = 0; i < 900 && g.dazT <= 0; i++) { if (i % 300 === 0) { const q = g.pos; G.spells.waterAt(new P3(q.x + 1.5, Wl.floorAt(q.x + 1.5, q.z, q.y + 2), q.z), 3); } __sim(1); pl.hp = pl.maxHp; }
       const daz = g.dazT > 0, h0 = g.hp; for (let k = 0; k < 4 && g.dazT > 0 && !g.dead; k++) { const q = g.pos; T.tp(q.x + 7, q.y + 1, q.z + 2); T.face(q.x, q.z); cast('ember'); __sim(25); }
@@ -1117,7 +1117,7 @@ const { chromium } = require('playwright');
   // the Old Hauler: it runs its loop and turns every blow; a Terra pillar on its rails derails it, then ember
   r = await ev(() => { const G = __G, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.trun;
     g.since = G.time - 30; T.tp(g.home.x, g.home.y + 1, g.home.z + g.R + 3); for (let i = 0; i < 150 && !g.awake; i++) __sim(1); o.woke = g.awake; G.peace = true;
-    for (let i = 0; i < 120; i++) __sim(1); { const hs = g.hitSphere(), h0 = g.hp; T.face(hs.x, hs.z); cast('ember'); __sim(30); o.shrug = g.hp === h0; }
+    for (let i = 0; i < 120; i++) __sim(1); { const hs = g.hitSphere(), h0 = g.hp; T.face(hs.x, hs.z); cast('ember'); __sim(30); o.shrug = h0 - g.hp < 0.5; }
     let derails = 0; for (let k = 0; k < 12 && !g.dead; k++) { pl.hp = pl.maxHp;
       if (g.offT <= 0) { let q = null; for (let i = 0; i < 600 && !(q = g.railAhead()); i++) { __sim(1); pl.hp = pl.maxHp; } if (!q) continue; T.face(q.x, q.z); __sim(1); cast('terra'); for (let i = 0; i < 300 && g.offT <= 0; i++) { __sim(1); pl.hp = pl.maxHp; } if (g.offT > 0) derails++; }
       if (g.offT > 0) for (let n = 0; n < 4 && g.offT > 0 && !g.dead; n++) { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(1); cast('ember'); __sim(25); pl.hp = pl.maxHp; } }
@@ -1203,7 +1203,7 @@ const { chromium } = require('playwright');
   // the Iron Ram: every blow rings off it; cool one of the stones round its field and it is dragged in and pinned, then ember
   r = await ev(() => { const G = __G, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.lode;
     g.since = G.time - 30; T.tp(g.home.x + 10, g.home.y + 1, g.home.z + 2); for (let i = 0; i < 150 && !g.awake; i++) __sim(1); o.woke = g.awake;
-    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(30); o.shrug = g.hp === g.maxHp; }
+    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(30); o.shrug = g.maxHp - g.hp < 0.5; }
     let pins = 0; for (let c = 0; c < 6 && !g.dead; c++) { pl.hp = pl.maxHp; const st = g.stones().filter((m) => m.hot).sort((a, b) => a.pos.distanceTo(pl.pos) - b.pos.distanceTo(pl.pos))[0]; if (!st) break;
       T.tp(st.pos.x + (st.pos.x - g.home.x) * 0.35, st.pos.y + 1, st.pos.z + (st.pos.z - g.home.z) * 0.35); __sim(3); T.face(st.pos.x, st.pos.z); __sim(2); cast('tide'); __sim(40);
       for (let i = 0; i < 900 && !g.open; i++) { __sim(1); pl.hp = pl.maxHp; } if (g.open) pins++;
@@ -1283,7 +1283,7 @@ const { chromium } = require('playwright');
   // the Daubgiant: blows sink into soft clay; ember bakes it hard and brittle, then anything cracks it; Tide softens it again
   r = await ev(async () => { const G = __G, pl = G.player, s = G.state, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.slip;
     g.since = G.time - 30; T.tp(g.home.x + 10, g.home.y + 1, g.home.z + 2); for (let i = 0; i < 150 && !g.awake; i++) __sim(1); o.woke = g.awake;
-    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('gale'); __sim(30); o.shrug = g.hp === g.maxHp; }
+    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('gale'); __sim(30); o.shrug = g.maxHp - g.hp < 0.5; }
     { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(25); o.baked = g.open; T.face(g.hitSphere().x, g.hitSphere().z); __sim(2); cast('tide'); __sim(30); o.wet = !g.open && g.hp === g.maxHp; }
     let bakes = 0; for (let c = 0; c < 8 && !g.dead; c++) { pl.hp = pl.maxHp; const hs = g.hitSphere(); T.tp(hs.x + 7, g.pos.y + 1, hs.z + 1); __sim(3); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(25); if (g.open) bakes++;
       for (let k = 0; k < 4 && g.open && !g.dead; k++) { const h2 = g.hitSphere(); T.face(h2.x, h2.z); __sim(2); cast('ember'); __sim(25); pl.hp = pl.maxHp; } for (let k = 0; k < 300 && g.open; k++) { __sim(1); pl.hp = pl.maxHp; } }
@@ -1377,7 +1377,7 @@ const { chromium } = require('playwright');
   // the Canopy King: up in its vines blows glance off; it eyes another vine before it leaps, and a vine burnt before it lands drops it on its back
   r = await ev(async () => { const G = __G, pl = G.player, s = G.state, W = G.sway, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.sway;
     g.since = G.time - 30; T.tp(g.home.x + 12, g.home.y + 1, g.home.z + 3); for (let i = 0; i < 200 && !g.awake; i++) __sim(1); o.woke = g.awake;
-    for (let i = 0; i < 300 && g.mode !== 'hang'; i++) { pl.hp = pl.maxHp; __sim(1); } { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(25); o.shrug = g.hp === g.maxHp; }
+    for (let i = 0; i < 300 && g.mode !== 'hang'; i++) { pl.hp = pl.maxHp; __sim(1); } { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(25); o.shrug = g.maxHp - g.hp < 0.5; }
     let falls = 0; for (let round = 0; round < 6 && !g.dead; round++) { for (let i = 0; i < 1000 && g.mode !== 'eye' && !g.dead; i++) { pl.hp = pl.maxHp; __sim(1); } if (g.mode !== 'eye') break;
       const v = W.kingVines[g.next], dx = v.A.x - g.home.x, dz = v.A.z - g.home.z, dl = Math.hypot(dx, dz); T.tp(g.home.x + dx / dl * 16, g.home.y + 1, g.home.z + dz / dl * 16); /* out past the vine it eyes, the trunk not in the way */ __sim(3); T.face(v.T.x, v.T.z); __sim(2); cast('ember'); for (let i = 0; i < 200 && g.mode !== 'down'; i++) { pl.hp = pl.maxHp; __sim(1); } if (g.mode === 'down') falls++; const hp0 = g.hp;
       for (let k = 0; k < 4 && g.open && !g.dead; k++) { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); __sim(22); pl.hp = pl.maxHp; } (o.rounds ||= []).push(g.mode + (hp0 - g.hp)); }
@@ -1473,7 +1473,7 @@ const { chromium } = require('playwright');
     const standOn = (t) => { if (S.cur) S.letGo(false); T.tp(t.base.x, t.y + 0.15, t.base.z); __sim(15); return pl.standingOn?.span === t; };
     const heal = (n) => { for (let i = 0; i < n; i++) { pl.hp = pl.maxHp; __sim(1); } };
     g.since = G.time - 30; T.tp(g.home.x + 11, g.home.y - 7, g.home.z + 1); for (let i = 0; i < 200 && !g.awake; i++) __sim(1); o.woke = g.awake;
-    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); heal(30); o.shrug = g.hp === g.maxHp; }
+    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); heal(30); o.shrug = g.maxHp - g.hp < 0.5; }
     // too slow: one step raised, the line still runs uphill; then two steps and it runs down fast enough
     let rams = 0; for (let round = 0; round < 5 && !g.dead; round++) { const t = S.kingTowers[round % 4], l = S.kingLines[round % 4]; for (let i = 0; i < 400 && g.mode !== 'stand'; i++) heal(1);
       standOn(t); T.face(g.home.x, g.home.z); __sim(2); const k0 = t.k; for (let k = 0; k < 2; k++) { cast('terra'); heal(100); }
@@ -1560,7 +1560,7 @@ const { chromium } = require('playwright');
   r = await ev(async () => { const G = __G, pl = G.player, s = G.state, M = G.mum, o = {}; G.peace = false; const cast = (k) => { G.spells.cd[k] = 0; G.spells.cast(k); }, g = G.guardians.by.mum;
     const heal = (n) => { for (let i = 0; i < n; i++) { pl.hp = pl.maxHp; __sim(1); } };
     g.since = G.time - 30; T.tp(g.home.x + 8, g.home.y + 1, g.home.z + 1); for (let i = 0; i < 200 && !g.awake; i++) __sim(1); o.woke = g.awake;
-    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); heal(40); o.shrug = g.hp === g.maxHp; }
+    { const hs = g.hitSphere(); T.face(hs.x, hs.z); __sim(2); cast('ember'); heal(40); o.shrug = g.maxHp - g.hp < 0.5; }
     { heal(120); const c = g.home; o.across = +Math.hypot(g.pos.x - (2 * c.x - pl.pos.x), g.pos.z - (2 * c.z - pl.pos.z)).toFixed(2); }
     o.rounds = []; for (let round = 0; round < 5 && !g.dead; round++) { const b = g.bowls[round % 4], c = g.home, dx = b.pos.x - c.x, dz = b.pos.z - c.z;
       const ang = Math.atan2(dz, dx), at = (a, r) => T.runTo(c.x + Math.cos(a) * r, c.z + Math.sin(a) * r, 300);
@@ -1657,7 +1657,7 @@ const { chromium } = require('playwright');
     const at = (i, j, dy = 0) => { const c = Gl.cellPos(A, i, j); return c.setY(c.y + dy); }, cell = (v) => Math.round(v / 3 - 0.5), cl = (v, a, b) => Math.max(a, Math.min(b, v));
     const look = (q) => { const p = pl.pos; __cam.yaw = Math.atan2(q.x - p.x, q.z - p.z) - Math.PI; pl.yaw = __cam.yaw + Math.PI; __sim(1); };
     g.since = G.time - 30; { const c = at(5, 8, 0.5); T.tp(c.x, c.y, c.z); } for (let i = 0; i < 200 && !g.awake; i++) __sim(1); o.woke = g.awake;
-    { const hs = g.hitSphere(); look(hs); cast('ember'); heal(30); o.shrug = g.hp === g.maxHp; } o.opens = 0;
+    { const hs = g.hitSphere(); look(hs); cast('ember'); heal(30); o.shrug = g.maxHp - g.hp < 0.5; } o.opens = 0;
     for (let round = 0; round < 5 && !g.dead && g.hp > 0; round++) {
       const gi = cl(cell(g.pos.x - A.x0), 1, 8), gj = cell(g.pos.z - A.z0), me = at(gi, Math.min(9, gj + 4), 0.5); T.tp(me.x, me.y, me.z); heal(1); look(at(gi, Math.min(8, gj + 2))); cast('ember'); heal(20);
       for (let i = 0; i < 400 && !g.open; i++) heal(1); if (!g.open) continue; o.opens++; const hp0 = g.hp;

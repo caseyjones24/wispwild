@@ -342,7 +342,7 @@ Val b1_176 = (Val)new Three.Mesh((Val)new Three.CylinderGeometry(0.4d, 0.5d, 1.6
 _ = J.Set(J.Get(b1_176, N.position, ref S[267]), N.y, ref S[268], 2.2d);
 _ = J.M(g_174, N.add, ref S[269], b1_176);
 _ = J.M(M_world.colliders_155, N.push, ref S[270], J.O(L1, J.X(p_173, ref S[271]), J.Z(p_173, ref S[272]), 1d, (J.Yn(p_173, ref S[273]) + 3d)));
-Val b_177 = J.New((Val)M_entities.Brazier_53, ("mum" + J.S(i_172)), J.M(J.M(p_173, N.clone, ref S[274]), N.setY, ref S[275], (J.Yn(p_173, ref S[276]) + 3d)), s_41);
+Val b_177 = J.New((Val)M_entities.Brazier_59, ("mum" + J.S(i_172)), J.M(J.M(p_173, N.clone, ref S[274]), N.setY, ref S[275], (J.Yn(p_173, ref S[276]) + 3d)), s_41);
 _ = J.Set(J.Get(J.Get(b_177, N.obj, ref S[279]), N.userData, ref S[280]), N.level, ref S[281], "mum");
 _ = J.SetK(J.Get(self, N.lamps, ref S[286]), i_172, J.O(L10, i_172, J.M(J.M(p_173, N.clone, ref S[283]), N.setY, ref S[284], (J.Yn(p_173, ref S[285]) + 3d)), b_177));
 return default(Val);
@@ -413,7 +413,7 @@ _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[361]), N.mat, ref S[362]), N.colo
 Val foes_59 = J.M(J.A(J.A((-4d), 8d, 0d), J.A(16d, (-14d), 1d), J.A((-30d), (-30d), 0d), J.A(28d, 22d, 0d), J.A((-8d), (-20d), 1d), J.A(36d, (-26d), 0d)), N.map, ref S[365], J.F1((_19, p19_0) => { Val x_203 = J.At(p19_0, 0d);
 Val z_204 = J.At(p19_0, 1d);
 Val k_205 = J.At(p19_0, 2d);
-Val g_206 = (J.T(k_205) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("mum"), J.N(x_203), J.N(z_204), 3d), s_41, "mum") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("mum"), J.N(x_203), J.N(z_204), 0d), s_41, "mum"));
+Val g_206 = (J.T(k_205) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("mum"), J.N(x_203), J.N(z_204), 3d), s_41, "mum") : J.New((Val)M_entities.Gloomling_79, M_world.P_148((Val)("mum"), J.N(x_203), J.N(z_204), 0d), s_41, "mum"));
 _ = J.Set(J.Get(J.Get(g_206, N.obj, ref S[368]), N.userData, ref S[369]), N.level, ref S[370], "mum");
 return g_206;
 }));

@@ -181,7 +181,7 @@ Val m_74 = J.M(self, N.lv, ref S[225], (Val)new Three.Mesh((Val)new Three.Cylind
 _ = J.M(J.M(J.Get(m_74, N.position, ref S[227]), N.copy, ref S[228], J.Get(self, N.chim, ref S[229])), N.setY, ref S[230], ((y0_26 + (h_73 / 2d)) - 0.3d));
 _ = J.Set(m_74, N.castShadow, ref S[231], true);
 _ = J.M(M_world.colliders_155, N.push, ref S[232], J.O(L3, J.X(J.Get(self, N.chim, ref S[233]), ref S[234]), J.Z(J.Get(self, N.chim, ref S[235]), ref S[236]), 1.3d, (y0_26 + h_73)));
-_ = J.Set(self, N.bowl, ref S[241], J.New((Val)M_entities.Brazier_53, "gyre", J.M(J.M(J.Get(self, N.chim, ref S[237]), N.clone, ref S[238]), N.setY, ref S[239], (y0_26 + h_73)), J.Get(G_23, N.scene, ref S[240])));
+_ = J.Set(self, N.bowl, ref S[241], J.New((Val)M_entities.Brazier_59, "gyre", J.M(J.M(J.Get(self, N.chim, ref S[237]), N.clone, ref S[238]), N.setY, ref S[239], (y0_26 + h_73)), J.Get(G_23, N.scene, ref S[240])));
 _ = J.Set(J.Get(J.Get(J.Get(self, N.bowl, ref S[245]), N.obj, ref S[246]), N.userData, ref S[247]), N.level, ref S[248], "ring");
 _ = J.Set(self, N.bowlTop, ref S[249], ((y0_26 + h_73) + 2.6d));
 }

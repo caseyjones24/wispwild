@@ -106,7 +106,7 @@ _ = J.SetK(J.Get(Qs_53, N.blossoms, ref S[49]), "bub-high", J.New((Val)M_quests.
 _ = J.M(J.Get(Qs_53, N.summits, ref S[50]), N.push, ref S[51], J.New((Val)M_quests.Summit_26, "bub-high", bTop_52, 1.6d));
 _ = J.Set(Qs_53, N.all, ref S[53], Lib.Object_values(J.Get(Qs_53, N.blossoms, ref S[52])));
 }
-_ = J.Set(self, N.lamps, ref S[61], J.M(J.A(eTop_36, wTop_38, nTop_40), N.map, ref S[54], J.F2((_6, p_54, i_55) => { Val b_56 = J.New((Val)M_entities.Brazier_53, ("bub" + J.S(i_55)), p_54, s_29);
+_ = J.Set(self, N.lamps, ref S[61], J.M(J.A(eTop_36, wTop_38, nTop_40), N.map, ref S[54], J.F2((_6, p_54, i_55) => { Val b_56 = J.New((Val)M_entities.Brazier_59, ("bub" + J.S(i_55)), p_54, s_29);
 _ = J.Set(b_56, N.pearl, ref S[55], i_55);
 _ = J.Set(J.Get(J.Get(b_56, N.obj, ref S[58]), N.userData, ref S[59]), N.level, ref S[60], "bub");
 return b_56;
@@ -144,7 +144,7 @@ _ = J.M(g_65, N.add, ref S[78], c_72);
 Val foes_44 = J.M(J.A(J.A(16d, 22d, 0d), J.A((-22d), 10d, 0d), J.A(20d, (-16d), 1d), J.A((-24d), (-16d), 1d), J.A(10d, (-12d), 0d), J.A(36d, 16d, 0d)), N.map, ref S[79], J.F1((_9, p9_0) => { Val x_74 = J.At(p9_0, 0d);
 Val z_75 = J.At(p9_0, 1d);
 Val k_76 = J.At(p9_0, 2d);
-Val g_77 = (J.T(k_76) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("bub"), J.N(x_74), J.N(z_75), 3d), s_29, "bub") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("bub"), J.N(x_74), J.N(z_75), 0d), s_29, "bub"));
+Val g_77 = (J.T(k_76) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("bub"), J.N(x_74), J.N(z_75), 3d), s_29, "bub") : J.New((Val)M_entities.Gloomling_79, M_world.P_148((Val)("bub"), J.N(x_74), J.N(z_75), 0d), s_29, "bub"));
 _ = J.Set(J.Get(J.Get(g_77, N.obj, ref S[82]), N.userData, ref S[83]), N.level, ref S[84], "bub");
 return g_77;
 }));

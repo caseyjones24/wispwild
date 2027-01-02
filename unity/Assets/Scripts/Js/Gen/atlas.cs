@@ -593,8 +593,8 @@ _ = M_audio.sfx_20((Val)("ui"), default(Val));
 return default(Val);
 }
 Val ws_253 = J.M(self, N.worldsKnown, ref S[903]);
-if (((J.Len(ws_253) > 1d) && (J.T(J.Get(J.Get(input_252, N.pressed, ref S[904]), N.swap1, ref S[905])) || J.T(J.Get(J.Get(input_252, N.pressed, ref S[906]), N.swap2, ref S[907]))))) { double i_254 = J.N(J.M(ws_253, N.indexOf, ref S[908], J.Get(self, N.world, ref S[909])));
-_ = J.Set(self, N.world, ref S[912], J.At(ws_253, ((i_254 + (J.T(J.Get(J.Get(input_252, N.pressed, ref S[910]), N.swap2, ref S[911])) ? 1d : (J.Len(ws_253) - 1d))) % J.Len(ws_253))));
+if (((J.Len(ws_253) > 1d) && (J.T(J.Get(J.Get(input_252, N.pressed, ref S[904]), N.page1, ref S[905])) || J.T(J.Get(J.Get(input_252, N.pressed, ref S[906]), N.page2, ref S[907]))))) { double i_254 = J.N(J.M(ws_253, N.indexOf, ref S[908], J.Get(self, N.world, ref S[909])));
+_ = J.Set(self, N.world, ref S[912], J.At(ws_253, ((i_254 + (J.T(J.Get(J.Get(input_252, N.pressed, ref S[910]), N.page2, ref S[911])) ? 1d : (J.Len(ws_253) - 1d))) % J.Len(ws_253))));
 _ = J.Set(self, N.side, ref S[913], Val.Null);
 _ = M_audio.sfx_20((Val)("ui"), default(Val));
 }

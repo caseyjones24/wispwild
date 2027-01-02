@@ -379,9 +379,9 @@ if (!J.Eq(J.Get(self, N.mode, ref S[434]), (Val)("fall"))) { if (J.Eq(J.Get(G_11
 return default(Val);
 }
 double e_119 = Lib.Min(1d, (J.N(dt_113) * 4d));
-_ = J.Set(self, N.vx, ref S[440], (J.Gn(self, N.vx, ref S[437]) + ((((J.T(out double t46, J.Gn(input_114, N.moveX, ref S[438])) ? t46 : 0d) * 17d) - J.Gn(self, N.vx, ref S[439])) * e_119)));
+_ = J.Set(self, N.vx, ref S[440], J.Add(J.Get(self, N.vx, ref S[437]), (Val)(((((J.T(out double t46, J.Gn(input_114, N.moveX, ref S[438])) ? t46 : 0d) * 17d) - J.N(J.Get(self, N.vx, ref S[439]))) * e_119))));
 _ = J.Set(self, N.vz, ref S[444], (J.Gn(self, N.vz, ref S[441]) + ((((J.T(out double t47, J.Gn(input_114, N.moveY, ref S[442])) ? t47 : 0d) * 17d) - J.Gn(self, N.vz, ref S[443])) * e_119)));
-_ = J.Set(self, N.x, ref S[447], clamp_19((J.Xn(self, ref S[445]) + (J.Gn(self, N.vx, ref S[446]) * J.N(dt_113))), (-WIDE_25), WIDE_25));
+_ = J.Set(self, N.x, ref S[447], clamp_19((J.Xn(self, ref S[445]) + (J.N(J.Get(self, N.vx, ref S[446])) * J.N(dt_113))), (-WIDE_25), WIDE_25));
 _ = J.Set(self, N.z, ref S[450], clamp_19((J.Zn(self, ref S[448]) + (J.Gn(self, N.vz, ref S[449]) * J.N(dt_113))), (-WIDE_25), WIDE_25));
 if ((J.N(J.Get(self, N.up, ref S[452])) > 0d)) { _ = J.Set(self, N.up, ref S[454], (J.N(J.Get(self, N.up, ref S[453])) - J.N(dt_113)));
 _ = J.Set(self, N.h, ref S[456], J.Add(J.Get(self, N.h, ref S[455]), (Val)((62d * J.N(dt_113)))));
@@ -420,7 +420,7 @@ if (J.T(J.Get(J.Get(input_114, N.pressed, ref S[551]), N.dodge, ref S[552]))) { 
 }
 }
 _ = J.Set(pl_116, N.yaw, ref S[554], Math.PI);
-_ = J.M(pl_116, N.hangPose, ref S[555], dt_113, G_115, (J.T(J.Get(self, N.hitT, ref S[556])) ? 0.1d : 2.6d), clamp_19(((-J.Gn(self, N.vx, ref S[557])) * 0.03d), (-0.5d), 0.5d));
+_ = J.M(pl_116, N.hangPose, ref S[555], dt_113, G_115, (J.T(J.Get(self, N.hitT, ref S[556])) ? 0.1d : 2.6d), clamp_19(((-J.N(J.Get(self, N.vx, ref S[557]))) * 0.03d), (-0.5d), 0.5d));
 double d_122 = (J.T(J.Get(self, N.hitT, ref S[558])) ? 9d : 7d);
 Val cp_123 = J.M(v_17, N.set, ref S[559], ((J.Xn(p_120, ref S[560]) * 0.85d) + (J.Xn(J.Get(self, N.o, ref S[561]), ref S[562]) * 0.15d)), (J.Yn(p_120, ref S[563]) + d_122), (J.Zn(p_120, ref S[564]) + 5.5d));
 _ = J.Set(G_115, N.camView, ref S[572], J.O(L6, J.M(cp_123, N.clone, ref S[565]), (Val)new Three.Vector3(((J.Xn(p_120, ref S[566]) * 0.7d) + (J.Xn(J.Get(self, N.o, ref S[567]), ref S[568]) * 0.3d)), (J.Yn(p_120, ref S[569]) - 14d), (J.Zn(p_120, ref S[570]) - 5d)), (62d + Lib.Min(16d, (J.N(J.Get(self, N.sp0, ref S[571])) * 0.42d)))));

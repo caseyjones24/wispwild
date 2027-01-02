@@ -26,10 +26,10 @@ public static double MINSP_14;
 public static double CEIL_15;
 public static Val v3_16;
 public static readonly Cls SkyRay_22 = new Cls("SkyRay");
-static Arr kept241;
-static Arr kept242;
-static Arr kept243;
-static Arr kept244;
+static Arr kept250;
+static Arr kept251;
+static Arr kept252;
+static Arr kept253;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; STAMINA_SECS_11 = default(double); BASE_12 = default(double); MAXSP_13 = default(double); MINSP_14 = default(double); CEIL_15 = default(double); v3_16 = default(Val); }
@@ -339,7 +339,7 @@ _ = J.M(J.Get(pl_140, N.vel, ref S[490]), N.set, ref S[491], vx_149, vyy_151, vz
 _ = J.Set(pl_140, N.yaw, ref S[493], J.Get(self, N.yaw, ref S[492]));
 _ = J.Set(pl_140, N.grounded, ref S[494], false);
 _ = J.M(pl_140, N.ridePose, ref S[495], dt_136, G_139, J.Get(self, N.roll, ref S[496]), J.Get(self, N.pitch, ref S[497]));
-if ((Lib.Random() < 0.35d)) { { Arr t39 = (kept241 ??= J.It(J.A((-1d), 1d))); for (int it39 = 0; it39 < t39.n; it39++) { Val sd_165 = t39.a[it39];
+if ((Lib.Random() < 0.35d)) { { Arr t39 = (kept250 ??= J.It(J.A((-1d), 1d))); for (int it39 = 0; it39 < t39.n; it39++) { Val sd_165 = t39.a[it39];
 { _ = M_fx.spawn_19(J.M(v3_16, N.set, ref S[498], (J.Xn(p_142, ref S[499]) + ((Lib.Cos(J.Gn(self, N.yaw, ref S[500])) * 2.7d) * J.N(sd_165))), (J.Yn(p_142, ref S[501]) - 0.4d), (J.Zn(p_142, ref S[502]) - ((Lib.Sin(J.Gn(self, N.yaw, ref S[503])) * 2.7d) * J.N(sd_165)))), J.O(L0, ((-vx_149) * 0.1d), 0d, ((-vz_150) * 0.1d)), J.O(L4, 8382207d, 0.5d, 0.22d, 1d));
 } } }
 }
@@ -450,14 +450,14 @@ Val skin_72 = M_shaders.shiny_9(J.O(L9, 16777215d, true, 0.5d, 666176d, 0.45d));
 Val body_73 = (Val)new Three.Mesh(bodyGeo_19(), skin_72);
 _ = J.M(g_66, N.add, ref S[608], body_73);
 Val wings_74 = J.A();
-{ Arr t44 = (kept242 ??= J.It(J.A((-1d), 1d))); for (int it44 = 0; it44 < t44.n; it44++) { Val side_80 = t44.a[it44];
+{ Arr t44 = (kept251 ??= J.It(J.A((-1d), 1d))); for (int it44 = 0; it44 < t44.n; it44++) { Val side_80 = t44.a[it44];
 { Val piv_81 = (Val)new Three.Group();
 _ = J.M(J.Get(piv_81, N.position, ref S[609]), N.set, ref S[610], (J.N(side_80) * 0.7d), 0d, 0.1d);
 _ = J.M(g_66, N.add, ref S[611], piv_81);
 Val w_82 = (Val)new Three.Mesh(wingGeo_20(side_80), skin_72);
 _ = J.M(J.Get(w_82, N.position, ref S[612]), N.set, ref S[613], ((-J.N(side_80)) * 0.25d), 0d, (-0.1d));
 _ = J.M(piv_81, N.add, ref S[614], w_82);
-{ Arr t45 = (kept243 ??= J.It(J.A(J.A(1.15d, 0.12d, 0.1d), J.A(1.75d, (-0.12d), 0.08d), J.A(0.8d, (-0.5d), 0.075d), J.A(2.25d, (-0.42d), 0.06d)))); for (int it45 = 0; it45 < t45.n; it45++) { Val x_84 = J.At(t45.a[it45], 0d);
+{ Arr t45 = (kept252 ??= J.It(J.A(J.A(1.15d, 0.12d, 0.1d), J.A(1.75d, (-0.12d), 0.08d), J.A(0.8d, (-0.5d), 0.075d), J.A(2.25d, (-0.42d), 0.06d)))); for (int it45 = 0; it45 < t45.n; it45++) { Val x_84 = J.At(t45.a[it45], 0d);
 Val z_85 = J.At(t45.a[it45], 1d);
 Val r_86 = J.At(t45.a[it45], 2d);
 { Val d_87 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(r_86, 12d, 8d), glow_71);
@@ -470,7 +470,7 @@ _ = J.M(J.Get(tip_83, N.position, ref S[621]), N.set, ref S[622], (J.N(side_80) 
 _ = J.M(piv_81, N.add, ref S[623], tip_83);
 _ = J.M(wings_74, N.push, ref S[624], piv_81);
 } } }
-{ Arr t47 = (kept244 ??= J.It(J.A((-1d), 1d))); for (int it47 = 0; it47 < t47.n; it47++) { Val side_88 = t47.a[it47];
+{ Arr t47 = (kept253 ??= J.It(J.A((-1d), 1d))); for (int it47 = 0; it47 < t47.n; it47++) { Val side_88 = t47.a[it47];
 { Val f_89 = (Val)new Three.Mesh((Val)new Three.TubeGeometry((Val)new Three.CatmullRomCurve3(J.M(J.A(J.A(0.44d, 0.02d, 1d), J.A(0.52d, 0d, 1.45d), J.A(0.42d, (-0.06d), 1.82d), J.A(0.26d, (-0.12d), 1.92d)), N.map, ref S[625], J.F1((_30, p30_0) => { Val x_93 = J.At(p30_0, 0d);
 Val y_94 = J.At(p30_0, 1d);
 Val z_95 = J.At(p30_0, 2d);

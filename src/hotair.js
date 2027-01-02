@@ -23,7 +23,7 @@ const STACKS = [
   { x: 35.2, z: -48, size: 'm', rise: 27, thorns: true }, // inside the ring of thorns: burn them and it catches
 ];
 const BASKETS = [{ x: -8, z: -16, y: 9, rise: 22 }, { x: 19, z: -25, y: 19, rise: 30 }]; // up on poles: the flyer's way
-const FOES = [[-7, 40], [9, 28], [-8, 17], [22, 2], [36, -2], [38, -14], [-9, -36], [6, -28]];
+const FOES = [[-7, 40], [-4, 37], [-8, 17], [22, 2], [25, 4], [23, -2], [-9, -34], [-5, -32]]; /* in twos and threes */
 const WAVE = 96, TOWER = { x: 8, z: -44, r: 5, h: 45 }, LEDGES = [{ a: 2.2, y: 12 }, { a: 4.0, y: 23 }, { a: 5.8, y: 34 }];
 
 export class HotAir {

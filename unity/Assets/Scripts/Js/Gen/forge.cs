@@ -267,7 +267,7 @@ _ = J.Set(g_94, N.fearless, ref S[328], true);
 _ = J.M(J.Get(G_85, N.gloomlings, ref S[329]), N.push, ref S[330], g_94);
 return g_94;
 }
-_ = J.Set(self, N.guards, ref S[331], J.A(mk_88((Val)M_entities.Gloomshell_82, 0.4d, 6d, 0d), mk_88((Val)M_entities.Gloomshell_82, 3.3d, 6d, 0d), mk_88((Val)M_entities.Gloomling_73, 1.8d, 7d, 0d), mk_88((Val)M_entities.Gloomling_73, 4.9d, 6.5d, 0d), mk_88((Val)M_entities.Gloomwing_85, 1d, 7d, 3d), mk_88((Val)M_entities.Gloomwing_85, 4.2d, 7d, 3d)));
+_ = J.Set(self, N.guards, ref S[331], J.A(mk_88((Val)M_entities.Gloomshell_84, 0.4d, 6d, 0d), mk_88((Val)M_entities.Gloomshell_84, 3.3d, 6d, 0d), mk_88((Val)M_entities.Gloomling_79, 1.8d, 7d, 0d), mk_88((Val)M_entities.Gloomling_79, 4.9d, 6.5d, 0d), mk_88((Val)M_entities.Gloomwing_85, 1d, 7d, 3d), mk_88((Val)M_entities.Gloomwing_85, 4.2d, 7d, 3d)));
 _ = J.M(J.Get(G_85, N.ui, ref S[332]), N.banner, ref S[333], "the top of the forge", "The forge garrison", "Clear them all");
 _ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);

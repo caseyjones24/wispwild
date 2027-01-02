@@ -1,6 +1,7 @@
 // The foes that belong to one isle. The gloom is the keeper's fear, and on each isle it has taken the shape of what that isle lost:
-//   Snufflings (Emberfall): gloom under a candle snuffer. They are why the fires went out. Sparks go out under the brass, and its point
-//     hurts to land on: knock it off with the staff's third swing, a gust or a stone.
+//   Lamplighters (Emberfall): they used to light every lamp on the island. Now they go round putting them out, with a snuffer as big as a
+//     church bell. The big swing gets stuck in the ground, the low one you jump. Ember lights the lamps on their own belts: three, and
+//     they are blind. Plain foes everywhere are Sootlings, what was left in the grate when the fires went out (entities.js, shapes.js).
 //   Gulpers (Mistmere): fat toads who drank the lake. They spit it at you as mud: send it back with the staff. Water fills them
 //     up, and a full one bursts over everything near it.
 //   Buffets (Galecrest): rams who chase a wind that is not there. Heavy, so a blow does not stop them: step aside and they run into
@@ -13,6 +14,7 @@ import { P, groundAt, colliders } from './world.js';
 import { burst, spawn } from './fx.js';
 import { sfx } from './audio.js';
 import { Gloomling, gloomMat, sootGeo, sulkEye } from './entities.js';
+import { lamplighter, poseLamplighter } from './shapes.js';
 import { egg, tube, lathe, Sculpt, skin } from './beasts.js';
 
 const v = new THREE.Vector3(), v2 = new THREE.Vector3(), once = {}, shape = (k, f) => once[k] ??= f();
@@ -21,22 +23,33 @@ const part = (k, f, mat, parent) => { const m = new THREE.Mesh(shape(k, () => { 
 const say = (G, k, text) => { const s = G.state.seen; if (s['foe-' + k] || !G.state.wisps.length) return; s['foe-' + k] = 1; G.ui.call('Ember', text, 5); };
 const eyes = (o, r, x, y, z, color = 0xf0e8ff, lid = 0.25) => { const em = o.eyeM = new THREE.MeshBasicMaterial({ color }); for (const s of [-1, 1]) { const e = new THREE.Mesh(shape(`eye${r}${s}${lid}`, () => sulkEye(r, s, lid)), em); e.position.set(s * x, y, z); e.rotation.y = s * 0.38; o.obj.add(e); } };
 
-export class Snuffling extends Gloomling {
-  constructor(pos, scene, isle) { super(pos, scene, isle); this.fighter = true; this.hat = true; this.reward = 5; this.tall = 1.9; }
-  build(g) {
-    super.build(g); this.cone = new THREE.Group(); this.cone.position.y = 1.02; g.add(this.cone);
-    part('snuffer', (s) => { s.add(lathe([[0.74, 0], [0.78, 0.05], [0.72, 0.1], [0.52, 0.45], [0.3, 0.85], [0.1, 1.15], [0.03, 1.28]], null, 30), 0xc89440); s.add(lathe([[0.8, -0.03], [0.83, 0.02], [0.79, 0.08]], null, 30), 0x8a5a24); s.add(tube([[0, 0.55, -0.42], [0, 0.8, -0.8], [0, 0.72, -1.25], [0, 0.9, -1.6]], [0.06, 0.055, 0.05, 0.09], 10, 20), 0x9a6a2c); s.add(egg(0.15, 0.15, 0.06, null, 14), 0xc89440, [0, 0.95, -1.68]); }, cloth(), this.cone);
-  }
-  spiked(G) { if (this.hat) G.hintOnce('snuffer', 'That point is sharp! Knock the hat off first: your third swing does it, or a gust.', 7); return this.hat; }
-  doff(G) { if (!this.hat) return; this.hat = false; this.tall = 1.5; sfx('clang'); G.fight.toss(this.cone, 4); }
-  battered(G) { this.doff(G); }
-  blown(G, fx, fz, sp, up) { this.doff(G); super.blown(G, fx, fz, sp, up); }
-  ignite(G) { if (!this.hat) super.ignite(G); }
+export class Lamplighter extends Gloomling {
+  constructor(pos, scene, isle) { super(pos, scene, isle); this.hp = 9; this.reward = 8; this.fighter = this.poise = this.fearless = true; this.girth = 0.75; this.tall = 3; this.mid = 1.5; this.want = 3.3; this.n = Math.floor(Math.random() * 2); }
+  build(g) { this.rig = lamplighter(); g.add(this.rig.g); g.scale.setScalar(0.88); this.lit0 = 0; }
+  notice(G) { super.notice(G); say(G, 'snuff', 'Hey, that\'s a lamplighter! They\'re supposed to light the lamps, not put them out!'); }
   damage(n, from, G, knock, heavy) {
-    if (this.hat && G.spells.hitKind === 'fire' && !heavy && !(this.frozen > 0)) { this.hitT = 0.12; sfx('burn', 0.4); burst(v.set(this.pos.x, this.pos.y + 1.6, this.pos.z), { n: 14, color: 0xb8b0c0, speed: 2, life: 0.9, size: 0.5, up: 3 }); G.hintOnce('snuffed', 'Its snuffer puts out your sparks. Knock it off with your staff, or a gust, and then it\'ll burn.', 8); return false; }
-    if (heavy) this.doff(G); return super.damage(n, from, G, knock, heavy); }
-  notice(G) { super.notice(G); say(G, 'snuff', 'That\'s a candle snuffer on its head! So that\'s who keeps putting everything out!'); }
-  pose(dt) { super.pose(dt); if (this.hat) { const q = this.mode === 'tell' ? 0.62 : 1; this.cone.position.y = 1.02 * q; this.cone.rotation.x = this.mode === 'lunge' ? 0.9 : Math.sin(this.t * 6) * 0.06; } }
+    const fire = G.spells.hitKind === 'fire' && !heavy; if (this.dead) return false;
+    if (fire && this.mode !== 'glare' && this.soak <= 0 && this.lit0 < 3) { this.lit0++; sfx('chime', 0.7); burst(v.set(this.pos.x, this.pos.y + 1.2, this.pos.z), { n: 14, color: 0xffd070, speed: 4, life: 0.6, size: 0.4 }); G.hintOnce('lamps3', 'Ember lights the lamps on its belt. Light all three and it won\'t be able to see a thing.', 8); }
+    const r = super.damage(n, from, G, knock, heavy); if (this.dead) return r; if (heavy) { this.mode = 'rest'; this.mt = 1; } if (this.lit0 === 3 && this.mode !== 'glare') { this.letGo(G); this.mode = 'glare'; this.mt = 4; this.open = 4; sfx('gong', 0.5); say(G, 'glare', 'It can\'t see! Its own lamps are blinding it!'); } return r; }
+  drink() { if (this.mode !== 'glare' && this.lit0 > 0) { this.lit0 = 0; sfx('burn', 0.4); } } // water puts its lamps out again
+  die(G, drop) { const was = this.dead; super.die(G, drop); if (was) return; for (let i = 0; i < 3; i++) burst(v.set(this.pos.x + (i - 1) * 0.5, this.pos.y + 1.4, this.pos.z), { n: 12, color: 0xffd070, speed: 2, life: 1.6, size: 0.5, up: 5 }); say(G, 'lampsout', 'Did you see that? Its lamps all came on, right at the end.'); }
+  hits(G, x, z, r, high) { const pl = G.player; if (!G.peace && pl.iframes <= 0 && Math.hypot(pl.pos.x - x, pl.pos.z - z) < r && Math.abs(pl.pos.y - this.pos.y) < high) pl.hurt(this.pos, G); }
+  fight(dt, G) {
+    const p = this.pos, pl = G.player, slow = this.soak > 0 ? 0.5 : 1; this.mt -= dt; this.atkCd -= dt; const m = this.mode, dk = G.decoy && G.decoy.t > 0 && Math.hypot(G.decoy.pos.x - p.x, G.decoy.pos.z - p.z) < 16 ? G.decoy.pos : null, tq = dk || pl.pos, dx = tq.x - p.x, dz = tq.z - p.z, d = Math.hypot(dx, dz) || 0.01, ux = dx / d, uz = dz / d, face = Math.atan2(ux, uz);
+    this.open = m === 'stuck' || m === 'glare' ? Math.max(0.01, this.mt) : 0;
+    if (m === 'glare') { if (this.mt <= 0) { this.lit0 = 0; this.open = 0; this.mode = 'stalk'; this.atkCd = 0.6; } return true; }
+    if (m === 'swing') { const fx = this.lunge.x, fz = this.lunge.z; if (this.att === 'sweep') { this.step(fx, fz, dt, G, 4); if (this.mt > 0.08 && this.mt < 0.36) { const e = Math.hypot(pl.pos.x - p.x, pl.pos.z - p.z); if (e < 1 || ((pl.pos.x - p.x) * fx + (pl.pos.z - p.z) * fz) / e > -0.25) this.hits(G, p.x, p.z, 4, 1.2); } }
+      if (this.mt <= 0) { this.letGo(G); if (this.att === 'slam') { const x = p.x + fx * 3, z = p.z + fz * 3; sfx('gong', 0.6); sfx('thud'); G.shake(0.3); burst(v.set(x, p.y + 0.3, z), { n: 26, color: 0xd8c0a0, speed: 7, life: 0.5, size: 0.5, flat: true }); this.hits(G, x, z, 2, 1.8); this.mode = 'stuck'; this.mt = 1.5; } else { this.mode = 'rest'; this.mt = 0.9; } } return true; }
+    if (m === 'stuck' || m === 'rest') { if (this.mt <= 0) { this.open = 0; this.mode = 'stalk'; this.atkCd = 0.8 + Math.random() * 0.6; } return true; }
+    if (this.stun > 0) { this.letGo(G); if (this.mode !== 'roam') this.mode = 'stalk'; return true; }
+    if (m === 'tell') { if (this.mt > 0.2) { this.obj.rotation.y = face; this.lunge.set(ux, 0, uz); if (d > 3) this.step(ux, uz, dt, G, 2.4 * slow); } if (this.mt <= 0) { this.mode = 'swing'; this.mt = this.att === 'slam' ? 0.16 : 0.44; sfx('dodge'); } return true; }
+    if (this.errand) { const q = this.errand, ex = q.pos.x - p.x, ez = q.pos.z - p.z, e = Math.hypot(ex, ez) || 1; this.obj.rotation.y = Math.atan2(ex, ez); if (e > q.r + 1.1) this.step(ex / e, ez / e, dt, G, 5); return true; } // a fire somebody lit. That is its job now
+    const sees = !G.peace && !pl.frozen && Math.abs(tq.y - p.y) < 6 && !(G.masked && !dk); if (!sees || d > 20) { this.letGo(G); this.mode = 'roam'; return false; } if (m === 'roam') { if (d > 15) return false; this.notice(G); }
+    this.obj.rotation.y = face; const near = d < this.want - 0.7 ? -1 : d > this.want + 0.9 ? 1 : 0; let mx = ux * near - uz * this.side * 0.45, mz = uz * near + ux * this.side * 0.45; const l = Math.hypot(mx, mz) || 1; if (!this.step(mx / l, mz / l, dt, G, (d > 7 ? 4.6 : 2.8) * slow)) this.side *= -1;
+    if (this.atkCd <= 0 && d < 4.8 && !G.gloomTurn && !(G.gloomRest > 0) && Math.abs(tq.y - p.y) < 1.8) { G.gloomTurn = this; this.att = this.n++ % 2 ? 'sweep' : 'slam'; this.mode = 'tell'; this.tellT = this.att === 'slam' ? 0.85 : 0.7; this.mt = this.tellT; this.lunge.set(ux, 0, uz); sfx('growl'); if (this.att === 'sweep') G.hintOnce('sweep', 'It\'s swinging low! Jump over it, or roll through.', 5); }
+    return true;
+  }
+  pose(dt) { poseLamplighter(this, dt); }
 }
 
 export class Gulper extends Gloomling {
@@ -114,11 +127,12 @@ export class Hushling extends Gloomling {
 
 function clear(x, z, y, r) { for (const c of colliders) if (!c.camOnly && y < c.top && y + 1.5 > (c.bottom ?? -1e9) && (c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + r) ** 2) return false; return true; }
 const WHERE = {
-  main: [Snuffling, [[-13, 36], [14, 25], [33, -6], [-20, -18]]],
+  main: [Lamplighter, [[14, 25], [33, -6], [-20, -18]]],
+  /* these four still have to get the bodies the owner chose for them, so they wait
   mist: [Gulper, [[-18, 10], [20, 22], [-30, -2], [13, -20]]],
   gale: [Buffet, [[12, 6], [-14, -10], [24, 8], [-5, 22]]],
   dusk: [Doorling, [[-12, -16], [14, 2], [-16, 10], [4, 22], [24, -8]]],
-  hush: [Hushling, [[-14, 2], [8, 16], [12, -14]]],
+  hush: [Hushling, [[-14, 2], [8, 16], [12, -14]]], */
 };
 export function placeFoes(G) { // the nearest clear ground to where each was meant to stand
   for (const id in WHERE) { const [Foe, at] = WHERE[id]; at.forEach(([x, z], n) => { for (let i = 0; i < 40; i++) { const a = i * 2.4, r = i * 0.25, q = P(id, x + Math.cos(a) * r, z + Math.sin(a) * r), y = groundAt(q.x, q.z, q.y + 2); if (y < -1e8 || !clear(q.x, q.z, y, 1.6)) continue; q.y = y; G.gloomlings.push(new Foe(q, G.scene, id, n)); return; } }); }

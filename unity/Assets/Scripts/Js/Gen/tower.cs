@@ -231,7 +231,7 @@ _ = J.Set(g_89, N.fearless, ref S[283], true);
 _ = J.M(J.Get(G_80, N.gloomlings, ref S[284]), N.push, ref S[285], g_89);
 return g_89;
 }
-_ = J.Set(self, N.guards, ref S[286], J.A(mk_83((Val)M_entities.Gloomshell_82, 0.5d, 6d, 0d), mk_83((Val)M_entities.Gloomshell_82, 3.4d, 6d, 0d), mk_83((Val)M_entities.Gloomling_73, 2d, 7d, 0d), mk_83((Val)M_entities.Gloomling_73, 5d, 6.5d, 0d), mk_83((Val)M_entities.Gloomwing_85, 1.2d, 7d, 3d), mk_83((Val)M_entities.Gloomwing_85, 4.4d, 7d, 3d)));
+_ = J.Set(self, N.guards, ref S[286], J.A(mk_83((Val)M_entities.Gloomshell_84, 0.5d, 6d, 0d), mk_83((Val)M_entities.Gloomshell_84, 3.4d, 6d, 0d), mk_83((Val)M_entities.Gloomling_79, 2d, 7d, 0d), mk_83((Val)M_entities.Gloomling_79, 5d, 6.5d, 0d), mk_83((Val)M_entities.Gloomwing_85, 1.2d, 7d, 3d), mk_83((Val)M_entities.Gloomwing_85, 4.4d, 7d, 3d)));
 _ = J.M(J.Get(G_80, N.ui, ref S[287]), N.banner, ref S[288], "the top of the tower", "The clockwork garrison", "Clear them all");
 _ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);

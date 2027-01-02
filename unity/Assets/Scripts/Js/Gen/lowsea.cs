@@ -618,20 +618,20 @@ _ = J.Set(J.Get(self, N.hole, ref S[667]), N.y, ref S[668], J.Add(J.M(self, N.ba
 return default(Val);
 }
 public static Val LowSea_43_eelShape(Val self) { Val g_260 = J.Set(self, N.eg, ref S[669], (Val)new Three.Group());
-Val m_261 = J.Set(self, N.em, ref S[670], M_entities.gloomMat_62(default(Val)));
+Val m_261 = J.Set(self, N.em, ref S[670], M_entities.gloomMat_68(default(Val)));
 Val h_262 = J.Set(self, N.eh, ref S[671], (Val)new Three.Group());
-Val hd_263 = (Val)new Three.Mesh(M_entities.sootGeo_63(1.7d, J.A(J.A(1.57d, 0.5d, 1.1d, 0.5d), J.A(1.2d, 0.95d, 0.8d, 0.4d), J.A(1.95d, 0.95d, 0.8d, 0.4d)), 0.7d), m_261);
+Val hd_263 = (Val)new Three.Mesh(M_entities.sootGeo_69(1.7d, J.A(J.A(1.57d, 0.5d, 1.1d, 0.5d), J.A(1.2d, 0.95d, 0.8d, 0.4d), J.A(1.95d, 0.95d, 0.8d, 0.4d)), 0.7d), m_261);
 _ = J.M(J.Get(hd_263, N.scale, ref S[672]), N.set, ref S[673], 0.9d, 0.8d, 1.35d);
 _ = J.M(h_262, N.add, ref S[674], hd_263);
 Val eye_264 = (Val)new Three.MeshBasicMaterial(J.O(L7, 15269856d));
 { Arr t39 = (kept204 ??= J.It(J.A((-1d), 1d))); for (int it39 = 0; it39 < t39.n; it39++) { Val e_266 = t39.a[it39];
-{ Val q_267 = (Val)new Three.Mesh(M_entities.sulkEye_64(0.4d, e_266, 0.25d, 0.45d), eye_264);
+{ Val q_267 = (Val)new Three.Mesh(M_entities.sulkEye_70(0.4d, e_266, 0.25d, 0.45d), eye_264);
 _ = J.M(J.Get(q_267, N.position, ref S[675]), N.set, ref S[676], (J.N(e_266) * 0.72d), 0.5d, 1.75d);
 _ = J.Set(J.Get(q_267, N.rotation, ref S[678]), N.y, ref S[679], (J.N(e_266) * 0.35d));
 _ = J.M(h_262, N.add, ref S[680], q_267);
 } } }
 _ = J.M(g_260, N.add, ref S[681], h_262);
-Val sg_265 = M_entities.sootGeo_63(1.25d, J.A(J.A(1.57d, 0.05d, 1d, 0.45d)), 0.9d);
+Val sg_265 = M_entities.sootGeo_69(1.25d, J.A(J.A(1.57d, 0.05d, 1d, 0.45d)), 0.9d);
 _ = J.Set(self, N.seg, ref S[682], J.A());
 { double i_268 = 0d;
 for (; (i_268 < EEL_N_42); i_268++) { { Val q_269 = (Val)new Three.Mesh(sg_265, m_261);
@@ -1481,7 +1481,7 @@ double top_490 = (J.N(J.M(self, N.back, ref S[2342], x_488, z_489)) - 0.12d);
 _ = J.Set(f_486, N.vx, ref S[2343], ((x_488 - J.N(J.At(J.GetK(was_482, i_487), 0d))) / d_485));
 _ = J.Set(f_486, N.vz, ref S[2344], ((z_489 - J.N(J.At(J.GetK(was_482, i_487), 1d))) / d_485));
 _ = J.Set(f_486, N.vy, ref S[2345], Lib.Max((-4d), Lib.Min(4d, ((top_490 - J.N(J.At(J.GetK(was_482, i_487), 2d))) / d_485))));
-if ((Math.Abs(J.Gn(f_486, N.vx, ref S[2347])) > 40d)) { _ = J.Set(f_486, N.vx, ref S[2349], J.Set(f_486, N.vz, ref S[2348], 0d));
+if ((Math.Abs(J.N(J.Get(f_486, N.vx, ref S[2347]))) > 40d)) { _ = J.Set(f_486, N.vx, ref S[2349], J.Set(f_486, N.vz, ref S[2348], 0d));
 }
 _ = J.Set(f_486, N.x, ref S[2350], x_488);
 _ = J.Set(f_486, N.z, ref S[2351], z_489);

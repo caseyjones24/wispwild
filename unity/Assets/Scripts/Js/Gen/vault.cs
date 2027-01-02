@@ -137,7 +137,7 @@ Val w_62 = J.O(L5, J.X(at_57, ref S[128]), J.Z(at_57, ref S[129]), r_60, base_58
 _ = J.M(J.Get(R_20, N.walls, ref S[130]), N.push, ref S[131], w_62);
 Val bp_63 = J.M(J.M(at_57, N.clone, ref S[132]), N.addScaledVector, ref S[133], dir_29, 3.4d);
 _ = J.Set(bp_63, N.y, ref S[134], base_58);
-Val bowl_64 = J.New((Val)M_entities.Brazier_53, ("vault" + J.S(k_56)), bp_63, s_19);
+Val bowl_64 = J.New((Val)M_entities.Brazier_59, ("vault" + J.S(k_56)), bp_63, s_19);
 _ = J.M(J.Get(J.Get(bowl_64, N.obj, ref S[135]), N.scale, ref S[136]), N.setScalar, ref S[137], 0.72d);
 _ = J.Set(J.Get(bowl_64, N.top, ref S[139]), N.y, ref S[140], J.Add(base_58, (Val)((2.6d * 0.72d))));
 _ = J.Set(J.Get(J.Get(bowl_64, N.obj, ref S[143]), N.userData, ref S[144]), N.level, ref S[145], "rime");
@@ -239,7 +239,7 @@ _ = J.Set(g_89, N.fearless, ref S[307], true);
 _ = J.M(J.Get(G_80, N.gloomlings, ref S[308]), N.push, ref S[309], g_89);
 return g_89;
 }
-_ = J.Set(self, N.guards, ref S[310], J.A(mk_83((Val)M_entities.Gloomshell_82, 0.4d, 6d, 0d), mk_83((Val)M_entities.Gloomshell_82, 3.3d, 6d, 0d), mk_83((Val)M_entities.Gloomling_73, 1.8d, 7d, 0d), mk_83((Val)M_entities.Gloomling_73, 4.9d, 6.5d, 0d), mk_83((Val)M_entities.Gloomwing_85, 1d, 7d, 3d), mk_83((Val)M_entities.Gloomwing_85, 4.2d, 7d, 3d)));
+_ = J.Set(self, N.guards, ref S[310], J.A(mk_83((Val)M_entities.Gloomshell_84, 0.4d, 6d, 0d), mk_83((Val)M_entities.Gloomshell_84, 3.3d, 6d, 0d), mk_83((Val)M_entities.Gloomling_79, 1.8d, 7d, 0d), mk_83((Val)M_entities.Gloomling_79, 4.9d, 6.5d, 0d), mk_83((Val)M_entities.Gloomwing_85, 1d, 7d, 3d), mk_83((Val)M_entities.Gloomwing_85, 4.2d, 7d, 3d)));
 _ = J.M(J.Get(G_80, N.ui, ref S[311]), N.banner, ref S[312], "the top of the vault", "The frozen garrison", "Clear them all");
 _ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);

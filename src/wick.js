@@ -35,6 +35,7 @@ const PUMP = 34, HOLD_T = 11;
 
 class Nightling extends Gloomling { // it wants the fire, not you; you are only in the way
   constructor(pos, scene, W, big) { super(pos, scene, 'wick'); this.W = W; this.big = big; this.fearless = true; this.hp = big ? 16 : 2; this.maxHp = this.hp; this.speed = big ? 1.9 : 4 + Math.random() * 1.5; this.reward = big ? 24 : 2; if (big) { this.obj.scale.setScalar(2.5); this.name = 'The Snuffer'; } this.sway = Math.random() * 9; this.biteT = 1; }
+  build(g) { this.soot(g); } /* they came for the fire, like the rest of them */
   damage(n, from, G, knock, heavy) { if (this.big) { if (this.stun <= 0 && !heavy) n = Math.min(n, 1); knock = heavy ? 7 : 0; } const hit = super.damage(n, from, G, this.big && !heavy ? 0.01 : knock, heavy); if (this.big && !this.dead) { if (!heavy) { this.air = false; this.vel.set(0, 0, 0); } else this.stun = 2.6; } return hit; }
   update(dt, G) {
     if (this.dead) return; this.timers(dt); const p = this.pos, f = this.W.fire; if (!this.fall(dt, G) && this.stun <= 0 && !this.dead) {

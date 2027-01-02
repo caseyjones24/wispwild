@@ -170,7 +170,7 @@ _ = J.M(M_world.colliders_155, N.push, ref S[133], J.O(L11, J.X(p_74, ref S[134]
 Val foes_49 = J.M(J.A(J.A(16d, 26d, 0d), J.A((-18d), 14d, 0d), J.A(20d, (-22d), 1d), J.A((-22d), (-16d), 1d), J.A(8d, (-12d), 0d), J.A(34d, 10d, 0d)), N.map, ref S[137], J.F1((_9, p9_0) => { Val x_79 = J.At(p9_0, 0d);
 Val z_80 = J.At(p9_0, 1d);
 Val k_81 = J.At(p9_0, 2d);
-Val g_82 = (J.T(k_81) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("prism"), J.N(x_79), J.N(z_80), 3d), s_30, "prism") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("prism"), J.N(x_79), J.N(z_80), 0d), s_30, "prism"));
+Val g_82 = (J.T(k_81) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("prism"), J.N(x_79), J.N(z_80), 3d), s_30, "prism") : J.New((Val)M_entities.Gloomling_79, M_world.P_148((Val)("prism"), J.N(x_79), J.N(z_80), 0d), s_30, "prism"));
 _ = J.Set(J.Get(J.Get(g_82, N.obj, ref S[140]), N.userData, ref S[141]), N.level, ref S[142], "prism");
 return g_82;
 }));

@@ -7,6 +7,7 @@ import { placeNew } from './levels.js';
 import { patchLit, patchTree, shiny } from './shaders.js';
 import { burst, spawn, glowSprite, GLOW, lightBeam } from './fx.js';
 import { sfx } from './audio.js';
+import { sootling, poseSootling, potCrab, posePot, lampMoth, poseMoth } from './shapes.js';
 
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
 export const WISP_COL = { ember: 0xff8a3c, gale: 0x7fe6ff, terra: 0xb6e36a, tide: 0x5a9cff };
@@ -335,13 +336,16 @@ let ice0 = null; const iceMat = () => ice0 ??= shiny({ color: 0xd4f1ff, emissive
 export class Gloomling {
   constructor(pos, scene, isle = 'main') {
     this.isle = isle; this.soak = 0; this.stun = 0; this.frozen = 0; this.speed = 4.6; this.home = pos.clone(); this.pos = pos.clone(); this.vel = new THREE.Vector3(); this.hp = 3; this.burn = 0; this.dead = false; this.t = Math.random() * 9; this.air = false; this.hitT = 0; this.wander = Math.random() * 6.28;
-    this.fighter = new.target === Gloomling; this.mode = 'roam'; this.mt = 0; this.atkCd = 0; this.open = 0; this.side = Math.random() < 0.5 ? -1 : 1; this.lunge = new THREE.Vector3(); // every plain gloomling winds up and lunges: see fight()
+    this.tellT = 0.62; this.fighter = new.target === Gloomling; this.mode = 'roam'; this.mt = 0; this.atkCd = 0; this.open = 0; this.side = Math.random() < 0.5 ? -1 : 1; this.lunge = new THREE.Vector3(); // every plain gloomling winds up and lunges: see fight()
     const g = new THREE.Group(); this.obj = g; this.build(g);
     this.ice = new THREE.Mesh(iceGeo, iceMat()); this.ice.position.y = 0.8; this.ice.visible = false; g.add(this.ice);
     g.userData.level = LEVEL_OF(isle); // its root sits at the origin until it first moves, so say where it lives
     scene.add(g); placeNew(g);
   }
-  build(g) {
+  // The plain ones are Sootlings (shapes.js). Foes that still have the old round body build it with `blob`.
+  build(g) { if (this.fighter) this.soot(g); else this.blob(g); }
+  soot(g) { this.rig = sootling(); g.add(this.rig.g); g.scale.setScalar(0.95); }
+  blob(g) {
     this.body = new THREE.Mesh(gloomGeo, gloomMat()); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
     const em = this.eyeM = new THREE.MeshBasicMaterial({ color: 0xf0e8ff }); for (const s of [-1, 1]) { const e = new THREE.Mesh(s < 0 ? sulkL : sulkR, em); e.position.set(s * 0.29, 0.9, 0.7); e.rotation.y = s * 0.38; g.add(e); const f = new THREE.Mesh(footGeo, this.body.material); f.position.set(s * 0.34, 0.1, 0.22); g.add(f); }
     const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW.tex, color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false })); aura.scale.setScalar(4.2); aura.position.y = 0.7; g.add(aura);
@@ -353,7 +357,7 @@ export class Gloomling {
     if (this.frozen > 0) { this.shatter(G); return true; }
     if (this.blocks(heavy)) { this.hitT = 0.12; sfx('clang'); burst(v3.set(this.pos.x, this.pos.y + 1.2, this.pos.z), { n: 8, color: 0xdfe6ff, speed: 5, life: 0.3, size: 0.3 }); return false; }
     if (this.soak > 0) n += 1; // soaked foes are brittle
-    const caught = this.fighter && this.open > 0; if (caught) { n += 1; this.reward = 5; } // dizzy: it hurts more, and it drops more
+    const caught = this.fighter && this.open > 0; if (caught) { n += 1; this.reward = Math.max(5, this.reward ?? 3); } // dizzy: it hurts more, and it drops more
     if (this.fighter) { G.hitStop(this.hp - n <= 0 ? 0.09 : 0.05); G.shake(caught ? 0.22 : 0.1); if (!this.poise) { if (this.mode !== 'down') { this.mode = 'stalk'; this.atkCd = Math.max(this.atkCd, 0.7); } this.letGo(G); } } // a hit breaks its crouch, unless it is too heavy to care
     this.hp -= n; this.hitT = 0.25; sfx('hit');
     const dx = this.pos.x - from.x, dz = this.pos.z - from.z, d = Math.hypot(dx, dz) || 1; if (!this.poise || heavy) { this.vel.set(dx / d * knock, knock > 6 ? 6 : 3.4, dz / d * knock); this.air = true; }
@@ -369,7 +373,7 @@ export class Gloomling {
     if (!this.lit && this.burn < 0.9) { this.lit = true; for (const g of G.gloomlings) if (g !== this && !g.dead && !g.boss && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < 2.3 && Math.abs(g.pos.y - p.y) < 2) g.ignite(G); }
     if (this.burn <= 0) { this.lit = false; this.sear(G, 1); } }
   sear(G, n) { if (this.dead) return; this.hp -= n; this.hitT = 0.2; sfx('burn', 0.5); burst(v3.set(this.pos.x, this.pos.y + 0.9, this.pos.z), { n: 12, color: 0xff9a4a, speed: 4, life: 0.4, size: 0.45 }); if (this.hp <= 0) this.die(G, true); }
-  blown(G, fx, fz, sp = 19, up = 8) { if (this.dead || this.boss) return; if (this.soak > 0 && this.frozen <= 0) { this.freeze(G); return; } if (this.frozen > 0) return; this.damage(1, v3b.set(this.pos.x - fx, this.pos.y, this.pos.z - fz), G, 1); if (this.dead) return; if (this.poise) { this.hitT = 0.2; return; } this.letGo(G); this.vel.set(fx * sp, up, fz * sp); this.air = true; this.stun = Math.max(this.stun, 0.9); this.thrownBy = 1; }
+  blown(G, fx, fz, sp = 19, up = 8) { if (this.dead) return; if (this.soak > 0 && this.frozen <= 0) { this.freeze(G); return; } if (this.boss) return; /* too big to blow over, not too big to freeze */ if (this.frozen > 0) return; this.damage(1, v3b.set(this.pos.x - fx, this.pos.y, this.pos.z - fz), G, 1); if (this.dead) return; if (this.poise) { this.hitT = 0.2; return; } this.letGo(G); this.vel.set(fx * sp, up, fz * sp); this.air = true; this.stun = Math.max(this.stun, 0.9); this.thrownBy = 1; }
   slam(G, n) { this.thrownBy = 0; this.vel.x *= -0.25; this.vel.z *= -0.25; G.hitStop(0.06); G.shake(0.22); sfx('thud'); burst(v3.set(this.pos.x, this.pos.y + 0.8, this.pos.z), { n: 20, color: 0xcff0ff, speed: 7, life: 0.4, size: 0.45 }); const v = this.vel.clone(), a = this.air; this.damage(n, this.pos.clone(), G, 0.5); if (!this.dead) { this.vel.copy(v); this.air = a; this.stun = Math.max(this.stun, 1.1); } }
   flying(G) { // thrown by the wind: into a wall, or into a friend
     if (this.bonk(G)) { this.slam(G, 2); return; } const p = this.pos; for (const g of G.gloomlings) if (g !== this && !g.dead && !g.boss && Math.abs(g.pos.y - p.y) < 1.8 && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < 1.5 + (g.girth || 0.3)) { const fx = this.vel.x, fz = this.vel.z, l = Math.hypot(fx, fz) || 1; g.damage(2, p.clone(), G, 8); if (!g.dead) g.stun = Math.max(g.stun, 0.8); this.slam(G, 1); return; } }
@@ -435,14 +439,16 @@ export class Gloomling {
     const ux = dx / d, uz = dz / d, face = Math.atan2(ux, uz);
     if (this.mode === 'tell') { // crouched and glowing; it stops following you just before it goes, so there is a moment to read
       if (this.mt > 0.14) { this.obj.rotation.y = face; this.lunge.set(ux, 0, uz); } if (Math.random() < dt * 26) spawn(v3.set(p.x + (Math.random() - 0.5) * 1.4, p.y + 0.2, p.z + (Math.random() - 0.5) * 1.4), { x: 0, y: 2.4, z: 0 }, { color: 0xffa04a, life: 0.4, size: 0.3 });
+      if (this.mt <= 0 && this.whack) { /* down comes the match, on whoever is still standing there */ this.mode = 'whack'; this.mt = 0.24; sfx('dodge', 0.6); burst(v3.set(p.x + this.lunge.x * 1.6, p.y + 0.3, p.z + this.lunge.z * 1.6), { n: 10, color: 0xb8a898, speed: 4, life: 0.4, size: 0.35, flat: true }); if (!G.peace && !dk && d < 2.7 && Math.abs(pl.pos.y - p.y) < 1.6) { if (pl.dodgeT > 0) this.tumble(G, true); else if (ux * this.lunge.x + uz * this.lunge.z > 0.25 && pl.iframes <= 0) pl.hurt(p, G); } return true; }
       if (this.mt <= 0) { this.mode = 'lunge'; this.mt = this.lungeT || 0.5; this.beaten = false; this.lastE = 99; this.lunge.setLength((this.rush || 16.5) * slow); sfx('dodge'); } return true;
     }
+    if (this.mode === 'whack') { if (this.mt <= 0) { this.letGo(G); this.mode = 'rest'; this.mt = 0.75; } return true; }
     if (this.mode === 'rest') { if (this.mt <= 0) { this.mode = 'stalk'; this.atkCd = 1.1 + Math.random() * 0.8; } return true; }
     // stalking: close in, then circle just out of reach until its turn comes
     this.obj.rotation.y = face; const want = this.want || 4.8, near = d < want - 0.8 ? -1 : d > want + 1.2 ? 1 : 0, round = near > 0 && d > want + 3.2 ? 0.25 : 0.8; let mx = ux * near - uz * this.side * round, mz = uz * near + ux * this.side * round;
     for (const g of G.gloomlings) if (g !== this && !g.dead && g.fighter) { const ex = p.x - g.pos.x, ez = p.z - g.pos.z, e = Math.hypot(ex, ez); if (e < 2.6 && e > 0.01) { mx += ex / e * 0.9; mz += ez / e * 0.9; } } // they spread out round you
     const ml = Math.hypot(mx, mz) || 1; if (!this.step(mx / ml, mz / ml, dt, G, (d > 8 ? 6 : 3.6) * slow)) this.side *= -1;
-    if (this.atkCd <= 0 && d < (this.far || 6.8) && !G.gloomTurn && !(G.gloomRest > 0) && Math.abs(tq.y - p.y) < 1.7) { G.gloomTurn = this; this.mode = 'tell'; this.mt = this.tellT || 0.62; this.lunge.set(ux, 0, uz); sfx('growl'); }
+    if (this.atkCd <= 0 && d < (this.far || 6.8) && !G.gloomTurn && !(G.gloomRest > 0) && Math.abs(tq.y - p.y) < 1.7) { G.gloomTurn = this; this.mode = 'tell'; this.whack = this.rig && !this.shell && d < 3.6 && Math.random() < 0.7; this.mt = this.tellT; this.lunge.set(ux, 0, uz); sfx('growl'); }
     return true;
   }
   update(dt, G) {
@@ -469,7 +475,7 @@ export class Gloomling {
     this.pose(dt);
   }
   pose(dt) {
-    if (this.fighter) return this.fightPose(dt);
+    if (this.rig) { poseSootling(this, dt); return; } if (this.fighter) { this.fightPose(dt); return; }
     const p = this.pos, still = this.air || this.stun > 0, hop = still ? 0 : Math.abs(Math.sin(this.t * 6)) * 0.45, sq = still ? 1 : 1 + Math.sin(this.t * 12) * 0.08;
     this.obj.position.set(p.x, p.y + hop, p.z); this.body.scale.set(1 / sq, sq * (this.hitT > 0 ? 0.6 : 1), 1 / sq);
     this.body.material.emissive.setHex(this.hitT > 0 ? 0xffffff : 0x180f2e);
@@ -492,49 +498,27 @@ Gloomling.prototype.fightPose = function (dt) {
   if (this.hitT > 0) this.body.material.emissive.setHex(0xffffff); else this.body.material.emissive.copy(COOL).lerp(WARM, heat * 0.85); this.eyeM.color.copy(EYE).lerp(EYEHOT, heat);
 };
 
-// Gloomshell: armoured. Every hit cracks the shell; stone, a ground pound or the staff's last swing cracks it most. Under it is a
-// gloomling with nothing left to hide behind: quick, and cross about it.
-const hornGeo = (() => { const g = new THREE.CylinderGeometry(0.012, 0.17, 0.62, 14, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / 0.62 + 0.5; p.setXYZ(i, p.getX(i) + t * t * 0.16, p.getY(i) + 0.27, p.getZ(i)); } g.computeVertexNormals(); return g; })(), shellLip = new THREE.TorusGeometry(0.95, 0.085, 10, 36);
-let shellG; const shellGeo = () => { if (shellG) return shellG; // a dome of overlapping plates, dark in the seams
-  const g = new THREE.SphereGeometry(0.95, 70, 30, 0, Math.PI * 2, 0, 1.72), p = g.attributes.position, c = new Float32Array(p.count * 3), v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const th = Math.acos(Math.min(1, v.y / 0.95)), a = Math.atan2(v.z, v.x), row = th / 0.52, k = Math.floor(row), n = [1, 6, 10, 12][Math.min(3, k)], u = Math.abs((((a / 6.2832 * n + k * 0.5) % 1) + 1) % 1 - 0.5) * 2, w = Math.abs(row - k - 0.5) * 2, e = k ? Math.max(u ** 6, w ** 5) : w ** 5 * (row > 0.5 ? 1 : 0), q = 1 - 0.55 * e; v.multiplyScalar(1 + 0.05 * (1 - e)); p.setXYZ(i, v.x, v.y, v.z); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = q; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); return shellG = g; };
+// Gloomshell, the Pot Crab: armoured. Every hit dents the pot; stone, a ground pound or the staff's last swing dents it most. Under it is a
+// crab with nothing left to hide behind: quick, and cross about it.
 export class Gloomshell extends Gloomling {
   constructor(pos, scene, isle) { super(pos, scene, isle); this.hp = 2; this.speed = 3.1; this.reach = 1.9; this.rush = 14; this.girth = 0.9; this.tall = 2.1; this.reward = 6; this.shellHp = 4; this.fighter = true; }
-  build(g) {
-    super.build(g); this.inner = new THREE.Group(); g.add(this.inner); g.scale.setScalar(1.35);
-    const shellM = gloomMat({ color: 0x6a6288, emissive: 0x1c1730, vertexColors: true, rim: 0x9a90d8 }), hornM = gloomMat({ color: 0xb8aed0, emissive: 0x221c34, rim: 0xd8d0ff });
-    this.shell = new THREE.Group(); const dome = new THREE.Mesh(shellGeo(), shellM); dome.castShadow = true; this.shell.add(dome);
-    const lip = new THREE.Mesh(shellLip, hornM); lip.rotation.x = Math.PI / 2; lip.position.y = -0.13; this.shell.add(lip);
-    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.45, sp = new THREE.Mesh(hornGeo, hornM); sp.position.set(Math.cos(a) * 0.72, 0.5, Math.sin(a) * 0.72); sp.rotation.set(0, -a, -0.85, 'YXZ'); sp.castShadow = true; this.shell.add(sp); }
-    const top = new THREE.Mesh(hornGeo, hornM); top.position.y = 0.84; top.scale.setScalar(1.35); this.shell.add(top);
-    this.shell.position.y = 0.72; g.add(this.shell);
-  }
+  build(g) { this.rig = potCrab(); g.add(this.rig.g); g.scale.setScalar(0.92); this.shell = this.rig.p.pot; }
   damage(n, from, G, knock = 9, heavy = false) {
     if (this.dead || this.shellHp <= 0 || this.frozen > 0) return super.damage(n, from, G, this.shellHp > 0 ? knock * 0.5 : knock, heavy);
-    this.shellHp -= heavy ? 4 : n + (this.mode === 'down' ? 1 : 0); this.hitT = 0.16; this.jolt = 0.25; G.hitStop(0.05); G.shake(0.14); sfx('clang'); burst(v3.set(this.pos.x, this.pos.y + 1.4, this.pos.z), { n: 10, color: 0xcfc4f0, speed: 6, life: 0.35, size: 0.35 }); this.shell.rotation.set((Math.random() - 0.5) * 0.3, this.shell.rotation.y, (Math.random() - 0.5) * 0.3);
-    if (this.shellHp <= 0) this.crack(G); else G.hintOnce('shell', 'You\'re cracking its shell! Terra or a ground pound breaks it in one go.', 7); return true;
+    this.shellHp -= heavy ? 4 : n + (this.mode === 'down' ? 1 : 0); this.hitT = 0.16; this.jolt = 0.25; G.hitStop(0.05); G.shake(0.14); sfx('clang'); burst(v3.set(this.pos.x, this.pos.y + 1.4, this.pos.z), { n: 10, color: 0xcfc4f0, speed: 6, life: 0.35, size: 0.35 });
+    if (this.shellHp <= 0) this.crack(G); else G.hintOnce('shell', 'That\'s somebody\'s cooking pot! Keep hitting it. Terra or a ground pound knocks it off in one go.', 7); return true;
   }
   crack(G) { this.letGo(G); G.fight.toss(this.shell, 7); this.mode = 'stalk'; this.atkCd = 1; this.stun = 0.9; this.hopT = 0.35; this.rush = 19; this.reach = 1.6; this.girth = 0.7; this.tall = 1.8; this.air = true; this.vel.set(0, 7, 0); sfx('thud'); sfx('ice'); G.shake(0.3); burst(v3.set(this.pos.x, this.pos.y + 1.3, this.pos.z), { n: 40, color: 0x8a80b8, speed: 9, life: 0.8, size: 0.55, gravity: 12 }); }
   ignite(G) { if (this.shellHp <= 0) super.ignite(G); }
-  pose(dt) { super.pose(dt); this.jolt = Math.max(0, (this.jolt || 0) - dt); this.shell.position.y = 0.72 * (this.mode === 'tell' ? 0.6 : 1) + this.jolt * 0.5; if (this.mode === 'lunge') this.shell.rotation.y += dt * 24; }
+  pose(dt) { posePot(this, dt); }
 }
 
-// Gloomwing: hovers out of reach and swoops. A gust of wind knocks it out of the sky.
-const wingBody = sootGeo(0.55, [[0.15, 0.62, 0.5, 0.42], [2.99, 0.62, 0.5, 0.42], [1.57, 2.4, 0.2, 0.5]], 1); // two ears
-const wingG = (() => { // a bat's wing: a bony front edge, three fingers, a scalloped hem
-  const g = new THREE.PlaneGeometry(1, 1, 24, 7), p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, t = 0.5 - p.getY(i), f = u * 3, sc = Math.abs(Math.sin(f * Math.PI)), front = 0.34 + 0.34 * Math.sin(u * 2.2) - 0.62 * u * u, back = -0.52 - 0.14 * Math.sin(u * 3.1) + 0.2 * sc * (1 - u * 0.4) + 0.50 * u ** 5, z = front + (back - front) * t, bone = Math.max(0, 1 - Math.min(Math.abs(f - Math.round(f)) * 9, t * 9));
-    p.setXYZ(i, u * 1.95, 0.32 * Math.sin(u * 2.4) - 0.12 * sc * t * (1 - u) + bone * 0.02, z); const q = 0.35 + 0.65 * bone; c.push(0.16 * q + 0.14 * t, 0.10 * q + 0.07 * t, 0.26 * q + 0.30 * t); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; })();
+// Gloomwing, the Lamp Moth: it eats light and you have some, so it hovers out of reach and swoops. A gust of wind knocks it out of the sky.
 export class Gloomwing extends Gloomling {
   constructor(pos, scene, isle) { super(pos, scene, isle); this.hp = 2; this.reward = 4; this.hover = 4.4; this.mode = 'drift'; this.mt = Math.random() * 2; this.dive = new THREE.Vector3(); this.pos.y += this.hover; this.ang = Math.random() * 6.28; }
-  build(g) {
-    this.body = new THREE.Mesh(wingBody, gloomMat()); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
-    const em = new THREE.MeshBasicMaterial({ color: 0xffe9a0 }); for (const s of [-1, 1]) { const e = new THREE.Mesh(s < 0 ? sulkL : sulkR, em); e.scale.setScalar(0.85); e.position.set(s * 0.22, 0.84, 0.49); e.rotation.y = s * 0.4; g.add(e); }
-    const wm = gloomMat({ color: 0xffffff, emissive: 0x120c22, side: THREE.DoubleSide, vertexColors: true }); this.wings = [];
-    for (const s of [-1, 1]) { const w = new THREE.Mesh(wingG, wm); w.scale.x = s; w.position.set(s * 0.35, 0.8, 0); w.castShadow = true; g.add(w); this.wings.push(w); }
-  }
+  build(g) { this.rig = lampMoth(); g.add(this.rig.g); g.scale.setScalar(0.85); }
   update(dt, G) {
     if (this.dead) return; this.timers(dt); const p = this.pos, pl = G.player; this.mt -= dt;
-    const flap = this.stun > 0 ? 0.2 : Math.sin(this.t * (this.mode === 'dive' ? 22 : 12)) * 0.7; this.wings.forEach((w, i) => { w.rotation.z = (i ? 1 : -1) * flap; });
     if (this.air || this.stun > 0) { // knocked out of the sky: it falls, and lies stunned where it lands
       if (!this.fall(dt, G) && this.stun <= 0) { this.mode = 'rise'; }
       if (!this.dead) this.pose(dt); return;
@@ -558,7 +542,7 @@ export class Gloomwing extends Gloomling {
     }
     this.pose(dt);
   }
-  pose() { this.obj.position.copy(this.pos); this.obj.position.y -= 0.75; this.body.material.emissive.setHex(this.hitT > 0 ? 0xffffff : 0x180f2e); }
+  pose(dt) { poseMoth(this, dt); }
   landed() { this.stun = Math.max(this.stun, 3); sfx('land'); }
   // being hit, soaked-and-frozen or gusted all bring it down
   damage(n, from, G, knock, heavy) { const r = super.damage(n, from, G, knock, heavy); if (!this.dead) this.stun = Math.max(this.stun, 1.2); return r; }

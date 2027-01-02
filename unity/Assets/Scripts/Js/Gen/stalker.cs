@@ -108,7 +108,7 @@ _ = J.M(J.Get(J.Get(self, N.lamp, ref S[155]), N.position, ref S[156]), N.set, r
 _ = J.M(J.Get(J.Get(self, N.lamp, ref S[166]), N.scale, ref S[167]), N.setScalar, ref S[168], (4.5d + (Lib.Sin((J.N(J.Get(self, N.t, ref S[169])) * 3d)) * 0.3d)));
 if ((Lib.Random() < (J.N(dt_24) * 26d))) { _ = M_fx.spawn_19(J.M(v_9, N.set, ref S[170], (J.Xn(J.Get(a_26, N.pos, ref S[171]), ref S[172]) + ((Lib.Random() - 0.5d) * 5d)), (J.Yn(J.Get(a_26, N.pos, ref S[173]), ref S[174]) + 0.3d), (J.Zn(J.Get(a_26, N.pos, ref S[175]), ref S[176]) + ((Lib.Random() - 0.5d) * 5d))), J.O(L1, 0d, 1.6d, 0d), J.O(L2, 3811952d, 1.4d, 1d));
 }
-if ((J.Set(self, N.beat, ref S[180], (J.Gn(self, N.beat, ref S[179]) - J.N(dt_24))) <= 0d)) { _ = J.Set(self, N.beat, ref S[181], Lib.Max(0.55d, Lib.Min(1.6d, (d_30 / 14d))));
+if ((J.Set(self, N.beat, ref S[180], (J.N(J.Get(self, N.beat, ref S[179])) - J.N(dt_24))) <= 0d)) { _ = J.Set(self, N.beat, ref S[181], Lib.Max(0.55d, Lib.Min(1.6d, (d_30 / 14d))));
 _ = M_input.rumble_8(0.25d, 0d, 90d);
 _ = M_audio.sfx_20((Val)("thud"), Lib.Max(0.1d, (0.7d - (d_30 / 40d))));
 }

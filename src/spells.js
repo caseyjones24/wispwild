@@ -27,7 +27,7 @@ export class Spells {
     // Steep angles are penalised, so something high overhead never wins over a foe in front at your own level.
     const consider = (pos, bonus = 0) => { const dx = pos.x - pl.pos.x, dz = pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d > range || d < 0.01) return; const dot = (dx * fx + dz * fz) / d, dy = pos.y - (pl.pos.y + 1), steep = Math.max(0, Math.atan2(Math.abs(dy), d) - 0.45);
       if (steep > 0.75) return; const sc = dot + bonus - d / range * 0.25 + (d < 7 && Math.abs(dy) < 3 ? 0.35 : 0) - steep * 1.4; if (sc > bestScore) { bestScore = sc; best = pos; } };
-    if (!G.peace) for (const g of G.gloomlings) if (!g.dead && !(g.boss && g.state !== 'exposed')) consider(v3b.set(g.pos.x, g.pos.y + 0.8, g.pos.z).clone(), 0.1);
+    if (!G.peace) for (const g of G.gloomlings) if (!g.dead && !(g.boss && g.state !== 'exposed')) consider(v3b.set(g.pos.x, g.pos.y + (g.mid || 0.8), g.pos.z).clone(), 0.1);
     if (wantFire) { for (const b of G.fires) if (!b.lit) consider(b.top, 0.05); for (const b of G.brambles) if (b.state === 0) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
     if (wantWater) { for (const sp of G.wells) if (!sp.lit) consider(sp.top, 0.4); for (const sd of G.seeds) if (!sd.grown) consider(sd.pos.clone().setY(sd.pos.y + 0.6), 0.35); /* water is for springs and seeds first, foes second */ for (const b of G.brambles) if (b.state === 1) consider(b.pos.clone().setY(b.pos.y + 1.4)); }
     G.quests.targets(consider, wantFire, wantWater); G.wonders.targets(consider, wantFire, wantWater); G.cinder.targets(consider, wantFire, wantWater); G.cisles.targets(consider, wantFire, wantWater); for (const m of G.extras) m.targets(consider, wantFire, wantWater); G.home.targets(consider, wantFire, wantWater);
@@ -97,7 +97,7 @@ export class Spells {
     for (const sp of G.wells) if (!sp.lit && near(sp.pos, r)) { sp.wake(G); hit = true; }
     for (const sd of G.seeds) if (!sd.grown && near(sd.pos, r)) { sd.grow(G); hit = true; }
     for (const b of G.brambles) if (near(b.pos, r + 1) && b.douse()) hit = true;
-    for (const g of G.gloomlings) if (!g.dead && near(g.pos, r + 0.6)) { if (!g.wetHurts && !g.boss && !(g.frozen > 0)) g.damage(1, pos, G, 3); hit = true; if (g.dead) continue; g.soak = 5; g.hitT = 0.2; g.drink?.(G); if (G.charms?.on('rime') && !(g.frozen > 0)) g.freeze(G); } // Rime Charm: frozen at once
+    for (const g of G.gloomlings) if (!g.dead && near(g.pos, r + (g.girth || 0.6))) { if (!g.wetHurts && !g.boss && !(g.frozen > 0)) g.damage(1, pos, G, 3); hit = true; if (g.dead) continue; g.soak = 5; g.hitT = 0.2; g.drink?.(G); if (G.charms?.on('rime') && !(g.frozen > 0)) g.freeze(G); } // Rime Charm: frozen at once
     if (G.quests.waterAt(pos, r)) hit = true; if (G.wonders.waterAt(pos, r)) hit = true; if (G.cinder.waterAt(pos, r)) hit = true; if (G.cisles.waterAt(pos, r)) hit = true; for (const m of G.extras) if (m.waterAt(pos, r)) hit = true; if (G.home.waterAt(pos, r)) hit = true;
     for (const w of this.whirls) if (near(w.pos, r + 2, 16)) { w.life = Math.min(w.life, 0.05); burst(w.pos.clone().setY(w.pos.y + 2), { n: 50, color: 0xe8f4ff, speed: 7, life: 1.2, size: 0.9, up: 4 }); hit = true; } // water kills a firewhirl in a puff of steam
     return hit;
@@ -166,7 +166,7 @@ export class Spells {
     for (const b of G.brambles) if (b.state === 0 && Math.hypot(b.pos.x - pos.x, b.pos.z - pos.z) < r + 1.3 && Math.abs(b.pos.y + 1.5 - pos.y) < r + 2.5) { b.ignite(); hit = true; }
     if (G.quests.fireAt(pos, r, dmg)) hit = true; if (G.wonders.fireAt(pos, r)) hit = true; if (G.cinder.fireAt(pos, r)) hit = true; if (G.cisles.fireAt(pos, r)) hit = true; for (const m of G.extras) if (m.fireAt(pos, r)) hit = true; if (G.home.fireAt(pos, r)) hit = true;
     this.hitKind = 'fire'; // cinderlings drink fire
-    if (dmg) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - pos.x, g.pos.z - pos.z) < r + 0.9 && Math.abs(g.pos.y + 0.8 - pos.y) < r + 1.4) { if (g.damage(dmg, pos, G, heavy ? 9 : 5, heavy)) g.ignite(G); hit = true; }
+    if (dmg) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - pos.x, g.pos.z - pos.z) < r + 0.3 + (g.girth || 0.6) && Math.abs(g.pos.y + (g.mid || 0.8) - pos.y) < r + 0.6 + (g.mid || 0.8)) { if (g.damage(dmg, pos, G, heavy ? 9 : 5, heavy)) g.ignite(G); hit = true; }
     this.hitKind = null;
     return hit;
   }
@@ -176,7 +176,7 @@ export class Spells {
     const G = this.G; let best = null, bd = 14;
     for (const g of G.gloomlings) { if (g.dead || (g.boss && g.state !== 'exposed')) continue; const dx = g.pos.x - b.pos.x, dz = g.pos.z - b.pos.z, d = Math.hypot(dx, dz); if (d < bd && dx * b.vel.x + dz * b.vel.z > 0) { bd = d; best = g; } }
     if (best) { const sp = b.vel.length(); v3.set(best.pos.x - b.pos.x, best.pos.y + 0.8 - b.pos.y, best.pos.z - b.pos.z).normalize().multiplyScalar(sp); b.vel.lerp(v3, 0.18).setLength(sp); }
-    for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.6) { this.hitKind = 'fire'; if (g.damage(1, b.pos, G, 5)) g.ignite(G); this.hitKind = null; return true; }
+    for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 0.7 + (g.girth || 0.6) && Math.abs(g.pos.y + (g.mid || 0.8) - b.pos.y) < 0.8 + (g.mid || 0.8)) { this.hitKind = 'fire'; if (g.damage(1, b.pos, G, 5)) g.ignite(G); this.hitKind = null; return true; }
     return false;
   }
 
