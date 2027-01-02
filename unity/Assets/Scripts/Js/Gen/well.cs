@@ -208,7 +208,7 @@ if (((!J.T(J.Get(W_69, N.done, ref S[260])) && J.T(J.M(J.Get(self, N.lamps3, ref
 _ = M_audio.sfx_20((Val)("chime"), default(Val));
 _ = J.M(J.Get(G_67, N.ui, ref S[269]), N.hint, ref S[270], "A chest has risen out of the dark.", 5d);
 _ = J.Set(self, N.guards, ref S[284], J.M(J.A(0d, 1d, 2d), N.map, ref S[271], J.F1((_21, i_71) => { double a_72 = (J.N(i_71) * 2.1d);
-Val g_73 = J.New((Val)M_entities.Gloomwing_81, J.M(J.M(J.Get(self, N.L3, ref S[272]), N.clone, ref S[273]), N.add, ref S[274], (Val)new Three.Vector3((Lib.Cos(a_72) * 5d), 3d, (Lib.Sin(a_72) * 5d))), J.Get(G_67, N.scene, ref S[275]), "moon");
+Val g_73 = J.New((Val)M_entities.Gloomwing_85, J.M(J.M(J.Get(self, N.L3, ref S[272]), N.clone, ref S[273]), N.add, ref S[274], (Val)new Three.Vector3((Lib.Cos(a_72) * 5d), 3d, (Lib.Sin(a_72) * 5d))), J.Get(G_67, N.scene, ref S[275]), "moon");
 _ = J.Set(J.Get(J.Get(g_73, N.obj, ref S[278]), N.userData, ref S[279]), N.level, ref S[280], "moon");
 _ = M_levels.placeNew_13(J.Get(g_73, N.obj, ref S[281]));
 _ = J.M(J.Get(G_67, N.gloomlings, ref S[282]), N.push, ref S[283], g_73);

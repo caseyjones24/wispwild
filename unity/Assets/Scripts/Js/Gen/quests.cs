@@ -497,7 +497,7 @@ double d_134 = Lib.Hypot((J.Xn(pl_133, ref S[551]) - J.Xn(J.Get(self, N.pos, ref
 _ = J.Set(self, N.kids, ref S[560], J.M(J.Get(self, N.kids, ref S[557]), N.filter, ref S[558], J.F1((_28, k_135) => (Val)(!J.T(J.Get(k_135, N.dead, ref S[559]))))));
 if (((((((d_134 < 18d) && (Math.Abs((J.Yn(pl_133, ref S[564]) - J.Yn(J.Get(self, N.pos, ref S[565]), ref S[566]))) < 12d)) && (J.Len(J.Get(self, N.kids, ref S[568])) < 3d)) && !J.T(J.M(G_131, N.awakeAt, ref S[569], J.X(J.Get(self, N.pos, ref S[570]), ref S[571]), J.Z(J.Get(self, N.pos, ref S[572]), ref S[573])))) && !J.T(J.M(G_131, N.inLight, ref S[574], J.X(pl_133, ref S[575]), J.Z(pl_133, ref S[576])))) && (J.Set(self, N.spawnT, ref S[580], (J.Gn(self, N.spawnT, ref S[579]) - J.N(dt_130))) <= 0d))) { _ = J.Set(self, N.spawnT, ref S[581], 6.5d);
 double a_136 = (Lib.Random() * 6.283d);
-Val g_137 = J.New((Val)M_entities.Gloomling_69, (Val)new Three.Vector3((J.Xn(J.Get(self, N.pos, ref S[582]), ref S[583]) + (Lib.Cos(a_136) * 2.6d)), J.Y(J.Get(self, N.pos, ref S[584]), ref S[585]), (J.Zn(J.Get(self, N.pos, ref S[586]), ref S[587]) + (Lib.Sin(a_136) * 2.6d))), J.Get(G_131, N.scene, ref S[588]), J.Get(self, N.isle, ref S[589]));
+Val g_137 = J.New((Val)M_entities.Gloomling_73, (Val)new Three.Vector3((J.Xn(J.Get(self, N.pos, ref S[582]), ref S[583]) + (Lib.Cos(a_136) * 2.6d)), J.Y(J.Get(self, N.pos, ref S[584]), ref S[585]), (J.Zn(J.Get(self, N.pos, ref S[586]), ref S[587]) + (Lib.Sin(a_136) * 2.6d))), J.Get(G_131, N.scene, ref S[588]), J.Get(self, N.isle, ref S[589]));
 _ = J.Set(g_137, N.reward, ref S[590], 1d);
 _ = J.Set(g_137, N.add, ref S[591], true);
 _ = J.M(J.Get(g_137, N.vel, ref S[592]), N.set, ref S[593], (Lib.Cos(a_136) * 3d), 7d, (Lib.Sin(a_136) * 3d));

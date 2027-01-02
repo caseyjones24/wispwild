@@ -148,7 +148,7 @@ _ = J.C(lv_34, beam_65);
 _ = J.M(J.Get(G_30, N.platforms, ref S[82]), N.push, ref S[83], J.O(L5, J.X(p_58, ref S[84]), J.Z(p_58, ref S[85]), 1.2d, (J.Yn(p_58, ref S[86]) + 2d), (J.Yn(p_58, ref S[87]) + 1.6d), true));
 return J.O(L6, i_59, p_58, J.M(J.M(p_58, N.clone, ref S[88]), N.setY, ref S[89], (J.Yn(p_58, ref S[90]) + 2d)), g_60, cap_63, capM_62, glow_64, beam_65, false, 0d);
 })));
-_ = J.Set(self, N.heart, ref S[92], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("cap"), 0d, 0d, 0d), s_31, 1d));
+_ = J.Set(self, N.heart, ref S[92], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("cap"), 0d, 0d, 0d), s_31, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[93]), N.mat, ref S[94]), N.color, ref S[95]), N.setHex, ref S[96], 14196991d);
 { Val BP_66 = M_world.P_148((Val)("cap"), (-16d), 18d, 0d);
 Val bTop_67 = J.M(self, N.pillar, ref S[97], BP_66, 2d, 11d, J.Get(self, N.rockM, ref S[98]));
@@ -190,7 +190,7 @@ _ = J.M(M_world.colliders_155, N.push, ref S[128], J.O(L1, J.X(p_74, ref S[129])
 Val foes_47 = J.M(J.A(J.A(16d, 22d, 0d), J.A((-20d), 10d, 0d), J.A(20d, (-16d), 1d), J.A((-24d), (-14d), 1d), J.A(10d, (-10d), 0d), J.A(36d, 14d, 0d)), N.map, ref S[132], J.F1((_8, p8_0) => { Val x_82 = J.At(p8_0, 0d);
 Val z_83 = J.At(p8_0, 1d);
 Val k_84 = J.At(p8_0, 2d);
-Val g_85 = (J.T(k_84) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("cap"), J.N(x_82), J.N(z_83), 3d), s_31, "cap") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("cap"), J.N(x_82), J.N(z_83), 0d), s_31, "cap"));
+Val g_85 = (J.T(k_84) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("cap"), J.N(x_82), J.N(z_83), 3d), s_31, "cap") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("cap"), J.N(x_82), J.N(z_83), 0d), s_31, "cap"));
 _ = J.Set(J.Get(J.Get(g_85, N.obj, ref S[135]), N.userData, ref S[136]), N.level, ref S[137], "cap");
 return g_85;
 }));

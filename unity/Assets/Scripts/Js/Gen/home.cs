@@ -12,7 +12,7 @@ static readonly Lit L1 = new Lit(N.name, N.home, N.found);
 static readonly Lit L2 = new Lit(N.pup, N.puff, N.hop, N.moth, N.skit);
 static readonly Lit L3 = new Lit(N.name, N.isle, N.at, N.col, N.ear, N.need, N.perk, N.wild, N.tip);
 static readonly Lit L4 = new Lit(N.id, N.name, N.desc, N.cost);
-static readonly Lit L5 = new Lit(N.s2302_, N.s2303_, N.s2304_, N.s2305_, N.s2306_, N.s2307_, N.s2308_, N.s2309_, N.s2310_, N.s2311_, N.s2312_, N.s2313_, N.s2314_, N.s2315_, N.s2316_, N.s2317_, N.s2318_, N.s2319_, N.s2320_, N.s2321_, N.s2322_, N.s2323_, N.s2324_, N.s2325_, N.s2326_, N.s2327_, N.s2328_);
+static readonly Lit L5 = new Lit(N.s2304_, N.s2305_, N.s2306_, N.s2307_, N.s2308_, N.s2309_, N.s2310_, N.s2311_, N.s2312_, N.s2313_, N.s2314_, N.s2315_, N.s2316_, N.s2317_, N.s2318_, N.s2319_, N.s2320_, N.s2321_, N.s2322_, N.s2323_, N.s2324_, N.s2325_, N.s2326_, N.s2327_, N.s2328_, N.s2329_, N.s2330_);
 static readonly Lit L6 = new Lit(N.n, N.color, N.speed, N.life, N.size);
 static readonly Lit L7 = new Lit(N.x, N.y, N.z);
 static readonly Lit L8 = new Lit(N.color, N.life, N.size);
@@ -215,7 +215,7 @@ _ = J.Set(self, N.giftT, ref S[278], 0d);
 { _ = J.SetK(J.Get(self, N.v, ref S[280]), id_60, J.O(L10, id_60, J.GetK(VILLAGERS_17, id_60), false));
 } } }
 { Val pos_61 = M_world.P_148((Val)("dusk"), (-20d), (-30d), 0d);
-Val l_62 = J.New((Val)M_entities.Lantern_51, 90d, J.M(M_world.P_148((Val)("dusk"), (-20d), (-30d), 0d), N.add, ref S[281], (Val)new Three.Vector3(2.2d, 0d, 1.4d)), s_58);
+Val l_62 = J.New((Val)M_entities.Lantern_55, 90d, J.M(M_world.P_148((Val)("dusk"), (-20d), (-30d), 0d), N.add, ref S[281], (Val)new Three.Vector3(2.2d, 0d, 1.4d)), s_58);
 _ = J.Set(l_62, N.isle, ref S[282], "dusk");
 _ = J.Set(l_62, N.eternal, ref S[283], true);
 _ = J.M(J.Get(G_57, N.fires, ref S[284]), N.push, ref S[285], l_62);
@@ -261,7 +261,7 @@ Val v_73 = J.GetK(J.Get(self, N.v, ref S[326]), id_70);
 G_74 = J.Get(self, N.G, ref S[327]);
 if (J.T(J.Get(v_73, N.atHome, ref S[328]))) { return default(Val);
 }
-_ = J.Set(v_73, N.home, ref S[332], J.New((Val)M_entities.Keeper_89, ("v-" + J.S(id_70)), J.CSN(M_world.P_148_v, default(Val), J.A0().AddAll(J.Get(J.Get(v_73, N.d, ref S[329]), N.home, ref S[330])).Add(0d)), J.Get(G_74, N.scene, ref S[331])));
+_ = J.Set(v_73, N.home, ref S[332], J.New((Val)M_entities.Keeper_93, ("v-" + J.S(id_70)), J.CSN(M_world.P_148_v, default(Val), J.A0().AddAll(J.Get(J.Get(v_73, N.d, ref S[329]), N.home, ref S[330])).Add(0d)), J.Get(G_74, N.scene, ref S[331])));
 _ = J.Set(v_73, N.atHome, ref S[333], true);
 if (J.Eq(id_70, (Val)("bram"))) { Val base_75 = J.A(J.A((-15.5d), 0.5d), J.A((-15d), 3.8d), J.A((-12.6d), (-2.8d)));
 _ = J.M(base_75, N.forEach, ref S[334], J.F2((_10, p10_0, i_78) => { Val x_76 = J.At(p10_0, 0d);

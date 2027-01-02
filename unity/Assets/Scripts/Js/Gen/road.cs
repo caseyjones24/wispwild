@@ -133,7 +133,7 @@ _ = J.Set(self, N.beside, ref S[114], (Val)J.O0());
 Val pos_104 = J.SetK(J.Get(self, N.beside, ref S[120]), id_102, J.M(J.M(J.Get(L_103, N.pos, ref S[117]), N.clone, ref S[118]), N.add, ref S[119], (Val)new Three.Vector3(1.9d, 0d, 0.9d)));
 _ = J.Set(pos_104, N.y, ref S[124], M_world.groundAt_145(J.Xn(pos_104, ref S[121]), J.Zn(pos_104, ref S[122]), (J.Yn(pos_104, ref S[123]) + 4d)));
 } } }
-Val lark_96 = J.Set(self, N.lark, ref S[128], J.New((Val)M_entities.Keeper_89, "v-lark", J.Get(J.Get(self, N.beside, ref S[125]), N.main, ref S[126]), J.Get(G_91, N.scene, ref S[127])));
+Val lark_96 = J.Set(self, N.lark, ref S[128], J.New((Val)M_entities.Keeper_93, "v-lark", J.Get(J.Get(self, N.beside, ref S[125]), N.main, ref S[126]), J.Get(G_91, N.scene, ref S[127])));
 _ = J.Set(lark_96, N.col, ref S[129], J.At(M_world.colliders_155, (J.Len(M_world.colliders_155) - 1d)));
 _ = J.M(self, N.where, ref S[130]);
 return default(Val);

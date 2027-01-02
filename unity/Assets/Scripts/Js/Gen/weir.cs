@@ -587,12 +587,12 @@ _ = J.M(g_242, N.add, ref S[785], c_247);
 _ = J.M(M_world.colliders_155, N.push, ref S[786], J.O(L3, J.X(p_241, ref S[787]), J.Z(p_241, ref S[788]), 0.5d, (J.Yn(p_241, ref S[789]) + h_243)));
 } } }
 }
-_ = J.Set(self, N.heart, ref S[790], J.New((Val)M_entities.Heart_88, D_48((Val)((-14d)), (Val)(30d)), s_41, 1d));
+_ = J.Set(self, N.heart, ref S[790], J.New((Val)M_entities.Heart_92, D_48((Val)((-14d)), (Val)(30d)), s_41, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[791]), N.mat, ref S[792]), N.color, ref S[793]), N.setHex, ref S[794], 8048895d);
 Val foes_55 = J.M(J.A(J.A((-22d), 20d, 0d), J.A(20d, 22d, 0d), J.A((-30d), (-6d), 0d), J.A(26d, (-24d), 1d), J.A((-12d), (-30d), 1d), J.A(12d, 10d, 0d), J.A((-10d), 2d, 0d)), N.map, ref S[795], J.F1((_19, p19_0) => { Val x_248 = J.At(p19_0, 0d);
 Val z_249 = J.At(p19_0, 1d);
 Val k_250 = J.At(p19_0, 2d);
-Val g_251 = (J.T(k_250) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("weir"), J.N(x_248), J.N(z_249), 3d), s_41, "weir") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("weir"), J.N(x_248), J.N(z_249), 0d), s_41, "weir"));
+Val g_251 = (J.T(k_250) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("weir"), J.N(x_248), J.N(z_249), 3d), s_41, "weir") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("weir"), J.N(x_248), J.N(z_249), 0d), s_41, "weir"));
 _ = J.Set(J.Get(J.Get(g_251, N.obj, ref S[798]), N.userData, ref S[799]), N.level, ref S[800], "weir");
 return g_251;
 }));
@@ -605,7 +605,7 @@ public static Val Weir_38_edge(Val self, Val id_252) { return J.M(J.Get(self, N.
 public static Val Weir_38_lamp(Val self, Val i_254, Val pos_255, Val how_256) { Val p_257 = J.M(pos_255, N.clone, ref S[807]);
 if (!J.Eq(how_256, (Val)("lock"))) { _ = J.Set(p_257, N.y, ref S[811], M_world.groundAt_145(J.Xn(p_257, ref S[808]), J.Zn(p_257, ref S[809]), (J.Yn(p_257, ref S[810]) + 6d)));
 }
-Val b_258 = J.New((Val)M_entities.Brazier_49, ("weir" + J.S(i_254)), p_257, J.Get(J.Get(self, N.G, ref S[812]), N.scene, ref S[813]));
+Val b_258 = J.New((Val)M_entities.Brazier_53, ("weir" + J.S(i_254)), p_257, J.Get(J.Get(self, N.G, ref S[812]), N.scene, ref S[813]));
 _ = J.Set(J.Get(J.Get(b_258, N.obj, ref S[816]), N.userData, ref S[817]), N.level, ref S[818], "weir");
 _ = J.SetK(J.Get(self, N.lamps, ref S[820]), i_254, J.O(L17, i_254, p_257, how_256, b_258));
 return default(Val);

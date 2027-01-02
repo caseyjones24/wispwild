@@ -164,7 +164,7 @@ _ = J.M(J.Get(G_24, N.platforms, ref S[126]), N.push, ref S[127], J.Get(self, N.
 _ = J.Set(self, N.gH, ref S[129], 0.5d);
 _ = J.Set(self, N.gT, ref S[130], 0d);
 }
-_ = J.Set(self, N.heart, ref S[131], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("echo"), 0d, 0d, 0d), s_25, 1d));
+_ = J.Set(self, N.heart, ref S[131], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("echo"), 0d, 0d, 0d), s_25, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[132]), N.mat, ref S[133]), N.color, ref S[134]), N.setHex, ref S[135], 10154200d);
 { Val BP_62 = M_world.P_148((Val)("echo"), 16d, (-22d), 0d);
 Val bTop_63 = J.M(self, N.pillar, ref S[136], BP_62, 2.2d, 9.5d, stone_29);
@@ -198,7 +198,7 @@ _ = J.M(M_world.colliders_155, N.push, ref S[159], J.O(L1, J.X(p_70, ref S[160])
 Val foes_37 = J.M(J.A(J.A(20d, 20d, 0d), J.A((-14d), 18d, 0d), J.A(18d, (-14d), 1d), J.A((-24d), (-12d), 1d), J.A((-6d), (-14d), 0d), J.A(30d, (-16d), 0d)), N.map, ref S[163], J.F1((_8, p8_0) => { Val x_75 = J.At(p8_0, 0d);
 Val z_76 = J.At(p8_0, 1d);
 Val k_77 = J.At(p8_0, 2d);
-Val g_78 = (J.T(k_77) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("echo"), J.N(x_75), J.N(z_76), 3d), s_25, "echo") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("echo"), J.N(x_75), J.N(z_76), 0d), s_25, "echo"));
+Val g_78 = (J.T(k_77) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("echo"), J.N(x_75), J.N(z_76), 3d), s_25, "echo") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("echo"), J.N(x_75), J.N(z_76), 0d), s_25, "echo"));
 _ = J.Set(J.Get(J.Get(g_78, N.obj, ref S[166]), N.userData, ref S[167]), N.level, ref S[168], "echo");
 return g_78;
 }));

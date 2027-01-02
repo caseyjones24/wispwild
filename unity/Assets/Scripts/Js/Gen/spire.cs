@@ -215,7 +215,7 @@ _ = J.Set(g_93, N.fearless, ref S[226], true);
 _ = J.M(J.Get(G_84, N.gloomlings, ref S[227]), N.push, ref S[228], g_93);
 return g_93;
 }
-_ = J.Set(self, N.guards, ref S[229], J.A(mk_87((Val)M_entities.Gloomshell_78, 0.3d, 6d, 0d), mk_87((Val)M_entities.Gloomshell_78, 2.4d, 6d, 0d), mk_87((Val)M_entities.Gloomling_69, 4.2d, 7d, 0d), mk_87((Val)M_entities.Gloomling_69, 5.3d, 6d, 0d), mk_87((Val)M_entities.Gloomwing_81, 1.4d, 7d, 3d), mk_87((Val)M_entities.Gloomwing_81, 3.6d, 7d, 3d)));
+_ = J.Set(self, N.guards, ref S[229], J.A(mk_87((Val)M_entities.Gloomshell_82, 0.3d, 6d, 0d), mk_87((Val)M_entities.Gloomshell_82, 2.4d, 6d, 0d), mk_87((Val)M_entities.Gloomling_73, 4.2d, 7d, 0d), mk_87((Val)M_entities.Gloomling_73, 5.3d, 6d, 0d), mk_87((Val)M_entities.Gloomwing_85, 1.4d, 7d, 3d), mk_87((Val)M_entities.Gloomwing_85, 3.6d, 7d, 3d)));
 _ = J.M(J.Get(G_84, N.ui, ref S[230]), N.banner, ref S[231], "the crown of the spire", "The last garrison", "Clear them all");
 _ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);

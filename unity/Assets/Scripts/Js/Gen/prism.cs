@@ -140,7 +140,7 @@ _ = J.Set(S_32, N.dirs, ref S[103], (J.T(out Val t9, J.Get(S_32, N.dirs, ref S[1
 _ = J.Set(self, N.lv, ref S[104], lv_34);
 _ = J.Set(self, N.crystals, ref S[105], J.A());
 _ = J.M(specs_47, N.forEach, ref S[106], J.F1((_7, q_67) => J.M(self, N.addCrystal, ref S[107], q_67)));
-_ = J.Set(self, N.heart, ref S[108], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("prism"), 0d, 0d, 0d), s_30, 1d));
+_ = J.Set(self, N.heart, ref S[108], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("prism"), 0d, 0d, 0d), s_30, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[109]), N.mat, ref S[110]), N.color, ref S[111]), N.setHex, ref S[112], 13150463d);
 { Val Q_68 = J.Get(G_29, N.quests, ref S[113]);
 _ = J.SetK(J.Get(Q_68, N.blossoms, ref S[118]), "prism-high", J.New((Val)M_quests.Blossom_17, "prism-high", "prism", J.M(J.M(bTop_43, N.clone, ref S[115]), N.setY, ref S[116], (J.Yn(bTop_43, ref S[117]) + 1.3d)), s_30));
@@ -170,7 +170,7 @@ _ = J.M(M_world.colliders_155, N.push, ref S[133], J.O(L11, J.X(p_74, ref S[134]
 Val foes_49 = J.M(J.A(J.A(16d, 26d, 0d), J.A((-18d), 14d, 0d), J.A(20d, (-22d), 1d), J.A((-22d), (-16d), 1d), J.A(8d, (-12d), 0d), J.A(34d, 10d, 0d)), N.map, ref S[137], J.F1((_9, p9_0) => { Val x_79 = J.At(p9_0, 0d);
 Val z_80 = J.At(p9_0, 1d);
 Val k_81 = J.At(p9_0, 2d);
-Val g_82 = (J.T(k_81) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("prism"), J.N(x_79), J.N(z_80), 3d), s_30, "prism") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("prism"), J.N(x_79), J.N(z_80), 0d), s_30, "prism"));
+Val g_82 = (J.T(k_81) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("prism"), J.N(x_79), J.N(z_80), 3d), s_30, "prism") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("prism"), J.N(x_79), J.N(z_80), 0d), s_30, "prism"));
 _ = J.Set(J.Get(J.Get(g_82, N.obj, ref S[140]), N.userData, ref S[141]), N.level, ref S[142], "prism");
 return g_82;
 }));

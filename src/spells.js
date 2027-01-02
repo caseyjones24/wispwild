@@ -36,7 +36,7 @@ export class Spells {
   faceTo(t) { const pl = this.G.player; if (t) pl.yaw = Math.atan2(t.x - pl.pos.x, t.z - pl.pos.z); }
 
   cast(kind) {
-    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1) * (G.charms?.on('prismc') && this.kind && this.kind !== kind ? 0.7 : 1); G.wisps[kind].pulse = 1; this.kind = kind; if (G.dawn?.cast(kind) || G.balloon?.cast(kind) || G.boat?.cast(kind) || G.lands?.cast(kind)) { G.bond?.gain(kind, 0.2); return true; } G.echo?.cast(kind); G.surf?.cast(kind);
+    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1) * (G.charms?.on('prismc') && this.kind && this.kind !== kind ? 0.7 : 1); if (!this.echoing) G.wisps[kind].fly(); this.kind = kind; if (G.dawn?.cast(kind) || G.balloon?.cast(kind) || G.boat?.cast(kind) || G.lands?.cast(kind)) { G.bond?.gain(kind, 0.2); return true; } G.echo?.cast(kind); G.surf?.cast(kind);
     if (kind === 'tide' && !this.echoing && G.charms?.on('maw') && !pl.grounded && !pl.bubbleHop && !G.ray?.riding) { pl.bubbleHop = true; pl.vel.y = Math.max(pl.vel.y, 9.5); pl.gliding = false; burst(pl.pos, { n: 18, color: 0xc8f4ff, speed: 3, life: 0.5, size: 0.4 }); } // the Maw charm: a bubble hop // an echo stone hears it
     if (!this.echoing && G.charms?.on('kettle') && !G.ray?.riding) { if (pl.grounded) pl.steamHop = false; // the Kettle charm: Tide, then Ember within 1.5 s, is a puff of steam under you
       if (kind === 'tide') this.tideAt = G.time; else if (kind === 'ember' && G.time - (this.tideAt ?? -9) < 1.5 && !pl.steamHop) { this.tideAt = -9; pl.steamHop = !pl.grounded; pl.vel.y = Math.max(pl.vel.y, 15); pl.grounded = false; pl.standingOn = null; pl.gliding = false; burst(pl.pos, { n: 26, color: 0xf0f0f0, speed: 4, life: 0.7, size: 0.6, up: 2 }); sfx('gust'); } }
@@ -114,7 +114,7 @@ export class Spells {
 
   combo(a, b) {
     if (this.cd.combo > 0) return false; const G = this.G, pl = G.player, key = comboKey(a, b), f = pl.facing().clone(); this.cd.combo = COOLDOWN.combo;
-    G.wisps[a].pulse = 1; G.wisps[b].pulse = 1; sfx('combo'); rumble(0.7, 0.7, 260); pl.oneShot('Spellcast_Long', 0.5, 2.2);
+    G.wisps[a].fly(); G.wisps[b].fly(); sfx('combo'); rumble(0.7, 0.7, 260); pl.oneShot('Spellcast_Long', 0.5, 2.2);
     if (key === 'ember+gale') { // Firewhirl: burns, pulls enemies in, and is a column of rising air you can ride
       const t = this.aim(16, true); this.faceTo(t); const x = t ? t.x : pl.pos.x + f.x * 6, z = t ? t.z : pl.pos.z + f.z * 6; let gy = groundAt(x, z, pl.pos.y + 3); if (gy === -Infinity) gy = pl.pos.y - 1;
       this.whirls.push({ pos: new THREE.Vector3(x, gy, z), life: 7.5, t: 0, tick: 0, drift: new THREE.Vector3() });

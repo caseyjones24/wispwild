@@ -195,7 +195,7 @@ _ = lv_40(gl_86);
 return J.O(L9, (Val)new Three.Vector3(x_82, (y_84 + 0.3d), z_83), gl_86);
 })));
 }
-_ = J.Set(self, N.heart, ref S[157], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("tide"), 0d, 0d, 0d), s_32, 1d));
+_ = J.Set(self, N.heart, ref S[157], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("tide"), 0d, 0d, 0d), s_32, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[158]), N.mat, ref S[159]), N.color, ref S[160]), N.setHex, ref S[161], 4894936d);
 _ = J.Set(self, N.gulls, ref S[162], lv_40((Val)new Three.Group()));
 _ = J.M(J.Get(J.Get(self, N.gulls, ref S[163]), N.position, ref S[164]), N.set, ref S[165], J.Get(I_35, N.cx, ref S[166]), (J.Gn(self, N.cy, ref S[167]) + 22d), J.Get(I_35, N.cz, ref S[168]));

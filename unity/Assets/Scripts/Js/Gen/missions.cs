@@ -51,7 +51,7 @@ CHIEF_HP_18 = 12d;
 CHIEF_ROUND_19 = 4d;
 RING_V_20 = 9.5d;
 RING_R_21 = 12d;
-Chief_22.Setup((Val)M_entities.Gloomling_69);
+Chief_22.Setup((Val)M_entities.Gloomling_73);
 Chief_22.ctor = (Fn)J.F4(Chief_22_ctor).o;
 Chief_22.Getter(N.round, J.F0(Chief_22_get_round));
 Chief_22.Method(N.damage, J.F5(Chief_22_damage));
@@ -84,7 +84,7 @@ Missions_24.Method(N.pound, J.F0(Missions_24_pound));
 Missions_24.Method(N.update, J.F1(Missions_24_update));
 return default(Val);
 }
-public static Val Chief_22_ctor(Val self, Val pos_25, Val scene_26, Val isle_27, Val name_28) { _ = M_entities.Gloomling_69_ctor(self, pos_25, scene_26, isle_27);
+public static Val Chief_22_ctor(Val self, Val pos_25, Val scene_26, Val isle_27, Val name_28) { _ = M_entities.Gloomling_73_ctor(self, pos_25, scene_26, isle_27);
 _ = J.Set(self, N.name, ref S[0], name_28);
 _ = J.Set(self, N.hp, ref S[2], J.Set(self, N.maxHp, ref S[1], CHIEF_HP_18));
 _ = J.Set(self, N.reach, ref S[3], 2.6d);
@@ -159,7 +159,7 @@ if ((J.Eq(J.Get(self, N.round, ref S[101]), (Val)(1d)) && !J.T(J.Len(J.Get(self,
 { Val at_38 = J.M(J.Get(self, N.pos, ref S[103]), N.clone, ref S[104]);
 _ = J.Set(at_38, N.x, ref S[106], (J.Xn(at_38, ref S[105]) + (J.N(s_37) * 5d)));
 _ = J.Set(at_38, N.y, ref S[110], M_world.groundAt_145(J.Xn(at_38, ref S[107]), J.Zn(at_38, ref S[108]), (J.Yn(at_38, ref S[109]) + 6d)));
-if ((J.Yn(at_38, ref S[112]) > (-100000000d))) { Val g_39 = J.New((Val)M_entities.Gloomling_69, at_38, J.Get(G_36, N.scene, ref S[113]), J.Get(self, N.isle, ref S[114]));
+if ((J.Yn(at_38, ref S[112]) > (-100000000d))) { Val g_39 = J.New((Val)M_entities.Gloomling_73, at_38, J.Get(G_36, N.scene, ref S[113]), J.Get(self, N.isle, ref S[114]));
 _ = J.M(J.Get(self, N.helpers, ref S[115]), N.push, ref S[116], g_39);
 _ = J.M(J.Get(G_36, N.gloomlings, ref S[117]), N.push, ref S[118], g_39);
 _ = M_fx.burst_22(at_38, J.O(L4, 24d, 6967216d, 5d, 0.6d, 0.6d));
@@ -179,7 +179,7 @@ return default(Val);
 public static Val Chief_22_tumble(Val self, Val G_40, Val perfect_41) { if ((J.T(perfect_41) && (J.N(J.Get(self, N.left, ref S[126])) > 0d))) { _ = J.M(self, N.again, ref S[127]);
 return default(Val);
 }
-_ = M_entities.Gloomling_69_tumble(self, G_40, perfect_41);
+_ = M_entities.Gloomling_73_tumble(self, G_40, perfect_41);
 _ = J.Set(self, N.open, ref S[128], (J.T(perfect_41) ? 3.4d : 2.8d));
 _ = J.Set(self, N.took, ref S[129], 0d);
 _ = J.Set(self, N.left, ref S[130], 0d);
@@ -195,7 +195,7 @@ _ = M_audio.sfx_20((Val)("growl"), default(Val));
 return default(Val);
 }
 public static Val Chief_22_fight(Val self, Val dt_42, Val G_43) { Val was_44 = J.Get(self, N.mode, ref S[139]);
-Val busy_45 = M_entities.Gloomling_69_fight(self, dt_42, G_43);
+Val busy_45 = M_entities.Gloomling_73_fight(self, dt_42, G_43);
 if ((J.Eq(J.Get(self, N.mode, ref S[140]), (Val)("tell")) && J.Eq(was_44, (Val)("stalk")))) { _ = J.Set(self, N.left, ref S[142], J.Get(self, N.round, ref S[141]));
 }
 if (((J.Eq(J.Get(self, N.mode, ref S[143]), (Val)("rest")) && J.Eq(was_44, (Val)("lunge"))) && (J.N(J.Get(self, N.left, ref S[145])) > 0d))) { _ = J.Set(G_43, N.gloomTurn, ref S[146], self);
@@ -216,7 +216,7 @@ return default(Val);
 _ = J.Set(self, N.throwCd, ref S[163], (J.Gn(self, N.throwCd, ref S[162]) - J.N(dt_46)));
 if (((J.T(J.Get(self, N.air, ref S[164])) && !J.T(J.Get(self, N.leap, ref S[165]))) && (J.Yn(J.Get(self, N.vel, ref S[168]), ref S[169]) > 12d))) { _ = J.Set(self, N.flung, ref S[170], true);
 }
-_ = M_entities.Gloomling_69_update(self, dt_46, G_47);
+_ = M_entities.Gloomling_73_update(self, dt_46, G_47);
 Val p_48 = J.Get(self, N.pos, ref S[171]);
 Val pl_49 = J.Get(G_47, N.player, ref S[172]);
 if (J.T(J.Get(self, N.heave, ref S[173]))) { _ = J.Set(self, N.heave, ref S[174], false);

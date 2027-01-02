@@ -371,12 +371,12 @@ _ = J.M(arm_151, N.add, ref S[339], rod_154);
 _ = J.M(M_world.colliders_155, N.push, ref S[340], J.O(L5, J.X(b_148, ref S[341]), J.Z(b_148, ref S[342]), 0.3d, (J.Yn(b_148, ref S[343]) + 3.6d)));
 _ = J.M(J.Get(self, N.vanes, ref S[344]), N.push, ref S[345], J.O(L10, arm_151, (((-J.N(J.Get(S_50, N.wind, ref S[346]))) * Math.PI) / 4d)));
 } } }
-_ = J.Set(self, N.heart, ref S[347], J.New((Val)M_entities.Heart_88, heartP_58, s_48, 1d));
+_ = J.Set(self, N.heart, ref S[347], J.New((Val)M_entities.Heart_92, heartP_58, s_48, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[348]), N.mat, ref S[349]), N.color, ref S[350]), N.setHex, ref S[351], 16751184d);
 Val foes_66 = J.M(J.A(J.A(14d, 26d, 0d), J.A((-12d), 14d, 0d), J.A((-16d), (-26d), 1d), J.A(18d, (-24d), 0d), J.A((-30d), 4d, 0d), J.A(22d, 10d, 1d)), N.map, ref S[352], J.F1((_12, p12_0) => { Val x_155 = J.At(p12_0, 0d);
 Val z_156 = J.At(p12_0, 1d);
 Val k_157 = J.At(p12_0, 2d);
-Val g_158 = (J.T(k_157) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("tind"), J.N(x_155), J.N(z_156), 3d), s_48, "tind") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("tind"), J.N(x_155), J.N(z_156), 0d), s_48, "tind"));
+Val g_158 = (J.T(k_157) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("tind"), J.N(x_155), J.N(z_156), 3d), s_48, "tind") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("tind"), J.N(x_155), J.N(z_156), 0d), s_48, "tind"));
 _ = J.Set(J.Get(J.Get(g_158, N.obj, ref S[355]), N.userData, ref S[356]), N.level, ref S[357], "tind");
 return g_158;
 }));
@@ -438,7 +438,7 @@ _ = J.M(M_world.colliders_155, N.push, ref S[446], J.Get(c_177, N.col, ref S[447
 _ = J.M(J.Get(self, N.ricks, ref S[448]), N.push, ref S[449], c_177);
 return c_177;
 }
-public static Val Tind_40_lamp(Val self, Val i_180, Val pos_181, Val how_182) { Val b_183 = J.New((Val)M_entities.Brazier_49, ("tind" + J.S(i_180)), pos_181, J.Get(J.Get(self, N.G, ref S[450]), N.scene, ref S[451]));
+public static Val Tind_40_lamp(Val self, Val i_180, Val pos_181, Val how_182) { Val b_183 = J.New((Val)M_entities.Brazier_53, ("tind" + J.S(i_180)), pos_181, J.Get(J.Get(self, N.G, ref S[450]), N.scene, ref S[451]));
 _ = J.Set(J.Get(J.Get(b_183, N.obj, ref S[454]), N.userData, ref S[455]), N.level, ref S[456], "tind");
 _ = J.SetK(J.Get(self, N.lamps, ref S[459]), i_180, J.O(L12, i_180, J.M(pos_181, N.clone, ref S[458]), how_182, b_183));
 return default(Val);

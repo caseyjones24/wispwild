@@ -123,7 +123,7 @@ _ = limb_32(J.C(at_30, ((-TR_17) + 0.6d), 2.2d, (y0_24 + 15.5d)), J.M(J.M(A_65, 
 _ = J.Set(self, N.basket, ref S[51], J.M(W_22, N.liana, ref S[50], "OB", A_65, (((17d - F1_11) - 1.3d) + 0.05d), J.O(L5, 4d, (((17d - F1_11) - 1.3d) + 0.05d), (((17d - 1.3d) + 0.05d) + 0.2d), true)));
 }
 { Val bp_66 = J.Set(self, N.brazAt, ref S[52], J.C(at_30, (-7d), (-3.3d), (y0_24 + F1_11)));
-Val bz_67 = J.Set(self, N.braz, ref S[55], J.New((Val)M_entities.Brazier_49, "oak-braz", J.M(bp_66, N.clone, ref S[53]), J.Get(G_21, N.scene, ref S[54])));
+Val bz_67 = J.Set(self, N.braz, ref S[55], J.New((Val)M_entities.Brazier_53, "oak-braz", J.M(bp_66, N.clone, ref S[53]), J.Get(G_21, N.scene, ref S[54])));
 _ = J.Set(J.Get(J.Get(bz_67, N.obj, ref S[58]), N.userData, ref S[59]), N.level, ref S[60], "sway");
 _ = J.M(J.M(J.Get(bz_67, N.top, ref S[61]), N.copy, ref S[62], bp_66), N.setY, ref S[63], ((y0_24 + F1_11) + 0.9d));
 _ = J.M(bz_67, N.light, ref S[64], G_21, true);

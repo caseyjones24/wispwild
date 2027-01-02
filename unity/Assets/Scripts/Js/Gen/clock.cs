@@ -277,7 +277,7 @@ _ = J.MN(J.Get(G_38, N.allLamps, ref S[282]), N.push, ref S[283], J.A0().AddAll(
 { Arr t35 = J.It(J.Get(self, N.clocks, ref S[286])); for (int it35 = 0; it35 < t35.n; it35++) { Val c_135 = t35.a[it35];
 { _ = Lib.Object_defineProperty(c_135, "lit", J.O(L14, J.F0((_10) => J.Get(c_135, N.set, ref S[287]))));
 } } }
-_ = J.Set(self, N.heart, ref S[288], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("clock"), 0d, 0d, 0d), s_39, 1d));
+_ = J.Set(self, N.heart, ref S[288], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("clock"), 0d, 0d, 0d), s_39, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[289]), N.mat, ref S[290]), N.color, ref S[291]), N.setHex, ref S[292], 12098138d);
 _ = J.Set(self, N.rings, ref S[293], lv_48((Val)new Three.Group()));
 _ = J.M(J.Get(J.Get(self, N.rings, ref S[294]), N.position, ref S[295]), N.set, ref S[296], J.Get(I_42, N.cx, ref S[297]), (J.Gn(I_42, N.cy, ref S[298]) + 190d), (J.N(J.Get(I_42, N.cz, ref S[299])) - 40d));

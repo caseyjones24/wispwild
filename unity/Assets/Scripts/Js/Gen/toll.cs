@@ -7,7 +7,7 @@ namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_toll {
 static readonly Site[] S = new Site[609];
-static readonly Lit L0 = new Lit(N.s3487_, N.s2727_, N.s3488_, N.s3489_, N.s3490_, N.s3491_, N.s3492_);
+static readonly Lit L0 = new Lit(N.s3489_, N.s2729_, N.s3490_, N.s3491_, N.s3492_, N.s3493_, N.s3494_);
 static readonly Lit L1 = new Lit(N.color, N.emissive);
 static readonly Lit L2 = new Lit(N.color, N.fog);
 static readonly Lit L3 = new Lit(N.t, N.at, N.lv);

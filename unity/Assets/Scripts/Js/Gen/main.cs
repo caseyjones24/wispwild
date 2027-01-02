@@ -32,7 +32,7 @@ static readonly Lit L21 = new Lit(N.at, N.q, N.steps, N.done, N.programs, N.pain
 static readonly Lit L22 = new Lit(N.done);
 static readonly Lit L23 = new Lit(N.color, N.flatShading);
 static readonly Lit L24 = new Lit(N.wisps, N.slot1, N.slot2, N.braziers, N.springs, N.chimes, N.pyres, N.heart, N.heart2, N.heart3, N.heart4, N.heart5, N.sparks, N.sparkTier, N.blossoms, N.solved, N.runBest, N.wonders, N.caches, N.lighthouse, N.crown, N.motes, N.motesTaken, N.maxHp, N.seen, N.up, N.checkpoint);
-static readonly Lit L25 = new Lit(N.s2726_, N.s2727_);
+static readonly Lit L25 = new Lit(N.s2728_, N.s2729_);
 static readonly Lit L26 = new Lit(N.label, N.act);
 static readonly Lit L27 = new Lit(N.n, N.color, N.speed, N.life, N.size, N.up);
 static readonly Lit L28 = new Lit(N.pos, N.at, N.fov);
@@ -976,7 +976,7 @@ return default(Val);
 }
 public static Val growHome_228(bool announce_457) { Val s_458 = J.Get(G_203, N.state, ref S[886]);
 Val A_459 = J.Get(G_203, N.assets, ref S[887]);
-if ((J.T(J.Get(s_458, N.heart, ref S[888])) && !J.T(J.Get(G_203, N.pip, ref S[889])))) { _ = J.Set(G_203, N.pip, ref S[890], J.New((Val)M_entities.Keeper_89, "pip", M_world.P_148((Val)("home"), 8.5d, 11d, 0d), scene_184));
+if ((J.T(J.Get(s_458, N.heart, ref S[888])) && !J.T(J.Get(G_203, N.pip, ref S[889])))) { _ = J.Set(G_203, N.pip, ref S[890], J.New((Val)M_entities.Keeper_93, "pip", M_world.P_148((Val)("home"), 8.5d, 11d, 0d), scene_184));
 _ = J.Set(J.Get(J.Get(J.Get(G_203, N.pip, ref S[894]), N.model, ref S[895]), N.rotation, ref S[896]), N.y, ref S[897], (-2.4d));
 _ = M_world.placeProp_169(scene_184, J.Get(A_459, N.tent, ref S[898]), "home", 11d, 13.2d, 4.6d, 2.3d, 1.7d);
 _ = M_world.placeProp_169(scene_184, J.Get(A_459, N.crate_A_big, ref S[899]), "home", 6.6d, 13d, 4.6d, 0.5d, 0.9d);
@@ -1858,7 +1858,7 @@ return default(Val);
 }
 public static Val goHome_276() { if ((!J.T(J.Get(J.Get(G_203, N.state, ref S[2589]), N.sunEnd, ref S[2590])) || J.T(J.Get(G_203, N.orrin, ref S[2591])))) { return default(Val);
 }
-_ = J.Set(G_203, N.orrin, ref S[2592], J.New((Val)M_entities.Keeper_89, "orrin", M_world.P_148((Val)("home"), (-4.6d), 1.6d, 0d), scene_184));
+_ = J.Set(G_203, N.orrin, ref S[2592], J.New((Val)M_entities.Keeper_93, "orrin", M_world.P_148((Val)("home"), (-4.6d), 1.6d, 0d), scene_184));
 _ = J.Set(J.Get(J.Get(J.Get(G_203, N.orrin, ref S[2596]), N.model, ref S[2597]), N.userData, ref S[2598]), N.level, ref S[2599], "home");
 _ = M_levels.placeNew_13(J.Get(J.Get(G_203, N.orrin, ref S[2600]), N.model, ref S[2601]));
 return default(Val);
@@ -2393,9 +2393,9 @@ _ = M_world.buildWorld_178(scene_184, assets_807, quality_180);
 _ = Lib.Await(step_799(0.68d, "Waking the creatures…"));
 _ = J.Set(G_203, N.player, ref S[3216], J.New((Val)M_player.Player_30, mage_804));
 _ = J.M(scene_184, N.add, ref S[3217], J.Get(J.Get(G_203, N.player, ref S[3218]), N.root, ref S[3219]));
-_ = J.Set(G_203, N.motes, ref S[3220], J.New((Val)M_entities.Motes_48, scene_184));
+_ = J.Set(G_203, N.motes, ref S[3220], J.New((Val)M_entities.Motes_52, scene_184));
 _ = J.Set(G_203, N.spells, ref S[3221], J.New((Val)M_spells.Spells_25, G_203));
-_ = M_entities.populate_95(G_203, assets_807, M_world.rng_19(99d));
+_ = M_entities.populate_99(G_203, assets_807, M_world.rng_19(99d));
 _ = Lib.Await(step_799(0.72d, "Lighting the lamps…"));
 { Arr t346 = (kept210 ??= J.It(J.A("blossoms", "solved", "runBest"))); for (int it346 = 0; it346 < t346.n; it346++) { Val k_837 = t346.a[it346];
 { _ = J.SetK(J.Get(G_203, N.state, ref S[3224]), k_837, (J.T(out Val t348, J.GetK(J.Get(G_203, N.state, ref S[3223]), k_837)) ? t348 : (Val)J.O0()));

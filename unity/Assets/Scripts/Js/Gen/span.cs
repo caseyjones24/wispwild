@@ -292,7 +292,7 @@ _ = J.Set(m_121, N.castShadow, ref S[192], true);
 _ = J.M(g_118, N.add, ref S[193], m_121);
 } } }
 _ = J.M(M_world.colliders_155, N.push, ref S[194], J.O(L10, J.X(p_117, ref S[195]), J.Z(p_117, ref S[196]), 1d, (J.Yn(p_117, ref S[197]) + 3.2d)));
-Val b_119 = J.New((Val)M_entities.Brazier_49, ("span" + J.S(i_116)), J.M(J.M(p_117, N.clone, ref S[198]), N.setY, ref S[199], (J.Yn(p_117, ref S[200]) + 3.2d)), s_44);
+Val b_119 = J.New((Val)M_entities.Brazier_53, ("span" + J.S(i_116)), J.M(J.M(p_117, N.clone, ref S[198]), N.setY, ref S[199], (J.Yn(p_117, ref S[200]) + 3.2d)), s_44);
 _ = J.Set(J.Get(J.Get(b_119, N.obj, ref S[203]), N.userData, ref S[204]), N.level, ref S[205], "span");
 _ = J.SetK(J.Get(self, N.lamps, ref S[210]), i_116, J.O(L11, i_116, J.M(J.M(p_117, N.clone, ref S[207]), N.setY, ref S[208], (J.Yn(p_117, ref S[209]) + 3.2d)), b_119));
 return default(Val);
@@ -361,13 +361,13 @@ _ = J.M(J.M(J.Get(st2_151, N.position, ref S[286]), N.copy, ref S[287], p_148), 
 } } }
 }
 { Val hp_152 = J.C(Lp_55, J.X(J.Get(M_world.SP_110, N.heart, ref S[289]), ref S[290]), J.Z(J.Get(M_world.SP_110, N.heart, ref S[291]), ref S[292]));
-_ = J.Set(self, N.heart, ref S[293], J.New((Val)M_entities.Heart_88, hp_152, s_44, 1d));
+_ = J.Set(self, N.heart, ref S[293], J.New((Val)M_entities.Heart_92, hp_152, s_44, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[294]), N.mat, ref S[295]), N.color, ref S[296]), N.setHex, ref S[297], 14205066d);
 }
 Val foes_60 = J.M(J.A(J.A((-4d), 10d, 0d), J.A(14d, (-18d), 1d), J.A((-30d), 16d, 0d), J.A(24d, 28d, 1d), J.A(6d, (-32d), 0d), J.A(34d, 12d, 0d)), N.map, ref S[298], J.F1((_15, p15_0) => { Val x_153 = J.At(p15_0, 0d);
 Val z_154 = J.At(p15_0, 1d);
 Val k_155 = J.At(p15_0, 2d);
-Val g_156 = (J.T(k_155) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("span"), J.N(x_153), J.N(z_154), 3d), s_44, "span") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("span"), J.N(x_153), J.N(z_154), 0d), s_44, "span"));
+Val g_156 = (J.T(k_155) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("span"), J.N(x_153), J.N(z_154), 3d), s_44, "span") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("span"), J.N(x_153), J.N(z_154), 0d), s_44, "span"));
 _ = J.Set(J.Get(J.Get(g_156, N.obj, ref S[301]), N.userData, ref S[302]), N.level, ref S[303], "span");
 return g_156;
 }));

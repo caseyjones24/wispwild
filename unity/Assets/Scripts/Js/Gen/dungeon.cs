@@ -178,7 +178,7 @@ _ = J.Set(g_69, N.fearless, ref S[202], true);
 _ = J.M(J.Get(G_60, N.gloomlings, ref S[203]), N.push, ref S[204], g_69);
 return g_69;
 }
-_ = J.Set(self, N.guards, ref S[205], J.A(mk_63((Val)M_entities.Gloomshell_78, 0.4d, 3.8d, 0d), mk_63((Val)M_entities.Gloomshell_78, 3.3d, 3.8d, 0d), mk_63((Val)M_entities.Gloomling_69, 1.8d, 4.5d, 0d), mk_63((Val)M_entities.Gloomling_69, 4.9d, 4.5d, 0d), mk_63((Val)M_entities.Gloomwing_81, 1d, 5d, 3d), mk_63((Val)M_entities.Gloomwing_81, 4.2d, 5d, 3d)));
+_ = J.Set(self, N.guards, ref S[205], J.A(mk_63((Val)M_entities.Gloomshell_82, 0.4d, 3.8d, 0d), mk_63((Val)M_entities.Gloomshell_82, 3.3d, 3.8d, 0d), mk_63((Val)M_entities.Gloomling_73, 1.8d, 4.5d, 0d), mk_63((Val)M_entities.Gloomling_73, 4.9d, 4.5d, 0d), mk_63((Val)M_entities.Gloomwing_85, 1d, 5d, 3d), mk_63((Val)M_entities.Gloomwing_85, 4.2d, 5d, 3d)));
 _ = J.M(J.Get(G_60, N.ui, ref S[206]), N.banner, ref S[207], string.Concat("the top of the ", J.S(J.Get(J.Get(self, N.o, ref S[208]), N.@short, ref S[209]))), "The garrison", "Clear them all");
 _ = M_audio.sfx_20((Val)("thunder"), default(Val));
 return default(Val);

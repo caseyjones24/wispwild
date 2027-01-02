@@ -305,7 +305,7 @@ _ = J.M(J.Get(r_136, N.position, ref S[263]), N.set, ref S[264], (Lib.Cos(a_135)
 _ = J.M(g_130, N.add, ref S[265], r_136);
 } } }
 _ = J.M(M_world.colliders_155, N.push, ref S[266], J.O(L11, J.X(p_129, ref S[267]), J.Z(p_129, ref S[268]), 0.5d, (J.Yn(p_129, ref S[269]) + 3.3d)));
-Val b_133 = J.New((Val)M_entities.Brazier_49, ("sway" + J.S(i_128)), J.M(J.M(p_129, N.clone, ref S[270]), N.setY, ref S[271], (J.Yn(p_129, ref S[272]) + 3.3d)), s_45);
+Val b_133 = J.New((Val)M_entities.Brazier_53, ("sway" + J.S(i_128)), J.M(J.M(p_129, N.clone, ref S[270]), N.setY, ref S[271], (J.Yn(p_129, ref S[272]) + 3.3d)), s_45);
 _ = J.Set(J.Get(J.Get(b_133, N.obj, ref S[275]), N.userData, ref S[276]), N.level, ref S[277], "sway");
 _ = J.SetK(J.Get(self, N.lamps, ref S[282]), i_128, J.O(L12, i_128, J.M(J.M(p_129, N.clone, ref S[279]), N.setY, ref S[280], (J.Yn(p_129, ref S[281]) + 3.3d)), b_133));
 return default(Val);
@@ -411,13 +411,13 @@ _ = J.M(g_174, N.add, ref S[458], f_177);
 } } }
 }
 { Val hp_179 = J.C(Lp_56, J.X(J.Get(M_world.SW_112, N.heart, ref S[459]), ref S[460]), J.Z(J.Get(M_world.SW_112, N.heart, ref S[461]), ref S[462]));
-_ = J.Set(self, N.heart, ref S[463], J.New((Val)M_entities.Heart_88, hp_179, s_45, 1d));
+_ = J.Set(self, N.heart, ref S[463], J.New((Val)M_entities.Heart_92, hp_179, s_45, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[464]), N.mat, ref S[465]), N.color, ref S[466]), N.setHex, ref S[467], 9097338d);
 }
 Val foes_60 = J.M(J.A(J.A((-4d), 6d, 0d), J.A(10d, (-20d), 1d), J.A((-30d), 10d, 0d), J.A(20d, 26d, 1d), J.A((-8d), (-34d), 0d), J.A(34d, 12d, 0d)), N.map, ref S[468], J.F1((_18, p18_0) => { Val x_180 = J.At(p18_0, 0d);
 Val z_181 = J.At(p18_0, 1d);
 Val k_182 = J.At(p18_0, 2d);
-Val g_183 = (J.T(k_182) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("sway"), J.N(x_180), J.N(z_181), 3d), s_45, "sway") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("sway"), J.N(x_180), J.N(z_181), 0d), s_45, "sway"));
+Val g_183 = (J.T(k_182) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("sway"), J.N(x_180), J.N(z_181), 3d), s_45, "sway") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("sway"), J.N(x_180), J.N(z_181), 0d), s_45, "sway"));
 _ = J.Set(J.Get(J.Get(g_183, N.obj, ref S[471]), N.userData, ref S[472]), N.level, ref S[473], "sway");
 return g_183;
 }));

@@ -146,7 +146,7 @@ _ = J.Set(J.Get(m_65, N.scale, ref S[114]), N.y, ref S[115], 0.75d);
 _ = J.Set(self, N.mound, ref S[124], J.O(L8, m_65, J.O(L7, J.X(J.Get(d_64, N.pos, ref S[116]), ref S[117]), J.Z(J.Get(d_64, N.pos, ref S[118]), ref S[119]), 5.4d, (J.Yn(J.Get(d_64, N.pos, ref S[120]), ref S[121]) + 3d), (J.Yn(J.Get(d_64, N.pos, ref S[122]), ref S[123]) - 2d), true)));
 _ = J.M(J.Get(G_29, N.platforms, ref S[125]), N.push, ref S[126], J.Get(J.Get(self, N.mound, ref S[127]), N.plat, ref S[128]));
 }
-_ = J.Set(self, N.heart, ref S[129], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("dune"), 0d, 0d, 0d), s_30, 1d));
+_ = J.Set(self, N.heart, ref S[129], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("dune"), 0d, 0d, 0d), s_30, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[130]), N.mat, ref S[131]), N.color, ref S[132]), N.setHex, ref S[133], 16756800d);
 Val R_38 = mulberry_28(4040d);
 Val cactus_39 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L4, 5933642d, true)));
@@ -209,7 +209,7 @@ _ = J.Set(Q_85, N.all, ref S[206], Lib.Object_values(J.Get(Q_85, N.blossoms, ref
 Val foes_42 = J.M(J.A(J.A((-12d), 22d, 0d), J.A(14d, 24d, 0d), J.A((-34d), (-16d), 0d), J.A(10d, (-24d), 0d), J.A((-20d), (-30d), 1d), J.A(34d, 16d, 1d)), N.map, ref S[207], J.F1((_8, p8_0) => { Val x_89 = J.At(p8_0, 0d);
 Val z_90 = J.At(p8_0, 1d);
 Val k_91 = J.At(p8_0, 2d);
-Val g_92 = (J.T(k_91) ? J.New((Val)M_entities.Gloomshell_78, M_world.P_148((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune"));
+Val g_92 = (J.T(k_91) ? J.New((Val)M_entities.Gloomshell_82, M_world.P_148((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("dune"), J.N(x_89), J.N(z_90), 0d), s_30, "dune"));
 _ = J.Set(J.Get(J.Get(g_92, N.obj, ref S[210]), N.userData, ref S[211]), N.level, ref S[212], "dune");
 return g_92;
 }));

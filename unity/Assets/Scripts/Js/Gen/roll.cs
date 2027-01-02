@@ -210,7 +210,7 @@ _ = J.Set(Qs_72, N.all, ref S[127], Lib.Object_values(J.Get(Qs_72, N.blossoms, r
 _ = J.Set(self, N.summit, ref S[129], J.M(self, N.addBoulder, ref S[128], J.C(snap_39, M_world.P_148((Val)("roll"), 0d, 2.6d, 0d))));
 }
 _ = J.Set(self, N.lamps, ref S[133], J.M(J.Get(self, N.gongs, ref S[130]), N.map, ref S[131], J.F1((_7, g_75) => J.Get(g_75, N.lamp, ref S[132]))));
-_ = J.Set(self, N.heart, ref S[134], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("roll"), 0d, (-2d), 0d), s_35, 1d));
+_ = J.Set(self, N.heart, ref S[134], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("roll"), 0d, (-2d), 0d), s_35, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[135]), N.mat, ref S[136]), N.color, ref S[137]), N.setHex, ref S[138], 14196848d);
 Val R_41 = mulberry_33(2833d);
 Val keep_42 = J.A(J.A(34d, 0d), J.A(19d, 0d), J.A(8d, 0d), J.A((-30d), 0d), J.A((-36d), 0d), J.A((-40d), 0d), J.A(14d, (-30d)), J.A(0d, (-8d)), J.A(0d, (-30d)), J.A(0d, 29d), J.A(0d, 2d), J.A(0d, 38d), J.A((-22d), 28d), J.A(24d, 26d), J.A(16d, 34d), J.A(20d, 26d), J.A(25d, 21d), J.A(30d, 16d), J.A(32d, 14d));
@@ -247,7 +247,7 @@ _ = J.M(g_82, N.add, ref S[162], b_88);
 Val foes_44 = J.M(J.A(J.A(18d, 18d, 0d), J.A((-20d), 14d, 0d), J.A(18d, (-18d), 1d), J.A((-24d), (-16d), 1d), J.A((-12d), 20d, 0d), J.A(30d, 14d, 0d)), N.map, ref S[163], J.F1((_9, p9_0) => { Val x_89 = J.At(p9_0, 0d);
 Val z_90 = J.At(p9_0, 1d);
 Val k_91 = J.At(p9_0, 2d);
-Val g_92 = (J.T(k_91) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("roll"), J.N(x_89), J.N(z_90), 3d), s_35, "roll") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("roll"), J.N(x_89), J.N(z_90), 0d), s_35, "roll"));
+Val g_92 = (J.T(k_91) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("roll"), J.N(x_89), J.N(z_90), 3d), s_35, "roll") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("roll"), J.N(x_89), J.N(z_90), 0d), s_35, "roll"));
 _ = J.Set(J.Get(J.Get(g_92, N.obj, ref S[166]), N.userData, ref S[167]), N.level, ref S[168], "roll");
 return g_92;
 }));
@@ -348,7 +348,7 @@ _ = J.M(J.Get(boss_132, N.position, ref S[328]), N.set, ref S[329], 0d, 2.4d, 0.
 _ = J.M(g_128, N.add, ref S[330], boss_132);
 Val col_133 = J.O(L4, J.X(p_123, ref S[331]), J.Z(p_123, ref S[332]), 1.3d, (J.Yn(p_123, ref S[333]) + 4.4d));
 _ = J.M(M_world.colliders_155, N.push, ref S[334], col_133);
-Val lamp_134 = J.New((Val)M_entities.Brazier_49, id_125, J.M(J.M(p_123, N.clone, ref S[335]), N.setY, ref S[336], (J.Yn(p_123, ref S[337]) + 4.5d)), s_126);
+Val lamp_134 = J.New((Val)M_entities.Brazier_53, id_125, J.M(J.M(p_123, N.clone, ref S[335]), N.setY, ref S[336], (J.Yn(p_123, ref S[337]) + 4.5d)), s_126);
 _ = J.Set(J.Get(J.Get(lamp_134, N.obj, ref S[340]), N.userData, ref S[341]), N.level, ref S[342], "roll");
 return J.O(L13, (-1d), p_123, J.M(face_124, N.clone, ref S[343]), side_129, g_128, disc_131, col_133, lamp_134, 0d, false);
 }

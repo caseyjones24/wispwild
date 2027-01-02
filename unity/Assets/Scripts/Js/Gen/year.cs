@@ -324,7 +324,7 @@ _ = J.SetK(J.Get(Q_117, N.blossoms, ref S[336]), "year-oak", J.New((Val)M_quests
 _ = J.M(J.Get(Q_117, N.summits, ref S[337]), N.push, ref S[338], J.New((Val)M_quests.Summit_26, "year-oak", bp_118, 1.6d));
 _ = J.Set(Q_117, N.all, ref S[340], Lib.Object_values(J.Get(Q_117, N.blossoms, ref S[339])));
 }
-_ = J.Set(self, N.heart, ref S[341], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("year"), 0d, 4d, 0d), s_38, 1d));
+_ = J.Set(self, N.heart, ref S[341], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("year"), 0d, 4d, 0d), s_38, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[342]), N.mat, ref S[343]), N.color, ref S[344]), N.setHex, ref S[345], 14729328d);
 Val R_46 = mulberry_35(3079d);
 Val keep_47 = J.A(J.A(0d, 40d), J.A(0d, 4d), J.A(6d, 26d), J.A(10d, (-22d)), J.A((-16d), 26d), J.A(22d, 24d), J.A(18d, 16d), J.A((-4d), 38d), J.A(4d, 38d), J.A((-8d), 36d), J.A(8d, 36d));
@@ -344,7 +344,7 @@ _ = J.M(self, N.tree, ref S[375], J.C(snap_43, M_world.P_148((Val)("year"), lx_1
 Val foes_48 = J.M(J.A(J.A(14d, 30d, 0d), J.A((-10d), 12d, 0d), J.A((-20d), (-22d), 1d), J.A(16d, (-22d), 0d), J.A((-26d), 26d, 0d), J.A(20d, 2d, 1d)), N.map, ref S[376], J.F1((_11, p11_0) => { Val x_132 = J.At(p11_0, 0d);
 Val z_133 = J.At(p11_0, 1d);
 Val k_134 = J.At(p11_0, 2d);
-Val g_135 = (J.T(k_134) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 3d), s_38, "year") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 0d), s_38, "year"));
+Val g_135 = (J.T(k_134) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 3d), s_38, "year") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 0d), s_38, "year"));
 _ = J.Set(J.Get(J.Get(g_135, N.obj, ref S[379]), N.userData, ref S[380]), N.level, ref S[381], "year");
 return g_135;
 }));
@@ -382,7 +382,7 @@ _ = J.M(M_world.colliders_155, N.push, ref S[422], J.O(L11, J.X(base_136, ref S[
 _ = J.M(J.Get(self, N.stones, ref S[426]), N.push, ref S[427], J.O(L16, i_140, J.M(base_136, N.clone, ref S[428]), J.M(J.M(base_136, N.clone, ref S[429]), N.setY, ref S[430], (J.Yn(base_136, ref S[431]) + 1.8d)), (Val)new Three.Vector3(Lib.Sin(J.N(yaw_137)), 0d, Lib.Cos(J.N(yaw_137))), !!J.T(J.Get(o_138, N.wind, ref S[432])), g_139, glyphs_143, gem_144));
 return default(Val);
 }
-public static Val Year_33_lamp(Val self, Val i_150, Val pos_151, Val how_152) { Val b_153 = J.New((Val)M_entities.Brazier_49, ("year" + J.S(i_150)), pos_151, J.Get(J.Get(self, N.G, ref S[433]), N.scene, ref S[434]));
+public static Val Year_33_lamp(Val self, Val i_150, Val pos_151, Val how_152) { Val b_153 = J.New((Val)M_entities.Brazier_53, ("year" + J.S(i_150)), pos_151, J.Get(J.Get(self, N.G, ref S[433]), N.scene, ref S[434]));
 _ = J.Set(J.Get(J.Get(b_153, N.obj, ref S[437]), N.userData, ref S[438]), N.level, ref S[439], "year");
 _ = J.SetK(J.Get(self, N.lamps, ref S[442]), i_150, J.O(L17, i_150, J.M(pos_151, N.clone, ref S[441]), how_152, b_153));
 return default(Val);

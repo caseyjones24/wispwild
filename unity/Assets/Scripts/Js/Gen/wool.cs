@@ -284,7 +284,7 @@ if (J.NN(out Val t11, J.Get(self, N.cols, ref S[265]))) { _ = J.M(t11, N.push, r
 } } }
 if ((J.N(i_124) >= 0d)) { Val bp_139 = J.M(J.M(c_125, N.clone, ref S[267]), N.add, ref S[268], J.M(v3_39, N.set, ref S[269], (Lib.Cos(J.N(J.Add(gap_128, (Val)(Math.PI)))) * (J.N(r_126) - 1.4d)), 0d, (Lib.Sin(J.N(J.Add(gap_128, (Val)(Math.PI)))) * (J.N(r_126) - 1.4d))));
 _ = J.Set(bp_139, N.y, ref S[273], M_world.groundAt_145(J.Xn(bp_139, ref S[270]), J.Zn(bp_139, ref S[271]), (J.Yn(c_125, ref S[272]) + 3d)));
-Val b_140 = J.New((Val)M_entities.Brazier_49, ("wool" + J.S(i_124)), bp_139, s_44);
+Val b_140 = J.New((Val)M_entities.Brazier_53, ("wool" + J.S(i_124)), bp_139, s_44);
 _ = J.Set(J.Get(J.Get(b_140, N.obj, ref S[276]), N.userData, ref S[277]), N.level, ref S[278], "wool");
 _ = J.SetK(J.Get(self, N.lamps, ref S[280]), i_124, J.O(L7, i_124, bp_139, b_140));
 _ = J.Set(f_130, N.lamp, ref S[282], J.GetK(J.Get(self, N.lamps, ref S[281]), i_124));
@@ -380,7 +380,7 @@ _ = J.M(J.Get(self, N.gorse, ref S[463]), N.push, ref S[464], J.O(L11, p_170, g_
 } } }
 }
 { Val p_176 = D_52(J.Xn(J.Get(M_world.WO_93, N.bowl, ref S[465]), ref S[466]), J.Zn(J.Get(M_world.WO_93, N.bowl, ref S[467]), ref S[468]));
-_ = J.Set(self, N.bowl, ref S[469], J.New((Val)M_entities.Brazier_49, "woolbowl", p_176, s_44));
+_ = J.Set(self, N.bowl, ref S[469], J.New((Val)M_entities.Brazier_53, "woolbowl", p_176, s_44));
 _ = J.Set(J.Get(J.Get(J.Get(self, N.bowl, ref S[473]), N.obj, ref S[474]), N.userData, ref S[475]), N.level, ref S[476], "wool");
 _ = J.Set(self, N.bowlAt, ref S[477], p_176);
 _ = J.Set(self, N.hots, ref S[481], J.A(J.O(L12, J.Get(self, N.bowl, ref S[478]), (J.Yn(p_176, ref S[479]) + LIFT_H_33), J.Get(self, N.cragC, ref S[480]), 13d, J.A("wool-bowl", "Its hot air rises past the crag's rim. A lumb in it would float up (they are that fluffy)."))));
@@ -449,12 +449,12 @@ _ = J.M(J.M(J.Get(m_202, N.position, ref S[571]), N.copy, ref S[572], p_201), N.
 _ = J.Set(J.Get(m_202, N.scale, ref S[576]), N.y, ref S[577], (J.T((k_198 % 4d)) ? 0.6d : 0.8d));
 } } }
 }
-_ = J.Set(self, N.heart, ref S[582], J.New((Val)M_entities.Heart_88, D_52(J.Xn(J.Get(M_world.WO_93, N.heart, ref S[578]), ref S[579]), J.Zn(J.Get(M_world.WO_93, N.heart, ref S[580]), ref S[581])), s_44, 1d));
+_ = J.Set(self, N.heart, ref S[582], J.New((Val)M_entities.Heart_92, D_52(J.Xn(J.Get(M_world.WO_93, N.heart, ref S[578]), ref S[579]), J.Zn(J.Get(M_world.WO_93, N.heart, ref S[580]), ref S[581])), s_44, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[583]), N.mat, ref S[584]), N.color, ref S[585]), N.setHex, ref S[586], 16773312d);
 Val foes_62 = J.M(J.A(J.A((-28d), (-10d), 0d), J.A(20d, (-18d), 0d), J.A((-6d), (-14d), 1d), J.A(30d, (-24d), 1d), J.A((-30d), 30d, 0d), J.A(8d, 6d, 0d)), N.map, ref S[587], J.F1((_16, p16_0) => { Val x_203 = J.At(p16_0, 0d);
 Val z_204 = J.At(p16_0, 1d);
 Val k_205 = J.At(p16_0, 2d);
-Val g_206 = (J.T(k_205) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("wool"), J.N(x_203), J.N(z_204), 3d), s_44, "wool") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("wool"), J.N(x_203), J.N(z_204), 0d), s_44, "wool"));
+Val g_206 = (J.T(k_205) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("wool"), J.N(x_203), J.N(z_204), 3d), s_44, "wool") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("wool"), J.N(x_203), J.N(z_204), 0d), s_44, "wool"));
 _ = J.Set(J.Get(J.Get(g_206, N.obj, ref S[590]), N.userData, ref S[591]), N.level, ref S[592], "wool");
 return g_206;
 }));
@@ -1127,7 +1127,7 @@ if (((J.Len(J.Get(self, N.wolves, ref S[1932])) < 2d) && (J.Set(self, N.wolfT, r
 double a_443 = (Lib.Random() * 6.283d);
 Val at_444 = J.M(J.M(J.Get(self, N.denAt, ref S[1938]), N.clone, ref S[1939]), N.add, ref S[1940], J.M(v3_39, N.set, ref S[1941], ((Lib.Cos(a_443) * 2.5d) + 3d), 0d, ((Lib.Sin(a_443) * 2.5d) + 4d)));
 _ = J.Set(at_444, N.y, ref S[1946], M_world.groundAt_145(J.Xn(at_444, ref S[1942]), J.Zn(at_444, ref S[1943]), (J.Yn(J.Get(self, N.denAt, ref S[1944]), ref S[1945]) + 3d)));
-Val g_445 = J.New((Val)M_entities.Gloomling_69, at_444, J.Get(G_422, N.scene, ref S[1947]), "wool");
+Val g_445 = J.New((Val)M_entities.Gloomling_73, at_444, J.Get(G_422, N.scene, ref S[1947]), "wool");
 _ = J.Set(J.Get(J.Get(g_445, N.obj, ref S[1950]), N.userData, ref S[1951]), N.level, ref S[1952], "wool");
 _ = M_levels.placeNew_13(J.Get(g_445, N.obj, ref S[1953]));
 _ = J.M(J.Get(G_422, N.gloomlings, ref S[1954]), N.push, ref S[1955], g_445);

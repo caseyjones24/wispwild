@@ -143,7 +143,7 @@ _ = J.M(self, N.add, ref S[121], m_53);
 _ = J.M(J.Get(G_24, N.platforms, ref S[122]), N.push, ref S[123], J.O(L9, x_50, z_51, 3.6d, y_52, (y_52 - 0.4d), true));
 _ = J.M(self, N.stack, ref S[124], (Val)new Three.Vector3((x_50 + (Lib.Cos(J.N(J.Get(l_49, N.a, ref S[125]))) * 1.4d)), y_52, (z_51 + (Lib.Sin(J.N(J.Get(l_49, N.a, ref S[126]))) * 1.4d))), "s", 15d, false, 0.75d);
 } } }
-_ = J.Set(self, N.flame, ref S[129], J.New((Val)M_entities.Brazier_49, 90d, (Val)new Three.Vector3(J.X(T_28, ref S[127]), top_29, J.Z(T_28, ref S[128])), s_25));
+_ = J.Set(self, N.flame, ref S[129], J.New((Val)M_entities.Brazier_53, 90d, (Val)new Three.Vector3(J.X(T_28, ref S[127]), top_29, J.Z(T_28, ref S[128])), s_25));
 _ = J.M(J.Get(self, N.flame, ref S[130]), N.light, ref S[131], G_24, true);
 _ = J.Set(J.Get(J.Get(self, N.flame, ref S[134]), N.beacon, ref S[135]), N.visible, ref S[136], false);
 _ = J.M(J.Get(G_24, N.allLamps, ref S[137]), N.push, ref S[138], J.Get(self, N.flame, ref S[139]));

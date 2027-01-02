@@ -136,7 +136,7 @@ return J.O(L5, i_54, base_55, J.M(J.M(base_55, N.clone, ref S[72]), N.setY, ref 
 _ = J.Set(self, N.bowls, ref S[84], J.M(BOWLS_30, N.map, ref S[76], J.F2((_6, p6_0, i_67) => { Val lx_65 = J.At(p6_0, 0d);
 Val lz_66 = J.At(p6_0, 1d);
 Val p_68 = M_world.P_148((Val)("storm"), J.N(lx_65), J.N(lz_66), 0d);
-Val b_69 = J.New((Val)M_entities.Brazier_49, ("storm" + J.S(i_67)), p_68, s_35);
+Val b_69 = J.New((Val)M_entities.Brazier_53, ("storm" + J.S(i_67)), p_68, s_35);
 _ = J.Set(J.Get(J.Get(b_69, N.obj, ref S[79]), N.userData, ref S[80]), N.level, ref S[81], "storm");
 _ = J.Set(b_69, N.isle, ref S[82], "storm");
 _ = J.Set(b_69, N.si, ref S[83], i_67);
@@ -173,7 +173,7 @@ _ = J.Set(self, N.bolt, ref S[117], lv_39((Val)new Three.Line(J.Get(self, N.bolt
 _ = J.Set(J.Get(self, N.bolt, ref S[119]), N.visible, ref S[120], false);
 _ = J.Set(J.Get(self, N.bolt, ref S[122]), N.frustumCulled, ref S[123], false);
 _ = J.Set(self, N.boltT, ref S[124], 0d);
-_ = J.Set(self, N.heart, ref S[125], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("storm"), 0d, 0d, 0d), s_35, 1d));
+_ = J.Set(self, N.heart, ref S[125], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("storm"), 0d, 0d, 0d), s_35, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[126]), N.mat, ref S[127]), N.color, ref S[128]), N.setHex, ref S[129], 10139903d);
 Val trunk_46 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L1, 5917248d, true)));
 Val needle_47 = M_shaders.patchLit_16((Val)new Three.MeshLambertMaterial(J.O(L1, 3824208d, true)));
@@ -221,7 +221,7 @@ _ = J.Set(Q_97, N.all, ref S[181], Lib.Object_values(J.Get(Q_97, N.blossoms, ref
 Val foes_49 = J.M(J.A(J.A(16d, 26d, 0d), J.A((-18d), 20d, 0d), J.A(20d, (-20d), 1d), J.A((-22d), (-16d), 1d), J.A(0d, (-10d), 1d), J.A(30d, (-2d), 0d)), N.map, ref S[182], J.F1((_11, p11_0) => { Val x_100 = J.At(p11_0, 0d);
 Val z_101 = J.At(p11_0, 1d);
 Val k_102 = J.At(p11_0, 2d);
-Val g_103 = (J.T(k_102) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("storm"), J.N(x_100), J.N(z_101), 3d), s_35, "storm") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("storm"), J.N(x_100), J.N(z_101), 0d), s_35, "storm"));
+Val g_103 = (J.T(k_102) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("storm"), J.N(x_100), J.N(z_101), 3d), s_35, "storm") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("storm"), J.N(x_100), J.N(z_101), 0d), s_35, "storm"));
 _ = J.Set(J.Get(J.Get(g_103, N.obj, ref S[185]), N.userData, ref S[186]), N.level, ref S[187], "storm");
 return g_103;
 }));

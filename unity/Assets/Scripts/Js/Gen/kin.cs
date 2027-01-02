@@ -66,7 +66,7 @@ BAG_20 = 7d;
 TAUNT_21 = J.A("Mine!", "Too slow!", "I saw that one first!", "That's going in the notebook!", "Finders keepers!", "Ooh, that's a good one!");
 DROP_22 = J.A("Hey! Those were alphabetical!", "Ow! I just sorted those!", "All right, all right! Take them!", "You bumped me on purpose!");
 SENT_23 = J.A(J.A(3.4d, "bram", "I've sent you my best lamp! I'm not even looking at it!"), J.A(7d, "wren", "You can borrow mine! But I want it back!"), J.A(10.6d, "nell", "Louder!"), J.A(14.2d, "moss", "I sent seventy lights. I counted them, so I want all seventy back!"), J.A(17.8d, "sable", "You can do this! And there's soup when you get home!"));
-Actor_24.Setup((Val)M_entities.Keeper_89);
+Actor_24.Setup((Val)M_entities.Keeper_93);
 Actor_24.ctor = (Fn)J.F4(Actor_24_ctor).o;
 Actor_24.Method(N.play, J.F3(Actor_24_play));
 Actor_24.Method(N.fly, J.F4(Actor_24_fly));
@@ -109,7 +109,7 @@ Kin_25.Method(N.sums, J.F4(Kin_25_sums));
 Kin_25.Method(N.night, J.F0(Kin_25_night));
 return default(Val);
 }
-public static Val Actor_24_ctor(Val self, Val id_29, Val pos_30, Val scene_31, Val lv_32) { _ = M_entities.Keeper_89_ctor(self, ("v-" + J.S(id_29)), pos_30, scene_31);
+public static Val Actor_24_ctor(Val self, Val id_29, Val pos_30, Val scene_31, Val lv_32) { _ = M_entities.Keeper_93_ctor(self, ("v-" + J.S(id_29)), pos_30, scene_31);
 _ = J.M(M_world.colliders_155, N.pop, ref S[0]);
 _ = J.Set(self, N.id, ref S[1], id_29);
 _ = J.Set(self, N.lv, ref S[2], lv_32);

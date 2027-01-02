@@ -177,7 +177,7 @@ _ = J.M(M_world.colliders_155, N.push, ref S[110], J.O(L5, J.X(p_83, ref S[111])
 _ = J.M(J.Get(self, N.vents, ref S[114]), N.push, ref S[115], J.O(L6, i_82, p_83, J.M(J.M(p_83, N.clone, ref S[116]), N.setY, ref S[117], (J.Yn(p_83, ref S[118]) + 4.6d)), throat_86, glow_87, plug_88, puffs_89, 0d, false));
 return default(Val);
 }));
-_ = J.Set(self, N.heart, ref S[119], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("cinder"), 0d, 0d, 0d), s_43, 1d));
+_ = J.Set(self, N.heart, ref S[119], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("cinder"), 0d, 0d, 0d), s_43, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[120]), N.mat, ref S[121]), N.color, ref S[122]), N.setHex, ref S[123], 4864618d);
 _ = J.Set(G_42, N.cinderHeart, ref S[125], J.Get(self, N.heart, ref S[124]));
 { Val top_92 = M_world.P_148((Val)("cinder"), (-30d), (-22d), 0d);

@@ -172,13 +172,13 @@ _ = J.SetK(J.Get(Qs_72, N.blossoms, ref S[107]), "tee-high", J.New((Val)M_quests
 _ = J.M(J.Get(Qs_72, N.summits, ref S[108]), N.push, ref S[109], J.New((Val)M_quests.Summit_26, "tee-high", bTop_70, 1.6d));
 _ = J.Set(Qs_72, N.all, ref S[111], Lib.Object_values(J.Get(Qs_72, N.blossoms, ref S[110])));
 }
-_ = J.Set(self, N.lamps, ref S[122], J.M(J.A(J.Get(self, N.eTop, ref S[112]), J.Get(self, N.wTop, ref S[113]), J.Get(self, N.nTop, ref S[114])), N.map, ref S[115], J.F2((_5, p_73, i_74) => { Val b_75 = J.New((Val)M_entities.Brazier_49, ("tee" + J.S(i_74)), p_73, s_41);
+_ = J.Set(self, N.lamps, ref S[122], J.M(J.A(J.Get(self, N.eTop, ref S[112]), J.Get(self, N.wTop, ref S[113]), J.Get(self, N.nTop, ref S[114])), N.map, ref S[115], J.F2((_5, p_73, i_74) => { Val b_75 = J.New((Val)M_entities.Brazier_53, ("tee" + J.S(i_74)), p_73, s_41);
 _ = J.Set(b_75, N.i, ref S[116], i_74);
 _ = J.Set(J.Get(J.Get(b_75, N.obj, ref S[119]), N.userData, ref S[120]), N.level, ref S[121], "tee");
 return b_75;
 })));
 _ = J.Set(self, N.lampIx, ref S[125], Lib.New_Map(J.M(J.Get(self, N.lamps, ref S[123]), N.map, ref S[124], J.F2((_6, b_76, i_77) => J.A(b_76, i_77)))));
-_ = J.Set(self, N.heart, ref S[126], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("tee"), 0d, 0d, 0d), s_41, 1d));
+_ = J.Set(self, N.heart, ref S[126], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("tee"), 0d, 0d, 0d), s_41, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[127]), N.mat, ref S[128]), N.color, ref S[129]), N.setHex, ref S[130], 15253600d);
 Val R_51 = mulberry_36(2711d);
 Val keep_52 = J.A(J.A(30d, 0d), J.A((-36d), 0d), J.A(0d, (-32d)), J.A((-16d), 24d), J.A(0d, 0d), J.A(0d, 38d), J.A((-24d), 0d), J.A(16d, (-12d)));
@@ -241,7 +241,7 @@ return hub_98;
 Val foes_53 = J.M(J.A(J.A(16d, 20d, 0d), J.A((-22d), 12d, 0d), J.A(20d, (-16d), 1d), J.A((-26d), (-14d), 1d), J.A(10d, (-10d), 0d), J.A(36d, 14d, 0d)), N.map, ref S[189], J.F1((_9, p9_0) => { Val x_102 = J.At(p9_0, 0d);
 Val z_103 = J.At(p9_0, 1d);
 Val k_104 = J.At(p9_0, 2d);
-Val g_105 = (J.T(k_104) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("tee"), J.N(x_102), J.N(z_103), 3d), s_41, "tee") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("tee"), J.N(x_102), J.N(z_103), 0d), s_41, "tee"));
+Val g_105 = (J.T(k_104) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("tee"), J.N(x_102), J.N(z_103), 3d), s_41, "tee") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("tee"), J.N(x_102), J.N(z_103), 0d), s_41, "tee"));
 _ = J.Set(J.Get(J.Get(g_105, N.obj, ref S[192]), N.userData, ref S[193]), N.level, ref S[194], "tee");
 return g_105;
 }));

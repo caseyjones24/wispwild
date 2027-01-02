@@ -218,7 +218,7 @@ _ = J.M(J.Get(G_60, N.ui, ref S[225]), N.hint, ref S[226], "The Gloam has draine
 }
 if ((J.Gn(self, N.hp, ref S[228]) <= 4d)) { { double k_64 = 0d;
 for (; (k_64 < 2d); k_64++) { { double a_65 = (Lib.Random() * 6.28d);
-Val g_66 = J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("sun"), (Lib.Cos(a_65) * 10d), (Lib.Sin(a_65) * 10d), 0d), J.Get(G_60, N.scene, ref S[229]), "sun");
+Val g_66 = J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("sun"), (Lib.Cos(a_65) * 10d), (Lib.Sin(a_65) * 10d), 0d), J.Get(G_60, N.scene, ref S[229]), "sun");
 _ = J.Set(J.Get(J.Get(g_66, N.obj, ref S[232]), N.userData, ref S[233]), N.level, ref S[234], "sun");
 _ = J.M(J.Get(G_60, N.gloomlings, ref S[235]), N.push, ref S[236], g_66);
 } } }
@@ -362,13 +362,13 @@ _ = J.M(J.M(J.Get(J.Get(self, N.dome, ref S[404]), N.position, ref S[405]), N.co
 _ = J.Set(self, N.amber, ref S[411], J.C(lv_77, (Val)new Three.Mesh((Val)new Three.OctahedronGeometry(1.6d), M_shaders.shiny_9(J.O(L14, 16756800d, true, 0.45d, 0.1d, 6961664d)))));
 _ = J.M(J.Get(J.Get(self, N.amber, ref S[412]), N.scale, ref S[413]), N.set, ref S[414], 1d, 1.7d, 1d);
 _ = J.M(J.M(J.Get(J.Get(self, N.amber, ref S[415]), N.position, ref S[416]), N.copy, ref S[417], J.Get(self, N.core, ref S[418])), N.setY, ref S[419], (J.Yn(J.Get(self, N.core, ref S[420]), ref S[421]) + 1.5d));
-_ = J.Set(self, N.orrin, ref S[423], J.New((Val)M_entities.Keeper_89, "orrin", J.Get(self, N.core, ref S[422]), s_73));
+_ = J.Set(self, N.orrin, ref S[423], J.New((Val)M_entities.Keeper_93, "orrin", J.Get(self, N.core, ref S[422]), s_73));
 _ = J.Set(J.Get(J.Get(J.Get(self, N.orrin, ref S[427]), N.model, ref S[428]), N.userData, ref S[429]), N.level, ref S[430], "sun");
 _ = J.Set(J.Get(J.Get(J.Get(self, N.orrin, ref S[434]), N.model, ref S[435]), N.rotation, ref S[436]), N.y, ref S[437], Math.PI);
-_ = J.Set(self, N.keeper, ref S[438], J.New((Val)M_entities.Keeper_89, "keeper", M_world.P_148((Val)("sun"), (-3.6d), (-4.2d), 0d), s_73));
+_ = J.Set(self, N.keeper, ref S[438], J.New((Val)M_entities.Keeper_93, "keeper", M_world.P_148((Val)("sun"), (-3.6d), (-4.2d), 0d), s_73));
 _ = J.Set(J.Get(J.Get(J.Get(self, N.keeper, ref S[442]), N.model, ref S[443]), N.userData, ref S[444]), N.level, ref S[445], "sun");
 _ = J.Set(J.Get(J.Get(self, N.keeper, ref S[448]), N.model, ref S[449]), N.visible, ref S[450], false);
-_ = J.Set(self, N.heart, ref S[451], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("sun"), 0d, (-7.5d), 0d), s_73, 0.8d));
+_ = J.Set(self, N.heart, ref S[451], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("sun"), 0d, (-7.5d), 0d), s_73, 0.8d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[452]), N.mat, ref S[453]), N.color, ref S[454]), N.setHex, ref S[455], 16760896d);
 _ = J.Set(J.Get(J.Get(J.Get(self, N.heart, ref S[459]), N.obj, ref S[460]), N.userData, ref S[461]), N.level, ref S[462], "sun");
 _ = J.Set(self, N.crown, ref S[497], J.M(J.Get(self, N.courts, ref S[463]), N.map, ref S[464], J.F2((_30, c_128, k_129) => { Val a_130 = J.GetK(M_world.SCOURTS_67, k_129);

@@ -314,8 +314,8 @@ return default(Val);
 }
 public static Val Downs_35_moleShape(Val self) { Val o_143 = default(Val);
 Val g_136 = J.Set(self, N.mg, ref S[315], (Val)new Three.Group());
-Val m_137 = M_entities.gloomMat_58(default(Val));
-Val hd_138 = (Val)new Three.Mesh(M_entities.sootGeo_59(2.2d, J.A(J.A(1.57d, 0.4d, 0.9d, 0.4d), J.A(0.9d, 1.1d, 0.7d, 0.3d), J.A(2.2d, 1.1d, 0.7d, 0.3d)), 0.8d), m_137);
+Val m_137 = M_entities.gloomMat_62(default(Val));
+Val hd_138 = (Val)new Three.Mesh(M_entities.sootGeo_63(2.2d, J.A(J.A(1.57d, 0.4d, 0.9d, 0.4d), J.A(0.9d, 1.1d, 0.7d, 0.3d), J.A(2.2d, 1.1d, 0.7d, 0.3d)), 0.8d), m_137);
 _ = J.M(J.Get(hd_138, N.scale, ref S[316]), N.set, ref S[317], 1d, 0.95d, 1.1d);
 _ = J.Set(J.Get(hd_138, N.position, ref S[319]), N.y, ref S[320], 1.2d);
 _ = J.M(g_136, N.add, ref S[321], hd_138);
@@ -334,7 +334,7 @@ for (; (k_147 < 3d); k_147++) { { _ = J.M(s_139, N.add, ref S[325], M_beasts.tub
 _ = J.M(s_139, N.mesh, ref S[326], J.Get(self, N.clay, ref S[327]), g_136);
 Val eyeM_140 = (Val)new Three.MeshBasicMaterial(J.O(L5, 16773320d));
 { Arr t22 = (kept76 ??= J.It(J.A((-1d), 1d))); for (int it22 = 0; it22 < t22.n; it22++) { Val e_148 = t22.a[it22];
-{ Val q_149 = (Val)new Three.Mesh(M_entities.sulkEye_60(0.34d, e_148, 0.25d, 0.45d), eyeM_140);
+{ Val q_149 = (Val)new Three.Mesh(M_entities.sulkEye_64(0.34d, e_148, 0.25d, 0.45d), eyeM_140);
 _ = J.M(J.Get(q_149, N.position, ref S[328]), N.set, ref S[329], (J.N(e_148) * 0.8d), 2.3d, 1.95d);
 _ = J.Set(J.Get(q_149, N.rotation, ref S[331]), N.y, ref S[332], (J.N(e_148) * 0.3d));
 _ = J.M(g_136, N.add, ref S[333], q_149);
@@ -462,7 +462,7 @@ _ = J.Set(m_165, N.t, ref S[601], 0d);
 _ = J.Set(m_165, N.t, ref S[606], 0d);
 _ = J.M(J.Get(m_165, N.p, ref S[607]), N.copy, ref S[608], at_30((Val)((J.Xn(J.Get(M_world.DOWN_122, N.torn, ref S[609]), ref S[610]) + ((Lib.Random() - 0.5d) * 50d))), (Val)((J.Zn(J.Get(M_world.DOWN_122, N.torn, ref S[611]), ref S[612]) + ((Lib.Random() - 0.5d) * 50d))), 0d));
 { double i_178 = 0d;
-for (; (i_178 < 2d); i_178++) { { Val g_179 = J.New((Val)M_entities.Gloomling_69, at_30((Val)((((J.Xn(J.Get(m_165, N.p, ref S[613]), ref S[614]) - J.Xn(M_world.DOWN_122, ref S[615])) + (4d * i_178)) - 2d)), (Val)(((J.Zn(J.Get(m_165, N.p, ref S[616]), ref S[617]) - J.Zn(M_world.DOWN_122, ref S[618])) + 3d)), 0d), J.Get(G_166, N.scene, ref S[619]), "down");
+for (; (i_178 < 2d); i_178++) { { Val g_179 = J.New((Val)M_entities.Gloomling_73, at_30((Val)((((J.Xn(J.Get(m_165, N.p, ref S[613]), ref S[614]) - J.Xn(M_world.DOWN_122, ref S[615])) + (4d * i_178)) - 2d)), (Val)(((J.Zn(J.Get(m_165, N.p, ref S[616]), ref S[617]) - J.Zn(M_world.DOWN_122, ref S[618])) + 3d)), 0d), J.Get(G_166, N.scene, ref S[619]), "down");
 _ = J.Set(g_179, N.reward, ref S[620], 2d);
 _ = J.M(J.Get(G_166, N.gloomlings, ref S[621]), N.push, ref S[622], g_179);
 } } }

@@ -241,7 +241,7 @@ _ = J.M(self, N.cart, ref S[103], "N", N_64, 1.6d);
 _ = J.M(self, N.cart, ref S[104], "W", tr_65, 1.4d);
 _ = J.M(self, N.cart, ref S[105], "bram", C_68, (J.Gn(C_68, N.len, ref S[106]) - 1.4d), J.O(L9, true));
 Val beacon_72(double i_102, Val p_103) { _ = J.Set(p_103, N.y, ref S[109], J.C(gy_53, J.X(p_103, ref S[107]), J.Z(p_103, ref S[108])));
-Val b_104 = J.New((Val)M_entities.Brazier_49, ("trun" + J.S(i_102)), p_103, s_44);
+Val b_104 = J.New((Val)M_entities.Brazier_53, ("trun" + J.S(i_102)), p_103, s_44);
 _ = J.Set(J.Get(J.Get(b_104, N.obj, ref S[112]), N.userData, ref S[113]), N.level, ref S[114], "trun");
 _ = J.SetK(J.Get(self, N.lamps, ref S[116]), i_102, J.O(L10, i_102, p_103, b_104));
 return default(Val);
@@ -326,12 +326,12 @@ _ = J.Set(J.Get(m_138, N.scale, ref S[283]), N.y, ref S[284], 0.7d);
 _ = J.Set(J.Get(m_138, N.rotation, ref S[286]), N.y, ref S[287], (J.N(J.C(R_127)) * 6d));
 } } }
 }
-_ = J.Set(self, N.heart, ref S[303], J.New((Val)M_entities.Heart_88, J.M(Lp_54(J.Xn(J.Get(M_world.TR_95, N.heart, ref S[288]), ref S[289]), J.Zn(J.Get(M_world.TR_95, N.heart, ref S[290]), ref S[291]), default(Val)), N.setY, ref S[292], J.C(gy_53, J.X(Lp_54(J.Xn(J.Get(M_world.TR_95, N.heart, ref S[293]), ref S[294]), J.Zn(J.Get(M_world.TR_95, N.heart, ref S[295]), ref S[296]), default(Val)), ref S[297]), J.Z(Lp_54(J.Xn(J.Get(M_world.TR_95, N.heart, ref S[298]), ref S[299]), J.Zn(J.Get(M_world.TR_95, N.heart, ref S[300]), ref S[301]), default(Val)), ref S[302]))), s_44, 1d));
+_ = J.Set(self, N.heart, ref S[303], J.New((Val)M_entities.Heart_92, J.M(Lp_54(J.Xn(J.Get(M_world.TR_95, N.heart, ref S[288]), ref S[289]), J.Zn(J.Get(M_world.TR_95, N.heart, ref S[290]), ref S[291]), default(Val)), N.setY, ref S[292], J.C(gy_53, J.X(Lp_54(J.Xn(J.Get(M_world.TR_95, N.heart, ref S[293]), ref S[294]), J.Zn(J.Get(M_world.TR_95, N.heart, ref S[295]), ref S[296]), default(Val)), ref S[297]), J.Z(Lp_54(J.Xn(J.Get(M_world.TR_95, N.heart, ref S[298]), ref S[299]), J.Zn(J.Get(M_world.TR_95, N.heart, ref S[300]), ref S[301]), default(Val)), ref S[302]))), s_44, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[304]), N.mat, ref S[305]), N.color, ref S[306]), N.setHex, ref S[307], 16760960d);
 Val foes_73 = J.M(J.A(J.A((-14d), 4d, 0d), J.A(10d, (-14d), 0d), J.A((-30d), (-16d), 1d), J.A(12d, 24d, 0d), J.A((-2d), (-26d), 1d), J.A(30d, 24d, 0d)), N.map, ref S[308], J.F1((_13, p13_0) => { Val x_139 = J.At(p13_0, 0d);
 Val z_140 = J.At(p13_0, 1d);
 Val k_141 = J.At(p13_0, 2d);
-Val g_142 = (J.T(k_141) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("trun"), J.N(x_139), J.N(z_140), 3d), s_44, "trun") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("trun"), J.N(x_139), J.N(z_140), 0d), s_44, "trun"));
+Val g_142 = (J.T(k_141) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("trun"), J.N(x_139), J.N(z_140), 3d), s_44, "trun") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("trun"), J.N(x_139), J.N(z_140), 0d), s_44, "trun"));
 _ = J.Set(J.Get(J.Get(g_142, N.obj, ref S[311]), N.userData, ref S[312]), N.level, ref S[313], "trun");
 return g_142;
 }));

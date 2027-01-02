@@ -125,7 +125,7 @@ _ = J.M(g_28, N.add, ref S[39], far_34);
 _ = J.M(g_28, N.traverse, ref S[40], J.F1((_7, o_52) => { _ = J.Set(J.Get(o_52, N.userData, ref S[42]), N.crisp, ref S[43], true);
 return default(Val);
 }));
-_ = J.Set(self, N.skin, ref S[44], M_entities.gloomMat_58(J.O(L3, 6051442d, 1314847d, 7169192d)));
+_ = J.Set(self, N.skin, ref S[44], M_entities.gloomMat_62(J.O(L3, 6051442d, 1314847d, 7169192d)));
 _ = J.Set(self, N.hands, ref S[63], J.M(J.A(0d, 1d, 2d), N.map, ref S[45], J.F1((_8, i_53) => { Val o_54 = (Val)new Three.Group();
 Val H_55 = M_giant.handShape_37(J.F3((_9, geo2_57, par_58, mat_59) => { Val m_60 = (Val)new Three.Mesh(geo2_57, mat_59);
 _ = J.Set(J.Get(m_60, N.userData, ref S[47]), N.crisp, ref S[48], true);

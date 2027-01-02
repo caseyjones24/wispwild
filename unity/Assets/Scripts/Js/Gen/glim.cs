@@ -127,7 +127,7 @@ Val need_47 = J.At(t10.a[it10], 2d);
 Val n_48 = J.At(t10.a[it10], 3d);
 { Val pos_49 = M_world.P_148((Val)("dusk"), J.N(x_45), J.N(z_46), 0d);
 double r_50 = (1.6d + (J.N(need_47) * 0.036d));
-Val m_51 = (Val)new Three.Mesh(clotGeo_21(need_47), M_entities.gloomMat_58(default(Val)));
+Val m_51 = (Val)new Three.Mesh(clotGeo_21(need_47), M_entities.gloomMat_62(default(Val)));
 _ = J.Set(J.Tmp(out Val t11, J.M(J.Get(m_51, N.position, ref S[37]), N.copy, ref S[38], pos_49)), N.y, ref S[40], (J.Yn(t11, ref S[39]) + (r_50 * 0.55d)));
 _ = J.M(J.Get(m_51, N.scale, ref S[41]), N.setScalar, ref S[42], r_50);
 _ = J.Set(m_51, N.castShadow, ref S[43], true);
@@ -141,7 +141,7 @@ _ = J.M(J.Get(self, N.clots, ref S[51]), N.push, ref S[52], cl_52);
 }
 _ = J.Set(self, N.foes, ref S[57], (J.T(field_24) ? J.A() : J.M(J.Get(G_23, N.gloomlings, ref S[53]), N.filter, ref S[54], J.F1((_5, g_54) => (Val)((J.Eq(J.Get(g_54, N.isle, ref S[55]), (Val)("dusk")) && !J.T(J.Get(g_54, N.chief, ref S[56]))))))));
 { Arr t13 = J.It(J.Get(self, N.foes, ref S[58])); for (int it13 = 0; it13 < t13.n; it13++) { Val f_55 = t13.a[it13];
-{ _ = J.Set(f_55, N.need, ref S[60], (J.T(J.Get(f_55, N.hover, ref S[59])) ? 20d : (J.Is(f_55, (Val)M_entities.Gloomshell_78) ? 32d : 8d)));
+{ _ = J.Set(f_55, N.need, ref S[60], (J.T(J.Get(f_55, N.hover, ref S[59])) ? 20d : (J.Is(f_55, (Val)M_entities.Gloomshell_82) ? 32d : 8d)));
 _ = J.Set(f_55, N.lights, ref S[62], J.A(add_28(J.Get(f_55, N.pos, ref S[61]), f_55)));
 if ((J.N(J.Get(f_55, N.need, ref S[64])) > 10d)) { _ = J.M(J.Get(f_55, N.lights, ref S[65]), N.push, ref S[66], add_28(J.Get(f_55, N.pos, ref S[67]), f_55));
 }

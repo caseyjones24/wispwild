@@ -97,7 +97,7 @@ HOMES_38 = J.A(J.O(L1, (-14d), 20d, 15326400d, 12622410d, "Fitch", "Mom says we 
 PADS_39 = J.O(L3, J.A((-40d), (-40d)), J.A(54d, (-37d)), J.A(6d, 76d));
 PUMP_40 = 34d;
 HOLD_T_41 = 11d;
-Nightling_42.Setup((Val)M_entities.Gloomling_69);
+Nightling_42.Setup((Val)M_entities.Gloomling_73);
 Nightling_42.ctor = (Fn)J.F4(Nightling_42_ctor).o;
 Nightling_42.Method(N.damage, J.F5(Nightling_42_damage));
 Nightling_42.Method(N.update, J.F2(Nightling_42_update));
@@ -162,7 +162,7 @@ Wick_43.Method(N.next, J.F0(Wick_43_next));
 Wick_43.Method(N.update, J.F1(Wick_43_update));
 return default(Val);
 }
-public static Val Nightling_42_ctor(Val self, Val pos_52, Val scene_53, Val W_54, Val big_55) { _ = M_entities.Gloomling_69_ctor(self, pos_52, scene_53, "wick");
+public static Val Nightling_42_ctor(Val self, Val pos_52, Val scene_53, Val W_54, Val big_55) { _ = M_entities.Gloomling_73_ctor(self, pos_52, scene_53, "wick");
 _ = J.Set(self, N.W, ref S[0], W_54);
 _ = J.Set(self, N.big, ref S[1], big_55);
 _ = J.Set(self, N.fearless, ref S[2], true);
@@ -181,7 +181,7 @@ public static Val Nightling_42_damage(Val self, Val n_56, Val from_57, Val G_58,
 }
 _ = (knock_59 = (Val)((J.T(heavy_60) ? 7d : 0d)));
 }
-Val hit_61 = M_entities.Gloomling_69_damage(self, n_56, from_57, G_58, ((J.T(J.Get(self, N.big, ref S[17])) && !J.T(heavy_60)) ? (Val)(0.01d) : knock_59), heavy_60);
+Val hit_61 = M_entities.Gloomling_73_damage(self, n_56, from_57, G_58, ((J.T(J.Get(self, N.big, ref S[17])) && !J.T(heavy_60)) ? (Val)(0.01d) : knock_59), heavy_60);
 if ((J.T(J.Get(self, N.big, ref S[18])) && !J.T(J.Get(self, N.dead, ref S[19])))) { if (!J.T(heavy_60)) { _ = J.Set(self, N.air, ref S[20], false);
 _ = J.M(J.Get(self, N.vel, ref S[21]), N.set, ref S[22], 0d, 0d, 0d);
 } else { _ = J.Set(self, N.stun, ref S[23], 2.6d);
@@ -265,7 +265,7 @@ _ = J.Set(self, N.foes, ref S[180], J.A());
 { Arr t11 = (kept313 ??= J.It(J.A(J.A((-30d), 52d, 0d), J.A((-36d), 47d, 0d), J.A(24d, 50d, 0d), J.A(30d, 54d, 0d), J.A(36d, 48d, 0d), J.A((-60d), 4d, 1d), J.A((-66d), 10d, 0d), J.A((-30d), (-62d), 0d), J.A((-24d), (-58d), 0d), J.A(70d, 6d, 0d), J.A(76d, 2d, 1d), J.A(22d, (-60d), 0d), J.A(28d, (-64d), 0d), J.A((-12d), 44d, 0d)))); for (int it11 = 0; it11 < t11.n; it11++) { Val x_85 = J.At(t11.a[it11], 0d);
 Val z_86 = J.At(t11.a[it11], 1d);
 Val c_87 = J.At(t11.a[it11], 2d);
-{ Val g_88 = J.New((J.T(c_87) ? (Val)M_entities.Gloomshell_78 : (Val)M_entities.Gloomling_69), at_36(x_85, z_86, default(Val)), J.Get(G_78, N.scene, ref S[181]), "wick");
+{ Val g_88 = J.New((J.T(c_87) ? (Val)M_entities.Gloomshell_82 : (Val)M_entities.Gloomling_73), at_36(x_85, z_86, default(Val)), J.Get(G_78, N.scene, ref S[181]), "wick");
 _ = J.M(J.Get(G_78, N.gloomlings, ref S[182]), N.push, ref S[183], g_88);
 _ = J.M(J.Get(self, N.foes, ref S[184]), N.push, ref S[185], g_88);
 } } }

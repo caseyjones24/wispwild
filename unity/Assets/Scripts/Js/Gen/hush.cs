@@ -64,7 +64,7 @@ NEEDS_27 = J.A(2d, 3d, 2d, 1d);
 TUNES_28 = J.A(5d, 7d);
 LIGHTS_29 = 70d;
 SENT_30 = J.A(16751168d, 6996223d, 14678271d, 13146879d, 16767370d);
-Hush_31.Setup((Val)M_entities.Gloomling_69);
+Hush_31.Setup((Val)M_entities.Gloomling_73);
 Hush_31.ctor = (Fn)J.F1(Hush_31_ctor).o;
 Hush_31.Method(N.hunt, J.F2(Hush_31_hunt));
 Hush_31.Method(N.drop, J.F0(Hush_31_drop));
@@ -95,7 +95,7 @@ return default(Val);
 }
 public static Val Hush_31_ctor(Val self, Val G_32) { Val mat_34 = default(Val);
 Val pos_33 = M_world.P_148((Val)("arena"), 0d, 0d, 0d);
-_ = M_entities.Gloomling_69_ctor(self, pos_33, J.Get(G_32, N.scene, ref S[0]), "hush");
+_ = M_entities.Gloomling_73_ctor(self, pos_33, J.Get(G_32, N.scene, ref S[0]), "hush");
 _ = J.Set(self, N.G, ref S[1], G_32);
 _ = J.Set(self, N.scene, ref S[3], J.Get(G_32, N.scene, ref S[2]));
 _ = J.Set(self, N.@base, ref S[5], J.M(pos_33, N.clone, ref S[4]));
@@ -268,7 +268,7 @@ Val l_85 = J.At(p13_0, 1d);
 return J.M(s_81, N.add, ref S[324], M_beasts.tube_10(J.A(J.A((J.N(x_84) * 0.8d), 0d, 0.7d), J.A(x_84, 0.18d, (1d + (J.N(l_85) * 0.5d))), J.A((J.N(x_84) * 1.02d), 0.6d, (1d + (J.N(l_85) * 0.95d))), J.A((J.N(x_84) * 0.95d), 1d, J.Add((Val)(1d), l_85))), J.A(0.36d, 0.31d, 0.26d, 0.2d), 12d, 18d, default(Val)), C_83); }));
 _ = J.M(s_81, N.add, ref S[325], M_beasts.tube_10(J.A(J.A(1d, 0d, (-0.3d)), J.A(1.7d, 0.15d, 0.2d), J.A(2d, 0.6d, 0.6d)), J.A(0.42d, 0.34d, 0.24d), 12d, 14d, default(Val)), C_83);
 _ = J.M(s_81, N.add, ref S[326], M_beasts.tube_10(J.A(J.A(0d, 0d, (-1d)), J.A(0d, 0.05d, (-1.9d)), J.A(0d, 0.3d, (-2.5d))), J.A(0.72d, 0.6d, 0.12d), 14d, 12d, default(Val)), C_83);
-_ = J.M(s_81, N.mesh, ref S[327], M_entities.gloomMat_58(J.O(L13, 3813208d, 1708080d)), g_82);
+_ = J.M(s_81, N.mesh, ref S[327], M_entities.gloomMat_62(J.O(L13, 3813208d, 1708080d)), g_82);
 _ = J.M(J.Get(g_82, N.position, ref S[328]), N.set, ref S[329], (J.Xn(J.Get(self, N.@base, ref S[330]), ref S[331]) + 3.4d), 0d, (J.Zn(J.Get(self, N.@base, ref S[332]), ref S[333]) + 5.5d));
 _ = J.Set(J.Get(g_82, N.position, ref S[341]), N.y, ref S[342], (M_world.groundAt_145(J.Xn(J.Get(g_82, N.position, ref S[335]), ref S[336]), J.Zn(J.Get(g_82, N.position, ref S[337]), ref S[338]), (J.Yn(J.Get(self, N.@base, ref S[339]), ref S[340]) + 3d)) + 0.4d));
 _ = J.Set(J.Get(g_82, N.rotation, ref S[344]), N.y, ref S[345], 2.5d);
@@ -278,7 +278,7 @@ return default(Val);
 }
 public static Val Hush_31_get_belfry(Val self) { return ((J.T(J.Get(self, N.dead, ref S[351])) || J.Eq(J.Get(self, N.state, ref S[352]), (Val)("sleep"))) ? J.Get(self, N.climb, ref S[353]) : (J.Eq(J.Get(self, N.phase, ref S[354]), (Val)(2d)) ? J.Get(self, N.sky, ref S[355]) : Val.Null));
 }
-public static Val Hush_31_build(Val self, Val g_86) { _ = J.Set(self, N.body, ref S[356], (Val)new Three.Mesh(M_entities.sootGeo_59(2.6d, J.A(J.A(1.4d, 0.1d, 2.3d, 0.5d), J.A(3.5d, 0.55d, 1.7d, 0.45d), J.A(5.8d, 0.55d, 1.7d, 0.45d), J.A(2.6d, 0.95d, 1.2d, 0.4d), J.A(0.5d, 0.95d, 1.2d, 0.4d), J.A(4.7d, 0.9d, 1.4d, 0.4d)), 0.9d), M_entities.gloomMat_58(J.O(L13, 1840172d, 1379368d))));
+public static Val Hush_31_build(Val self, Val g_86) { _ = J.Set(self, N.body, ref S[356], (Val)new Three.Mesh(M_entities.sootGeo_63(2.6d, J.A(J.A(1.4d, 0.1d, 2.3d, 0.5d), J.A(3.5d, 0.55d, 1.7d, 0.45d), J.A(5.8d, 0.55d, 1.7d, 0.45d), J.A(2.6d, 0.95d, 1.2d, 0.4d), J.A(0.5d, 0.95d, 1.2d, 0.4d), J.A(4.7d, 0.9d, 1.4d, 0.4d)), 0.9d), M_entities.gloomMat_62(J.O(L13, 1840172d, 1379368d))));
 _ = J.Set(J.Get(self, N.body, ref S[358]), N.castShadow, ref S[359], true);
 _ = J.M(g_86, N.add, ref S[360], J.Get(self, N.body, ref S[361]));
 _ = J.Set(self, N.core, ref S[362], (Val)new Three.Mesh((Val)new Three.IcosahedronGeometry(1.1d, 2d), (Val)new Three.MeshBasicMaterial(J.O(L14, 16765562d))));
@@ -288,7 +288,7 @@ _ = J.M(J.Get(self, N.core, ref S[366]), N.add, ref S[367], J.Get(self, N.coreGl
 Val em_87 = (Val)new Three.MeshBasicMaterial(J.O(L14, 15920383d));
 _ = J.Set(self, N.eyes, ref S[369], J.A());
 { Arr t31 = (kept166 ??= J.It(J.A((-1d), 1d))); for (int it31 = 0; it31 < t31.n; it31++) { Val s_88 = t31.a[it31];
-{ Val e_89 = (Val)new Three.Mesh(M_entities.sulkEye_60(0.44d, s_88, 0.2d, 0.5d), em_87);
+{ Val e_89 = (Val)new Three.Mesh(M_entities.sulkEye_64(0.44d, s_88, 0.2d, 0.5d), em_87);
 _ = J.M(J.Get(e_89, N.position, ref S[370]), N.set, ref S[371], (J.N(s_88) * 0.95d), 0.55d, 2.3d);
 _ = J.M(g_86, N.add, ref S[372], e_89);
 _ = J.M(J.Get(self, N.eyes, ref S[373]), N.push, ref S[374], e_89);
@@ -653,7 +653,7 @@ if ((n_155 > 3d)) { return default(Val);
 }
 { Arr t69 = (kept167 ??= J.It(J.A((-1d), 1d))); for (int it69 = 0; it69 < t69.n; it69++) { Val s_157 = t69.a[it69];
 { Val q_158 = M_world.P_148((Val)("arena"), (J.N(s_157) * 9d), (7d * J.N(s_157)), 0d);
-Val a_159 = ((Lib.Random() < 0.25d) ? J.New((Val)M_entities.Gloomwing_81, q_158, J.Get(self, N.scene, ref S[998]), "hush") : J.New((Val)M_entities.Gloomling_69, q_158, J.Get(self, N.scene, ref S[999]), "hush"));
+Val a_159 = ((Lib.Random() < 0.25d) ? J.New((Val)M_entities.Gloomwing_85, q_158, J.Get(self, N.scene, ref S[998]), "hush") : J.New((Val)M_entities.Gloomling_73, q_158, J.Get(self, N.scene, ref S[999]), "hush"));
 _ = J.Set(a_159, N.add, ref S[1000], true);
 _ = J.Set(a_159, N.reward, ref S[1001], 2d);
 _ = J.Set(a_159, N.need, ref S[1002], 12d);

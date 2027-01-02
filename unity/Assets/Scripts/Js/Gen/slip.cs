@@ -230,7 +230,7 @@ Val mouth_117 = (Val)new Three.Mesh((Val)new Three.CircleGeometry(0.55d, 10d), (
 _ = J.M(J.Get(mouth_117, N.position, ref S[147]), N.set, ref S[148], 0d, 0.6d, 2.45d);
 _ = J.M(g_114, N.add, ref S[149], mouth_117);
 _ = J.M(M_world.colliders_155, N.push, ref S[150], J.O(L5, J.X(p_113, ref S[151]), J.Z(p_113, ref S[152]), 2.5d, (J.Yn(p_113, ref S[153]) + 3.6d)));
-Val b_118 = J.New((Val)M_entities.Brazier_49, ("slip" + J.S(i_112)), J.M(J.M(p_113, N.clone, ref S[154]), N.setY, ref S[155], (J.Yn(p_113, ref S[156]) + 3.6d)), s_43);
+Val b_118 = J.New((Val)M_entities.Brazier_53, ("slip" + J.S(i_112)), J.M(J.M(p_113, N.clone, ref S[154]), N.setY, ref S[155], (J.Yn(p_113, ref S[156]) + 3.6d)), s_43);
 _ = J.Set(J.Get(J.Get(b_118, N.obj, ref S[159]), N.userData, ref S[160]), N.level, ref S[161], "slip");
 _ = J.SetK(J.Get(self, N.lamps, ref S[166]), i_112, J.O(L6, i_112, J.M(J.M(p_113, N.clone, ref S[163]), N.setY, ref S[164], (J.Yn(p_113, ref S[165]) + 3.6d)), b_118));
 return default(Val);
@@ -287,13 +287,13 @@ _ = J.Set(J.Get(m_138, N.scale, ref S[235]), N.y, ref S[236], 0.6d);
 } } }
 }
 { Val hp_139 = J.C(Lp_54, J.X(J.Get(M_world.SD_98, N.heart, ref S[237]), ref S[238]), J.Z(J.Get(M_world.SD_98, N.heart, ref S[239]), ref S[240]));
-_ = J.Set(self, N.heart, ref S[241], J.New((Val)M_entities.Heart_88, hp_139, s_43, 1d));
+_ = J.Set(self, N.heart, ref S[241], J.New((Val)M_entities.Heart_92, hp_139, s_43, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[242]), N.mat, ref S[243]), N.color, ref S[244]), N.setHex, ref S[245], 16756848d);
 }
 Val foes_57 = J.M(J.A(J.A((-12d), 4d, 0d), J.A(6d, (-16d), 0d), J.A((-2d), 12d, 1d), J.A((-34d), 24d, 0d), J.A(10d, (-30d), 1d), J.A(32d, 18d, 0d)), N.map, ref S[246], J.F1((_14, p14_0) => { Val x_140 = J.At(p14_0, 0d);
 Val z_141 = J.At(p14_0, 1d);
 Val k_142 = J.At(p14_0, 2d);
-Val g_143 = (J.T(k_142) ? J.New((Val)M_entities.Gloomwing_81, M_world.P_148((Val)("slip"), J.N(x_140), J.N(z_141), 3d), s_43, "slip") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("slip"), J.N(x_140), J.N(z_141), 0d), s_43, "slip"));
+Val g_143 = (J.T(k_142) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("slip"), J.N(x_140), J.N(z_141), 3d), s_43, "slip") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("slip"), J.N(x_140), J.N(z_141), 0d), s_43, "slip"));
 _ = J.Set(J.Get(J.Get(g_143, N.obj, ref S[249]), N.userData, ref S[250]), N.level, ref S[251], "slip");
 return g_143;
 }));

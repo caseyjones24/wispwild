@@ -173,7 +173,7 @@ _ = J.M(g_73, N.add, ref S[141], ball_75);
 _ = J.Set(self, N.puff, ref S[145], J.O(L7, J.M(J.M(p_72, N.clone, ref S[142]), N.setY, ref S[143], (J.Yn(p_72, ref S[144]) + 1.8d)), ball_75, 0d, J.A()));
 _ = J.M(M_world.colliders_155, N.push, ref S[146], J.O(L8, J.X(p_72, ref S[147]), J.Z(p_72, ref S[148]), 0.5d, (J.Yn(p_72, ref S[149]) + 2d)));
 }
-_ = J.Set(self, N.heart, ref S[150], J.New((Val)M_entities.Heart_88, M_world.P_148((Val)("bloom"), 0d, 0d, 0d), s_27, 1d));
+_ = J.Set(self, N.heart, ref S[150], J.New((Val)M_entities.Heart_92, M_world.P_148((Val)("bloom"), 0d, 0d, 0d), s_27, 1d));
 _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[151]), N.mat, ref S[152]), N.color, ref S[153]), N.setHex, ref S[154], 7000128d);
 Val R_34 = rngf_23(1313d);
 Val petalC_35 = J.A(16738970d, 16760896d, 11561727d, 16747066d);
@@ -222,7 +222,7 @@ _ = J.Set(Q_94, N.all, ref S[203], Lib.Object_values(J.Get(Q_94, N.blossoms, ref
 Val foes_36 = J.M(J.A(J.A((-14d), 20d, 0d), J.A(16d, 22d, 0d), J.A((-30d), (-14d), 0d), J.A(30d, (-16d), 0d), J.A(10d, (-38d), 0d), J.A((-20d), 30d, 1d), J.A(22d, (-2d), 1d)), N.map, ref S[204], J.F1((_7, p7_0) => { Val x_96 = J.At(p7_0, 0d);
 Val z_97 = J.At(p7_0, 1d);
 Val k_98 = J.At(p7_0, 2d);
-Val g_99 = (J.T(k_98) ? J.New((Val)M_entities.Gloomshell_78, M_world.P_148((Val)("bloom"), J.N(x_96), J.N(z_97), 0d), s_27, "bloom") : J.New((Val)M_entities.Gloomling_69, M_world.P_148((Val)("bloom"), J.N(x_96), J.N(z_97), 0d), s_27, "bloom"));
+Val g_99 = (J.T(k_98) ? J.New((Val)M_entities.Gloomshell_82, M_world.P_148((Val)("bloom"), J.N(x_96), J.N(z_97), 0d), s_27, "bloom") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("bloom"), J.N(x_96), J.N(z_97), 0d), s_27, "bloom"));
 _ = J.Set(J.Get(J.Get(g_99, N.obj, ref S[207]), N.userData, ref S[208]), N.level, ref S[209], "bloom");
 return g_99;
 }));
