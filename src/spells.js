@@ -35,8 +35,11 @@ export class Spells {
   }
   faceTo(t) { const pl = this.G.player; if (t) pl.yaw = Math.atan2(t.x - pl.pos.x, t.z - pl.pos.z); }
 
+  // a Hushling nearby keeps every spell from sounding: only the staff and a good jump will do
+  hushed() { const G = this.G, g = G.fight?.muted(G.player.pos); if (!g) return false; const p = G.player.pos; g.heard = 0.5; sfx('slip', 0.4); burst(v3.set(p.x, p.y + 1.6, p.z), { n: 10, color: 0xa9a4c0, speed: 2, life: 0.5, size: 0.35 }); G.hintOnce('hushling', 'Shh. That pale one is keeping your wisps quiet. Your staff still works just fine.', 8); return true; }
+
   cast(kind) {
-    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1) * (G.charms?.on('prismc') && this.kind && this.kind !== kind ? 0.7 : 1); if (!this.echoing) G.wisps[kind].fly(); this.kind = kind; if (G.dawn?.cast(kind) || G.balloon?.cast(kind) || G.boat?.cast(kind) || G.lands?.cast(kind)) { G.bond?.gain(kind, 0.2); return true; } G.echo?.cast(kind); G.surf?.cast(kind);
+    if (this.cd[kind] > 0) return false; const G = this.G, pl = G.player; if (!this.echoing && this.hushed()) { this.cd[kind] = 0.35; return false; } this.cd[kind] = COOLDOWN[kind] * (kind === 'gale' && G.charms?.on('brass') ? 0.5 : 1) * (G.charms?.on('prismc') && this.kind && this.kind !== kind ? 0.7 : 1); if (!this.echoing) G.wisps[kind].fly(); this.kind = kind; if (G.dawn?.cast(kind) || G.balloon?.cast(kind) || G.boat?.cast(kind) || G.lands?.cast(kind)) { G.bond?.gain(kind, 0.2); return true; } G.echo?.cast(kind); G.surf?.cast(kind);
     if (kind === 'tide' && !this.echoing && G.charms?.on('maw') && !pl.grounded && !pl.bubbleHop && !G.ray?.riding) { pl.bubbleHop = true; pl.vel.y = Math.max(pl.vel.y, 9.5); pl.gliding = false; burst(pl.pos, { n: 18, color: 0xc8f4ff, speed: 3, life: 0.5, size: 0.4 }); } // the Maw charm: a bubble hop // an echo stone hears it
     if (!this.echoing && G.charms?.on('kettle') && !G.ray?.riding) { if (pl.grounded) pl.steamHop = false; // the Kettle charm: Tide, then Ember within 1.5 s, is a puff of steam under you
       if (kind === 'tide') this.tideAt = G.time; else if (kind === 'ember' && G.time - (this.tideAt ?? -9) < 1.5 && !pl.steamHop) { this.tideAt = -9; pl.steamHop = !pl.grounded; pl.vel.y = Math.max(pl.vel.y, 15); pl.grounded = false; pl.standingOn = null; pl.gliding = false; burst(pl.pos, { n: 26, color: 0xf0f0f0, speed: 4, life: 0.7, size: 0.6, up: 2 }); sfx('gust'); } }
@@ -56,7 +59,7 @@ export class Spells {
       const reach = evo ? 15 : 11, t = this.aim(reach, false); this.faceTo(t); const f = pl.facing().clone(); bond(t ? 1 : 0.4);
       pl.oneShot('Spellcast_Shoot', 0.35, 1.8); sfx('gust'); rumble(0.4, 0.2, 120); if (G.ray?.riding) G.ray.boost = evo ? 18 : 13; // a gust behind Loft is a burst of speed
       for (let i = 0; i < 46; i++) { const sp = 0.5; spawn(v3.set(pl.pos.x + f.x, pl.pos.y + 0.6 + Math.random() * 1.6, pl.pos.z + f.z), { x: (f.x + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14), y: (Math.random() - 0.3) * 4, z: (f.z + (Math.random() - 0.5) * sp) * (14 + Math.random() * 14) }, { color: i % 3 ? 0x8fe0ff : 0xe8fbff, life: 0.55, size: 0.45, drag: 2.5 }); }
-      for (const g of G.gloomlings) { if (g.dead) continue; const dx = g.pos.x - pl.pos.x, dz = g.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < reach && (dx * f.x + dz * f.z) / (d || 1) > 0.45 && Math.abs(g.pos.y - pl.pos.y) < 8) { if (g.soak > 0 && g.frozen <= 0) g.freeze(G); else if (g.frozen <= 0) { g.vel.set(f.x * 19, 9, f.z * 19); g.air = true; g.stun = Math.max(g.stun, 1.5); g.hitT = 0.25; sfx('hit'); } } }
+      for (const g of G.gloomlings) { if (g.dead) continue; const dx = g.pos.x - pl.pos.x, dz = g.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < reach && (dx * f.x + dz * f.z) / (d || 1) > 0.45 && Math.abs(g.pos.y - pl.pos.y) < 8) g.blown(G, f.x, f.z); }
       for (const w of this.whirls) { const dx = w.pos.x - pl.pos.x, dz = w.pos.z - pl.pos.z, d = Math.hypot(dx, dz); if (d < 12 && (dx * f.x + dz * f.z) / (d || 1) > 0.4) { w.drift.set(f.x * 6, 0, f.z * 6); } } // blow a firewhirl along
       for (const m of this.meteors) { const dx = m.pos.x - pl.pos.x, dz = m.pos.z - pl.pos.z; if (Math.hypot(dx, dz) < 10) { m.dir.set(f.x, 0, f.z); m.speed += 6; } }
       const wm = world.windmill; if (wm && Math.hypot(wm.position.x - pl.pos.x, wm.position.z - pl.pos.z) < 20) G.spinWindmill();
@@ -71,7 +74,8 @@ export class Spells {
       const gy = groundAt(x, z, pl.pos.y + 0.5);
       if (gy === -Infinity || pl.pos.y - gy > 14) { this.cd.terra = 0.3; burst(pl.pos, { n: 8, color: 0xb6e36a, speed: 2, life: 0.4, size: 0.3 }); return false; } // nothing to raise
       this.stone(x, gy, z); pl.oneShot('Spellcast_Raise', 0.4, 1.8); bond(under ? 0.4 : 1); // the Acorn Charm: twice as long
-      if (!under) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - x, g.pos.z - z) < (evo ? 3 : 2.4) && Math.abs(g.pos.y - gy) < 3) { g.damage(2, v3.set(x, 0, z), G, 2); if (!g.dead) { g.vel.set(0, 15, 0); g.air = true; } }
+      if (!under) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - x, g.pos.z - z) < (evo ? 3 : 2.4) && Math.abs(g.pos.y - gy) < 3) { g.damage(3, v3.set(x, 0, z), G, 2, true); if (!g.dead && !g.poise) { g.vel.set(0, 15, 0); g.air = true; } }
+      if (!under) G.guardians?.rock(x, gy, z);
       if (evo) { // Crag: a ring of force throws nearby foes back
         burst(v3.set(x, gy + 0.3, z), { n: 40, color: 0xe4ff9a, speed: 11, life: 0.5, size: 0.5, flat: true });
         for (const g of G.gloomlings) { if (g.dead || g.boss) continue; const dx = g.pos.x - x, dz = g.pos.z - z, d = Math.hypot(dx, dz); if (d >= (under ? 0 : 3) && d < 6 && Math.abs(g.pos.y - gy) < 3) { g.damage(1, v3.set(x, 0, z), G, 10); if (!g.dead) { g.vel.y = 8; g.air = true; g.stun = Math.max(g.stun, 1); } } }
@@ -93,7 +97,7 @@ export class Spells {
     for (const sp of G.wells) if (!sp.lit && near(sp.pos, r)) { sp.wake(G); hit = true; }
     for (const sd of G.seeds) if (!sd.grown && near(sd.pos, r)) { sd.grow(G); hit = true; }
     for (const b of G.brambles) if (near(b.pos, r + 1) && b.douse()) hit = true;
-    for (const g of G.gloomlings) if (!g.dead && near(g.pos, r + 0.6)) { g.soak = 5; g.hitT = 0.2; hit = true; if (G.charms?.on('rime') && !(g.frozen > 0)) g.freeze(G); } // Rime Charm: frozen at once
+    for (const g of G.gloomlings) if (!g.dead && near(g.pos, r + 0.6)) { if (!g.wetHurts && !g.boss && !(g.frozen > 0)) g.damage(1, pos, G, 3); hit = true; if (g.dead) continue; g.soak = 5; g.hitT = 0.2; g.drink?.(G); if (G.charms?.on('rime') && !(g.frozen > 0)) g.freeze(G); } // Rime Charm: frozen at once
     if (G.quests.waterAt(pos, r)) hit = true; if (G.wonders.waterAt(pos, r)) hit = true; if (G.cinder.waterAt(pos, r)) hit = true; if (G.cisles.waterAt(pos, r)) hit = true; for (const m of G.extras) if (m.waterAt(pos, r)) hit = true; if (G.home.waterAt(pos, r)) hit = true;
     for (const w of this.whirls) if (near(w.pos, r + 2, 16)) { w.life = Math.min(w.life, 0.05); burst(w.pos.clone().setY(w.pos.y + 2), { n: 50, color: 0xe8f4ff, speed: 7, life: 1.2, size: 0.9, up: 4 }); hit = true; } // water kills a firewhirl in a puff of steam
     return hit;
@@ -113,7 +117,7 @@ export class Spells {
   }
 
   combo(a, b) {
-    if (this.cd.combo > 0) return false; const G = this.G, pl = G.player, key = comboKey(a, b), f = pl.facing().clone(); this.cd.combo = COOLDOWN.combo;
+    if (this.cd.combo > 0) return false; if (this.hushed()) { this.cd.combo = 0.35; return false; } const G = this.G, pl = G.player, key = comboKey(a, b), f = pl.facing().clone(); this.cd.combo = COOLDOWN.combo;
     G.wisps[a].fly(); G.wisps[b].fly(); sfx('combo'); rumble(0.7, 0.7, 260); pl.oneShot('Spellcast_Long', 0.5, 2.2);
     if (key === 'ember+gale') { // Firewhirl: burns, pulls enemies in, and is a column of rising air you can ride
       const t = this.aim(16, true); this.faceTo(t); const x = t ? t.x : pl.pos.x + f.x * 6, z = t ? t.z : pl.pos.z + f.z * 6; let gy = groundAt(x, z, pl.pos.y + 3); if (gy === -Infinity) gy = pl.pos.y - 1;
@@ -162,7 +166,7 @@ export class Spells {
     for (const b of G.brambles) if (b.state === 0 && Math.hypot(b.pos.x - pos.x, b.pos.z - pos.z) < r + 1.3 && Math.abs(b.pos.y + 1.5 - pos.y) < r + 2.5) { b.ignite(); hit = true; }
     if (G.quests.fireAt(pos, r, dmg)) hit = true; if (G.wonders.fireAt(pos, r)) hit = true; if (G.cinder.fireAt(pos, r)) hit = true; if (G.cisles.fireAt(pos, r)) hit = true; for (const m of G.extras) if (m.fireAt(pos, r)) hit = true; if (G.home.fireAt(pos, r)) hit = true;
     this.hitKind = 'fire'; // cinderlings drink fire
-    if (dmg) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - pos.x, g.pos.z - pos.z) < r + 0.9 && Math.abs(g.pos.y + 0.8 - pos.y) < r + 1.4) { g.damage(dmg, pos, G, 9, heavy); hit = true; }
+    if (dmg) for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - pos.x, g.pos.z - pos.z) < r + 0.9 && Math.abs(g.pos.y + 0.8 - pos.y) < r + 1.4) { if (g.damage(dmg, pos, G, heavy ? 9 : 5, heavy)) g.ignite(G); hit = true; }
     this.hitKind = null;
     return hit;
   }
@@ -172,7 +176,7 @@ export class Spells {
     const G = this.G; let best = null, bd = 14;
     for (const g of G.gloomlings) { if (g.dead || (g.boss && g.state !== 'exposed')) continue; const dx = g.pos.x - b.pos.x, dz = g.pos.z - b.pos.z, d = Math.hypot(dx, dz); if (d < bd && dx * b.vel.x + dz * b.vel.z > 0) { bd = d; best = g; } }
     if (best) { const sp = b.vel.length(); v3.set(best.pos.x - b.pos.x, best.pos.y + 0.8 - b.pos.y, best.pos.z - b.pos.z).normalize().multiplyScalar(sp); b.vel.lerp(v3, 0.18).setLength(sp); }
-    for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.6) { this.hitKind = 'fire'; g.damage(1, b.pos, G, 7); this.hitKind = null; return true; }
+    for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - b.pos.x, g.pos.z - b.pos.z) < 1.3 && Math.abs(g.pos.y + 0.8 - b.pos.y) < 1.6) { this.hitKind = 'fire'; if (g.damage(1, b.pos, G, 5)) g.ignite(G); this.hitKind = null; return true; }
     return false;
   }
 

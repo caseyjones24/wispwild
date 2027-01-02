@@ -1,5 +1,5 @@
-// World guardians: one per single-isle world, woken once that world's heart is awake. Each is beaten with its world's rule
-// rather than by trading blows:
+// World guardians: one per single-isle world, woken once that world's heart is awake. Every blow counts a little (`CHIP`), but its
+// world's rule is what opens it up, and then every blow counts for a lot:
 //   Clockroot, the Brass Sentinel: armoured in front, it turns slowly. Get behind it and gust the mainspring gear on its back;
 //     it overwinds, stalls and opens its chest. Then ember.
 //   Rimehollow, the Rimewarden: armoured in ice. Light the fire bowls round the heart and lure it close to one; the fire
@@ -18,7 +18,7 @@ import { clump, leafMat } from './flora.js';
 import { BEASTS, skin } from './beasts.js';
 
 const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
-const orbGeo = new THREE.SphereGeometry(0.5, 10, 8), ringGeo = new THREE.TorusGeometry(1, 0.16, 6, 40);
+const CHIP = 0.2, orbGeo = new THREE.SphereGeometry(0.5, 10, 8), ringGeo = new THREE.TorusGeometry(1, 0.16, 6, 40);
 const lvl = (o, l) => { o.userData.level = l; return o; };
 
 // ---------- shared: health, waking, shots, ground waves, the reward ----------
@@ -44,12 +44,21 @@ export class Guardian {
   clear() { for (const o of this.orbs) this.G.scene.remove(o.mesh); for (const r of this.rings) this.G.scene.remove(r.mesh); this.orbs = []; this.rings = []; }
   // a hit while open; `n` capped per opening so it cannot be finished in one window
   hurt(n, at) {
-    const G = this.G; if (this.took >= this.cap) { this.clang(at); return; }
+    const G = this.G; if (this.took >= this.cap) { this.clang(at, n); return; }
     const d = Math.min(n, this.cap - this.took), calm = this.anger; this.hp -= d; this.took += d; this.hitT = 0.2; sfx('hit'); G.shake(0.25); burst(at, { n: 20, color: 0xffd27a, speed: 7, life: 0.6, size: 0.5 });
     if (this.hp <= 0) { this.defeat(); return; } if (this.took >= this.cap) this.close();
+    this.rouse(calm); }
+  rouse(calm) { const G = this.G;
     if (this.anger > calm) { sfx('growl'); G.shake(0.45); rumble(0.7, 0.5, 300); burst(this.pos.clone().setY(this.pos.y + 3), { n: 40, color: 0xff6a4a, speed: 9, life: 0.7, size: 0.6 }); if (this.anger === 2) G.hintOnce('guard-angry', 'Now it is angry. It attacks faster, and its shots spread out. Slip between them.', 7); }
   }
-  clang(at) { this.hitT = 0.1; sfx('clang'); burst(at, { n: 8, color: 0xdfe6ff, speed: 5, life: 0.3, size: 0.35 }); this.G.hintOnce('guard-' + this.id, this.hint, 9); }
+  // a blow while it is not open: it counts, only not for much. The hint comes once you have had a good go at it.
+  clang(at, n = 1) { const G = this.G, calm = this.anger; this.hitT = 0.1; sfx('hit', 0.7); burst(at, { n: 8, color: 0xffe2b0, speed: 5, life: 0.3, size: 0.35 }); this.blows = (this.blows || 0) + 1; if (this.blows === 8) G.hintOnce('guard-' + this.id, this.hint, 9); if (this.ironclad) return;
+    this.hp = Math.max(this.low || 0, this.hp - CHIP * n); if (this.hp <= 0) { this.defeat(); return; } this.rouse(calm); }
+  // where it is and how wide, and a blow of the staff
+  centre() { return (this.hitSphere ? this.hitSphere() : this.pos).clone(); }
+  get wide() { return this.girth || 2.2; }
+  struck(n, at) { if (!this.awake) return; if (this.blow) this.blow(at, n); else if (this.strike) this.strike(at, n); else if (this.hitBy) this.hitBy(this.G.spells.hitKind || 'stone', at); else if (this.open) this.hurt(n, at); else this.clang(at, n); }
+  returned(at) { this.hitT = 0.3; this.clang(at, 4); sfx('thud'); this.G.hitStop(0.08); this.G.shake(0.4); this.shotT = Math.max(this.shotT || 0, 1.6); burst(at, { n: 40, color: 0xfff0c8, speed: 10, life: 0.6, size: 0.55 }); } // its own shot, sent back
   defeat() {
     const G = this.G, s = G.state; s.guard[this.id] = 1; this.state = 'sleep'; this.clear(); this.obj.visible = false;
     s.maxHp += 1; G.player.maxHp = s.maxHp; G.player.hp = s.maxHp; G.addMotes(60);
@@ -67,7 +76,8 @@ export class Guardian {
     const G = this.G, pl = G.player;
     for (let i = this.orbs.length - 1; i >= 0; i--) {
       const o = this.orbs[i]; o.life -= dt; o.vel.y -= o.g * dt; o.pos.addScaledVector(o.vel, dt); o.mesh.position.copy(o.pos); if (Math.random() < dt * 30) spawn(o.pos, { x: 0, y: 0.5, z: 0 }, { color: o.color, life: 0.4, size: 0.4 });
-      const hitP = o.pos.distanceTo(v3.set(pl.pos.x, pl.pos.y + 1, pl.pos.z)) < 1.3; if (hitP) pl.hurt(o.pos, G);
+      if (o.back && o.pos.distanceTo(this.centre()) < this.wide + 0.9) { this.returned(o.pos.clone()); G.scene.remove(o.mesh); this.orbs.splice(i, 1); if (this.dead) return; continue; }
+      const hitP = !o.back && o.pos.distanceTo(v3.set(pl.pos.x, pl.pos.y + 1, pl.pos.z)) < 1.3; if (hitP) pl.hurt(o.pos, G);
       const blocked = G.platforms.some((c) => c.solid && c.base !== undefined && o.pos.y < c.top + 0.3 && o.pos.y > c.base - 0.5 && (o.pos.x - c.x) ** 2 + (o.pos.z - c.z) ** 2 < (c.r + 0.3) ** 2);
       if (hitP || blocked || o.life <= 0 || o.pos.y < groundAt(o.pos.x, o.pos.z, o.pos.y + 2) + 0.2) { burst(o.pos, { n: 14, color: o.color, speed: 5, life: 0.5, size: 0.45 }); G.scene.remove(o.mesh); this.orbs.splice(i, 1); }
     }
@@ -269,7 +279,7 @@ class Titan extends Guardian {
   waterAt(pos, r) { if (!this.awake || this.stone > 0 || pos.distanceTo(this.hitSphere()) > r + 2.6) return false;
     this.cool += 0.38; sfx('burn'); burst(this.hitSphere(), { n: 30, color: 0xeef0f4, speed: 5, life: 0.9, size: 0.6, up: 3 });
     if (this.cool >= 1) { this.stone = 6; this.took = 0; sfx('ice'); this.G.ui.banner('its skin turns to stone', 'Now!', 'Raise a pillar under it'); } return true; }
-  fireAt(pos) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6) return false; if (this.stone <= 0) { if (this.hp < this.maxHp && Math.random() < 0.5) this.hp += 1; this.cool = Math.max(0, this.cool - 0.3); this.clang(pos); } else this.clang(pos); return true; }
+  fireAt(pos) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6) return false; if (this.stone <= 0) { if (this.hp < this.maxHp && Math.random() < 0.5) this.hp += 1; this.cool = Math.max(0, this.cool - 0.3); this.hitT = 0.1; sfx('burn', 0.5); burst(pos, { n: 14, color: 0xff8a3a, speed: 5, life: 0.5, size: 0.5, up: 3 }); this.G.hintOnce('guard-cinder-fire', 'It likes that! Fire only feeds it.', 6); } else this.clang(pos); return true; }
   solidHit(pos) { return this.awake && pos.distanceTo(this.hitSphere()) < 2.6; }
   targets(consider, wantFire, wantWater) { if (!this.awake) return; if (wantWater && this.stone <= 0) consider(this.hitSphere().clone(), 0.5); if (this.stone > 0 && this.G.spells.kind === 'terra') consider(this.pos.clone().setY(this.pos.y + 0.3), 0.8); }
 }
@@ -476,9 +486,9 @@ class Choir extends Guardian {
   sleepPose() { this.pos.copy(this.home); this.pos.y = groundAt(this.home.x, this.home.z, this.home.y + 5) + 2.2; this.obj.position.copy(this.pos); this.obj.visible = !this.dead; this.place(0); }
   place(spread) { this.masks.forEach((g, k) => { const a = this.ang + k * 2.094; g.position.set(Math.cos(a) * (1.6 + spread), 1.6 + Math.sin(this.t * 2 + k) * 0.3, Math.sin(a) * (1.6 + spread)); g.rotation.y = Math.atan2(Math.cos(a), Math.sin(a)); }); this.core.position.y = 1.6; this.halo.position.y = 1.6; }
   hitSphere() { return v3b.set(this.pos.x, this.pos.y + 1.6, this.pos.z); }
-  strike(at) { if (!this.awake) return; const t = this.G.time, d = t - this.lastHit; this.lastHit = t;
+  strike(at, n = 1) { if (!this.awake) return; const t = this.G.time, d = t - this.lastHit; this.lastHit = t;
     if (d < 0.3) { this.took = 0; // under Ember's cooldown, so one caster alone cannot do it
-      this.hurt(1, at); this.lastHit = -9; this.G.ui.hint('Two at once: it cracks!', 3); } else { this.clang(at); burst(at, { n: 16, color: 0x9af0d8, speed: 5, life: 0.5, size: 0.4 }); } }
+      this.hurt(1, at); this.lastHit = -9; this.G.ui.hint('Two at once: it cracks!', 3); } else { this.clang(at, n); burst(at, { n: 16, color: 0x9af0d8, speed: 5, life: 0.5, size: 0.4 }); } }
   update(dt) {
     if (!this.tick(dt)) { this.ang += dt * 0.4; if (!this.dead) this.place(0); return; } const G = this.G, pl = G.player, p = this.pos; this.ang += dt * 1.2;
     const dx = pl.pos.x - p.x, dz = pl.pos.z - p.z, d = Math.hypot(dx, dz); if (d > 6) { p.x += dx / d * 1.4 * dt; p.z += dz / d * 1.4 * dt; }
@@ -614,7 +624,7 @@ class Toad extends Guardian {
     else if (this.phase === 'lie') { this.flip = 1; if ((this.lie -= dt) <= 0) { // up it gets, shakes the scale empty, and hops back on
       sc.water = [0, 0]; sc.stone = [0, 0]; for (const pn of sc.pans) burst(pn.g.position.clone().setY(pn.g.position.y + 0.6), { n: 24, color: 0xc8b890, speed: 5, life: 0.5, size: 0.4 }); sfx('clang');
       this.phase = 'leap'; this.phT = 0; this.from = p.clone(); this.k = sc.s > 0 ? 0 : 1; this.flip = 0; } }
-    this.body.rotation.z += ((this.flip > 0.5 ? Math.PI : 0) - this.body.rotation.z) * Math.min(1, dt * 8); this.body.position.y = this.flip > 0.5 ? 2.4 : 0;
+    { const flat = this.flip > 0.5 ? 1 : 0; this.squash = (this.squash || 0) + (flat - (this.squash || 0)) * Math.min(1, dt * 8); const q = this.squash; this.body.scale.set(1 + 0.3 * q, 1 - 0.5 * q, 1 + 0.3 * q); this.body.rotation.z = q * Math.sin(this.t * 5) * 0.09; } /* flat as a pancake, and seeing stars */
     this.bellyM.emissive.setHex(this.hitT > 0 ? 0xffd27a : this.open ? 0x5a4a20 : 0); this.glow.scale.setScalar(this.open ? 5 : 0.01);
     this.obj.position.copy(p); if (this.phase === 'lie' || this.phase === 'sit') this.touch(2.2, 2.6);
   }
@@ -697,7 +707,7 @@ class Ringhorn extends Guardian {
   backPoint() { const f = this.facing(); return new THREE.Vector3(this.pos.x - f.x * 1.7, this.pos.y + 2.4, this.pos.z - f.z * 1.7); }
   behind(p) { const dx = p.x - this.pos.x, dz = p.z - this.pos.z, d = Math.hypot(dx, dz) || 1; return (dx * Math.sin(this.yaw) + dz * Math.cos(this.yaw)) / d < -0.25; }
   close() { if (this.phase === 'recover') this.phT = Math.min(this.phT, 0.5); }
-  blow(p, n = 1) { if (this.behind(p)) this.hurt(n, p.clone()); else { this.clang(p.clone()); this.film.material.opacity = 0.95; } } // the antler ring flares
+  blow(p, n = 1) { if (this.behind(p)) this.hurt(n, p.clone()); else { this.clang(p.clone(), n); this.film.material.opacity = 0.95; } } // the antler ring flares
   update(dt) {
     if (!this.tick(dt)) return; const G = this.G, pl = G.player, p = this.pos;
     const toP = v3.set(pl.pos.x - p.x, 0, pl.pos.z - p.z), dP = toP.length() || 1, want = Math.atan2(toP.x, toP.z);
@@ -771,7 +781,7 @@ class Frostbark extends Guardian {
     this.eyeG.scale.setScalar(this.hitT > 0 ? 3 : 1.5); this.obj.position.copy(p); this.obj.rotation.y = this.yaw;
     this.touch(1.9, 6);
   }
-  blow(pos, n) { if (this.armored) this.clang(pos.clone()); else this.hurt(n, pos.clone()); }
+  blow(pos, n) { if (this.armored) this.clang(pos.clone(), n); else this.hurt(n, pos.clone()); }
   fireAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; this.blow(pos, 2); return true; }
   waterAt(pos, r) { if (!this.awake || pos.distanceTo(this.hitSphere()) > 2.6 + r) return false; this.clang(pos.clone()); return true; }
   pound(p) { if (this.awake && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) < 3.8) this.blow(p, 1); }
@@ -1157,7 +1167,7 @@ class CanopyKing extends Guardian {
   wake() { super.wake(); this.climb(); }
   // leap from where it is now to a whole vine (the nearest to it when climbing, the nearest to you otherwise)
   pick(toPlayer) { const G = this.G, vs = this.vines(), q = toPlayer ? G.player.pos : this.pos; let best = -1, bd = 1e9; vs.forEach((l, i) => { if (i === this.vine || !this.whole(l)) return; const d = Math.hypot(l.T.x - q.x, l.T.z - q.z); if (d < bd) { bd = d; best = i; } }); return best; }
-  climb() { const j = this.pick(false); if (j < 0) { this.mode = 'wait'; return; } this.vine = -1; this.next = j; this.mode = 'leap'; this.modeT = 0; this.Hs.set(this.pos.x, this.pos.y + BELOW, this.pos.z); sfx('jump'); }
+  climb() { this.obj.rotation.z = 0; const j = this.pick(false); if (j < 0) { this.mode = 'wait'; return; } this.vine = -1; this.next = j; this.mode = 'leap'; this.modeT = 0; this.Hs.set(this.pos.x, this.pos.y + BELOW, this.pos.z); sfx('jump'); }
   update(dt) {
     if (this.dead) { this.obj.visible = false; return; }
     if (!this.tick(dt)) { this.obj.position.copy(this.pos); return; }
@@ -1174,9 +1184,9 @@ class CanopyKing extends Guardian {
       if (l) face(l.T.x, l.T.z, 6); this.arms.forEach((a) => a.rotation.x = -2.6); this.legs.forEach((g) => g.rotation.x = 0.6);
       if (s >= 1) { if (l) l.mark = false; if (l && this.whole(l)) { this.vine = this.next; this.mode = 'hang'; this.modeT = 0; sfx('dodge'); }
         else { this.mode = 'fall'; this.vy = 0; sfx('hurt'); burst(this.H.clone(), { n: 30, color: 0xff8a3a, speed: 5, life: 0.6, size: 0.45 }); G.ui.banner('it grabbed a burning vine', 'It falls!', 'Hit it while it is down'); } } }
-    else if (this.mode === 'fall') { this.vy -= 30 * dt; p.y += this.vy * dt; const gy = groundAt(p.x, p.z, p.y + 3); this.arms.forEach((a) => a.rotation.x = -2); this.obj.rotation.x = -Math.min(1.4, this.modeT * 3);
-      if (p.y <= gy) { p.y = gy; this.mode = 'down'; this.modeT = 0; this.took = 0; G.shake(0.5); sfx('thud'); rumble(0.6, 0.5, 200); burst(p.clone().setY(p.y + 0.3), { n: 30, color: 0x8a7a5a, speed: 5, life: 0.6, size: 0.6, flat: true }); G.hintOnce('sway-guard-down', 'On its back! Anything hurts it now; a ground pound beside it hurts twice.', 7); } }
-    else if (this.mode === 'down') { this.obj.rotation.x = -1.4; this.arms.forEach((a, i) => a.rotation.x = -1 + Math.sin(this.t * 6 + i) * 0.4); this.touch(2.4, 2.5);
+    else if (this.mode === 'fall') { this.vy -= 30 * dt; p.y += this.vy * dt; const gy = groundAt(p.x, p.z, p.y + 3); this.arms.forEach((a) => a.rotation.x = -2); this.obj.rotation.x = Math.min(0.5, this.modeT);
+      if (p.y <= gy) { p.y = gy; this.mode = 'down'; this.modeT = 0; this.took = 0; G.shake(0.5); sfx('thud'); rumble(0.6, 0.5, 200); burst(p.clone().setY(p.y + 0.3), { n: 30, color: 0x8a7a5a, speed: 5, life: 0.6, size: 0.6, flat: true }); G.hintOnce('sway-guard-down', 'It\'s winded! Hit it with everything you have, before it climbs back up.', 7); } }
+    else if (this.mode === 'down') { this.obj.rotation.x = 0.35 + Math.sin(this.t * 4) * 0.08; this.obj.rotation.z = Math.sin(this.t * 2.6) * 0.14; this.arms.forEach((a, i) => a.rotation.x = -0.4 + Math.sin(this.t * 3 + i) * 0.2); this.touch(2.4, 2.5);
       if (this.modeT > DOWN_T) { this.ringOut(p.clone(), 0x9ad07a, 9); sfx('thunder'); this.climb(); } }
     else if (this.mode === 'wait') { this.touch(2.2, 4.5); face(pl.pos.x, pl.pos.z, 2); if (this.modeT > 0.5) { this.modeT = 0; this.climb(); } }
     this.pose();
@@ -1228,11 +1238,11 @@ class Hornback extends Guardian {
     if (this.mode === 'stand') { p.copy(this.home); face(pl.pos.x, pl.pos.z, 3); this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 2 + i) * 0.1);
       if ((this.shotT -= dt) <= 0) { this.shotT = 2.6; this.shoot(v3b.set(p.x, p.y + 3.2, p.z).clone(), pl.pos.clone().setY(pl.pos.y + 0.8), 15, 0x9a8a70, 0.25); this.body.rotation.x = -0.3; } else this.body.rotation.x *= 0.9;
       if (Math.abs(pl.pos.y - p.y) < 2.5) this.touch(2.6, 3.5); } // on its crag with it: butted off
-    else if (this.mode === 'fall') { const s = Math.min(1, this.modeT / 0.9), at = v3.lerpVectors(this.from, this.to, s); at.y += 3 * Math.sin(Math.PI * s); p.copy(at); this.obj.rotation.z = s * 2.6; this.legs.forEach((g) => g.rotation.x = 0.8);
-      if (s >= 1) { this.mode = 'down'; this.modeT = 0; this.took = 0; G.shake(0.5); sfx('thud'); rumble(0.6, 0.5, 200); burst(p.clone().setY(p.y + 0.3), { n: 30, color: 0x8a8070, speed: 5, life: 0.6, size: 0.6, flat: true }); G.hintOnce('span-guard-down', 'On its back! Anything hurts it now; a ground pound beside it hurts twice.', 7); } }
-    else if (this.mode === 'down') { this.obj.rotation.z = 2.6; this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 7 + i) * 0.6); this.touch(2.4, 2.5);
+    else if (this.mode === 'fall') { const s = Math.min(1, this.modeT / 0.9), at = v3.lerpVectors(this.from, this.to, s); at.y += 3 * Math.sin(Math.PI * s); p.copy(at); this.obj.rotation.z = s * 1.1; this.legs.forEach((g) => g.rotation.x = 0.8);
+      if (s >= 1) { this.mode = 'down'; this.modeT = 0; this.took = 0; G.shake(0.5); sfx('thud'); rumble(0.6, 0.5, 200); burst(p.clone().setY(p.y + 0.3), { n: 30, color: 0x8a8070, speed: 5, life: 0.6, size: 0.6, flat: true }); G.hintOnce('span-guard-down', 'It\'s winded! Hit it with everything you have, before it climbs back up.', 7); } }
+    else if (this.mode === 'down') { this.obj.rotation.z = 1.1 + Math.sin(this.t * 5) * 0.06; this.legs.forEach((g, i) => g.rotation.x = Math.sin(this.t * 7 + i) * 0.6); this.touch(2.4, 2.5);
       if (this.modeT > HB_DOWN) { this.mode = 'climb'; this.modeT = 0; this.from.copy(p); sfx('jump'); } }
-    else if (this.mode === 'climb') { const s = Math.min(1, this.modeT / HB_CLIMB), at = v3.lerpVectors(this.from, this.home, s); at.y += 5 * Math.sin(Math.PI * s); p.copy(at); this.obj.rotation.z = (1 - s) * 2.6; this.legs.forEach((g) => g.rotation.x = -0.6);
+    else if (this.mode === 'climb') { const s = Math.min(1, this.modeT / HB_CLIMB), at = v3.lerpVectors(this.from, this.home, s); at.y += 5 * Math.sin(Math.PI * s); p.copy(at); this.obj.rotation.z = (1 - s) * 1.1; this.legs.forEach((g) => g.rotation.x = -0.6);
       if (s >= 1) { this.mode = 'stand'; this.modeT = 0; this.shotT = 2; G.span?.sink(G.span.kingTowers); this.ringOut(this.home.clone(), 0xd8c8a0, 9); sfx('thunder'); G.shake(0.5); G.hintOnce('span-guard-stamp', 'It stamps, and every tower round the field sinks back down.', 7); } }
     this.pose();
   }
@@ -1372,11 +1382,12 @@ export class Guardians {
   restore() { for (const g of this.all) { g.sleepPose(); if (g.dead && !this.G.state[g.heartKey]) this.G.heartOf[g.isle]?.setProgress(3); } }
   update(dt) { for (const g of this.all) g.update(dt); }
   interact() { return null; }
+  rock(x, y, z) { const g = this.active; if (g && !g.open && Math.hypot(g.pos.x - x, g.pos.z - z) < g.wide + 1.8 && Math.abs(g.pos.y - y) < 6) g.clang(g.centre(), 3); } // a Terra pillar under it
   callOut() { const g = !this.G.peace && this.all.find((q) => q.near()); return g ? { html: `<span class="btn x">X</span> Call out ${g.name}`, act: () => g.wake() } : null; }
   pound(p, r) { for (const g of this.all) g.pound?.(p, r); }
-  gust(pl, f) { for (const g of this.all) g.gust?.(pl, f); }
+  gust(pl, f) { for (const g of this.all) g.gust?.(pl, f); const g = this.active; if (g && !g.open) { const c = g.centre(), dx = c.x - pl.pos.x, dz = c.z - pl.pos.z, d = Math.hypot(dx, dz) || 1; if (d < 11 + g.wide && (dx * f.x + dz * f.z) / d > 0.45 && Math.abs(c.y - pl.pos.y) < 9) g.clang(c, 1); } }
   fireAt(pos, r) { let hit = false; for (const g of this.all) if (g.fireAt(pos, r)) hit = true; return hit; }
-  waterAt(pos, r) { let hit = false; for (const g of this.all) if (g.waterAt?.(pos, r)) hit = true; return hit; }
+  waterAt(pos, r) { let hit = false; for (const g of this.all) if (g.waterAt?.(pos, r)) hit = true; const g = this.active; if (g && !g.waterAt) { const c = g.centre(); if (Math.hypot(c.x - pos.x, c.z - pos.z) < g.wide + r && Math.abs(c.y - pos.y) < 6) { if (g.open) g.hurt(1, c); else g.clang(c, 1); hit = true; } } return hit; }
   solidHit(pos) { return this.all.some((g) => g.solidHit?.(pos)); }
   targets(consider, wantFire, wantWater) { for (const g of this.all) g.targets(consider, wantFire, wantWater); }
 }
