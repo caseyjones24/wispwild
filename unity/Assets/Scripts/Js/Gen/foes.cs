@@ -92,7 +92,7 @@ Hushling_32.Method(N.build, J.F1(Hushling_32_build));
 Hushling_32.Method(N.die, J.F2(Hushling_32_die));
 Hushling_32.Method(N.update, J.F2(Hushling_32_update));
 Hushling_32.Method(N.pose, J.F0(Hushling_32_pose));
-WHERE_34 = J.O(L10, J.A((Val)Lamplighter_27, J.A(J.A(14d, 25d), J.A(33d, (-6d)), J.A((-20d), (-18d)))));
+WHERE_34 = J.O(L10, J.A((Val)Lamplighter_27, J.A(J.A(18d, 17d), J.A(33d, (-6d)), J.A((-20d), (-18d)))));
 return default(Val);
 }
 public static Val Lamplighter_27_ctor(Val self, Val pos_58, Val scene_59, Val isle_60) { _ = M_entities.Gloomling_79_ctor(self, pos_58, scene_59, isle_60);

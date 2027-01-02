@@ -210,7 +210,7 @@ export class Missions {
     // the chief: made the first time you visit an awake isle, waits until you come close
     if (!this.done(id, 'chief') && !this.chiefs[id] && !G.cut) { /* not during the heart's waking, whose wave would take it */ const name = MISSIONS[id].chief.replace(/ (by|in|keeps).*/, ''), c = this.chiefs[id] = id === 'main' ? new Furnace(this.chiefAt[id], G.scene, id, name) : new Chief(this.chiefAt[id], G.scene, id, name); c.awake = false; G.gloomlings.push(c); c.onDie = () => this.win(id, 'chief', c.pos); }
     if (id === 'main' && this.done(id, 'chief') && !this.chiefs[id] && !G.cut) { const q = this.chiefs[id] = new Furnace(this.chiefAt[id], G.scene, id, 'The Furnace'); q.settle(); G.gloomlings.push(q); } /* fed, and it stays */
-    const c = this.chiefs[id]; if (c && !c.dead && !c.awake && !G.celeb && Math.hypot(pl.x - c.pos.x, pl.z - c.pos.z) < 14) { c.awake = true; sfx('horn'); G.ui.banner('it won\'t let go of this place', c.name, c.sub); }
+    const c = this.chiefs[id]; if (c && !c.dead && !c.awake && !G.celeb && Math.hypot(pl.x - c.pos.x, pl.z - c.pos.z) < 14) { c.awake = true; sfx('horn'); if (id === 'main') G.ui.call('Ember', 'Uh... that furnace just stood up.'); else G.ui.banner('it won\'t let go of this place', c.name, c.sub); } /* a big title would stand in front of the Furnace as it gets up */
     if (c && !c.awake) c.stun = 1; // it waits
     if (c && c.dead && !this.done(id, 'chief')) this.win(id, 'chief', c.pos);
     if (MISSIONS[id].thief && !this.done(id, 'thief')) { if (!this.thief) this.thief = new Thief(G, this.perches); if (this.thief.update(dt) === 'caught') { sfx('pop'); this.win(id, 'thief', this.thief.pos); } }

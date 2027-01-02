@@ -20,7 +20,11 @@ struct A { float4 v : POSITION; float3 n : NORMAL; float4 c : COLOR; float2 uv :
     float copy : TEXCOORD7;
   #endif
 };
-struct V { float4 p : SV_POSITION; float4 q : TEXCOORD0; float3 n : TEXCOORD1; float4 c : TEXCOORD2; float2 uv : TEXCOORD3; float4 s : TEXCOORD4; float3 sh : TEXCOORD5; }; // q: the way from the eye to here, and how deep in the picture
+struct V { float4 p : SV_POSITION; float4 q : TEXCOORD0; float3 n : TEXCOORD1; float4 c : TEXCOORD2; float2 uv : TEXCOORD3; float4 s : TEXCOORD4; float3 sh : TEXCOORD5;
+  #if K_LEAF
+    float clear : SV_ClipDistance0; // leaves between the eye and the hero part, so a fight under the trees can be seen
+  #endif
+}; // q: the way from the eye to here, and how deep in the picture
 
 V vert(A a) { V o; float3 v = T(a.v.xyz), n = T(a.n); float4 c = _VC > 0.5 ? a.c : 1.0; float2 root = float2(unity_ObjectToWorld._m03, -unity_ObjectToWorld._m23);
   #if K_CAST
@@ -42,6 +46,9 @@ V vert(A a) { V o; float3 v = T(a.v.xyz), n = T(a.n); float4 c = _VC > 0.5 ? a.c
   float3 uw = worldOf(T(v)); o.p = clipOf(uw); o.q = float4(T(uw) - _CamT, depthOf(uw)); o.n = T(UnityObjectToWorldNormal(T(n))); o.c = c * float4(_Color.rgb, 1.0); o.uv = a.uv * _MapST.xy + _MapST.zw; o.sh = shadowAt(T(uw), o.n);
   #if MANY
     if (manyPast(a.copy)) o.p = NOWHERE;
+  #endif
+  #if K_LEAF
+  { float3 e = o.q.xyz, h = uPlayer + float3(0, 1.1, 0) - _CamT; float u = saturate(dot(e, h) / max(dot(h, h), 1e-3)); o.clear = length(e - h * u) - lerp(2.8, 1.7, u); }
   #endif
   return o; }
 

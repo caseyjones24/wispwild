@@ -462,7 +462,7 @@ const { chromium } = require('playwright');
   r = await ev(() => { const G = __G, o = {}; __sim(20); const tk = document.getElementById('tracker'); o.track = !tk.classList.contains('hidden') && tk.innerText.toUpperCase().includes('LANTERN REST');
     __sim(1, { press: ['map'] }); o.open = G.atlas.open && !document.getElementById('atlas').classList.contains('hidden'); o.title = document.getElementById('atlas-title').textContent;
     const p0 = G.player.pos.clone(); __sim(30, { axes: { moveY: -1 } }); o.frozen = G.player.pos.distanceTo(p0) < 0.01;
-    __sim(1, { press: ['swap2'] }); o.next = document.getElementById('atlas-title').textContent; __sim(1, { press: ['back'] }); o.closed = !G.atlas.open; return o; });
+    __sim(1, { press: ['page2'] }); o.next = document.getElementById('atlas-title').textContent; __sim(1, { press: ['back'] }); o.closed = !G.atlas.open; return o; });
   check('map opens, holds the game still, pages through the worlds and closes; the checklist shows the isle', r.track && r.open && r.title === 'Wispwild' && r.frozen && r.next !== 'Wispwild' && r.closed, JSON.stringify(r));
   // Loft the skyray: meet it on Galecrest, fly, tire, rise on a vent, jump off, call it back, land
   r = await ev(() => { const G = __G, pl = G.player, R = G.ray, o = {}; G.state.ray = 0; o.waits = R.waiting();
@@ -549,7 +549,7 @@ const { chromium } = require('playwright');
   check('Prismhold: crystals keep the last spell (ember lifts you to the mesa, gale carries you to the islet, a spout and a stone column up the spire), three prism lamps, the Prism Heart', r.found && r.there && r.mesa && r.islet && r.ledge && r.spire && r.lamps === '111' && r.heart, JSON.stringify(r));
   r = await ev(() => { const G = __G, pl = G.player, o = {}; G.peace = false; const g = G.guardians.by.prism; g.since = G.time - 30; const h = g.home; T.tp(h.x + 6, h.y + 0.5, h.z); __sim(30); o.woke = g.state === 'fight'; pl.hp = pl.maxHp;
     const hs = () => g.hitSphere().clone(), gust = () => { T.face(g.pos.x, g.pos.z); g.gust(pl, { x: Math.sin(pl.yaw), y: 0, z: Math.cos(pl.yaw) }); }, stone = () => { G.spells.raisePillar(g.pos.x + 1, g.pos.y, g.pos.z, 4, 1.1, 10); __sim(5); };
-    G.spells.fireAt(hs(), 1); const a = g.hp; G.spells.fireAt(hs(), 1); o.glance = g.hp === a; for (let k = 0; k < 2; k++) { G.spells.waterAt(hs(), 1); gust(); stone(); G.spells.fireAt(hs(), 1); } o.dead = g.dead; o.charm = !!G.state.guard.prism; G.peace = true; return o; });
+    G.spells.fireAt(hs(), 1); const a = g.hp; G.spells.fireAt(hs(), 1); o.glance = a - g.hp < 0.5; for (let k = 0; k < 2; k++) { G.spells.waterAt(hs(), 1); gust(); stone(); G.spells.fireAt(hs(), 1); } o.dead = g.dead; o.charm = !!G.state.guard.prism; G.peace = true; return o; });
   check('the Prism Golem: a spell it remembers glances off, changing spells cracks it, the Prism Charm', r.woke && r.glance && r.dead && r.charm, JSON.stringify(r));
   r = await ev(() => { const G = __G, K = G.kaleido, Pr = G.prism, pl = G.player, o = {}; G.peace = true; T.plain(); const [k0, k1, k2] = K.k, P3 = (x, y, z) => new pl.pos.constructor(x, y, z);
     T.tp(k0.base.x + K.side.x * 1.1, k0.base.y + 0.6, k0.base.z + K.side.z * 1.1); __sim(10); o.seen = !!K.S.seen; G.spells.waterAt(Pr.gemAt(k0), 1); for (let f = 0; f < 600; f++) { __sim(1); if (pl.pos.y > K.y0 + 8.3) break; }

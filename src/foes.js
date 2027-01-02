@@ -127,7 +127,7 @@ export class Hushling extends Gloomling {
 
 function clear(x, z, y, r) { for (const c of colliders) if (!c.camOnly && y < c.top && y + 1.5 > (c.bottom ?? -1e9) && (c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + r) ** 2) return false; return true; }
 const WHERE = {
-  main: [Lamplighter, [[14, 25], [33, -6], [-20, -18]]],
+  main: [Lamplighter, [[18, 17], [33, -6], [-20, -18]]],
   /* these four still have to get the bodies the owner chose for them, so they wait
   mist: [Gulper, [[-18, 10], [20, 22], [-30, -2], [13, -20]]],
   gale: [Buffet, [[12, 6], [-14, -10], [24, 8], [-5, 22]]],

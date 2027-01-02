@@ -6,7 +6,7 @@ using Unity.IL2CPP.CompilerServices;
 namespace Wisp.Js {
 [Il2CppSetOption(Option.NullChecks, false), Il2CppSetOption(Option.ArrayBoundsChecks, false)]
 public static class M_missions {
-static readonly Site[] S = new Site[1287];
+static readonly Site[] S = new Site[1289];
 static readonly Lit L0 = new Lit(N.main, N.mist, N.gale, N.dusk, N.cinder, N.cspout, N.craft, N.chollow, N.rime, N.clock, N.bub, N.tee, N.sway, N.gliss, N.mum, N.span, N.slip, N.lode, N.trun, N.wool, N.weir, N.tind, N.year, N.ring, N.roll, N.cap, N.echo, N.prism, N.storm, N.dune, N.moon, N.bloom, N.tide);
 static readonly Lit L1 = new Lit(N.chief, N.flag);
 static readonly Lit L2 = new Lit(N.chief, N.flag, N.thief);
@@ -892,22 +892,24 @@ _ = J.M(J.Get(G_277, N.gloomlings, ref S[1245]), N.push, ref S[1246], q_284);
 Val c_281 = J.GetK(J.Get(self, N.chiefs, ref S[1247]), id_278);
 if (((((J.T(c_281) && !J.T(J.Get(c_281, N.dead, ref S[1248]))) && !J.T(J.Get(c_281, N.awake, ref S[1249]))) && !J.T(J.Get(G_277, N.celeb, ref S[1250]))) && (Lib.Hypot((J.Xn(pl_280, ref S[1257]) - J.Xn(J.Get(c_281, N.pos, ref S[1258]), ref S[1259])), (J.Zn(pl_280, ref S[1260]) - J.Zn(J.Get(c_281, N.pos, ref S[1261]), ref S[1262]))) < 14d))) { _ = J.Set(c_281, N.awake, ref S[1263], true);
 _ = M_audio.sfx_20((Val)("horn"), default(Val));
-_ = J.M(J.Get(G_277, N.ui, ref S[1264]), N.banner, ref S[1265], "it won't let go of this place", J.Get(c_281, N.name, ref S[1266]), J.Get(c_281, N.sub, ref S[1267]));
+if (J.Eq(id_278, (Val)("main"))) { _ = J.M(J.Get(G_277, N.ui, ref S[1264]), N.call, ref S[1265], "Ember", "Uh... that furnace just stood up.");
+} else { _ = J.M(J.Get(G_277, N.ui, ref S[1266]), N.banner, ref S[1267], "it won't let go of this place", J.Get(c_281, N.name, ref S[1268]), J.Get(c_281, N.sub, ref S[1269]));
 }
-if ((J.T(c_281) && !J.T(J.Get(c_281, N.awake, ref S[1268])))) { _ = J.Set(c_281, N.stun, ref S[1269], 1d);
 }
-if (((J.T(c_281) && J.T(J.Get(c_281, N.dead, ref S[1270]))) && !J.T(J.M(self, N.done, ref S[1271], id_278, "chief")))) { _ = J.M(self, N.win, ref S[1272], id_278, "chief", J.Get(c_281, N.pos, ref S[1273]));
+if ((J.T(c_281) && !J.T(J.Get(c_281, N.awake, ref S[1270])))) { _ = J.Set(c_281, N.stun, ref S[1271], 1d);
 }
-if ((J.T(J.Get(J.GetK(MISSIONS_25, id_278), N.thief, ref S[1274])) && !J.T(J.M(self, N.done, ref S[1275], id_278, "thief")))) { if (!J.T(J.Get(self, N.thief, ref S[1276]))) { _ = J.Set(self, N.thief, ref S[1278], J.New((Val)Thief_39, G_277, J.Get(self, N.perches, ref S[1277])));
+if (((J.T(c_281) && J.T(J.Get(c_281, N.dead, ref S[1272]))) && !J.T(J.M(self, N.done, ref S[1273], id_278, "chief")))) { _ = J.M(self, N.win, ref S[1274], id_278, "chief", J.Get(c_281, N.pos, ref S[1275]));
 }
-if (J.Eq(J.M(J.Get(self, N.thief, ref S[1279]), N.update, ref S[1280], dt_276), (Val)("caught"))) { _ = M_audio.sfx_20((Val)("pop"), default(Val));
-_ = J.M(self, N.win, ref S[1281], id_278, "thief", J.Get(J.Get(self, N.thief, ref S[1282]), N.pos, ref S[1283]));
+if ((J.T(J.Get(J.GetK(MISSIONS_25, id_278), N.thief, ref S[1276])) && !J.T(J.M(self, N.done, ref S[1277], id_278, "thief")))) { if (!J.T(J.Get(self, N.thief, ref S[1278]))) { _ = J.Set(self, N.thief, ref S[1280], J.New((Val)Thief_39, G_277, J.Get(self, N.perches, ref S[1279])));
+}
+if (J.Eq(J.M(J.Get(self, N.thief, ref S[1281]), N.update, ref S[1282], dt_276), (Val)("caught"))) { _ = M_audio.sfx_20((Val)("pop"), default(Val));
+_ = J.M(self, N.win, ref S[1283], id_278, "thief", J.Get(J.Get(self, N.thief, ref S[1284]), N.pos, ref S[1285]));
 }
 }
 return default(Val);
 }
-public static Val antlers_36(Val s_41) => J.M(s_41, N.pair, ref S[1284], J.F1((_68, e_42) => { _ = J.M(s_41, N.add, ref S[1285], M_beasts.tube_10(J.A(J.A((J.N(e_42) * 0.2d), 0d, 0d), J.A((J.N(e_42) * 0.55d), 0.45d, 0d), J.A((J.N(e_42) * 0.5d), 0.95d, 0d), J.A((J.N(e_42) * 0.85d), 1.3d, 0.1d)), J.A(0.12d, 0.09d, 0.07d, 0.02d), 10d, 24d, default(Val)), 9075354d);
-_ = J.M(s_41, N.add, ref S[1286], M_beasts.tube_10(J.A(J.A((J.N(e_42) * 0.54d), 0.6d, 0d), J.A((J.N(e_42) * 0.95d), 0.75d, 0.05d), J.A((J.N(e_42) * 1.05d), 1.05d, 0.1d)), J.A(0.07d, 0.05d, 0.015d), 8d, 14d, default(Val)), 9075354d);
+public static Val antlers_36(Val s_41) => J.M(s_41, N.pair, ref S[1286], J.F1((_68, e_42) => { _ = J.M(s_41, N.add, ref S[1287], M_beasts.tube_10(J.A(J.A((J.N(e_42) * 0.2d), 0d, 0d), J.A((J.N(e_42) * 0.55d), 0.45d, 0d), J.A((J.N(e_42) * 0.5d), 0.95d, 0d), J.A((J.N(e_42) * 0.85d), 1.3d, 0.1d)), J.A(0.12d, 0.09d, 0.07d, 0.02d), 10d, 24d, default(Val)), 9075354d);
+_ = J.M(s_41, N.add, ref S[1288], M_beasts.tube_10(J.A(J.A((J.N(e_42) * 0.54d), 0.6d, 0d), J.A((J.N(e_42) * 0.95d), 0.75d, 0.05d), J.A((J.N(e_42) * 1.05d), 1.05d, 0.1d)), J.A(0.07d, 0.05d, 0.015d), 8d, 14d, default(Val)), 9075354d);
 return default(Val);
 }));
 }
