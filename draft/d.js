@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { egg, tube, lathe, blade, Sculpt, skin } from '../src/beasts.js';
-const C = (h) => new THREE.Color(h), { sin, cos, abs, PI } = Math, rad = PI / 180;
-const grad = (a, b, y0, y1, k = 'y') => { const A = C(a), B = C(b), o = new THREE.Color(); return (v) => o.copy(A).lerp(B, Math.max(0, Math.min(1, (v[k] - y0) / (y1 - y0)))); };
-const glow = (h) => new THREE.MeshBasicMaterial({ color: h, vertexColors: false });
-const lit = (o) => skin({ side: THREE.DoubleSide, ...o });
-const ball = (g, r, col, p, s = [1, 1, 1]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), glow(col)); m.position.set(...p); m.scale.set(...s); m.userData.crisp = true; g.add(m); return m; };
+export const C = (h) => new THREE.Color(h), { sin, cos, abs, PI } = Math, rad = PI / 180;
+export const grad = (a, b, y0, y1, k = 'y') => { const A = C(a), B = C(b), o = new THREE.Color(); return (v) => o.copy(A).lerp(B, Math.max(0, Math.min(1, (v[k] - y0) / (y1 - y0)))); };
+export const glow = (h) => new THREE.MeshBasicMaterial({ color: h, vertexColors: false });
+export const lit = (o) => skin({ side: THREE.DoubleSide, ...o });
+export const ball = (g, r, col, p, s = [1, 1, 1]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), glow(col)); m.position.set(...p); m.scale.set(...s); m.userData.crisp = true; g.add(m); return m; };
 // a hand: palm at p, fingers curled round a rod that runs along `along`
-function hand(s, p, col, r = 1, curl = 1, rot = [0, 0, 0]) { const g = new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(r, r, r)), add = (q) => s.put(q, col, g);
+export function hand(s, p, col, r = 1, curl = 1, rot = [0, 0, 0]) { const g = new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(r, r, r)), add = (q) => s.put(q, col, g);
   add(egg(0.1, 0.07, 0.13, null, 16)); for (let i = 0; i < 4; i++) { const x = -0.075 + i * 0.05, c = curl; add(tube([[x, 0, 0.09], [x * 1.1, 0.05 - 0.02 * c, 0.22], [x * 1.1, 0.03 - 0.13 * c, 0.3 - 0.05 * c], [x, 0.0 - 0.2 * c, 0.34 - 0.18 * c]], [0.034, 0.03, 0.026, 0.014], 8, 14)); } add(tube([[-0.09, 0, -0.02], [-0.15, -0.05, 0.09], [-0.09, -0.12, 0.15]], [0.036, 0.03, 0.016], 8, 12)); }
-const lean = (k, y0) => (v) => { const d = Math.max(0, v.y - y0); v.z += d * d * k; };
+export const lean = (k, y0) => (v) => { const d = Math.max(0, v.y - y0); v.z += d * d * k; };
 
 export function lamplighter() {
   const g = new THREE.Group(), s = new Sculpt(), coat = grad(0x22202c, 0x4a4460, 0.5, 2.6), L = lean(0.17, 1.2), skinC = 0x2b2622, brass = 0xc08a34;
