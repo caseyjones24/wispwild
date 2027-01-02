@@ -317,7 +317,7 @@ return default(Val);
 }
 public static Val Hollin_36_handShapes(Val self) { Val m_120 = default(Val);
 Val geo_122 = default(Val);
-m_120 = M_entities.gloomMat_62(default(Val));
+m_120 = M_entities.gloomMat_68(default(Val));
 Val s_121 = J.New((Val)M_beasts.Sculpt_13);
 _ = J.M(s_121, N.add, ref S[302], M_beasts.tube_10(J.A(J.A(0d, (-5d), 0d), J.A(0.2d, (-2d), 0d), J.A(0d, 0d, 0d)), J.A(0.55d, 0.45d, 0.6d), 10d, 10d, default(Val)), 16777215d);
 _ = J.M(s_121, N.add, ref S[303], M_beasts.egg_8(0.95d, 0.9d, 0.5d, Val.Null, 16d, default(Val)), 16777215d, J.A(0d, 0.6d, 0d));
@@ -493,14 +493,14 @@ Val s_177 = default(Val);
 Val am_179 = default(Val);
 Val fist_180 = default(Val);
 g_173 = J.Set(self, N.gg, ref S[678], (Val)new Three.Group());
-m_174 = M_entities.gloomMat_62(default(Val));
-Val bd_175 = (Val)new Three.Mesh(M_entities.sootGeo_63(4.6d, J.A(J.A(1.57d, (-0.3d), 1.8d, 1d), J.A(0.4d, 0.2d, 1.7d, 0.9d), J.A(2.7d, 0.2d, 1.7d, 0.9d), J.A(1.1d, 0.7d, 1.5d, 0.8d), J.A(2.1d, 0.7d, 1.5d, 0.8d)), 1.15d), m_174);
+m_174 = M_entities.gloomMat_68(default(Val));
+Val bd_175 = (Val)new Three.Mesh(M_entities.sootGeo_69(4.6d, J.A(J.A(1.57d, (-0.3d), 1.8d, 1d), J.A(0.4d, 0.2d, 1.7d, 0.9d), J.A(2.7d, 0.2d, 1.7d, 0.9d), J.A(1.1d, 0.7d, 1.5d, 0.8d), J.A(2.1d, 0.7d, 1.5d, 0.8d)), 1.15d), m_174);
 _ = J.Set(J.Get(bd_175, N.position, ref S[680]), N.y, ref S[681], 5d);
 _ = J.M(g_173, N.add, ref S[682], bd_175);
 _ = J.Set(self, N.gb, ref S[683], bd_175);
 Val em_176 = J.Set(self, N.gem, ref S[684], (Val)new Three.MeshBasicMaterial(J.O(L6, 16773296d)));
 { Arr t49 = (kept154 ??= J.It(J.A((-1d), 1d))); for (int it49 = 0; it49 < t49.n; it49++) { Val e_181 = t49.a[it49];
-{ Val q_182 = (Val)new Three.Mesh(M_entities.sulkEye_64(0.85d, e_181, 0.25d, 0.45d), em_176);
+{ Val q_182 = (Val)new Three.Mesh(M_entities.sulkEye_70(0.85d, e_181, 0.25d, 0.45d), em_176);
 _ = J.M(J.Get(q_182, N.position, ref S[685]), N.set, ref S[686], (J.N(e_181) * 1.5d), 6.6d, 4.1d);
 _ = J.M(g_173, N.add, ref S[687], q_182);
 } } }
@@ -546,7 +546,7 @@ _ = J.Set(J.Get(J.Get(self, N.piece, ref S[722]), N.userData, ref S[723]), N.lev
 _ = J.M(J.Get(J.Get(self, N.G, ref S[725]), N.scene, ref S[726]), N.add, ref S[727], J.Get(self, N.piece, ref S[728]));
 am_179 = J.New((Val)M_beasts.Sculpt_13);
 _ = J.M(am_179, N.add, ref S[729], M_beasts.tube_10(J.A(J.A(0d, 0d, 0d), J.A(0d, 0.5d, 0d), J.A(0d, 1d, 0d)), J.A(1.1d, 0.8d, 0.9d), 12d, 6d, default(Val)), 16777215d);
-fist_180 = (Val)new Three.Mesh(M_entities.sootGeo_63(1.7d, J.A(J.A(1.57d, 0.4d, 0.7d, 0.4d), J.A(0.7d, 0.5d, 0.7d, 0.4d)), 0.9d), m_174);
+fist_180 = (Val)new Three.Mesh(M_entities.sootGeo_69(1.7d, J.A(J.A(1.57d, 0.4d, 0.7d, 0.4d), J.A(0.7d, 0.5d, 0.7d, 0.4d)), 0.9d), m_174);
 _ = J.Set(self, N.ga, ref S[736], J.M(J.A((-1d), 1d), N.map, ref S[730], J.F1((_33, e_197) => J.O(L14, e_197, J.M(am_179, N.mesh, ref S[731], m_174, g_173), (J.T(out Val t57, J.M(g_173, N.add, ref S[732], J.M(fist_180, N.clone, ref S[733]))) ? J.At(J.Get(g_173, N.children, ref S[734]), (J.Len(J.Get(g_173, N.children, ref S[735])) - 1d)) : t57), (Val)new Three.Vector3((J.N(e_197) * 6d), 2d, 2d)))));
 _ = J.Set(g_173, N.visible, ref S[737], false);
 _ = J.M(J.Get(self, N.props, ref S[738]), N.add, ref S[739], g_173);

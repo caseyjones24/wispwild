@@ -18,6 +18,8 @@ import { ui, WISP_INFO, VIEW_BTN, DPAD_UP } from './ui.js';
 import { Player } from './player.js';
 import { loadCast } from './cast.js';
 import { populate, Motes, Keeper, Gloomling, Gloomwing } from './entities.js';
+import { Fight } from './fight.js';
+import { placeFoes } from './foes.js';
 import { Spells, COOLDOWN, comboKey } from './spells.js';
 import { Quests, BLOSSOMS_PER_HEART } from './quests.js';
 import { Wonders } from './wonders.js';
@@ -271,7 +273,7 @@ const known = (id) => SOLO.includes(id) ? !!G.state.wonders?.[id] : !CINDER_ISLE
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 function freshState() { return { wisps: [], slot1: null, slot2: null, braziers: [0, 0, 0], springs: [0, 0, 0], chimes: [0, 0, 0], pyres: [0, 0, 0], heart: false, heart2: false, heart3: false, heart4: false, heart5: false, sparks: {}, sparkTier: 0, blossoms: {}, solved: {}, runBest: {}, wonders: {}, caches: {}, lighthouse: false, crown: false, motes: 0, motesTaken: {}, maxHp: 3, seen: {}, up: {}, checkpoint: 'home' }; }
 // test hook: step the game without rendering, with scripted input
-window.__sim = (n, inp = {}) => { for (let i = 0; i < n; i++) { Object.assign(input, { moveX: 0, moveY: 0, lookX: 0, lookY: 0 }, inp.axes || {}); for (const a of ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back', 'map', 'call', 'run']) { input.held[a] = !!(inp.held && inp.held.includes(a)); input.pressed[a] = i === 0 && !!(inp.press && inp.press.includes(a)); } update(1 / 60); } };
+window.__sim = (n, inp = {}) => { for (let i = 0; i < n; i++) { Object.assign(input, { moveX: 0, moveY: 0, lookX: 0, lookY: 0 }, inp.axes || {}); for (const a of ['jump', 'dodge', 'spell1', 'spell2', 'combo', 'swap1', 'swap2', 'pause', 'interact', 'up', 'down', 'confirm', 'back', 'map', 'call', 'run', 'swing', 'page1', 'page2']) { input.held[a] = !!(inp.held && inp.held.includes(a)); input.pressed[a] = i === 0 && !!(inp.press && inp.press.includes(a)); } update(1 / 60); } };
 let saveT = 0; function queueSave() { saveT = 1.5; }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G.state)); } catch (e) { /* storage may be off */ } }
 function load() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.wisps) Object.assign(G.state, s); } catch (e) { /* fresh start */ } }
@@ -295,8 +297,8 @@ function updateCamera(dt, snap = false) {
     }
     cam.pitch = Math.min(1.15, Math.max(-0.85, cam.pitch)); // below level the view turns up toward the sky
   }
-  const wantDist = G.cut ? 20 : G.ray?.riding ? 13 : (pl.gliding ? 10.5 : 8.0) + (G.camOut || 0); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
-  const tx = pl.pos.x, ty = pl.pos.y + 1.7, tz = pl.pos.z;
+  const wantDist = G.cut ? 20 : G.ray?.riding ? 13 : (pl.gliding ? 10.5 : 8.0) + (G.camOut || 0) + (G.missions?.active?.camOut || 0); cam.distNow += (wantDist - cam.distNow) * Math.min(1, dt * 2);
+  const tx = pl.pos.x, ty = pl.pos.y + 1.7 + (G.missions?.active?.camOut || 0) * 0.28, /* look up at something big */ tz = pl.pos.z;
   if (snap) cam.target.set(tx, ty, tz); else { const k = Math.min(1, dt * 12); cam.target.x += (tx - cam.target.x) * k; cam.target.z += (tz - cam.target.z) * k; cam.target.y += (ty - cam.target.y) * Math.min(1, dt * 7); }
   const cp = Math.cos(cam.pitch);
   // pull the camera in if a tree, rock or building sits between it and the player
@@ -348,7 +350,7 @@ const WISP_BLURB = {
   ember: ['Ember', `<span class="btn x">X</span> throws fire. It lights, and it burns.`, `Ember sets light to anything dry.`],
   gale: ['Gale', `Hold <span class="btn a">A</span> in the air to glide. Its spell is a gust of wind.`, `Hold <span class="btn a">A</span> in the air to glide. A gust in mid-air lifts you once. <span class="btn">RT</span> joins your two wisps into one bigger spell.`],
   tide: ['Tide', `Throws water. It runs uphill in the old flumes, grows seeds and puts out fire.`, `Water the brown seed pods and see what grows. Tide pairs with every other wisp: try Geyser, Frostpath and Bloom on <span class="btn">RT</span>.`],
-  terra: ['Terra', `Raises a pillar of stone under your feet, or under your foes.`, `Stand still and cast Terra to ride a pillar up. <span class="btn">LB</span> <span class="btn">RB</span> change which wisps are ready. Every pair makes a different <span class="btn">RT</span> spell.`],
+  terra: ['Terra', `Raises a pillar of stone under your feet, or under your foes.`, `Stand still and cast Terra to ride a pillar up. Left and right on the d-pad change which wisps are ready. Every pair makes a different <span class="btn">RT</span> spell.`],
 };
 function befriend(kind) {
   const s = G.state, w = G.wisps[kind]; if (s.wisps.includes(kind)) return;
@@ -381,7 +383,7 @@ function keeperLines() {
   if (s.heart && s.lighthouse) return [s.wick?.night ? ['The next piece is on Mistmere. Take the ferry stone, by the east dock.', 'There used to be a lake there, with slides that ran uphill. Orrin used to ride them on a tea tray. I\'ve never laughed so hard.'] : ['There\'s a piece up at Highwick, north of Emberfall. It\'s a farming village. They used to have a harvest dance.', 'Their balloon\'s been sitting in the stone circle on Emberfall for weeks, with nobody in it. You could take it home for them.', 'Or there\'s one on Mistmere, if you\'d rather get wet. The ferry stone goes there.']];
   if (s.heart) return [['Look at all that color! I\'d honestly forgotten that grass was green.']];
   if (!s.wisps.includes('gale')) return [['The bridge is that way. The piece is right at the top of the tall tower.', 'The stairs fell down years ago, but there\'s old hay all over the place. When it burns, the hot air will lift you right off your feet. That\'s how my laundry ended up on the lighthouse.']];
-  return [['I can see it from my window at night, up on that tower. It\'s been getting smaller.', 'Watch out for the gloomlings. They\'ll run over and stamp out any fire they can reach. If one jumps at you, dodge, and it\'ll fall flat on its face.']];
+  return [['I can see it from my window at night, up on that tower. It\'s been getting smaller.', 'Watch out for the gloomlings. They\'ll run over and stamp out any fire they can reach. Give them a whack with your staff, or jump on their heads. They hate that.']];
 }
 // ---------- home grows: Pip's workshop, where motes buy upgrades ----------
 const UPGRADES = [
@@ -714,7 +716,7 @@ function update(dt) {
     if (!s.crown && G.blossom && pl.pos.distanceTo(G.blossom.position) < 2.4) { s.crown = true; s.maxHp += 1; pl.maxHp = s.maxHp; pl.hp = s.maxHp; G.blossom.visible = false; sfx('wisp'); burst(G.blossom.position, { n: 70, color: 0xff9ec4, speed: 8, life: 1.2, size: 0.6 }); ui.banner('a secret in the sky', 'Heart Blossom', 'One more heart'); G.addMotes(15); save(); }
   }
   for (const k in G.wisps) G.wisps[k].update(dt, G);
-  G.motes.update(dt, G); for (const b of G.braziers) b.update(dt, G); for (const b of G.brambles) b.update(dt, G); for (const g of G.gloomlings) g.update(dt, G);
+  G.motes.update(dt, G); for (const b of G.braziers) b.update(dt, G); for (const b of G.brambles) b.update(dt, G); for (const g of G.gloomlings) g.update(dt, G); G.fight.update(dt);
   for (const b of G.springs) b.update(dt, G); for (const b of G.seeds) b.update(dt, G); for (const b of G.chimes) b.update(dt, G); for (const b of G.vents) b.update(dt, G); for (const b of G.pyres) b.update(dt, G); for (const b of G.lanterns) b.update(dt, G); for (const b of G.sparks) b.update(dt, G); G.heart4.update(dt, G); G.heart5.update(dt, G); G.heart3.update(dt, G);
   G.heart.update(dt, G); G.heart2.update(dt, G); G.keeper.update(dt, G); if (G.orrin) G.orrin.update(dt, G); else if (G.state.sunEnd && G.level === 'home') goHome(); G.quests.update(dt); G.missions.update(dt); G.wonders.update(dt); G.cinder.update(dt); G.cisles.update(dt); for (const m of G.extras) m.update(dt); G.voyage.update(dt); G.home.update(dt); updateRoads(dt); if (G.pip) G.pip.update(dt, G); G.spells.update(dt); updateWorld(dt, G.time, pl.pos);
   if (G.blossom) { G.blossom.rotation.y += dt; G.blossom.position.y = G.blossomY + Math.sin(G.time * 2) * 0.2; }
@@ -976,7 +978,7 @@ async function boot() {
   await step(0.62, 'Raising the isles…'); buildWorld(scene, assets, quality); await step(0.68, 'Waking the creatures…');
   G.player = new Player(mage); scene.add(G.player.root);
   G.motes = new Motes(scene); G.spells = new Spells(G);
-  populate(G, assets, rng(99)); await step(0.72, 'Lighting the lamps…');
+  G.fight = new Fight(G); populate(G, assets, rng(99)); placeFoes(G); await step(0.72, 'Lighting the lamps…');
   for (const k of ['blossoms', 'solved', 'runBest']) G.state[k] = G.state[k] || {}; // older saves
   G.quests = new Quests(G); G.allLamps.push(...G.quests.lights()); G.wonders = new Wonders(G); G.allLamps.push(...G.wonders.lights()); G.cinder = new Cinder(G); G.cisles = new CIsles(G); G.allLamps.push(...G.cisles.lights()); G.rime = new Rime(G); G.clock = new Clock(G); G.tide = new Tide(G); G.guardians = new Guardians(G); G.allLamps.push(...G.guardians.by.rime.bowls); G.keepsakes = new Keepsakes(G); G.bloom = new Bloom(G); G.moon = new Moon(G); G.allLamps.push(...G.moon.lights()); G.dune = new Dune(G); G.storm = new Storm(G); G.prism = new Prism(G); G.echo = new Echo(G); G.cap = new Cap(G); G.bub = new Bub(G); G.tee = new Tee(G); G.roll = new Roll(G); G.ring = new Ring(G); G.year = new Year(G); G.tind = new Tind(G); G.weir = new Weir(G); G.wool = new Wool(G); G.trun = new Trun(G); G.lode = new Lode(G); G.slip = new Slip(G); G.sway = new Sway(G); G.span = new Span(G); G.mum = new Mum(G); G.gliss = new Gliss(G); G.allLamps.push(...G.gliss.lights(), ...G.slip.lights(), ...G.sway.lights(), ...G.span.lights(), ...G.mum.lights(), ...G.lode.lights(), ...G.trun.lights(), ...G.wool.lights(), ...G.weir.lights(), ...G.tind.lights(), ...G.year.lights(), ...G.ring.lights(), ...G.roll.lights(), ...G.tee.lights(), ...G.dune.lights(), ...G.storm.lights(), ...G.prism.lights(), ...G.echo.lights(), ...G.cap.lights(), ...G.bub.lights()); G.sun = new Sun(G); G.allLamps.push(...G.sun.lights()); G.extras = [G.rime, G.clock, G.tide, G.bloom, G.moon, G.dune, G.storm, G.prism, G.echo, G.cap, G.bub, G.tee, G.roll, G.ring, G.year, G.tind, G.weir, G.wool, G.trun, G.lode, G.slip, G.sway, G.span, G.mum, G.gliss, G.guardians, G.keepsakes, G.sun]; G.voyage = new Voyage(G); G.backdrop = new Backdrop(G, scene, sky, sunDir); G.quests.restore(); G.wonders.restore(); G.cinder.restore(); G.cisles.restore(); for (const m of G.extras) m.restore(); G.voyage.restore(); for (const c of G.caches) if (G.state.caches[c.to]) { c.lid.rotation.x = -1.2; c.lid.position.z = -0.3; c.glow.visible = false; }
   await step(0.76, 'Setting out the villages…'); G.home = new Home(G);

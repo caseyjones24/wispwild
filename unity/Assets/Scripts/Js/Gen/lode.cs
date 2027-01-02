@@ -380,7 +380,7 @@ _ = J.Set(m_172, N.ram, ref S[365], true);
 return m_172;
 })));
 }
-Val beacon_48(double i_173, Val p_174) { Val b_175 = J.New((Val)M_entities.Brazier_53, ("lode" + J.S(i_173)), p_174, s_36);
+Val beacon_48(double i_173, Val p_174) { Val b_175 = J.New((Val)M_entities.Brazier_59, ("lode" + J.S(i_173)), p_174, s_36);
 _ = J.Set(J.Get(J.Get(b_175, N.obj, ref S[369]), N.userData, ref S[370]), N.level, ref S[371], "lode");
 _ = J.SetK(J.Get(self, N.lamps, ref S[373]), i_173, J.O(L17, i_173, p_174, b_175));
 return default(Val);
@@ -419,7 +419,7 @@ _ = J.M(J.Get(J.Get(J.Get(self, N.heart, ref S[415]), N.mat, ref S[416]), N.colo
 Val foes_49 = J.M(J.A(J.A((-12d), 2d, 0d), J.A(8d, (-14d), 0d), J.A(4d, 14d, 1d), J.A((-32d), 26d, 0d), J.A((-4d), (-30d), 1d), J.A(30d, 14d, 0d)), N.map, ref S[419], J.F1((_20, p20_0) => { Val x_187 = J.At(p20_0, 0d);
 Val z_188 = J.At(p20_0, 1d);
 Val k_189 = J.At(p20_0, 2d);
-Val g_190 = (J.T(k_189) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("lode"), J.N(x_187), J.N(z_188), 3d), s_36, "lode") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("lode"), J.N(x_187), J.N(z_188), 0d), s_36, "lode"));
+Val g_190 = (J.T(k_189) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("lode"), J.N(x_187), J.N(z_188), 3d), s_36, "lode") : J.New((Val)M_entities.Gloomling_79, M_world.P_148((Val)("lode"), J.N(x_187), J.N(z_188), 0d), s_36, "lode"));
 _ = J.Set(J.Get(J.Get(g_190, N.obj, ref S[422]), N.userData, ref S[423]), N.level, ref S[424], "lode");
 return g_190;
 }));
@@ -522,7 +522,7 @@ if (J.T(J.Get(o_211, N.bowl, ref S[653]))) { Val off_224 = (J.T(J.Get(J.Get(o_21
 Val bp_225 = J.M(J.M(pos_210, N.clone, ref S[660]), N.add, ref S[661], off_224);
 Val g0_226 = J.M(self, N.gy, ref S[662], J.X(bp_225, ref S[663]), J.Z(bp_225, ref S[664]), (J.Yn(pos_210, ref S[665]) + 2d));
 _ = J.Set(bp_225, N.y, ref S[669], ((J.Eq(g0_226, (Val)((-double.PositiveInfinity))) || (J.N(g0_226) < (J.Yn(pos_210, ref S[667]) - 8d))) ? J.Y(pos_210, ref S[668]) : g0_226));
-Val b_227 = J.New((Val)M_entities.Brazier_53, ("lodebowl-" + J.S(key_209)), bp_225, J.Get(J.Get(self, N.G, ref S[670]), N.scene, ref S[671]));
+Val b_227 = J.New((Val)M_entities.Brazier_59, ("lodebowl-" + J.S(key_209)), bp_225, J.Get(J.Get(self, N.G, ref S[670]), N.scene, ref S[671]));
 _ = J.Set(J.Get(J.Get(b_227, N.obj, ref S[674]), N.userData, ref S[675]), N.level, ref S[676], "lode");
 _ = J.M(J.Get(J.Get(b_227, N.obj, ref S[677]), N.scale, ref S[678]), N.setScalar, ref S[679], 0.6d);
 _ = J.M(J.M(J.Get(b_227, N.top, ref S[680]), N.copy, ref S[681], bp_225), N.setY, ref S[682], (J.Yn(bp_225, ref S[683]) + 1.3d));

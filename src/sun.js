@@ -72,6 +72,7 @@ class Gloam extends Guardian {
     if (this.hp <= 8) { const k = this.sun.lamps.findIndex((l, i) => !this.sun.dark[i]); if (k >= 0) { this.sun.dark[k] = true; this.sun.lampLook(k); G.ui.hint('The Gloam has drained one of the lamps. Light it again with some fire.', 5); } }
     if (this.hp <= 4) for (let k = 0; k < 2; k++) { const a = Math.random() * 6.28, g = new Gloomling(P('sun', Math.cos(a) * 10, Math.sin(a) * 10), G.scene, 'sun'); g.obj.userData.level = 'sun'; G.gloomlings.push(g); }
   }
+  struck(n, at) { if (this.awake) { if (this.open > 0) this.hurt(n, at); else this.clang(at, n); } }
   hitBy(pos, r = 0) { if (!this.awake) return false; if (pos.distanceTo(this.pos) > 3.4 + r) return false; if (this.open > 0) this.hurt(1, pos); else this.clang(pos); return true; }
   defeat() { const G = this.G; this.state = 'sleep'; this.clear(); this.obj.visible = false; G.state.sun.done = 1; for (const g of G.gloomlings) if (g.isle === 'sun' && !g.dead) g.die?.(G); this.sun.rekindle(); }
 }

@@ -24,7 +24,7 @@ const v = new THREE.Vector3(), orbGeo = new THREE.SphereGeometry(0.5, 12, 9), ri
 const SENT = [0xff9a40, 0x6ac0ff, 0xdff8ff, 0xc89aff, 0xffd98a]; // Emberfall, Mistmere, Galecrest, Duskmoor, home
 export class Hush extends Gloomling {
   constructor(G) {
-    const pos = P('arena', 0, 0); super(pos, G.scene, 'hush'); this.G = G; this.scene = G.scene; this.base = pos.clone(); this.boss = true; this.fearless = true; this.maxHp = this.hp = 8; this.state = 'sleep'; this.phase = 0; this.hits = 0; this.mode = 'stalk'; this.mt = 2; this.orbT = 2; this.ringT = 5; this.addT = 6; this.orbs = []; this.rings = []; this.size = 1; this.sq = 1; this.safeT = 0; this.pos.y += 7; this.ice.scale.setScalar(3.6); this.ice.position.y = 0;
+    const pos = P('arena', 0, 0); super(pos, G.scene, 'hush'); this.G = G; this.scene = G.scene; this.base = pos.clone(); this.boss = true; this.fearless = true; this.girth = 2.6; this.maxHp = this.hp = 8; this.state = 'sleep'; this.phase = 0; this.hits = 0; this.mode = 'stalk'; this.mt = 2; this.orbT = 2; this.ringT = 5; this.addT = 6; this.orbs = []; this.rings = []; this.size = 1; this.sq = 1; this.safeT = 0; this.pos.y += 7; this.ice.scale.setScalar(3.6); this.ice.position.y = 0;
     this.stacks = [0.5, 2.6, 4.7].map((a) => { const q = G.hot.stack(P('arena', Math.cos(a) * 9.5, Math.sin(a) * 9.5), 'l', 27, true); q.lv = 'hush'; q.pf = G.platforms[G.platforms.length - 1]; return q; });
     const mat = patchLit(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), h = P('hush', 0, 0), ring = (n, r, a0, a1, y0, y1, c) => Array.from({ length: n }, (_, i) => { const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180; return makeBell(G.scene, mat, new THREE.Vector3(c.x + Math.cos(a) * r, y0 + (y1 - y0) * i / (n - 1), c.z + Math.sin(a) * r), i, '', 0); });
     this.climb = { bells: ring(7, 35, 196, 330, h.y + 9, this.base.y + 7, h), great: null };
@@ -60,7 +60,8 @@ export class Hush extends Gloomling {
   freeze(G) { if (this.wary > 0 || this.phase !== 1 || this.state !== 'fight' || this.frozen > 0) return; this.frozen = 5; this.soak = 0; this.ice.visible = true; sfx('ice'); G.shake(0.3); burst(this.pos, { n: 60, color: 0xdff6ff, speed: 9, life: 0.8, size: 0.6 }); }
   damage(n, from, G) {
     if (this.dead || this.state !== 'fight') return false; if (this.phase === 1 && this.frozen > 0) { this.frozen = 0; this.ice.visible = false; burst(this.pos, { n: 90, color: 0xdff6ff, speed: 14, life: 1, size: 0.7 }); sfx('ice'); this.hurtIt(); return true; }
-    if (this.hitT <= 0) { this.hitT = 0.12; sfx('clang'); burst(v.copy(this.pos), { n: 8, color: 0x9a86d0, speed: 5, life: 0.3, size: 0.35 }); if (this.phase === 0) G.hintOnce('hush-up', 'It isn\'t paying you any attention. You\'ll need to get above it.', 5); } return false;
+    if (this.phase < 3 && this.hitT <= 0.1) { this.chips = (this.chips || 0) + n; if (this.chips >= 16) { this.chips = 0; this.hurtIt(); return true; } }
+    if (this.hitT <= 0) { this.hitT = 0.12; sfx('hit', 0.7); burst(v.copy(this.pos), { n: 8, color: 0x9a86d0, speed: 5, life: 0.3, size: 0.35 }); if (this.phase === 0) G.hintOnce('hush-up', 'It isn\'t paying you any attention. You\'ll need to get above it.', 5); } return false;
   }
   hurtIt() { // a blow that counts
     const G = this.G; this.hits++; this.hp--; this.hitT = 0.5; sfx('hit'); sfx('heart'); G.hitStop(0.12); G.slowMo(0.25); G.shake(0.6); rumble(1, 0.8, 350); burst(this.pos, { n: 70, color: 0xffd27a, speed: 13, life: 1, size: 0.7 });
@@ -117,7 +118,8 @@ export class Hush extends Gloomling {
     const G = this.G, pl = G.player, b = this.base;
     for (let i = this.orbs.length - 1; i >= 0; i--) {
       const o = this.orbs[i]; o.life -= dt; o.pos.addScaledVector(o.vel, dt); o.mesh.position.copy(o.pos); if (Math.random() < dt * 30) spawn(o.pos, { x: 0, y: 0.5, z: 0 }, { color: 0x8a5cf0, life: 0.4, size: 0.4 });
-      const hitP = !G.peace && o.pos.distanceTo(v.set(pl.pos.x, pl.pos.y + 1, pl.pos.z)) < 1.35; if (hitP) pl.hurt(o.pos, G);
+      if (o.back && o.pos.distanceTo(this.pos) < 3.8) { this.hitT = 0; this.damage(5, o.pos, G); this.scene.remove(o.mesh); this.orbs.splice(i, 1); if (this.falling || this.dead) return; continue; } // its own shot, sent back with the staff
+      const hitP = !G.peace && !o.back && o.pos.distanceTo(v.set(pl.pos.x, pl.pos.y + 1, pl.pos.z)) < 1.35; if (hitP) pl.hurt(o.pos, G);
       const blocked = G.platforms.some((c) => c.solid && c.base !== undefined && o.pos.y < c.top + 0.3 && o.pos.y > c.base - 0.5 && (o.pos.x - c.x) ** 2 + (o.pos.z - c.z) ** 2 < (c.r + 0.3) ** 2);
       if (hitP || blocked || o.life <= 0 || o.pos.y < groundAt(o.pos.x, o.pos.z, o.pos.y + 2) + 0.2) { burst(o.pos, { n: 14, color: 0x8a5cf0, speed: 5, life: 0.5, size: 0.45 }); this.scene.remove(o.mesh); this.orbs.splice(i, 1); }
     }

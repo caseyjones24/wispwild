@@ -52,8 +52,8 @@ public static Val SPELL_SEA_30;
 public static Val ORDER_31;
 public static readonly Cls Year_33 = new Cls("Year");
 public static Val v3c_34;
-static Arr kept353;
-static Arr kept354;
+static Arr kept362;
+static Arr kept363;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; WAVE_V_23 = default(double); WIND_24 = default(double); FEAT_T_25 = default(double); BOUNCE_26 = default(double); v3_27 = default(Val); v4_28 = default(Val); SEA_29 = default(Val); SPELL_SEA_30 = default(Val); ORDER_31 = default(Val); v3c_34 = default(Val); }
@@ -275,8 +275,8 @@ Val r_104 = J.At(p9_0, 1d);
 Val h_105 = J.At(p9_0, 2d);
 return J.M(self, N.flower, ref S[271], J.C(snap_43, M_world.P_148((Val)("year"), (wx_101 + (Lib.Cos(J.N(a_103)) * J.N(r_104))), (wz_102 + (Lib.Sin(J.N(a_103)) * J.N(r_104))), 0d)), h_105); }));
 }
-{ Arr t8 = (kept353 ??= J.It(J.A((-14d), 8d))); for (int it8 = 0; it8 < t8.n; it8++) { Val x_106 = t8.a[it8];
-{ { Arr t9 = (kept354 ??= J.It(J.A((-2.4d), 0d, 2.4d))); for (int it9 = 0; it9 < t9.n; it9++) { Val dz_107 = t9.a[it9];
+{ Arr t8 = (kept362 ??= J.It(J.A((-14d), 8d))); for (int it8 = 0; it8 < t8.n; it8++) { Val x_106 = t8.a[it8];
+{ { Arr t9 = (kept363 ??= J.It(J.A((-2.4d), 0d, 2.4d))); for (int it9 = 0; it9 < t9.n; it9++) { Val dz_107 = t9.a[it9];
 { _ = J.M(self, N.lily, ref S[272], W_45(J.Add(x_106, (Val)((J.N(dz_107) * 0.3d))), J.Add(J.Z(M_world.YR_88, ref S[273]), dz_107), J.Add(J.Get(M_world.YR_88, N.water, ref S[274]), (Val)(0.12d))));
 } } }
 } } }
@@ -344,7 +344,7 @@ _ = J.M(self, N.tree, ref S[375], J.C(snap_43, M_world.P_148((Val)("year"), lx_1
 Val foes_48 = J.M(J.A(J.A(14d, 30d, 0d), J.A((-10d), 12d, 0d), J.A((-20d), (-22d), 1d), J.A(16d, (-22d), 0d), J.A((-26d), 26d, 0d), J.A(20d, 2d, 1d)), N.map, ref S[376], J.F1((_11, p11_0) => { Val x_132 = J.At(p11_0, 0d);
 Val z_133 = J.At(p11_0, 1d);
 Val k_134 = J.At(p11_0, 2d);
-Val g_135 = (J.T(k_134) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 3d), s_38, "year") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 0d), s_38, "year"));
+Val g_135 = (J.T(k_134) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 3d), s_38, "year") : J.New((Val)M_entities.Gloomling_79, M_world.P_148((Val)("year"), J.N(x_132), J.N(z_133), 0d), s_38, "year"));
 _ = J.Set(J.Get(J.Get(g_135, N.obj, ref S[379]), N.userData, ref S[380]), N.level, ref S[381], "year");
 return g_135;
 }));
@@ -382,7 +382,7 @@ _ = J.M(M_world.colliders_155, N.push, ref S[422], J.O(L11, J.X(base_136, ref S[
 _ = J.M(J.Get(self, N.stones, ref S[426]), N.push, ref S[427], J.O(L16, i_140, J.M(base_136, N.clone, ref S[428]), J.M(J.M(base_136, N.clone, ref S[429]), N.setY, ref S[430], (J.Yn(base_136, ref S[431]) + 1.8d)), (Val)new Three.Vector3(Lib.Sin(J.N(yaw_137)), 0d, Lib.Cos(J.N(yaw_137))), !!J.T(J.Get(o_138, N.wind, ref S[432])), g_139, glyphs_143, gem_144));
 return default(Val);
 }
-public static Val Year_33_lamp(Val self, Val i_150, Val pos_151, Val how_152) { Val b_153 = J.New((Val)M_entities.Brazier_53, ("year" + J.S(i_150)), pos_151, J.Get(J.Get(self, N.G, ref S[433]), N.scene, ref S[434]));
+public static Val Year_33_lamp(Val self, Val i_150, Val pos_151, Val how_152) { Val b_153 = J.New((Val)M_entities.Brazier_59, ("year" + J.S(i_150)), pos_151, J.Get(J.Get(self, N.G, ref S[433]), N.scene, ref S[434]));
 _ = J.Set(J.Get(J.Get(b_153, N.obj, ref S[437]), N.userData, ref S[438]), N.level, ref S[439], "year");
 _ = J.SetK(J.Get(self, N.lamps, ref S[442]), i_150, J.O(L17, i_150, J.M(pos_151, N.clone, ref S[441]), how_152, b_153));
 return default(Val);

@@ -28,7 +28,7 @@ export const CHARMS = {
   tumble: { guard: 'roll', name: 'Tumble Charm', from: 'the Rumbleback', desc: 'Your dodge bowls gloomlings over', color: '#d8a070' },
   anvil: { guard: 'tee', name: 'Anvil Charm', from: 'the Anvil Toad', desc: 'Your ground pound shakes the ground twice as wide', color: '#e8c060' },
   maw: { guard: 'bub', name: 'Maw Charm', from: 'the Brine Maw', desc: 'Cast Tide in the air for a bubble hop, once a jump', color: '#9ae8ff' },
-  spore: { guard: 'cap', name: 'Spore Charm', from: 'the Sporeking', desc: 'Land on a foe\'s head to stomp it and bounce high', color: '#d8a0ff' },
+  spore: { guard: 'cap', name: 'Spore Charm', from: 'the Sporeking', desc: 'Jumping on heads hits twice as hard and bounces you higher', color: '#d8a0ff' },
   choir: { guard: 'echo', name: 'Choir Charm', from: 'the Hollow Choir', desc: 'Every fourth spell you cast echoes a moment later', color: '#9af0d8' },
   prismc: { guard: 'prism', name: 'Prism Charm', from: 'the Prism Golem', desc: 'A spell cast right after a different one is ready again sooner', color: '#e0c8ff' },
   scarab: { guard: 'dune', name: 'Scarab Charm', from: 'the Sandwyrm', desc: 'You run faster, and quicksand barely slows you', color: '#ffc060' },

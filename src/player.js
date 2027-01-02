@@ -67,12 +67,13 @@ export class Player {
     this.mixer.update(dt); this.look?.update(dt, G);
   }
   touchWall(nx, nz, r) { if (!this.grounded && r > 0.35 && this.vel.y < 6) { this.wallN = { x: nx, z: nz }; this.wallT = 0.2; this.longJ = false; } } // something you can kick off
-  poundLand(G, gy) { // the shockwave: throws foes (and flips shelled ones), and anything listening for a heavy landing hears it
+  poundLand(G, gy) { // the shockwave: throws foes (and breaks shells), and anything listening for a heavy landing hears it
     const p = this.pos, R = POUND_R * (G.charms?.on('anvil') ? 2 : 1); this.pound = 0; this.landT = 0.25; this.dodgeCd = 0.3; sfx('land'); sfx('dodge'); rumble(0.8, 0.5, 140); G.shake(0.4); // the Anvil Charm: twice as wide
     burst(v3.set(p.x, gy + 0.1, p.z), { n: 26, color: 0xf3ead0, speed: 7, life: 0.5, size: 0.45, flat: true });
     if (G.kilnMitts) { G.spells.fireAt(v3.set(p.x, gy + 0.6, p.z), 2.6, 1); burst(v3.set(p.x, gy + 0.2, p.z), { n: 30, color: 0xff7a2a, speed: 6, life: 0.6, size: 0.6, flat: true }); } /* the Kiln Mitts: the ground round you catches */
     if (G.charms?.on('lodec')) for (const g of G.gloomlings) { if (g.dead) continue; const dx = p.x - g.pos.x, dz = p.z - g.pos.z, d = Math.hypot(dx, dz); if (d < 10 && d > R * 0.6 && Math.abs(g.pos.y - gy) < 3) { const k = (d - R * 0.5) / d; burst(v3.set(g.pos.x, g.pos.y + 0.8, g.pos.z), { n: 8, color: 0x9ac8ff, speed: 3, life: 0.4, size: 0.35 }); g.pos.x += dx * k; g.pos.z += dz * k; } } // the Lode Charm: drawn in first
-    for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < R && Math.abs(g.pos.y - gy) < 2.5) { if ('flipped' in g) g.thrown = true; g.damage(1, p, G, 10, true); }
+    for (const g of G.gloomlings) if (!g.dead && Math.hypot(g.pos.x - p.x, g.pos.z - p.z) < R && Math.abs(g.pos.y - gy) < 2.5) { g.damage(2, p, G, 10, true); }
+    { const b = G.fight?.boss; if (b && Math.hypot(b.centre().x - p.x, b.centre().z - p.z) < R + b.wide * 0.6 && !b.open) b.struck(2, v3t.copy(b.centre())); }
     if (G.charms?.on('floe')) for (const g of G.gloomlings) { if (g.dead || g.boss) continue; if (Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < R * 1.8 && Math.abs(g.pos.y - gy) < 3) g.freeze(G); } /* the Floe Charm: whatever the blast left standing freezes */
     for (const m of [G.quests, G.home, G.missions, ...(G.extras || [])]) m?.pound?.(p, R);
   }
@@ -111,7 +112,7 @@ export class Player {
 
     // --- horizontal movement ---
     if (this.flingV > 0) this.flingV = this.grounded ? 0 : Math.max(0, this.flingV - dt * 0.6); // a liana's let-go keeps its speed for a while
-    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (G.glimRun || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) * (1 + (G.blades ? Math.min(1, Math.max(0, (this.sprintT || 0) - 1) / 1.5) * 0.25 : 0)) : this.sprint ? 1.2 : 1)) * (this.swimming ? 0.8 : this.wading ? 0.6 : 1) * (G.sandMul || 1) * (G.slowMul || 1);
+    const maxSp0 = this.longJ ? LONG_V * (G.longMul || 1) : (this.gliding ? GLIDE_SPEED * (G.glideSpeedMul || 1) : RUN * (G.runMul || 1) * (G.glimRun || 1) * (this.sprint && this.grounded ? SPRINT * (G.sprintMul || 1) * (1 + (G.blades ? Math.min(1, Math.max(0, (this.sprintT || 0) - 1) / 1.5) * 0.25 : 0)) : this.sprint ? 1.2 : 1)) * (this.swimming ? 0.8 : this.wading ? 0.6 : 1) * (G.sandMul || 1) * (G.slowMul || 1) * (G.fight?.busy && this.grounded ? 0.28 : 1);
     const maxSp = this.flingV > 0 && !this.grounded ? Math.max(maxSp0, this.flingV) : maxSp0;
     if (this.cannonT > 0 && !this.grounded) this.cannonT -= dt; // a catapult throw flies true: no steering until you land
     if (this.dodgeT <= 0 && !this.pound && !(this.cannonT > 0 && !this.grounded)) {
@@ -119,8 +120,10 @@ export class Player {
       const tx = wx * mag * maxSp, tz = wz * mag * maxSp;
       const ddx = tx - v.x, ddz = tz - v.z, dl = Math.hypot(ddx, ddz), stepA = (mag > 0.01 || this.grounded ? acc : this.flingV > 0 ? 1.5 : 6) * dt;
       if (dl <= stepA) { v.x = tx; v.z = tz; } else { v.x += ddx / dl * stepA; v.z += ddz / dl * stepA; }
-      if (mag > 0.05) { let d = Math.atan2(wx, wz) - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * (this.grounded ? 16 : 9)); }
+      if (mag > 0.05 && !G.fight?.busy) { let d = Math.atan2(wx, wz) - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, dt * (this.grounded ? 16 : 9)); }
     }
+
+    G.fight?.step(dt, this, input);
 
     // --- jump ---
     if (!this.frozen && input.pressed.jump) this.jumpBuf = 0.13;
@@ -164,6 +167,8 @@ export class Player {
 
     // --- integrate ---
     p.x += v.x * dt; p.z += v.z * dt; p.y += v.y * dt;
+
+    G.fight?.stomp(this);
 
     // --- obstacles ---
     for (const c of colliders) {

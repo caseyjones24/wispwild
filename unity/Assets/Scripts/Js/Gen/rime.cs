@@ -183,7 +183,7 @@ Val b_82 = M_world.P_148((Val)("rime"), 20d, (-46d), 0d);
 _ = J.Set(self, N.field, ref S[148], J.O(L10, J.X(a_81, ref S[144]), J.X(b_82, ref S[145]), J.Z(b_82, ref S[146]), J.Z(a_81, ref S[147])));
 }
 Val mk_56(Val lx_83, Val lz_84, double sc_85, Val id_86) { Val p_87 = M_world.P_148((Val)("rime"), J.N(lx_83), J.N(lz_84), 0d);
-Val b_88 = J.New((Val)M_entities.Brazier_53, id_86, p_87, s_46);
+Val b_88 = J.New((Val)M_entities.Brazier_59, id_86, p_87, s_46);
 _ = J.M(J.Get(J.Get(b_88, N.obj, ref S[149]), N.scale, ref S[150]), N.setScalar, ref S[151], sc_85);
 _ = J.Set(J.Get(b_88, N.top, ref S[154]), N.y, ref S[155], (J.Yn(p_87, ref S[153]) + (2.6d * sc_85)));
 _ = J.Set(J.Get(J.Get(b_88, N.obj, ref S[158]), N.userData, ref S[159]), N.level, ref S[160], "rime");
@@ -201,7 +201,7 @@ _ = J.Set(self, N.fires, ref S[194], J.M(FIRES_30, N.map, ref S[168], J.F2((_7, 
 Val lz_94 = J.At(p7_0, 1d);
 Val b_96 = default(Val);
 if (J.Eq(i_95, (Val)(1d))) { Val w_97 = J.At(J.Get(self, N.walls, ref S[169]), 0d);
-_ = (b_96 = J.New((Val)M_entities.Brazier_53, i_95, (Val)new Three.Vector3(J.X(w_97, ref S[170]), J.Get(w_97, N.top, ref S[171]), J.Z(w_97, ref S[172])), s_46));
+_ = (b_96 = J.New((Val)M_entities.Brazier_59, i_95, (Val)new Three.Vector3(J.X(w_97, ref S[170]), J.Get(w_97, N.top, ref S[171]), J.Z(w_97, ref S[172])), s_46));
 _ = J.M(J.Get(J.Get(b_96, N.obj, ref S[173]), N.scale, ref S[174]), N.setScalar, ref S[175], 1.5d);
 _ = J.Set(J.Get(b_96, N.top, ref S[178]), N.y, ref S[179], J.Add(J.Get(w_97, N.top, ref S[177]), (Val)(3.9d)));
 _ = J.Set(J.Get(J.Get(b_96, N.obj, ref S[182]), N.userData, ref S[183]), N.level, ref S[184], "rime");

@@ -44,7 +44,7 @@ export const LAKE_ISLE = 'craft';
 // ---------- cinderlings ----------
 const cBody = sootGeo(0.72, [[1.4, 0.12, 0.7, 0.55], [3.7, 0.7, 0.45, 0.45], [5.6, 0.7, 0.5, 0.45], [0.4, 0.75, 0.35, 0.4]]), cEyes = [sulkEye(0.15, -1), sulkEye(0.15, 1)];
 class Cinderling extends Gloomling {
-  constructor(pos, scene, isle) { super(pos, scene, isle); this.fearless = true; this.hp = 3; this.speed = 4.3; this.reward = 4; this.lastSoak = 0; }
+  constructor(pos, scene, isle) { super(pos, scene, isle); this.fearless = this.fireproof = this.wetHurts = true; this.hp = 3; this.speed = 4.3; this.reward = 4; this.lastSoak = 0; }
   build(g) {
     this.body = new THREE.Mesh(cBody, gloomMat({ color: 0x5a2010, emissive: 0xc83408, emissiveIntensity: 0.9, rim: 0xffa030 })); this.body.castShadow = true; this.body.position.y = 0.75; g.add(this.body);
     const em = new THREE.MeshBasicMaterial({ color: new THREE.Color(2, 1.7, 0.8) }); for (const sx of [-1, 1]) { const e = new THREE.Mesh(cEyes[sx < 0 ? 0 : 1], em); e.position.set(sx * 0.27, 0.92, 0.64); e.rotation.y = sx * 0.38; g.add(e); }

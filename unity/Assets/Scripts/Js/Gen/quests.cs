@@ -156,7 +156,7 @@ Val c_38 = (Val)new Three.Mesh((Val)new Three.SphereGeometry(0.2d, 8d, 6d), core
 _ = J.Set(J.Get(c_38, N.position, ref S[19]), N.y, ref S[20], 0.08d);
 _ = J.M(g_35, N.add, ref S[21], c_38);
 _ = J.M(g_35, N.add, ref S[22], M_fx.glowSprite_24((Val)(16743088d), 4.5d, 0.75d));
-_ = J.Set(self, N.beam, ref S[23], M_entities.beacon_35(16752324d));
+_ = J.Set(self, N.beam, ref S[23], M_entities.beacon_41(16752324d));
 _ = J.Set(J.Get(J.Get(self, N.beam, ref S[26]), N.material, ref S[27]), N.opacity, ref S[28], 0.16d);
 _ = J.M(g_35, N.add, ref S[29], J.Get(self, N.beam, ref S[30]));
 _ = J.M(scene_34, N.add, ref S[31], g_35);
@@ -497,7 +497,7 @@ double d_134 = Lib.Hypot((J.Xn(pl_133, ref S[551]) - J.Xn(J.Get(self, N.pos, ref
 _ = J.Set(self, N.kids, ref S[560], J.M(J.Get(self, N.kids, ref S[557]), N.filter, ref S[558], J.F1((_28, k_135) => (Val)(!J.T(J.Get(k_135, N.dead, ref S[559]))))));
 if (((((((d_134 < 18d) && (Math.Abs((J.Yn(pl_133, ref S[564]) - J.Yn(J.Get(self, N.pos, ref S[565]), ref S[566]))) < 12d)) && (J.Len(J.Get(self, N.kids, ref S[568])) < 3d)) && !J.T(J.M(G_131, N.awakeAt, ref S[569], J.X(J.Get(self, N.pos, ref S[570]), ref S[571]), J.Z(J.Get(self, N.pos, ref S[572]), ref S[573])))) && !J.T(J.M(G_131, N.inLight, ref S[574], J.X(pl_133, ref S[575]), J.Z(pl_133, ref S[576])))) && (J.Set(self, N.spawnT, ref S[580], (J.Gn(self, N.spawnT, ref S[579]) - J.N(dt_130))) <= 0d))) { _ = J.Set(self, N.spawnT, ref S[581], 6.5d);
 double a_136 = (Lib.Random() * 6.283d);
-Val g_137 = J.New((Val)M_entities.Gloomling_73, (Val)new Three.Vector3((J.Xn(J.Get(self, N.pos, ref S[582]), ref S[583]) + (Lib.Cos(a_136) * 2.6d)), J.Y(J.Get(self, N.pos, ref S[584]), ref S[585]), (J.Zn(J.Get(self, N.pos, ref S[586]), ref S[587]) + (Lib.Sin(a_136) * 2.6d))), J.Get(G_131, N.scene, ref S[588]), J.Get(self, N.isle, ref S[589]));
+Val g_137 = J.New((Val)M_entities.Gloomling_79, (Val)new Three.Vector3((J.Xn(J.Get(self, N.pos, ref S[582]), ref S[583]) + (Lib.Cos(a_136) * 2.6d)), J.Y(J.Get(self, N.pos, ref S[584]), ref S[585]), (J.Zn(J.Get(self, N.pos, ref S[586]), ref S[587]) + (Lib.Sin(a_136) * 2.6d))), J.Get(G_131, N.scene, ref S[588]), J.Get(self, N.isle, ref S[589]));
 _ = J.Set(g_137, N.reward, ref S[590], 1d);
 _ = J.Set(g_137, N.add, ref S[591], true);
 _ = J.M(J.Get(g_137, N.vel, ref S[592]), N.set, ref S[593], (Lib.Cos(a_136) * 3d), 7d, (Lib.Sin(a_136) * 3d));

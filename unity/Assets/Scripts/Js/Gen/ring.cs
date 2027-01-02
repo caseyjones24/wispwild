@@ -234,7 +234,7 @@ _ = J.M(g_86, N.add, ref S[175], b_92);
 Val foes_42 = J.M(J.A(J.A(16d, 16d, 0d), J.A((-14d), 8d, 0d), J.A(14d, (-18d), 1d), J.A((-32d), (-4d), 0d), J.A(26d, (-24d), 1d), J.A(10d, 6d, 0d)), N.map, ref S[176], J.F1((_10, p10_0) => { Val x_93 = J.At(p10_0, 0d);
 Val z_94 = J.At(p10_0, 1d);
 Val k_95 = J.At(p10_0, 2d);
-Val g_96 = (J.T(k_95) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("ring"), J.N(x_93), J.N(z_94), 3d), s_34, "ring") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("ring"), J.N(x_93), J.N(z_94), 0d), s_34, "ring"));
+Val g_96 = (J.T(k_95) ? J.New((Val)M_entities.Gloomwing_85, M_world.P_148((Val)("ring"), J.N(x_93), J.N(z_94), 3d), s_34, "ring") : J.New((Val)M_entities.Gloomling_79, M_world.P_148((Val)("ring"), J.N(x_93), J.N(z_94), 0d), s_34, "ring"));
 _ = J.Set(J.Get(J.Get(g_96, N.obj, ref S[179]), N.userData, ref S[180]), N.level, ref S[181], "ring");
 return g_96;
 }));
@@ -403,7 +403,7 @@ Val ct_160 = J.O(L14, J.M(c_152, N.clone, ref S[448]), r_153, J.Add(J.Y(c_152, r
 _ = J.M(J.Get(self, N.courts, ref S[451]), N.push, ref S[452], ct_160);
 return ct_160;
 }
-public static Val Ring_28_lamp(Val self, Val i_168, Val pos_169, Val how_170) { Val b_171 = J.New((Val)M_entities.Brazier_53, ("ring" + J.S(i_168)), pos_169, J.Get(J.Get(self, N.G, ref S[453]), N.scene, ref S[454]));
+public static Val Ring_28_lamp(Val self, Val i_168, Val pos_169, Val how_170) { Val b_171 = J.New((Val)M_entities.Brazier_59, ("ring" + J.S(i_168)), pos_169, J.Get(J.Get(self, N.G, ref S[453]), N.scene, ref S[454]));
 _ = J.Set(J.Get(J.Get(b_171, N.obj, ref S[457]), N.userData, ref S[458]), N.level, ref S[459], "ring");
 _ = J.SetK(J.Get(self, N.lamps, ref S[462]), i_168, J.O(L15, i_168, J.M(pos_169, N.clone, ref S[461]), how_170, b_171));
 return default(Val);

@@ -141,9 +141,9 @@ Val dive_45 = (J.T(out Val t13, (Val)(ok_42)) ? (J.T(out Val t14, J.Get(J.Get(in
 _ = J.Set(self, N.dive, ref S[153], (J.T(dive_45) ? 1d : 0d));
 double k_46 = Lib.Min(1d, (J.N(dt_37) * 5d));
 double sp_47 = (J.T(dive_45) ? 11d : 15d);
-_ = J.Set(self, N.vx, ref S[156], (J.Gn(self, N.vx, ref S[154]) + (((ax_43 * sp_47) - J.Gn(self, N.vx, ref S[155])) * k_46)));
+_ = J.Set(self, N.vx, ref S[156], J.Add(J.Get(self, N.vx, ref S[154]), (Val)((((ax_43 * sp_47) - J.N(J.Get(self, N.vx, ref S[155]))) * k_46))));
 _ = J.Set(self, N.vz, ref S[159], (J.Gn(self, N.vz, ref S[157]) + (((az_44 * sp_47) - J.Gn(self, N.vz, ref S[158])) * k_46)));
-_ = J.Set(self, N.x, ref S[162], (J.Xn(self, ref S[160]) + (J.Gn(self, N.vx, ref S[161]) * J.N(dt_37))));
+_ = J.Set(self, N.x, ref S[162], (J.Xn(self, ref S[160]) + (J.N(J.Get(self, N.vx, ref S[161])) * J.N(dt_37))));
 _ = J.Set(self, N.z, ref S[165], (J.Zn(self, ref S[163]) + (J.Gn(self, N.vz, ref S[164]) * J.N(dt_37))));
 double r_48 = Lib.Hypot(J.Xn(self, ref S[166]), J.Zn(self, ref S[167]));
 if ((r_48 > R_8)) { _ = J.Set(self, N.x, ref S[169], (J.Xn(self, ref S[168]) * (R_8 / r_48)));
@@ -158,7 +158,7 @@ _ = J.Set(self, N.fz, ref S[184], ((Lib.Cos(((J.N(J.Get(self, N.t, ref S[182])) 
 _ = J.M(J.Get(self, N.foe, ref S[185]), N.set, ref S[186], (J.Xn(J.Get(self, N.at, ref S[187]), ref S[188]) + J.Gn(self, N.fx, ref S[189])), ((J.Yn(J.Get(self, N.at, ref S[190]), ref S[191]) - 2d) - J.N(J.Get(self, N.gap, ref S[192]))), (J.Zn(J.Get(self, N.at, ref S[193]), ref S[194]) + J.Gn(self, N.fz, ref S[195])));
 _ = J.M(o_41, N.foe, ref S[196], J.Get(self, N.foe, ref S[197]), J.Get(self, N.t, ref S[198]), dt_37);
 if ((J.Set(self, N.throwT, ref S[202], (J.Gn(self, N.throwT, ref S[201]) - J.N(dt_37))) <= 0d)) { _ = J.Set(self, N.throwT, ref S[205], ((J.T(out double t15, J.Gn(o_41, N.throwT, ref S[203])) ? t15 : 1.15d) - (J.N(J.Get(self, N.n, ref S[204])) * 0.18d)));
-_ = J.M(self, N.add, ref S[206], "lump", clamp_9(((J.Xn(self, ref S[207]) + (J.Gn(self, N.vx, ref S[208]) * 0.5d)) + ((Lib.Random() - 0.5d) * 7d)), (-R_8), R_8), clamp_9(((J.Zn(self, ref S[209]) + (J.Gn(self, N.vz, ref S[210]) * 0.5d)) + ((Lib.Random() - 0.5d) * 7d)), (-R_8), R_8), (-52d));
+_ = J.M(self, N.add, ref S[206], "lump", clamp_9(((J.Xn(self, ref S[207]) + (J.N(J.Get(self, N.vx, ref S[208])) * 0.5d)) + ((Lib.Random() - 0.5d) * 7d)), (-R_8), R_8), clamp_9(((J.Zn(self, ref S[209]) + (J.Gn(self, N.vz, ref S[210]) * 0.5d)) + ((Lib.Random() - 0.5d) * 7d)), (-R_8), R_8), (-52d));
 _ = M_audio.sfx_20((Val)("tide"), 0.4d);
 }
 if ((J.Set(self, N.ringT, ref S[214], (J.N(J.Get(self, N.ringT, ref S[213])) - J.N(dt_37))) <= 0d)) { _ = J.Set(self, N.ringT, ref S[215], 3.1d);
@@ -219,7 +219,7 @@ _ = M_input.rumble_8(1d, 0.9d, 380d);
 _ = M_fx.burst_22(J.Get(self, N.foe, ref S[320]), J.O(L4, 90d, 16765562d, 15d, 1d, 0.8d));
 if (J.T(J.Get(o_41, N.hit, ref S[321]))) { _ = J.M(o_41, N.hit, ref S[322], J.Get(self, N.n, ref S[323]), J.Get(self, N.foe, ref S[324]));
 }
-if ((J.N(J.Get(self, N.n, ref S[327])) >= J.Gn(o_41, N.hits, ref S[328]))) { _ = J.M(self, N.end, ref S[329]);
+if (J.Ge(J.Get(self, N.n, ref S[327]), J.Get(o_41, N.hits, ref S[328]))) { _ = J.M(self, N.end, ref S[329]);
 return default(Val);
 }
 } else { _ = J.Set(self, N.gap, ref S[330], 1.6d);
@@ -230,7 +230,7 @@ _ = J.M(J.Get(pl_40, N.pos, ref S[333]), N.set, ref S[334], (J.Xn(J.Get(self, N.
 _ = J.M(J.Get(pl_40, N.vel, ref S[343]), N.set, ref S[344], 0d, 0d, 0d);
 _ = J.Set(pl_40, N.yaw, ref S[349], Lib.Atan2((J.Gn(self, N.fx, ref S[345]) - J.Xn(self, ref S[346])), (J.T(out double t24, (J.Gn(self, N.fz, ref S[347]) - J.Zn(self, ref S[348]))) ? t24 : (-1d))));
 _ = J.Set(pl_40, N.iframes, ref S[351], Lib.Max(J.Gn(pl_40, N.iframes, ref S[350]), 0.1d));
-_ = J.M(pl_40, N.hangPose, ref S[352], dt_37, G_39, ((J.Gn(self, N.stunT, ref S[354]) > 0d) ? (J.N(J.Get(self, N.t, ref S[355])) * 9d) : (J.T(dive_45) ? 2.5d : 1.45d)), clamp_9(((-J.Gn(self, N.vx, ref S[356])) * 0.03d), (-0.5d), 0.5d));
+_ = J.M(pl_40, N.hangPose, ref S[352], dt_37, G_39, ((J.Gn(self, N.stunT, ref S[354]) > 0d) ? (J.N(J.Get(self, N.t, ref S[355])) * 9d) : (J.T(dive_45) ? 2.5d : 1.45d)), clamp_9(((-J.N(J.Get(self, N.vx, ref S[356]))) * 0.03d), (-0.5d), 0.5d));
 if ((J.Gn(self, N.stunT, ref S[358]) > 0d)) { _ = J.Set(J.Get(pl_40, N.model, ref S[360]), N.visible, ref S[361], true);
 }
 _ = J.M(self, N.view, ref S[362]);

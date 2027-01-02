@@ -213,7 +213,7 @@ export class Atlas {
   hide() { this.open = false; this.ov.classList.add('hidden'); }
   tick(dt, input) { // called instead of the game update while the map is open
     if (input.pressed.map || input.pressed.back || input.pressed.pause || input.pressed.confirm) { this.hide(); sfx('ui'); return; }
-    const ws = this.worldsKnown(); if (ws.length > 1 && (input.pressed.swap1 || input.pressed.swap2)) { const i = ws.indexOf(this.world); this.world = ws[(i + (input.pressed.swap2 ? 1 : ws.length - 1)) % ws.length]; this.side = null; sfx('ui'); }
+    const ws = this.worldsKnown(); if (ws.length > 1 && (input.pressed.page1 || input.pressed.page2)) { const i = ws.indexOf(this.world); this.world = ws[(i + (input.pressed.page2 ? 1 : ws.length - 1)) % ws.length]; this.side = null; sfx('ui'); }
     this.draw(dt);
   }
   land(world) { // sample the islands once per world: height and level per cell

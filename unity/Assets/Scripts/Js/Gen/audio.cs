@@ -374,22 +374,22 @@ return default(Val);
 }
 while (J.Lt(nextNote_8, J.Add(t_99, (Val)(0.4d)))) { if (((step_9 % 8d) == 0d)) { _ = (style_24 = wantStyle_25);
 }
-double beat_100 = J.Gn(style_24, N.beat, ref S[118]);
+Val beat_100 = J.Get(style_24, N.beat, ref S[118]);
 double bar_101 = Math.Floor((step_9 / 8d));
 Val chords_102 = ((awake_7 > 0.5d) ? CHORDS_AWAKE_22 : CHORDS_ASLEEP_21);
 Val ch_103 = J.M(J.At(chords_102, (bar_101 % 4d)), N.map, ref S[119], J.F1((_25, n_105) => J.Add(n_105, J.Get(style_24, N.tr, ref S[120]))));
 if (((step_9 % 8d) == 0d)) { { Arr t15 = J.It(ch_103); for (int it15 = 0; it15 < t15.n; it15++) { Val n_106 = t15.a[it15];
-{ _ = tone_14(hz_17((J.N(n_106) - 12d)), nextNote_8, (Val)((beat_100 * 8.4d)), "sine", 0.085d, musicGain_3, Val.Null, 0.6d);
-_ = tone_14(hz_17(J.N(n_106)), nextNote_8, (Val)((beat_100 * 8.2d)), "triangle", 0.02d, musicGain_3, Val.Null, 0.6d);
+{ _ = tone_14(hz_17((J.N(n_106) - 12d)), nextNote_8, (Val)((J.N(beat_100) * 8.4d)), "sine", 0.085d, musicGain_3, Val.Null, 0.6d);
+_ = tone_14(hz_17(J.N(n_106)), nextNote_8, (Val)((J.N(beat_100) * 8.2d)), "triangle", 0.02d, musicGain_3, Val.Null, 0.6d);
 } } }
 }
 double dens_104 = (((awake_7 > 0.5d) ? 0.62d : 0.3d) * J.Gn(style_24, N.dens, ref S[121]));
 if ((Lib.Random() < dens_104)) { Val n_107 = J.Add(J.Add(J.At(ch_103, Math.Floor((Lib.Random() * J.Len(ch_103)))), (Val)(((Lib.Random() < 0.5d) ? 12d : 24d))), (Val)(((Lib.Random() < 0.25d) ? 2d : 0d)));
 _ = tone_14(hz_17(J.N(n_107)), nextNote_8, (Val)(1.6d), J.Get(style_24, N.voice, ref S[122]), ((awake_7 > 0.5d) ? 0.075d : 0.05d), musicGain_3, Val.Null, 1d);
 }
-if (((awake_7 > 0.5d) && ((step_9 % 4d) == 0d))) { _ = tone_14(hz_17((J.N(J.At(ch_103, 0d)) - 24d)), nextNote_8, (Val)((beat_100 * 3.6d)), "triangle", 0.07d, musicGain_3, Val.Null, 0.2d);
+if (((awake_7 > 0.5d) && ((step_9 % 4d) == 0d))) { _ = tone_14(hz_17((J.N(J.At(ch_103, 0d)) - 24d)), nextNote_8, (Val)((J.N(beat_100) * 3.6d)), "triangle", 0.07d, musicGain_3, Val.Null, 0.2d);
 }
-_ = (nextNote_8 = J.Add(nextNote_8, (Val)(beat_100)));
+_ = (nextNote_8 = J.Add(nextNote_8, beat_100));
 step_9++;
 }
 return default(Val);

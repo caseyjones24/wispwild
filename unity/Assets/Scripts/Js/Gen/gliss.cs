@@ -349,7 +349,7 @@ for (; (k_142 < 3d); k_142++) { { _ = J.CSN(box_58, default(Val), J.L(1.2d, 0.9d
 } } }
 _ = J.Set(self, N.ivoAt, ref S[295], J.C(W_57, J.X(J.Get(M_world.GL_104, N.ivo, ref S[291]), ref S[292]), J.Z(J.Get(M_world.GL_104, N.ivo, ref S[293]), ref S[294])));
 }
-Val lamp_65(double i_143, Val p_144) { Val b_145 = J.New((Val)M_entities.Brazier_53, ("gliss" + J.S(i_143)), p_144, s_50);
+Val lamp_65(double i_143, Val p_144) { Val b_145 = J.New((Val)M_entities.Brazier_59, ("gliss" + J.S(i_143)), p_144, s_50);
 _ = J.Set(J.Get(J.Get(b_145, N.obj, ref S[298]), N.userData, ref S[299]), N.level, ref S[300], "gliss");
 _ = J.M(M_world.colliders_155, N.push, ref S[301], J.O(L4, J.X(p_144, ref S[302]), J.Z(p_144, ref S[303]), 0.6d, (J.Yn(p_144, ref S[304]) + 2.4d), (J.Yn(p_144, ref S[305]) - 0.2d)));
 _ = J.SetK(J.Get(self, N.lamps, ref S[308]), i_143, J.O(L8, i_143, J.M(p_144, N.clone, ref S[307]), b_145));
@@ -429,7 +429,7 @@ Val k_175 = J.At(p16_0, 2d);
 Val p_176 = J.C(W_57, x_173, z_174);
 if (J.T(k_175)) { _ = J.Set(p_176, N.y, ref S[405], (J.Yn(p_176, ref S[404]) + 3d));
 }
-Val g_177 = (J.T(k_175) ? J.New((Val)M_entities.Gloomwing_85, p_176, s_50, "gliss") : J.New((Val)M_entities.Gloomling_73, p_176, s_50, "gliss"));
+Val g_177 = (J.T(k_175) ? J.New((Val)M_entities.Gloomwing_85, p_176, s_50, "gliss") : J.New((Val)M_entities.Gloomling_79, p_176, s_50, "gliss"));
 _ = J.Set(J.Get(J.Get(g_177, N.obj, ref S[408]), N.userData, ref S[409]), N.level, ref S[410], "gliss");
 return g_177;
 }));

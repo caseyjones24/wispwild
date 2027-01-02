@@ -222,7 +222,7 @@ _ = J.Set(Q_94, N.all, ref S[203], Lib.Object_values(J.Get(Q_94, N.blossoms, ref
 Val foes_36 = J.M(J.A(J.A((-14d), 20d, 0d), J.A(16d, 22d, 0d), J.A((-30d), (-14d), 0d), J.A(30d, (-16d), 0d), J.A(10d, (-38d), 0d), J.A((-20d), 30d, 1d), J.A(22d, (-2d), 1d)), N.map, ref S[204], J.F1((_7, p7_0) => { Val x_96 = J.At(p7_0, 0d);
 Val z_97 = J.At(p7_0, 1d);
 Val k_98 = J.At(p7_0, 2d);
-Val g_99 = (J.T(k_98) ? J.New((Val)M_entities.Gloomshell_82, M_world.P_148((Val)("bloom"), J.N(x_96), J.N(z_97), 0d), s_27, "bloom") : J.New((Val)M_entities.Gloomling_73, M_world.P_148((Val)("bloom"), J.N(x_96), J.N(z_97), 0d), s_27, "bloom"));
+Val g_99 = (J.T(k_98) ? J.New((Val)M_entities.Gloomshell_84, M_world.P_148((Val)("bloom"), J.N(x_96), J.N(z_97), 0d), s_27, "bloom") : J.New((Val)M_entities.Gloomling_79, M_world.P_148((Val)("bloom"), J.N(x_96), J.N(z_97), 0d), s_27, "bloom"));
 _ = J.Set(J.Get(J.Get(g_99, N.obj, ref S[207]), N.userData, ref S[208]), N.level, ref S[209], "bloom");
 return g_99;
 }));

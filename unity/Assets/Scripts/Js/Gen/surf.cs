@@ -184,7 +184,7 @@ Val d_74 = default(Val);
 double s_72 = at_41(a_71);
 q_73 = J.M(self, N.pt, ref S[52], J.Get(self, N.up, ref S[53]), s_72, (Val)new Three.Vector3());
 d_74 = J.M(self, N.dir, ref S[54], J.Get(self, N.up, ref S[55]), s_72);
-Val bs_75 = J.M(J.A((-1.1d), 1.1d), N.map, ref S[56], J.F1((_11, k_76) => { Val b_77 = J.New((Val)M_entities.Bramble_61, (Val)new Three.Vector3((J.Xn(q_73, ref S[57]) - (J.Zn(d_74, ref S[58]) * J.N(k_76))), J.Y(q_73, ref S[59]), (J.Zn(q_73, ref S[60]) + (J.Xn(d_74, ref S[61]) * J.N(k_76)))), J.Get(G_37, N.scene, ref S[62]), rand_43, 1d);
+Val bs_75 = J.M(J.A((-1.1d), 1.1d), N.map, ref S[56], J.F1((_11, k_76) => { Val b_77 = J.New((Val)M_entities.Bramble_67, (Val)new Three.Vector3((J.Xn(q_73, ref S[57]) - (J.Zn(d_74, ref S[58]) * J.N(k_76))), J.Y(q_73, ref S[59]), (J.Zn(q_73, ref S[60]) + (J.Xn(d_74, ref S[61]) * J.N(k_76)))), J.Get(G_37, N.scene, ref S[62]), rand_43, 1d);
 _ = J.Set(J.Get(b_77, N.col, ref S[65]), N.bottom, ref S[66], (J.Yn(q_73, ref S[64]) - 1d));
 _ = J.M(J.Get(G_37, N.brambles, ref S[67]), N.push, ref S[68], b_77);
 return b_77;
@@ -196,7 +196,7 @@ if (J.T(J.Get(l_78, N.ledge, ref S[71]))) { _ = (p_80 = M_world.P_148((Val)("led
 } else { _ = (p_80 = (Val)new Three.Vector3((J.Xn(c_38, ref S[72]) + (Lib.Cos((J.N(J.Get(l_78, N.a, ref S[73])) * R_18)) * J.Gn(l_78, N.r, ref S[74]))), (J.Yn(c_38, ref S[75]) + J.Yn(l_78, ref S[76])), (J.Zn(c_38, ref S[77]) + (Lib.Sin((J.N(J.Get(l_78, N.a, ref S[78])) * R_18)) * J.Gn(l_78, N.r, ref S[79])))));
 _ = J.M(self, N.deck, ref S[80], p_80, 3.9d);
 }
-Val spring_81 = J.New((Val)M_entities.Spring_59, i_79, p_80, J.Get(G_37, N.scene, ref S[81]));
+Val spring_81 = J.New((Val)M_entities.Spring_65, i_79, p_80, J.Get(G_37, N.scene, ref S[81]));
 _ = J.M(J.Get(J.Get(spring_81, N.obj, ref S[82]), N.scale, ref S[83]), N.setScalar, ref S[84], 0.8d);
 Val col_82 = J.At(M_world.colliders_155, (J.Len(M_world.colliders_155) - 1d));
 _ = J.Set(col_82, N.bottom, ref S[86], (J.Yn(p_80, ref S[85]) - 1d));

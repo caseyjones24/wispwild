@@ -32,8 +32,8 @@ public static Val JUNE_23;
 public static Val LETTER_24;
 public static Val FIFTEEN_25;
 public static readonly Cls Yard_26 = new Cls("Yard");
-static Arr kept351;
-static Arr kept352;
+static Arr kept360;
+static Arr kept361;
 internal static bool begun;
 // As before the first start: nothing of the last one is held on to.
 public static void Again() { begun = false; v_17 = default(Val); w_18 = default(Val); WARD_21 = default(Val); ORDER_22 = default(Val); JUNE_23 = default(Val); LETTER_24 = default(Val); FIFTEEN_25 = default(Val); }
@@ -166,7 +166,7 @@ double y_59 = default(double);
 s_57 = J.New((Val)M_beasts.Sculpt_13);
 Val g_58 = (Val)new Three.Group();
 y_59 = 2.5d;
-{ Arr t10 = (kept351 ??= J.It(J.A((-1d), 1d))); for (int it10 = 0; it10 < t10.n; it10++) { Val e_61 = t10.a[it10];
+{ Arr t10 = (kept360 ??= J.It(J.A((-1d), 1d))); for (int it10 = 0; it10 < t10.n; it10++) { Val e_61 = t10.a[it10];
 { _ = J.M(s_57, N.add, ref S[82], M_beasts.tube_10(J.A(J.A((J.N(e_61) * 3.6d), (-0.5d), 0d), J.A((J.N(e_61) * 3.62d), 1.3d, 0d), J.A((J.N(e_61) * 3.6d), 2.7d, 0d)), J.A(0.1d, 0.09d, 0.07d), 8d, 4d, default(Val)), 8018490d);
 } } }
 _ = J.M(s_57, N.add, ref S[83], M_beasts.tube_10(J.A(J.A((-3.6d), y_59, 0d), J.A(0d, (y_59 - 0.3d), 0d), J.A(3.6d, y_59, 0d)), J.A(0.025d, 0.025d, 0.025d), 5d, 14d, default(Val)), 14208176d);
@@ -395,19 +395,19 @@ _ = J.M(self, N.next1, ref S[367], true);
 _ = J.M(J.Get(G_111, N.ui, ref S[368]), N.objective, ref S[369], "Watch her lamp, and use the wisp that beats it", 9d);
 return default(Val);
 }
-public static Val Yard_26_next1(Val self, Val calm_112) { _ = J.Set(self, N.ward, ref S[371], J.At(ORDER_22, (J.Gn(self, N.hits, ref S[370]) % 3d)));
+public static Val Yard_26_next1(Val self, Val calm_112) { _ = J.Set(self, N.ward, ref S[371], J.At(ORDER_22, (J.N(J.Get(self, N.hits, ref S[370])) % 3d)));
 _ = J.Set(self, N.chain, ref S[372], 0d);
 _ = J.Set(self, N.down, ref S[373], 0d);
 if (J.T(calm_112)) { _ = J.Set(self, N.atk, ref S[374], 2.6d);
 }
 Val W_113 = J.GetK(WARD_21, J.Get(self, N.ward, ref S[375]));
-if ((J.Gn(self, N.hits, ref S[377]) < 3d)) { _ = J.M(self, N.once, ref S[378], ("w" + J.S(J.Get(self, N.ward, ref S[379]))), J.F0((_28) => { _ = J.Set(self, N.tip, ref S[380], 1.6d);
+if ((J.N(J.Get(self, N.hits, ref S[377])) < 3d)) { _ = J.M(self, N.once, ref S[378], ("w" + J.S(J.Get(self, N.ward, ref S[379]))), J.F0((_28) => { _ = J.Set(self, N.tip, ref S[380], 1.6d);
 return default(Val);
 }));
 }
 return default(Val);
 }
-public static Val Yard_26_get_final(Val self) { return (Val)((J.Gn(self, N.hits, ref S[382]) >= 3d));
+public static Val Yard_26_get_final(Val self) { return (Val)((J.N(J.Get(self, N.hits, ref S[382])) >= 3d));
 }
 public static Val Yard_26_hop(Val self) { Val L_115 = default(Val);
 Val G_114 = J.Get(self, N.G, ref S[383]);
@@ -500,7 +500,7 @@ return default(Val);
 }
 public static Val Yard_26_land1(Val self) { Val G_135 = J.Get(self, N.G, ref S[501]);
 Val L_136 = J.Get(J.Get(self, N.D, ref S[502]), N.lark, ref S[503]);
-_ = (J.N(J.Set(self, N.hits, ref S[505], J.Gn(self, N.hits, ref S[504]) + 1d)) - 1d);
+_ = (J.N(J.Set(self, N.hits, ref S[505], J.N(J.Get(self, N.hits, ref S[504])) + 1d)) - 1d);
 _ = J.Set(self, N.down, ref S[506], 0d);
 _ = J.Set(L_136, N.rest, ref S[507], "Idle");
 _ = J.M(L_136, N.play, ref S[508], "Hit_A", true, 1.3d);
@@ -596,7 +596,7 @@ _ = J.Set(self, N.atk, ref S[643], 1.8d);
 }
 } else if ((J.N(J.Get(self, N.tell, ref S[645])) > 0d)) { _ = J.Set(self, N.tell, ref S[647], (J.N(J.Get(self, N.tell, ref S[646])) - J.N(dt_147)));
 if ((J.N(J.Get(self, N.tell, ref S[649])) <= 0d)) { _ = J.M(self, N.attack, ref S[650]);
-_ = J.Set(self, N.atk, ref S[653], (J.T(J.Get(self, N.final, ref S[651])) ? 2.3d : (2.9d - (J.Gn(self, N.hits, ref S[652]) * 0.3d))));
+_ = J.Set(self, N.atk, ref S[653], (J.T(J.Get(self, N.final, ref S[651])) ? 2.3d : (2.9d - (J.N(J.Get(self, N.hits, ref S[652])) * 0.3d))));
 _ = J.Set(self, N.go, ref S[654], 0.9d);
 }
 } else if ((J.Set(self, N.atk, ref S[660], (J.Gn(self, N.atk, ref S[658]) - (J.N(dt_147) * (J.T(J.Get(G_148, N.peace, ref S[659])) ? 0d : 1d)))) <= 0d)) { _ = J.Set(self, N.tell, ref S[662], (J.T(J.Get(self, N.final, ref S[661])) ? 0.55d : 0.8d));
@@ -795,7 +795,7 @@ _ = J.Set(D_184, N.dressed, ref S[1156], true);
 _ = J.Set(self, N.crowd, ref S[1157], (Val)J.O0());
 Val all_187 = J.M(D_184, N.borrow, ref S[1158]);
 double i_188 = 0d;
-{ Arr t74 = (kept352 ??= J.It(J.A("agnes", "bram", "moss", "nell", "wren", "hesper", "tully", "dot", "marl", "cobb"))); for (int it74 = 0; it74 < t74.n; it74++) { Val id_189 = t74.a[it74];
+{ Arr t74 = (kept361 ??= J.It(J.A("agnes", "bram", "moss", "nell", "wren", "hesper", "tully", "dot", "marl", "cobb"))); for (int it74 = 0; it74 < t74.n; it74++) { Val id_189 = t74.a[it74];
 { Val a_190 = J.GetK(all_187, id_189);
 if (!J.T(a_190)) { continue;
 }

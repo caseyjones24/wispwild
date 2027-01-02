@@ -4,7 +4,7 @@
 // They are Sable talking to a friend: whole sentences, plain words (see "How people talk" in STORY.md).
 
 export const ANY = {
-  chief: ['Hitting it head on won\'t do a thing, its hide\'s too thick. Let it come to you.', 'Wait for it to charge, then dodge at the last second. It falls on its back, and that\'s when you hit it. Do that three times.'],
+  chief: ['You can hit it any time you want. It just hits back a lot harder than the little ones do.', 'Watch what it does before each move, and dodge that. Every one of them has one big move you can turn against it, and that\'s when your hits really count.'],
   blossoms: ['There\'s a flower bud somewhere here that needs a little puzzle solved before it opens. Look for anything that seems a bit too neat to be an accident.', 'It\'s inside the circle I\'ve drawn on your map. Try each of your wisps on whatever you find there.'],
   sparks: ['Sparklings are tiny lights that hide where nobody bothers to look. Try behind things, and on top of things.', 'There\'s one inside the circle on your map. It might be higher up than you\'d think.'],
   page: ['Orrin left a page of his diary here. It\'s right by the heartstone.', 'Walk up to the heartstone and look for a page floating beside it, then press X.'],
@@ -21,7 +21,7 @@ export const CLUES = {
     'wisp:gale': ['I saw something spinning on top of the hill. It looked like a little scrap of wind.', 'Follow the pale blue beam up the hill, then press X beside the wisp.'],
     lamps: ['Fire makes hot air, and hot air goes up. So can you. That tower\'s taller than you can jump, but there\'s an awful lot of hay lying around.', 'Light the haystack at the foot of the tower and glide in its hot air. Land on each ledge, light the next one, and go and see who\'s at the top.'],
     'go:wick': ['There\'s an old hot-air balloon in the stone circle. It works the same way as everything else here: it needs a flame.', 'Climb into the basket and use Ember to go up. Highwick is to the north. Press A to jump out.'],
-    chief: ['It lives by the old mill, and it\'s got a very hard head. Let it run at you.', ANY.chief[1]],
+    chief: ['That big old furnace used to keep the whole village warm. Nobody\'s fed it in years, and I think it\'s angry about that.', 'Its door is its weak spot. When it opens up to spit coals, throw water in or hit it with everything. And if it runs at you, get a tree or a rock in between.'],
   },
   'b:main-torch': ['Three torches that burn out quickly. If they\'re all lit at the same time, something nice happens.', 'Light one, then turn straight to the next. You\'ve got nine seconds, so stand in the middle where you can reach them all.'],
   'b:main-plates': ['There are two stone plates and only one of you. You need something else that\'s heavy.', 'There\'s a boulder beside them. Push it onto one plate with a gust, a few small ones if you need to, then stand on the other.'],

@@ -103,8 +103,6 @@ export class Cap {
   interact() { return null; }
   update(dt) {
     const G = this.G; this.t += dt; this.heart.update(dt, G);
-    if (G.charms?.on('spore')) { const pl = G.player, p = pl.pos; if (pl.vel.y < -2 && !pl.grounded) for (const g of G.gloomlings) { if (g.dead || g.boss) continue; const dy = p.y - g.pos.y; if (Math.hypot(p.x - g.pos.x, p.z - g.pos.z) < 1.3 && dy > 0.4 && dy < 1.9) { // the Spore charm: a stomp
-      g.damage(1, g.pos.clone(), G, 1); if (!g.dead) { g.stun = Math.max(g.stun || 0, 1.2); } pl.vel.y = 15; pl.launched = true; pl.airDodged = false; sfx('pop'); burst(p, { n: 16, color: 0xd8a0ff, speed: 4, life: 0.4, size: 0.4, flat: true }); break; } } }
     if (G.level !== 'cap') return;
     { const pl = G.player; for (const m of this.shrooms) { if (m.plat.bounceT > 0.3 && !m.counted) { m.counted = true; this.chain.add(m.i); } if (m.plat.bounceT > 0) m.plat.bounceT -= dt; else m.counted = false; }
       if (pl.grounded && !(pl.standingOn && this.shrooms.some((m) => m.plat === pl.standingOn))) this.chain.clear(); } // the feat: three different caps without touching the ground

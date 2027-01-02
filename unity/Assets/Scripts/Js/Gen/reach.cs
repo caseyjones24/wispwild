@@ -125,7 +125,7 @@ _ = J.M(g_28, N.add, ref S[39], far_34);
 _ = J.M(g_28, N.traverse, ref S[40], J.F1((_7, o_52) => { _ = J.Set(J.Get(o_52, N.userData, ref S[42]), N.crisp, ref S[43], true);
 return default(Val);
 }));
-_ = J.Set(self, N.skin, ref S[44], M_entities.gloomMat_62(J.O(L3, 6051442d, 1314847d, 7169192d)));
+_ = J.Set(self, N.skin, ref S[44], M_entities.gloomMat_68(J.O(L3, 6051442d, 1314847d, 7169192d)));
 _ = J.Set(self, N.hands, ref S[63], J.M(J.A(0d, 1d, 2d), N.map, ref S[45], J.F1((_8, i_53) => { Val o_54 = (Val)new Three.Group();
 Val H_55 = M_giant.handShape_37(J.F3((_9, geo2_57, par_58, mat_59) => { Val m_60 = (Val)new Three.Mesh(geo2_57, mat_59);
 _ = J.Set(J.Get(m_60, N.userData, ref S[47]), N.crisp, ref S[48], true);
@@ -250,7 +250,7 @@ if ((J.T(J.Get(G_77, N.peace, ref S[210])) || (J.Gn(pl_78, N.iframes, ref S[212]
 _ = J.M(v_13, N.set, ref S[213], from_76, J.Y(J.Get(pl_78, N.pos, ref S[214]), ref S[215]), J.Z(J.Get(pl_78, N.pos, ref S[216]), ref S[217]));
 if (J.T(J.M(pl_78, N.hurt, ref S[218], v_13, G_77))) { _ = M_audio.sfx_20((Val)("thud"), default(Val));
 _ = J.M(G_77, N.shake, ref S[219], 0.8d);
-_ = J.Set(self, N.vx, ref S[223], (J.Gn(self, N.vx, ref S[220]) + (((J.Xn(self, ref S[222]) > J.N(from_76)) ? 1d : (-1d)) * 12d)));
+_ = J.Set(self, N.vx, ref S[223], J.Add(J.Get(self, N.vx, ref S[220]), (Val)((((J.Xn(self, ref S[222]) > J.N(from_76)) ? 1d : (-1d)) * 12d))));
 }
 return default(Val);
 }
@@ -266,10 +266,10 @@ double sp_84 = (SPEED_15 + ((J.N(J.Get(self, N.boost, ref S[234])) > 0d) ? 17d :
 if (J.T(J.Get(self, N.done, ref S[235]))) { _ = (sp_84 = 34d);
 _ = J.Set(self, N.x, ref S[238], (J.Xn(self, ref S[236]) + ((0d - J.Xn(self, ref S[237])) * Lib.Min(1d, (J.N(dt_79) * 2d)))));
 _ = J.Set(self, N.vx, ref S[239], 0d);
-} else { _ = J.Set(self, N.vx, ref S[243], (J.Gn(self, N.vx, ref S[240]) + ((((J.T(out double t26, J.Gn(input_80, N.moveX, ref S[241])) ? t26 : 0d) * 17d) - J.Gn(self, N.vx, ref S[242])) * k_83)));
+} else { _ = J.Set(self, N.vx, ref S[243], J.Add(J.Get(self, N.vx, ref S[240]), (Val)(((((J.T(out double t26, J.Gn(input_80, N.moveX, ref S[241])) ? t26 : 0d) * 17d) - J.N(J.Get(self, N.vx, ref S[242]))) * k_83))));
 if ((J.Gn(self, N.dash, ref S[245]) > 0d)) { _ = J.Set(self, N.vx, ref S[247], (J.Gn(self, N.dashD, ref S[246]) * 34d));
 }
-_ = J.Set(self, N.x, ref S[250], clamp_18((J.Xn(self, ref S[248]) + (J.Gn(self, N.vx, ref S[249]) * J.N(dt_79))), (-W_14), W_14));
+_ = J.Set(self, N.x, ref S[250], clamp_18((J.Xn(self, ref S[248]) + (J.N(J.Get(self, N.vx, ref S[249])) * J.N(dt_79))), (-W_14), W_14));
 if ((Math.Abs(J.Xn(self, ref S[251])) == W_14)) { _ = J.Set(self, N.vx, ref S[252], 0d);
 }
 if ((J.T(J.Get(J.Get(input_80, N.pressed, ref S[253]), N.jump, ref S[254])) && (J.Yn(self, ref S[256]) < 0.3d))) { _ = J.Set(self, N.vy, ref S[257], 14d);
@@ -446,7 +446,7 @@ double j_114 = ((J.Gn(J.Get(G_109, N.player, ref S[567]), N.hurtT, ref S[568]) >
 _ = J.M(v_13, N.set, ref S[570], (x_112 + j_114), ((J.Yn(J.Get(self, N.at, ref S[571]), ref S[572]) + 20d) + (J.Yn(self, ref S[573]) * 0.4d)), 0d);
 _ = J.M(c_110, N.lerp, ref S[574], v_13, k_108);
 _ = J.Set(c_110, N.z, ref S[576], ((z_113 + 16d) + (J.N(J.Get(self, N.boost, ref S[575])) * 2d)));
-_ = J.M(v_13, N.set, ref S[577], (x_112 + (J.Gn(self, N.vx, ref S[578]) * 0.12d)), ((J.Yn(J.Get(self, N.at, ref S[579]), ref S[580]) - 1d) + (J.Yn(self, ref S[581]) * 0.3d)), 0d);
+_ = J.M(v_13, N.set, ref S[577], (x_112 + (J.N(J.Get(self, N.vx, ref S[578])) * 0.12d)), ((J.Yn(J.Get(self, N.at, ref S[579]), ref S[580]) - 1d) + (J.Yn(self, ref S[581]) * 0.3d)), 0d);
 _ = J.M(a_111, N.lerp, ref S[582], v_13, k_108);
 _ = J.Set(a_111, N.z, ref S[583], (z_113 - 28d));
 _ = J.Set(G_109, N.camView, ref S[585], J.O(L12, c_110, a_111, (60d + (J.N(J.Get(self, N.boost, ref S[584])) * 7d))));
@@ -459,7 +459,7 @@ Val pl_120 = J.Get(G_117, N.player, ref S[589]);
 double y_121 = ((J.Yn(J.Get(self, N.at, ref S[590]), ref S[591]) + J.Yn(self, ref S[592])) + (Lib.Sin((J.N(J.Get(self, N.t, ref S[593])) * 1.7d)) * 0.15d));
 _ = J.Set(J.Get(J.Get(J.Get(V_118, N.moors, ref S[597]), N.cgulf, ref S[598]), N.c, ref S[599]), N.y, ref S[600], y_121);
 _ = J.M(J.Get(s_119, N.position, ref S[601]), N.set, ref S[602], (J.Xn(J.Get(self, N.at, ref S[603]), ref S[604]) + J.Xn(self, ref S[605])), y_121, (J.Zn(J.Get(self, N.at, ref S[606]), ref S[607]) - J.N(J.Get(self, N.s, ref S[608]))));
-_ = J.M(J.Get(s_119, N.rotation, ref S[609]), N.set, ref S[610], clamp_18((J.N(J.Get(self, N.vy, ref S[611])) * 0.018d), (-0.3d), 0.3d), Math.PI, clamp_18((J.Gn(self, N.vx, ref S[612]) * 0.022d), (-0.45d), 0.45d));
+_ = J.M(J.Get(s_119, N.rotation, ref S[609]), N.set, ref S[610], clamp_18((J.N(J.Get(self, N.vy, ref S[611])) * 0.018d), (-0.3d), 0.3d), Math.PI, clamp_18((J.N(J.Get(self, N.vx, ref S[612])) * 0.022d), (-0.45d), 0.45d));
 _ = J.M(s_119, N.updateMatrixWorld, ref S[613], true);
 Val h_122 = J.M(V_118, N.helmPos, ref S[614]);
 _ = J.M(J.Get(pl_120, N.pos, ref S[615]), N.set, ref S[616], J.X(h_122, ref S[617]), (J.Yn(h_122, ref S[618]) - 0.55d), (J.Zn(h_122, ref S[619]) + 1d));

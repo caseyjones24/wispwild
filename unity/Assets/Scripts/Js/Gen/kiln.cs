@@ -113,7 +113,7 @@ Val s_60 = J.C(lv_26, (Val)new Three.Mesh((Val)new Three.BoxGeometry(0.7d, 0.55d
 _ = J.M(J.Get(s_60, N.position, ref S[41]), N.set, ref S[42], (J.Xn(hp_55, ref S[43]) + (Lib.Cos(an_59) * 1.5d)), (y0_25 + 0.27d), (J.Zn(hp_55, ref S[44]) + (Lib.Sin(an_59) * 1.5d)));
 _ = J.Set(J.Get(s_60, N.rotation, ref S[46]), N.y, ref S[47], (-an_59));
 } } }
-Val bz_57 = J.Set(self, N.hearth, ref S[51], J.New((Val)M_entities.Brazier_53, "skiln-hearth", J.M(J.M(hp_55, N.clone, ref S[48]), N.setY, ref S[49], (y0_25 + 0.2d)), J.Get(G_22, N.scene, ref S[50])));
+Val bz_57 = J.Set(self, N.hearth, ref S[51], J.New((Val)M_entities.Brazier_59, "skiln-hearth", J.M(J.M(hp_55, N.clone, ref S[48]), N.setY, ref S[49], (y0_25 + 0.2d)), J.Get(G_22, N.scene, ref S[50])));
 _ = J.Set(J.Get(J.Get(bz_57, N.obj, ref S[54]), N.userData, ref S[55]), N.level, ref S[56], "slip");
 _ = J.M(J.M(J.Get(bz_57, N.top, ref S[57]), N.copy, ref S[58], hp_55), N.setY, ref S[59], (y0_25 + 0.9d));
 _ = J.M(bz_57, N.light, ref S[60], G_22, true);

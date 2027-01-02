@@ -493,8 +493,8 @@ return default(Val);
 _ = J.Set(self, N.t, ref S[669], J.Add(J.Get(self, N.t, ref S[668]), dt_129));
 _ = J.Set(self, N.sp, ref S[672], J.Add(J.Get(self, N.sp, ref S[670]), (Val)((((38d - J.N(J.Get(self, N.sp, ref S[671]))) * J.N(dt_129)) * 0.7d))));
 _ = J.Set(self, N.s, ref S[675], J.Add(J.Get(self, N.s, ref S[673]), (Val)((J.N(J.Get(self, N.sp, ref S[674])) * J.N(dt_129)))));
-_ = J.Set(self, N.vx, ref S[679], (J.Gn(self, N.vx, ref S[676]) + ((((J.T(out double t82, J.Gn(input_130, N.moveX, ref S[677])) ? t82 : 0d) * 15d) - J.Gn(self, N.vx, ref S[678])) * Lib.Min(1d, (J.N(dt_129) * 6d)))));
-_ = J.Set(self, N.x, ref S[682], clamp_24((Val)((J.Xn(self, ref S[680]) + (J.Gn(self, N.vx, ref S[681]) * J.N(dt_129)))), (-7.2d), 7.2d));
+_ = J.Set(self, N.vx, ref S[679], J.Add(J.Get(self, N.vx, ref S[676]), (Val)(((((J.T(out double t82, J.Gn(input_130, N.moveX, ref S[677])) ? t82 : 0d) * 15d) - J.N(J.Get(self, N.vx, ref S[678]))) * Lib.Min(1d, (J.N(dt_129) * 6d))))));
+_ = J.Set(self, N.x, ref S[682], clamp_24((Val)((J.Xn(self, ref S[680]) + (J.N(J.Get(self, N.vx, ref S[681])) * J.N(dt_129)))), (-7.2d), 7.2d));
 if (((J.Yn(self, ref S[684]) <= 0d) && J.T(J.Get(J.Get(input_130, N.pressed, ref S[685]), N.jump, ref S[686])))) { _ = J.Set(self, N.vy, ref S[687], 17d);
 _ = M_audio.sfx_20((Val)("jump"), default(Val));
 _ = M_input.rumble_8(0.3d, 0.2d, 80d);
@@ -529,10 +529,10 @@ Val p_135 = J.M(J.M(self, N.spot, ref S[745], v_22, J.Get(self, N.s, ref S[746])
 double up_136 = Lib.Atan2((J.Yn(J.Get(self, N.lz, ref S[750]), ref S[751]) - J.Yn(J.Get(self, N.la, ref S[752]), ref S[753])), 750d);
 double gait_137 = Lib.Sin(J.N(J.Get(self, N.f, ref S[754])));
 _ = J.M(J.Get(J.Get(S_134, N.g, ref S[755]), N.position, ref S[756]), N.copy, ref S[757], p_135);
-_ = J.M(J.Get(J.Get(S_134, N.g, ref S[758]), N.rotation, ref S[759]), N.set, ref S[760], 0d, (Math.PI - (J.Gn(self, N.vx, ref S[761]) * 0.012d)), 0d);
+_ = J.M(J.Get(J.Get(S_134, N.g, ref S[758]), N.rotation, ref S[759]), N.set, ref S[760], 0d, (Math.PI - (J.N(J.Get(self, N.vx, ref S[761])) * 0.012d)), 0d);
 _ = J.M(J.Get(J.Get(S_134, N.g, ref S[762]), N.scale, ref S[763]), N.setScalar, ref S[764], 1.9d);
 _ = J.Set(J.Get(J.Get(S_134, N.body, ref S[767]), N.position, ref S[768]), N.y, ref S[769], (1d + (Math.Abs(gait_137) * 0.5d)));
-_ = J.M(J.Get(J.Get(S_134, N.body, ref S[770]), N.rotation, ref S[771]), N.set, ref S[772], ((-up_136) - ((J.Yn(self, ref S[774]) > 0d) ? clamp_24((Val)((J.N(J.Get(self, N.vy, ref S[775])) * 0.02d)), (-0.4d), 0.4d) : (gait_137 * 0.16d))), 0d, ((-J.Gn(self, N.vx, ref S[776])) * 0.018d));
+_ = J.M(J.Get(J.Get(S_134, N.body, ref S[770]), N.rotation, ref S[771]), N.set, ref S[772], ((-up_136) - ((J.Yn(self, ref S[774]) > 0d) ? clamp_24((Val)((J.N(J.Get(self, N.vy, ref S[775])) * 0.02d)), (-0.4d), 0.4d) : (gait_137 * 0.16d))), 0d, ((-J.N(J.Get(self, N.vx, ref S[776]))) * 0.018d));
 _ = J.M(J.Get(S_134, N.legs, ref S[777]), N.forEach, ref S[778], J.F2((_33, l_143, i_144) => { _ = J.Set(J.Get(l_143, N.rotation, ref S[783]), N.x, ref S[784], ((J.Yn(self, ref S[781]) > 0d) ? ((J.N(i_144) < 2d) ? (-1d) : 1d) : (Lib.Sin(J.N(J.Add(J.Get(self, N.f, ref S[782]), (Val)(((J.N(i_144) < 2d) ? 0d : 2.4d))))) * 1.1d)));
 return default(Val);
 }));
@@ -619,7 +619,7 @@ return default(Val);
 }
 if ((J.N(t_158) > 0.5d)) { _ = once_160("a", J.F0((_38) => J.M(J.Get(G_155, N.ui, ref S[927]), N.call, ref S[928], "Orrin", "She's got them! She's got a third of the... Bram! BRAM!", 3.5d)));
 }
-if ((J.N(t_158) > 1d)) { _ = J.Set(F_159, N.took, ref S[930], Lib.Min(1d, J.N(J.Add(J.Get(F_159, N.took, ref S[929]), (Val)((J.N(dt_154) * 0.45d))))));
+if ((J.N(t_158) > 1d)) { _ = J.Set(F_159, N.took, ref S[930], Lib.Min(1d, (J.Gn(F_159, N.took, ref S[929]) + (J.N(dt_154) * 0.45d))));
 }
 _ = J.Set(a_157, N.want, ref S[931], ((J.N(t_158) < 2d) ? 0d : 1d));
 if ((J.N(t_158) > 3.2d)) { _ = once_160("b", J.F0((_39) => { _ = M_audio.sfx_20((Val)("thud"), default(Val));
@@ -667,14 +667,14 @@ if (((J.N(J.M(p_168, N.distanceTo, ref S[1016], q_172)) > 5.4d) || (J.Yn(p_168, 
 if (!J.Eq(k_170, kind_166)) { _ = J.M(J.Get(G_167, N.ui, ref S[1023]), N.hint, ref S[1024], string.Concat("That finger glows ", J.S(J.GetK(J.O(L19, "pale: Gale", "orange: Ember", "blue: Tide", "green: Terra"), k_170)), "'s color."), 3d);
 return (Val)(false);
 }
-_ = (J.N(J.Set(self, N.hits, ref S[1026], J.Gn(self, N.hits, ref S[1025]) + 1d)) - 1d);
+_ = (J.N(J.Set(self, N.hits, ref S[1026], J.N(J.Get(self, N.hits, ref S[1025])) + 1d)) - 1d);
 _ = M_audio.sfx_20(J.GetK(J.O(L19, "gust", "burn", "splash", "terra"), k_170), default(Val));
 _ = M_fx.burst_22(q_172, J.O(L14, 60d, J.At(J.GetK(PRY_28, J.Get(self, N.i, ref S[1027])), 2d), 10d, 0.7d, 0.7d));
 _ = J.M(J.Get(G_167, N.player, ref S[1028]), N.oneShot, ref S[1029], "Interact", 0.5d);
 _ = J.M(G_167, N.shake, ref S[1030], 0.4d);
 _ = M_input.rumble_8(0.7d, 0.6d, 200d);
 _ = J.Set(a_169, N.shake, ref S[1031], 1.4d);
-if ((J.Gn(self, N.hits, ref S[1033]) < 2d)) { return (Val)(true);
+if ((J.N(J.Get(self, N.hits, ref S[1033])) < 2d)) { return (Val)(true);
 }
 _ = J.Set(self, N.hits, ref S[1034], 0d);
 _ = J.M(self, N.loose, ref S[1035], f_171);
@@ -707,10 +707,10 @@ Val q_182 = J.M(self, N.knuckle, ref S[1063], 4d);
 Val a_183 = J.At(J.Get(J.Get(G_181, N.giant, ref S[1064]), N.arms, ref S[1065]), 0d);
 if (((Lib.Hypot((J.Xn(p_179, ref S[1070]) - J.Xn(q_182, ref S[1071])), (J.Zn(p_179, ref S[1072]) - J.Zn(q_182, ref S[1073]))) > J.N(J.Add((Val)(4.5d), r_180))) || (J.Yn(p_179, ref S[1077]) < (J.Yn(J.Get(a_183, N.pos, ref S[1078]), ref S[1079]) - 1d)))) { return default(Val);
 }
-_ = (J.N(J.Set(self, N.hits, ref S[1081], J.Gn(self, N.hits, ref S[1080]) + 1d)) - 1d);
+_ = (J.N(J.Set(self, N.hits, ref S[1081], J.N(J.Get(self, N.hits, ref S[1080])) + 1d)) - 1d);
 _ = J.Set(a_183, N.shake, ref S[1082], 1.6d);
 _ = J.M(G_181, N.shake, ref S[1083], 0.8d);
-if ((J.Gn(self, N.hits, ref S[1085]) < 2d)) { _ = M_audio.sfx_20((Val)("growl"), default(Val));
+if ((J.N(J.Get(self, N.hits, ref S[1085])) < 2d)) { _ = M_audio.sfx_20((Val)("growl"), default(Val));
 _ = J.M(J.Get(G_181, N.ui, ref S[1086]), N.hint, ref S[1087], "Again!", 2d);
 return default(Val);
 }
@@ -743,7 +743,7 @@ _ = J.C(f_192);
 }
 return default(Val);
 }
-_ = J.Set(F_189, N.took, ref S[1115], Lib.Max(0d, (J.N(J.Get(F_189, N.took, ref S[1114])) - (J.N(dt_185) * 0.4d))));
+_ = J.Set(F_189, N.took, ref S[1115], Lib.Max(0d, (J.Gn(F_189, N.took, ref S[1114]) - (J.N(dt_185) * 0.4d))));
 if ((J.N(t_188) > 0.8d)) { if (J.Eq(J.Get(a_187, N.mode, ref S[1116]), (Val)("grip"))) { _ = J.Set(a_187, N.open, ref S[1117], Val.Null);
 _ = J.Set(a_187, N.openTo, ref S[1118], Val.Null);
 _ = J.M(a_187, N.release, ref S[1119], true);

@@ -206,7 +206,7 @@ double bs_126 = Lib.Atan2((-J.Yn(here_125, ref S[157])), (-J.Xn(here_125, ref S[
 double dSun_127 = Lib.Max(J.N(J.M(here_125, N.length, ref S[159])), 10d);
 double lit_128 = ((J.T(J.Get(s_120, N.sunEnd, ref S[160])) || J.T((J.NN(out Val t22, J.Get(s_120, N.sun, ref S[161])) ? J.Get(t22, N.given, ref S[162]) : default(Val)))) ? 1d : (J.T((J.NN(out Val t23, J.Get(G_119, N.opening, ref S[163])) ? J.Get(t23, N.day, ref S[164]) : default(Val))) ? (0.22d + (0.7d * J.N(J.Get(J.Get(G_119, N.opening, ref S[165]), N.day, ref S[166])))) : (0.22d + (0.42d * Lib.Min(1d, (J.N((J.T(out Val t24, (J.NN(out Val t25, J.Get(G_119, N.missions, ref S[167])) && J.NN(out Val t26, J.Get(t25, N.count, ref S[168])) ? J.CS(t26, t25) : default(Val))) ? t24 : (Val)(0d))) / 14d))))));
 Val op_129 = ((J.T((J.NN(out Val t27, J.Get(G_119, N.opening, ref S[169])) ? J.Get(t27, N.playing, ref S[170]) : default(Val))) && J.Eq(J.Get(J.Get(G_119, N.opening, ref S[171]), N.stage, ref S[172]), (Val)("before"))) ? J.Get(G_119, N.opening, ref S[173]) : Val.Null);
-bool whole_130 = ((lit_128 == 1d) || (!!J.T(op_129) && (J.Gn(op_129, N.apart, ref S[174]) == 0d)));
+bool whole_130 = ((lit_128 == 1d) || (!!J.T(op_129) && J.Eq(J.Get(op_129, N.apart, ref S[174]), (Val)(0d))));
 double pulse_131 = ((lit_128 < 1d) ? (1d + ((Lib.Sin((J.N(J.Get(self, N.t, ref S[175])) * 1.1d)) * 0.06d) * (1d - lit_128))) : 1d);
 bool onSun_132 = J.Eq(wid_122, (Val)("sun"));
 _ = J.Set(J.Get(self, N.disc, ref S[180]), N.visible, ref S[181], J.Set(J.Get(self, N.corona, ref S[178]), N.visible, ref S[179], !onSun_132));
@@ -231,17 +231,17 @@ if (!whole_130) { _ = J.M(J.Get(J.Get(J.Get(self, N.disc, ref S[237]), N.materia
 if (whole_130) { _ = J.Set(J.Get(self, N.gloam, ref S[242]), N.visible, ref S[243], false);
 }
 { Arr t35 = J.It(J.Get(self, N.wedges, ref S[244])); for (int it35 = 0; it35 < t35.n; it35++) { Val w_140 = t35.a[it35];
-{ Val on_141 = (J.T(out Val t36, (Val)(!whole_130)) ? (J.T(op_129) ? (Val)((J.Gn(op_129, N.apart, ref S[246]) < 1d)) : M_road.hasPiece_22(s_120, J.Get(w_140, N.q, ref S[247]))) : t36);
+{ Val on_141 = (J.T(out Val t36, (Val)(!whole_130)) ? (J.T(op_129) ? (Val)((J.N(J.Get(op_129, N.apart, ref S[246])) < 1d)) : M_road.hasPiece_22(s_120, J.Get(w_140, N.q, ref S[247]))) : t36);
 _ = J.Set(J.Get(w_140, N.m, ref S[249]), N.visible, ref S[250], on_141);
 if (!J.T(on_141)) { continue;
 }
-double k_142 = (J.T(op_129) ? J.Gn(op_129, N.apart, ref S[251]) : 0d);
+Val k_142 = (J.T(op_129) ? J.Get(op_129, N.apart, ref S[251]) : (Val)(0d));
 double sz_143 = (r_139 * 2d);
 _ = J.M(J.Get(J.Get(w_140, N.m, ref S[252]), N.position, ref S[253]), N.copy, ref S[254], J.Get(J.Get(self, N.disc, ref S[255]), N.position, ref S[256]));
 _ = J.M(J.Get(J.Get(w_140, N.m, ref S[257]), N.quaternion, ref S[258]), N.copy, ref S[259], J.Get(cam_121, N.quaternion, ref S[260]));
-_ = J.M(J.Get(J.Get(w_140, N.m, ref S[261]), N.scale, ref S[262]), N.setScalar, ref S[263], (sz_143 * (1d - (k_142 * 0.6d))));
+_ = J.M(J.Get(J.Get(w_140, N.m, ref S[261]), N.scale, ref S[262]), N.setScalar, ref S[263], (sz_143 * (1d - (J.N(k_142) * 0.6d))));
 _ = J.M(J.M(tmp_14, N.set, ref S[264], Lib.Cos(J.N(J.Get(w_140, N.a, ref S[265]))), Lib.Sin(J.N(J.Get(w_140, N.a, ref S[266]))), 0d), N.applyQuaternion, ref S[267], J.Get(cam_121, N.quaternion, ref S[268]));
-_ = J.M(J.Get(J.Get(w_140, N.m, ref S[269]), N.position, ref S[270]), N.addScaledVector, ref S[271], tmp_14, (sz_143 * (0.01d + (k_142 * 1.5d))));
+_ = J.M(J.Get(J.Get(w_140, N.m, ref S[269]), N.position, ref S[270]), N.addScaledVector, ref S[271], tmp_14, (sz_143 * (0.01d + (J.N(k_142) * 1.5d))));
 _ = J.M(J.Get(J.Get(J.Get(w_140, N.m, ref S[272]), N.material, ref S[273]), N.color, ref S[274]), N.setRGB, ref S[275], (1.05d * pulse_131), (0.86d * pulse_131), (0.5d * pulse_131));
 } } }
 _ = J.M(J.M(J.Get(J.Get(J.Get(self, N.corona, ref S[276]), N.material, ref S[277]), N.color, ref S[278]), N.copy, ref S[279], J.M(J.M(cA_15, N.set, ref S[280], 9056280d), N.lerp, ref S[281], J.M(cB_16, N.set, ref S[282], 16756816d), lit_128)), N.multiplyScalar, ref S[283], (0.25d + (0.55d * lit_128)));

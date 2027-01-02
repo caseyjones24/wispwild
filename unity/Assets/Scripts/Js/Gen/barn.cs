@@ -148,7 +148,7 @@ Val z_70 = J.At(t2.a[it2], 1d);
 { _ = J.M(W_21, N.addLumb, ref S[96], "barn1", J.M(J.M(f_67, N.clone, ref S[97]), N.add, ref S[98], J.M(v3_18, N.set, ref S[99], x_69, 0d, z_70)));
 } } }
 Val hp_68 = J.Set(self, N.hearthAt, ref S[103], J.M(J.M(f_67, N.clone, ref S[100]), N.add, ref S[101], J.M(v3_18, N.set, ref S[102], (-2.2d), 0d, (-3.6d))));
-_ = J.Set(self, N.hearth, ref S[105], J.New((Val)M_entities.Brazier_53, "barnhearth", hp_68, J.Get(G_20, N.scene, ref S[104])));
+_ = J.Set(self, N.hearth, ref S[105], J.New((Val)M_entities.Brazier_59, "barnhearth", hp_68, J.Get(G_20, N.scene, ref S[104])));
 _ = J.Set(J.Get(J.Get(J.Get(self, N.hearth, ref S[109]), N.obj, ref S[110]), N.userData, ref S[111]), N.level, ref S[112], "wool");
 _ = J.M(J.Get(W_21, N.hots, ref S[113]), N.push, ref S[114], J.O(L6, J.Get(self, N.hearth, ref S[115]), ((F2_13 + y0_23) + 1.6d), J.M(J.Get(self, N.f2, ref S[116]), N.clone, ref S[117]), 13d, HOT_R_15, J.A("barn-hearth", "Its hot air rises through the loft above. A lumb in it would float up, and so would you.")));
 }

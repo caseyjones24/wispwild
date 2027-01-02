@@ -12,7 +12,7 @@ static readonly Lit L1 = new Lit(N.name, N.home, N.found);
 static readonly Lit L2 = new Lit(N.pup, N.puff, N.hop, N.moth, N.skit);
 static readonly Lit L3 = new Lit(N.name, N.isle, N.at, N.col, N.ear, N.need, N.perk, N.wild, N.tip);
 static readonly Lit L4 = new Lit(N.id, N.name, N.desc, N.cost);
-static readonly Lit L5 = new Lit(N.s2304_, N.s2305_, N.s2306_, N.s2307_, N.s2308_, N.s2309_, N.s2310_, N.s2311_, N.s2312_, N.s2313_, N.s2314_, N.s2315_, N.s2316_, N.s2317_, N.s2318_, N.s2319_, N.s2320_, N.s2321_, N.s2322_, N.s2323_, N.s2324_, N.s2325_, N.s2326_, N.s2327_, N.s2328_, N.s2329_, N.s2330_);
+static readonly Lit L5 = new Lit(N.s2372_, N.s2373_, N.s2374_, N.s2375_, N.s2376_, N.s2377_, N.s2378_, N.s2379_, N.s2380_, N.s2381_, N.s2382_, N.s2383_, N.s2384_, N.s2385_, N.s2386_, N.s2387_, N.s2388_, N.s2389_, N.s2390_, N.s2391_, N.s2392_, N.s2393_, N.s2394_, N.s2395_, N.s2396_, N.s2397_, N.s2398_);
 static readonly Lit L6 = new Lit(N.n, N.color, N.speed, N.life, N.size);
 static readonly Lit L7 = new Lit(N.x, N.y, N.z);
 static readonly Lit L8 = new Lit(N.color, N.life, N.size);
@@ -215,7 +215,7 @@ _ = J.Set(self, N.giftT, ref S[278], 0d);
 { _ = J.SetK(J.Get(self, N.v, ref S[280]), id_60, J.O(L10, id_60, J.GetK(VILLAGERS_17, id_60), false));
 } } }
 { Val pos_61 = M_world.P_148((Val)("dusk"), (-20d), (-30d), 0d);
-Val l_62 = J.New((Val)M_entities.Lantern_55, 90d, J.M(M_world.P_148((Val)("dusk"), (-20d), (-30d), 0d), N.add, ref S[281], (Val)new Three.Vector3(2.2d, 0d, 1.4d)), s_58);
+Val l_62 = J.New((Val)M_entities.Lantern_61, 90d, J.M(M_world.P_148((Val)("dusk"), (-20d), (-30d), 0d), N.add, ref S[281], (Val)new Three.Vector3(2.2d, 0d, 1.4d)), s_58);
 _ = J.Set(l_62, N.isle, ref S[282], "dusk");
 _ = J.Set(l_62, N.eternal, ref S[283], true);
 _ = J.M(J.Get(G_57, N.fires, ref S[284]), N.push, ref S[285], l_62);
@@ -510,7 +510,7 @@ G_154 = J.Get(self, N.G, ref S[755]);
 Val st_155 = J.Get(G_154, N.state, ref S[756]);
 if ((J.T(J.Get(J.Get(st_155, N.up, ref S[757]), N.compass, ref S[758])) && !J.T(J.Get(self, N.trialBeams, ref S[759])))) { _ = J.Set(self, N.trialBeams, ref S[760], J.A());
 { Arr t54 = J.Walk(J.Get(J.Get(G_154, N.quests, ref S[761]), N.blossoms, ref S[762])); for (int it54 = 0; it54 < t54.n; it54++) { string id_156 = J.S(t54.a[it54]);
-{ Val b_157 = M_entities.beacon_35(16765562d);
+{ Val b_157 = M_entities.beacon_41(16765562d);
 _ = J.Set(J.Get(b_157, N.material, ref S[764]), N.opacity, ref S[765], 0.14d);
 _ = J.M(J.Get(b_157, N.position, ref S[766]), N.copy, ref S[767], J.Get(J.GetK(J.Get(J.Get(G_154, N.quests, ref S[768]), N.blossoms, ref S[769]), id_156), N.pos, ref S[770]));
 _ = J.Set(J.Get(b_157, N.userData, ref S[772]), N.id, ref S[773], id_156);
@@ -518,7 +518,7 @@ _ = J.M(J.Get(G_154, N.scene, ref S[774]), N.add, ref S[775], b_157);
 _ = J.M(J.Get(self, N.trialBeams, ref S[776]), N.push, ref S[777], b_157);
 } } }
 }
-if ((J.T(J.Get(J.Get(st_155, N.up, ref S[778]), N.bell, ref S[779])) && !J.T(J.Get(self, N.sparkBeams, ref S[780])))) { _ = J.Set(self, N.sparkBeams, ref S[791], J.M(J.Get(G_154, N.sparks, ref S[781]), N.map, ref S[782], J.F1((_51, sp_158) => { Val b_159 = M_entities.beacon_35(16752324d);
+if ((J.T(J.Get(J.Get(st_155, N.up, ref S[778]), N.bell, ref S[779])) && !J.T(J.Get(self, N.sparkBeams, ref S[780])))) { _ = J.Set(self, N.sparkBeams, ref S[791], J.M(J.Get(G_154, N.sparks, ref S[781]), N.map, ref S[782], J.F1((_51, sp_158) => { Val b_159 = M_entities.beacon_41(16752324d);
 _ = J.Set(J.Get(b_159, N.material, ref S[784]), N.opacity, ref S[785], 0.1d);
 _ = J.M(J.Get(b_159, N.position, ref S[786]), N.copy, ref S[787], J.Get(sp_158, N.pos, ref S[788]));
 _ = J.M(J.Get(G_154, N.scene, ref S[789]), N.add, ref S[790], b_159);
