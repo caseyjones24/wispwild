@@ -204,6 +204,7 @@ export class CIsles {
   }
   fireAt(pos, r) {
     let hit = false;
+    for (const f of this.forges) if (!f.lit && Math.hypot(f.pos.x - pos.x, f.pos.z - pos.z) < r + 1.4 && pos.y > f.pos.y - 0.6 && pos.y < f.pos.y + r + 2) { this.kindle(f, false); hit = true; }
     for (const sp of this.spouts) if (sp.frozen && Math.hypot(sp.pos.x - pos.x, sp.pos.z - pos.z) < r + COL_R + 0.4 && pos.y > sp.pos.y - 1 && pos.y < sp.pos.y + sp.h + 1) { this.melt(sp); hit = true; }
     return hit;
   }
@@ -217,6 +218,7 @@ export class CIsles {
   targets(consider, wantFire, wantWater) {
     const t = this.G.time;
     if (wantWater) { for (const sp of this.spouts) if (!sp.frozen && this.leap(sp, t) > 0) consider(sp.pos.clone().setY(sp.pos.y + sp.h + 0.8), 0.3); for (const n of this.nests) if (!n.out) consider(n.top, 0.35); }
+    if (wantFire) for (const f of this.forges) if (!f.lit && this.G.player.pos.y > f.pos.y - 2) consider(f.pos.clone().setY(f.pos.y + 1.1), 0.3);
     if (!wantFire && !wantWater) for (const b of this.bells) if (!b.rung) consider(b.pos, 0.15);
   }
   solidHit(p) { const t = this.G.time; return this.spouts.some((sp) => (sp.frozen || this.leap(sp, t) > 0.2) && Math.hypot(sp.pos.x - p.x, sp.pos.z - p.z) < COL_R + 0.4 && p.y < sp.pos.y + (sp.frozen ? sp.h + 0.2 : this.leap(sp, t) * sp.h + 1.3)) || /* frozen columns, and leaping lava, catch thrown water */ this.nests.some((n) => n.top.distanceTo(p) < 1.8); }

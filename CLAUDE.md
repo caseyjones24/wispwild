@@ -146,6 +146,8 @@ The owner's words: "It needs to have sophistication. This is an adult game, that
 4. **Colour is the reward.** The asleep world is cool grey; colour exists only where there is light (around the player, lit braziers, the lighthouse) until the heartstone wakes the whole isle.
 5. **Home grows.** Lantern Rest should gain people, buildings and upgrades as islands wake.
 
+**The forges and the skystone** (`tools/forgetest.js`, buttons only): the Ember Forge's lavafalls catch thrown water (`solidHit`), Ember lights a Spoutfield forge (only the button prompt did, though the hint said Ember). In Unity a shape is always drawn as one piece (`Shape.Indices`): three cuts boxes and cylinders into sides and caps, and with one surface Unity drew the first cut only, so the skystone and other plain cylinders and boxes that `soften.js` does not rebuild had parts missing. No mesh in the game has a list of materials; keep it so. The browser never showed this.
+
 ## Running and testing
 
 No build step. `index.html` uses an import map pointing at `vendor/three/` (three.js r170 copied from npm, with the few addons used).

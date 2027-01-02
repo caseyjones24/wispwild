@@ -76,7 +76,7 @@ namespace Wisp {
       if (kind == Dots) for (int i = 0; i < n; i++) { int k = i * 6, v = i * 4; o[k] = v; o[k + 1] = v + 2; o[k + 2] = v + 1; o[k + 3] = v; o[k + 4] = v + 3; o[k + 5] = v + 2; } else if (top == MeshTopology.Triangles) for (int i = 0; i < m; i += 3) { o[i] = I(i); o[i + 1] = I(i + 2); o[i + 2] = I(i + 1); } else for (int i = 0; i < m; i++) o[i] = kind == Loop ? i % n : I(i);
       for (int c = 1; c < copies; c++) for (int i = 0; i < m; i++) o[c * m + i] = o[i] + c * n;
       if (total > 65535) { mesh.SetIndexBufferParams(all, IndexFormat.UInt32); mesh.SetIndexBufferData(o, 0, 0, all, q); } else { var h = new ushort[all]; for (int i = 0; i < all; i++) h[i] = (ushort)o[i]; mesh.SetIndexBufferParams(all, IndexFormat.UInt16); mesh.SetIndexBufferData(h, 0, 0, all, q); }
-      if (g.Grouped && copies == 1 && kind == Solid) { var l = g.groups; mesh.subMeshCount = l.n; for (int i = 0; i < l.n; i++) { var p = (Obj)l.a[i].o; int from = (int)J.N(p.Get(N.start)), many = (int)Math.Min(J.N(p.Get(N.count)), m - from); mesh.SetSubMesh(i, new SubMeshDescriptor(from, Math.Max(0, many), top), q); } } else { mesh.subMeshCount = 1; mesh.SetSubMesh(0, new SubMeshDescriptor(0, all, top), q); } }
+      mesh.subMeshCount = 1; mesh.SetSubMesh(0, new SubMeshDescriptor(0, all, top), q); /* always one piece: three cuts boxes and cylinders into sides and caps, and with one surface Unity drew the first cut only (the skystone had no top) */ }
 
     Matrix4x4[] posed; public void Pose(Matrix4x4[] to) { if (posed != null && posed.Length == to.Length) { bool same = true; for (int i = 0; i < to.Length && same; i++) same = posed[i] == to[i]; if (same) return; } posed = to; mesh.bindposes = to; }
   }

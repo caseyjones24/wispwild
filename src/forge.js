@@ -93,7 +93,7 @@ export class Forge {
     if (wantFire && !G.state.forge.lit) consider(this.top, 0.3);
     if (wantWater) { for (const c of this.cells) if (c.cool <= 0 && Math.abs(c.p.y - p.y) < 3) consider(c.p, 0.15); for (const f of this.falls) if (f.frozen <= 0 && Math.abs(f.p.y - p.y) < 4) consider(f.p.clone().setY(Math.max(f.p.y + 1, p.y + 0.5)), 0.3); }
     if (!wantFire && !wantWater && Math.hypot(p.x - this.bellowsAt.x, p.z - this.bellowsAt.z) < 10) consider(this.bellowsAt.clone().setY(this.y0 + 1), 0.3); }
-  solidHit() { return false; }
+  solidHit(p) { return this.G.level === 'cinder' && this.falls.some((f) => f.frozen <= 0 && Math.hypot(p.x - f.p.x, p.z - f.p.z) < 1.4 && p.y > f.p.y && p.y < this.y0 + FLOOR[2] - 1); } // a pouring lavafall catches thrown water
   interact(pl) { const G = this.G; if (G.level !== 'cinder' || G.state.forge.done) return null; const c = this.chest.position; if (Math.hypot(pl.x - c.x, pl.z - c.z) > 2.6 || Math.abs(pl.y - c.y) > 2) return null;
     if (this.guards.some((g) => !g.dead)) return { html: 'The chest is sealed while the garrison stands', act: () => {} }; return { html: '<span class="btn x">X</span> Open the chest', act: () => this.openChest() }; }
   update(dt) {

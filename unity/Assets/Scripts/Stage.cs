@@ -47,7 +47,7 @@ namespace Wisp {
         shape.Look(); if (shape.mesh == null) return;
         if (r == null) { if (skin != null) r = go.AddComponent<SkinnedMeshRenderer>(); else { f = go.AddComponent<MeshFilter>(); r = go.AddComponent<MeshRenderer>(); } Plain(r); }
         if (fresh) { if (skin != null) late.Add(this); else f.sharedMesh = shape.mesh; wide = false; }
-        if (!ReferenceEquals(mat, d.material.o) || takes != o.receiveShadow || fresh) { takes = o.receiveShadow; mat = d.material.o; paints = Paint.For(d, shape, Paint.Kind(kind, skin != null, takes, shape)); if (paints.Length == 1) r.sharedMaterial = paints[0].m; else { var l = new Material[paints.Length]; for (int i = 0; i < l.Length; i++) l[i] = paints[i].m; r.sharedMaterials = l; } }
+        if (!ReferenceEquals(mat, d.material.o) || takes != o.receiveShadow || fresh) { takes = o.receiveShadow; mat = d.material.o; paints = Paint.For(d, shape, Paint.Kind(kind, skin != null, takes, shape)); r.sharedMaterial = paints[0].m; }
         bool any = false; foreach (var p in paints) { p.Fresh(); any |= p.On; } any &= shape.Any || o.castShadow; if (r.enabled != any) r.enabled = any;
         int want = !o.castShadow ? Seen : shape.Any ? Both : Shade; if (layer != want) go.layer = layer = want; if (order != o.renderOrder) { order = o.renderOrder; r.sortingOrder = Order(order); }
         if (kind == Shape.Card && (cx != sx || cy != sy)) { cx = sx; cy = sy; float big = Mathf.Max(Mathf.Abs((float)sx), Mathf.Abs((float)sy)) * 1.5f + 0.01f; r.localBounds = new Bounds(Vector3.zero, new Vector3(big / Mathf.Max(1e-4f, Mathf.Abs((float)sx)), big / Mathf.Max(1e-4f, Mathf.Abs((float)sy)), big / Mathf.Max(1e-4f, Mathf.Abs((float)sz)))); }
